@@ -1,66 +1,374 @@
 {
   "schema": 1,
-  "note": "Prototype skill graph. Order is append-only: the continuation code encodes skills by their index in this list.",
+  "note": "Prototype skill graph. Order is append-only: the continuation code encodes skills by their index in this list. 'title' is shown to the student verbatim; 'checks' are internal: each one is a kind of question that the skill's probes must cover.",
   "skills": [
-    { "id": "ent.recta", "domain": "aritmetica", "curs": "2eso", "sentit": "numeric", "recu": ["2eso-num-enters"], "prereq": [],
-      "title": "Ordenar enters i situar-los a la recta",
-      "desc": "Sap quin de dos nombres enters és més gran i on va cadascun a la recta numèrica." },
-    { "id": "ent.suma-resta", "domain": "aritmetica", "curs": "2eso", "sentit": "numeric", "recu": ["2eso-num-enters"], "prereq": ["ent.recta"],
-      "title": "Sumar i restar enters",
-      "desc": "Suma i resta enters, també quan hi ha un signe menys davant d'un parèntesi." },
-    { "id": "ent.mult-div", "domain": "aritmetica", "curs": "2eso", "sentit": "numeric", "recu": ["2eso-num-enters"], "prereq": ["ent.suma-resta"],
-      "title": "Multiplicar i dividir enters",
-      "desc": "Aplica la regla dels signes en productes i quocients d'enters." },
-    { "id": "ent.prioritat", "domain": "aritmetica", "curs": "3eso", "sentit": "numeric", "recu": ["3eso-num-enters"], "prereq": ["ent.mult-div"],
-      "title": "Operacions combinades amb enters",
-      "desc": "Fa les operacions en l'ordre correcte: parèntesis, potències, productes i quocients, i després sumes i restes." },
-    { "id": "ent.distributiva", "domain": "aritmetica", "curs": "3eso", "sentit": "numeric", "recu": ["3eso-num-enters"], "prereq": ["ent.mult-div"],
-      "title": "Propietat distributiva amb nombres",
-      "desc": "Multiplica un nombre per cada terme d'un parèntesi, amb els signes ben posats." },
-    { "id": "alg.traduir", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["2eso-alg-llenguatge", "3eso-alg-llenguatge"], "prereq": [],
-      "title": "Traduir un enunciat a una expressió",
-      "desc": "Escriu amb lletres una frase com «el doble d'un nombre més tres» o «l'edat d'aquí a cinc anys»." },
-    { "id": "alg.valor", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-llenguatge"], "prereq": ["ent.prioritat"],
-      "title": "Valor numèric d'una expressió",
-      "desc": "Substitueix la lletra per un nombre i calcula el resultat, també amb nombres negatius." },
-    { "id": "alg.reduir", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-llenguatge"], "prereq": ["ent.suma-resta"],
-      "title": "Reduir termes semblants",
-      "desc": "Ajunta els termes amb x i els termes sense x, i no barreja els uns amb els altres." },
-    { "id": "alg.parentesis", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-llenguatge"], "prereq": ["ent.distributiva", "alg.reduir"],
-      "title": "Treure parèntesis",
-      "desc": "Aplica la propietat distributiva amb lletres, també quan hi ha un signe menys davant del parèntesi." },
-    { "id": "alg.eq.solucio", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-llenguatge"], "prereq": ["alg.valor"],
-      "title": "Comprovar si un nombre és solució",
-      "desc": "Substitueix el nombre als dos membres i mira si donen el mateix." },
-    { "id": "alg.eq1.un-pas", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-equacions"], "prereq": ["ent.mult-div"],
-      "title": "Equacions d'un sol pas",
-      "desc": "Resol equacions com x + 5 = 2 o 3x = −12 amb una sola operació." },
-    { "id": "alg.eq1.dos-passos", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-equacions"], "prereq": ["alg.eq1.un-pas"],
-      "title": "Equacions de dos passos",
-      "desc": "Resol equacions com 2x − 7 = 5: primer passa el nombre i després divideix." },
-    { "id": "alg.eq1.dos-membres", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-equacions"], "prereq": ["alg.eq1.dos-passos", "alg.reduir"],
-      "title": "La x als dos membres",
-      "desc": "Agrupa les x en un membre i els nombres a l'altre, i després aïlla la x." },
-    { "id": "alg.eq1.parentesis", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-equacions"], "prereq": ["alg.eq1.dos-membres", "alg.parentesis"],
-      "title": "Equacions amb parèntesis",
-      "desc": "Treu els parèntesis i després resol l'equació com les altres." },
-    { "id": "alg.eq1.problemes", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-equacions"], "prereq": ["alg.traduir", "alg.eq1.dos-membres"],
-      "title": "Problemes amb una equació",
-      "desc": "Tria la incògnita, planteja l'equació, la resol i comprova que la solució té sentit." },
-    { "id": "alg.sis.solucio", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-sistemes"], "prereq": ["alg.eq.solucio"],
-      "title": "Comprovar la solució d'un sistema",
-      "desc": "Mira si un parell de valors compleix les dues equacions alhora." },
-    { "id": "alg.sis.substitucio", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-sistemes"], "prereq": ["alg.eq1.parentesis"],
-      "title": "Mètode de substitució",
-      "desc": "Aïlla una incògnita en una equació, la substitueix a l'altra i resol." },
-    { "id": "alg.sis.reduccio", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-sistemes"], "prereq": ["alg.eq1.dos-passos", "alg.reduir"],
-      "title": "Mètode de reducció",
-      "desc": "Multiplica les equacions perquè una incògnita s'anul·li en sumar-les." },
-    { "id": "alg.sis.grafic", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-sistemes"], "prereq": ["alg.sis.solucio"],
-      "title": "Sistemes i rectes",
-      "desc": "Entén la solució com el punt on es tallen dues rectes, i sap quan n'hi ha una, cap o infinites." },
-    { "id": "alg.sis.problemes", "domain": "algebra", "curs": "3eso", "sentit": "algebraic", "recu": ["3eso-alg-sistemes"], "prereq": ["alg.traduir", "alg.sis.substitucio"],
-      "title": "Problemes amb dues incògnites",
-      "desc": "Planteja un sistema a partir d'un enunciat, el resol i comprova la solució." }
+    {
+      "id": "ent.recta",
+      "domain": "aritmetica",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-enters"
+      ],
+      "prereq": [],
+      "title": "Ordenar els nombres enters (positius i negatius)",
+      "checks": [
+        "Dir quin és més gran de dos enters, també quan tots dos són negatius (−7 i −3).",
+        "Posar el signe < o > entre dos enters.",
+        "Ordenar de més petit a més gran una llista de 4 o 5 enters.",
+        "Situar un enter a la recta real, i llegir el nombre que correspon a un punt marcat a la recta."
+      ]
+    },
+    {
+      "id": "ent.suma-resta",
+      "domain": "aritmetica",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-enters"
+      ],
+      "prereq": [
+        "ent.recta"
+      ],
+      "title": "Sumar i restar nombres enters (positius i negatius)",
+      "checks": [
+        "Sumar dos enters de signe diferent (−8 + 5).",
+        "Restar un enter negatiu: 3 − (−4).",
+        "Calcular una cadena de sumes i restes: −2 + 7 − 9 + 1.",
+        "Treure un parèntesi amb un signe menys al davant: 5 − (3 − 8)."
+      ]
+    },
+    {
+      "id": "ent.mult-div",
+      "domain": "aritmetica",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-enters"
+      ],
+      "prereq": [
+        "ent.suma-resta"
+      ],
+      "title": "Multiplicar i dividir nombres enters (positius i negatius)",
+      "checks": [
+        "Multiplicar i dividir dos enters aplicant la regla dels signes.",
+        "Calcular un producte de tres o més factors negatius i dir-ne el signe.",
+        "Calcular la potència d'un enter negatiu, distingint (−3)² de −3²."
+      ]
+    },
+    {
+      "id": "ent.prioritat",
+      "domain": "aritmetica",
+      "curs": "3eso",
+      "sentit": "numeric",
+      "recu": [
+        "3eso-num-enters"
+      ],
+      "prereq": [
+        "ent.mult-div"
+      ],
+      "title": "Operacions combinades",
+      "checks": [
+        "Calcular una expressió amb sumes, restes i productes sense parèntesis: 4 − 3 · (−2).",
+        "Calcular una expressió amb parèntesis i potències: (−2)³ − 2 · (5 − 7).",
+        "Detectar on és l'error d'una resolució que no respecta l'ordre de les operacions."
+      ]
+    },
+    {
+      "id": "ent.distributiva",
+      "domain": "aritmetica",
+      "curs": "3eso",
+      "sentit": "numeric",
+      "recu": [
+        "3eso-num-enters"
+      ],
+      "prereq": [
+        "ent.mult-div"
+      ],
+      "title": "La propietat distributiva",
+      "checks": [
+        "Calcular 3 · (4 − 7) de dues maneres: primer el parèntesi o distribuint.",
+        "Distribuir un factor negatiu: −2 · (5 − 3) = −10 + 6.",
+        "Treure factor comú en una suma de productes numèrics: 6 · 7 + 6 · 3 = 6 · 10."
+      ]
+    },
+    {
+      "id": "alg.traduir",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "2eso-alg-llenguatge",
+        "3eso-alg-llenguatge"
+      ],
+      "prereq": [],
+      "title": "Traduir una frase a l'àlgebra",
+      "checks": [
+        "Traduir a expressió una frase curta: «el doble d'un nombre més tres».",
+        "Traduir una relació entre quantitats: «l'edat d'aquí a cinc anys», «el perímetre d'un quadrat de costat x».",
+        "Triar, entre quatre expressions, la que correspon a una frase."
+      ]
+    },
+    {
+      "id": "alg.valor",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-llenguatge"
+      ],
+      "prereq": [
+        "ent.prioritat"
+      ],
+      "title": "Substituir una variable per un nombre i calcular",
+      "checks": [
+        "Calcular el valor numèric d'una expressió per a un valor positiu de la lletra.",
+        "Calcular-lo per a un valor negatiu, amb parèntesis i potències: 2x² − x per a x = −3.",
+        "Calcular el valor d'una expressió amb dues lletres."
+      ]
+    },
+    {
+      "id": "alg.reduir",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-llenguatge"
+      ],
+      "prereq": [
+        "ent.suma-resta"
+      ],
+      "title": "Agrupar termes semblants en àlgebra",
+      "checks": [
+        "Reduir una suma de termes semblants: 3x − 5x + x.",
+        "Reduir una expressió amb termes en x i termes independents, sense barrejar-los.",
+        "Reconèixer que x² i x no es poden sumar."
+      ]
+    },
+    {
+      "id": "alg.parentesis",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-llenguatge"
+      ],
+      "prereq": [
+        "ent.distributiva",
+        "alg.reduir"
+      ],
+      "title": "Treure parèntesis amb àlgebra",
+      "checks": [
+        "Treure un parèntesi multiplicat per un nombre: 3(x − 2).",
+        "Treure un parèntesi amb un signe menys al davant: −(2x − 5).",
+        "Treure parèntesis i reduir: 2(x + 1) − 3(x − 4)."
+      ]
+    },
+    {
+      "id": "alg.eq.solucio",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-llenguatge"
+      ],
+      "prereq": [
+        "alg.valor"
+      ],
+      "title": "Comprovar la solució d'una equació",
+      "checks": [
+        "Comprovar si un nombre és solució d'una equació, substituint-lo als dos membres.",
+        "Triar, entre quatre nombres, el que és solució d'una equació.",
+        "Dir si un nombre negatiu és solució d'una equació amb parèntesis."
+      ]
+    },
+    {
+      "id": "alg.eq1.un-pas",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-equacions"
+      ],
+      "prereq": [
+        "ent.mult-div"
+      ],
+      "title": "Equacions (nivell 1)",
+      "checks": [
+        "Resoldre x + a = b, també amb a o b negatius.",
+        "Resoldre ax = b, també amb una solució negativa o fraccionària.",
+        "Resoldre ax = b quan el coeficient és una fracció: ½x = 4, x/3 = −2.",
+        "Resoldre equacions en què la x té signe menys o és al segon membre: −3 = −x, 12 = 4x.",
+        "Dir quina operació cal fer als dos membres per aïllar la x."
+      ]
+    },
+    {
+      "id": "alg.eq1.dos-passos",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-equacions"
+      ],
+      "prereq": [
+        "alg.eq1.un-pas"
+      ],
+      "title": "Equacions (nivell 2)",
+      "checks": [
+        "Resoldre ax + b = c.",
+        "Resoldre equacions en què la x té coeficient negatiu: 5 − 2x = 11.",
+        "Resoldre equacions en què la x és al segon membre i el terme independent es repeteix: 3 = 3 − 2x, 5 = 2x + 5.",
+        "Identificar l'error d'una resolució que passa un terme amb el signe equivocat."
+      ]
+    },
+    {
+      "id": "alg.eq1.dos-membres",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-equacions"
+      ],
+      "prereq": [
+        "alg.eq1.dos-passos",
+        "alg.reduir"
+      ],
+      "title": "Equacions (nivell 3)",
+      "checks": [
+        "Resoldre equacions amb termes en x als dos membres: 3x − 4 = x + 6.",
+        "Resoldre equacions que tenen termes semblants per reduir abans de transposar.",
+        "Reconèixer una equació sense solució o amb infinites solucions."
+      ]
+    },
+    {
+      "id": "alg.eq1.parentesis",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-equacions"
+      ],
+      "prereq": [
+        "alg.eq1.dos-membres",
+        "alg.parentesis"
+      ],
+      "title": "Equacions (nivell 4)",
+      "checks": [
+        "Resoldre una equació amb un parèntesi multiplicat per un nombre.",
+        "Resoldre una equació amb un signe menys davant d'un parèntesi.",
+        "Resoldre una equació amb parèntesis als dos membres."
+      ]
+    },
+    {
+      "id": "alg.eq1.problemes",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-equacions"
+      ],
+      "prereq": [
+        "alg.traduir",
+        "alg.eq1.dos-membres"
+      ],
+      "title": "Problemes que es resolen amb una equació",
+      "checks": [
+        "Triar la incògnita i plantejar l'equació d'un enunciat curt (edats, nombres consecutius, preus).",
+        "Resoldre el problema i donar la resposta amb les unitats.",
+        "Comprovar que la solució té sentit en el context (una edat no és negativa)."
+      ]
+    },
+    {
+      "id": "alg.sis.solucio",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-sistemes"
+      ],
+      "prereq": [
+        "alg.eq.solucio"
+      ],
+      "title": "Comprovar la solució d'un sistema d'equacions",
+      "checks": [
+        "Comprovar si un parell de valors compleix les dues equacions.",
+        "Triar, entre quatre parells, el que és solució del sistema.",
+        "Explicar per què un parell que compleix només una equació no és solució."
+      ]
+    },
+    {
+      "id": "alg.sis.substitucio",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-sistemes"
+      ],
+      "prereq": [
+        "alg.eq1.parentesis"
+      ],
+      "title": "Sistema d'equacions: mètode de substitució",
+      "checks": [
+        "Aïllar una incògnita en l'equació on és més fàcil.",
+        "Substituir-la a l'altra equació i resoldre l'equació que en surt.",
+        "Calcular la segona incògnita i comprovar la solució."
+      ]
+    },
+    {
+      "id": "alg.sis.reduccio",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-sistemes"
+      ],
+      "prereq": [
+        "alg.eq1.dos-passos",
+        "alg.reduir"
+      ],
+      "title": "Sistema d'equacions: mètode de reducció",
+      "checks": [
+        "Resoldre un sistema en què una incògnita ja té coeficients oposats.",
+        "Multiplicar una o totes dues equacions per obtenir coeficients oposats, i resoldre.",
+        "Detectar l'error d'una resolució que només multiplica un dels membres d'una equació."
+      ]
+    },
+    {
+      "id": "alg.sis.grafic",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-sistemes"
+      ],
+      "prereq": [
+        "alg.sis.solucio"
+      ],
+      "title": "Sistemes d'equacions i rectes",
+      "checks": [
+        "Llegir la solució d'un sistema com el punt de tall de dues rectes dibuixades.",
+        "Dir si un sistema té una solució, cap o infinites mirant les rectes.",
+        "Relacionar rectes paral·leles amb un sistema sense solució."
+      ]
+    },
+    {
+      "id": "alg.sis.problemes",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-sistemes"
+      ],
+      "prereq": [
+        "alg.traduir",
+        "alg.sis.substitucio"
+      ],
+      "title": "Problemes que es resolen amb un sistema d'equacions",
+      "checks": [
+        "Triar les dues incògnites i plantejar el sistema d'un enunciat curt.",
+        "Resoldre el sistema i donar la resposta amb les unitats.",
+        "Comprovar que la solució té sentit en el context."
+      ]
+    }
   ]
 }

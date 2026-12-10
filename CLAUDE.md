@@ -34,11 +34,13 @@ repositori, si n'hi ha més avall, manen sobre aquestes quan diuen una altra cos
 gets one thing at a time: a short conversation, activities from the sibling sites, a short close. Memory lives in the
 browser, portable by a continuation code. Phase 1 has no AI; the code is built so that phase 2 can add it.
 
-**Read first:** `ARCHITECTURE.md` (design reference; status: draft 0, no code yet). `content/skills.json` is the skill
+**Read first:** `HANDOUT.md` (cold-start briefing: state, open work, next step), then `ARCHITECTURE.md` (design reference; status: draft 0, no code yet). `content/skills.json` is the skill
 graph of the prototype (algebraic language → linear equation → linear systems).
 
-- **Axioms:** never overwhelming (one question per screen); deterministic engine, replaceable narrator; no backend,
-  no personal data; the engine is pure (no DOM) and tested with node.
+- **Axioms:** never overwhelming (one question per screen); Maryam converses and routes, she never asks maths
+  questions of her own: every measurement happens in a sibling site and comes back (`ARCHITECTURE.md` §3.3, §3.5);
+  deterministic engine, replaceable narrator; no backend, no personal data; the engine is pure (no DOM) and tested
+  with node.
 - **Process:** propose before implementing and wait for David's OK. Many open points → review artifact; texts for
   students → sentence-by-sentence review artifact (see his preferences).
 - **Questions to David:** always with the multiple-choice dialog (AskUserQuestion).

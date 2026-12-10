@@ -1,0 +1,234 @@
+{
+  "schema": 1,
+  "note": "Error catalog of the tutor. 'nom' and 'desc' are internal; 'missatge' is shown to the student after a wrong option. 'repas' and 'cb' map the sibling sites' tags onto these codes, so results returned from those sites land in the same vocabulary.",
+  "errors": {
+    "ENT_ORDRE_NEGATIUS": {
+      "nom": "Ordre amb negatius",
+      "desc": "Compara els negatius pel valor absolut: creu que −7 és més gran que −3.",
+      "missatge": "Entre dos negatius, és més gran el que és més a prop del zero: −3 > −7.",
+      "repas": [], "cb": []
+    },
+    "ENT_RECTA_MARQUES": {
+      "nom": "Lectura de la recta",
+      "desc": "Compta les marques de la recta malament, o en sentit contrari a partir del zero.",
+      "missatge": "A la recta, els nombres creixen cap a la dreta. Compta les marques des del zero, una a una.",
+      "repas": [], "cb": ["DADES"]
+    },
+    "ENT_SIGNE_SUMA": {
+      "nom": "Signe d'una suma d'enters",
+      "desc": "En sumar enters de signe diferent, posa el signe del que no té el valor absolut més gran, o suma els valors absoluts.",
+      "missatge": "Amb signes diferents, es resten els valors absoluts i es posa el signe del que en té més.",
+      "repas": ["SIGNE_FINAL", "SIGNE_SUMA", "SUMA_EN_LLOC_RESTA"], "cb": []
+    },
+    "ENT_RESTA_NEGATIU": {
+      "nom": "Restar un negatiu",
+      "desc": "Fa a − (−b) com si fos a − b.",
+      "missatge": "Restar un negatiu és sumar el seu oposat: 3 − (−4) = 3 + 4.",
+      "repas": ["RESTA_NEGATIU"], "cb": []
+    },
+    "ENT_MENYS_PARENTESI": {
+      "nom": "Signe menys davant d'un parèntesi",
+      "desc": "En treure un parèntesi amb un menys al davant, només canvia el signe del primer terme, o no en canvia cap.",
+      "missatge": "Un menys davant del parèntesi canvia el signe de TOTS els termes de dins.",
+      "repas": ["MENYS_PARENTESI", "PARENTESI_NO_DISTRIBUIT", "PARENTESI_NO_DISTRIBUIT_POLI"], "cb": []
+    },
+    "ENT_REGLA_SIGNES": {
+      "nom": "Regla dels signes",
+      "desc": "Equivoca el signe d'un producte o d'un quocient d'enters.",
+      "missatge": "Signes iguals donen positiu; signes diferents donen negatiu.",
+      "repas": ["SIGNE_PRODUCTE", "SIGNE_QUOCIENT"], "cb": []
+    },
+    "ENT_COMPTA_NEGATIUS": {
+      "nom": "Signe d'un producte llarg",
+      "desc": "No compta bé quants factors negatius hi ha en un producte de tres o més factors.",
+      "missatge": "Compta els factors negatius: si n'hi ha un nombre parell, el producte és positiu; si és senar, negatiu.",
+      "repas": [], "cb": []
+    },
+    "ENT_POTENCIA_SIGNE": {
+      "nom": "Potència d'un negatiu",
+      "desc": "Confon (−3)² amb −3².",
+      "missatge": "(−3)² = (−3)·(−3) = 9, però −3² = −(3·3) = −9: el menys només entra a la potència si és dins del parèntesi.",
+      "repas": ["MENYS_SENSE_PARENTESI", "BASE_SIGNE_PERDUT"], "cb": []
+    },
+    "ENT_PRIORITAT": {
+      "nom": "Ordre de les operacions",
+      "desc": "Opera d'esquerra a dreta sense respectar la prioritat de productes, quocients i potències.",
+      "missatge": "Primer els parèntesis i les potències; després, productes i divisions; al final, sumes i restes.",
+      "repas": ["JERARQUIA", "ORDRE_MULTIPLICACIO_DIVISIO"], "cb": ["OPERACIO"]
+    },
+    "ENT_DISTRIB_INCOMPLETA": {
+      "nom": "Distributiva incompleta",
+      "desc": "Multiplica el factor només pel primer terme del parèntesi.",
+      "missatge": "El factor de fora multiplica TOTS els termes del parèntesi.",
+      "repas": ["DISTRIBUCIO_INCOMPLETA"], "cb": []
+    },
+    "ENT_DISTRIB_SIGNE": {
+      "nom": "Distributiva amb un factor negatiu",
+      "desc": "Distribueix un factor negatiu però perd el signe d'algun dels productes.",
+      "missatge": "Si el factor és negatiu, aplica la regla dels signes a cada producte, un per un.",
+      "repas": [], "cb": []
+    },
+    "ENT_FACTOR_COMU": {
+      "nom": "Factor comú",
+      "desc": "En treure factor comú, no deixa dins del parèntesi el que queda de cada terme.",
+      "missatge": "Treure factor comú és dividir cada terme pel factor: el que queda va dins del parèntesi.",
+      "repas": ["FACTOR_COMU_MAL_DIVIDIT", "FACTOR_COMU_SIGNE"], "cb": []
+    },
+    "ALG_TRADUCCIO_ORDRE": {
+      "nom": "Ordre en la traducció",
+      "desc": "Tradueix les operacions en un ordre diferent del que diu la frase (2(x + 3) per «el doble d'un nombre més tres»).",
+      "missatge": "Llegeix la frase a poc a poc: quina operació es fa primer i a què s'aplica?",
+      "repas": [], "cb": ["LLEGIR"]
+    },
+    "ALG_TRADUCCIO_OPERACIO": {
+      "nom": "Operació mal traduïda",
+      "desc": "Tradueix «el doble» per una suma, «la meitat» per una resta, etc.",
+      "missatge": "«El doble» és multiplicar per 2, «la meitat» és dividir per 2, «el triple» és multiplicar per 3.",
+      "repas": [], "cb": ["OPERACIO"]
+    },
+    "ALG_POTENCIA_PRODUCTE": {
+      "nom": "x² confós amb 2x",
+      "desc": "Llegeix una potència com un producte pel seu exponent.",
+      "missatge": "x² és x · x, no 2 · x. Prova-ho amb x = 3: dona 9, no 6.",
+      "repas": ["POTENCIA_COM_PRODUCTE"], "cb": []
+    },
+    "ALG_SUBST_SENSE_PARENTESI": {
+      "nom": "Substitució sense parèntesi",
+      "desc": "Substitueix un valor negatiu sense posar-lo entre parèntesis i en perd el signe.",
+      "missatge": "Quan substitueixis la lletra per un nombre negatiu, posa'l sempre entre parèntesis.",
+      "repas": [], "cb": []
+    },
+    "ALG_TERMES_NO_SEMBLANTS": {
+      "nom": "Termes no semblants",
+      "desc": "Suma termes que no són semblants: x amb nombres, o x² amb x.",
+      "missatge": "Només es poden ajuntar els termes que tenen exactament la mateixa part de lletres.",
+      "repas": ["TERMES_NO_REDUITS"], "cb": []
+    },
+    "ALG_COEF_SIGNE": {
+      "nom": "Coeficients mal sumats",
+      "desc": "Suma els coeficients dels termes semblants sense respectar-ne el signe.",
+      "missatge": "Suma els coeficients un per un, cadascun amb el seu signe. Recorda que x vol dir 1x.",
+      "repas": ["AGRUPACIO_TERMES_MAL"], "cb": ["CALCUL"]
+    },
+    "ALG_DISTRIB_INCOMPLETA": {
+      "nom": "Parèntesi mal tret",
+      "desc": "En treure un parèntesi amb lletres, només multiplica el primer terme.",
+      "missatge": "El nombre de fora multiplica tots els termes de dins: 3(x − 2) = 3x − 6.",
+      "repas": ["PARENTESI_NO_DISTRIBUIT", "DISTRIBUCIO_INCOMPLETA"], "cb": []
+    },
+    "EQ_SOLUCIO_UN_MEMBRE": {
+      "nom": "Comprovació a mitges",
+      "desc": "Per comprovar una solució, calcula només un membre, o accepta un valor que fa que els dos membres donin diferent.",
+      "missatge": "Un nombre és solució si, en substituir-lo, els DOS membres donen el mateix.",
+      "repas": [], "cb": ["PASSOS"]
+    },
+    "EQ_TRANSPOSICIO_SIGNE": {
+      "nom": "Transposició sense canvi de signe",
+      "desc": "Passa un terme a l'altre membre sense fer-li l'operació contrària.",
+      "missatge": "Un terme que suma passa a l'altre costat restant, i el que resta passa sumant.",
+      "repas": ["SIGNE_TERME_INDEPENDENT"], "cb": []
+    },
+    "EQ_OPERACIO_INVERSA": {
+      "nom": "Operació inversa equivocada",
+      "desc": "Per aïllar la x en ax = b, resta a en lloc de dividir-hi, o divideix al revés (a/b).",
+      "missatge": "Si la x està multiplicada, passa a l'altre costat dividint: 3x = 12 → x = 12 : 3.",
+      "repas": [], "cb": ["OPERACIO"]
+    },
+    "EQ_SIGNE_COEFICIENT": {
+      "nom": "Coeficient negatiu",
+      "desc": "En dividir per un coeficient negatiu (−x = −3, −2x = 6), perd el signe del resultat.",
+      "missatge": "−x vol dir −1 · x. Divideix els dos membres per −1 (o pel coeficient) amb la regla dels signes.",
+      "repas": ["SIGNE_QUOCIENT"], "cb": []
+    },
+    "EQ_FRACCIO_COEF": {
+      "nom": "Coeficient fraccionari",
+      "desc": "En ½x = 4, divideix 4 per 2 en lloc de multiplicar-lo per 2.",
+      "missatge": "½x = 4 vol dir que la meitat de x és 4: per tant, x és el doble de 4.",
+      "repas": [], "cb": []
+    },
+    "EQ_X_SEGON_MEMBRE": {
+      "nom": "La x al segon membre",
+      "desc": "Quan la x és a la dreta del signe igual, l'aïlla com si estigués a l'esquerra però s'equivoca de signe o d'operació.",
+      "missatge": "No importa a quin costat sigui la x: aïlla-la igual. 3 = 3 − 2x és el mateix que 3 − 2x = 3.",
+      "repas": [], "cb": []
+    },
+    "EQ_AILLAMENT_INCOMPLET": {
+      "nom": "Aïllament incomplet",
+      "desc": "S'atura abans d'acabar: dona com a solució el valor de 2x en lloc del de x.",
+      "missatge": "Encara no has acabat: la x ha de quedar sola. Comprova la solució substituint-la.",
+      "repas": ["AILLAMENT_INCOMPLET"], "cb": ["PASSOS"]
+    },
+    "EQ_TIPUS_SOLUCIONS": {
+      "nom": "Equació sense solució o amb infinites",
+      "desc": "Davant de 0x = 5 o 0x = 0 diu que la solució és x = 0, o confon «cap solució» amb «infinites».",
+      "missatge": "0x = 5 no té solució (cap nombre per 0 dona 5); 0x = 0 en té infinites (qualsevol nombre per 0 dona 0).",
+      "repas": ["COMPATIBLE_INCOMPATIBLE_CONFOSOS"], "cb": []
+    },
+    "EQ_PLANTEIG": {
+      "nom": "Plantejament equivocat",
+      "desc": "L'equació no correspon a l'enunciat: relació invertida, dada mal posada o incògnita mal definida.",
+      "missatge": "Comprova l'equació amb la frase de l'enunciat: si poses la solució a l'enunciat, quadra?",
+      "repas": [], "cb": ["LLEGIR", "DADES"]
+    },
+    "EQ_RESPOSTA_CONTEXT": {
+      "nom": "Resposta fora de context",
+      "desc": "Respon amb el valor de la incògnita quan es pregunta per una altra quantitat, o accepta una solució que no té sentit (una edat negativa).",
+      "missatge": "Torna a llegir què et pregunten i mira si la resposta té sentit en la situació.",
+      "repas": ["ARRODONIMENT_CONTEXT"], "cb": ["LLEGIR"]
+    },
+    "SIS_UNA_EQUACIO": {
+      "nom": "Només una equació",
+      "desc": "Accepta com a solució d'un sistema un parell que compleix només una de les equacions.",
+      "missatge": "La solució d'un sistema ha de complir les DUES equacions alhora.",
+      "repas": [], "cb": []
+    },
+    "SIS_COORDENADES_INVERTIDES": {
+      "nom": "x i y intercanviades",
+      "desc": "Dona la solució (y, x) en lloc de (x, y).",
+      "missatge": "En un parell (a, b), el primer nombre és el valor de x i el segon el de y.",
+      "repas": [], "cb": []
+    },
+    "SIS_SUBSTITUCIO": {
+      "nom": "Substitució mal feta",
+      "desc": "Substitueix l'expressió aïllada sense parèntesis, o a la mateixa equació d'on l'ha aïllada.",
+      "missatge": "Posa l'expressió aïllada entre parèntesis i substitueix-la a l'ALTRA equació.",
+      "repas": ["SUBSTITUCIO_MAL_FETA"], "cb": []
+    },
+    "SIS_SEGONA_INCOGNITA": {
+      "nom": "Segona incògnita",
+      "desc": "Troba bé la primera incògnita però s'equivoca en calcular la segona.",
+      "missatge": "Amb la primera incògnita trobada, substitueix-la amb cura i comprova el parell a les dues equacions.",
+      "repas": ["SUBSTITUCIO_MAL_FETA"], "cb": ["PASSOS"]
+    },
+    "SIS_REDUCCIO_UN_MEMBRE": {
+      "nom": "Multiplica només un membre",
+      "desc": "En preparar la reducció, multiplica només un membre de l'equació, o no tots els termes.",
+      "missatge": "Quan multipliques una equació, multiplica TOTS els termes dels dos membres.",
+      "repas": [], "cb": []
+    },
+    "SIS_REDUCCIO_SUMA_RESTA": {
+      "nom": "Suma o resta equivocada",
+      "desc": "Suma les equacions quan els coeficients són iguals (o resta quan són oposats), i la incògnita no s'anul·la.",
+      "missatge": "Si els coeficients són oposats, suma les equacions; si són iguals, resta-les.",
+      "repas": [], "cb": []
+    },
+    "SIS_TIPUS": {
+      "nom": "Tipus de sistema",
+      "desc": "Confon rectes paral·leles (cap solució) amb rectes coincidents (infinites solucions).",
+      "missatge": "Rectes que es tallen: una solució. Paral·leles: cap. La mateixa recta: infinites.",
+      "repas": ["COMPATIBLE_INCOMPATIBLE_CONFOSOS"], "cb": []
+    },
+    "GEN_CALCUL": {
+      "nom": "Error de càlcul",
+      "desc": "El procediment és bo, però falla una operació concreta.",
+      "missatge": "El camí és bo: repassa les operacions una a una.",
+      "repas": ["ARITMETICA_PAS_INTERMEDI"], "cb": ["CALCUL"]
+    },
+    "GEN_ALTRE": {
+      "nom": "Altre",
+      "desc": "Error no catalogat.",
+      "missatge": "Torna-ho a mirar amb calma, pas a pas.",
+      "repas": [], "cb": []
+    }
+  }
+}

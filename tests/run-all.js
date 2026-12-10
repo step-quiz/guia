@@ -1,4 +1,4 @@
-// Runs every test of the repository. For now: integrity of the skill graph.
+// Runs every test of the repository: integrity of the skill graph and of the error catalog.
 // Usage (from the repository root): node tests/run-all.js
 "use strict";
 const fs = require("fs");
@@ -16,9 +16,11 @@ const CURSOS = new Set(["primaria", "1eso", "2eso", "3eso", "4eso"]);
 for (const s of skills) {
   if (ids.has(s.id)) fail(`duplicated id: ${s.id}`);
   ids.set(s.id, s);
-  for (const k of ["id", "title", "desc", "domain", "curs", "sentit"]) {
+  for (const k of ["id", "title", "domain", "curs", "sentit"]) {
     if (typeof s[k] !== "string" || !s[k].trim()) fail(`${s.id}: missing field ${k}`);
   }
+  if (!Array.isArray(s.checks) || s.checks.length < 2 || s.checks.some((c) => typeof c !== "string" || !c.trim()))
+    fail(`${s.id}: needs at least 2 non-empty checks`);
   if (!DOMAINS.has(s.domain)) fail(`${s.id}: unknown domain ${s.domain}`);
   if (!CURSOS.has(s.curs)) fail(`${s.id}: unknown curs ${s.curs}`);
   // recu sabers are ids of recu/assets/js/mapa.js: <curs>-<sentit abbreviation>-<name>.
@@ -37,8 +39,17 @@ function visit(id, trail) {
 }
 for (const s of skills) visit(s.id, []);
 
+// Error catalog: every code has its internal name and description, the message for the student, and the mapping
+// lists for repas tags and cb codes.
+const errs = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "errors.json"), "utf8")).errors;
+for (const [code, e] of Object.entries(errs)) {
+  for (const k of ["nom", "desc", "missatge"]) if (typeof e[k] !== "string" || !e[k].trim()) fail(`error ${code}: missing ${k}`);
+  if (!Array.isArray(e.repas) || !Array.isArray(e.cb)) fail(`error ${code}: repas and cb must be lists`);
+}
+
 if (errors.length) {
   console.error(errors.map((e) => "✗ " + e).join("\n"));
   process.exit(1);
 }
-console.log(`Tot correcte: ${skills.length} destreses, graf sense cicles.`);
+console.log(`Tot correcte: ${skills.length} destreses, graf sense cicles; ${Object.keys(errs).length} codis d'error.`);
+require("./maqueta.js");
