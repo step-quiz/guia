@@ -40,8 +40,9 @@ There is no engine, UI, `resources.json` or `content/dialogs/` yet. The sibling 
 
 ## 4. The mock and its review loop (the current task)
 
-- **Published artifact:** «Guia: maqueta del primer dia amb la Maryam», https://claude.ai/artifact/LHkuos8pjcVFezgqGgWcp5
-  - slug `9c34987c-ef49-4fda-93ec-67038ec7576e`, version `1796932178-80f3`, owned by David's account.
+- **Published artifact:** «Guia: maqueta del primer dia amb la Maryam», https://claude.ai/artifact/SCY5DWZWgTDRqk7G2ERJhT
+  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796935110-98f0`, owned by David's account. Republished on
+    2026-12-10 because the previous artifact (slug `9c34987c-…`) was no longer reachable; its comments were not carried over.
   - Its contents are byte-identical to `prototip/maqueta.html` (checked).
   - Verified: the script parses; there is no identifier named `claude`; with `window.claude` stubbed, a scripted path
     runs to the end with 0 page errors; the graph check passes.
@@ -64,13 +65,6 @@ There is no engine, UI, `resources.json` or `content/dialogs/` yet. The sibling 
   5. Republish the artifact with `publish_version`, using the live version as `base_version` (`get_artifact` gives it).
      The db declaration carries over.
   6. Commit.
-
-  **Artifacts are private to the account that published them.** A session on another claude.ai account gets
-  «not found» for this slug and cannot read or write its db. In that case, publish a new copy from
-  `prototip/maqueta.html` with `publish_files` and declare the db again (`declare_capabilities`). Then use the new
-  slug and give David the new link. The original artifact had no comments, so nothing is lost.
-  Pushing to this repo also needs a GitHub connection with write access to the `step-quiz` org. Without it, deliver
-  a ZIP for `_uploads/`.
 
   If the artifact has gone, `publish_files` with `prototip/maqueta.html` creates a new one. Declare the db again
   (`declare_capabilities`).
