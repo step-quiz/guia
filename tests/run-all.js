@@ -1,0 +1,44 @@
+// Runs every test of the repository. For now: integrity of the skill graph.
+// Usage (from the repository root): node tests/run-all.js
+"use strict";
+const fs = require("fs");
+const path = require("path");
+
+const errors = [];
+const fail = (m) => errors.push(m);
+
+const graph = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "skills.json"), "utf8"));
+const skills = graph.skills;
+const ids = new Map();
+const DOMAINS = new Set(["aritmetica", "algebra", "mesura", "geometria", "estadistica"]);
+const CURSOS = new Set(["primaria", "1eso", "2eso", "3eso", "4eso"]);
+
+for (const s of skills) {
+  if (ids.has(s.id)) fail(`duplicated id: ${s.id}`);
+  ids.set(s.id, s);
+  for (const k of ["id", "title", "desc", "domain", "curs", "sentit"]) {
+    if (typeof s[k] !== "string" || !s[k].trim()) fail(`${s.id}: missing field ${k}`);
+  }
+  if (!DOMAINS.has(s.domain)) fail(`${s.id}: unknown domain ${s.domain}`);
+  if (!CURSOS.has(s.curs)) fail(`${s.id}: unknown curs ${s.curs}`);
+  // recu sabers are ids of recu/assets/js/mapa.js: <curs>-<sentit abbreviation>-<name>.
+  for (const r of s.recu || []) if (!/^[0-9]eso(-apl|-aca)?-[a-z]+-[a-z0-9-]+$/.test(r)) fail(`${s.id}: bad recu id ${r}`);
+}
+
+// Every prerequisite exists, and the graph has no cycles (depth-first search with colours).
+for (const s of skills) for (const p of s.prereq) if (!ids.has(p)) fail(`${s.id}: unknown prerequisite ${p}`);
+const colour = new Map();
+function visit(id, trail) {
+  if (colour.get(id) === "done") return;
+  if (colour.get(id) === "open") return fail(`cycle: ${[...trail, id].join(" → ")}`);
+  colour.set(id, "open");
+  for (const p of (ids.get(id) || { prereq: [] }).prereq) visit(p, [...trail, id]);
+  colour.set(id, "done");
+}
+for (const s of skills) visit(s.id, []);
+
+if (errors.length) {
+  console.error(errors.map((e) => "✗ " + e).join("\n"));
+  process.exit(1);
+}
+console.log(`Tot correcte: ${skills.length} destreses, graf sense cicles.`);

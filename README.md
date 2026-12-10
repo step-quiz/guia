@@ -1,2 +1,19 @@
 # guia
-Una guia per a l'alumnat de tots els recursos per practicar Matemàtiques de step-quiz.net
+
+A guide for students to all the Step Quiz resources for practising Mathematics (step-quiz.net and its sibling sites).
+
+**Status:** design phase. Nothing is served yet. The design is in [`ARCHITECTURE.md`](ARCHITECTURE.md), and the
+prototype skill graph is in [`content/skills.json`](content/skills.json).
+
+**What it will be:** a static site at `guia.step-quiz.net` with a tutor, Maryam (named after Maryam Mirzakhani).
+Every day the student opens it and picks 20, 40 or 60 minutes. Maryam remembers what the student has done, what is
+missing and what they want to improve, and proposes the day's path one step at a time, using activities from
+step-quiz.net, repas, llibre, calc and cb.
+
+## Tests
+
+```
+node tests/run-all.js
+```
+
+Checks `content/skills.json`: unique ids, required fields, existing prerequisites, no cycles, well-formed `recu` saber ids.
