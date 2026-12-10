@@ -39,13 +39,12 @@ primary-level roots (e.g. dividing by 1000, km↔cm) because deep gaps are real 
 content/   (JSON, hand-authored, reviewed by David)      ← what exists
   skills.json        skill graph (nodes + prerequisite edges)
   resources.json     catalog of activities in sibling sites, per skill [R2]
-  probes/*.json      tutor-native one-screen questions (MCQ), per skill
   errors.json        error-code catalog (shared vocabulary) [A3]
-  dialogs/*.json     conversation scripts (graph of turns) [D1]
+  dialogs/*.json     conversation graph: the tutor's own content [D1]
 
 js/engine/ (pure ES modules, no DOM)                      ← what to do
   model.js           learner model: read/update, schema version, migrations
-  evidence.js        turns raw results (probe answers, returns) into evidence records
+  evidence.js        turns raw results (activity returns, self-reports) into evidence records
   mastery.js         skill state machine + calibration (self-report vs accuracy) [S3]
   conversation.js    walks a dialog script over a subgraph of skills [D1]
   planner.js         builds today's session for 20/40/60 min [S1]
@@ -84,16 +83,16 @@ Dependency rule: `ui → voice → engine ← io`. The engine never imports `io`
   "domain": "algebra",
   "checks": ["Resoldre equacions amb termes en x als dos membres: 3x − 4 = x + 6.",
              "Reconèixer una equació sense solució o amb infinites solucions."],
-  "probes": ["p.eq1.dos-membres.1", "p.eq1.dos-membres.2", "p.eq1.dos-membres.3"],
   "errors": ["EQ_transposicio_signe", "ENT_signe_resta"] }
 ```
 
 - `title` is **student-facing and shown verbatim**: on the skill map, in the end-of-session summary («Avui has
   millorat: …») and in «Demà: …». Plain words for a 2n–4t ESO student. Changing it changes no behaviour.
-- `checks` are **internal** (never shown to students; later visible in the teacher view [P2]). Each check is one kind
-  of question; the skill's probes must cover every check, and mastery (§5.1) is measured on probes spread across the
-  checks. Changing a check changes which questions get written and what "mastered" means.
-- The engine uses only `id`, `prereq`, `domain` and the probe/resource links: no text is ever parsed.
+- `checks` are **internal** (never shown to students; later visible in the teacher view [P2]). They say what
+  mastering the skill means. Each check must be covered by at least one sibling activity in `resources.json`, and the
+  planner chooses activities so that, over the sessions, every check gets measured. Changing a check changes which
+  activities are needed.
+- The engine uses only `id`, `prereq`, `domain` and the resource links: no text is ever parsed.
 
 - `recu`: the backbone is `recu/assets/js/mapa.js` (the departmental *Repartiment de continguts ESO 2025-26*,
   course → sentit → saber). A tutor skill is a **finer** node inside one saber; every skill points to its saber(s), so
@@ -123,53 +122,55 @@ Dependency rule: `ui → voice → engine ← io`. The engine never imports `io`
 | `llibre` | `explain` (when the student says "no ho vaig entendre" / "no ho he fet mai") | no: «Ho has fet?» only [R3] |
 | `calc` | `calc` (when the error is a calculator error, or before a computation-heavy skill) | no [R3] |
 | `cb` | `apply` (real competency-test items; has its own `errors.json`) | later |
-| `recu` | content source: its generators (`tools/genera.js`) can feed tutor probes | n/a |
+| `recu` | content source: its curricular map is the backbone of the skill graph | n/a |
 
 The catalog lives in this repo at first; later each sibling may export its own `cataleg-tutor.json` and a test will
 check that every URL still exists [R2].
 
-### 3.3 Probes — `content/probes/*.json`
+### 3.3 Measurement is delegated (no question bank of its own)
 
-One-screen MCQ owned by the tutor (used in conversations and reviews, where a full activity is too long). **Generated**
-by `tools/preguntes.py`, never edited by hand: the script verifies every numeric answer with sympy (the correct option
-equals the truth, no wrong option does) and refuses unknown error codes or checks with fewer than two probes.
-
-```json
-{ "id": "alg.eq1.dos-membres.1.1", "skill": "alg.eq1.dos-membres", "check": 1,
-  "stem": "Resol: 3x − 4 = x + 6",
-  "options": ["x = 5", "x = 1", "x = 10", "x = 5/2"],
-  "errors": [null, "EQ_TRANSPOSICIO_SIGNE", "EQ_AILLAMENT_INCOMPLET", "ALG_COEF_SIGNE"],
-  "auto": true }
-```
-
-- `options[0]` is always the correct one; the UI shuffles at display time.
-- `check` (1-based) ties the probe to one line of the skill's `checks`; mastery (§5.1) samples across checks.
-- `auto: false` marks conceptual questions that sympy cannot verify; they are reviewed by hand.
-- Texts are plain Unicode (−, ·, x², ½) for the prototype; KaTeX can come later without changing the format.
+The tutor never asks maths questions of its own. Every mathematical measurement happens in a sibling site, which
+already does it better (`repas`: 1029 items with diagnostic distractors; `step-quiz.net`: step by step; `cb`: real
+competency items), and comes back through the return protocol (§7) with a score and error codes. A first draft of a
+tutor-owned MCQ bank was written and discarded on review: it duplicated the siblings at a lower quality, and its
+padding options ("No es pot saber") were not real misconceptions. Do not reintroduce one.
 
 ### 3.4 Error catalog — `content/errors.json` [A3]
 
 Codes `<AREA>_<misconception>` (`ENT_`, `ALG_`, `EQ_`, `SIS_`, `GEN_`), in the style of `tutor-div`. Each entry has
-`nom` and `desc` (internal), `missatge` (**shown to the student** after choosing a wrong option: one short sentence),
+`nom` and `desc` (internal), `missatge` (**shown to the student** when Maryam comments on a returned result: one short sentence, e.g. «Has fallat les dues restes d'un negatiu»),
 and two mapping lists, `repas` (tags of `repas/tools/tax`) and `cb` (codes of `cb/errors.json`), so that results coming
 back from those sites land in the same vocabulary. A gap is stored as **(skill, error code)**, not just "skill failed".
 
-### 3.5 Dialog scripts — `content/dialogs/*.json` [D1]
+### 3.5 Conversation graph — `content/dialogs/*.json` [D1]
 
-A dialog is a small graph of turns. A turn is one of:
+This is the tutor's own content. Maryam **converses and routes**: the options the student picks are **ways of
+describing themselves**, never answers to a maths question. A conversation is a graph of nodes (Maryam's turns) and
+edges (the student's choices, or the outcome of an activity); one student's path through it is a **subgraph**.
+
+A node is one of:
 
 - `say` — one short message, one button («D'acord»).
-- `choose` — one question, 2–4 short phrases to pick (never emoji faces) [S5].
-- `self` — the four self-report answers taken from `repas` (`domino`, `oblidat`, `no_entes`, `mai`).
-- `probe` — one probe; the next turn depends on correct / error code.
+- `choose` — one question about the student, 2–4 short phrases (never emoji faces) [S5]: «La resolc sense problemes»,
+  «Començo, però m'embolico», «No sé per on començar».
+- `self` — the four self-report answers taken from `repas` (`domino`, `oblidat`, `no_entes`, `mai`) about one skill.
+- `activity` — Maryam proposes one sibling activity («5 exercicis d'enters, uns 8 minuts»); the student accepts or
+  declines; on return, the edges branch on the score and the error codes (§7).
 - `goto` — jump by condition on the learner model.
 
-The walk over a dialog is a **path through a subgraph of the skill graph**: on failure descend to a prerequisite, on
-success climb or stop. Hard stop after N turns (default 8) or ~12 minutes; the rest is deferred to the next day. The
-student may close at any time; the conversation resumes where it was.
+Each `choose`/`self` edge carries **hypotheses**: it raises or lowers the suspicion of a gap in some skills (e.g.
+«M'embolico amb els signes negatius» → suspect `ent.suma-resta`, `ent.mult-div`). An `activity` node turns a hypothesis
+into evidence. The skill graph says where the conversation may descend (from equations to integers) and the
+conversation never leaves it.
 
-Phase 2 replaces `say`/`choose` text with LLM output and allows free-text answers, interpreted into the same codes;
-the script structure stays.
+Example path (first day): «Què esteu fent a classe?» → *Equacions* → «Quan veus 3x − 4 = x + 6, què et passa?» →
+*Començo, però m'embolico* → «On t'embolices més sovint?» → *Amb els signes negatius* → activity: 5 integer exercises
+on step-quiz.net → returns 3/5, two `ENT_RESTA_NEGATIU` → «Has fallat les dues restes d'un negatiu, com 3 − (−4). Això
+explica part de l'embolic amb les equacions. Avui hi dediquem 10 minuts?»
+
+Hard stop after N nodes (default 8) or ~12 minutes; the rest is deferred to the next day. The student may close at any
+time; the conversation resumes where it was. Phase 2 lets the student also write free text, which an LLM maps onto the
+same edges; the graph structure stays.
 
 ## 4. Learner model (the memory)
 
@@ -197,14 +198,14 @@ One JSON object, key `guia:v1` in `localStorage`, with `schema` for migrations:
 ### 5.1 Mastery and calibration [S3]
 
 - `mastered` = ≥ 80 % on two different days, without having opened the worked solution.
-- Calibration: each time the student self-reports `domino` and then answers, `calib` records whether they agreed.
-  Reliability r = agree / total (only after ≥ 5 cases). If r ≥ 0.8, a `domino` self-report plus one correct probe is
+- Calibration: each time the student self-reports `domino` and then does an activity on that skill, `calib` records whether they agreed.
+  Reliability r = agree / total (only after ≥ 5 cases). If r ≥ 0.8, a `domino` self-report plus one sibling activity ≥ 80 % is
   accepted as `mastered` on a single day (the spaced review confirms it later). A sincere, consistent student moves
   faster; an over-confident one gets the normal path.
 
 ### 5.2 Spaced review [S2]
 
-Mastered skills return at +2, +7, +21, +60 days (`step` 0..3). A review is one probe, not an activity. A failed review
+Mastered skills return at +2, +7, +21, +60 days (`step` 0..3). A review is one short sibling activity (≈ 5 min, few items). A failed review
 puts the skill back to `learning` with the error code recorded.
 
 ### 5.3 Session planner [S1]
@@ -239,9 +240,7 @@ The engine only emits intents; narrator and UI render them. This is the seam for
 { t: "say", key: "welcome.first" , vars: {...} }
 { t: "choose", key: "close.feeling", options: ["bé","encallat","dificil","facil"] }
 { t: "self", skill }
-{ t: "probe", id }
-{ t: "activity", resource, minutes, token }
-{ t: "review", probe }
+{ t: "activity", resource, minutes, token, purpose: "check" | "practice" | "review" | "explain" }
 { t: "summary", improved: [...], tomorrow: skill }
 ```
 
@@ -276,7 +275,8 @@ Target ≤ 200 characters for the prototype. Text only, no QR [A4]. The skill or
 
 ## 10. Tests
 
-`node tests/run-all.js`: graph is a DAG, every skill has ≥ 3 probes and ≥ 1 resource, every error code exists,
+`node tests/run-all.js`: graph is a DAG, every check is covered by ≥ 1 resource, every error code exists, every dialog edge
+leads to an existing node and stays inside the skill graph,
 planner never exceeds minutes, mastery and review state transitions, codec round-trip and old-code compatibility,
 `retorn.js` rejects wrong tokens, `VERSIO` in sync. Plus ESLint/Prettier as in `operacions`.
 

@@ -37,8 +37,10 @@ browser, portable by a continuation code. Phase 1 has no AI; the code is built s
 **Read first:** `ARCHITECTURE.md` (design reference; status: draft 0, no code yet). `content/skills.json` is the skill
 graph of the prototype (algebraic language → linear equation → linear systems).
 
-- **Axioms:** never overwhelming (one question per screen); deterministic engine, replaceable narrator; no backend,
-  no personal data; the engine is pure (no DOM) and tested with node.
+- **Axioms:** never overwhelming (one question per screen); Maryam converses and routes, she never asks maths
+  questions of her own: every measurement happens in a sibling site and comes back (`ARCHITECTURE.md` §3.3, §3.5);
+  deterministic engine, replaceable narrator; no backend, no personal data; the engine is pure (no DOM) and tested
+  with node.
 - **Process:** propose before implementing and wait for David's OK. Many open points → review artifact; texts for
   students → sentence-by-sentence review artifact (see his preferences).
 - **Questions to David:** always with the multiple-choice dialog (AskUserQuestion).
