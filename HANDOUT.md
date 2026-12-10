@@ -45,7 +45,7 @@ There is no engine or UI yet. The sibling repos are untouched.
 ## 4. The mock and its review loop
 
 - **Published artifact:** «Guia: maqueta del primer dia amb la Maryam», https://claude.ai/artifact/SCY5DWZWgTDRqk7G2ERJhT
-  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796941726-0df4`, owned by David's account. Republished on
+  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796942108-7c74`, owned by David's account. Republished on
     2026-12-10 because the previous artifact (slug `9c34987c-…`) was no longer reachable; its comments were not carried over.
   - Its contents are byte-identical to `prototip/maqueta.html` (checked). David validated the conversation on
     2026-12-10; the loop below stays available for later rounds (new dialogs, text tweaks).
@@ -67,6 +67,9 @@ There is no engine or UI yet. The sibling repos are untouched.
     of an unwalked edge). Edge keys: `<node>-o<i>` (option), `<node>-r<i>` (activity result), `<node>-no` («Ara no»).
     Keys are positional: after reordering or removing options/results in the dialog, delete the affected `visites` docs.
   - Texts compare equal when they differ only in real newline vs `\n` mark (`igual()`), so applied edits need no cleanup.
+  - `revisar/<nodeId>` holds `{motiu, fet}`, written by Claude **every time Claude changes a student-facing text on its
+    own** (David asked not to have to hunt for them). The page lists the pending ones at the top («Per revisar», with
+    «Ves-hi» and «Està bé», which sets `fet: true`) and rings them on the map.
   - `replica/<nodeId>` and `replica/_general` hold `{text}`, written by Claude. The page shows them as «Resposta de Claude».
 - **Resources:** the page also embeds `content/resources.json` (`id="recursos"`) and shows each activity's real URL.
 - **Map:** the section «Mapa del graf» at the bottom of the mock is an SVG drawn by `prototip/mapa.py` from the dialog

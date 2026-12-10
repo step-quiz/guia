@@ -91,6 +91,9 @@ details{margin-top:10px}summary{cursor:pointer;font:700 13.5px "Schibsted Grotes
 #mapaSvg .edge path{stroke:var(--mut);stroke-opacity:.55;stroke-width:1.3}#mapaSvg .edge polygon{fill:var(--mut);stroke:var(--mut);opacity:.55}#mapaSvg .edge text{fill:var(--mut)}
 #mapaSvg .edge.vist path{stroke:var(--g);stroke-opacity:1;stroke-width:2.2}#mapaSvg .edge.vist polygon{fill:var(--g);stroke:var(--g);opacity:1}#mapaSvg .edge.vist text{fill:var(--g);font-weight:700}
 #mapaSvg .stub text{fill:var(--mut);font-style:italic}
+.revPn{border:2px solid var(--v);background:var(--vs)}.revPn h2{color:var(--v)}
+#revL li{flex-wrap:wrap}#revL .bt{display:flex;gap:6px;flex:none}
+#mapaSvg .nd.revisa path{stroke:var(--v);stroke-width:4;stroke-dasharray:6 3}
 .canvis{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
 .canvis li{border-bottom:1px solid var(--line);padding-bottom:6px}.canvis b{font:700 12.5px ui-monospace,monospace}
 .canvis .o{color:var(--mut);text-decoration:line-through}.canvis:empty::after{content:"Cap, de moment.";color:var(--mut)}
@@ -106,6 +109,7 @@ details{margin-top:10px}summary{cursor:pointer;font:700 13.5px "Schibsted Grotes
 <section aria-label="Conversa"><div class="xat" id="xat" aria-live="polite"></div>
 <div class="ctl"><button type="button" id="enrere">← Desfés l'últim pas</button><button type="button" id="reinicia">Torna a començar</button></div></section>
 <aside>
+<div class="pn revPn" id="revPn" hidden><h2>Per revisar: <span id="revN">0</span></h2><p class="nota">Textos que Claude ha canviat. «Ves-hi» et porta al torn; si el text ja t'està bé, prem «Està bé» i desapareix de la llista.</p><ul class="pend" id="revL"></ul></div>
 <div class="pn"><h2>Revisa aquest torn</h2><p class="nota" id="nodeNom">—</p>
 <div id="txtBox"><label class="lbl" for="txt">Text de la Maryam <span class="marca" id="marca" hidden>Canviat</span></label><textarea id="txt" class="txt" placeholder="Aquest torn no té text de la Maryam"></textarea>
 <div class="peu"><span id="nParaules">0 paraules</span><button type="button" id="torna" hidden>Torna a l'original</button></div>
@@ -1167,6 +1171,14 @@ if(svgM){zoom(0);document.getElementById("zFit").addEventListener("click",()=>zo
 svgM.addEventListener("click",e=>{const g=e.target.closest("g.nd");if(!g)return;const id=g.id.slice(2);if(!G[id])return;hist.push(clone(S));S=nou();S.node=id;S.cami=id==="inici"?["inici"]:["…",id];render(false);document.getElementById("xat").scrollIntoView({block:"start"})});
 const roM=new ResizeObserver(()=>{if(ajustat)zoom(0)});roM.observe(boxM)}
 function marcaVist(k){if(vist[k])return;vist[k]=1;try{localStorage.setItem("guia-maq-vis",JSON.stringify(vist))}catch(e){}const e=ARE.find(x=>x.k===k);if(db&&e)db.doc("visites/"+k).set({de:e.de,a:e.a,primer:new Date().toLocaleString("ca-ES")}).catch(()=>{})}
+/* «Per revisar»: turns Claude changed (db revisar/<node>: {motiu, fet}). */
+const rev={};
+function pintaRev(){const ks=Object.keys(rev).filter(k=>G[k]&&!rev[k].fet);document.getElementById("revPn").hidden=!ks.length;document.getElementById("revN").textContent=ks.length;
+document.getElementById("revL").innerHTML=ks.map(k=>`<li><span><b>${esc(k)}</b> · ${esc(rev[k].motiu||"")}</span><span class="bt"><button type="button" data-ves="${esc(k)}">Ves-hi</button><button type="button" data-be="${esc(k)}">Està bé</button></span></li>`).join("");
+if(svgM)for(const g of svgM.querySelectorAll("g.nd"))g.classList.toggle("revisa",ks.includes(g.id.slice(2)))}
+document.getElementById("revL").addEventListener("click",e=>{const v=e.target.closest("button[data-ves]"),b=e.target.closest("button[data-be]");
+if(v){hist.push(clone(S));S=nou();S.node=v.dataset.ves;S.cami=["…",S.node];render(false);document.getElementById("xat").scrollIntoView({block:"start"});return}
+if(b&&rev[b.dataset.be]){const k=b.dataset.be;rev[k]={...rev[k],fet:true};pintaRev();if(db)db.doc("revisar/"+k).set({motiu:rev[k].motiu||"",fet:true}).catch(()=>{})}});
 document.getElementById("pend").addEventListener("click",e=>{const b=e.target.closest("button[data-ves]");if(!b)return;hist.push(clone(S));S=nou();S.node=b.dataset.ves;S.cami=["…",S.node];render(false);document.getElementById("xat").scrollIntoView({block:"start",behavior:"auto"})});
 try{Object.assign(vist,JSON.parse(localStorage.getItem("guia-maq-vis")||"{}"))}catch(e){}
 /* Comments per node, saved in the artifact's database so Claude can read them. */
@@ -1233,6 +1245,7 @@ for(const[k,v]of Object.entries(srv))if(!pendT.has(k))ed[k]=v;marcaTxt()},()=>{}
 let firstV=true;d.collection("visites").onSnapshot(q=>{if(q.metadata&&q.metadata.fromCache)return;const srv=new Set(q.docs.map(x=>x.id));
 if(firstV){firstV=false;for(const k of Object.keys(vist))if(!srv.has(k)){vist[k]=0;marcaVist(k)}}
 for(const k of srv)vist[k]=1;cobertura()},()=>{});
+d.collection("revisar").onSnapshot(q=>{q.docs.forEach(x=>{const v=x.data();rev[x.id]={motiu:String(v.motiu||""),fet:!!v.fet}});pintaRev()},()=>{});
 d.collection("replica").onSnapshot(q=>{q.docs.forEach(x=>{reps[x.id]=x.data().text||""});document.getElementById("repG").textContent=reps._general||"";carregaCom()},()=>{})}).catch(()=>{clearTimeout(to);sense()})}else{clearTimeout(to);sense()}
 }
 </script>
