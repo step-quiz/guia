@@ -173,12 +173,10 @@
       "type": "activity",
       "text": "Ho mirem? Et proposo 5 exercicis de llenguatge algebraic a step-quiz.net. Si t'encalles, et mostra la resolució pas a pas.",
       "activity": {
-        "app": "operacions",
-        "url": "https://step-quiz.net/llenguatge-algebraic.html?totaloperations=5&totalsessions=1",
+        "resource": "op.llenguatge-algebraic",
         "label": "Llenguatge algebraic · 5 exercicis · uns 10 minuts",
         "minutes": 10,
-        "purpose": "check",
-        "returns": true
+        "purpose": "check"
       },
       "results": [
         {
@@ -260,12 +258,10 @@
       "type": "activity",
       "text": "Magnífic, doncs ara resoldràs unes equacions.\\n\\bRecorda\\b: si no et surten, no et preocupis, perquè estem aquí per millorar.",
       "activity": {
-        "app": "operacions",
-        "url": "https://step-quiz.net/equacions.html?nivell=2&totaloperations=5&totalsessions=1",
+        "resource": "op.equacions.n2",
         "label": "Equacions de 1r grau · 5 equacions · uns 8 minuts",
         "minutes": 8,
-        "purpose": "check",
-        "returns": true
+        "purpose": "check"
       },
       "results": [
         {
@@ -330,14 +326,12 @@
     },
     "actRestaNeg": {
       "type": "activity",
-      "text": "Primer veuràs un exemple resolt sencer, i després en faràs tu uns quants.",
+      "text": "Ara en faràs uns quants tu. Si t'encalles, prem «Mira com es resol» i veuràs una operació semblant resolta pas a pas.",
       "activity": {
-        "app": "operacions",
-        "url": "https://step-quiz.net/enters.html?nivell=2&totaloperations=5&totalsessions=1&esvaiment=1&inici=0",
-        "label": "Nombres enters · amb un exemple sencer · uns 10 minuts",
+        "resource": "op.enters",
+        "label": "Nombres enters · 5 operacions · uns 10 minuts",
         "minutes": 10,
-        "purpose": "practice",
-        "returns": true
+        "purpose": "practice"
       },
       "results": [
         {
@@ -401,12 +395,10 @@
       "type": "activity",
       "text": "Et proposo 5 equacions de dos passos a step-quiz.net. Si t'encalles, et mostra la resolució pas a pas.",
       "activity": {
-        "app": "operacions",
-        "url": "https://step-quiz.net/equacions.html?nivell=1&totaloperations=5&totalsessions=1",
+        "resource": "op.equacions.n1",
         "label": "Equacions de 1r grau · 5 equacions · uns 10 minuts",
         "minutes": 10,
-        "purpose": "practice",
-        "returns": true
+        "purpose": "practice"
       },
       "results": [
         {
@@ -454,12 +446,10 @@
       "type": "activity",
       "text": "Mirem com treus els parèntesis: 5 exercicis d'expressions algebraiques a step-quiz.net.",
       "activity": {
-        "app": "operacions",
-        "url": "https://step-quiz.net/expressions-algebraiques.html?nivell=1&totaloperations=5&totalsessions=1",
+        "resource": "op.expressions.distributiva",
         "label": "Expressions algebraiques · 5 exercicis · uns 8 minuts",
         "minutes": 8,
-        "purpose": "check",
-        "returns": true
+        "purpose": "check"
       },
       "results": [
         {
@@ -518,14 +508,12 @@
     },
     "actRepas": {
       "type": "activity",
-      "text": "Doncs ho mirem junts. Et proposo 6 equacions curtes a repas: cada vegada que t'equivoquis, et dirà què ha passat.",
+      "text": "Doncs ho mirem junts. Et proposo unes quantes equacions curtes a repas: cada vegada que t'equivoquis, et dirà què ha passat.",
       "activity": {
-        "app": "repas",
-        "url": "https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau",
-        "label": "Repàs · equacions de primer grau · 6 exercicis · uns 10 minuts",
+        "resource": "repas.full5.primer_grau",
+        "label": "Repàs · equacions de primer grau · uns 10 minuts",
         "minutes": 10,
-        "purpose": "check",
-        "returns": true
+        "purpose": "check"
       },
       "results": [
         {
@@ -653,14 +641,12 @@
     },
     "actProb": {
       "type": "activity",
-      "text": "Et proposo 4 problemes curts a repas. Cada vegada que t'equivoquis, et dirà què ha passat.",
+      "text": "Et proposo uns quants problemes curts a repas. Cada vegada que t'equivoquis, et dirà què ha passat.",
       "activity": {
-        "app": "repas",
-        "url": "https://repas.step-quiz.net/full.html?full=5&bloc=problemes",
-        "label": "Repàs · problemes d'equacions · 4 problemes · uns 12 minuts",
+        "resource": "repas.full5.problemes",
+        "label": "Repàs · problemes d'equacions · uns 12 minuts",
         "minutes": 12,
-        "purpose": "check",
-        "returns": true
+        "purpose": "check"
       },
       "results": [
         {
@@ -670,7 +656,7 @@
             }
           },
           "to": "probBe",
-          "sim": "4 de 4, cap error",
+          "sim": "Tots bé, cap error",
           "effects": {
             "ev": {
               "alg.eq1.problemes": "ok"
@@ -705,7 +691,7 @@
     },
     "probBe": {
       "type": "say",
-      "text": "4 de 4! Els problemes et surten bé. La propera sessió en farem d'una mica més llargs.",
+      "text": "Tots bé! Els problemes et surten bé. La propera sessió en farem d'una mica més llargs.",
       "options": [
         {
           "text": "D'acord",
@@ -801,12 +787,10 @@
       "type": "activity",
       "text": "Abans de practicar, llegeix l'explicació del llibre: 2n d'ESO, unitat 4. Torna quan l'hagis llegida.",
       "activity": {
-        "app": "llibre",
-        "url": "https://llibre.step-quiz.net/2eso.html",
+        "resource": "llibre.2eso.ud4",
         "label": "Llibre · 2n d'ESO, unitat 4 · uns 10 minuts",
         "minutes": 10,
-        "purpose": "explain",
-        "returns": false
+        "purpose": "explain"
       },
       "results": [
         {
@@ -830,14 +814,12 @@
     },
     "actUnPas": {
       "type": "activity",
-      "text": "Ho comprovem amb 5 equacions d'un sol pas a step-quiz.net.",
+      "text": "Ho comprovem amb 5 equacions senzilles a step-quiz.net.",
       "activity": {
-        "app": "operacions",
-        "url": "https://step-quiz.net/equacions.html?nivell=1&totaloperations=5&totalsessions=1",
+        "resource": "op.equacions.n1",
         "label": "Equacions de 1r grau · 5 equacions · uns 6 minuts",
         "minutes": 6,
-        "purpose": "check",
-        "returns": true
+        "purpose": "check"
       },
       "results": [
         {
@@ -870,14 +852,12 @@
     },
     "actUnPasEx": {
       "type": "activity",
-      "text": "Primer veuràs una equació resolta sencera, i després en resoldràs quatre tu.",
+      "text": "Ara en resoldràs unes quantes tu. Si t'encalles, prem «Mira com es resol» i veuràs una equació semblant resolta pas a pas.",
       "activity": {
-        "app": "operacions",
-        "url": "https://step-quiz.net/equacions.html?nivell=1&totaloperations=5&totalsessions=1&esvaiment=1&inici=0",
-        "label": "Equacions de 1r grau · amb un exemple sencer · uns 10 minuts",
+        "resource": "op.equacions.n1",
+        "label": "Equacions de 1r grau · 5 equacions · uns 10 minuts",
         "minutes": 10,
-        "purpose": "practice",
-        "returns": true
+        "purpose": "practice"
       },
       "results": [
         {

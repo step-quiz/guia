@@ -52,5 +52,6 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(`Tot correcte: ${skills.length} destreses, graf sense cicles; ${Object.keys(errs).length} codis d'error.`);
+require("./resources.js");
 require("./dialogs.js");
 require("./maqueta.js");

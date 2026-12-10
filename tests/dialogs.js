@@ -7,9 +7,9 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const skills = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "skills.json"), "utf8")).skills.map((s) => [s.id, s]));
 const codes = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "errors.json"), "utf8")).errors));
+const resources = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8")).resources.map((r) => [r.id, r]));
 
 const TYPES = new Set(["say", "choose", "self", "activity", "end"]);
-const APPS = new Set(["operacions", "repas", "llibre", "calc", "cb"]);
 const PURPOSES = new Set(["check", "practice", "review", "explain"]);
 const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
 const FEELINGS = new Set(["be", "encallat", "dificil", "facil"]);
@@ -82,13 +82,20 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     if (n.type === "end") { if (n.options || n.results) fail(`${id}: an end node has no way out`); continue; }
     if (n.type === "activity") {
       const a = n.activity || {};
-      if (!APPS.has(a.app)) fail(`${id}: unknown app ${a.app}`);
-      if (!/^https:\/\/([a-z]+\.)?step-quiz\.net\//.test(a.url || "")) fail(`${id}: url must be a step-quiz.net address`);
-      if (/[?&]tutor=/.test(a.url || "")) fail(`${id}: the url must not carry tutor= (launch adds it)`);
+      const res = resources.get(a.resource) || {};
+      if (!resources.has(a.resource)) fail(`${id}: unknown resource ${a.resource} (content/resources.json)`);
+      for (const k of ["app", "url", "returns"]) if (k in a) fail(`${id}: «${k}» belongs to the resource, not to the dialog`);
       if (!PURPOSES.has(a.purpose)) fail(`${id}: unknown purpose ${a.purpose}`);
       if (!(a.minutes > 0 && a.minutes <= 20)) fail(`${id}: minutes must be between 1 and 20`);
       text(id + " label", a.label);
-      if (typeof a.returns !== "boolean") fail(`${id}: returns must be true or false`);
+      // What Maryam announces must match: «uns N minuts» in the label = minutes.
+      const m = /uns (\d+) minuts/.exec(a.label || "");
+      if (!m || +m[1] !== a.minutes) fail(`${id}: the label must say «uns ${a.minutes} minuts»`);
+      // A result can only speak about the resource's skills or their prerequisites.
+      const reach = closure(res.skills || []);
+      for (const r of n.results || []) for (const s of Object.keys((r.effects || {}).ev || {}))
+        if (!reach.has(s)) fail(`${id}: evidence on ${s}, but ${a.resource} works on ${(res.skills || []).join(", ")}`);
+      a.returns = res.returns; // used below; not part of the file
       if (!Array.isArray(n.results) || !n.results.length) fail(`${id}: an activity needs results`);
       (n.results || []).forEach((r, i) => {
         const w = r.when || {}, where = `${id} result ${i + 1}`;

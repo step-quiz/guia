@@ -32,19 +32,20 @@ proposes one thing at a time, routing the student to activities in the sibling s
 | `ARCHITECTURE.md` | Design draft 0, complete. Source of truth for the design. |
 | `content/skills.json` | 20 skills, 65 internal `checks`. `title` (shown to students) was reviewed by David. Ids are append-only: the codec depends on their order. |
 | `content/errors.json` | 38 error codes, each mapped to repas tax tags and cb codes; `missatge` is student-facing (draft, not yet reviewed). |
+| `content/resources.json` | 8 sibling activities used by the dialog, URL parameters verified in each sibling's code (field `verified`). |
 | `content/dialogs/primer-dia.json` | The first-day conversation, 38 turns, validated by David on the mock. **Source of truth for every text and edge.** Schema: `ARCHITECTURE.md` §3.5. |
 | `prototip/maqueta.html` | Clickable mock, **built** from the dialog by `prototip/construeix.py` (embeds the JSON and the SVG map). Validation tool, not production code. Never edit its embedded data by hand. |
 | `prototip/construeix.py`, `prototip/mapa.py` | Build the mock: run `python3 prototip/construeix.py` after every change to the dialog (needs Graphviz `dot`). |
 | `prototip/aplica-textos.py` | Applies David's text edits (`{key: new text}`) to the dialog JSON, verbatim. |
-| `tests/run-all.js` (+ `tests/dialogs.js`, `tests/maqueta.js`) | Run with `node tests/run-all.js`. Expected output: «Tot correcte: 20 destreses…», «Converses correctes: primer-dia (38 torns)…» and «Maqueta correcta: 38 torns…». |
+| `tests/run-all.js` (+ `tests/resources.js`, `tests/dialogs.js`, `tests/maqueta.js`) | Run with `node tests/run-all.js`. Expected output: «Tot correcte: 20 destreses…», «Recursos correctes: 8 activitats…», «Converses correctes: primer-dia (38 torns)…» and «Maqueta correcta: 38 torns…». |
 | `.github/workflows/unzip-upload.yml`, `_uploads/` | The ZIP upload workflow, as in the siblings. |
 
-There is no engine, UI or `resources.json` yet. The sibling repos are untouched.
+There is no engine or UI yet. The sibling repos are untouched.
 
 ## 4. The mock and its review loop
 
 - **Published artifact:** «Guia: maqueta del primer dia amb la Maryam», https://claude.ai/artifact/SCY5DWZWgTDRqk7G2ERJhT
-  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796941099-8e1f`, owned by David's account. Republished on
+  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796941726-0df4`, owned by David's account. Republished on
     2026-12-10 because the previous artifact (slug `9c34987c-…`) was no longer reachable; its comments were not carried over.
   - Its contents are byte-identical to `prototip/maqueta.html` (checked). David validated the conversation on
     2026-12-10; the loop below stays available for later rounds (new dialogs, text tweaks).
@@ -67,6 +68,7 @@ There is no engine, UI or `resources.json` yet. The sibling repos are untouched.
     Keys are positional: after reordering or removing options/results in the dialog, delete the affected `visites` docs.
   - Texts compare equal when they differ only in real newline vs `\n` mark (`igual()`), so applied edits need no cleanup.
   - `replica/<nodeId>` and `replica/_general` hold `{text}`, written by Claude. The page shows them as «Resposta de Claude».
+- **Resources:** the page also embeds `content/resources.json` (`id="recursos"`) and shows each activity's real URL.
 - **Map:** the section «Mapa del graf» at the bottom of the mock is an SVG drawn by `prototip/mapa.py` from the dialog
   (Graphviz, branches as clusters, edges into `tancament` drawn as «→ tancament» stubs) and embedded between
   `<!-- mapa:inici -->` and `<!-- mapa:fi -->`. The page only colours it (walked = green, edited = orange, current =
@@ -102,10 +104,9 @@ There is no engine, UI or `resources.json` yet. The sibling repos are untouched.
 ## 5. Next steps (each needs David's OK first)
 
 1. ~~Mock validated → `content/dialogs/primer-dia.json` + `tests/dialogs.js`~~ (done 2026-12-10; the mock reads it).
-2. `content/resources.json`: the real sibling URLs. Known step-quiz params are `nivell`, `totaloperations` and
-   `totalsessions`; `esvaiment=1&inici=0` gives the worked-example mode.
-   Then activities point to a `resource` id instead of `app`/`url`, and a test checks that each activity's skills
-   are the ones its results speak about.
+2. ~~`content/resources.json`~~ (done 2026-12-10): activities point to a `resource` id; findings in
+   `ARCHITECTURE.md` §3.2. David decided: no worked-example mode (only `prioritat` has `esvaiment`), Maryam points to
+   «Mira com es resol» instead; no question counts promised for `repas`.
 3. The pure engine (`js/motor/`), the codec, the narrator templates and a thin UI. Open points from the dialog
    (`ARCHITECTURE.md` §3.5): a catch-all for returns that match no `when`, and variables for the sample numbers in
    texts such as «Has encertat 2 equacions».

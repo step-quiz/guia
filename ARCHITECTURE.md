@@ -103,16 +103,28 @@ Dependency rule: `ui → voice → engine ← io`. The engine never imports `io`
 
 ### 3.2 Resource catalog — `content/resources.json` [R2, S4]
 
+Implemented (8 resources, checked by `tests/resources.js`). Every URL parameter was verified in the sibling's code;
+`verified` records what it does there.
+
 ```json
-{ "id": "op.equacions.passos",
+{ "id": "op.equacions.n2",
   "app": "operacions",
-  "url": "https://step-quiz.net/equacions.html?mode=passos&n=5",
+  "url": "https://step-quiz.net/equacions.html?nivell=2&totaloperations=5&totalsessions=1",
   "skills": ["alg.eq1.dos-membres"],
   "role": "practice",
-  "minutes": 10,
-  "returns": true }
+  "minutes": 8,
+  "returns": true,
+  "verified": "nivell=2 «La x als dos costats» …" }
 ```
 
+The URL never carries `tutor=` (launch adds it). Facts found in the siblings' code (2026-12-10), which shape the
+dialogs: `operacions` reads `totaloperations` (1–10) and `totalsessions` (1–5) everywhere; `equacions` has
+`nivell` 1–5 (1 = x on one side, including ax + b = c; 2 = x on both sides; 3 parentheses; 4–5 denominators) and
+no pure one-step level; `enters` has no levels (difficulty grows with the question); `expressions-algebraiques` needs
+`tipus=distributiva` to practise only parentheses; the worked-example mode `esvaiment=1` exists only in
+`prioritat`, so the dialogs rely on the «Mira com es resol» link that every step-by-step activity shows; `repas`
+opens a whole block (`full.html?full=5&bloc=…`) and cannot limit the number of questions, so Maryam never promises
+a number there; `llibre` opens a unit with `#udN` (2n ESO unit 4 = equations).
 `role` follows the agreed split [S4]:
 
 | app | role | returns a result |
@@ -188,7 +200,8 @@ example on step-quiz.net.
                                             // in the end node, {dema} = tomorrow's plan
     skill,                                  // self only: the skill the self-report is about
     options: [{ text, to, apart?, report?, effects? }],   // say: 1; choose/self: 2–5; self: report ∈ domino/oblidat/no_entes/mai
-    activity: { app, url, label, minutes, purpose, returns },   // activity only; url without tutor= (launch adds it)
+    activity: { resource, label, minutes, purpose },   // activity only; resource = id in resources.json, which
+                                                        // holds url and returns; label says «uns <minutes> minuts»
     results: [{ when, to, sim, effects? }] } } }          // activity only; first match wins
 ```
 
@@ -202,8 +215,8 @@ example on step-quiz.net.
   degree of difficulty).
 - Open for the engine step: results have no catch-all yet (a return that matches no `when` must go somewhere, likely
   a generic turn that uses the `missatge` of `errors.json`), and texts such as «Has encertat 2 equacions» carry the
-  mock's sample numbers, to become variables. `activity.app/url` will be replaced by a `resource` id of
-  `resources.json`.
+  mock's sample numbers, to become variables. Each result may only record evidence on the resource's skills or
+  their prerequisites (test).
 
 **Clickable mock (validation, not production code):** `prototip/maqueta.html` embeds this file (and the skill titles)
 and builds its own compact graph `G` from it; `prototip/construeix.py` does the embedding and redraws the SVG map. It
@@ -316,7 +329,8 @@ Target ≤ 200 characters for the prototype. Text only, no QR [A4]. The skill or
 
 ## 10. Tests
 
-Implemented now: `tests/run-all.js` (skill graph, error catalog), which also runs `tests/dialogs.js` (every dialog:
+Implemented now: `tests/run-all.js` (skill graph, error catalog), which also runs `tests/resources.js` (ids, host
+per app, no `tutor=`, skills exist, `llibre`/`calc` never return) and `tests/dialogs.js` (every dialog:
 schema, every target exists, every node reachable from `start` and able to reach an end, skills and error codes exist,
 every skill stays inside the prerequisite closure of the dialog's top skills, text marks paired) and `tests/maqueta.js`
 (the mock's script parses, no identifier named `claude`, the embedded dialog is an exact copy of the file, the map is
@@ -354,8 +368,6 @@ student-facing titles and the checks are in `content/skills.json`, which wins:
 | `alg.sis.grafic` | Interpretació gràfica i nombre de solucions | 3eso-alg-sistemes | alg.sis.solucio |
 | `alg.sis.problemes` | Plantejar i resoldre un problema amb dues incògnites | 3eso-alg-sistemes | alg.traduir, alg.sis.substitucio |
 
-Candidate resources: `operacions` → `enters-ordenar`, `enters`, `prioritat`, `llenguatge-algebraic`,
-`expressions-algebraiques`, `equacions`, `sistemes-equacions`; `repas` → full 1 (`full1-enters`), full 5
-(`full5-primer_grau`, `full5-sistemes`, `full5-problemes`); `llibre` → 2eso ud4, 3eso ud3, 3eso ud5; `calc` →
-`eso-quadrat-negatiu` (sign of a squared negative); `cb` → items with `sentit: "algebraic"` (16 of 2n, 35 of 4t).
-URL parameters per activity still to be verified against each site's code.
+Resources in use: `content/resources.json` (§3.2). Candidates not yet catalogued: `operacions` → `enters-ordenar`,
+`prioritat`, `sistemes-equacions`; `repas` → full 1 (`full1-enters`), full 5 (`full5-sistemes`); `llibre` → 3eso
+units; `calc` → `eso-quadrat-negatiu` (sign of a squared negative); `cb` → items with `sentit: "algebraic"`.

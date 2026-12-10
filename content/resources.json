@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "note": "Activities of the sibling sites that the dialogs use (ARCHITECTURE.md §3.2). Every URL parameter was checked against the sibling's code on 2026-12-10; `verified` says what it does there. The tutor adds &tutor=<token> when it opens a resource that returns (§7). `returns: true` takes effect once the sibling has the ?tutor= return (HANDOUT §5, step 4).",
+  "resources": [
+    {
+      "id": "op.llenguatge-algebraic",
+      "app": "operacions",
+      "url": "https://step-quiz.net/llenguatge-algebraic.html?totaloperations=5&totalsessions=1",
+      "skills": ["alg.traduir"],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "verified": "js/config.js: totaloperations 1–10 (default 10 here), totalsessions 1–5. The page has no levels."
+    },
+    {
+      "id": "op.equacions.n1",
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=1&totaloperations=5&totalsessions=1",
+      "skills": ["alg.eq1.un-pas", "alg.eq1.dos-passos"],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "verified": "js/equacions/math-engine.js: nivell=1 «La x en un costat» = ax = b, b = ax, ax + b = c, c = ax + b (no pure one-step level exists). Each question has «Mira com es resol» (resolucio.html, new tab)."
+    },
+    {
+      "id": "op.equacions.n2",
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=2&totaloperations=5&totalsessions=1",
+      "skills": ["alg.eq1.dos-membres"],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "verified": "nivell=2 «La x als dos costats»: 25 % level-1 forms, the rest with x on both sides or several x terms. Levels 3–5: parentheses, one denominator, minus before a fraction."
+    },
+    {
+      "id": "op.enters",
+      "app": "operacions",
+      "url": "https://step-quiz.net/enters.html?totaloperations=5&totalsessions=1",
+      "skills": ["ent.suma-resta", "ent.mult-div"],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "verified": "js/enters/math-engine.js: no ?nivell=, difficulty grows with the question: 1st a ± b, 2nd a product or a division, 3rd–5th a product or division ± a number. ?esvaiment= is only supported by prioritat.html (js/esvaiment.js). Each question has «Mira com es resol»."
+    },
+    {
+      "id": "op.expressions.distributiva",
+      "app": "operacions",
+      "url": "https://step-quiz.net/expressions-algebraiques.html?tipus=distributiva&nivell=2&totaloperations=5&totalsessions=1",
+      "skills": ["alg.parentesis"],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "verified": "js/expressions-algebraiques: ?tipus=distributiva only parentheses; nivell=2 «Un menys o un monomi davant» (the resolution's level 4). Without ?tipus= the page mixes reducing, monomials, parentheses and binomials."
+    },
+    {
+      "id": "repas.full5.primer_grau",
+      "app": "repas",
+      "url": "https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau",
+      "skills": ["alg.eq1.dos-passos", "alg.eq1.dos-membres", "alg.eq1.parentesis"],
+      "role": "measure",
+      "minutes": 10,
+      "returns": true,
+      "verified": "full.html: ?full=1–12; js/hub.js: ?bloc= highlights the block and scrolls to it. Full 5 block primer_grau has 29 items. repas cannot limit the number of questions."
+    },
+    {
+      "id": "repas.full5.problemes",
+      "app": "repas",
+      "url": "https://repas.step-quiz.net/full.html?full=5&bloc=problemes",
+      "skills": ["alg.eq1.problemes"],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "verified": "Full 5 block problemes has 16 items. repas cannot limit the number of questions."
+    },
+    {
+      "id": "llibre.2eso.ud4",
+      "app": "llibre",
+      "url": "https://llibre.step-quiz.net/2eso.html#ud4",
+      "skills": ["alg.eq1.un-pas", "alg.eq1.dos-passos"],
+      "role": "explain",
+      "minutes": 10,
+      "returns": false,
+      "verified": "assets/js/app.js: #udN opens unit N (#udN-M, activity M). 2n ESO unit 4 = «Equacions de 1r grau» (contingut/2eso/course.json)."
+    }
+  ]
+}
