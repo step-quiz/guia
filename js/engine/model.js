@@ -1,0 +1,65 @@
+/**
+ * js/engine/model.js — the learner model (ARCHITECTURE.md §4) and the effects of the dialogs on it (§3.5).
+ * Pure: no DOM, no storage, no clock. Every function returns a new model and never changes the one it gets.
+ * The day of the session always comes from outside (ctx.day, "YYYY-MM-DD").
+ */
+import { estat } from "./mastery.js";
+
+export const SCHEMA = 1;
+
+/** A blank model: what Maryam knows about a student on the first visit. */
+export function nouModel() {
+  return {
+    schema: SCHEMA,
+    profile: { curs: null, calc: null },
+    goal: { kind: "obert" },
+    skills: {},
+    calib: { agree: 0, total: 0 },
+    sessions: [],
+    avui: null, // today's session while it lasts: { day, minutes, feeling, challenge, done: [] }
+    pending: null, // activity opened, waiting for the student to come back: { token, resource, node }
+    convo: null, // where the conversation is: { dialog, node, path }
+    dema: null, // tomorrow's plan, a noun phrase («les equacions amb parèntesis»)
+  };
+}
+
+export const copia = (o) => JSON.parse(JSON.stringify(o));
+
+/** The record of one skill (a blank one if Maryam knows nothing about it yet). */
+export function skill(m, id) {
+  return m.skills[id] || { st: "unknown", hyp: null, self: null, ev: [], errs: {} };
+}
+
+/**
+ * Applies the effects of one edge (an option or an activity result) to the model.
+ * effects: { hyp, ev, calib, tomorrow, sessionMinutes, profile, feeling, challenge } — all optional.
+ */
+export function aplica(model, effects, ctx) {
+  const m = copia(model);
+  const e = effects || {};
+  for (const [id, h] of Object.entries(e.hyp || {})) {
+    const s = skill(m, id);
+    s.hyp = h;
+    m.skills[id] = s;
+  }
+  if ("calib" in e) {
+    m.calib.total += 1;
+    if (e.calib) m.calib.agree += 1;
+  }
+  for (const [id, v] of Object.entries(e.ev || {})) {
+    const s = skill(m, id);
+    const [r, code] = v.split(":");
+    s.ev.push(code ? { day: ctx.day, r, code } : { day: ctx.day, r });
+    if (code) s.errs[code] = (s.errs[code] || 0) + 1;
+    m.skills[id] = s;
+  }
+  for (const id of Object.keys(e.ev || {})) m.skills[id].st = estat(m.skills[id], m.calib);
+  if (e.profile) Object.assign(m.profile, e.profile);
+  if (e.tomorrow) m.dema = e.tomorrow;
+  if (m.avui) {
+    if (e.sessionMinutes) m.avui.minutes = e.sessionMinutes;
+    if (e.feeling) m.avui.feeling = e.feeling;
+    if (e.challenge) m.avui.challenge = e.challenge;
+  }
+  return m;
+}

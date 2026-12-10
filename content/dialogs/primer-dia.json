@@ -11,6 +11,10 @@
       "to": "tancament",
       "tomorrow": "el que avui no hem pogut fer"
     },
+    "noMatch": {
+      "to": "tancament",
+      "tomorrow": "el que hem treballat avui"
+    },
     "tomorrow": "a partir d'on ho hem deixat",
     "challengeUp": ", amb reptes més difícils"
   },
@@ -326,7 +330,7 @@
     },
     "actRestaNeg": {
       "type": "activity",
-      "text": "Ara faràs uns quants problemes.\\nSi et bloqueges o no saps continuar, prem «Mira com es resol».",
+      "text": "Ara faràs unes quantes operacions.\\nSi et bloqueges o no saps continuar, prem «Mira com es resol».",
       "activity": {
         "resource": "op.enters",
         "label": "Nombres enters · 5 operacions · uns 10 minuts",
@@ -508,7 +512,7 @@
     },
     "actRepas": {
       "type": "activity",
-      "text": "Doncs ho mirem junts. Et proposo unes quantes equacions. Si t'equivoques, explicarem perquè està malament.",
+      "text": "Doncs ho mirem junts. Et proposo unes quantes equacions. Si t'equivoques, t'explicarem per què està malament.",
       "activity": {
         "resource": "repas.full5.primer_grau",
         "label": "Repàs · equacions de primer grau · uns 10 minuts",

@@ -55,3 +55,4 @@ console.log(`Tot correcte: ${skills.length} destreses, graf sense cicles; ${Obje
 require("./resources.js");
 require("./dialogs.js");
 require("./maqueta.js");
+require("./engine.js");

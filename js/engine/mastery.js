@@ -1,0 +1,22 @@
+/**
+ * js/engine/mastery.js — the state of a skill from its evidence (ARCHITECTURE.md §5.1). Pure.
+ *
+ * Evidence (skill.ev) comes from activity results: "ok" (≥ 80 %), "learn" (better, not yet there), "gap" (an error
+ * code). States: unknown (no evidence) → gap (the last evidence is a gap) / learning / mastered.
+ * mastered = "ok" on two different days; or "ok" on one day when the student said «domino» and their
+ * self-reports have proved reliable (≥ 5 cases, ≥ 80 % agreement).
+ */
+export const FIABLE = { cases: 5, ratio: 0.8 };
+
+export function fiable(calib) {
+  return calib.total >= FIABLE.cases && calib.agree / calib.total >= FIABLE.ratio;
+}
+
+export function estat(s, calib) {
+  if (!s.ev.length) return "unknown";
+  if (s.ev[s.ev.length - 1].r === "gap") return "gap";
+  const diesOk = new Set(s.ev.filter((e) => e.r === "ok").map((e) => e.day));
+  if (diesOk.size >= 2) return "mastered";
+  if (diesOk.size === 1 && s.self === "domino" && fiable(calib)) return "mastered";
+  return "learning";
+}

@@ -73,6 +73,9 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   };
 
   if (dec) text("defaults.decline.tomorrow", dec.tomorrow);
+  const nm = D.defaults && D.defaults.noMatch;
+  if (!nm || !N[nm.to]) fail("defaults.noMatch.to must name an existing node (where a return that matches no result goes)");
+  else text("defaults.noMatch.tomorrow", nm.tomorrow);
   text("defaults.tomorrow", (D.defaults || {}).tomorrow);
   text("defaults.challengeUp", (D.defaults || {}).challengeUp);
   const out = (n) => (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(dec ? dec.to : []) : (n.options || []).map((o) => o.to));

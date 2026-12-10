@@ -37,15 +37,16 @@ proposes one thing at a time, routing the student to activities in the sibling s
 | `prototip/maqueta.html` | Clickable mock, **built** from the dialog by `prototip/construeix.py` (embeds the JSON and the SVG map). Validation tool, not production code. Never edit its embedded data by hand. |
 | `prototip/construeix.py`, `prototip/mapa.py` | Build the mock: run `python3 prototip/construeix.py` after every change to the dialog (needs Graphviz `dot`). |
 | `prototip/aplica-textos.py` | Applies David's text edits (`{key: new text}`) to the dialog JSON, verbatim. |
-| `tests/run-all.js` (+ `tests/resources.js`, `tests/dialogs.js`, `tests/maqueta.js`) | Run with `node tests/run-all.js`. Expected output: «Tot correcte: 20 destreses…», «Recursos correctes: 8 activitats…», «Converses correctes: primer-dia (38 torns)…» and «Maqueta correcta: 38 torns…». |
+| `js/engine/` (`model.js`, `mastery.js`, `conversation.js`) | Pure engine, step 3 part 1. API in `ARCHITECTURE.md` §6. |
+| `tests/run-all.js` (+ `tests/resources.js`, `tests/dialogs.js`, `tests/maqueta.js`, `tests/engine.js`) | Run with `node tests/run-all.js`. Expected output: «Tot correcte: 20 destreses…», «Recursos correctes: 8 activitats…», «Converses correctes: primer-dia (38 torns)…» and «Maqueta correcta: 38 torns…» and «Motor correcte: 16272 camins…». |
 | `.github/workflows/unzip-upload.yml`, `_uploads/` | The ZIP upload workflow, as in the siblings. |
 
-There is no engine or UI yet. The sibling repos are untouched.
+The engine has its first part (`js/engine/`: model, mastery, conversation). There is no storage, codec or UI yet. The sibling repos are untouched.
 
 ## 4. The mock and its review loop
 
 - **Published artifact:** «Guia: maqueta del primer dia amb la Maryam», https://claude.ai/artifact/SCY5DWZWgTDRqk7G2ERJhT
-  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796942495-8949`, owned by David's account. Republished on
+  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796942786-51ef`, owned by David's account. Republished on
     2026-12-10 because the previous artifact (slug `9c34987c-…`) was no longer reachable; its comments were not carried over.
   - Its contents are byte-identical to `prototip/maqueta.html` (checked). David validated the conversation on
     2026-12-10; the loop below stays available for later rounds (new dialogs, text tweaks).
@@ -110,9 +111,13 @@ There is no engine or UI yet. The sibling repos are untouched.
 2. ~~`content/resources.json`~~ (done 2026-12-10): activities point to a `resource` id; findings in
    `ARCHITECTURE.md` §3.2. David decided: no worked-example mode (only `prioritat` has `esvaiment`), Maryam points to
    «Mira com es resol» instead; no question counts promised for `repas`.
-3. The pure engine (`js/motor/`), the codec, the narrator templates and a thin UI. Open points from the dialog
-   (`ARCHITECTURE.md` §3.5): a catch-all for returns that match no `when`, and variables for the sample numbers in
-   texts such as «Has encertat 2 equacions».
+3. In three parts, delivered one by one (David approved 2026-12-10):
+   1. ~~The pure engine (`js/engine/`)~~ (done: conversation, model, mastery; `defaults.noMatch` added to the dialog).
+   2. Storage (`js/io/store.js`, `localStorage` key `guia:v1`) and the continuation code (`js/io/codec.js`, §8).
+   3. A thin UI (`index.html`, `js/ui/`, narrator rendering the marks). Until step 4, when the student comes back from
+      an activity that returns, the UI asks how it went instead of reading a result.
+   Still open: variables for the sample numbers in texts such as «Has encertat 2 equacions»; planner, review and
+   epochs (§5) come after the first day works end to end.
 4. The `?tutor=` return in `operacions` and `repas`. Approved, but only behind the parameter.
 5. Cloudflare Pages: David sets it up once `index.html` exists. After that, the teacher analyser (P2).
 

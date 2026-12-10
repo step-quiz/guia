@@ -1,6 +1,6 @@
 # ARCHITECTURE — `guia` (tutor: Maryam), draft 0
 
-Cold-start technical reference for the daily tutor at `guia.step-quiz.net`. Status: **design draft, no code yet**.
+Cold-start technical reference for the daily tutor at `guia.step-quiz.net`. Status: **design draft; first code in `js/engine/`** (model, mastery, conversation).
 Every decision below traces to David's review (artifact «Tutor Step Quiz: decisions de disseny», point ids in
 brackets, e.g. [D1]). When code exists, the code is ground truth and this file must follow it.
 
@@ -43,14 +43,13 @@ content/   (JSON, hand-authored, reviewed by David)      ← what exists
   dialogs/*.json     conversation graph: the tutor's own content [D1]
 
 js/engine/ (pure ES modules, no DOM)                      ← what to do
-  model.js           learner model: read/update, schema version, migrations
-  evidence.js        turns raw results (activity returns, self-reports) into evidence records
-  mastery.js         skill state machine + calibration (self-report vs accuracy) [S3]
-  conversation.js    walks a dialog script over a subgraph of skills [D1]
-  planner.js         builds today's session for 15/30/45 min [S1]
-  review.js          spaced repetition scheduler [S2]
-  epochs.js          decides when to open a "new conversation" (re-check goals) [D1]
-  intents.js         the only output vocabulary of the engine (see §6)
+  model.js           learner model + effects of the dialogs on it (aplica)          [done]
+  mastery.js         skill state from evidence + calibration (self-report vs accuracy) [S3]   [done]
+  conversation.js    walks a dialog over the model; emits intents (§6)               [done]
+  planner.js         builds today's session for 15/30/45 min [S1]                    (later)
+  review.js          spaced repetition scheduler [S2]                                (later)
+  epochs.js          decides when to open a "new conversation" (re-check goals) [D1] (later)
+  (js/package.json marks js/ as ES modules for node; the browser ignores it)
 
 js/io/                                                     ← side effects, thin
   store.js           localStorage, versioned key, try/catch, quota handling
@@ -192,6 +191,7 @@ example on step-quiz.net.
   skills: ["alg.eq1.parentesis", "alg.eq1.problemes"],   // top skills: every skill the dialog touches must be one
                                                           // of them or one of their prerequisites (transitively)
   defaults: { decline: { to: "tancament", tomorrow },     // «Ara no» on any activity
+              noMatch: { to: "tancament", tomorrow },     // a return that matches no result
               tomorrow,                                   // plan used when no edge set one
               challengeUp },                              // appended to the plan after effect challenge: "up"
   nodes: { "<id>": {
@@ -213,9 +213,8 @@ example on step-quiz.net.
   `sessionMinutes` (15/30/45); `profile` `{curs, calc}`; `feeling` (be/encallat/dificil/facil); `challenge: "up"`.
 - `apart`: UI only; the option is shown set apart (the fourth close answer asks for a change of strategy, not a
   degree of difficulty).
-- Open for the engine step: results have no catch-all yet (a return that matches no `when` must go somewhere, likely
-  a generic turn that uses the `missatge` of `errors.json`), and texts such as «Has encertat 2 equacions» carry the
-  mock's sample numbers, to become variables. Each result may only record evidence on the resource's skills or
+- `defaults.noMatch { to, tomorrow }`: where a return that matches no `when` goes. Still open: texts such as «Has
+  encertat 2 equacions» carry the mock's sample numbers, to become variables. Each result may only record evidence on the resource's skills or
   their prerequisites (test).
 
 **Clickable mock (validation, not production code):** `prototip/maqueta.html` embeds this file (and the skill titles)
@@ -234,12 +233,15 @@ One JSON object, key `guia:v1` in `localStorage`, with `schema` for migrations:
 { schema: 1,
   profile: { curs: "3eso", calc: "fx-82SP CW" | "cap", unitat: null | "llibre:3eso-ud3" | "text lliure" },  // [D3]
   goal: { kind: "examen", skills: [...], date: "2027-01-20" } | { kind: "obert" },                       // [D2]
-  skills: { "<skillId>": { st: "unknown"|"gap"|"learning"|"mastered", ev: [...], errs: {code: n},
-                           self: lastSelfReport, due: "2027-01-03", step: 2 } },
+  skills: { "<skillId>": { st: "unknown"|"gap"|"learning"|"mastered", hyp: "suspect"|"claims"|null,
+                           self: lastSelfReport, ev: [{ day, r: "ok"|"learn"|"gap", code? }], errs: {code: n},
+                           due: "2027-01-03", step: 2 } },          // due/step: with review.js (later)
   calib: { agree: 0, total: 0 },          // self-report vs. accuracy [S3]
-  sessions: [{ day, minutes, done: [...], feeling }],   // compacted after 60 days
-  pending: { token, resource, startedAt } | null,       // activity opened, waiting for return [R1]
-  convo: { dialog, turn, epoch } | null }
+  sessions: [{ day, minutes, feeling, challenge, done: [...], dialog, dema }],   // compacted after 60 days
+  avui: { day, minutes, feeling, challenge, done: [...] } | null,   // today's session while it lasts
+  pending: { token, resource, node } | null,            // activity opened, waiting for return [R1]
+  convo: { dialog, node, path } | null,
+  dema: null | "<noun phrase>" }          // the plan set by today's conversation («La propera sessió treballarem …»)
 ```
 
 - Goal kinds: `examen` (topic + date: the planner concentrates on that topic and its prerequisites) and `obert`
@@ -288,15 +290,21 @@ a two-line summary of what improved, and «Demà: …».
 
 ## 6. Engine output: intents
 
-The engine only emits intents; narrator and UI render them. This is the seam for phase 2.
+The engine only emits intents; narrator and UI render them. This is the seam for phase 2. Implemented
+(`conversation.js` `torn()`); in phase 1 the text comes from the dialog, marks (`\n`, `\b`, `\u`) included, and
+`{dema}` is already substituted:
 
 ```
-{ t: "say", key: "welcome.first" , vars: {...} }
-{ t: "choose", key: "close.feeling", options: ["bé","encallat","dificil","facil"] }
-{ t: "self", skill }
-{ t: "activity", resource, minutes, token, purpose: "check" | "practice" | "review" | "explain" }
-{ t: "summary", improved: [...], tomorrow: skill }
+{ t: "say" | "choose" | "self", node, text, options: [{ text, apart }], skill? }   // skill: self only
+{ t: "activity", node, text, label, minutes, purpose, resource, url, returns }
+{ t: "end", node, text }
+(planned) { t: "summary", improved: [...], tomorrow }
 ```
+
+The other calls: `inicia(D, model, ctx)`, `tria(D, model, i, ctx)`, `obre(D, R, model, token)`, `rebutja(D, model,
+ctx)`, `retorn(D, R, model, { score?, codes?, answer? }, ctx)`; each returns a new model. `ctx = { day }`: the engine
+never reads the clock. A return matching no result goes to `defaults.noMatch` (the session closes, the plan becomes
+`noMatch.tomorrow` if none was set).
 
 ## 7. Return protocol with sibling sites [R1]
 
@@ -334,7 +342,9 @@ per app, no `tutor=`, skills exist, `llibre`/`calc` never return) and `tests/dia
 schema, every target exists, every node reachable from `start` and able to reach an end, skills and error codes exist,
 every skill stays inside the prerequisite closure of the dialog's top skills, text marks paired) and `tests/maqueta.js`
 (the mock's script parses, no identifier named `claude`, the embedded dialog is an exact copy of the file, the map is
-up to date). Planned once code exists:
+up to date) and `tests/engine.js` (engine modules are pure; every path of every dialog — 16 272 for the first
+day — walked by the engine to an end with the intended result chosen at each activity; the rules of `coincideix`,
+`noMatch`, «Ara no», profile, calibration, self-report, challenge and mastery). Planned:
 
 `node tests/run-all.js`: graph is a DAG, every check is covered by ≥ 1 resource, every error code exists,
 planner never exceeds minutes, mastery and review state transitions, codec round-trip and old-code compatibility,

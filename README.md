@@ -23,4 +23,5 @@ Checks the skill graph (unique ids, at least two checks per skill, existing prer
 catalog, the resource catalog `content/resources.json` (one host per site, existing skills), every conversation in
 `content/dialogs/` (schema, every turn reachable, every path ends, skills and error
 codes exist, the conversation never leaves the prerequisites of its top skills) and the mock (its embedded copy of
-the conversation and its map are up to date).
+the conversation and its map are up to date) and the engine in `js/engine/` (pure; every path of the conversation
+walked to the end).
