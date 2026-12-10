@@ -7,7 +7,7 @@ prototype skill graph is in [`content/skills.json`](content/skills.json), and a 
 conversation is in [`prototip/maqueta.html`](prototip/maqueta.html) (open it in a browser). AI briefing: [`HANDOUT.md`](HANDOUT.md).
 
 **What it will be:** a static site at `guia.step-quiz.net` with a tutor, Maryam (named after Maryam Mirzakhani).
-Every day the student opens it and picks 20, 40 or 60 minutes. Maryam remembers what the student has done, what is
+Every day the student opens it and picks 15, 30 or 45 minutes. Maryam remembers what the student has done, what is
 missing and what they want to improve, and proposes the day's path one step at a time, using activities from
 step-quiz.net, repas, llibre, calc and cb.
 

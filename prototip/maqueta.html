@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Guia: maqueta del primer dia amb la Maryam</title>
-<meta name="claude:search" content="Maqueta clicable de la primera conversa d'un tutor de matemàtiques, la Maryam: fas d'alumne, tries frases que et descriuen i la conversa et porta a activitats d'altres webs, amb el resultat simulat. Al costat, un panell mostra què pensa el tutor (sospites, proves, camí recorregut) i hi ha un camp per comentar cada torn.">
+<meta name="claude:search" content="Maqueta clicable de la primera conversa d'un tutor de matemàtiques, la Maryam: fas d'alumne, tries frases que et descriuen i la conversa et porta a activitats d'altres webs, amb el resultat simulat. Al costat, un panell mostra què pensa el tutor (sospites, proves, camí recorregut) i hi ha camps per corregir el text de cada torn de la Maryam i les respostes de l'alumne, i un altre per comentar-lo, i un comptador de cobertura que llista els camins del graf encara no recorreguts.">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a calm study companion; few words, one thing at a time.
@@ -60,19 +60,47 @@ textarea{width:100%;min-height:70px;font:16px/1.45 "Source Serif 4",serif;paddin
 .rep{margin-top:8px;padding:8px 10px;border-left:4px solid var(--g);background:var(--soft);white-space:pre-wrap;font-size:14.5px}.rep:empty{display:none}
 .rep::before{content:"Resposta de Claude";display:block;font:700 12px "Schibsted Grotesk",sans-serif;color:var(--g)}
 .fet{font-size:13px;color:var(--mut)}
+.lbl{display:flex;align-items:center;gap:8px;font:700 13.5px "Schibsted Grotesk",sans-serif;margin:10px 0 4px}
+.txt{min-height:96px}
+.txt1{width:100%;font:600 15.5px "Schibsted Grotesk",sans-serif;padding:8px 10px;min-height:42px;border:1.5px solid var(--line);border-radius:8px;background:var(--s);color:var(--ink)}
+.opE{margin-bottom:10px}.txt1.mod,.txt.mod{border-color:var(--a);background:light-dark(#fff8ec,#2a2010)}
+.marca{font:700 11.5px "Schibsted Grotesk",sans-serif;background:light-dark(#fff3d6,#3a2c0c);color:var(--a);border-radius:999px;padding:1px 8px}
+.peu{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 12.5px "Schibsted Grotesk",sans-serif;color:var(--mut);margin-top:4px}
+.peu button{font-size:13px;min-height:34px;padding:4px 10px}
+.orig{font-size:14px;color:var(--mut);margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--line)}
+.orig::before{content:"Original: ";font:700 12px "Schibsted Grotesk",sans-serif}
+.ajuda{font:500 12.5px "Schibsted Grotesk",sans-serif;color:var(--mut);margin:6px 0 0}.ajuda code{font:600 12.5px ui-monospace,monospace;background:var(--soft);border-radius:4px;padding:0 3px}
+.fb{font-weight:700}.fu{text-decoration:underline;text-underline-offset:2px}
+.nota.petita{font-size:12.5px;margin:6px 0 0}
+.cob{display:grid;gap:8px;font:600 13.5px "Schibsted Grotesk",sans-serif}.barra{height:8px;border-radius:4px;background:var(--soft);overflow:hidden;margin-top:3px}.barra i{display:block;height:100%;background:var(--g);width:0}
+details{margin-top:10px}summary{cursor:pointer;font:700 13.5px "Schibsted Grotesk",sans-serif;min-height:32px;display:flex;align-items:center}
+.pend{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}.pend li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.pend b{font:700 12.5px ui-monospace,monospace}.pend button{font-size:13px;min-height:34px;padding:4px 10px;flex:none}.pend:empty::after{content:"Cap: ho has recorregut tot.";color:var(--g);font-weight:600}
+.canvis{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.canvis li{border-bottom:1px solid var(--line);padding-bottom:6px}.canvis b{font:700 12.5px ui-monospace,monospace}
+.canvis .o{color:var(--mut);text-decoration:line-through}.canvis:empty::after{content:"Cap, de moment.";color:var(--mut)}
 @media (prefers-reduced-motion:no-preference){.nou{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
 </style>
 </head>
 <body>
 <header class="band"><div class="wrap">
 <h1>El primer dia amb la Maryam</h1>
-<p class="lead">Fes d'alumne: tria frases i mira cap on et porta. Quan la Maryam proposa una activitat, el requadre lila (que l'alumne no veurà) et deixa triar com li ha anat. Al costat (al mòbil, a sota), el que la Maryam va anotant i un camp per comentar cada torn. Tots els textos són un primer esborrany.</p>
+<p class="lead">Fes d'alumne: tria frases i mira cap on et porta. Quan la Maryam proposa una activitat, el requadre lila (que l'alumne no veurà) et deixa triar com li ha anat. Al costat (al mòbil, a sota), el text de cada torn de la Maryam i les respostes de l'alumne, que pots corregir allà mateix, un camp per comentar-lo, el que la Maryam va anotant i quins camins del graf encara no has recorregut. Tots els textos són un primer esborrany.</p>
 </div></header>
 <main class="band"><div class="wrap grid">
 <section aria-label="Conversa"><div class="xat" id="xat" aria-live="polite"></div>
 <div class="ctl"><button type="button" id="enrere">← Desfés l'últim pas</button><button type="button" id="reinicia">Torna a començar</button></div></section>
 <aside>
-<div class="pn"><h2>Comenta aquest torn</h2><p class="nota" id="nodeNom">—</p><textarea id="com" aria-label="Comentari del torn actual" placeholder="Què hi canviaries? (opcional)"></textarea><div class="estat" id="est">Connectant…</div><div class="rep" id="rep"></div></div>
+<div class="pn"><h2>Revisa aquest torn</h2><p class="nota" id="nodeNom">—</p>
+<div id="txtBox"><label class="lbl" for="txt">Text de la Maryam <span class="marca" id="marca" hidden>Canviat</span></label><textarea id="txt" class="txt" placeholder="Aquest torn no té text de la Maryam"></textarea>
+<div class="peu"><span id="nParaules">0 paraules</span><button type="button" id="torna" hidden>Torna a l'original</button></div>
+<p class="ajuda">Selecciona i prem Ctrl+B (negreta) o Ctrl+U (subratllat). Marques: <code>\n</code> salt de línia (o prem Retorn) · <code>\b</code>text<code>\b</code> <b>negreta</b> · <code>\u</code>text<code>\u</code> <u>subratllat</u></p><p class="orig" id="orig" hidden></p><p class="nota petita" id="notaTxt">Si no el toques, vol dir que ja t'està bé.</p></div>
+<div id="opsBox"><p class="lbl">Respostes de l'alumne</p><div id="opsEd"></div></div>
+<label class="lbl" for="com">Comentari per a Claude</label><textarea id="com" placeholder="Què hi canviaries? (opcional)"></textarea><div class="estat" id="est">Connectant…</div><div class="rep" id="rep"></div></div>
+<div class="pn"><h2>Cobertura del graf</h2><p class="nota">Què has recorregut des que hi ha aquest recompte. «Ves-hi» et porta a l'inici d'un camí que encara no has fet (el panell de la Maryam hi arriba buit).</p>
+<div class="cob"><div><span id="cobN"></span><div class="barra"><i id="cobNb"></i></div></div><div><span id="cobA"></span><div class="barra"><i id="cobAb"></i></div></div></div>
+<details id="pendDet"><summary id="pendSum">Camins per recórrer</summary><ul class="pend" id="pend"></ul></details></div>
+<div class="pn"><h2>Textos canviats: <span id="nCanvis">0</span></h2><p class="nota">Només els textos que has modificat, de la Maryam o de l'alumne.</p><ul class="canvis" id="canvis"></ul></div>
 <div class="pn"><h2>Què pensa la Maryam</h2><p class="nota">Sospita: ho diu l'alumne. Comprovat: ho ha mesurat una activitat.</p><ul class="hip" id="hip"></ul></div>
 <div class="pn"><h2>Camí recorregut</h2><div class="cami" id="cami"></div><p class="min" id="min"></p></div>
 <div class="pn"><h2>Comentari general</h2><textarea id="comG" aria-label="Comentari general" placeholder="Sobre la maqueta en conjunt (opcional)"></textarea><div class="rep" id="repG"></div></div>
@@ -83,43 +111,62 @@ textarea{width:100%;min-height:70px;font:16px/1.45 "Source Serif 4",serif;paddin
 const SQ="https://step-quiz.net/",RP="https://repas.step-quiz.net/",LB="https://llibre.step-quiz.net/";
 const T={"ent.recta":"Ordenar els nombres enters","ent.suma-resta":"Sumar i restar enters","ent.mult-div":"Multiplicar i dividir enters","alg.traduir":"Traduir una frase a l'àlgebra","alg.parentesis":"Treure parèntesis amb àlgebra","alg.eq1.un-pas":"Equacions (nivell 1)","alg.eq1.dos-passos":"Equacions (nivell 2)","alg.eq1.dos-membres":"Equacions (nivell 3)"};
 const G={
-inici:{t:"say",x:"Hola! Sóc la Maryam. Cada dia et proposaré una cosa petita per anar millorant en matemàtiques, al teu ritme.",o:[["Som-hi","curs"]]},
-curs:{t:"choose",x:"Primer, una cosa ràpida: quin curs fas?",o:[["3r d'ESO","calc"],["4t d'ESO","calc"]]},
-calc:{t:"choose",x:"Tens calculadora científica?",o:[["Sí","temps"],["No en tinc","temps"]]},
-temps:{t:"choose",x:"Quant temps tens avui?",o:[["20 minuts","tema",{min:20}],["40 minuts","tema",{min:40}],["1 hora","tema",{min:60}]]},
-tema:{t:"choose",x:"Què esteu fent ara a classe de matemàtiques?",o:[["Equacions","eq"],["Expressions amb lletres","lletres"],["Una altra cosa","altra"],["No ho sé","altra"]]},
+inici:{t:"say",x:"Hola! Em dic Maryam.\\nJo t'ajudaré a \\b millorar\\b  el teu nivell de Matemàtiques, i sempre m'adaptaré al teu ritme.\\n\\bComencem?\\b",o:[["Sí, comencem","curs"]]},
+curs:{t:"choose",x:"Una pregunta, per començar: quin curs fas?",o:[["3r d'ESO","calc"],["4t d'ESO","calc"]]},
+calc:{t:"choose",x:"Tens calculadora?",o:[["Sí, tinc calculadora","temps"],["No tinc calculadora","temps"]]},
+temps:{t:"choose",x:"Quanta estona vols dedicar avui a fer Matemàtiques?",o:[["15 minuts","tema",{min:15}],["30 minuts","tema",{min:30}],["45 minuts","tema",{min:45}]]},
+tema:{t:"choose",x:"Què esteu fent ara a classe de matemàtiques?",o:[["Resolem equacions","eq"],["Fem llenguatge algebraic","lletres"],["Resolem problemes amb equacions","prob"],["No ho sé explicar","altra"],["Fem una altra cosa","altra"]]},
 altra:{t:"say",x:"D'acord. De moment començarem per l'àlgebra, que és la base de moltes altres coses. Quan vulguis, em dius què feu a classe i t'hi acompanyaré.",o:[["D'acord","eq"]]},
-lletres:{t:"choose",x:"Quan has d'escriure amb lletres una frase com «el doble d'un nombre més tres», com et va?",o:[["Ho faig bé","eq",{h:{"alg.traduir":"dec"}}],["Dubto de com posar-ho","actTraduir",{h:{"alg.traduir":"sos"}}],["No sé per on començar","actTraduir",{h:{"alg.traduir":"sos"}}]]},
+lletres:{t:"choose",x:"Sabries escriure amb lletres i nombres aquesta frase?\\n«El doble d'un nombre més tres»",o:[["Sí, crec que sí","eq",{h:{"alg.traduir":"dec"}}],["M'ho van explicar, però no ho recordo","actTraduir",{h:{"alg.traduir":"sos"}}],["No entenc res del que dius","actTraduir",{h:{"alg.traduir":"sos"}}]]},
 actTraduir:{t:"act",x:"Ho mirem? Et proposo 5 exercicis de llenguatge algebraic a step-quiz.net. Si t'encalles, et mostra la resolució pas a pas.",act:{l:"Llenguatge algebraic · 5 exercicis · uns 10 minuts",u:SQ+"llenguatge-algebraic.html?totaloperations=5&totalsessions=1&tutor=…",m:10,r:[["5 de 5, cap error","eq",{ev:{"alg.traduir":"ok"}}],["3 de 5: dues errades d'ordre (2(x + 3) en lloc de 2x + 3)","retTraduir",{ev:{"alg.traduir":"gap:ALG_TRADUCCIO_ORDRE"}}]]}},
-retTraduir:{t:"say",x:"Has encertat 3 de 5. Les dues que has fallat eren d'ordre: «el doble d'un nombre més tres» és 2x + 3, i no 2(x + 3). Demà hi tornarem amb uns quants exercicis curts.",o:[["D'acord","tancament",{dema:"traduir frases a lletres, fixant-nos en l'ordre"}]]},
-eq:{t:"choose",x:"Quan veus una equació com 3x − 4 = x + 6, què et passa?",o:[["La resolc sense problemes","actEq",{h:{"alg.eq1.dos-membres":"dec"}}],["Començo, però m'embolico","on",{h:{"alg.eq1.dos-membres":"sos"}}],["No sé per on començar","unpas",{h:{"alg.eq1.dos-membres":"sos","alg.eq1.dos-passos":"sos"}}]]},
-actEq:{t:"act",x:"Doncs ho comprovem, i així no perdem el temps amb el que ja saps: 5 equacions a step-quiz.net.",act:{l:"Equacions de 1r grau · 5 equacions · uns 8 minuts",u:SQ+"equacions.html?nivell=2&totaloperations=5&totalsessions=1&tutor=…",m:8,r:[["5 de 5, cap error","eqBe",{ev:{"alg.eq1.dos-membres":"ok"},calib:true}],["2 de 5: tres cops ha passat un terme sense canviar-li el signe","eqFalsa",{ev:{"alg.eq1.dos-membres":"gap:EQ_TRANSPOSICIO_SIGNE"},calib:false}]]}},
-eqBe:{t:"say",x:"5 de 5! Les equacions les tens dominades. Demà provarem les que tenen parèntesis, i després passarem als sistemes.",o:[["Perfecte","tancament",{dema:"equacions amb parèntesis"}]]},
-eqFalsa:{t:"say",x:"Has encertat 2 de 5. En les tres que has fallat, has passat un terme a l'altre costat sense canviar-li el signe. Passa molt sovint, i té arreglament. Ho mirem ara?",o:[["D'acord","actTransp"],["Per avui ja n'hi ha prou","tancament",{dema:"passar termes d'un costat a l'altre"}]]},
-on:{t:"choose",x:"On t'embolices més sovint?",o:[["Quan passo coses d'un costat a l'altre","actTransp",{h:{"alg.eq1.dos-passos":"sos"}}],["Amb els signes negatius","actEnters",{h:{"ent.suma-resta":"sos","ent.mult-div":"sos"}}],["Quan hi ha parèntesis","actPar",{h:{"alg.parentesis":"sos"}}],["No ho sé","actRepas"]]},
-actEnters:{t:"act",x:"Primer mirem si l'embolic ve dels signes. Et proposo 5 operacions amb nombres enters a step-quiz.net.",act:{l:"Nombres enters · 5 operacions · uns 8 minuts",u:SQ+"enters.html?nivell=2&totaloperations=5&totalsessions=1&tutor=…",m:8,r:[["5 de 5, cap error","entersBe",{ev:{"ent.suma-resta":"ok","ent.mult-div":"ok"}}],["3 de 5: ha fallat les dues restes d'un negatiu","entersMal",{ev:{"ent.suma-resta":"gap:ENT_RESTA_NEGATIU","ent.mult-div":"ok"}}]]}},
-entersBe:{t:"say",x:"5 de 5: els signes els domines! Llavors l'embolic deu ser en un altre lloc. Mirem com passes els termes d'un costat a l'altre?",o:[["D'acord","actTransp"],["Per avui ja n'hi ha prou","tancament",{dema:"passar termes d'un costat a l'altre"}]]},
-entersMal:{t:"say",x:"Has fallat les dues restes d'un negatiu, com 3 − (−4). Això explica part de l'embolic amb les equacions. Avui hi dediquem 10 minuts?",o:[["D'acord","actRestaNeg"],["Prefereixo anar a les equacions","actTransp",{dema:"restar nombres negatius"}]]},
+retTraduir:{t:"say",x:"Has encertat 3 de 5. Les dues que has fallat eren d'ordre: «el doble d'un nombre més tres» és 2x + 3, i no 2(x + 3). Demà hi tornarem amb uns quants exercicis curts.",o:[["D'acord","tancament",{dema:"la traducció de frases a l'àlgebra, fixant-nos en l'ordre"}]]},
+eq:{t:"choose",x:"Quan veus una equació com 3x − 4 = x + 6, què et passa?",o:[["Jo sé resoldre aquesta equació","actEq",{h:{"alg.eq1.dos-membres":"dec"}}],["Ho he fet a classe, però no ho recordo massa bé","actRepas",{h:{"alg.eq1.dos-membres":"sos"}}],["No sé com es resol aquesta equació","unpas",{h:{"alg.eq1.dos-membres":"sos","alg.eq1.dos-passos":"sos"}}]]},
+actEq:{t:"act",x:"Magnífic, doncs ara resoldràs unes equacions.\\n\\bRecorda\\b: si no et surten, no et preocupis, perquè estem aquí per millorar.",act:{l:"Equacions de 1r grau · 5 equacions · uns 8 minuts",u:SQ+"equacions.html?nivell=2&totaloperations=5&totalsessions=1&tutor=…",m:8,r:[["5 de 5, cap error","eqBe",{ev:{"alg.eq1.dos-membres":"ok"},calib:true}],["2 de 5: tres cops ha passat un terme sense canviar-li el signe","eqFalsa",{ev:{"alg.eq1.dos-membres":"gap:EQ_TRANSPOSICIO_SIGNE"},calib:false}]]}},
+eqBe:{t:"say",x:"5 de 5! Les equacions les tens dominades. Demà provarem les que tenen parèntesis, i després passarem als sistemes.",o:[["Perfecte","tancament",{dema:"les equacions amb parèntesis"}]]},
+eqFalsa:{t:"say",x:"Has encertat 2 equacions.\\nEn les equacions que has fallat, has passat un terme a l'altre costat sense canviar-li el signe. T'ajudo a millorar-ho?",o:[["D'acord, ho mirem ara","actTransp"],["La veritat: prefereixo mirar-ho un altre dia","tancament",{dema:"com es passen els termes d'un costat a l'altre"}]]},
 actRestaNeg:{t:"act",x:"Primer veuràs un exemple resolt sencer, i després en faràs tu uns quants.",act:{l:"Nombres enters · amb un exemple sencer · uns 10 minuts",u:SQ+"enters.html?nivell=2&totaloperations=5&totalsessions=1&esvaiment=1&inici=0&tutor=…",m:10,r:[["4 de 5","pracBe",{ev:{"ent.suma-resta":"learn"}}],["1 de 5: continua fallant les restes d'un negatiu","restaMal",{ev:{"ent.suma-resta":"gap:ENT_RESTA_NEGATIU"},h:{"ent.recta":"sos"}}]]}},
-pracBe:{t:"say",x:"Molt millor que abans! Demà en farem uns quants més per fixar-ho, i després tornarem a les equacions.",o:[["D'acord","tancament",{dema:"repassar el que has après avui i tornar a les equacions"}]]},
+pracBe:{t:"say",x:"Molt millor que abans! Demà en farem uns quants més per fixar-ho, i després tornarem a les equacions.",o:[["D'acord","tancament",{dema:"el que has après avui, i després tornarem a les equacions"}]]},
 restaMal:{t:"say",x:"Encara costa, i és normal: és dels passos més difícils. Demà ho mirarem d'una altra manera, amb la recta numèrica, que ajuda molt a veure què passa amb els negatius.",o:[["D'acord","tancament",{dema:"els nombres negatius a la recta numèrica"}]]},
 actTransp:{t:"act",x:"Et proposo 5 equacions de dos passos a step-quiz.net. Si t'encalles, et mostra la resolució pas a pas.",act:{l:"Equacions de 1r grau · 5 equacions · uns 10 minuts",u:SQ+"equacions.html?nivell=1&totaloperations=5&totalsessions=1&tutor=…",m:10,r:[["4 de 5","pracBe",{ev:{"alg.eq1.dos-passos":"learn"}}],["2 de 5: continua passant termes sense canviar el signe","transpMal",{ev:{"alg.eq1.dos-passos":"gap:EQ_TRANSPOSICIO_SIGNE"}}]]}},
-transpMal:{t:"say",x:"Encara passes alguns termes sense canviar-los el signe. Demà ho mirarem amb calma, amb una idea que ajuda molt: fer el mateix als dos costats, com en una balança.",o:[["D'acord","tancament",{dema:"equacions com una balança: el mateix als dos costats"}]]},
+transpMal:{t:"say",x:"Encara passes alguns termes sense canviar-los el signe. Demà ho mirarem amb calma, amb una idea que ajuda molt: fer el mateix als dos costats, com en una balança.",o:[["D'acord","tancament",{dema:"les equacions com una balança: fer el mateix als dos costats"}]]},
 actPar:{t:"act",x:"Mirem com treus els parèntesis: 5 exercicis d'expressions algebraiques a step-quiz.net.",act:{l:"Expressions algebraiques · 5 exercicis · uns 8 minuts",u:SQ+"expressions-algebraiques.html?nivell=1&totaloperations=5&totalsessions=1&tutor=…",m:8,r:[["5 de 5, cap error","parBe",{ev:{"alg.parentesis":"ok"}}],["2 de 5: amb un menys davant del parèntesi, només canvia el primer signe","parMal",{ev:{"alg.parentesis":"gap:ENT_MENYS_PARENTESI"}}]]}},
-parBe:{t:"say",x:"Els parèntesis els treus bé. Llavors el que costa és ajuntar-ho tot en una equació: demà en farem amb parèntesis, pas a pas.",o:[["D'acord","tancament",{dema:"equacions amb parèntesis, pas a pas"}]]},
+parBe:{t:"say",x:"Els parèntesis els treus bé. Llavors el que costa és ajuntar-ho tot en una equació: demà en farem amb parèntesis, pas a pas.",o:[["D'acord","tancament",{dema:"les equacions amb parèntesis, pas a pas"}]]},
 parMal:{t:"say",x:"Ja ho tenim: quan hi ha un menys davant del parèntesi, canvies només el signe del primer terme, i s'han de canviar tots. Demà començarem per aquí.",o:[["D'acord","tancament",{dema:"el signe menys davant d'un parèntesi"}]]},
-actRepas:{t:"act",x:"Doncs ho descobrirem junts. Et proposo 6 equacions curtes a repas: cada vegada que t'equivoquis, et dirà què ha passat.",act:{l:"Repàs · equacions de primer grau · 6 exercicis · uns 10 minuts",u:RP+"full.html?full=5&bloc=primer_grau&tutor=…",m:10,r:[["Sobretot errors en passar termes","diagT",{ev:{"alg.eq1.dos-passos":"gap:EQ_TRANSPOSICIO_SIGNE"}}],["Sobretot errors de signes amb negatius","diagS",{ev:{"ent.suma-resta":"gap:ENT_SIGNE_SUMA"}}]]}},
-diagT:{t:"say",x:"Ja ho veiem: l'embolic és en passar termes d'un costat a l'altre. Vols que ho practiquem 10 minuts?",o:[["D'acord","actTransp"],["Per avui ja n'hi ha prou","tancament",{dema:"passar termes d'un costat a l'altre"}]]},
-diagS:{t:"say",x:"Ja ho veiem: l'embolic no és amb les equacions, sinó amb els signes dels nombres negatius. Vols que ho practiquem 10 minuts?",o:[["D'acord","actRestaNeg"],["Per avui ja n'hi ha prou","tancament",{dema:"sumar i restar nombres negatius"}]]},
-unpas:{t:"self",x:"Anem a poc a poc. I una equació d'un sol pas, com x + 5 = 2?",o:[["Crec que la sé resoldre força bé","actUnPas",{h:{"alg.eq1.un-pas":"dec"}}],["Ho vaig entendre, però ara ho he oblidat","actUnPasEx",{h:{"alg.eq1.un-pas":"sos"}}],["M'ho van explicar i no ho vaig entendre massa","llibre",{h:{"alg.eq1.un-pas":"sos"}}],["No recordo haver-ho fet mai","llibre",{h:{"alg.eq1.un-pas":"sos"}}]]},
-llibre:{t:"act",x:"Abans de practicar, llegeix l'explicació del llibre: 2n d'ESO, unitat 4. Torna quan l'hagis llegida.",act:{l:"Llibre · 2n d'ESO, unitat 4 · uns 10 minuts",u:LB+"2eso.html",m:10,noRet:true,r:[["Ho he fet","actUnPasEx"],["No he pogut","tancament",{dema:"llegir l'explicació de les equacions"}]]}},
+actRepas:{t:"act",x:"Doncs ho mirem junts. Et proposo 6 equacions curtes a repas: cada vegada que t'equivoquis, et dirà què ha passat.",act:{l:"Repàs · equacions de primer grau · 6 exercicis · uns 10 minuts",u:RP+"full.html?full=5&bloc=primer_grau&tutor=…",m:10,r:[["Sobretot errors en passar termes","diagT",{ev:{"alg.eq1.dos-passos":"gap:EQ_TRANSPOSICIO_SIGNE"}}],["Sobretot errors de signes amb negatius","diagS",{ev:{"ent.suma-resta":"gap:ENT_SIGNE_SUMA"}}],["Sobretot errors en treure parèntesis","diagP",{ev:{"alg.parentesis":"gap:ENT_MENYS_PARENTESI"}}]]}},
+diagT:{t:"say",x:"Ja ho veiem: l'embolic és en passar termes d'un costat a l'altre. Vols que ho practiquem 10 minuts?",o:[["D'acord","actTransp"],["Per avui ja n'hi ha prou","tancament",{dema:"com es passen els termes d'un costat a l'altre"}]]},
+diagS:{t:"say",x:"Ja ho veiem: l'embolic no és amb les equacions, sinó amb els signes dels nombres negatius. Vols que ho practiquem 10 minuts?",o:[["D'acord","actRestaNeg"],["Per avui ja n'hi ha prou","tancament",{dema:"la suma i la resta de nombres negatius"}]]},
+diagP:{t:"say",x:"Ja ho veiem: l'embolic és en treure els parèntesis. Vols que ho practiquem 10 minuts?",o:[["D'acord","actPar"],["Per avui ja n'hi ha prou","tancament",{dema:"com es treuen els parèntesis"}]]},
+prob:{t:"choose",x:"Et poso aquest enunciat i tu em dones la teva opinió:\\n\"La Paula té 4 anys més que el seu germà Teo. Si entre tots dos sumen 28 anys, quina edat té en Teo?\"",o:[["Sé plantejar l'equació i resoldre-la","actProb",{h:{"alg.eq1.problemes":"dec"}}],["Vam fer problemes així, però em costa escriure l'equació","actProb",{h:{"alg.eq1.problemes":"sos"}}],["No sé per on començar","actTraduir",{h:{"alg.eq1.problemes":"sos","alg.traduir":"sos"}}]]},
+actProb:{t:"act",x:"Et proposo 4 problemes curts a repas. Cada vegada que t'equivoquis, et dirà què ha passat.",act:{l:"Repàs · problemes d'equacions · 4 problemes · uns 12 minuts",u:RP+"full.html?full=5&bloc=problemes&tutor=…",m:12,r:[["4 de 4, cap error","probBe",{ev:{"alg.eq1.problemes":"ok"}}],["Sobretot errors en plantejar l'equació","probPlant",{ev:{"alg.eq1.problemes":"gap:EQ_PLANTEIG"}}],["Planteja bé, però s'equivoca en passar termes","probRes",{ev:{"alg.eq1.dos-membres":"gap:EQ_TRANSPOSICIO_SIGNE"}}]]}},
+probBe:{t:"say",x:"4 de 4! Els problemes et surten bé. La propera sessió en farem d'una mica més llargs.",o:[["D'acord","tancament",{dema:"problemes una mica més llargs"}]]},
+probPlant:{t:"say",x:"Les equacions les resols bé, però costa passar de l'enunciat a l'equació. Practiquem com es tradueix una frase a l'àlgebra?",o:[["D'acord","actTraduir"],["Per avui ja n'hi ha prou","tancament",{dema:"com es passa d'un enunciat a una equació"}]]},
+probRes:{t:"say",x:"Els problemes els planteges bé! Les errades són en resoldre l'equació: passes termes sense canviar-los el signe. Ho practiquem?",o:[["D'acord","actTransp"],["Per avui ja n'hi ha prou","tancament",{dema:"com es passen els termes d'un costat a l'altre"}]]},
+unpas:{t:"self",x:"Anem a poc a poc.\\nSabries resoldre aquesta equació?\\nx + 4 = 10",o:[["Sí, sé com es resol aquesta equació","actUnPas",{h:{"alg.eq1.un-pas":"dec"}}],["Ho vam fer a classe, i ho sabia fer, però ara ho he oblidat","actUnPasEx",{h:{"alg.eq1.un-pas":"sos"}}],["M'ho van explicar a classe i no ho vaig entendre","llibre",{h:{"alg.eq1.un-pas":"sos"}}],["No sé fer aquesta equació","llibre",{h:{"alg.eq1.un-pas":"sos"}}]]},
+llibre:{t:"act",x:"Abans de practicar, llegeix l'explicació del llibre: 2n d'ESO, unitat 4. Torna quan l'hagis llegida.",act:{l:"Llibre · 2n d'ESO, unitat 4 · uns 10 minuts",u:LB+"2eso.html",m:10,noRet:true,r:[["Ho he fet","actUnPasEx"],["No he pogut","tancament",{dema:"l'explicació de les equacions, al llibre"}]]}},
 actUnPas:{t:"act",x:"Ho comprovem amb 5 equacions d'un sol pas a step-quiz.net.",act:{l:"Equacions de 1r grau · 5 equacions · uns 6 minuts",u:SQ+"equacions.html?nivell=1&totaloperations=5&totalsessions=1&tutor=…",m:6,r:[["5 de 5, cap error","unpasBe",{ev:{"alg.eq1.un-pas":"ok"}}],["2 de 5: falla quan hi ha un menys davant de la x (−x = 3)","unpasMal",{ev:{"alg.eq1.un-pas":"gap:EQ_SIGNE_COEFICIENT"}}]]}},
 actUnPasEx:{t:"act",x:"Primer veuràs una equació resolta sencera, i després en resoldràs quatre tu.",act:{l:"Equacions de 1r grau · amb un exemple sencer · uns 10 minuts",u:SQ+"equacions.html?nivell=1&totaloperations=5&totalsessions=1&esvaiment=1&inici=0&tutor=…",m:10,r:[["4 de 5","unpasBe",{ev:{"alg.eq1.un-pas":"learn"}}],["2 de 5: falla quan hi ha un menys davant de la x (−x = 3)","unpasMal",{ev:{"alg.eq1.un-pas":"gap:EQ_SIGNE_COEFICIENT"}}]]}},
-unpasBe:{t:"say",x:"Molt bé! Comencem per aquí i anirem pujant de graó. Demà, equacions de dos passos.",o:[["D'acord","tancament",{dema:"equacions de dos passos"}]]},
-unpasMal:{t:"say",x:"Les que has fallat tenen un menys davant de la x, com −x = 3. És un cas que costa a molta gent. Demà començarem per aquí.",o:[["D'acord","tancament",{dema:"equacions amb un menys davant de la x"}]]},
-tancament:{t:"choose",x:"Per avui ja està. Com t'ha anat?",o:[["M'ha anat bé","fi"],["M'he encallat en un punt","fi"],["Massa difícil","fi"],["Massa fàcil","fi"]]},
-fi:{t:"end"}
+unpasBe:{t:"say",x:"Molt bé! Comencem per aquí i anirem pujant de graó. Demà, equacions de dos passos.",o:[["D'acord","tancament",{dema:"les equacions de dos passos"}]]},
+unpasMal:{t:"say",x:"Les que has fallat tenen un menys davant de la x, com −x = 3. És un cas que costa a molta gent. Demà començarem per aquí.",o:[["D'acord","tancament",{dema:"les equacions amb un menys davant de la x"}]]},
+tancament:{t:"choose",x:"Ja has acabat la sessió d'avui. Com creus que t'ha anat?",o:[["M'ha anat bé, la veritat","fi"],["Bastant bé, però m'he bloquejat en algun moment","fi"],["Ho he trobat massa difícil","fi"],["Necessito uns altres reptes, perquè aquests són massa fàcils per a mi","fi"]]},
+fi:{t:"end",x:"Gràcies! Ho tinc tot apuntat. La propera sessió treballarem {dema}."}
 };
+const ed={};
+/* Editable keys: "<node>" = Maryam's text; "<node>-o<i>" = the student's option i of that node. */
+const orig=k=>{const m=/^(.+)-o(\d+)$/.exec(k);if(m){const n=G[m[1]];return n&&n.o&&n.o[+m[2]]?n.o[+m[2]][0]:undefined}return G[k]?G[k].x:undefined};
+const claus=Object.keys(G).flatMap(id=>[id].concat((G[id].o||[]).map((o,i)=>id+"-o"+i)));
+const nrm=t=>String(t??"").replace(/\\n\n/g,"\\n").replace(/\n/g,"\\n"),igual=(a,b)=>nrm(a)===nrm(b);
+const txtDe=k=>ed[k]!==undefined?ed[k]:orig(k);
+const nomClau=k=>{const m=/^(.+)-o(\d+)$/.exec(k);return m?`${m[1]} · resposta ${+m[2]+1}`:`${k} · Maryam`};
+/* Markup in Maryam's texts: \n (or a real line break) = new line; \b ... \b = bold; \u ... \u = underline. */
+const fmt=t=>{let b=false,u=false,h="";for(const p of String(t??"").split(/(\\[nbu]\n?|\n)/)){
+if(p==="\\b"||p==="\\b\n"){b=!b;if(p.length>2)h+="<br>"}else if(p==="\\u"||p==="\\u\n"){u=!u;if(p.length>2)h+="<br>"}
+else if(p==="\\n"||p==="\\n\n"||p==="\n")h+="<br>";
+else if(p)h+=b||u?`<span class="${b?"fb ":""}${u?"fu":""}">${esc(p)}</span>`:esc(p)}return h};
+const net=t=>String(t??"").replace(/\\[bu]/g,"").replace(/\\n/g," ");
+const txtFi=()=>txtDe("fi").split("{dema}").join(S.dema||"a partir d'on ho hem deixat");
+/* Coverage: every edge of G has a key ("<node>-o<i>" option, "<node>-r<i>" activity result, "<node>-no" «Ara no»). */
+const ARE=Object.entries(G).flatMap(([id,n])=>n.t==="act"?n.act.r.map((r,i)=>({k:id+"-r"+i,de:id,a:r[1]})).concat({k:id+"-no",de:id,a:"tancament"}):(n.o||[]).map((o,i)=>({k:id+"-o"+i,de:id,a:o[1]})));
+const vist={};
 const NOM={say:"missatge",choose:"pregunta",self:"autoavaluació",act:"activitat",end:"final"};
 const est=document.getElementById("est"),com=document.getElementById("com"),comG=document.getElementById("comG");
 let S,hist=[];
@@ -130,37 +177,87 @@ function aplicaFx(fx){if(!fx)return;if(fx.min)S.minTotal=fx.min;if(fx.h)for(cons
 function ves(to,etiqueta,fx,tipus){hist.push(clone(S));if(etiqueta)S.log.push({k:tipus||"a",x:etiqueta});aplicaFx(fx);S.node=to;S.cami.push(to);render(true)}
 function render(anim){
 const X=document.getElementById("xat");let h="";
-for(const l of S.log){if(l.k==="m")h+=`<div class="m"><div class="who">Maryam</div><p>${esc(l.x)}</p></div>`;else if(l.k==="act")h+=`<div class="act"><div class="t">${esc(l.t)}</div><div class="u">${esc(l.u)}</div><div class="res">${esc(l.x)}</div></div>`;else h+=`<div class="a">${esc(l.x)}</div>`}
+for(const l of S.log){if(l.k==="m")h+=`<div class="m"><div class="who">Maryam</div><p>${fmt(txtDe(l.id))}</p></div>`;else if(l.k==="act")h+=`<div class="act"><div class="t">${esc(l.t)}</div><div class="u">${esc(l.u)}</div><div class="res">${esc(l.x)}</div></div>`;else h+=`<div class="a">${l.key?fmt(txtDe(l.key)):esc(l.x)}</div>`}
 const n=G[S.node];
-if(n.t==="end"){h+=`<div class="m${anim?" nou":""}"><div class="who">Maryam</div><p>Gràcies! Ho tinc tot apuntat. Demà: ${esc(S.dema||"continuarem on ho hem deixat")}.</p></div><p class="fet">Final de la maqueta. Pots desfer passos o tornar a començar per provar un altre camí.</p>`}
-else{h+=`<div class="m${anim?" nou":""}"><div class="who">Maryam</div><p>${esc(n.x)}</p></div>`;
+if(n.t==="end"){h+=`<div class="m${anim?" nou":""}"><div class="who">Maryam</div><p id="actual">${fmt(txtFi())}</p></div><p class="fet">Final de la maqueta. Pots desfer passos o tornar a començar per provar un altre camí.</p>`}
+else{h+=`<div class="m${anim?" nou":""}"><div class="who">Maryam</div><p id="actual">${fmt(txtDe(S.node))}</p></div>`;
 if(n.t==="act"){h+=`<div class="act${anim?" nou":""}"><div class="t">${esc(n.act.l)}</div><div class="u">S'obriria: ${esc(n.act.u)}</div></div>`;
 if(!S.oberta)h+=`<div class="ops"><button type="button" data-k="obre">Som-hi</button><button type="button" data-k="no">Ara no</button></div>`;
 else h+=`<div class="sim"><p class="lb">${n.act.noRet?"Quan torna, la Maryam pregunta «Ho has fet?». Tria la resposta de l'alumne:":"Només a la maqueta: tria què ha tornat l'activitat"}</p><div class="ops">${n.act.r.map((r,i)=>`<button type="button" data-r="${i}">${esc(r[0])}</button>`).join("")}</div></div>`}
-else h+=`<div class="ops">${n.o.map((o,i)=>`<button type="button" data-o="${i}">${esc(o[0])}</button>`).join("")}</div>`}
+else h+=`<div class="ops">${n.o.map((o,i)=>`<button type="button" data-o="${i}">${fmt(txtDe(S.node+"-o"+i))}</button>`).join("")}</div>`}
 X.innerHTML=h;
 document.getElementById("hip").innerHTML=Object.keys(S.h).length?Object.entries(S.h).map(([k,v])=>{const[c,code]=v.split(":");const lab={sos:"sospita de mancança",dec:"diu que ho sap",ok:"comprovat: ho sap",learn:"comprovat: millora",gap:"comprovat: mancança"}[c];return `<li><span>${esc(T[k]||k)}${code?`<br><small>${esc(code)}</small>`:""}</span><span class="e ${c==="learn"?"ok":c}">${lab}</span></li>`}).join("")+(S.calib===false?`<li><span>Calibratge</span><span class="e gap">deia que ho sabia i no</span></li>`:S.calib===true?`<li><span>Calibratge</span><span class="e ok">diu el que sap</span></li>`:""):`<li class="fet">Encara res.</li>`;
 document.getElementById("cami").innerHTML=S.cami.map(c=>`<span>${esc(c)}</span>`).join("");
 document.getElementById("min").textContent=(S.minTotal?`Temps triat: ${S.minTotal} min · `:"")+`activitats: ${S.min} min`;
 document.getElementById("nodeNom").textContent=`Torn «${S.node}» (${NOM[n.t]})`;
-carregaCom();
+carregaCom();cobertura();
 const last=X.lastElementChild;if(anim&&last)last.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
 }
 document.getElementById("xat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const n=G[S.node];
-if(b.dataset.o!==undefined){const o=n.o[+b.dataset.o];hist.push(clone(S));S.log.push({k:"m",x:n.x},{k:"a",x:o[0]});aplicaFx(o[2]);S.node=o[1];S.cami.push(o[1]);render(true);return}
+if(b.dataset.o!==undefined){const o=n.o[+b.dataset.o];marcaVist(S.node+"-o"+b.dataset.o);hist.push(clone(S));S.log.push({k:"m",id:S.node},{k:"a",key:S.node+"-o"+b.dataset.o});aplicaFx(o[2]);S.node=o[1];S.cami.push(o[1]);render(true);return}
 if(b.dataset.k==="obre"){hist.push(clone(S));S.oberta=true;render(true);return}
-if(b.dataset.k==="no"){hist.push(clone(S));S.log.push({k:"m",x:n.x},{k:"a",x:"Ara no"});S.node="tancament";S.cami.push("tancament");S.dema=S.dema||"ho tornarem a provar";render(true);return}
-if(b.dataset.r!==undefined){const r=n.act.r[+b.dataset.r];hist.push(clone(S));S.log.push({k:"m",x:n.x},{k:"act",t:n.act.l,u:n.act.u,x:(n.act.noRet?"«Ho has fet?» → ":"Resultat: ")+r[0]});S.min+=n.act.m;S.oberta=false;aplicaFx(r[2]);S.node=r[1];S.cami.push(r[1]);render(true)}});
+if(b.dataset.k==="no"){marcaVist(S.node+"-no");hist.push(clone(S));S.log.push({k:"m",id:S.node},{k:"a",x:"Ara no"});S.node="tancament";S.cami.push("tancament");S.dema=S.dema||"el que avui no hem pogut fer";render(true);return}
+if(b.dataset.r!==undefined){const r=n.act.r[+b.dataset.r];marcaVist(S.node+"-r"+b.dataset.r);hist.push(clone(S));S.log.push({k:"m",id:S.node},{k:"act",t:n.act.l,u:n.act.u,x:(n.act.noRet?"«Ho has fet?» → ":"Resultat: ")+r[0]});S.min+=n.act.m;S.oberta=false;aplicaFx(r[2]);S.node=r[1];S.cami.push(r[1]);render(true)}});
 document.getElementById("enrere").addEventListener("click",()=>{if(hist.length){S=hist.pop();render(false)}});
 document.getElementById("reinicia").addEventListener("click",()=>{hist=[];S=nou();render(false)});
+function etiq(e){const n=G[e.de];if(e.k.endsWith("-no"))return "Ara no";const m=/-(o|r)(\d+)$/.exec(e.k);return m[1]==="o"?net(txtDe(e.k)):"Resultat: "+n.act.r[+m[2]][0]}
+function cobertura(){const nodes=new Set(["inici"]);for(const e of ARE)if(vist[e.k])nodes.add(e.a);
+const nN=Object.keys(G).length,nA=ARE.length,vA=ARE.filter(e=>vist[e.k]).length,vN=Object.keys(G).filter(k=>nodes.has(k)).length;
+document.getElementById("cobN").textContent=`Torns visitats: ${vN} de ${nN}`;document.getElementById("cobNb").style.width=(100*vN/nN)+"%";
+document.getElementById("cobA").textContent=`Camins recorreguts: ${vA} de ${nA}`;document.getElementById("cobAb").style.width=(100*vA/nA)+"%";
+const pend=ARE.filter(e=>!vist[e.k]);document.getElementById("pendSum").textContent=`Camins per recórrer (${pend.length})`;
+document.getElementById("pend").innerHTML=pend.map(e=>`<li data-e="${esc(e.k)}"><span><b>${esc(e.de)}</b> → ${esc(etiq(e))} → <b>${esc(e.a)}</b></span><button type="button" data-ves="${esc(e.de)}">Ves-hi</button></li>`).join("")}
+function marcaVist(k){if(vist[k])return;vist[k]=1;try{localStorage.setItem("guia-maq-vis",JSON.stringify(vist))}catch(e){}const e=ARE.find(x=>x.k===k);if(db&&e)db.doc("visites/"+k).set({de:e.de,a:e.a,primer:new Date().toLocaleString("ca-ES")}).catch(()=>{})}
+document.getElementById("pend").addEventListener("click",e=>{const b=e.target.closest("button[data-ves]");if(!b)return;hist.push(clone(S));S=nou();S.node=b.dataset.ves;S.cami=["…",S.node];render(false);document.getElementById("xat").scrollIntoView({block:"start",behavior:"auto"})});
+try{Object.assign(vist,JSON.parse(localStorage.getItem("guia-maq-vis")||"{}"))}catch(e){}
 /* Comments per node, saved in the artifact's database so Claude can read them. */
 let db=null;const coms={},reps={},tm={};
-function carregaCom(){if(document.activeElement!==com)com.value=coms[S.node]||"";document.getElementById("rep").textContent=reps[S.node]||""}
+function carregaCom(){if(document.activeElement!==com)com.value=coms[S.node]||"";document.getElementById("rep").textContent=reps[S.node]||"";marcaTxt()}
+/* Maryam's text per node: editable; only changed texts are saved (textos/<node>: torn, original, nou). */
+const txt=document.getElementById("txt"),pendT=new Set(),tmT={};
+const nPar=v=>{const n=v.trim().split(/\s+/).filter(Boolean).length;return n+(n===1?" paraula":" paraules")};
+function marcaTxt(){const id=S.node,mod=ed[id]!==undefined;
+if(document.activeElement!==txt)txt.value=txtDe(id);
+txt.classList.toggle("mod",mod);document.getElementById("marca").hidden=!mod;document.getElementById("torna").hidden=!mod;
+document.getElementById("notaTxt").textContent="Si no el toques, vol dir que ja t'està bé."+(id==="fi"?" «{dema}» és on va el pla de demà.":"");
+const o=document.getElementById("orig");o.hidden=!mod;o.textContent=orig(id);
+marcaOps();
+document.getElementById("nParaules").textContent=nPar(net(txt.value));
+const a=document.getElementById("actual");if(a)a.innerHTML=fmt(id==="fi"?txtFi():txtDe(id));
+const ks=claus.filter(k=>ed[k]!==undefined);document.getElementById("nCanvis").textContent=ks.length;
+document.getElementById("canvis").innerHTML=ks.map(k=>`<li><b>${esc(nomClau(k))}</b><br><span class="o">${esc(orig(k))}</span><br>${fmt(ed[k])}</li>`).join("")}
+/* The student's options of the current node: one field each, rebuilt only when the node changes. */
+const opsEd=document.getElementById("opsEd");let opsNode=null;
+function marcaOps(){const n=G[S.node];
+if(opsNode!==S.node){opsNode=S.node;const os=n.o||[];document.getElementById("opsBox").hidden=!os.length;
+opsEd.innerHTML=os.map((o,i)=>`<div class="opE" data-k="${esc(S.node+"-o"+i)}"><input type="text" class="txt1" aria-label="Resposta ${i+1} de l'alumne"><div class="peu"><span class="np"></span><button type="button" class="tor" hidden>Torna a l'original</button></div><p class="orig" hidden></p></div>`).join("")}
+for(const r of opsEd.querySelectorAll(".opE")){const k=r.dataset.k,mod=ed[k]!==undefined,inp=r.querySelector("input");
+if(document.activeElement!==inp)inp.value=txtDe(k);inp.classList.toggle("mod",mod);
+r.querySelector(".np").textContent=nPar(net(inp.value));r.querySelector(".tor").hidden=!mod;const o=r.querySelector(".orig");o.hidden=!mod;o.textContent=orig(k)}
+for(const b of document.querySelectorAll("#xat button[data-o]"))b.innerHTML=fmt(txtDe(S.node+"-o"+b.dataset.o))}
+function canvia(k,v){if(igual(v,orig(k)))delete ed[k];else ed[k]=v;pendT.add(k);clearTimeout(tmT[k]);tmT[k]=setTimeout(()=>desaTxt(k),700);marcaTxt()}
+opsEd.addEventListener("input",e=>{const r=e.target.closest(".opE");if(r)canvia(r.dataset.k,e.target.value)});
+opsEd.addEventListener("click",e=>{const b=e.target.closest(".tor");if(!b)return;const r=b.closest(".opE"),k=r.dataset.k;delete ed[k];clearTimeout(tmT[k]);r.querySelector("input").value=orig(k);marcaTxt();desaTxt(k)});
+/* Ctrl/Cmd+B and Ctrl/Cmd+U wrap the selection in \b…\b or \u…\u (or remove the marks if they are already there). */
+document.addEventListener("keydown",e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const c=e.key.toLowerCase();if(c!=="b"&&c!=="u")return;
+const el=e.target;if(!(el===txt||el.classList&&el.classList.contains("txt1")))return;e.preventDefault();
+const m="\\"+c,v=el.value,a=el.selectionStart,z=el.selectionEnd;
+if(v.slice(a-2,a)===m&&v.slice(z,z+2)===m){el.setRangeText(v.slice(a,z),a-2,z+2,"select")}
+else if(a===z){el.setRangeText(m+m,a,z,"end");el.setSelectionRange(a+2,a+2)}
+else{el.setRangeText(m+v.slice(a,z)+m,a,z,"end");el.setSelectionRange(a+2,z+2)}
+el.dispatchEvent(new Event("input",{bubbles:true}))});
+function desaTxt(id){pendT.delete(id);const v=ed[id],op=/-o\d+$/.test(id);
+try{if(v===undefined)localStorage.removeItem("guia-maq-txt-"+id);else localStorage.setItem("guia-maq-txt-"+id,v)}catch(e){}
+if(!db)return;est.textContent="Desant…";const r=db.doc("textos/"+id);
+(v===undefined?r.delete():r.set({torn:id.replace(/-o\d+$/,""),tipus:op?"alumne":"maryam",original:orig(id),nou:v,actualitzat:new Date().toLocaleString("ca-ES")})).then(()=>{est.textContent="Desat";est.classList.remove("mal")},()=>{est.textContent="No s'ha pogut desar: queda en aquest navegador";est.classList.add("mal")})}
+txt.addEventListener("input",()=>canvia(S.node,txt.value));
+document.getElementById("torna").addEventListener("click",()=>{const id=S.node;delete ed[id];clearTimeout(tmT[id]);txt.value=orig(id);marcaTxt();desaTxt(id)});
 function desa(id,text){try{localStorage.setItem("guia-maq-"+id,text)}catch(e){}if(!db)return;est.textContent="Desant…";db.doc("comentaris/"+id).set({torn:id,text,actualitzat:new Date().toLocaleString("ca-ES")}).then(()=>{est.textContent="Desat";est.classList.remove("mal")},()=>{est.textContent="No s'ha pogut desar: queda en aquest navegador";est.classList.add("mal")})}
 com.addEventListener("input",()=>{const id=S.node;coms[id]=com.value;clearTimeout(tm[id]);tm[id]=setTimeout(()=>desa(id,coms[id]),700)});
 comG.addEventListener("input",()=>{coms._general=comG.value;clearTimeout(tm.g);tm.g=setTimeout(()=>desa("_general",comG.value),700)});
 for(const id of Object.keys(G).concat("_general")){try{const v=localStorage.getItem("guia-maq-"+id);if(v)coms[id]=v}catch(e){}}
 comG.value=coms._general||"";
+for(const id of claus){try{const v=localStorage.getItem("guia-maq-txt-"+id);if(v!==null&&!igual(v,orig(id)))ed[id]=v}catch(e){}}
 S=nou();render(false);
 const sense=()=>{est.textContent="Sense connexió: els comentaris es desen només en aquest navegador";est.classList.add("mal")};
 const to=setTimeout(()=>{if(!db)sense()},10000);
@@ -169,6 +266,14 @@ d.collection("comentaris").onSnapshot(q=>{clearTimeout(to);if(q.metadata&&q.meta
 if(first){first=false;for(const[k,v]of Object.entries(coms))if(v&&srv[k]===undefined)desa(k,v)}
 for(const[k,v]of Object.entries(srv))if(!tm[k]||coms[k]===undefined)coms[k]=v;
 if(document.activeElement!==comG)comG.value=coms._general||"";carregaCom();est.textContent="Connectat: els comentaris es desen sols";est.classList.remove("mal")},()=>{est.textContent="Error de connexió: es desa en aquest navegador";est.classList.add("mal")});
+let firstT=true;d.collection("textos").onSnapshot(q=>{if(q.metadata&&q.metadata.fromCache)return;const srv={};q.docs.forEach(x=>{const v=x.data();const o=orig(x.id);if(o!==undefined&&typeof v.nou==="string"&&!igual(v.nou,o))srv[x.id]=v.nou});
+const raw=new Set(q.docs.map(x=>x.id)),up=new Set();
+if(firstT){firstT=false;for(const k of Object.keys(ed))if(!raw.has(k)){up.add(k);desaTxt(k)}}
+for(const k of Object.keys(ed))if(!pendT.has(k)&&!up.has(k)&&srv[k]===undefined)delete ed[k];
+for(const[k,v]of Object.entries(srv))if(!pendT.has(k))ed[k]=v;marcaTxt()},()=>{});
+let firstV=true;d.collection("visites").onSnapshot(q=>{if(q.metadata&&q.metadata.fromCache)return;const srv=new Set(q.docs.map(x=>x.id));
+if(firstV){firstV=false;for(const k of Object.keys(vist))if(!srv.has(k)){vist[k]=0;marcaVist(k)}}
+for(const k of srv)vist[k]=1;cobertura()},()=>{});
 d.collection("replica").onSnapshot(q=>{q.docs.forEach(x=>{reps[x.id]=x.data().text||""});document.getElementById("repG").textContent=reps._general||"";carregaCom()},()=>{})}).catch(()=>{clearTimeout(to);sense()})}else{clearTimeout(to);sense()}
 }
 </script>

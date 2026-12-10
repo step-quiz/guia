@@ -7,7 +7,7 @@ brackets, e.g. [D1]). When code exists, the code is ground truth and this file m
 ## 0. Purpose
 
 Students find the Step Quiz sites "too much": they do not know where to start. The tutor is the single entry point.
-Every day the student opens it, says how much time they have (20 / 40 / 60 min), and gets **one thing at a time**: a
+Every day the student opens it, says how much time they have (15 / 30 / 45 min), and gets **one thing at a time**: a
 short conversation, then a sequence of activities taken from the sibling sites, then a short close. The tutor remembers
 what was done, what is missing and what the student wants, and the next day's proposal follows from that.
 
@@ -47,7 +47,7 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
   evidence.js        turns raw results (activity returns, self-reports) into evidence records
   mastery.js         skill state machine + calibration (self-report vs accuracy) [S3]
   conversation.js    walks a dialog script over a subgraph of skills [D1]
-  planner.js         builds today's session for 20/40/60 min [S1]
+  planner.js         builds today's session for 15/30/45 min [S1]
   review.js          spaced repetition scheduler [S2]
   epochs.js          decides when to open a "new conversation" (re-check goals) [D1]
   intents.js         the only output vocabulary of the engine (see §6)
@@ -216,9 +216,9 @@ puts the skill back to `learning` with the error code recorded.
 
 ### 5.3 Session planner [S1]
 
-Input: minutes ∈ {20, 40, 60}, learner model, goal, today's date. Output: an ordered list of intents.
+Input: minutes ∈ {15, 30, 45}, learner model, goal, today's date. Output: an ordered list of intents.
 
-- Blocks of 20 min. Block 1: ≤ 5 min of due reviews + 15 min on the **skill of the day**. Block 2: more practice on it,
+- Blocks of 15 min (one, two or three). Block 1: ≤ 5 min of due reviews + 10 min on the **skill of the day**. Block 2: more practice on it,
   or its prerequisite if block 1 failed. Block 3: application (`cb`, word problems) or explanation (`llibre`).
 - Skill of the day = the lowest unmastered node on the path towards the goal whose prerequisites are mastered
   ("frontier").

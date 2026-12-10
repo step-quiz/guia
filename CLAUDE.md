@@ -30,7 +30,7 @@ repositori, si n'hi ha més avall, manen sobre aquestes quan diuen una altra cos
 ## This repository
 
 **Guia (tutor «Maryam»)** — the single daily entry point for students to all Step Quiz sites (`step-quiz.net`,
-`repas`, `llibre`, `calc`, `cb`, `recu`). Every day the student says how much time they have (20 / 40 / 60 min) and
+`repas`, `llibre`, `calc`, `cb`, `recu`). Every day the student says how much time they have (15 / 30 / 45 min) and
 gets one thing at a time: a short conversation, activities from the sibling sites, a short close. Memory lives in the
 browser, portable by a continuation code. Phase 1 has no AI; the code is built so that phase 2 can add it.
 

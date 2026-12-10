@@ -9,7 +9,7 @@ David (maths teacher, Catalonia, ESO/Batxillerat) runs four static sites in the 
 `llibre` (llibre.step-quiz.net: textbook PDF viewer) and `calc` (calc.step-quiz.net: calculator fitxes). Two more are
 read-only references: `step-quiz/recu` (curriculum map `assets/js/mapa.js`, the skill-graph backbone) and `step-quiz/cb`.
 Students find them "too much". `guia` (planned at `guia.step-quiz.net`) is the single daily entry point. The tutor,
-Maryam (after Maryam Mirzakhani), talks to the student every day. The student picks 20, 40 or 60 minutes, and Maryam
+Maryam (after Maryam Mirzakhani), talks to the student every day. The student picks 15, 30 or 45 minutes, and Maryam
 proposes one thing at a time, routing the student to activities in the sibling sites.
 
 ## 2. Non-negotiable direction (learned the hard way)
@@ -32,8 +32,8 @@ proposes one thing at a time, routing the student to activities in the sibling s
 | `ARCHITECTURE.md` | Design draft 0, complete. Source of truth for the design. |
 | `content/skills.json` | 20 skills, 65 internal `checks`. `title` (shown to students) was reviewed by David. Ids are append-only: the codec depends on their order. |
 | `content/errors.json` | 38 error codes, each mapped to repas tax tags and cb codes; `missatge` is student-facing (draft, not yet reviewed). |
-| `prototip/maqueta.html` | Clickable mock of the first conversation (36 turns). Validation tool, not production code. |
-| `tests/run-all.js` (+ `tests/maqueta.js`) | Run with `node tests/run-all.js`. Expected output: «Tot correcte: 20 destreses…» and «Maqueta correcta: 36 torns…». |
+| `prototip/maqueta.html` | Clickable mock of the first conversation (38 turns). Validation tool, not production code. |
+| `tests/run-all.js` (+ `tests/maqueta.js`) | Run with `node tests/run-all.js`. Expected output: «Tot correcte: 20 destreses…» and «Maqueta correcta: 38 torns…». |
 | `.github/workflows/unzip-upload.yml`, `_uploads/` | The ZIP upload workflow, as in the siblings. |
 
 There is no engine, UI, `resources.json` or `content/dialogs/` yet. The sibling repos are untouched.
@@ -41,14 +41,27 @@ There is no engine, UI, `resources.json` or `content/dialogs/` yet. The sibling 
 ## 4. The mock and its review loop (the current task)
 
 - **Published artifact:** «Guia: maqueta del primer dia amb la Maryam», https://claude.ai/artifact/SCY5DWZWgTDRqk7G2ERJhT
-  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796935110-98f0`, owned by David's account. Republished on
+  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796939638-9eed`, owned by David's account. Republished on
     2026-12-10 because the previous artifact (slug `9c34987c-…`) was no longer reachable; its comments were not carried over.
   - Its contents are byte-identical to `prototip/maqueta.html` (checked).
   - Verified: the script parses; there is no identifier named `claude`; with `window.claude` stubbed, a scripted path
     runs to the end with 0 page errors; the graph check passes.
-  - Comments save to the artifact db when it is available, else to `localStorage` (`guia-maq-<nodeId>`).
+  - Comments and text edits save to the artifact db when it is available, else to `localStorage`
+    (`guia-maq-<nodeId>`, `guia-maq-txt-<nodeId>`).
 - **db:** capability declared as `{"db":{"rules":[{"path":"","read":"view","write":"admin"}]},"user":{}}`.
   - `comentaris/<nodeId>` and `comentaris/_general` hold `{torn, text, actualitzat}`, written by David.
+  - `textos/<key>` holds `{torn, tipus, original, nou, actualitzat}`, written by David. Key `<nodeId>` (`tipus:"maryam"`)
+    is his edit of Maryam's text `x`; key `<nodeId>-o<i>` (`tipus:"alumne"`) is his edit of the student's option label
+    `o[i][0]`. The «Som-hi / Ara no» buttons of activity nodes and the violet simulated results are not editable. Only changed texts exist; reverting deletes the doc. No doc = David accepts the text as it is. In `fi`, `{dema}`
+    is replaced by tomorrow's plan.
+  - Markup allowed in every Maryam text (`fmt()` in the mock): `\n` = line break (a real newline typed in the field
+    counts too, and `\n` followed by a real newline is one break); `\b`…`\b` = bold; `\u`…`\u` = underline (each mark
+    toggles; they may combine; Ctrl/Cmd+B and Ctrl/Cmd+U wrap the selection). When copying an edit into `G`, normalise real newlines to `\n` and write the backslash
+    escaped in the JS source (`"…\\n…"`). The future narrator must render the same markup.
+  - `visites/<edgeKey>` holds `{de, a, primer}`: an edge David has walked (coverage panel, «Ves-hi» jumps to the start
+    of an unwalked edge). Edge keys: `<node>-o<i>` (option), `<node>-r<i>` (activity result), `<node>-no` («Ara no»).
+    Keys are positional: after reordering or removing options/results in `G`, delete the affected `visites` docs.
+  - Texts compare equal when they differ only in real newline vs `\n` mark (`igual()`), so applied edits need no cleanup.
   - `replica/<nodeId>` and `replica/_general` hold `{text}`, written by Claude. The page shows them as «Resposta de Claude».
 - **Graph `G`:** a node is `{t, x, o | act}`, and an edge is `[label, target, fx]`. Activity results are simulated by
   David in a dashed violet box. Effects in `fx`:
@@ -59,8 +72,9 @@ There is no engine, UI, `resources.json` or `content/dialogs/` yet. The sibling 
   - `min`: chosen time.
 - **When David writes «Revisa artifact»:**
   1. Read `comentaris` with `db_list` on the slug above.
-  2. Answer each comment in `replica/<sameId>`.
-  3. Apply the approved changes to `G` in `prototip/maqueta.html`.
+  2. Read `textos` with `db_list`: each doc is an edit to apply verbatim to `G[id].x` or `G[id].o[i][0]`. Once applied and republished,
+     the page ignores docs whose `nou` equals the current text, so they need no cleanup.
+  3. Answer each comment in `replica/<sameId>`; apply the approved changes to `G` in `prototip/maqueta.html`.
   4. Run the tests.
   5. Republish the artifact with `publish_version`, using the live version as `base_version` (`get_artifact` gives it).
      The db declaration carries over.
