@@ -65,6 +65,13 @@ There is no engine, UI, `resources.json` or `content/dialogs/` yet. The sibling 
      The db declaration carries over.
   6. Commit.
 
+  **Artifacts are private to the account that published them.** A session on another claude.ai account gets
+  «not found» for this slug and cannot read or write its db. In that case, publish a new copy from
+  `prototip/maqueta.html` with `publish_files` and declare the db again (`declare_capabilities`). Then use the new
+  slug and give David the new link. The original artifact had no comments, so nothing is lost.
+  Pushing to this repo also needs a GitHub connection with write access to the `step-quiz` org. Without it, deliver
+  a ZIP for `_uploads/`.
+
   If the artifact has gone, `publish_files` with `prototip/maqueta.html` creates a new one. Declare the db again
   (`declare_capabilities`).
 - **What David is judging:** tone and length of Maryam's messages; whether the phrases are what real students would say;
