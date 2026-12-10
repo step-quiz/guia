@@ -1,0 +1,978 @@
+{
+  "id": "primer-dia",
+  "title": "El primer dia amb la Maryam",
+  "start": "inici",
+  "skills": [
+    "alg.eq1.parentesis",
+    "alg.eq1.problemes"
+  ],
+  "defaults": {
+    "decline": {
+      "to": "tancament",
+      "tomorrow": "el que avui no hem pogut fer"
+    },
+    "tomorrow": "a partir d'on ho hem deixat",
+    "challengeUp": ", amb reptes més difícils"
+  },
+  "nodes": {
+    "inici": {
+      "type": "say",
+      "text": "Hola! Em dic Maryam.\\nJo t'ajudaré a \\b millorar\\b  el teu nivell de Matemàtiques, i sempre m'adaptaré al teu ritme.\\n\\bComencem?\\b",
+      "options": [
+        {
+          "text": "Sí, comencem",
+          "to": "curs"
+        }
+      ]
+    },
+    "curs": {
+      "type": "choose",
+      "text": "Una pregunta, per començar: quin curs fas?",
+      "options": [
+        {
+          "text": "3r d'ESO",
+          "to": "calc",
+          "effects": {
+            "profile": {
+              "curs": "3eso"
+            }
+          }
+        },
+        {
+          "text": "4t d'ESO",
+          "to": "calc",
+          "effects": {
+            "profile": {
+              "curs": "4eso"
+            }
+          }
+        }
+      ]
+    },
+    "calc": {
+      "type": "choose",
+      "text": "Tens calculadora?",
+      "options": [
+        {
+          "text": "Sí, tinc calculadora",
+          "to": "temps",
+          "effects": {
+            "profile": {
+              "calc": "si"
+            }
+          }
+        },
+        {
+          "text": "No tinc calculadora",
+          "to": "temps",
+          "effects": {
+            "profile": {
+              "calc": "cap"
+            }
+          }
+        }
+      ]
+    },
+    "temps": {
+      "type": "choose",
+      "text": "Quanta estona vols dedicar avui a fer Matemàtiques?",
+      "options": [
+        {
+          "text": "15 minuts",
+          "to": "tema",
+          "effects": {
+            "sessionMinutes": 15
+          }
+        },
+        {
+          "text": "30 minuts",
+          "to": "tema",
+          "effects": {
+            "sessionMinutes": 30
+          }
+        },
+        {
+          "text": "45 minuts",
+          "to": "tema",
+          "effects": {
+            "sessionMinutes": 45
+          }
+        }
+      ]
+    },
+    "tema": {
+      "type": "choose",
+      "text": "Què esteu fent ara a classe de matemàtiques?",
+      "options": [
+        {
+          "text": "Resolem equacions",
+          "to": "eq"
+        },
+        {
+          "text": "Fem llenguatge algebraic",
+          "to": "lletres"
+        },
+        {
+          "text": "Resolem problemes amb equacions",
+          "to": "prob"
+        },
+        {
+          "text": "No ho sé explicar",
+          "to": "altra"
+        },
+        {
+          "text": "Fem una altra cosa",
+          "to": "altra"
+        }
+      ]
+    },
+    "altra": {
+      "type": "say",
+      "text": "D'acord. De moment començarem per l'àlgebra, que és la base de moltes altres coses. Quan vulguis, em dius què feu a classe i t'hi acompanyaré.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "eq"
+        }
+      ]
+    },
+    "lletres": {
+      "type": "choose",
+      "text": "Sabries escriure amb lletres i nombres aquesta frase?\\n«El doble d'un nombre més tres»",
+      "options": [
+        {
+          "text": "Sí, crec que sí",
+          "to": "eq",
+          "effects": {
+            "hyp": {
+              "alg.traduir": "claims"
+            }
+          }
+        },
+        {
+          "text": "M'ho van explicar, però no ho recordo",
+          "to": "actTraduir",
+          "effects": {
+            "hyp": {
+              "alg.traduir": "suspect"
+            }
+          }
+        },
+        {
+          "text": "No entenc res del que dius",
+          "to": "actTraduir",
+          "effects": {
+            "hyp": {
+              "alg.traduir": "suspect"
+            }
+          }
+        }
+      ]
+    },
+    "actTraduir": {
+      "type": "activity",
+      "text": "Ho mirem? Et proposo 5 exercicis de llenguatge algebraic a step-quiz.net. Si t'encalles, et mostra la resolució pas a pas.",
+      "activity": {
+        "app": "operacions",
+        "url": "https://step-quiz.net/llenguatge-algebraic.html?totaloperations=5&totalsessions=1",
+        "label": "Llenguatge algebraic · 5 exercicis · uns 10 minuts",
+        "minutes": 10,
+        "purpose": "check",
+        "returns": true
+      },
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 1
+            }
+          },
+          "to": "eq",
+          "sim": "5 de 5, cap error",
+          "effects": {
+            "ev": {
+              "alg.traduir": "ok"
+            }
+          }
+        },
+        {
+          "when": {
+            "code": "ALG_TRADUCCIO_ORDRE"
+          },
+          "to": "retTraduir",
+          "sim": "3 de 5: dues errades d'ordre (2(x + 3) en lloc de 2x + 3)",
+          "effects": {
+            "ev": {
+              "alg.traduir": "gap:ALG_TRADUCCIO_ORDRE"
+            }
+          }
+        }
+      ]
+    },
+    "retTraduir": {
+      "type": "say",
+      "text": "Has encertat 3 de 5. Les dues que has fallat eren d'ordre: «el doble d'un nombre més tres» és 2x + 3, i no 2(x + 3). Demà hi tornarem amb uns quants exercicis curts.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "la traducció de frases a l'àlgebra, fixant-nos en l'ordre"
+          }
+        }
+      ]
+    },
+    "eq": {
+      "type": "choose",
+      "text": "Quan veus una equació com 3x − 4 = x + 6, què et passa?",
+      "options": [
+        {
+          "text": "Jo sé resoldre aquesta equació",
+          "to": "actEq",
+          "effects": {
+            "hyp": {
+              "alg.eq1.dos-membres": "claims"
+            }
+          }
+        },
+        {
+          "text": "Ho he fet a classe, però no ho recordo massa bé",
+          "to": "actRepas",
+          "effects": {
+            "hyp": {
+              "alg.eq1.dos-membres": "suspect"
+            }
+          }
+        },
+        {
+          "text": "No sé com es resol aquesta equació",
+          "to": "unpas",
+          "effects": {
+            "hyp": {
+              "alg.eq1.dos-membres": "suspect",
+              "alg.eq1.dos-passos": "suspect"
+            }
+          }
+        }
+      ]
+    },
+    "actEq": {
+      "type": "activity",
+      "text": "Magnífic, doncs ara resoldràs unes equacions.\\n\\bRecorda\\b: si no et surten, no et preocupis, perquè estem aquí per millorar.",
+      "activity": {
+        "app": "operacions",
+        "url": "https://step-quiz.net/equacions.html?nivell=2&totaloperations=5&totalsessions=1",
+        "label": "Equacions de 1r grau · 5 equacions · uns 8 minuts",
+        "minutes": 8,
+        "purpose": "check",
+        "returns": true
+      },
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 1
+            }
+          },
+          "to": "eqBe",
+          "sim": "5 de 5, cap error",
+          "effects": {
+            "ev": {
+              "alg.eq1.dos-membres": "ok"
+            },
+            "calib": true
+          }
+        },
+        {
+          "when": {
+            "code": "EQ_TRANSPOSICIO_SIGNE"
+          },
+          "to": "eqFalsa",
+          "sim": "2 de 5: tres cops ha passat un terme sense canviar-li el signe",
+          "effects": {
+            "ev": {
+              "alg.eq1.dos-membres": "gap:EQ_TRANSPOSICIO_SIGNE"
+            },
+            "calib": false
+          }
+        }
+      ]
+    },
+    "eqBe": {
+      "type": "say",
+      "text": "5 de 5! Les equacions les tens dominades. Demà provarem les que tenen parèntesis, i després passarem als sistemes.",
+      "options": [
+        {
+          "text": "Perfecte",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "les equacions amb parèntesis"
+          }
+        }
+      ]
+    },
+    "eqFalsa": {
+      "type": "choose",
+      "text": "Has encertat 2 equacions.\\nEn les equacions que has fallat, has passat un terme a l'altre costat sense canviar-li el signe. T'ajudo a millorar-ho?",
+      "options": [
+        {
+          "text": "D'acord, ho mirem ara",
+          "to": "actTransp"
+        },
+        {
+          "text": "La veritat: prefereixo mirar-ho un altre dia",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "com es passen els termes d'un costat a l'altre"
+          }
+        }
+      ]
+    },
+    "actRestaNeg": {
+      "type": "activity",
+      "text": "Primer veuràs un exemple resolt sencer, i després en faràs tu uns quants.",
+      "activity": {
+        "app": "operacions",
+        "url": "https://step-quiz.net/enters.html?nivell=2&totaloperations=5&totalsessions=1&esvaiment=1&inici=0",
+        "label": "Nombres enters · amb un exemple sencer · uns 10 minuts",
+        "minutes": 10,
+        "purpose": "practice",
+        "returns": true
+      },
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.6
+            }
+          },
+          "to": "pracBe",
+          "sim": "4 de 5",
+          "effects": {
+            "ev": {
+              "ent.suma-resta": "learn"
+            }
+          }
+        },
+        {
+          "when": {
+            "code": "ENT_RESTA_NEGATIU"
+          },
+          "to": "restaMal",
+          "sim": "1 de 5: continua fallant les restes d'un negatiu",
+          "effects": {
+            "hyp": {
+              "ent.recta": "suspect"
+            },
+            "ev": {
+              "ent.suma-resta": "gap:ENT_RESTA_NEGATIU"
+            }
+          }
+        }
+      ]
+    },
+    "pracBe": {
+      "type": "say",
+      "text": "Molt millor que abans! Demà en farem uns quants més per fixar-ho, i després tornarem a les equacions.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "el que has après avui, i després tornarem a les equacions"
+          }
+        }
+      ]
+    },
+    "restaMal": {
+      "type": "say",
+      "text": "Encara costa, i és normal: és dels passos més difícils. Demà ho mirarem d'una altra manera, amb la recta numèrica, que ajuda molt a veure què passa amb els negatius.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "els nombres negatius a la recta numèrica"
+          }
+        }
+      ]
+    },
+    "actTransp": {
+      "type": "activity",
+      "text": "Et proposo 5 equacions de dos passos a step-quiz.net. Si t'encalles, et mostra la resolució pas a pas.",
+      "activity": {
+        "app": "operacions",
+        "url": "https://step-quiz.net/equacions.html?nivell=1&totaloperations=5&totalsessions=1",
+        "label": "Equacions de 1r grau · 5 equacions · uns 10 minuts",
+        "minutes": 10,
+        "purpose": "practice",
+        "returns": true
+      },
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.6
+            }
+          },
+          "to": "pracBe",
+          "sim": "4 de 5",
+          "effects": {
+            "ev": {
+              "alg.eq1.dos-passos": "learn"
+            }
+          }
+        },
+        {
+          "when": {
+            "code": "EQ_TRANSPOSICIO_SIGNE"
+          },
+          "to": "transpMal",
+          "sim": "2 de 5: continua passant termes sense canviar el signe",
+          "effects": {
+            "ev": {
+              "alg.eq1.dos-passos": "gap:EQ_TRANSPOSICIO_SIGNE"
+            }
+          }
+        }
+      ]
+    },
+    "transpMal": {
+      "type": "say",
+      "text": "Encara passes alguns termes sense canviar-los el signe. Demà ho mirarem amb calma, amb una idea que ajuda molt: fer el mateix als dos costats, com en una balança.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "les equacions com una balança: fer el mateix als dos costats"
+          }
+        }
+      ]
+    },
+    "actPar": {
+      "type": "activity",
+      "text": "Mirem com treus els parèntesis: 5 exercicis d'expressions algebraiques a step-quiz.net.",
+      "activity": {
+        "app": "operacions",
+        "url": "https://step-quiz.net/expressions-algebraiques.html?nivell=1&totaloperations=5&totalsessions=1",
+        "label": "Expressions algebraiques · 5 exercicis · uns 8 minuts",
+        "minutes": 8,
+        "purpose": "check",
+        "returns": true
+      },
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 1
+            }
+          },
+          "to": "parBe",
+          "sim": "5 de 5, cap error",
+          "effects": {
+            "ev": {
+              "alg.parentesis": "ok"
+            }
+          }
+        },
+        {
+          "when": {
+            "code": "ENT_MENYS_PARENTESI"
+          },
+          "to": "parMal",
+          "sim": "2 de 5: amb un menys davant del parèntesi, només canvia el primer signe",
+          "effects": {
+            "ev": {
+              "alg.parentesis": "gap:ENT_MENYS_PARENTESI"
+            }
+          }
+        }
+      ]
+    },
+    "parBe": {
+      "type": "say",
+      "text": "Els parèntesis els treus bé. Llavors el que costa és ajuntar-ho tot en una equació: demà en farem amb parèntesis, pas a pas.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "les equacions amb parèntesis, pas a pas"
+          }
+        }
+      ]
+    },
+    "parMal": {
+      "type": "say",
+      "text": "Ja ho tenim: quan hi ha un menys davant del parèntesi, canvies només el signe del primer terme, i s'han de canviar tots. Demà començarem per aquí.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "el signe menys davant d'un parèntesi"
+          }
+        }
+      ]
+    },
+    "actRepas": {
+      "type": "activity",
+      "text": "Doncs ho mirem junts. Et proposo 6 equacions curtes a repas: cada vegada que t'equivoquis, et dirà què ha passat.",
+      "activity": {
+        "app": "repas",
+        "url": "https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau",
+        "label": "Repàs · equacions de primer grau · 6 exercicis · uns 10 minuts",
+        "minutes": 10,
+        "purpose": "check",
+        "returns": true
+      },
+      "results": [
+        {
+          "when": {
+            "code": "EQ_TRANSPOSICIO_SIGNE"
+          },
+          "to": "diagT",
+          "sim": "Sobretot errors en passar termes",
+          "effects": {
+            "ev": {
+              "alg.eq1.dos-passos": "gap:EQ_TRANSPOSICIO_SIGNE"
+            }
+          }
+        },
+        {
+          "when": {
+            "code": "ENT_SIGNE_SUMA"
+          },
+          "to": "diagS",
+          "sim": "Sobretot errors de signes amb negatius",
+          "effects": {
+            "ev": {
+              "ent.suma-resta": "gap:ENT_SIGNE_SUMA"
+            }
+          }
+        },
+        {
+          "when": {
+            "code": "ENT_MENYS_PARENTESI"
+          },
+          "to": "diagP",
+          "sim": "Sobretot errors en treure parèntesis",
+          "effects": {
+            "ev": {
+              "alg.parentesis": "gap:ENT_MENYS_PARENTESI"
+            }
+          }
+        }
+      ]
+    },
+    "diagT": {
+      "type": "choose",
+      "text": "Ja ho veiem: l'embolic és en passar termes d'un costat a l'altre. Vols que ho practiquem 10 minuts?",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "actTransp"
+        },
+        {
+          "text": "Per avui ja n'hi ha prou",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "com es passen els termes d'un costat a l'altre"
+          }
+        }
+      ]
+    },
+    "diagS": {
+      "type": "choose",
+      "text": "Ja ho veiem: l'embolic no és amb les equacions, sinó amb els signes dels nombres negatius. Vols que ho practiquem 10 minuts?",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "actRestaNeg"
+        },
+        {
+          "text": "Per avui ja n'hi ha prou",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "la suma i la resta de nombres negatius"
+          }
+        }
+      ]
+    },
+    "diagP": {
+      "type": "choose",
+      "text": "Ja ho veiem: l'embolic és en treure els parèntesis. Vols que ho practiquem 10 minuts?",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "actPar"
+        },
+        {
+          "text": "Per avui ja n'hi ha prou",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "com es treuen els parèntesis"
+          }
+        }
+      ]
+    },
+    "prob": {
+      "type": "choose",
+      "text": "Et poso aquest enunciat i tu em dones la teva opinió:\\n\"La Paula té 4 anys més que el seu germà Teo. Si entre tots dos sumen 28 anys, quina edat té en Teo?\"",
+      "options": [
+        {
+          "text": "Sé plantejar l'equació i resoldre-la",
+          "to": "actProb",
+          "effects": {
+            "hyp": {
+              "alg.eq1.problemes": "claims"
+            }
+          }
+        },
+        {
+          "text": "Vam fer problemes així, però em costa escriure l'equació",
+          "to": "actProb",
+          "effects": {
+            "hyp": {
+              "alg.eq1.problemes": "suspect"
+            }
+          }
+        },
+        {
+          "text": "No sé per on començar",
+          "to": "actTraduir",
+          "effects": {
+            "hyp": {
+              "alg.eq1.problemes": "suspect",
+              "alg.traduir": "suspect"
+            }
+          }
+        }
+      ]
+    },
+    "actProb": {
+      "type": "activity",
+      "text": "Et proposo 4 problemes curts a repas. Cada vegada que t'equivoquis, et dirà què ha passat.",
+      "activity": {
+        "app": "repas",
+        "url": "https://repas.step-quiz.net/full.html?full=5&bloc=problemes",
+        "label": "Repàs · problemes d'equacions · 4 problemes · uns 12 minuts",
+        "minutes": 12,
+        "purpose": "check",
+        "returns": true
+      },
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 1
+            }
+          },
+          "to": "probBe",
+          "sim": "4 de 4, cap error",
+          "effects": {
+            "ev": {
+              "alg.eq1.problemes": "ok"
+            }
+          }
+        },
+        {
+          "when": {
+            "code": "EQ_PLANTEIG"
+          },
+          "to": "probPlant",
+          "sim": "Sobretot errors en plantejar l'equació",
+          "effects": {
+            "ev": {
+              "alg.eq1.problemes": "gap:EQ_PLANTEIG"
+            }
+          }
+        },
+        {
+          "when": {
+            "code": "EQ_TRANSPOSICIO_SIGNE"
+          },
+          "to": "probRes",
+          "sim": "Planteja bé, però s'equivoca en passar termes",
+          "effects": {
+            "ev": {
+              "alg.eq1.dos-membres": "gap:EQ_TRANSPOSICIO_SIGNE"
+            }
+          }
+        }
+      ]
+    },
+    "probBe": {
+      "type": "say",
+      "text": "4 de 4! Els problemes et surten bé. La propera sessió en farem d'una mica més llargs.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "problemes una mica més llargs"
+          }
+        }
+      ]
+    },
+    "probPlant": {
+      "type": "choose",
+      "text": "Les equacions les resols bé, però costa passar de l'enunciat a l'equació. Practiquem com es tradueix una frase a l'àlgebra?",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "actTraduir"
+        },
+        {
+          "text": "Per avui ja n'hi ha prou",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "com es passa d'un enunciat a una equació"
+          }
+        }
+      ]
+    },
+    "probRes": {
+      "type": "choose",
+      "text": "Els problemes els planteges bé! Les errades són en resoldre l'equació: passes termes sense canviar-los el signe. Ho practiquem?",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "actTransp"
+        },
+        {
+          "text": "Per avui ja n'hi ha prou",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "com es passen els termes d'un costat a l'altre"
+          }
+        }
+      ]
+    },
+    "unpas": {
+      "type": "self",
+      "text": "Anem a poc a poc.\\nSabries resoldre aquesta equació?\\nx + 4 = 10",
+      "skill": "alg.eq1.un-pas",
+      "options": [
+        {
+          "text": "Sí, sé com es resol aquesta equació",
+          "to": "actUnPas",
+          "report": "domino",
+          "effects": {
+            "hyp": {
+              "alg.eq1.un-pas": "claims"
+            }
+          }
+        },
+        {
+          "text": "Ho vam fer a classe, i ho sabia fer, però ara ho he oblidat",
+          "to": "actUnPasEx",
+          "report": "oblidat",
+          "effects": {
+            "hyp": {
+              "alg.eq1.un-pas": "suspect"
+            }
+          }
+        },
+        {
+          "text": "M'ho van explicar a classe i no ho vaig entendre",
+          "to": "llibre",
+          "report": "no_entes",
+          "effects": {
+            "hyp": {
+              "alg.eq1.un-pas": "suspect"
+            }
+          }
+        },
+        {
+          "text": "No sé fer aquesta equació",
+          "to": "llibre",
+          "report": "mai",
+          "effects": {
+            "hyp": {
+              "alg.eq1.un-pas": "suspect"
+            }
+          }
+        }
+      ]
+    },
+    "llibre": {
+      "type": "activity",
+      "text": "Abans de practicar, llegeix l'explicació del llibre: 2n d'ESO, unitat 4. Torna quan l'hagis llegida.",
+      "activity": {
+        "app": "llibre",
+        "url": "https://llibre.step-quiz.net/2eso.html",
+        "label": "Llibre · 2n d'ESO, unitat 4 · uns 10 minuts",
+        "minutes": 10,
+        "purpose": "explain",
+        "returns": false
+      },
+      "results": [
+        {
+          "when": {
+            "answer": "fet"
+          },
+          "to": "actUnPasEx",
+          "sim": "Ho he fet"
+        },
+        {
+          "when": {
+            "answer": "no"
+          },
+          "to": "tancament",
+          "sim": "No he pogut",
+          "effects": {
+            "tomorrow": "l'explicació de les equacions, al llibre"
+          }
+        }
+      ]
+    },
+    "actUnPas": {
+      "type": "activity",
+      "text": "Ho comprovem amb 5 equacions d'un sol pas a step-quiz.net.",
+      "activity": {
+        "app": "operacions",
+        "url": "https://step-quiz.net/equacions.html?nivell=1&totaloperations=5&totalsessions=1",
+        "label": "Equacions de 1r grau · 5 equacions · uns 6 minuts",
+        "minutes": 6,
+        "purpose": "check",
+        "returns": true
+      },
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 1
+            }
+          },
+          "to": "unpasBe",
+          "sim": "5 de 5, cap error",
+          "effects": {
+            "ev": {
+              "alg.eq1.un-pas": "ok"
+            }
+          }
+        },
+        {
+          "when": {
+            "code": "EQ_SIGNE_COEFICIENT"
+          },
+          "to": "unpasMal",
+          "sim": "2 de 5: falla quan hi ha un menys davant de la x (−x = 3)",
+          "effects": {
+            "ev": {
+              "alg.eq1.un-pas": "gap:EQ_SIGNE_COEFICIENT"
+            }
+          }
+        }
+      ]
+    },
+    "actUnPasEx": {
+      "type": "activity",
+      "text": "Primer veuràs una equació resolta sencera, i després en resoldràs quatre tu.",
+      "activity": {
+        "app": "operacions",
+        "url": "https://step-quiz.net/equacions.html?nivell=1&totaloperations=5&totalsessions=1&esvaiment=1&inici=0",
+        "label": "Equacions de 1r grau · amb un exemple sencer · uns 10 minuts",
+        "minutes": 10,
+        "purpose": "practice",
+        "returns": true
+      },
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.6
+            }
+          },
+          "to": "unpasBe",
+          "sim": "4 de 5",
+          "effects": {
+            "ev": {
+              "alg.eq1.un-pas": "learn"
+            }
+          }
+        },
+        {
+          "when": {
+            "code": "EQ_SIGNE_COEFICIENT"
+          },
+          "to": "unpasMal",
+          "sim": "2 de 5: falla quan hi ha un menys davant de la x (−x = 3)",
+          "effects": {
+            "ev": {
+              "alg.eq1.un-pas": "gap:EQ_SIGNE_COEFICIENT"
+            }
+          }
+        }
+      ]
+    },
+    "unpasBe": {
+      "type": "say",
+      "text": "Molt bé! Comencem per aquí i anirem pujant de graó. Demà, equacions de dos passos.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "les equacions de dos passos"
+          }
+        }
+      ]
+    },
+    "unpasMal": {
+      "type": "say",
+      "text": "Les que has fallat tenen un menys davant de la x, com −x = 3. És un cas que costa a molta gent. Demà començarem per aquí.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "les equacions amb un menys davant de la x"
+          }
+        }
+      ]
+    },
+    "tancament": {
+      "type": "choose",
+      "text": "Ja has acabat la sessió d'avui. Com creus que t'ha anat?",
+      "options": [
+        {
+          "text": "M'ha anat bé, la veritat",
+          "to": "fi",
+          "effects": {
+            "feeling": "be"
+          }
+        },
+        {
+          "text": "Bastant bé, però m'he bloquejat en algun moment",
+          "to": "fi",
+          "effects": {
+            "feeling": "encallat"
+          }
+        },
+        {
+          "text": "Ho he trobat massa difícil",
+          "to": "fi",
+          "effects": {
+            "feeling": "dificil"
+          }
+        },
+        {
+          "text": "Necessito uns altres reptes, perquè aquests són massa fàcils per a mi",
+          "to": "fi",
+          "apart": true,
+          "effects": {
+            "challenge": "up",
+            "feeling": "facil"
+          }
+        }
+      ]
+    },
+    "fi": {
+      "type": "end",
+      "text": "Gràcies! Ho tinc tot apuntat. La propera sessió treballarem {dema}."
+    }
+  }
+}

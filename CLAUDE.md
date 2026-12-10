@@ -35,7 +35,8 @@ gets one thing at a time: a short conversation, activities from the sibling site
 browser, portable by a continuation code. Phase 1 has no AI; the code is built so that phase 2 can add it.
 
 **Read first:** `HANDOUT.md` (cold-start briefing: state, open work, next step), then `ARCHITECTURE.md` (design reference; status: draft 0, no code yet). `content/skills.json` is the skill
-graph of the prototype (algebraic language → linear equation → linear systems).
+graph of the prototype (algebraic language → linear equation → linear systems); `content/dialogs/primer-dia.json` is the
+first-day conversation, and `prototip/maqueta.html` is built from it (`python3 prototip/construeix.py`).
 
 - **Axioms:** never overwhelming (one question per screen); Maryam converses and routes, she never asks maths
   questions of her own: every measurement happens in a sibling site and comes back (`ARCHITECTURE.md` §3.3, §3.5);

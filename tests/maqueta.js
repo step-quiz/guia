@@ -1,27 +1,31 @@
-// Static check of the clickable mock (prototip/maqueta.html): the script parses, every edge points to an
-// existing node, every node is reachable from «inici» and every node can reach «fi».
+// Static check of the clickable mock (prototip/maqueta.html), built by prototip/construeix.py:
+// the script parses and never uses «claude» as an identifier, the embedded dialog is an exact copy of
+// content/dialogs/primer-dia.json, and the embedded map has one box per turn and one arrow per option or result.
+// The dialog itself (reachability, skills, codes) is checked by tests/dialogs.js.
 const fs = require("fs"), path = require("path");
-const html = fs.readFileSync(path.join(__dirname, "..", "prototip", "maqueta.html"), "utf8");
+const ROOT = path.join(__dirname, "..");
+const html = fs.readFileSync(path.join(ROOT, "prototip", "maqueta.html"), "utf8");
+const D = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "dialogs", "primer-dia.json"), "utf8"));
+const err = [];
+
 const js = html.match(/<script>([\s\S]*?)<\/script>/)[1];
 new Function(js); // syntax check only
-if (/\b(let|const|var|function)\s+claude\b/.test(js)) throw new Error("«claude» used as an identifier");
-const src = js.slice(js.indexOf("const G={") + 8, js.indexOf("\n};", js.indexOf("const G={")) + 2);
-const SQ = "", RP = "", LB = "";
-const G = eval("(" + src + ")");
-const out = n => (n.t === "act" ? n.act.r.map(r => r[1]).concat("tancament") : (n.o || []).map(o => o[1]));
-const err = [];
-for (const [k, n] of Object.entries(G)) for (const t of out(n)) if (!G[t]) err.push(`${k} → ${t} (no existeix)`);
-const seen = new Set(["inici"]), st = ["inici"];
-while (st.length) for (const t of out(G[st.pop()])) if (G[t] && !seen.has(t)) { seen.add(t); st.push(t); }
-for (const k of Object.keys(G)) if (!seen.has(k)) err.push(`${k}: inabastable`);
-const ok = new Set(["fi"]); let ch = true;
-while (ch) { ch = false; for (const [k, n] of Object.entries(G)) if (!ok.has(k) && out(n).some(t => ok.has(t))) { ok.add(k); ch = true; } }
-for (const k of Object.keys(G)) if (!ok.has(k)) err.push(`${k}: no arriba a «fi»`);
-// The embedded map (prototip/mapa.py) must be in step with G: one box per node, one arrow per option or result.
-const ids = re => [...html.matchAll(re)].map(m => m[1].replace(/&#45;/g, "-"));
-const mapN = new Set(ids(/<g id="n(?:&#45;|-)([^"]+)" class="node/g)), mapE = new Set(ids(/<g id="e(?:&#45;|-)([^"]+)" class="edge/g));
-const keys = Object.entries(G).flatMap(([k, n]) => n.t === "act" ? n.act.r.map((r, i) => k + "-r" + i) : (n.o || []).map((o, i) => k + "-o" + i));
-if (mapN.size !== Object.keys(G).length || Object.keys(G).some(k => !mapN.has(k)) || mapE.size !== keys.length || keys.some(k => !mapE.has(k)))
-  err.push("el mapa no està al dia: executa «python3 prototip/mapa.py»");
-if (err.length) { console.error(err.join("\n")); process.exit(1); }
-console.log(`Maqueta correcta: ${Object.keys(G).length} torns, tots abastables i tots arriben a «fi».`);
+if (/\b(let|const|var|function)\s+claude\b/.test(js)) err.push("«claude» used as an identifier");
+
+const emb = html.match(/<script type="application\/json" id="dialeg">([\s\S]*?)<\/script>/);
+if (!emb) err.push("the page has no embedded dialog");
+else if (JSON.stringify(JSON.parse(emb[1])) !== JSON.stringify(D))
+  err.push("the dialog embedded in the page is not the one in content/dialogs: run «python3 prototip/construeix.py»");
+if (!/<script type="application\/json" id="titols">/.test(html)) err.push("the page has no embedded skill titles");
+
+const ids = (re) => [...html.matchAll(re)].map((m) => m[1].replace(/&#45;/g, "-"));
+const mapN = new Set(ids(/<g id="n(?:&#45;|-)([^"]+)" class="node/g));
+const mapE = new Set(ids(/<g id="e(?:&#45;|-)([^"]+)" class="edge/g));
+const N = D.nodes;
+const keys = Object.entries(N).flatMap(([k, n]) =>
+  n.type === "activity" ? n.results.map((r, i) => k + "-r" + i) : (n.options || []).map((o, i) => k + "-o" + i));
+if (mapN.size !== Object.keys(N).length || Object.keys(N).some((k) => !mapN.has(k)) || mapE.size !== keys.length || keys.some((k) => !mapE.has(k)))
+  err.push("the map is out of date: run «python3 prototip/construeix.py»");
+
+if (err.length) { console.error(err.map((e) => "✗ " + e).join("\n")); process.exit(1); }
+console.log(`Maqueta correcta: ${Object.keys(N).length} torns, el diàleg i el mapa estan al dia.`);

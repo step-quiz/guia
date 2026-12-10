@@ -171,11 +171,43 @@ Example path (first day): «Què esteu fent a classe?» → *Resolem equacions* 
 equacions, sinó amb els signes dels nombres negatius. Vols que ho practiquem 10 minuts?» → activity with a worked
 example on step-quiz.net.
 
-**Clickable mock (validation, not production code):** `prototip/maqueta.html` is a self-contained page with a
-38-node graph `G` that encodes this model informally (`t`: say/choose/self/act/end; edge `[label, target, fx]`, where
-`fx.h` = hypothesis, `fx.ev` = evidence, `fx.calib`, `fx.dema`, `fx.min`). It is published as a claude.ai artifact so
-David can walk paths and comment on each turn (see `HANDOUT.md` §4). Its graph is the seed of `content/dialogs/*.json`
-once David validates tone, phrases and descent; it is **not** the final schema.
+**File schema** (first file: `content/dialogs/primer-dia.json`, 38 turns, validated by David on the mock; checked by
+`tests/dialogs.js`):
+
+```js
+{ id: "primer-dia",                       // = file name
+  title, start: "inici",
+  skills: ["alg.eq1.parentesis", "alg.eq1.problemes"],   // top skills: every skill the dialog touches must be one
+                                                          // of them or one of their prerequisites (transitively)
+  defaults: { decline: { to: "tancament", tomorrow },     // «Ara no» on any activity
+              tomorrow,                                   // plan used when no edge set one
+              challengeUp },                              // appended to the plan after effect challenge: "up"
+  nodes: { "<id>": {
+    type: "say" | "choose" | "self" | "activity" | "end",
+    text,                                   // Maryam's words; marks \n (line break), \b…\b (bold), \u…\u (underline);
+                                            // in the end node, {dema} = tomorrow's plan
+    skill,                                  // self only: the skill the self-report is about
+    options: [{ text, to, apart?, report?, effects? }],   // say: 1; choose/self: 2–5; self: report ∈ domino/oblidat/no_entes/mai
+    activity: { app, url, label, minutes, purpose, returns },   // activity only; url without tutor= (launch adds it)
+    results: [{ when, to, sim, effects? }] } } }          // activity only; first match wins
+```
+
+- `when`: `{ score: { min } }` (fraction correct), `{ code }` (dominant error code of the return, from
+  `errors.json`), or `{ answer: "fet" | "no" }` for activities that do not return (`llibre`, `calc`: «Ho has fet?»).
+  `sim` is the outcome as the mock shows it in its violet box.
+- `effects`: `hyp` `{skill: "suspect" | "claims"}`; `ev` `{skill: "ok" | "learn" | "gap:<CODE>"}`; `calib` (true/false:
+  the self-report agreed with the result); `tomorrow` (a noun phrase that fits «La propera sessió treballarem …»);
+  `sessionMinutes` (15/30/45); `profile` `{curs, calc}`; `feeling` (be/encallat/dificil/facil); `challenge: "up"`.
+- `apart`: UI only; the option is shown set apart (the fourth close answer asks for a change of strategy, not a
+  degree of difficulty).
+- Open for the engine step: results have no catch-all yet (a return that matches no `when` must go somewhere, likely
+  a generic turn that uses the `missatge` of `errors.json`), and texts such as «Has encertat 2 equacions» carry the
+  mock's sample numbers, to become variables. `activity.app/url` will be replaced by a `resource` id of
+  `resources.json`.
+
+**Clickable mock (validation, not production code):** `prototip/maqueta.html` embeds this file (and the skill titles)
+and builds its own compact graph `G` from it; `prototip/construeix.py` does the embedding and redraws the SVG map. It
+is published as a claude.ai artifact so David can walk paths, edit texts and comment on each turn (`HANDOUT.md` §4).
 
 Hard stop after N nodes (default 8) or ~12 minutes; the rest is deferred to the next day. The student may close at any
 time; the conversation resumes where it was. Phase 2 lets the student also write free text, which an LLM maps onto the
@@ -284,12 +316,13 @@ Target ≤ 200 characters for the prototype. Text only, no QR [A4]. The skill or
 
 ## 10. Tests
 
-Implemented now: `tests/run-all.js` (skill graph, error catalog) which also runs `tests/maqueta.js` (the mock's script
-parses, no identifier named `claude`, every edge target exists, every node reachable from `inici` and able to reach
-`fi`). Planned once code exists:
+Implemented now: `tests/run-all.js` (skill graph, error catalog), which also runs `tests/dialogs.js` (every dialog:
+schema, every target exists, every node reachable from `start` and able to reach an end, skills and error codes exist,
+every skill stays inside the prerequisite closure of the dialog's top skills, text marks paired) and `tests/maqueta.js`
+(the mock's script parses, no identifier named `claude`, the embedded dialog is an exact copy of the file, the map is
+up to date). Planned once code exists:
 
-`node tests/run-all.js`: graph is a DAG, every check is covered by ≥ 1 resource, every error code exists, every dialog edge
-leads to an existing node and stays inside the skill graph,
+`node tests/run-all.js`: graph is a DAG, every check is covered by ≥ 1 resource, every error code exists,
 planner never exceeds minutes, mastery and review state transitions, codec round-trip and old-code compatibility,
 `retorn.js` rejects wrong tokens, `VERSIO` in sync. Plus ESLint/Prettier as in `operacions`.
 

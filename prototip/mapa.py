@@ -1,19 +1,24 @@
 #!/usr/bin/env python3
-"""Draws the conversation graph G of prototip/maqueta.html with Graphviz and embeds the SVG in the page,
-between <!-- mapa:inici --> and <!-- mapa:fi -->. Run from the repo root after every change to G:
-    python3 prototip/mapa.py
-Needs `dot` (Graphviz) and `node`. tests/maqueta.js fails if the embedded map is out of date."""
+"""Draws the conversation graph of content/dialogs/primer-dia.json with Graphviz and embeds the SVG in
+prototip/maqueta.html, between <!-- mapa:inici --> and <!-- mapa:fi -->. Called by prototip/construeix.py, which is
+what to run after every change to the dialog. Needs `dot` (Graphviz). tests/maqueta.js fails if the map is stale."""
 import json, re, subprocess, sys, html, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGE = os.path.join(ROOT, "prototip", "maqueta.html")
 
+DIALEG = os.path.join(ROOT, "content", "dialogs", "primer-dia.json")
+
 def graf():
-    js = r'''
-const fs=require("fs");const h=fs.readFileSync(process.argv[1],"utf8");const js=h.match(/<script>([\s\S]*?)<\/script>/)[1];
-const src=js.slice(js.indexOf("const G={")+8,js.indexOf("\n};",js.indexOf("const G={"))+2);
-const SQ="",RP="",LB="";process.stdout.write(JSON.stringify(eval("("+src+")")));'''
-    return json.loads(subprocess.check_output(["node", "-e", js, PAGE]))
+    """The conversation graph in the simple shape used below: {id: {t, x, o: [[text, to]], act: {l, r: [[sim, to]]}}}."""
+    D = json.load(open(DIALEG, encoding="utf8"))
+    G = {}
+    for k, n in D["nodes"].items():
+        if n["type"] == "activity":
+            G[k] = {"t": "act", "x": n["text"], "act": {"l": n["activity"]["label"], "r": [[r["sim"], r["to"]] for r in n["results"]]}}
+        else:
+            G[k] = {"t": n["type"], "x": n["text"], "o": [[o["text"], o["to"]] for o in n.get("options", [])]}
+    return G
 
 def net(t):
     t = re.sub(r"\\[bu]", "", t or ""); t = re.sub(r"\\n\n?|\n", " ", t)

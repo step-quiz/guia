@@ -1,0 +1,132 @@
+// Checks every conversation graph in content/dialogs/*.json (schema: ARCHITECTURE.md §3.5).
+// Run by tests/run-all.js. Exits with code 1 and a list of problems if anything is wrong.
+"use strict";
+const fs = require("fs");
+const path = require("path");
+
+const ROOT = path.join(__dirname, "..");
+const skills = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "skills.json"), "utf8")).skills.map((s) => [s.id, s]));
+const codes = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "errors.json"), "utf8")).errors));
+
+const TYPES = new Set(["say", "choose", "self", "activity", "end"]);
+const APPS = new Set(["operacions", "repas", "llibre", "calc", "cb"]);
+const PURPOSES = new Set(["check", "practice", "review", "explain"]);
+const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
+const FEELINGS = new Set(["be", "encallat", "dificil", "facil"]);
+const MARK = /\\(?![nbu])/; // the only marks allowed in texts are \n, \b and \u
+
+// Prerequisite closure: every skill a dialog may touch is one of its top skills or lies below them.
+function closure(top) {
+  const out = new Set(), st = [...top];
+  while (st.length) {
+    const id = st.pop();
+    if (out.has(id) || !skills.has(id)) continue;
+    out.add(id);
+    st.push(...skills.get(id).prereq);
+  }
+  return out;
+}
+
+const summary = [];
+const errors = [];
+const dir = path.join(ROOT, "content", "dialogs");
+for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()) {
+  const fail = (m) => errors.push(`${file}: ${m}`);
+  let D;
+  try { D = JSON.parse(fs.readFileSync(path.join(dir, file), "utf8")); } catch (e) { fail(`not valid JSON (${e.message})`); continue; }
+  if (D.id + ".json" !== file) fail(`id «${D.id}» does not match the file name`);
+  const N = D.nodes || {};
+  if (!N[D.start]) fail(`start node «${D.start}» does not exist`);
+  if (!Array.isArray(D.skills) || !D.skills.length) fail("needs a non-empty list of top skills");
+  for (const s of D.skills || []) if (!skills.has(s)) fail(`unknown top skill ${s}`);
+  const allowed = closure(D.skills || []);
+  const dec = D.defaults && D.defaults.decline;
+  if (!dec || !N[dec.to]) fail("defaults.decline.to must name an existing node");
+
+  const text = (where, t) => {
+    if (typeof t !== "string" || !t.trim()) return fail(`${where}: empty text`);
+    if (MARK.test(t)) fail(`${where}: unknown mark (only \\n, \\b, \\u)`);
+    for (const m of ["\\b", "\\u"]) if (t.split(m).length % 2 === 0) fail(`${where}: unpaired ${m}`);
+  };
+  const skill = (where, s) => {
+    if (!skills.has(s)) fail(`${where}: unknown skill ${s}`);
+    else if (!allowed.has(s)) fail(`${where}: skill ${s} is outside the dialog's skill graph (not below ${D.skills.join(", ")})`);
+  };
+  const effects = (where, e) => {
+    if (e === undefined) return;
+    for (const [k, v] of Object.entries(e)) {
+      if (k === "hyp") for (const [s, h] of Object.entries(v)) { skill(where, s); if (h !== "suspect" && h !== "claims") fail(`${where}: bad hypothesis ${h}`); }
+      else if (k === "ev") for (const [s, x] of Object.entries(v)) {
+        skill(where, s);
+        const [st, code] = x.split(":");
+        if (!["ok", "learn", "gap"].includes(st)) fail(`${where}: bad evidence ${x}`);
+        if (st === "gap" && !codes.has(code)) fail(`${where}: unknown error code ${code}`);
+      }
+      else if (k === "tomorrow") text(where + " tomorrow", v);
+      else if (k === "calib") { if (typeof v !== "boolean") fail(`${where}: calib must be true or false`); }
+      else if (k === "sessionMinutes") { if (![15, 30, 45].includes(v)) fail(`${where}: sessionMinutes must be 15, 30 or 45`); }
+      else if (k === "profile") { for (const p of Object.keys(v)) if (!["curs", "calc"].includes(p)) fail(`${where}: unknown profile field ${p}`); }
+      else if (k === "challenge") { if (v !== "up") fail(`${where}: challenge must be "up"`); }
+      else if (k === "feeling") { if (!FEELINGS.has(v)) fail(`${where}: unknown feeling ${v}`); }
+      else fail(`${where}: unknown effect ${k}`);
+    }
+  };
+
+  if (dec) text("defaults.decline.tomorrow", dec.tomorrow);
+  text("defaults.tomorrow", (D.defaults || {}).tomorrow);
+  text("defaults.challengeUp", (D.defaults || {}).challengeUp);
+  const out = (n) => (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(dec ? dec.to : []) : (n.options || []).map((o) => o.to));
+  for (const [id, n] of Object.entries(N)) {
+    if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
+    text(id, n.text);
+    if (n.type === "end") { if (n.options || n.results) fail(`${id}: an end node has no way out`); continue; }
+    if (n.type === "activity") {
+      const a = n.activity || {};
+      if (!APPS.has(a.app)) fail(`${id}: unknown app ${a.app}`);
+      if (!/^https:\/\/([a-z]+\.)?step-quiz\.net\//.test(a.url || "")) fail(`${id}: url must be a step-quiz.net address`);
+      if (/[?&]tutor=/.test(a.url || "")) fail(`${id}: the url must not carry tutor= (launch adds it)`);
+      if (!PURPOSES.has(a.purpose)) fail(`${id}: unknown purpose ${a.purpose}`);
+      if (!(a.minutes > 0 && a.minutes <= 20)) fail(`${id}: minutes must be between 1 and 20`);
+      text(id + " label", a.label);
+      if (typeof a.returns !== "boolean") fail(`${id}: returns must be true or false`);
+      if (!Array.isArray(n.results) || !n.results.length) fail(`${id}: an activity needs results`);
+      (n.results || []).forEach((r, i) => {
+        const w = r.when || {}, where = `${id} result ${i + 1}`;
+        if (a.returns) {
+          if ("answer" in w) fail(`${where}: «answer» is only for activities that do not return`);
+          if ("code" in w && !codes.has(w.code)) fail(`${where}: unknown error code ${w.code}`);
+          if ("score" in w && !(w.score.min >= 0 && w.score.min <= 1)) fail(`${where}: score.min must be in [0, 1]`);
+        } else if (w.answer !== "fet" && w.answer !== "no") fail(`${where}: a non-returning activity branches on answer fet/no`);
+        text(where + " sim", r.sim);
+        effects(where, r.effects);
+      });
+      if (n.options) fail(`${id}: an activity has results, not options`);
+    } else {
+      const o = n.options || [];
+      const [lo, hi] = n.type === "say" ? [1, 1] : [2, 5];
+      if (o.length < lo || o.length > hi) fail(`${id}: a ${n.type} node has ${lo === hi ? lo : lo + "–" + hi} options, not ${o.length}`);
+      if (n.type === "self") {
+        skill(id, n.skill);
+        if (o.some((x) => !REPORTS.has(x.report))) fail(`${id}: every self-report option needs report domino/oblidat/no_entes/mai`);
+      }
+      o.forEach((x, i) => { text(`${id} option ${i + 1}`, x.text); effects(`${id} option ${i + 1}`, x.effects); });
+    }
+    for (const t of out(n)) if (!N[t]) fail(`${id} → ${t}: no such node`);
+  }
+
+  // Every node is reachable from the start, and from every node some end can be reached.
+  const seen = new Set([D.start]), st = [D.start];
+  while (st.length) for (const t of out(N[st.pop()] || {})) if (N[t] && !seen.has(t)) { seen.add(t); st.push(t); }
+  for (const id of Object.keys(N)) if (!seen.has(id)) fail(`${id}: unreachable from ${D.start}`);
+  const ends = new Set(Object.keys(N).filter((k) => N[k].type === "end"));
+  let grew = true;
+  while (grew) { grew = false; for (const [id, n] of Object.entries(N)) if (!ends.has(id) && out(n).some((t) => ends.has(t))) { ends.add(id); grew = true; } }
+  for (const id of Object.keys(N)) if (!ends.has(id)) fail(`${id}: no path to an end`);
+  summary.push(`${D.id} (${Object.keys(N).length} torns)`);
+}
+
+if (errors.length) {
+  console.error(errors.map((e) => "✗ " + e).join("\n"));
+  process.exit(1);
+}
+console.log(`Converses correctes: ${summary.join(", ")}; totes dins del graf de destreses.`);
