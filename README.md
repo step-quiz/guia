@@ -16,4 +16,4 @@ step-quiz.net, repas, llibre, calc and cb.
 node tests/run-all.js
 ```
 
-Checks `content/skills.json`: unique ids, required fields, at least two checks per skill, existing prerequisites, no cycles, well-formed `recu` saber ids.
+Checks the skill graph (unique ids, at least two checks per skill, existing prerequisites, no cycles), the probes (two per check, four options, known error codes) and the error catalog. The answers themselves are verified with sympy by `python3 tools/preguntes.py`, which regenerates `content/probes/prototip.json`.

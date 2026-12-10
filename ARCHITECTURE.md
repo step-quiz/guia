@@ -130,22 +130,29 @@ check that every URL still exists [R2].
 
 ### 3.3 Probes — `content/probes/*.json`
 
-One-screen MCQ owned by the tutor (used in conversations and reviews, where a full activity is too long). Each wrong
-option carries an error code, as in `repas` and `cb`:
+One-screen MCQ owned by the tutor (used in conversations and reviews, where a full activity is too long). **Generated**
+by `tools/preguntes.py`, never edited by hand: the script verifies every numeric answer with sympy (the correct option
+equals the truth, no wrong option does) and refuses unknown error codes or checks with fewer than two probes.
 
 ```json
-{ "id": "p.eq1.dos-membres.1", "skill": "alg.eq1.dos-membres",
-  "stem": "Resol: 3x − 4 = x + 6", "options": ["x = 5", "x = 1", "x = −5", "x = 10"],
-  "correct": 0, "errors": [null, "EQ_transposicio_signe", "ENT_signe_resta", "EQ_divideix_mal"] }
+{ "id": "alg.eq1.dos-membres.1.1", "skill": "alg.eq1.dos-membres", "check": 1,
+  "stem": "Resol: 3x − 4 = x + 6",
+  "options": ["x = 5", "x = 1", "x = 10", "x = 5/2"],
+  "errors": [null, "EQ_TRANSPOSICIO_SIGNE", "EQ_AILLAMENT_INCOMPLET", "ALG_COEF_SIGNE"],
+  "auto": true }
 ```
 
-KaTeX for maths, as in the siblings (vendored).
+- `options[0]` is always the correct one; the UI shuffles at display time.
+- `check` (1-based) ties the probe to one line of the skill's `checks`; mastery (§5.1) samples across checks.
+- `auto: false` marks conceptual questions that sympy cannot verify; they are reviewed by hand.
+- Texts are plain Unicode (−, ·, x², ½) for the prototype; KaTeX can come later without changing the format.
 
 ### 3.4 Error catalog — `content/errors.json` [A3]
 
-Codes `<AREA>_<misconception>` in the style of `tutor-div` (`MUL_direccio`). Two mapping tables translate sibling tags
-into tutor codes: `repas` error tags → tutor codes, `cb` codes (`LLEGIR`, `DADES`, `CALCUL`, `OPERACIO`…) → tutor
-codes. A gap is stored as **(skill, error code)**, not just "skill failed".
+Codes `<AREA>_<misconception>` (`ENT_`, `ALG_`, `EQ_`, `SIS_`, `GEN_`), in the style of `tutor-div`. Each entry has
+`nom` and `desc` (internal), `missatge` (**shown to the student** after choosing a wrong option: one short sentence),
+and two mapping lists, `repas` (tags of `repas/tools/tax`) and `cb` (codes of `cb/errors.json`), so that results coming
+back from those sites land in the same vocabulary. A gap is stored as **(skill, error code)**, not just "skill failed".
 
 ### 3.5 Dialog scripts — `content/dialogs/*.json` [D1]
 
