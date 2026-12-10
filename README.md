@@ -17,4 +17,4 @@ step-quiz.net, repas, llibre, calc and cb.
 node tests/run-all.js
 ```
 
-Checks the skill graph (unique ids, at least two checks per skill, existing prerequisites, no cycles) and the error catalog, plus the mock's conversation graph (every turn reachable, every path ends).
+Checks the skill graph (unique ids, at least two checks per skill, existing prerequisites, no cycles) and the error catalog, plus the mock's conversation graph (every turn reachable, every path ends, and the embedded map drawn by `prototip/mapa.py` is up to date).

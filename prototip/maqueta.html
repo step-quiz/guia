@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Guia: maqueta del primer dia amb la Maryam</title>
-<meta name="claude:search" content="Maqueta clicable de la primera conversa d'un tutor de matemàtiques, la Maryam: fas d'alumne, tries frases que et descriuen i la conversa et porta a activitats d'altres webs, amb el resultat simulat. Al costat, un panell mostra què pensa el tutor (sospites, proves, camí recorregut) i hi ha camps per corregir el text de cada torn de la Maryam i les respostes de l'alumne, i un altre per comentar-lo, i un comptador de cobertura que llista els camins del graf encara no recorreguts.">
+<meta name="claude:search" content="Maqueta clicable de la primera conversa d'un tutor de matemàtiques, la Maryam: fas d'alumne, tries frases que et descriuen i la conversa et porta a activitats d'altres webs, amb el resultat simulat. Al costat, un panell mostra què pensa el tutor (sospites, proves, camí recorregut) i hi ha camps per corregir el text de cada torn de la Maryam i les respostes de l'alumne, i un altre per comentar-lo, un comptador de cobertura que llista els camins del graf encara no recorreguts, i un mapa de tot el graf, amb zoom, on es pot clicar cada torn.">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a calm study companion; few words, one thing at a time.
@@ -76,6 +76,20 @@ textarea{width:100%;min-height:70px;font:16px/1.45 "Source Serif 4",serif;paddin
 details{margin-top:10px}summary{cursor:pointer;font:700 13.5px "Schibsted Grotesk",sans-serif;min-height:32px;display:flex;align-items:center}
 .pend{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}.pend li{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
 .pend b{font:700 12.5px ui-monospace,monospace}.pend button{font-size:13px;min-height:34px;padding:4px 10px;flex:none}.pend:empty::after{content:"Cap: ho has recorregut tot.";color:var(--g);font-weight:600}
+.mapaSec{border-top:1px solid var(--line);background:var(--soft)}.mapaT{font-size:clamp(22px,3vw,30px);margin:0 0 6px;font-weight:800}
+.mapaCtl{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 10px}.mapaCtl button{font-size:14px;min-height:40px;padding:6px 12px}.mapaCtl #zMenys,.mapaCtl #zMes{min-width:44px;font-size:20px;padding:2px 10px}
+#zPct{font:600 13px "Schibsted Grotesk",sans-serif;color:var(--mut)}.llegenda{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font:500 13px "Schibsted Grotesk",sans-serif;color:var(--mut);margin-left:auto}
+.lg{display:inline-block;width:14px;height:14px;border-radius:4px;border:1.5px solid}.lg-say{background:var(--gs);border-color:var(--mut)}.lg-choose{background:var(--card);border-color:var(--mut)}.lg-act{background:var(--s);border-color:var(--mut)}.lg-end{background:var(--ink);border-color:var(--ink)}.lg-vist{background:var(--card);border:2.5px solid var(--g)}.lg-edit{background:var(--card);border:2.5px solid var(--a)}
+.mapaBox{overflow:auto;max-height:80vh;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px}
+#mapaSvg{display:block;height:auto}#mapaSvg text{font-family:Helvetica,Arial,sans-serif;fill:var(--ink)}
+#mapaSvg .cluster path,#mapaSvg .cluster polygon{fill:none;stroke:var(--line)}#mapaSvg .cluster text{fill:var(--mut);font-weight:700}
+#mapaSvg .nd{cursor:pointer}#mapaSvg .nd path,#mapaSvg .nd polygon{fill:var(--card);stroke:var(--mut);stroke-width:1.3}
+#mapaSvg .nd.say path{fill:var(--gs)}#mapaSvg .nd.act path{fill:var(--s)}#mapaSvg .nd.end path{fill:var(--ink)}#mapaSvg .nd.end text{fill:var(--bg)}
+#mapaSvg .nd.vist path{stroke:var(--g);stroke-width:2.2}#mapaSvg .nd.edit path{stroke:var(--a);stroke-width:3}
+#mapaSvg .nd.ara path{stroke:var(--ink);stroke-width:4.5}#mapaSvg .nd:hover path{stroke:#000;stroke-width:3.5}
+#mapaSvg .edge path{stroke:var(--mut);stroke-opacity:.55;stroke-width:1.3}#mapaSvg .edge polygon{fill:var(--mut);stroke:var(--mut);opacity:.55}#mapaSvg .edge text{fill:var(--mut)}
+#mapaSvg .edge.vist path{stroke:var(--g);stroke-opacity:1;stroke-width:2.2}#mapaSvg .edge.vist polygon{fill:var(--g);stroke:var(--g);opacity:1}#mapaSvg .edge.vist text{fill:var(--g);font-weight:700}
+#mapaSvg .stub text{fill:var(--mut);font-style:italic}
 .canvis{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;font-size:14px}
 .canvis li{border-bottom:1px solid var(--line);padding-bottom:6px}.canvis b{font:700 12.5px ui-monospace,monospace}
 .canvis .o{color:var(--mut);text-decoration:line-through}.canvis:empty::after{content:"Cap, de moment.";color:var(--mut)}
@@ -106,6 +120,965 @@ details{margin-top:10px}summary{cursor:pointer;font:700 13.5px "Schibsted Grotes
 <div class="pn"><h2>Comentari general</h2><textarea id="comG" aria-label="Comentari general" placeholder="Sobre la maqueta en conjunt (opcional)"></textarea><div class="rep" id="repG"></div></div>
 </aside>
 </div></main>
+<section class="band mapaSec" aria-label="Mapa del graf"><div class="wrap">
+<h2 class="mapaT">Mapa del graf</h2>
+<p class="lead">Tots els torns i tots els camins de la conversa. En verd, el que ja has recorregut; amb vora taronja, els torns on has canviat algun text; amb un anell, on ets ara. Clica un torn per anar-hi. Les fletxes «→ tancament» porten totes al torn «tancament», a baix a l'esquerra.</p>
+<div class="mapaCtl"><button type="button" id="zFit">Ajusta a l'amplada</button><button type="button" id="zMenys" aria-label="Allunya">−</button><button type="button" id="zMes" aria-label="Apropa">+</button><span id="zPct" class="ui"></span>
+<span class="llegenda ui"><i class="lg lg-say"></i>missatge <i class="lg lg-choose"></i>pregunta <i class="lg lg-act"></i>activitat <i class="lg lg-end"></i>final <i class="lg lg-vist"></i>recorregut <i class="lg lg-edit"></i>text canviat</span></div>
+<div class="mapaBox" id="mapaBox"><!-- mapa:inici -->
+<svg id="mapaSvg" role="img" aria-label="Mapa del graf de la conversa"
+ viewBox="0.00 0.00 2497.50 1549.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 1545)">
+<title>G</title>
+<g id="clust1" class="cluster br">
+<title>cluster_0</title>
+<path fill="transparent" stroke="black" stroke-dasharray="5,2" d="M877,-1020C877,-1020 1073,-1020 1073,-1020 1079,-1020 1085,-1026 1085,-1032 1085,-1032 1085,-1521 1085,-1521 1085,-1527 1079,-1533 1073,-1533 1073,-1533 877,-1533 877,-1533 871,-1533 865,-1527 865,-1521 865,-1521 865,-1032 865,-1032 865,-1026 871,-1020 877,-1020"/>
+<text text-anchor="middle" x="975" y="-1519.4" font-family="Helvetica,sans-Serif" font-size="12.00">Començament</text>
+</g>
+<g id="clust2" class="cluster br">
+<title>cluster_1</title>
+<path fill="transparent" stroke="black" stroke-dasharray="5,2" d="M527,-624C527,-624 755,-624 755,-624 761,-624 767,-630 767,-636 767,-636 767,-888 767,-888 767,-894 761,-900 755,-900 755,-900 527,-900 527,-900 521,-900 515,-894 515,-888 515,-888 515,-636 515,-636 515,-630 521,-624 527,-624"/>
+<text text-anchor="middle" x="641" y="-886.4" font-family="Helvetica,sans-Serif" font-size="12.00">Llenguatge algebraic</text>
+</g>
+<g id="clust3" class="cluster br">
+<title>cluster_2</title>
+<path fill="transparent" stroke="black" stroke-dasharray="5,2" d="M20,-822C20,-822 476,-822 476,-822 482,-822 488,-828 488,-834 488,-834 488,-1086 488,-1086 488,-1092 482,-1098 476,-1098 476,-1098 20,-1098 20,-1098 14,-1098 8,-1092 8,-1086 8,-1086 8,-834 8,-834 8,-828 14,-822 20,-822"/>
+<text text-anchor="middle" x="248" y="-1084.4" font-family="Helvetica,sans-Serif" font-size="12.00">Problemes</text>
+</g>
+<g id="clust4" class="cluster br">
+<title>cluster_3</title>
+<path fill="transparent" stroke="black" stroke-dasharray="5,2" d="M787,-244C787,-244 1579,-244 1579,-244 1585,-244 1591,-250 1591,-256 1591,-256 1591,-690 1591,-690 1591,-696 1585,-702 1579,-702 1579,-702 787,-702 787,-702 781,-702 775,-696 775,-690 775,-690 775,-256 775,-256 775,-250 781,-244 787,-244"/>
+<text text-anchor="middle" x="1183" y="-688.4" font-family="Helvetica,sans-Serif" font-size="12.00">Equacions</text>
+</g>
+<g id="clust5" class="cluster br">
+<title>cluster_4</title>
+<path fill="transparent" stroke="black" stroke-dasharray="5,2" d="M2005,-244C2005,-244 2414,-244 2414,-244 2420,-244 2426,-250 2426,-256 2426,-256 2426,-578 2426,-578 2426,-584 2420,-590 2414,-590 2414,-590 2005,-590 2005,-590 1999,-590 1993,-584 1993,-578 1993,-578 1993,-256 1993,-256 1993,-250 1999,-244 2005,-244"/>
+<text text-anchor="middle" x="2209.5" y="-576.4" font-family="Helvetica,sans-Serif" font-size="12.00">Equacions d&#39;un pas</text>
+</g>
+<g id="clust6" class="cluster br">
+<title>cluster_5</title>
+<path fill="transparent" stroke="black" stroke-dasharray="5,2" d="M56,-8C56,-8 521,-8 521,-8 527,-8 533,-14 533,-20 533,-20 533,-165 533,-165 533,-171 527,-177 521,-177 521,-177 56,-177 56,-177 50,-177 44,-171 44,-165 44,-165 44,-20 44,-20 44,-14 50,-8 56,-8"/>
+<text text-anchor="middle" x="288.5" y="-163.4" font-family="Helvetica,sans-Serif" font-size="12.00">Tancament</text>
+</g>
+<g id="n&#45;inici" class="node nd say">
+<title>inici</title>
+<g id="a_n&#45;inici"><a xlink:title="Hola! Em dic Maryam. Jo t&#39;ajudaré a millorar el teu nivell de Matemàtiques, i sempre m&#39;adaptaré al teu ritme. Comencem?">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M1001.5,-1504C1001.5,-1504 890.5,-1504 890.5,-1504 884.5,-1504 878.5,-1498 878.5,-1492 878.5,-1492 878.5,-1475 878.5,-1475 878.5,-1469 884.5,-1463 890.5,-1463 890.5,-1463 1001.5,-1463 1001.5,-1463 1007.5,-1463 1013.5,-1469 1013.5,-1475 1013.5,-1475 1013.5,-1492 1013.5,-1492 1013.5,-1498 1007.5,-1504 1001.5,-1504"/>
+<text text-anchor="middle" x="946" y="-1492" font-family="Helvetica,sans-Serif" font-size="10.00">inici</text>
+<text text-anchor="middle" x="946" y="-1481" font-family="Helvetica,sans-Serif" font-size="10.00">Hola! Em dic Maryam. Jo</text>
+<text text-anchor="middle" x="946" y="-1470" font-family="Helvetica,sans-Serif" font-size="10.00">t&#39;ajudaré a millorar el…</text>
+</a>
+</g>
+</g>
+<g id="n&#45;curs" class="node nd choose">
+<title>curs</title>
+<g id="a_n&#45;curs"><a xlink:title="Una pregunta, per començar: quin curs fas?">
+<path fill="white" stroke="#5b6560" stroke-width="1.3" d="M1002,-1422C1002,-1422 890,-1422 890,-1422 884,-1422 878,-1416 878,-1410 878,-1410 878,-1393 878,-1393 878,-1387 884,-1381 890,-1381 890,-1381 1002,-1381 1002,-1381 1008,-1381 1014,-1387 1014,-1393 1014,-1393 1014,-1410 1014,-1410 1014,-1416 1008,-1422 1002,-1422"/>
+<text text-anchor="middle" x="946" y="-1410" font-family="Helvetica,sans-Serif" font-size="10.00">curs</text>
+<text text-anchor="middle" x="946" y="-1399" font-family="Helvetica,sans-Serif" font-size="10.00">Una pregunta, per</text>
+<text text-anchor="middle" x="946" y="-1388" font-family="Helvetica,sans-Serif" font-size="10.00">començar: quin curs fas?</text>
+</a>
+</g>
+</g>
+<g id="e&#45;inici&#45;o0" class="edge ed">
+<title>inici&#45;&gt;curs</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M946,-1462.72C946,-1452.26 946,-1439.29 946,-1428.07"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="948.1,-1428.05 946,-1422.05 943.9,-1428.05 948.1,-1428.05"/>
+<text text-anchor="middle" x="976.5" y="-1440.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Sí, comencem</text>
+</g>
+<g id="n&#45;calc" class="node nd choose">
+<title>calc</title>
+<g id="a_n&#45;calc"><a xlink:title="Tens calculadora?">
+<path fill="white" stroke="#5b6560" stroke-width="1.3" d="M983.5,-1340C983.5,-1340 906.5,-1340 906.5,-1340 900.5,-1340 894.5,-1334 894.5,-1328 894.5,-1328 894.5,-1316 894.5,-1316 894.5,-1310 900.5,-1304 906.5,-1304 906.5,-1304 983.5,-1304 983.5,-1304 989.5,-1304 995.5,-1310 995.5,-1316 995.5,-1316 995.5,-1328 995.5,-1328 995.5,-1334 989.5,-1340 983.5,-1340"/>
+<text text-anchor="middle" x="945" y="-1325" font-family="Helvetica,sans-Serif" font-size="10.00">calc</text>
+<text text-anchor="middle" x="945" y="-1314" font-family="Helvetica,sans-Serif" font-size="10.00">Tens calculadora?</text>
+</a>
+</g>
+</g>
+<g id="e&#45;curs&#45;o0" class="edge ed">
+<title>curs&#45;&gt;calc</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M918.96,-1380.69C914.5,-1376.08 910.52,-1370.8 908,-1365 904.79,-1357.61 907.54,-1350.61 912.72,-1344.51"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="914.41,-1345.79 917.1,-1340.03 911.4,-1342.85 914.41,-1345.79"/>
+<text text-anchor="middle" x="926.5" y="-1358.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">3r d&#39;ESO</text>
+</g>
+<g id="e&#45;curs&#45;o1" class="edge ed">
+<title>curs&#45;&gt;calc</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M945.75,-1380.94C945.61,-1370.45 945.44,-1357.44 945.3,-1346.41"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="947.4,-1346.15 945.22,-1340.18 943.2,-1346.2 947.4,-1346.15"/>
+<text text-anchor="middle" x="963.5" y="-1358.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">4t d&#39;ESO</text>
+</g>
+<g id="n&#45;temps" class="node nd choose">
+<title>temps</title>
+<g id="a_n&#45;temps"><a xlink:title="Quanta estona vols dedicar avui a fer Matemàtiques?">
+<path fill="white" stroke="#5b6560" stroke-width="1.3" d="M1019,-1263C1019,-1263 895,-1263 895,-1263 889,-1263 883,-1257 883,-1251 883,-1251 883,-1234 883,-1234 883,-1228 889,-1222 895,-1222 895,-1222 1019,-1222 1019,-1222 1025,-1222 1031,-1228 1031,-1234 1031,-1234 1031,-1251 1031,-1251 1031,-1257 1025,-1263 1019,-1263"/>
+<text text-anchor="middle" x="957" y="-1251" font-family="Helvetica,sans-Serif" font-size="10.00">temps</text>
+<text text-anchor="middle" x="957" y="-1240" font-family="Helvetica,sans-Serif" font-size="10.00">Quanta estona vols dedicar</text>
+<text text-anchor="middle" x="957" y="-1229" font-family="Helvetica,sans-Serif" font-size="10.00">avui a fer Matemàtiques?</text>
+</a>
+</g>
+</g>
+<g id="e&#45;calc&#45;o0" class="edge ed">
+<title>calc&#45;&gt;temps</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M902.34,-1303.85C892.39,-1297.2 886.19,-1288.79 892,-1279 894.69,-1274.47 898.18,-1270.48 902.15,-1266.97"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="903.64,-1268.47 907.01,-1263.08 901.02,-1265.19 903.64,-1268.47"/>
+<text text-anchor="middle" x="932.5" y="-1281.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Sí, tinc calculadora</text>
+</g>
+<g id="e&#45;calc&#45;o1" class="edge ed">
+<title>calc&#45;&gt;temps</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M963.57,-1303.65C967.42,-1298.98 970.93,-1293.64 973,-1288 975.3,-1281.75 974.53,-1274.98 972.41,-1268.67"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="974.32,-1267.8 970.13,-1263.02 970.43,-1269.37 974.32,-1267.8"/>
+<text text-anchor="middle" x="1015" y="-1281.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">No tinc calculadora</text>
+</g>
+<g id="n&#45;tema" class="node nd choose">
+<title>tema</title>
+<g id="a_n&#45;tema"><a xlink:title="Què esteu fent ara a classe de matemàtiques?">
+<path fill="white" stroke="#5b6560" stroke-width="1.3" d="M1001,-1181C1001,-1181 885,-1181 885,-1181 879,-1181 873,-1175 873,-1169 873,-1169 873,-1152 873,-1152 873,-1146 879,-1140 885,-1140 885,-1140 1001,-1140 1001,-1140 1007,-1140 1013,-1146 1013,-1152 1013,-1152 1013,-1169 1013,-1169 1013,-1175 1007,-1181 1001,-1181"/>
+<text text-anchor="middle" x="943" y="-1169" font-family="Helvetica,sans-Serif" font-size="10.00">tema</text>
+<text text-anchor="middle" x="943" y="-1158" font-family="Helvetica,sans-Serif" font-size="10.00">Què esteu fent ara a</text>
+<text text-anchor="middle" x="943" y="-1147" font-family="Helvetica,sans-Serif" font-size="10.00">classe de matemàtiques?</text>
+</a>
+</g>
+</g>
+<g id="e&#45;temps&#45;o0" class="edge ed">
+<title>temps&#45;&gt;tema</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M907.01,-1221.92C901.04,-1217.56 895.74,-1212.3 892,-1206 887.47,-1198.36 890.06,-1191.36 895.95,-1185.28"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="897.43,-1186.77 900.52,-1181.22 894.64,-1183.63 897.43,-1186.77"/>
+<text text-anchor="middle" x="913.5" y="-1199.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">15 minuts</text>
+</g>
+<g id="e&#45;temps&#45;o1" class="edge ed">
+<title>temps&#45;&gt;tema</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M953.54,-1221.72C951.71,-1211.26 949.44,-1198.29 947.48,-1187.07"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="949.52,-1186.6 946.42,-1181.05 945.39,-1187.32 949.52,-1186.6"/>
+<text text-anchor="middle" x="971.5" y="-1199.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">30 minuts</text>
+</g>
+<g id="e&#45;temps&#45;o2" class="edge ed">
+<title>temps&#45;&gt;tema</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M989.42,-1221.81C997.1,-1214.58 1001.83,-1205.96 997,-1197 994.59,-1192.53 991.34,-1188.53 987.63,-1184.97"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="988.98,-1183.36 983.08,-1181 986.22,-1186.53 988.98,-1183.36"/>
+<text text-anchor="middle" x="1019.5" y="-1199.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">45 minuts</text>
+</g>
+<g id="n&#45;altra" class="node nd say">
+<title>altra</title>
+<g id="a_n&#45;altra"><a xlink:title="D&#39;acord. De moment començarem per l&#39;àlgebra, que és la base de moltes altres coses. Quan vulguis, em dius què feu a classe i t&#39;hi acompanyaré.">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M1036,-1069C1036,-1069 904,-1069 904,-1069 898,-1069 892,-1063 892,-1057 892,-1057 892,-1040 892,-1040 892,-1034 898,-1028 904,-1028 904,-1028 1036,-1028 1036,-1028 1042,-1028 1048,-1034 1048,-1040 1048,-1040 1048,-1057 1048,-1057 1048,-1063 1042,-1069 1036,-1069"/>
+<text text-anchor="middle" x="970" y="-1057" font-family="Helvetica,sans-Serif" font-size="10.00">altra</text>
+<text text-anchor="middle" x="970" y="-1046" font-family="Helvetica,sans-Serif" font-size="10.00">D&#39;acord. De moment</text>
+<text text-anchor="middle" x="970" y="-1035" font-family="Helvetica,sans-Serif" font-size="10.00">començarem per l&#39;àlgebra,…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;tema&#45;o3" class="edge ed">
+<title>tema&#45;&gt;altra</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M910.17,-1139.63C905.24,-1135.13 900.87,-1129.91 898,-1124 894.51,-1116.8 894.5,-1113.19 898,-1106 904.51,-1092.62 915.88,-1081.47 927.7,-1072.71"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="929.1,-1074.29 932.78,-1069.1 926.67,-1070.87 929.1,-1074.29"/>
+<text text-anchor="middle" x="935.5" y="-1112.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">No ho sé explicar</text>
+</g>
+<g id="e&#45;tema&#45;o4" class="edge ed">
+<title>tema&#45;&gt;altra</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M963.82,-1139.69C967.58,-1134.94 970.95,-1129.61 973,-1124 978.68,-1108.47 977.95,-1089.89 975.78,-1075.17"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="977.83,-1074.69 974.78,-1069.11 973.69,-1075.38 977.83,-1074.69"/>
+<text text-anchor="middle" x="1017" y="-1112.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Fem una altra cosa</text>
+</g>
+<g id="n&#45;lletres" class="node nd choose">
+<title>lletres</title>
+<g id="a_n&#45;lletres"><a xlink:title="Sabries escriure amb lletres i nombres aquesta frase? «El doble d&#39;un nombre més tres»">
+<path fill="white" stroke="#5b6560" stroke-width="1.3" d="M737.5,-871C737.5,-871 612.5,-871 612.5,-871 606.5,-871 600.5,-865 600.5,-859 600.5,-859 600.5,-842 600.5,-842 600.5,-836 606.5,-830 612.5,-830 612.5,-830 737.5,-830 737.5,-830 743.5,-830 749.5,-836 749.5,-842 749.5,-842 749.5,-859 749.5,-859 749.5,-865 743.5,-871 737.5,-871"/>
+<text text-anchor="middle" x="675" y="-859" font-family="Helvetica,sans-Serif" font-size="10.00">lletres</text>
+<text text-anchor="middle" x="675" y="-848" font-family="Helvetica,sans-Serif" font-size="10.00">Sabries escriure amb</text>
+<text text-anchor="middle" x="675" y="-837" font-family="Helvetica,sans-Serif" font-size="10.00">lletres i nombres aquesta…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;tema&#45;o1" class="edge ed">
+<title>tema&#45;&gt;lletres</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M880.1,-1139.84C869.65,-1135.37 859.23,-1130.1 850,-1124 792.31,-1085.87 779.97,-1069.79 742,-1012 713.2,-968.17 692.64,-909.93 682.39,-877.01"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="684.37,-876.29 680.6,-871.17 680.35,-877.52 684.37,-876.29"/>
+<text text-anchor="middle" x="796" y="-1000.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Fem llenguatge algebraic</text>
+</g>
+<g id="n&#45;prob" class="node nd choose">
+<title>prob</title>
+<g id="a_n&#45;prob"><a xlink:title="Et poso aquest enunciat i tu em dones la teva opinió: &quot;La Paula té 4 anys més que el seu germà Teo. Si entre tots dos sumen 28 anys, quina edat té en Teo?&quot;">
+<path fill="white" stroke="#5b6560" stroke-width="1.3" d="M449,-1069C449,-1069 335,-1069 335,-1069 329,-1069 323,-1063 323,-1057 323,-1057 323,-1040 323,-1040 323,-1034 329,-1028 335,-1028 335,-1028 449,-1028 449,-1028 455,-1028 461,-1034 461,-1040 461,-1040 461,-1057 461,-1057 461,-1063 455,-1069 449,-1069"/>
+<text text-anchor="middle" x="392" y="-1057" font-family="Helvetica,sans-Serif" font-size="10.00">prob</text>
+<text text-anchor="middle" x="392" y="-1046" font-family="Helvetica,sans-Serif" font-size="10.00">Et poso aquest enunciat i</text>
+<text text-anchor="middle" x="392" y="-1035" font-family="Helvetica,sans-Serif" font-size="10.00">tu em dones la teva…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;tema&#45;o2" class="edge ed">
+<title>tema&#45;&gt;prob</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M872.96,-1157.55C801.88,-1154.37 689.09,-1146 594,-1124 540.2,-1111.55 481.22,-1088.66 440.96,-1071.53"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="441.5,-1069.47 435.16,-1069.04 439.85,-1073.33 441.5,-1069.47"/>
+<text text-anchor="middle" x="647" y="-1117.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Resolem problemes amb</text>
+<text text-anchor="middle" x="647" y="-1108.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">equacions</text>
+</g>
+<g id="n&#45;eq" class="node nd choose">
+<title>eq</title>
+<g id="a_n&#45;eq"><a xlink:title="Quan veus una equació com 3x − 4 = x + 6, què et passa?">
+<path fill="white" stroke="#5b6560" stroke-width="1.3" d="M984.5,-673C984.5,-673 855.5,-673 855.5,-673 849.5,-673 843.5,-667 843.5,-661 843.5,-661 843.5,-644 843.5,-644 843.5,-638 849.5,-632 855.5,-632 855.5,-632 984.5,-632 984.5,-632 990.5,-632 996.5,-638 996.5,-644 996.5,-644 996.5,-661 996.5,-661 996.5,-667 990.5,-673 984.5,-673"/>
+<text text-anchor="middle" x="920" y="-661" font-family="Helvetica,sans-Serif" font-size="10.00">eq</text>
+<text text-anchor="middle" x="920" y="-650" font-family="Helvetica,sans-Serif" font-size="10.00">Quan veus una equació com</text>
+<text text-anchor="middle" x="920" y="-639" font-family="Helvetica,sans-Serif" font-size="10.00">3x − 4 = x + 6, què et…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;tema&#45;o0" class="edge ed">
+<title>tema&#45;&gt;eq</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M907.7,-1139.89C901.53,-1135.29 895.62,-1129.96 891,-1124 869.41,-1096.17 864,-1084.72 864,-1049.5 864,-1049.5 864,-1049.5 864,-761 864,-729.83 882.75,-698.74 898.55,-678.07"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="900.23,-679.33 902.28,-673.31 896.93,-676.74 900.23,-679.33"/>
+<text text-anchor="middle" x="905" y="-914.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Resolem equacions</text>
+</g>
+<g id="e&#45;altra&#45;o0" class="edge ed">
+<title>altra&#45;&gt;eq</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M968.22,-1027.94C966.79,-1010.42 965,-984.01 965,-961 965,-961 965,-961 965,-761 965,-730.78 949.69,-699.24 936.92,-678.2"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="938.7,-677.07 933.75,-673.08 935.13,-679.28 938.7,-677.07"/>
+<text text-anchor="middle" x="981.5" y="-848.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="n&#45;actTraduir" class="node nd act">
+<title>actTraduir</title>
+<g id="a_n&#45;actTraduir"><a xlink:title="Ho mirem? Et proposo 5 exercicis de llenguatge algebraic a step&#45;quiz.net. Si t&#39;encalles, et mostra la resolució pas a pas.">
+<path fill="#fbf1df" stroke="#5b6560" stroke-width="1.3" d="M628.5,-780C628.5,-780 535.5,-780 535.5,-780 529.5,-780 523.5,-774 523.5,-768 523.5,-768 523.5,-756 523.5,-756 523.5,-750 529.5,-744 535.5,-744 535.5,-744 628.5,-744 628.5,-744 634.5,-744 640.5,-750 640.5,-756 640.5,-756 640.5,-768 640.5,-768 640.5,-774 634.5,-780 628.5,-780"/>
+<text text-anchor="middle" x="582" y="-765" font-family="Helvetica,sans-Serif" font-size="10.00">actTraduir</text>
+<text text-anchor="middle" x="582" y="-754" font-family="Helvetica,sans-Serif" font-size="10.00">Llenguatge algebraic</text>
+</a>
+</g>
+</g>
+<g id="e&#45;lletres&#45;o1" class="edge ed">
+<title>lletres&#45;&gt;actTraduir</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M600.2,-837.73C574.3,-832.01 549.79,-824.14 542,-814 534.45,-804.17 540.8,-793.36 550.49,-784.23"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="552,-785.7 555.13,-780.17 549.24,-782.54 552,-785.7"/>
+<text text-anchor="middle" x="592.5" y="-807.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">M&#39;ho van explicar, però</text>
+<text text-anchor="middle" x="592.5" y="-798.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">no ho recordo</text>
+</g>
+<g id="e&#45;lletres&#45;o2" class="edge ed">
+<title>lletres&#45;&gt;actTraduir</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M666.5,-829.94C661,-818.96 653,-805.58 643,-796 638.14,-791.35 632.49,-787.15 626.64,-783.44"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="627.44,-781.47 621.22,-780.16 625.27,-785.06 627.44,-781.47"/>
+<text text-anchor="middle" x="703" y="-807.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">No entenc res del que</text>
+<text text-anchor="middle" x="703" y="-798.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">dius</text>
+</g>
+<g id="e&#45;lletres&#45;o0" class="edge ed">
+<title>lletres&#45;&gt;eq</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M731.51,-829.86C739.64,-825.46 747.45,-820.21 754,-814 779.38,-789.92 766.96,-770.33 790,-744 814.53,-715.96 849.5,-692.26 877,-676.15"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="878.25,-677.85 882.39,-673.03 876.15,-674.22 878.25,-677.85"/>
+<text text-anchor="middle" x="820" y="-759.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Sí, crec que sí</text>
+</g>
+<g id="n&#45;retTraduir" class="node nd say">
+<title>retTraduir</title>
+<g id="a_n&#45;retTraduir"><a xlink:title="Has encertat 3 de 5. Les dues que has fallat eren d&#39;ordre: «el doble d&#39;un nombre més tres» és 2x + 3, i no 2(x + 3). Demà hi tornarem amb uns quants exercicis curts.">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M653,-673C653,-673 535,-673 535,-673 529,-673 523,-667 523,-661 523,-661 523,-644 523,-644 523,-638 529,-632 535,-632 535,-632 653,-632 653,-632 659,-632 665,-638 665,-644 665,-644 665,-661 665,-661 665,-667 659,-673 653,-673"/>
+<text text-anchor="middle" x="594" y="-661" font-family="Helvetica,sans-Serif" font-size="10.00">retTraduir</text>
+<text text-anchor="middle" x="594" y="-650" font-family="Helvetica,sans-Serif" font-size="10.00">Has encertat 3 de 5. Les</text>
+<text text-anchor="middle" x="594" y="-639" font-family="Helvetica,sans-Serif" font-size="10.00">dues que has fallat eren…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actTraduir&#45;r1" class="edge ed res">
+<title>actTraduir&#45;&gt;retTraduir</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M566.55,-743.99C563.06,-739.16 559.84,-733.66 558,-728 555.53,-720.39 555.76,-717.68 558,-710 561.3,-698.69 567.62,-687.49 574.05,-678.08"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="575.86,-679.16 577.62,-673.05 572.44,-676.73 575.86,-679.16"/>
+<text text-anchor="middle" x="612.5" y="-721.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">3 de 5: dues errades</text>
+<text text-anchor="middle" x="612.5" y="-712.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">d&#39;ordre (2(x + 3) en lloc…</text>
+</g>
+<g id="e&#45;actTraduir&#45;r0" class="edge ed res">
+<title>actTraduir&#45;&gt;eq</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M633.46,-743.82C644.8,-739.27 656.54,-733.95 667,-728 678.28,-721.58 677.95,-714.83 690,-710 723.58,-696.54 735.59,-709.42 771,-702 802.2,-695.46 836.05,-684.75 863.59,-675.05"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="864.42,-676.99 869.37,-673 863.01,-673.03 864.42,-676.99"/>
+<text text-anchor="middle" x="726" y="-716.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">5 de 5, cap error</text>
+</g>
+<g id="s&#45;retTraduir&#45;o0" class="node stub">
+<title>t&#45;retTraduir&#45;o0</title>
+<text text-anchor="middle" x="594" y="-538.2" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;retTraduir&#45;o0" class="edge ed">
+<title>retTraduir&#45;&gt;t&#45;retTraduir&#45;o0</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M594,-631.83C594,-608.26 594,-569.66 594,-551.52"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="596.1,-551.1 594,-545.1 591.9,-551.1 596.1,-551.1"/>
+<text text-anchor="middle" x="610.5" y="-604.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="e&#45;prob&#45;o2" class="edge ed">
+<title>prob&#45;&gt;actTraduir</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M460.3,-1027.86C467.67,-1023.56 474.48,-1018.34 480,-1012 544.96,-937.36 477.58,-877.29 534,-796 537.13,-791.49 541.1,-787.4 545.4,-783.77"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="546.77,-785.36 550.18,-780 544.17,-782.06 546.77,-785.36"/>
+<text text-anchor="middle" x="560" y="-914.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">No sé per on començar</text>
+</g>
+<g id="n&#45;actProb" class="node nd act">
+<title>actProb</title>
+<g id="a_n&#45;actProb"><a xlink:title="Et proposo 4 problemes curts a repas. Cada vegada que t&#39;equivoquis, et dirà què ha passat.">
+<path fill="#fbf1df" stroke="#5b6560" stroke-width="1.3" d="M269,-978C269,-978 239,-978 239,-978 233,-978 227,-972 227,-966 227,-966 227,-954 227,-954 227,-948 233,-942 239,-942 239,-942 269,-942 269,-942 275,-942 281,-948 281,-954 281,-954 281,-966 281,-966 281,-972 275,-978 269,-978"/>
+<text text-anchor="middle" x="254" y="-963" font-family="Helvetica,sans-Serif" font-size="10.00">actProb</text>
+<text text-anchor="middle" x="254" y="-952" font-family="Helvetica,sans-Serif" font-size="10.00">Repàs</text>
+</a>
+</g>
+</g>
+<g id="e&#45;prob&#45;o0" class="edge ed">
+<title>prob&#45;&gt;actProb</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M322.95,-1037.52C293.54,-1031.74 263.95,-1023.33 255,-1012 248.97,-1004.36 247.93,-993.88 248.71,-984.4"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="250.81,-984.57 249.45,-978.36 246.64,-984.06 250.81,-984.57"/>
+<text text-anchor="middle" x="303.5" y="-1005.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Sé plantejar l&#39;equació i</text>
+<text text-anchor="middle" x="303.5" y="-996.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">resoldre&#45;la</text>
+</g>
+<g id="e&#45;prob&#45;o1" class="edge ed">
+<title>prob&#45;&gt;actProb</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M381.34,-1027.8C374.33,-1016.5 364.21,-1002.84 352,-994 332.89,-980.16 307.58,-971.84 287.47,-967.01"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="287.72,-964.91 281.4,-965.62 286.78,-969.01 287.72,-964.91"/>
+<text text-anchor="middle" x="423" y="-1005.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Vam fer problemes així,</text>
+<text text-anchor="middle" x="423" y="-996.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">però em costa escriure…</text>
+</g>
+<g id="n&#45;probBe" class="node nd say">
+<title>probBe</title>
+<g id="a_n&#45;probBe"><a xlink:title="4 de 4! Els problemes et surten bé. La propera sessió en farem d&#39;una mica més llargs.">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M137.5,-871C137.5,-871 28.5,-871 28.5,-871 22.5,-871 16.5,-865 16.5,-859 16.5,-859 16.5,-842 16.5,-842 16.5,-836 22.5,-830 28.5,-830 28.5,-830 137.5,-830 137.5,-830 143.5,-830 149.5,-836 149.5,-842 149.5,-842 149.5,-859 149.5,-859 149.5,-865 143.5,-871 137.5,-871"/>
+<text text-anchor="middle" x="83" y="-859" font-family="Helvetica,sans-Serif" font-size="10.00">probBe</text>
+<text text-anchor="middle" x="83" y="-848" font-family="Helvetica,sans-Serif" font-size="10.00">4 de 4! Els problemes et</text>
+<text text-anchor="middle" x="83" y="-837" font-family="Helvetica,sans-Serif" font-size="10.00">surten bé. La propera…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actProb&#45;r0" class="edge ed res">
+<title>actProb&#45;&gt;probBe</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M226.76,-950.25C210.56,-944.49 189.94,-936.13 173,-926 149.13,-911.72 125.02,-891.37 107.76,-875.54"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="108.91,-873.74 103.08,-871.21 106.06,-876.82 108.91,-873.74"/>
+<text text-anchor="middle" x="209" y="-914.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">4 de 4, cap error</text>
+</g>
+<g id="n&#45;probPlant" class="node nd say">
+<title>probPlant</title>
+<g id="a_n&#45;probPlant"><a xlink:title="Les equacions les resols bé, però costa passar de l&#39;enunciat a l&#39;equació. Practiquem com es tradueix una frase a l&#39;àlgebra?">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M468,-871C468,-871 348,-871 348,-871 342,-871 336,-865 336,-859 336,-859 336,-842 336,-842 336,-836 342,-830 348,-830 348,-830 468,-830 468,-830 474,-830 480,-836 480,-842 480,-842 480,-859 480,-859 480,-865 474,-871 468,-871"/>
+<text text-anchor="middle" x="408" y="-859" font-family="Helvetica,sans-Serif" font-size="10.00">probPlant</text>
+<text text-anchor="middle" x="408" y="-848" font-family="Helvetica,sans-Serif" font-size="10.00">Les equacions les resols</text>
+<text text-anchor="middle" x="408" y="-837" font-family="Helvetica,sans-Serif" font-size="10.00">bé, però costa passar de…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actProb&#45;r1" class="edge ed res">
+<title>actProb&#45;&gt;probPlant</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M281.27,-954.57C302.41,-950.09 331.6,-941.55 353,-926 370.76,-913.1 385.23,-892.76 394.85,-876.59"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="396.74,-877.53 397.93,-871.28 393.11,-875.42 396.74,-877.53"/>
+<text text-anchor="middle" x="410.5" y="-919.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Sobretot errors en</text>
+<text text-anchor="middle" x="410.5" y="-910.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">plantejar l&#39;equació</text>
+</g>
+<g id="n&#45;probRes" class="node nd say">
+<title>probRes</title>
+<g id="a_n&#45;probRes"><a xlink:title="Els problemes els planteges bé! Les errades són en resoldre l&#39;equació: passes termes sense canviar&#45;los el signe. Ho practiquem?">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M306,-871C306,-871 180,-871 180,-871 174,-871 168,-865 168,-859 168,-859 168,-842 168,-842 168,-836 174,-830 180,-830 180,-830 306,-830 306,-830 312,-830 318,-836 318,-842 318,-842 318,-859 318,-859 318,-865 312,-871 306,-871"/>
+<text text-anchor="middle" x="243" y="-859" font-family="Helvetica,sans-Serif" font-size="10.00">probRes</text>
+<text text-anchor="middle" x="243" y="-848" font-family="Helvetica,sans-Serif" font-size="10.00">Els problemes els</text>
+<text text-anchor="middle" x="243" y="-837" font-family="Helvetica,sans-Serif" font-size="10.00">planteges bé! Les errades…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actProb&#45;r2" class="edge ed res">
+<title>actProb&#45;&gt;probRes</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M252.23,-941.73C250.46,-924.38 247.7,-897.42 245.66,-877.49"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="247.72,-877.04 245.02,-871.28 243.55,-877.47 247.72,-877.04"/>
+<text text-anchor="middle" x="299.5" y="-919.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Planteja bé, però</text>
+<text text-anchor="middle" x="299.5" y="-910.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">s&#39;equivoca en passar…</text>
+</g>
+<g id="s&#45;probBe&#45;o0" class="node stub">
+<title>t&#45;probBe&#45;o0</title>
+<text text-anchor="middle" x="83" y="-759.7" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;probBe&#45;o0" class="edge ed">
+<title>probBe&#45;&gt;t&#45;probBe&#45;o0</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M83,-829.87C83,-812.04 83,-786.49 83,-772.71"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="85.1,-772.67 83,-766.67 80.9,-772.67 85.1,-772.67"/>
+<text text-anchor="middle" x="99.5" y="-802.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="e&#45;probPlant&#45;o0" class="edge ed">
+<title>probPlant&#45;&gt;actTraduir</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M425.4,-829.9C437.55,-816.63 452.98,-800.68 461,-796 478.13,-786.01 498.39,-778.95 517.38,-774"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="517.92,-776.03 523.22,-772.53 516.89,-771.95 517.92,-776.03"/>
+<text text-anchor="middle" x="477.5" y="-802.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="s&#45;probPlant&#45;o1" class="node stub">
+<title>t&#45;probPlant&#45;o1</title>
+<text text-anchor="middle" x="350" y="-759.7" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;probPlant&#45;o1" class="edge ed">
+<title>probPlant&#45;&gt;t&#45;probPlant&#45;o1</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M354.32,-829.91C348.24,-825.57 342.86,-820.33 339,-814 330.96,-800.81 338.51,-782.56 344.45,-771.85"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="346.37,-772.74 347.63,-766.51 342.76,-770.59 346.37,-772.74"/>
+<text text-anchor="middle" x="388.5" y="-802.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Per avui ja n&#39;hi ha prou</text>
+</g>
+<g id="n&#45;actTransp" class="node nd act">
+<title>actTransp</title>
+<g id="a_n&#45;actTransp"><a xlink:title="Et proposo 5 equacions de dos passos a step&#45;quiz.net. Si t&#39;encalles, et mostra la resolució pas a pas.">
+<path fill="#fbf1df" stroke="#5b6560" stroke-width="1.3" d="M913.5,-379C913.5,-379 820.5,-379 820.5,-379 814.5,-379 808.5,-373 808.5,-367 808.5,-367 808.5,-355 808.5,-355 808.5,-349 814.5,-343 820.5,-343 820.5,-343 913.5,-343 913.5,-343 919.5,-343 925.5,-349 925.5,-355 925.5,-355 925.5,-367 925.5,-367 925.5,-373 919.5,-379 913.5,-379"/>
+<text text-anchor="middle" x="867" y="-364" font-family="Helvetica,sans-Serif" font-size="10.00">actTransp</text>
+<text text-anchor="middle" x="867" y="-353" font-family="Helvetica,sans-Serif" font-size="10.00">Equacions de 1r grau</text>
+</a>
+</g>
+</g>
+<g id="e&#45;probRes&#45;o0" class="edge ed">
+<title>probRes&#45;&gt;actTransp</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M267.4,-829.77C272.12,-825.01 276.63,-819.66 280,-814 292.02,-793.8 294,-786.51 294,-763 294,-763 294,-763 294,-448.5 294,-397.58 652.33,-373.1 802.26,-365.09"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="802.49,-367.18 808.37,-364.76 802.27,-362.98 802.49,-367.18"/>
+<text text-anchor="middle" x="310.5" y="-604.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="s&#45;probRes&#45;o1" class="node stub">
+<title>t&#45;probRes&#45;o1</title>
+<text text-anchor="middle" x="180" y="-759.7" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;probRes&#45;o1" class="edge ed">
+<title>probRes&#45;&gt;t&#45;probRes&#45;o1</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M195.99,-829.97C190.04,-825.57 184.73,-820.29 181,-814 173.44,-801.25 175.34,-783.38 177.56,-772.53"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="179.64,-772.86 178.97,-766.53 175.55,-771.89 179.64,-772.86"/>
+<text text-anchor="middle" x="230.5" y="-802.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Per avui ja n&#39;hi ha prou</text>
+</g>
+<g id="n&#45;actEq" class="node nd act">
+<title>actEq</title>
+<g id="a_n&#45;actEq"><a xlink:title="Magnífic, doncs ara resoldràs unes equacions. Recorda: si no et surten, no et preocupis, perquè estem aquí per millorar.">
+<path fill="#fbf1df" stroke="#5b6560" stroke-width="1.3" d="M966.5,-558.5C966.5,-558.5 873.5,-558.5 873.5,-558.5 867.5,-558.5 861.5,-552.5 861.5,-546.5 861.5,-546.5 861.5,-534.5 861.5,-534.5 861.5,-528.5 867.5,-522.5 873.5,-522.5 873.5,-522.5 966.5,-522.5 966.5,-522.5 972.5,-522.5 978.5,-528.5 978.5,-534.5 978.5,-534.5 978.5,-546.5 978.5,-546.5 978.5,-552.5 972.5,-558.5 966.5,-558.5"/>
+<text text-anchor="middle" x="920" y="-543.5" font-family="Helvetica,sans-Serif" font-size="10.00">actEq</text>
+<text text-anchor="middle" x="920" y="-532.5" font-family="Helvetica,sans-Serif" font-size="10.00">Equacions de 1r grau</text>
+</a>
+</g>
+</g>
+<g id="e&#45;eq&#45;o0" class="edge ed">
+<title>eq&#45;&gt;actEq</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M920,-631.83C920,-613.1 920,-584.88 920,-564.97"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="922.1,-564.82 920,-558.82 917.9,-564.82 922.1,-564.82"/>
+<text text-anchor="middle" x="967" y="-609.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Jo sé resoldre aquesta</text>
+<text text-anchor="middle" x="967" y="-600.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">equació</text>
+</g>
+<g id="n&#45;actRepas" class="node nd act">
+<title>actRepas</title>
+<g id="a_n&#45;actRepas"><a xlink:title="Doncs ho mirem junts. Et proposo 6 equacions curtes a repas: cada vegada que t&#39;equivoquis, et dirà què ha passat.">
+<path fill="#fbf1df" stroke="#5b6560" stroke-width="1.3" d="M1279,-558.5C1279,-558.5 1243,-558.5 1243,-558.5 1237,-558.5 1231,-552.5 1231,-546.5 1231,-546.5 1231,-534.5 1231,-534.5 1231,-528.5 1237,-522.5 1243,-522.5 1243,-522.5 1279,-522.5 1279,-522.5 1285,-522.5 1291,-528.5 1291,-534.5 1291,-534.5 1291,-546.5 1291,-546.5 1291,-552.5 1285,-558.5 1279,-558.5"/>
+<text text-anchor="middle" x="1261" y="-543.5" font-family="Helvetica,sans-Serif" font-size="10.00">actRepas</text>
+<text text-anchor="middle" x="1261" y="-532.5" font-family="Helvetica,sans-Serif" font-size="10.00">Repàs</text>
+</a>
+</g>
+</g>
+<g id="e&#45;eq&#45;o1" class="edge ed">
+<title>eq&#45;&gt;actRepas</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M980.57,-631.96C1051.62,-609.04 1167.08,-571.8 1225.18,-553.05"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1225.9,-555.03 1230.96,-551.19 1224.61,-551.03 1225.9,-555.03"/>
+<text text-anchor="middle" x="1131.5" y="-609.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Ho he fet a classe, però</text>
+<text text-anchor="middle" x="1131.5" y="-600.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">no ho recordo massa bé</text>
+</g>
+<g id="n&#45;unpas" class="node nd choose">
+<title>unpas</title>
+<g id="a_n&#45;unpas"><a xlink:title="Anem a poc a poc. Sabries resoldre aquesta equació? x + 4 = 10">
+<path fill="white" stroke="#5b6560" stroke-width="1.3" d="M2152.5,-561C2152.5,-561 2023.5,-561 2023.5,-561 2017.5,-561 2011.5,-555 2011.5,-549 2011.5,-549 2011.5,-532 2011.5,-532 2011.5,-526 2017.5,-520 2023.5,-520 2023.5,-520 2152.5,-520 2152.5,-520 2158.5,-520 2164.5,-526 2164.5,-532 2164.5,-532 2164.5,-549 2164.5,-549 2164.5,-555 2158.5,-561 2152.5,-561"/>
+<text text-anchor="middle" x="2088" y="-549" font-family="Helvetica,sans-Serif" font-size="10.00">unpas</text>
+<text text-anchor="middle" x="2088" y="-538" font-family="Helvetica,sans-Serif" font-size="10.00">Anem a poc a poc. Sabries</text>
+<text text-anchor="middle" x="2088" y="-527" font-family="Helvetica,sans-Serif" font-size="10.00">resoldre aquesta equació?…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;eq&#45;o2" class="edge ed">
+<title>eq&#45;&gt;unpas</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M996.7,-644.69C1121.93,-633.54 1378.13,-610.55 1595,-590 1739.25,-576.33 1907.15,-559.65 2005.1,-549.84"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2005.4,-551.92 2011.16,-549.23 2004.98,-547.74 2005.4,-551.92"/>
+<text text-anchor="middle" x="1544" y="-609.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">No sé com es resol</text>
+<text text-anchor="middle" x="1544" y="-600.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">aquesta equació</text>
+</g>
+<g id="n&#45;eqBe" class="node nd say">
+<title>eqBe</title>
+<g id="a_n&#45;eqBe"><a xlink:title="5 de 5! Les equacions les tens dominades. Demà provarem les que tenen parèntesis, i després passarem als sistemes.">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M1253,-470C1253,-470 1139,-470 1139,-470 1133,-470 1127,-464 1127,-458 1127,-458 1127,-441 1127,-441 1127,-435 1133,-429 1139,-429 1139,-429 1253,-429 1253,-429 1259,-429 1265,-435 1265,-441 1265,-441 1265,-458 1265,-458 1265,-464 1259,-470 1253,-470"/>
+<text text-anchor="middle" x="1196" y="-458" font-family="Helvetica,sans-Serif" font-size="10.00">eqBe</text>
+<text text-anchor="middle" x="1196" y="-447" font-family="Helvetica,sans-Serif" font-size="10.00">5 de 5! Les equacions les</text>
+<text text-anchor="middle" x="1196" y="-436" font-family="Helvetica,sans-Serif" font-size="10.00">tens dominades. Demà…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actEq&#45;r0" class="edge ed res">
+<title>actEq&#45;&gt;eqBe</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M961.86,-522.45C989.93,-511.33 1027.88,-496.92 1062,-486 1073.57,-482.3 1096.85,-476 1120.81,-469.72"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1121.63,-471.68 1126.91,-468.13 1120.57,-467.61 1121.63,-471.68"/>
+<text text-anchor="middle" x="1098" y="-492.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">5 de 5, cap error</text>
+</g>
+<g id="n&#45;eqFalsa" class="node nd say">
+<title>eqFalsa</title>
+<g id="a_n&#45;eqFalsa"><a xlink:title="Has encertat 2 equacions. En les equacions que has fallat, has passat un terme a l&#39;altre costat sense canviar&#45;li el signe. T&#39;ajudo a millorar&#45;ho?">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M928.5,-470C928.5,-470 805.5,-470 805.5,-470 799.5,-470 793.5,-464 793.5,-458 793.5,-458 793.5,-441 793.5,-441 793.5,-435 799.5,-429 805.5,-429 805.5,-429 928.5,-429 928.5,-429 934.5,-429 940.5,-435 940.5,-441 940.5,-441 940.5,-458 940.5,-458 940.5,-464 934.5,-470 928.5,-470"/>
+<text text-anchor="middle" x="867" y="-458" font-family="Helvetica,sans-Serif" font-size="10.00">eqFalsa</text>
+<text text-anchor="middle" x="867" y="-447" font-family="Helvetica,sans-Serif" font-size="10.00">Has encertat 2 equacions.</text>
+<text text-anchor="middle" x="867" y="-436" font-family="Helvetica,sans-Serif" font-size="10.00">En les equacions que has…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actEq&#45;r1" class="edge ed res">
+<title>actEq&#45;&gt;eqFalsa</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M909.78,-522.34C901.85,-509.02 890.75,-490.37 881.84,-475.41"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="883.54,-474.17 878.66,-470.09 879.93,-476.32 883.54,-474.17"/>
+<text text-anchor="middle" x="951" y="-497.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">2 de 5: tres cops ha</text>
+<text text-anchor="middle" x="951" y="-488.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">passat un terme sense…</text>
+</g>
+<g id="s&#45;eqBe&#45;o0" class="node stub">
+<title>t&#45;eqBe&#45;o0</title>
+<text text-anchor="middle" x="1811" y="-358.7" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;eqBe&#45;o0" class="edge ed">
+<title>eqBe&#45;&gt;t&#45;eqBe&#45;o0</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1265.18,-430.42C1268.15,-429.89 1271.1,-429.41 1274,-429 1319.13,-422.55 1641.99,-430.7 1684,-413 1694.72,-408.48 1692.73,-400.46 1703,-395 1731.95,-379.62 1743.99,-389.62 1775,-379 1783.21,-376.19 1792.03,-372.05 1798.88,-368.55"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1800.21,-370.23 1804.55,-365.59 1798.26,-366.51 1800.21,-370.23"/>
+<text text-anchor="middle" x="1720.5" y="-401.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Perfecte</text>
+</g>
+<g id="e&#45;eqFalsa&#45;o0" class="edge ed">
+<title>eqFalsa&#45;&gt;actTransp</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M867,-428.87C867,-416.02 867,-399.16 867,-385.58"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="869.1,-385.21 867,-379.21 864.9,-385.21 869.1,-385.21"/>
+<text text-anchor="middle" x="915.5" y="-401.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord, ho mirem ara</text>
+</g>
+<g id="s&#45;eqFalsa&#45;o1" class="node stub">
+<title>t&#45;eqFalsa&#45;o1</title>
+<text text-anchor="middle" x="1665" y="-358.7" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;eqFalsa&#45;o1" class="edge ed">
+<title>eqFalsa&#45;&gt;t&#45;eqFalsa&#45;o1</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M940.63,-430.4C943.78,-429.88 946.92,-429.41 950,-429 1005.11,-421.72 1398.7,-434.4 1450,-413 1460.74,-408.52 1458.43,-399.86 1469,-395 1531.52,-366.25 1556.23,-395.63 1623,-379 1633.22,-376.46 1644.24,-371.92 1652.42,-368.18"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1653.54,-369.97 1658.07,-365.51 1651.75,-366.17 1653.54,-369.97"/>
+<text text-anchor="middle" x="1513.5" y="-406.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">La veritat: prefereixo</text>
+<text text-anchor="middle" x="1513.5" y="-397.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">mirar&#45;ho un altre dia</text>
+</g>
+<g id="n&#45;diagT" class="node nd say">
+<title>diagT</title>
+<g id="a_n&#45;diagT"><a xlink:title="Ja ho veiem: l&#39;embolic és en passar termes d&#39;un costat a l&#39;altre. Vols que ho practiquem 10 minuts?">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M1409,-470C1409,-470 1295,-470 1295,-470 1289,-470 1283,-464 1283,-458 1283,-458 1283,-441 1283,-441 1283,-435 1289,-429 1295,-429 1295,-429 1409,-429 1409,-429 1415,-429 1421,-435 1421,-441 1421,-441 1421,-458 1421,-458 1421,-464 1415,-470 1409,-470"/>
+<text text-anchor="middle" x="1352" y="-458" font-family="Helvetica,sans-Serif" font-size="10.00">diagT</text>
+<text text-anchor="middle" x="1352" y="-447" font-family="Helvetica,sans-Serif" font-size="10.00">Ja ho veiem: l&#39;embolic és</text>
+<text text-anchor="middle" x="1352" y="-436" font-family="Helvetica,sans-Serif" font-size="10.00">en passar termes d&#39;un…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actRepas&#45;r0" class="edge ed res">
+<title>actRepas&#45;&gt;diagT</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1279.69,-522.31C1285.88,-516.54 1292.78,-510.04 1299,-504 1308.75,-494.53 1319.33,-483.92 1328.45,-474.67"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1330.09,-476 1332.8,-470.25 1327.09,-473.05 1330.09,-476"/>
+<text text-anchor="middle" x="1370.5" y="-497.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Sobretot errors en passar</text>
+<text text-anchor="middle" x="1370.5" y="-488.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">termes</text>
+</g>
+<g id="n&#45;diagS" class="node nd say">
+<title>diagS</title>
+<g id="a_n&#45;diagS"><a xlink:title="Ja ho veiem: l&#39;embolic no és amb les equacions, sinó amb els signes dels nombres negatius. Vols que ho practiquem 10 minuts?">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M1097,-470C1097,-470 971,-470 971,-470 965,-470 959,-464 959,-458 959,-458 959,-441 959,-441 959,-435 965,-429 971,-429 971,-429 1097,-429 1097,-429 1103,-429 1109,-435 1109,-441 1109,-441 1109,-458 1109,-458 1109,-464 1103,-470 1097,-470"/>
+<text text-anchor="middle" x="1034" y="-458" font-family="Helvetica,sans-Serif" font-size="10.00">diagS</text>
+<text text-anchor="middle" x="1034" y="-447" font-family="Helvetica,sans-Serif" font-size="10.00">Ja ho veiem: l&#39;embolic no</text>
+<text text-anchor="middle" x="1034" y="-436" font-family="Helvetica,sans-Serif" font-size="10.00">és amb les equacions, sin…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actRepas&#45;r1" class="edge ed res">
+<title>actRepas&#45;&gt;diagS</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1230.96,-525.62C1206.23,-514.39 1170.14,-498.45 1138,-486 1125.74,-481.25 1112.53,-476.48 1099.79,-472.05"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1100.33,-470.02 1093.97,-470.04 1098.96,-473.99 1100.33,-470.02"/>
+<text text-anchor="middle" x="1231.5" y="-497.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Sobretot errors de signes</text>
+<text text-anchor="middle" x="1231.5" y="-488.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">amb negatius</text>
+</g>
+<g id="n&#45;diagP" class="node nd say">
+<title>diagP</title>
+<g id="a_n&#45;diagP"><a xlink:title="Ja ho veiem: l&#39;embolic és en treure els parèntesis. Vols que ho practiquem 10 minuts?">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M1570.5,-470C1570.5,-470 1451.5,-470 1451.5,-470 1445.5,-470 1439.5,-464 1439.5,-458 1439.5,-458 1439.5,-441 1439.5,-441 1439.5,-435 1445.5,-429 1451.5,-429 1451.5,-429 1570.5,-429 1570.5,-429 1576.5,-429 1582.5,-435 1582.5,-441 1582.5,-441 1582.5,-458 1582.5,-458 1582.5,-464 1576.5,-470 1570.5,-470"/>
+<text text-anchor="middle" x="1511" y="-458" font-family="Helvetica,sans-Serif" font-size="10.00">diagP</text>
+<text text-anchor="middle" x="1511" y="-447" font-family="Helvetica,sans-Serif" font-size="10.00">Ja ho veiem: l&#39;embolic és</text>
+<text text-anchor="middle" x="1511" y="-436" font-family="Helvetica,sans-Serif" font-size="10.00">en treure els parèntesis.…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actRepas&#45;r2" class="edge ed res">
+<title>actRepas&#45;&gt;diagP</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1291.12,-536.53C1325.53,-532.37 1383.01,-523.07 1429,-504 1447.48,-496.34 1466.3,-484.41 1481.24,-473.76"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1482.52,-475.43 1486.15,-470.21 1480.06,-472.02 1482.52,-475.43"/>
+<text text-anchor="middle" x="1514.5" y="-497.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Sobretot errors en treure</text>
+<text text-anchor="middle" x="1514.5" y="-488.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">parèntesis</text>
+</g>
+<g id="e&#45;diagT&#45;o0" class="edge ed">
+<title>diagT&#45;&gt;actTransp</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1282.81,-430.49C1279.84,-429.94 1276.9,-429.44 1274,-429 1153.41,-410.57 1117.67,-445.15 1000,-413 983.13,-408.39 981.11,-401.81 965,-395 953.35,-390.07 940.68,-385.36 928.45,-381.11"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="928.84,-379.03 922.48,-379.07 927.48,-383 928.84,-379.03"/>
+<text text-anchor="middle" x="1016.5" y="-401.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="s&#45;diagT&#45;o1" class="node stub">
+<title>t&#45;diagT&#45;o1</title>
+<text text-anchor="middle" x="1884" y="-358.7" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;diagT&#45;o1" class="edge ed">
+<title>diagT&#45;&gt;t&#45;diagT&#45;o1</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1421.21,-430.62C1424.51,-430.02 1427.79,-429.47 1431,-429 1499.46,-418.88 1678.39,-440.26 1742,-413 1752.69,-408.42 1750.63,-400.27 1761,-395 1796.05,-377.19 1810.58,-391.05 1848,-379 1856.36,-376.31 1865.29,-372.1 1872.17,-368.54"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1873.52,-370.2 1877.83,-365.52 1871.55,-366.49 1873.52,-370.2"/>
+<text text-anchor="middle" x="1810.5" y="-401.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Per avui ja n&#39;hi ha prou</text>
+</g>
+<g id="n&#45;actRestaNeg" class="node nd act">
+<title>actRestaNeg</title>
+<g id="a_n&#45;actRestaNeg"><a xlink:title="Primer veuràs un exemple resolt sencer, i després en faràs tu uns quants.">
+<path fill="#fbf1df" stroke="#5b6560" stroke-width="1.3" d="M1077.5,-379C1077.5,-379 1008.5,-379 1008.5,-379 1002.5,-379 996.5,-373 996.5,-367 996.5,-367 996.5,-355 996.5,-355 996.5,-349 1002.5,-343 1008.5,-343 1008.5,-343 1077.5,-343 1077.5,-343 1083.5,-343 1089.5,-349 1089.5,-355 1089.5,-355 1089.5,-367 1089.5,-367 1089.5,-373 1083.5,-379 1077.5,-379"/>
+<text text-anchor="middle" x="1043" y="-364" font-family="Helvetica,sans-Serif" font-size="10.00">actRestaNeg</text>
+<text text-anchor="middle" x="1043" y="-353" font-family="Helvetica,sans-Serif" font-size="10.00">Nombres enters</text>
+</a>
+</g>
+</g>
+<g id="e&#45;diagS&#45;o0" class="edge ed">
+<title>diagS&#45;&gt;actRestaNeg</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1036.04,-428.87C1037.39,-415.9 1039.17,-398.85 1040.59,-385.21"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1042.68,-385.39 1041.21,-379.21 1038.5,-384.96 1042.68,-385.39"/>
+<text text-anchor="middle" x="1055.5" y="-401.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="s&#45;diagS&#45;o1" class="node stub">
+<title>t&#45;diagS&#45;o1</title>
+<text text-anchor="middle" x="1738" y="-358.7" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;diagS&#45;o1" class="edge ed">
+<title>diagS&#45;&gt;t&#45;diagS&#45;o1</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1109.43,-430.27C1112.32,-429.8 1115.18,-429.37 1118,-429 1166.94,-422.5 1516.48,-432.1 1562,-413 1572.73,-408.5 1570.5,-400.01 1581,-395 1629.96,-371.65 1649.96,-394.32 1702,-379 1710.43,-376.52 1719.36,-372.31 1726.22,-368.7"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1727.6,-370.34 1731.86,-365.62 1725.59,-366.65 1727.6,-370.34"/>
+<text text-anchor="middle" x="1630.5" y="-401.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Per avui ja n&#39;hi ha prou</text>
+</g>
+<g id="n&#45;actPar" class="node nd act">
+<title>actPar</title>
+<g id="a_n&#45;actPar"><a xlink:title="Mirem com treus els parèntesis: 5 exercicis d&#39;expressions algebraiques a step&#45;quiz.net.">
+<path fill="#fbf1df" stroke="#5b6560" stroke-width="1.3" d="M1473.5,-379C1473.5,-379 1358.5,-379 1358.5,-379 1352.5,-379 1346.5,-373 1346.5,-367 1346.5,-367 1346.5,-355 1346.5,-355 1346.5,-349 1352.5,-343 1358.5,-343 1358.5,-343 1473.5,-343 1473.5,-343 1479.5,-343 1485.5,-349 1485.5,-355 1485.5,-355 1485.5,-367 1485.5,-367 1485.5,-373 1479.5,-379 1473.5,-379"/>
+<text text-anchor="middle" x="1416" y="-364" font-family="Helvetica,sans-Serif" font-size="10.00">actPar</text>
+<text text-anchor="middle" x="1416" y="-353" font-family="Helvetica,sans-Serif" font-size="10.00">Expressions algebraiques</text>
+</a>
+</g>
+</g>
+<g id="e&#45;diagP&#45;o0" class="edge ed">
+<title>diagP&#45;&gt;actPar</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1439.3,-432.22C1430.57,-427.39 1422.73,-421.12 1417,-413 1411.39,-405.05 1410.41,-394.52 1411.12,-385.1"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1413.21,-385.3 1411.8,-379.1 1409.04,-384.83 1413.21,-385.3"/>
+<text text-anchor="middle" x="1433.5" y="-401.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="s&#45;diagP&#45;o1" class="node stub">
+<title>t&#45;diagP&#45;o1</title>
+<text text-anchor="middle" x="1957" y="-358.7" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;diagP&#45;o1" class="edge ed">
+<title>diagP&#45;&gt;t&#45;diagP&#45;o1</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1582.87,-445.51C1670.79,-441.12 1814.08,-431.39 1864,-413 1877.19,-408.14 1877.89,-402.12 1890,-395 1899.76,-389.26 1927.36,-376.01 1943.93,-368.15"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1944.96,-369.99 1949.49,-365.53 1943.17,-366.19 1944.96,-369.99"/>
+<text text-anchor="middle" x="1939.5" y="-401.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Per avui ja n&#39;hi ha prou</text>
+</g>
+<g id="n&#45;transpMal" class="node nd say">
+<title>transpMal</title>
+<g id="a_n&#45;transpMal"><a xlink:title="Encara passes alguns termes sense canviar&#45;los el signe. Demà ho mirarem amb calma, amb una idea que ajuda molt: fer el mateix als dos costats, com en una balança.">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M918.5,-293C918.5,-293 795.5,-293 795.5,-293 789.5,-293 783.5,-287 783.5,-281 783.5,-281 783.5,-264 783.5,-264 783.5,-258 789.5,-252 795.5,-252 795.5,-252 918.5,-252 918.5,-252 924.5,-252 930.5,-258 930.5,-264 930.5,-264 930.5,-281 930.5,-281 930.5,-287 924.5,-293 918.5,-293"/>
+<text text-anchor="middle" x="857" y="-281" font-family="Helvetica,sans-Serif" font-size="10.00">transpMal</text>
+<text text-anchor="middle" x="857" y="-270" font-family="Helvetica,sans-Serif" font-size="10.00">Encara passes alguns</text>
+<text text-anchor="middle" x="857" y="-259" font-family="Helvetica,sans-Serif" font-size="10.00">termes sense canviar&#45;los…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actTransp&#45;r1" class="edge ed res">
+<title>actTransp&#45;&gt;transpMal</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M861.42,-342.7C860.04,-337.69 858.74,-332.17 858,-327 856.73,-318.12 856.27,-308.33 856.2,-299.57"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="858.3,-299.41 856.21,-293.41 854.1,-299.41 858.3,-299.41"/>
+<text text-anchor="middle" x="913.5" y="-320.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">2 de 5: continua passant</text>
+<text text-anchor="middle" x="913.5" y="-311.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">termes sense canviar el…</text>
+</g>
+<g id="n&#45;pracBe" class="node nd say">
+<title>pracBe</title>
+<g id="a_n&#45;pracBe"><a xlink:title="Molt millor que abans! Demà en farem uns quants més per fixar&#45;ho, i després tornarem a les equacions.">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M1093.5,-293C1093.5,-293 960.5,-293 960.5,-293 954.5,-293 948.5,-287 948.5,-281 948.5,-281 948.5,-264 948.5,-264 948.5,-258 954.5,-252 960.5,-252 960.5,-252 1093.5,-252 1093.5,-252 1099.5,-252 1105.5,-258 1105.5,-264 1105.5,-264 1105.5,-281 1105.5,-281 1105.5,-287 1099.5,-293 1093.5,-293"/>
+<text text-anchor="middle" x="1027" y="-281" font-family="Helvetica,sans-Serif" font-size="10.00">pracBe</text>
+<text text-anchor="middle" x="1027" y="-270" font-family="Helvetica,sans-Serif" font-size="10.00">Molt millor que abans!</text>
+<text text-anchor="middle" x="1027" y="-259" font-family="Helvetica,sans-Serif" font-size="10.00">Demà en farem uns quants…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actTransp&#45;r0" class="edge ed res">
+<title>actTransp&#45;&gt;pracBe</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M925.51,-345.84C940.25,-341.01 955.66,-334.8 969,-327 982.45,-319.14 995.4,-307.7 1005.64,-297.41"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1007.17,-298.85 1009.85,-293.09 1004.16,-295.92 1007.17,-298.85"/>
+<text text-anchor="middle" x="1007" y="-315.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">4 de 5</text>
+</g>
+<g id="s&#45;transpMal&#45;o0" class="node stub">
+<title>t&#45;transpMal&#45;o0</title>
+<text text-anchor="middle" x="857" y="-204.2" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;transpMal&#45;o0" class="edge ed">
+<title>transpMal&#45;&gt;t&#45;transpMal&#45;o0</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M857,-251.95C857,-240.58 857,-226.72 857,-217.54"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="859.1,-217.31 857,-211.31 854.9,-217.31 859.1,-217.31"/>
+<text text-anchor="middle" x="873.5" y="-229.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="s&#45;pracBe&#45;o0" class="node stub">
+<title>t&#45;pracBe&#45;o0</title>
+<text text-anchor="middle" x="1027" y="-204.2" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;pracBe&#45;o0" class="edge ed">
+<title>pracBe&#45;&gt;t&#45;pracBe&#45;o0</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1027,-251.95C1027,-240.58 1027,-226.72 1027,-217.54"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1029.1,-217.31 1027,-211.31 1024.9,-217.31 1029.1,-217.31"/>
+<text text-anchor="middle" x="1043.5" y="-229.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="n&#45;parBe" class="node nd say">
+<title>parBe</title>
+<g id="a_n&#45;parBe"><a xlink:title="Els parèntesis els treus bé. Llavors el que costa és ajuntar&#45;ho tot en una equació: demà en farem amb parèntesis, pas a pas.">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M1411,-293C1411,-293 1295,-293 1295,-293 1289,-293 1283,-287 1283,-281 1283,-281 1283,-264 1283,-264 1283,-258 1289,-252 1295,-252 1295,-252 1411,-252 1411,-252 1417,-252 1423,-258 1423,-264 1423,-264 1423,-281 1423,-281 1423,-287 1417,-293 1411,-293"/>
+<text text-anchor="middle" x="1353" y="-281" font-family="Helvetica,sans-Serif" font-size="10.00">parBe</text>
+<text text-anchor="middle" x="1353" y="-270" font-family="Helvetica,sans-Serif" font-size="10.00">Els parèntesis els treus</text>
+<text text-anchor="middle" x="1353" y="-259" font-family="Helvetica,sans-Serif" font-size="10.00">bé. Llavors el que costa…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actPar&#45;r0" class="edge ed res">
+<title>actPar&#45;&gt;parBe</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1395.57,-342.9C1390.46,-338.07 1385.24,-332.59 1381,-327 1374.5,-318.42 1368.71,-308.12 1364.1,-298.85"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1365.89,-297.73 1361.39,-293.24 1362.11,-299.56 1365.89,-297.73"/>
+<text text-anchor="middle" x="1417" y="-315.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">5 de 5, cap error</text>
+</g>
+<g id="n&#45;parMal" class="node nd say">
+<title>parMal</title>
+<g id="a_n&#45;parMal"><a xlink:title="Ja ho tenim: quan hi ha un menys davant del parèntesi, canvies només el signe del primer terme, i s&#39;han de canviar tots. Demà començarem per aquí.">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M1571,-293C1571,-293 1453,-293 1453,-293 1447,-293 1441,-287 1441,-281 1441,-281 1441,-264 1441,-264 1441,-258 1447,-252 1453,-252 1453,-252 1571,-252 1571,-252 1577,-252 1583,-258 1583,-264 1583,-264 1583,-281 1583,-281 1583,-287 1577,-293 1571,-293"/>
+<text text-anchor="middle" x="1512" y="-281" font-family="Helvetica,sans-Serif" font-size="10.00">parMal</text>
+<text text-anchor="middle" x="1512" y="-270" font-family="Helvetica,sans-Serif" font-size="10.00">Ja ho tenim: quan hi ha un</text>
+<text text-anchor="middle" x="1512" y="-259" font-family="Helvetica,sans-Serif" font-size="10.00">menys davant del…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actPar&#45;r1" class="edge ed res">
+<title>actPar&#45;&gt;parMal</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1435.23,-342.9C1440.96,-337.8 1447.24,-332.18 1453,-327 1463.79,-317.3 1475.64,-306.56 1485.88,-297.27"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1487.43,-298.7 1490.46,-293.11 1484.61,-295.59 1487.43,-298.7"/>
+<text text-anchor="middle" x="1521.5" y="-320.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">2 de 5: amb un menys</text>
+<text text-anchor="middle" x="1521.5" y="-311.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">davant del parèntesi,…</text>
+</g>
+<g id="s&#45;parBe&#45;o0" class="node stub">
+<title>t&#45;parBe&#45;o0</title>
+<text text-anchor="middle" x="1353" y="-204.2" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;parBe&#45;o0" class="edge ed">
+<title>parBe&#45;&gt;t&#45;parBe&#45;o0</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1353,-251.95C1353,-240.58 1353,-226.72 1353,-217.54"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1355.1,-217.31 1353,-211.31 1350.9,-217.31 1355.1,-217.31"/>
+<text text-anchor="middle" x="1369.5" y="-229.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="s&#45;parMal&#45;o0" class="node stub">
+<title>t&#45;parMal&#45;o0</title>
+<text text-anchor="middle" x="1512" y="-204.2" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;parMal&#45;o0" class="edge ed">
+<title>parMal&#45;&gt;t&#45;parMal&#45;o0</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1512,-251.95C1512,-240.58 1512,-226.72 1512,-217.54"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1514.1,-217.31 1512,-211.31 1509.9,-217.31 1514.1,-217.31"/>
+<text text-anchor="middle" x="1528.5" y="-229.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="e&#45;actRestaNeg&#45;r0" class="edge ed res">
+<title>actRestaNeg&#45;&gt;pracBe</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1039.84,-342.91C1037.55,-330.53 1034.41,-313.56 1031.81,-299.51"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1033.81,-298.8 1030.66,-293.28 1029.68,-299.56 1033.81,-298.8"/>
+<text text-anchor="middle" x="1050" y="-315.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">4 de 5</text>
+</g>
+<g id="n&#45;restaMal" class="node nd say">
+<title>restaMal</title>
+<g id="a_n&#45;restaMal"><a xlink:title="Encara costa, i és normal: és dels passos més difícils. Demà ho mirarem d&#39;una altra manera, amb la recta numèrica, que ajuda molt a veure què passa amb els negatius.">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M1252.5,-293C1252.5,-293 1135.5,-293 1135.5,-293 1129.5,-293 1123.5,-287 1123.5,-281 1123.5,-281 1123.5,-264 1123.5,-264 1123.5,-258 1129.5,-252 1135.5,-252 1135.5,-252 1252.5,-252 1252.5,-252 1258.5,-252 1264.5,-258 1264.5,-264 1264.5,-264 1264.5,-281 1264.5,-281 1264.5,-287 1258.5,-293 1252.5,-293"/>
+<text text-anchor="middle" x="1194" y="-281" font-family="Helvetica,sans-Serif" font-size="10.00">restaMal</text>
+<text text-anchor="middle" x="1194" y="-270" font-family="Helvetica,sans-Serif" font-size="10.00">Encara costa, i és normal:</text>
+<text text-anchor="middle" x="1194" y="-259" font-family="Helvetica,sans-Serif" font-size="10.00">és dels passos més…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actRestaNeg&#45;r1" class="edge ed res">
+<title>actRestaNeg&#45;&gt;restaMal</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1072.83,-342.91C1096.18,-329.53 1128.87,-310.81 1154.41,-296.18"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1155.58,-297.93 1159.74,-293.12 1153.49,-294.28 1155.58,-297.93"/>
+<text text-anchor="middle" x="1181.5" y="-320.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">1 de 5: continua fallant</text>
+<text text-anchor="middle" x="1181.5" y="-311.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">les restes d&#39;un negatiu</text>
+</g>
+<g id="s&#45;restaMal&#45;o0" class="node stub">
+<title>t&#45;restaMal&#45;o0</title>
+<text text-anchor="middle" x="1194" y="-204.2" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;restaMal&#45;o0" class="edge ed">
+<title>restaMal&#45;&gt;t&#45;restaMal&#45;o0</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M1194,-251.95C1194,-240.58 1194,-226.72 1194,-217.54"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="1196.1,-217.31 1194,-211.31 1191.9,-217.31 1196.1,-217.31"/>
+<text text-anchor="middle" x="1210.5" y="-229.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="n&#45;llibre" class="node nd act">
+<title>llibre</title>
+<g id="a_n&#45;llibre"><a xlink:title="Abans de practicar, llegeix l&#39;explicació del llibre: 2n d&#39;ESO, unitat 4. Torna quan l&#39;hagis llegida.">
+<path fill="#fbf1df" stroke="#5b6560" stroke-width="1.3" d="M2219,-467.5C2219,-467.5 2189,-467.5 2189,-467.5 2183,-467.5 2177,-461.5 2177,-455.5 2177,-455.5 2177,-443.5 2177,-443.5 2177,-437.5 2183,-431.5 2189,-431.5 2189,-431.5 2219,-431.5 2219,-431.5 2225,-431.5 2231,-437.5 2231,-443.5 2231,-443.5 2231,-455.5 2231,-455.5 2231,-461.5 2225,-467.5 2219,-467.5"/>
+<text text-anchor="middle" x="2204" y="-452.5" font-family="Helvetica,sans-Serif" font-size="10.00">llibre</text>
+<text text-anchor="middle" x="2204" y="-441.5" font-family="Helvetica,sans-Serif" font-size="10.00">Llibre</text>
+</a>
+</g>
+</g>
+<g id="e&#45;unpas&#45;o2" class="edge ed">
+<title>unpas&#45;&gt;llibre</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M2082.87,-519.9C2081.19,-508.77 2081.39,-495.26 2089,-486 2110.37,-460.01 2131.15,-480.85 2163,-470 2165.52,-469.14 2168.08,-468.17 2170.64,-467.13"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2171.88,-468.89 2176.57,-464.61 2170.23,-465.03 2171.88,-468.89"/>
+<text text-anchor="middle" x="2133" y="-497.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">M&#39;ho van explicar a</text>
+<text text-anchor="middle" x="2133" y="-488.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">classe i no ho vaig…</text>
+</g>
+<g id="e&#45;unpas&#45;o3" class="edge ed">
+<title>unpas&#45;&gt;llibre</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M2153.51,-519.87C2162.01,-515.53 2170.13,-510.29 2177,-504 2186,-495.76 2192.42,-483.84 2196.73,-473.34"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2198.72,-474.04 2198.92,-467.69 2194.8,-472.53 2198.72,-474.04"/>
+<text text-anchor="middle" x="2227" y="-497.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">No sé fer aquesta</text>
+<text text-anchor="middle" x="2227" y="-488.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">equació</text>
+</g>
+<g id="n&#45;actUnPas" class="node nd act">
+<title>actUnPas</title>
+<g id="a_n&#45;actUnPas"><a xlink:title="Ho comprovem amb 5 equacions d&#39;un sol pas a step&#45;quiz.net.">
+<path fill="#fbf1df" stroke="#5b6560" stroke-width="1.3" d="M2327.5,-379C2327.5,-379 2234.5,-379 2234.5,-379 2228.5,-379 2222.5,-373 2222.5,-367 2222.5,-367 2222.5,-355 2222.5,-355 2222.5,-349 2228.5,-343 2234.5,-343 2234.5,-343 2327.5,-343 2327.5,-343 2333.5,-343 2339.5,-349 2339.5,-355 2339.5,-355 2339.5,-367 2339.5,-367 2339.5,-373 2333.5,-379 2327.5,-379"/>
+<text text-anchor="middle" x="2281" y="-364" font-family="Helvetica,sans-Serif" font-size="10.00">actUnPas</text>
+<text text-anchor="middle" x="2281" y="-353" font-family="Helvetica,sans-Serif" font-size="10.00">Equacions de 1r grau</text>
+</a>
+</g>
+</g>
+<g id="e&#45;unpas&#45;o0" class="edge ed">
+<title>unpas&#45;&gt;actUnPas</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M2164.82,-533.6C2207.57,-528.62 2254.95,-519.68 2269,-504 2298.1,-471.53 2292.82,-416.46 2286.7,-385.3"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2288.76,-384.85 2285.48,-379.4 2284.64,-385.7 2288.76,-384.85"/>
+<text text-anchor="middle" x="2331.5" y="-451.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Sí, sé com es resol</text>
+<text text-anchor="middle" x="2331.5" y="-442.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">aquesta equació</text>
+</g>
+<g id="n&#45;actUnPasEx" class="node nd act">
+<title>actUnPasEx</title>
+<g id="a_n&#45;actUnPasEx"><a xlink:title="Primer veuràs una equació resolta sencera, i després en resoldràs quatre tu.">
+<path fill="#fbf1df" stroke="#5b6560" stroke-width="1.3" d="M2109.5,-379C2109.5,-379 2016.5,-379 2016.5,-379 2010.5,-379 2004.5,-373 2004.5,-367 2004.5,-367 2004.5,-355 2004.5,-355 2004.5,-349 2010.5,-343 2016.5,-343 2016.5,-343 2109.5,-343 2109.5,-343 2115.5,-343 2121.5,-349 2121.5,-355 2121.5,-355 2121.5,-367 2121.5,-367 2121.5,-373 2115.5,-379 2109.5,-379"/>
+<text text-anchor="middle" x="2063" y="-364" font-family="Helvetica,sans-Serif" font-size="10.00">actUnPasEx</text>
+<text text-anchor="middle" x="2063" y="-353" font-family="Helvetica,sans-Serif" font-size="10.00">Equacions de 1r grau</text>
+</a>
+</g>
+</g>
+<g id="e&#45;unpas&#45;o1" class="edge ed">
+<title>unpas&#45;&gt;actUnPasEx</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M2080.14,-519.79C2075.07,-506.07 2068.91,-487.22 2066,-470 2061.14,-441.21 2061.08,-407.51 2061.78,-385.51"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2063.89,-385.43 2062.01,-379.35 2059.69,-385.27 2063.89,-385.43"/>
+<text text-anchor="middle" x="2117" y="-451.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Ho vam fer a classe, i</text>
+<text text-anchor="middle" x="2117" y="-442.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">ho sabia fer, però ara…</text>
+</g>
+<g id="e&#45;llibre&#45;r0" class="edge ed res">
+<title>llibre&#45;&gt;actUnPasEx</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M2176.81,-431.82C2153.9,-417.76 2121.02,-397.59 2096.48,-382.54"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2097.28,-380.57 2091.07,-379.22 2095.08,-384.15 2097.28,-380.57"/>
+<text text-anchor="middle" x="2166" y="-401.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Ho he fet</text>
+</g>
+<g id="s&#45;llibre&#45;r1" class="node stub">
+<title>t&#45;llibre&#45;r1</title>
+<text text-anchor="middle" x="2462" y="-358.7" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;llibre&#45;r1" class="edge ed res">
+<title>llibre&#45;&gt;t&#45;llibre&#45;r1</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M2231.03,-438.58C2239.91,-435.41 2249.84,-431.96 2259,-429 2334.35,-404.65 2356.66,-408.84 2430,-379 2437.17,-376.08 2444.83,-372.05 2450.87,-368.64"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2452.14,-370.33 2456.27,-365.5 2450.03,-366.69 2452.14,-370.33"/>
+<text text-anchor="middle" x="2410" y="-401.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">No he pogut</text>
+</g>
+<g id="n&#45;unpasBe" class="node nd say">
+<title>unpasBe</title>
+<g id="a_n&#45;unpasBe"><a xlink:title="Molt bé! Comencem per aquí i anirem pujant de graó. Demà, equacions de dos passos.">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M2145,-293C2145,-293 2013,-293 2013,-293 2007,-293 2001,-287 2001,-281 2001,-281 2001,-264 2001,-264 2001,-258 2007,-252 2013,-252 2013,-252 2145,-252 2145,-252 2151,-252 2157,-258 2157,-264 2157,-264 2157,-281 2157,-281 2157,-287 2151,-293 2145,-293"/>
+<text text-anchor="middle" x="2079" y="-281" font-family="Helvetica,sans-Serif" font-size="10.00">unpasBe</text>
+<text text-anchor="middle" x="2079" y="-270" font-family="Helvetica,sans-Serif" font-size="10.00">Molt bé! Comencem per aquí</text>
+<text text-anchor="middle" x="2079" y="-259" font-family="Helvetica,sans-Serif" font-size="10.00">i anirem pujant de graó.…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actUnPas&#45;r0" class="edge ed res">
+<title>actUnPas&#45;&gt;unpasBe</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M2222.41,-352.68C2162.02,-344.86 2075.95,-332.79 2071,-327 2064.48,-319.38 2064.79,-308.8 2067.37,-299.06"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2069.44,-299.49 2069.23,-293.14 2065.43,-298.23 2069.44,-299.49"/>
+<text text-anchor="middle" x="2107" y="-315.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">5 de 5, cap error</text>
+</g>
+<g id="n&#45;unpasMal" class="node nd say">
+<title>unpasMal</title>
+<g id="a_n&#45;unpasMal"><a xlink:title="Les que has fallat tenen un menys davant de la x, com −x = 3. És un cas que costa a molta gent. Demà començarem per aquí.">
+<path fill="#e7f3ec" stroke="#5b6560" stroke-width="1.3" d="M2338,-293C2338,-293 2214,-293 2214,-293 2208,-293 2202,-287 2202,-281 2202,-281 2202,-264 2202,-264 2202,-258 2208,-252 2214,-252 2214,-252 2338,-252 2338,-252 2344,-252 2350,-258 2350,-264 2350,-264 2350,-281 2350,-281 2350,-287 2344,-293 2338,-293"/>
+<text text-anchor="middle" x="2276" y="-281" font-family="Helvetica,sans-Serif" font-size="10.00">unpasMal</text>
+<text text-anchor="middle" x="2276" y="-270" font-family="Helvetica,sans-Serif" font-size="10.00">Les que has fallat tenen</text>
+<text text-anchor="middle" x="2276" y="-259" font-family="Helvetica,sans-Serif" font-size="10.00">un menys davant de la x,…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;actUnPas&#45;r1" class="edge ed res">
+<title>actUnPas&#45;&gt;unpasMal</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M2281.59,-342.98C2281.79,-333.06 2281.79,-320.31 2281,-309 2280.79,-305.98 2280.48,-302.82 2280.11,-299.69"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2282.14,-299.03 2279.3,-293.35 2277.98,-299.57 2282.14,-299.03"/>
+<text text-anchor="middle" x="2338.5" y="-320.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">2 de 5: falla quan hi ha</text>
+<text text-anchor="middle" x="2338.5" y="-311.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">un menys davant de la x…</text>
+</g>
+<g id="e&#45;actUnPasEx&#45;r0" class="edge ed res">
+<title>actUnPasEx&#45;&gt;unpasBe</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M2032.93,-342.78C2027.71,-338.35 2023,-333.08 2020,-327 2016.46,-319.82 2016.06,-315.96 2020,-309 2022.54,-304.51 2025.89,-300.53 2029.72,-297.01"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2031.16,-298.54 2034.41,-293.08 2028.46,-295.32 2031.16,-298.54"/>
+<text text-anchor="middle" x="2034" y="-315.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">4 de 5</text>
+</g>
+<g id="e&#45;actUnPasEx&#45;r1" class="edge ed res">
+<title>actUnPasEx&#45;&gt;unpasMal</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M2112.66,-342.84C2123.05,-338.35 2133.67,-333.04 2143,-327 2152.76,-320.68 2151.96,-314.88 2162,-309 2172.53,-302.83 2184.24,-297.62 2196.04,-293.26"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2196.89,-295.18 2201.83,-291.18 2195.48,-291.23 2196.89,-295.18"/>
+<text text-anchor="middle" x="2219.5" y="-320.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">2 de 5: falla quan hi ha</text>
+<text text-anchor="middle" x="2219.5" y="-311.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">un menys davant de la x…</text>
+</g>
+<g id="s&#45;unpasBe&#45;o0" class="node stub">
+<title>t&#45;unpasBe&#45;o0</title>
+<text text-anchor="middle" x="2079" y="-204.2" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;unpasBe&#45;o0" class="edge ed">
+<title>unpasBe&#45;&gt;t&#45;unpasBe&#45;o0</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M2079,-251.95C2079,-240.58 2079,-226.72 2079,-217.54"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2081.1,-217.31 2079,-211.31 2076.9,-217.31 2081.1,-217.31"/>
+<text text-anchor="middle" x="2095.5" y="-229.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="s&#45;unpasMal&#45;o0" class="node stub">
+<title>t&#45;unpasMal&#45;o0</title>
+<text text-anchor="middle" x="2276" y="-204.2" font-family="Helvetica,sans-Serif" font-size="8.50">→ tancament</text>
+</g>
+<g id="e&#45;unpasMal&#45;o0" class="edge ed">
+<title>unpasMal&#45;&gt;t&#45;unpasMal&#45;o0</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M2276,-251.95C2276,-240.58 2276,-226.72 2276,-217.54"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="2278.1,-217.31 2276,-211.31 2273.9,-217.31 2278.1,-217.31"/>
+<text text-anchor="middle" x="2292.5" y="-229.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">D&#39;acord</text>
+</g>
+<g id="n&#45;tancament" class="node nd choose">
+<title>tancament</title>
+<g id="a_n&#45;tancament"><a xlink:title="Ja has acabat la sessió d&#39;avui. Com creus que t&#39;ha anat?">
+<path fill="white" stroke="#5b6560" stroke-width="1.3" d="M314.5,-148C314.5,-148 189.5,-148 189.5,-148 183.5,-148 177.5,-142 177.5,-136 177.5,-136 177.5,-119 177.5,-119 177.5,-113 183.5,-107 189.5,-107 189.5,-107 314.5,-107 314.5,-107 320.5,-107 326.5,-113 326.5,-119 326.5,-119 326.5,-136 326.5,-136 326.5,-142 320.5,-148 314.5,-148"/>
+<text text-anchor="middle" x="252" y="-136" font-family="Helvetica,sans-Serif" font-size="10.00">tancament</text>
+<text text-anchor="middle" x="252" y="-125" font-family="Helvetica,sans-Serif" font-size="10.00">Ja has acabat la sessió</text>
+<text text-anchor="middle" x="252" y="-114" font-family="Helvetica,sans-Serif" font-size="10.00">d&#39;avui. Com creus que t&#39;h…</text>
+</a>
+</g>
+</g>
+<g id="n&#45;fi" class="node nd end">
+<title>fi</title>
+<g id="a_n&#45;fi"><a xlink:title="Gràcies! Ho tinc tot apuntat. La propera sessió treballarem {dema}.">
+<path fill="#14181a" stroke="#5b6560" stroke-width="1.3" d="M313.5,-57C313.5,-57 190.5,-57 190.5,-57 184.5,-57 178.5,-51 178.5,-45 178.5,-45 178.5,-28 178.5,-28 178.5,-22 184.5,-16 190.5,-16 190.5,-16 313.5,-16 313.5,-16 319.5,-16 325.5,-22 325.5,-28 325.5,-28 325.5,-45 325.5,-45 325.5,-51 319.5,-57 313.5,-57"/>
+<text text-anchor="middle" x="252" y="-45" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">fi</text>
+<text text-anchor="middle" x="252" y="-34" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">Gràcies! Ho tinc tot</text>
+<text text-anchor="middle" x="252" y="-23" font-family="Helvetica,sans-Serif" font-size="10.00" fill="white">apuntat. La propera sessi…</text>
+</a>
+</g>
+</g>
+<g id="e&#45;tancament&#45;o0" class="edge ed">
+<title>tancament&#45;&gt;fi</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M177.15,-121.28C133.59,-116.52 84.63,-107.57 71,-91 39.19,-52.35 109.79,-40.78 171.91,-37.73"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="172.37,-39.81 178.27,-37.44 172.18,-35.61 172.37,-39.81"/>
+<text text-anchor="middle" x="121" y="-79.7" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">M&#39;ha anat bé, la veritat</text>
+</g>
+<g id="e&#45;tancament&#45;o1" class="edge ed">
+<title>tancament&#45;&gt;fi</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M208.15,-106.8C202.49,-102.41 197.46,-97.18 194,-91 187.61,-79.6 194.04,-69.27 204.61,-60.79"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="206.14,-62.27 209.74,-57.03 203.66,-58.89 206.14,-62.27"/>
+<text text-anchor="middle" x="241.5" y="-84.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Bastant bé, però m&#39;he</text>
+<text text-anchor="middle" x="241.5" y="-75.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">bloquejat en algun…</text>
+</g>
+<g id="e&#45;tancament&#45;o2" class="edge ed">
+<title>tancament&#45;&gt;fi</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M277.97,-106.98C282.46,-102.28 286.49,-96.9 289,-91 292.14,-83.64 292.14,-80.36 289,-73 287.27,-68.95 284.83,-65.13 282.01,-61.62"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="283.51,-60.14 277.97,-57.02 280.35,-62.91 283.51,-60.14"/>
+<text text-anchor="middle" x="333.5" y="-84.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Ho he trobat massa</text>
+<text text-anchor="middle" x="333.5" y="-75.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">difícil</text>
+</g>
+<g id="e&#45;tancament&#45;o3" class="edge ed">
+<title>tancament&#45;&gt;fi</title>
+<path fill="none" stroke="#5b6560" stroke-width="1.1" d="M326.81,-113.75C350.69,-108.05 372.81,-100.45 380,-91 398.33,-66.9 367.78,-53.56 331.94,-46.24"/>
+<polygon fill="#5b6560" stroke="#5b6560" stroke-width="1.1" points="331.97,-44.1 325.68,-45.02 331.17,-48.23 331.97,-44.1"/>
+<text text-anchor="middle" x="438" y="-84.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">Necessito uns altres</text>
+<text text-anchor="middle" x="438" y="-75.2" font-family="Helvetica,sans-Serif" font-size="8.50" fill="#5b6560">reptes, perquè aquests…</text>
+</g>
+</g>
+</svg>
+<!-- mapa:fi --></div>
+</div></section>
 <script>
 {
 const SQ="https://step-quiz.net/",RP="https://repas.step-quiz.net/",LB="https://llibre.step-quiz.net/";
@@ -206,7 +1179,18 @@ const nN=Object.keys(G).length,nA=ARE.length,vA=ARE.filter(e=>vist[e.k]).length,
 document.getElementById("cobN").textContent=`Torns visitats: ${vN} de ${nN}`;document.getElementById("cobNb").style.width=(100*vN/nN)+"%";
 document.getElementById("cobA").textContent=`Camins recorreguts: ${vA} de ${nA}`;document.getElementById("cobAb").style.width=(100*vA/nA)+"%";
 const pend=ARE.filter(e=>!vist[e.k]);document.getElementById("pendSum").textContent=`Camins per recórrer (${pend.length})`;
-document.getElementById("pend").innerHTML=pend.map(e=>`<li data-e="${esc(e.k)}"><span><b>${esc(e.de)}</b> → ${esc(etiq(e))} → <b>${esc(e.a)}</b></span><button type="button" data-ves="${esc(e.de)}">Ves-hi</button></li>`).join("")}
+pintaMapa();document.getElementById("pend").innerHTML=pend.map(e=>`<li data-e="${esc(e.k)}"><span><b>${esc(e.de)}</b> → ${esc(etiq(e))} → <b>${esc(e.a)}</b></span><button type="button" data-ves="${esc(e.de)}">Ves-hi</button></li>`).join("")}
+/* The map: drawn by prototip/mapa.py from G; here it is only coloured and made clickable. */
+const svgM=document.getElementById("mapaSvg"),boxM=document.getElementById("mapaBox");let zM=0,ajustat=true;
+function pintaMapa(){if(!svgM)return;const nodes=new Set(["inici"]);for(const e of ARE)if(vist[e.k])nodes.add(e.a);
+for(const g of svgM.querySelectorAll("g.nd")){const id=g.id.slice(2);g.classList.toggle("vist",nodes.has(id));g.classList.toggle("ara",id===S.node);
+g.classList.toggle("edit",Object.keys(ed).some(k=>k===id||k.startsWith(id+"-o")))}
+for(const g of svgM.querySelectorAll("g.edge[id^='e-']"))g.classList.toggle("vist",!!vist[g.id.slice(2)])}
+function zoom(z){if(!svgM)return;const vb=svgM.viewBox.baseVal;const fit=(boxM.clientWidth-18)/vb.width;ajustat=z===0;zM=ajustat?fit:Math.min(3,Math.max(fit*0.8,z));
+svgM.style.width=Math.round(vb.width*zM)+"px";document.getElementById("zPct").textContent=Math.round(zM*100)+" %"}
+if(svgM){zoom(0);document.getElementById("zFit").addEventListener("click",()=>zoom(0));document.getElementById("zMes").addEventListener("click",()=>zoom(zM*1.4));document.getElementById("zMenys").addEventListener("click",()=>zoom(zM/1.4));
+svgM.addEventListener("click",e=>{const g=e.target.closest("g.nd");if(!g)return;const id=g.id.slice(2);if(!G[id])return;hist.push(clone(S));S=nou();S.node=id;S.cami=id==="inici"?["inici"]:["…",id];render(false);document.getElementById("xat").scrollIntoView({block:"start"})});
+const roM=new ResizeObserver(()=>{if(ajustat)zoom(0)});roM.observe(boxM)}
 function marcaVist(k){if(vist[k])return;vist[k]=1;try{localStorage.setItem("guia-maq-vis",JSON.stringify(vist))}catch(e){}const e=ARE.find(x=>x.k===k);if(db&&e)db.doc("visites/"+k).set({de:e.de,a:e.a,primer:new Date().toLocaleString("ca-ES")}).catch(()=>{})}
 document.getElementById("pend").addEventListener("click",e=>{const b=e.target.closest("button[data-ves]");if(!b)return;hist.push(clone(S));S=nou();S.node=b.dataset.ves;S.cami=["…",S.node];render(false);document.getElementById("xat").scrollIntoView({block:"start",behavior:"auto"})});
 try{Object.assign(vist,JSON.parse(localStorage.getItem("guia-maq-vis")||"{}"))}catch(e){}
@@ -225,7 +1209,7 @@ marcaOps();
 document.getElementById("nParaules").textContent=nPar(net(txt.value));
 const a=document.getElementById("actual");if(a)a.innerHTML=fmt(id==="fi"?txtFi():txtDe(id));
 const ks=claus.filter(k=>ed[k]!==undefined);document.getElementById("nCanvis").textContent=ks.length;
-document.getElementById("canvis").innerHTML=ks.map(k=>`<li><b>${esc(nomClau(k))}</b><br><span class="o">${esc(orig(k))}</span><br>${fmt(ed[k])}</li>`).join("")}
+pintaMapa();document.getElementById("canvis").innerHTML=ks.map(k=>`<li><b>${esc(nomClau(k))}</b><br><span class="o">${esc(orig(k))}</span><br>${fmt(ed[k])}</li>`).join("")}
 /* The student's options of the current node: one field each, rebuilt only when the node changes. */
 const opsEd=document.getElementById("opsEd");let opsNode=null;
 function marcaOps(){const n=G[S.node];

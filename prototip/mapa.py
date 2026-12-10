@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Draws the conversation graph G of prototip/maqueta.html with Graphviz and embeds the SVG in the page,
+between <!-- mapa:inici --> and <!-- mapa:fi -->. Run from the repo root after every change to G:
+    python3 prototip/mapa.py
+Needs `dot` (Graphviz) and `node`. tests/maqueta.js fails if the embedded map is out of date."""
+import json, re, subprocess, sys, html, os
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PAGE = os.path.join(ROOT, "prototip", "maqueta.html")
+
+def graf():
+    js = r'''
+const fs=require("fs");const h=fs.readFileSync(process.argv[1],"utf8");const js=h.match(/<script>([\s\S]*?)<\/script>/)[1];
+const src=js.slice(js.indexOf("const G={")+8,js.indexOf("\n};",js.indexOf("const G={"))+2);
+const SQ="",RP="",LB="";process.stdout.write(JSON.stringify(eval("("+src+")")));'''
+    return json.loads(subprocess.check_output(["node", "-e", js, PAGE]))
+
+def net(t):
+    t = re.sub(r"\\[bu]", "", t or ""); t = re.sub(r"\\n\n?|\n", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+def talla(t, ample, linies):
+    paraules, out, cur = net(t).split(" "), [], ""
+    for w in paraules:
+        if len(cur) + len(w) + 1 > ample and cur:
+            out.append(cur); cur = w
+        else:
+            cur = (cur + " " + w).strip()
+    out.append(cur)
+    if len(out) > linies:
+        out = out[:linies]; out[-1] = out[-1][: ample - 1] + "…"
+    return out
+
+# Branches (clusters). A node not listed falls into «Altres».
+BRANQUES = [
+    ("Començament", ["inici", "curs", "calc", "temps", "tema", "altra"]),
+    ("Llenguatge algebraic", ["lletres", "actTraduir", "retTraduir"]),
+    ("Problemes", ["prob", "actProb", "probBe", "probPlant", "probRes"]),
+    ("Equacions", ["eq", "actEq", "eqBe", "eqFalsa", "actRepas", "diagT", "diagS", "diagP", "actTransp", "transpMal",
+                   "pracBe", "actPar", "parBe", "parMal", "actRestaNeg", "restaMal"]),
+    ("Equacions d'un pas", ["unpas", "llibre", "actUnPas", "actUnPasEx", "unpasBe", "unpasMal"]),
+    ("Tancament", ["tancament", "fi"]),
+]
+
+def dot_src(G):
+    q = lambda s: '"' + s.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    L = ['digraph G {', 'rankdir=TB; nodesep=0.25; ranksep=0.45; newrank=true; bgcolor="transparent";',
+         'node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=10, margin="0.10,0.05", penwidth=1.3];',
+         'edge [fontname="Helvetica", fontsize=8.5, arrowsize=0.6, penwidth=1.1, color="#5b6560", fontcolor="#5b6560"];']
+    vist = set()
+    for i, (nom, ids) in enumerate(BRANQUES):
+        ids = [x for x in ids if x in G]; vist.update(ids)
+        L.append(f'subgraph cluster_{i} {{ label={q(nom)}; fontname="Helvetica"; fontsize=12; style="rounded,dashed"; class="br";')
+        L += [nd(G, x, q) for x in ids]
+        L.append("}")
+    resta = [x for x in G if x not in vist]
+    if resta:
+        L.append('subgraph cluster_x { label="Altres"; fontname="Helvetica"; fontsize=12; style="rounded,dashed"; class="br";')
+        L += [nd(G, x, q) for x in resta]; L.append("}")
+    arestes = []
+    for k, n in G.items():
+        if n["t"] == "act":
+            arestes += [(k, r[1], f"{k}-r{i}", talla(r[0], 26, 2), "ed res") for i, r in enumerate(n["act"]["r"])]
+        else:
+            arestes += [(k, o[1], f"{k}-o{i}", talla(o[0], 24, 2), "ed") for i, o in enumerate(n.get("o", []))]
+    for de, a, clau, lab, cl in arestes:
+        if a == "tancament" and de != "tancament":
+            st = "t-" + clau
+            L.append(f'{q(st)} [id={q("s-"+clau)}, class="stub", shape=plain, style="", label="→ tancament", fontsize=8.5];')
+            a = st
+        L.append(f'{q(de)} -> {q(a)} [id={q("e-"+clau)}, class={q(cl)}, label={q(chr(10).join(lab))}];')
+        if a.startswith("t-"):
+            L.append(f'{q(a)} -> "tancament" [style=invis, weight=0];')
+    L.append("}")
+    return "\n".join(L)
+
+def nd(G, k, q):
+    n = G[k]; tipus = {"say": "say", "choose": "choose", "self": "choose", "act": "act", "end": "end"}[n["t"]]
+    text = n["act"]["l"].split(" · ")[0] if n["t"] == "act" else n.get("x", "")
+    lab = "\n".join([k] + talla(text, 26, 2))
+    color = {"say": '"#e7f3ec"', "choose": '"white"', "act": '"#fbf1df"', "end": '"#14181a", fontcolor="white"'}[tipus]
+    return f'{q(k)} [id={q("n-"+k)}, class={q("nd "+tipus)}, label={q(lab)}, fillcolor={color}, color="#5b6560", tooltip={q(net(n.get("x","")))}];'
+
+def main():
+    G = graf()
+    svg = subprocess.check_output(["dot", "-Tsvg"], input=dot_src(G).encode()).decode()
+    svg = svg[svg.index("<svg"):]
+    svg = re.sub(r'<svg width="[^"]*" height="[^"]*"', '<svg id="mapaSvg" role="img" aria-label="Mapa del graf de la conversa"', svg, count=1)
+    svg = re.sub(r"<!--.*?-->\n?", "", svg, flags=re.S)
+    s = open(PAGE, encoding="utf8").read()
+    a, b = "<!-- mapa:inici -->", "<!-- mapa:fi -->"
+    i, j = s.index(a) + len(a), s.index(b)
+    s = s[:i] + "\n" + svg.strip() + "\n" + s[j:]
+    open(PAGE, "w", encoding="utf8").write(s)
+    print(f"Mapa: {len(G)} torns dibuixats.")
+
+if __name__ == "__main__":
+    main()

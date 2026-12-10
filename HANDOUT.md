@@ -33,6 +33,7 @@ proposes one thing at a time, routing the student to activities in the sibling s
 | `content/skills.json` | 20 skills, 65 internal `checks`. `title` (shown to students) was reviewed by David. Ids are append-only: the codec depends on their order. |
 | `content/errors.json` | 38 error codes, each mapped to repas tax tags and cb codes; `missatge` is student-facing (draft, not yet reviewed). |
 | `prototip/maqueta.html` | Clickable mock of the first conversation (38 turns). Validation tool, not production code. |
+| `prototip/mapa.py` | Draws `G` with Graphviz and embeds the SVG map in the mock. Run after every change to `G`. |
 | `tests/run-all.js` (+ `tests/maqueta.js`) | Run with `node tests/run-all.js`. Expected output: «Tot correcte: 20 destreses…» and «Maqueta correcta: 38 torns…». |
 | `.github/workflows/unzip-upload.yml`, `_uploads/` | The ZIP upload workflow, as in the siblings. |
 
@@ -41,7 +42,7 @@ There is no engine, UI, `resources.json` or `content/dialogs/` yet. The sibling 
 ## 4. The mock and its review loop (the current task)
 
 - **Published artifact:** «Guia: maqueta del primer dia amb la Maryam», https://claude.ai/artifact/SCY5DWZWgTDRqk7G2ERJhT
-  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796939638-9eed`, owned by David's account. Republished on
+  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796940034-2cff`, owned by David's account. Republished on
     2026-12-10 because the previous artifact (slug `9c34987c-…`) was no longer reachable; its comments were not carried over.
   - Its contents are byte-identical to `prototip/maqueta.html` (checked).
   - Verified: the script parses; there is no identifier named `claude`; with `window.claude` stubbed, a scripted path
@@ -63,6 +64,11 @@ There is no engine, UI, `resources.json` or `content/dialogs/` yet. The sibling 
     Keys are positional: after reordering or removing options/results in `G`, delete the affected `visites` docs.
   - Texts compare equal when they differ only in real newline vs `\n` mark (`igual()`), so applied edits need no cleanup.
   - `replica/<nodeId>` and `replica/_general` hold `{text}`, written by Claude. The page shows them as «Resposta de Claude».
+- **Map:** the section «Mapa del graf» at the bottom of the mock is an SVG drawn by `prototip/mapa.py` from `G`
+  (Graphviz, branches as clusters, edges into `tancament` drawn as «→ tancament» stubs) and embedded between
+  `<!-- mapa:inici -->` and `<!-- mapa:fi -->`. The page only colours it (walked = green, edited = orange, current =
+  ring) and makes boxes clickable (jump to that turn). Branch membership is a hand list in `mapa.py` (`BRANQUES`);
+  new nodes fall into «Altres» until added there.
 - **Graph `G`:** a node is `{t, x, o | act}`, and an edge is `[label, target, fx]`. Activity results are simulated by
   David in a dashed violet box. Effects in `fx`:
   - `h`: hypothesis per skill, `sos`/`dec`;
@@ -75,7 +81,8 @@ There is no engine, UI, `resources.json` or `content/dialogs/` yet. The sibling 
   2. Read `textos` with `db_list`: each doc is an edit to apply verbatim to `G[id].x` or `G[id].o[i][0]`. Once applied and republished,
      the page ignores docs whose `nou` equals the current text, so they need no cleanup.
   3. Answer each comment in `replica/<sameId>`; apply the approved changes to `G` in `prototip/maqueta.html`.
-  4. Run the tests.
+  4. Redraw the map with `python3 prototip/mapa.py` (needs Graphviz `dot`), then run the tests: they fail if the
+     embedded map is out of step with `G`.
   5. Republish the artifact with `publish_files` (`prototip/maqueta.html` as `index.html`), using the live version as
      `base_version` (`get_artifact` gives it). The db declaration carries over.
   6. Write a short summary in `replica/_general`, update the version in this file, and commit (or deliver a ZIP).

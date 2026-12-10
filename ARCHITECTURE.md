@@ -151,7 +151,7 @@ edges (the student's choices, or the outcome of an activity); one student's path
 A node is one of:
 
 - `say` — one short message, one button («D'acord»).
-- `choose` — one question about the student, 2–4 short phrases (never emoji faces) [S5]: «Jo sé resoldre aquesta
+- `choose` — one question about the student, 2–5 short phrases (never emoji faces) [S5]: «Jo sé resoldre aquesta
   equació», «Ho he fet a classe, però no ho recordo massa bé», «No sé com es resol aquesta equació».
 - `self` — the four self-report answers taken from `repas` (`domino`, `oblidat`, `no_entes`, `mai`) about one skill.
 - `activity` — Maryam proposes one sibling activity («5 exercicis d'enters, uns 8 minuts»); the student accepts or
