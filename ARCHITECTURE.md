@@ -168,6 +168,12 @@ Example path (first day): «Què esteu fent a classe?» → *Equacions* → «Qu
 on step-quiz.net → returns 3/5, two `ENT_RESTA_NEGATIU` → «Has fallat les dues restes d'un negatiu, com 3 − (−4). Això
 explica part de l'embolic amb les equacions. Avui hi dediquem 10 minuts?»
 
+**Clickable mock (validation, not production code):** `prototip/maqueta.html` is a self-contained page with a
+36-node graph `G` that encodes this model informally (`t`: say/choose/self/act/end; edge `[label, target, fx]`, where
+`fx.h` = hypothesis, `fx.ev` = evidence, `fx.calib`, `fx.dema`, `fx.min`). It is published as a claude.ai artifact so
+David can walk paths and comment on each turn (see `HANDOUT.md` §4). Its graph is the seed of `content/dialogs/*.json`
+once David validates tone, phrases and descent; it is **not** the final schema.
+
 Hard stop after N nodes (default 8) or ~12 minutes; the rest is deferred to the next day. The student may close at any
 time; the conversation resumes where it was. Phase 2 lets the student also write free text, which an LLM maps onto the
 same edges; the graph structure stays.
@@ -274,6 +280,10 @@ Target ≤ 200 characters for the prototype. Text only, no QR [A4]. The skill or
   template fallback. Socratic "No ho entenc" chat per skill, as in `tutor-div`.
 
 ## 10. Tests
+
+Implemented now: `tests/run-all.js` (skill graph, error catalog) which also runs `tests/maqueta.js` (the mock's script
+parses, no identifier named `claude`, every edge target exists, every node reachable from `inici` and able to reach
+`fi`). Planned once code exists:
 
 `node tests/run-all.js`: graph is a DAG, every check is covered by ≥ 1 resource, every error code exists, every dialog edge
 leads to an existing node and stays inside the skill graph,

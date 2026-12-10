@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guia: maqueta del primer dia amb la Maryam</title>
+<meta name="claude:search" content="Maqueta clicable de la primera conversa d'un tutor de matemàtiques, la Maryam: fas d'alumne, tries frases que et descriuen i la conversa et porta a activitats d'altres webs, amb el resultat simulat. Al costat, un panell mostra què pensa el tutor (sospites, proves, camí recorregut) i hi ha un camp per comentar cada torn.">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm study companion; few words, one thing at a time.
+   IDEA: a trail notebook: the conversation is a path walked step by step, the side panel is the tutor's field notes.
+   PICTURE: the live conversation itself, large, at the top; Maryam's turns as cards, the student's choices as replies.
+   COLOUR and TYPE: white ground, ink, trail green #1f7a4d for Maryam, warm sand for the student, dashed violet for the mock-only controls; Schibsted Grotesk + Source Serif.
+   LAYOUT: two columns (conversation, tutor's notes) over 900px; stacked below, conversation first. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1512);--ink:light-dark(#14181a,#e8ece9);--mut:light-dark(#5b6560,#9aa59f);--line:light-dark(#dfe4e1,#2a332e);--card:light-dark(#fff,#151d19);--soft:light-dark(#f2f6f3,#1a241f);--g:light-dark(#1f7a4d,#5fcf95);--gs:light-dark(#e7f3ec,#173325);--s:light-dark(#fbf1df,#2c2414);--v:light-dark(#6941c6,#b69cff);--vs:light-dark(#f4f0ff,#221a38);--r:light-dark(#b42318,#ff8a80);--a:light-dark(#b54708,#ffb057)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 "Source Serif 4",Georgia,serif;overflow-x:clip}
+h1,h2,h3,button,.ui{font-family:"Schibsted Grotesk",system-ui,sans-serif}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,14px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:var(--soft);border-bottom:1px solid var(--line);padding-bottom:20px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
+.lead{color:var(--mut);margin:0;max-width:75ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.xat{display:flex;flex-direction:column;gap:12px}
+.m{align-self:flex-start;max-width:92%;background:var(--gs);border-radius:4px 16px 16px 16px;padding:12px 16px}
+.m .who{font:700 13px "Schibsted Grotesk",sans-serif;color:var(--g);margin-bottom:2px}
+.m p{margin:0}
+.a{align-self:flex-end;max-width:85%;background:var(--s);border-radius:16px 4px 16px 16px;padding:10px 14px;font:600 15.5px "Schibsted Grotesk",sans-serif}
+.act{align-self:stretch;border:1.5px solid var(--g);border-radius:12px;padding:12px 14px;background:var(--card)}
+.act .t{font:700 15px "Schibsted Grotesk",sans-serif}
+.act .u{font:500 13px ui-monospace,monospace;color:var(--mut);overflow-wrap:anywhere;margin-top:4px}
+.act .res{margin-top:8px;font:600 14px "Schibsted Grotesk",sans-serif;color:var(--g)}
+.ops{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.ops button{text-align:left}
+button{font:600 16px "Schibsted Grotesk",sans-serif;min-height:46px;padding:10px 16px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;cursor:pointer}
+button:hover{border-color:#000;box-shadow:0 0 0 1.5px #000;background:light-dark(#eee,#2a2f2c)}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+.sim{border:2px dashed var(--v);background:var(--vs);border-radius:12px;padding:12px}
+.sim .lb{font:700 13px "Schibsted Grotesk",sans-serif;color:var(--v);margin:0 0 8px}
+.sim button{border-color:var(--v)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.ctl button{font-size:14px;min-height:40px;padding:6px 12px}
+aside{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+@media(max-width:900px){aside{position:static}}
+.pn{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+.pn h2{font-size:16px;margin:0 0 8px;font-weight:800}
+.pn .nota{font-size:13.5px;color:var(--mut);margin:0 0 8px}
+.hip{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.hip li{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;border-bottom:1px solid var(--line);padding-bottom:5px}
+.hip .e{font:700 12px "Schibsted Grotesk",sans-serif;border-radius:999px;padding:2px 9px;white-space:nowrap;align-self:center}
+.e.sos{background:light-dark(#fff3d6,#3a2c0c);color:var(--a)}.e.dec{background:var(--soft);color:var(--mut)}.e.ok{background:var(--gs);color:var(--g)}.e.gap{background:light-dark(#fde8e6,#3a1512);color:var(--r)}
+.cami{display:flex;flex-wrap:wrap;gap:4px;font:600 12px ui-monospace,monospace}
+.cami span{background:var(--soft);border-radius:6px;padding:2px 6px}.cami span:last-child{background:var(--g);color:#fff}
+.min{font:700 14px "Schibsted Grotesk",sans-serif}
+textarea{width:100%;min-height:70px;font:16px/1.45 "Source Serif 4",serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);resize:vertical}
+.estat{font:500 12.5px "Schibsted Grotesk",sans-serif;color:var(--mut);margin-top:4px}.estat.mal{color:var(--r)}
+.rep{margin-top:8px;padding:8px 10px;border-left:4px solid var(--g);background:var(--soft);white-space:pre-wrap;font-size:14.5px}.rep:empty{display:none}
+.rep::before{content:"Resposta de Claude";display:block;font:700 12px "Schibsted Grotesk",sans-serif;color:var(--g)}
+.fet{font-size:13px;color:var(--mut)}
+@media (prefers-reduced-motion:no-preference){.nou{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>El primer dia amb la Maryam</h1>
+<p class="lead">Fes d'alumne: tria frases i mira cap on et porta. Quan la Maryam proposa una activitat, el requadre lila (que l'alumne no veurà) et deixa triar com li ha anat. Al costat (al mòbil, a sota), el que la Maryam va anotant i un camp per comentar cada torn. Tots els textos són un primer esborrany.</p>
+</div></header>
+<main class="band"><div class="wrap grid">
+<section aria-label="Conversa"><div class="xat" id="xat" aria-live="polite"></div>
+<div class="ctl"><button type="button" id="enrere">← Desfés l'últim pas</button><button type="button" id="reinicia">Torna a començar</button></div></section>
+<aside>
+<div class="pn"><h2>Comenta aquest torn</h2><p class="nota" id="nodeNom">—</p><textarea id="com" aria-label="Comentari del torn actual" placeholder="Què hi canviaries? (opcional)"></textarea><div class="estat" id="est">Connectant…</div><div class="rep" id="rep"></div></div>
+<div class="pn"><h2>Què pensa la Maryam</h2><p class="nota">Sospita: ho diu l'alumne. Comprovat: ho ha mesurat una activitat.</p><ul class="hip" id="hip"></ul></div>
+<div class="pn"><h2>Camí recorregut</h2><div class="cami" id="cami"></div><p class="min" id="min"></p></div>
+<div class="pn"><h2>Comentari general</h2><textarea id="comG" aria-label="Comentari general" placeholder="Sobre la maqueta en conjunt (opcional)"></textarea><div class="rep" id="repG"></div></div>
+</aside>
+</div></main>
+<script>
+{
+const SQ="https://step-quiz.net/",RP="https://repas.step-quiz.net/",LB="https://llibre.step-quiz.net/";
+const T={"ent.recta":"Ordenar els nombres enters","ent.suma-resta":"Sumar i restar enters","ent.mult-div":"Multiplicar i dividir enters","alg.traduir":"Traduir una frase a l'àlgebra","alg.parentesis":"Treure parèntesis amb àlgebra","alg.eq1.un-pas":"Equacions (nivell 1)","alg.eq1.dos-passos":"Equacions (nivell 2)","alg.eq1.dos-membres":"Equacions (nivell 3)"};
+const G={
+inici:{t:"say",x:"Hola! Sóc la Maryam. Cada dia et proposaré una cosa petita per anar millorant en matemàtiques, al teu ritme.",o:[["Som-hi","curs"]]},
+curs:{t:"choose",x:"Primer, una cosa ràpida: quin curs fas?",o:[["3r d'ESO","calc"],["4t d'ESO","calc"]]},
+calc:{t:"choose",x:"Tens calculadora científica?",o:[["Sí","temps"],["No en tinc","temps"]]},
+temps:{t:"choose",x:"Quant temps tens avui?",o:[["20 minuts","tema",{min:20}],["40 minuts","tema",{min:40}],["1 hora","tema",{min:60}]]},
+tema:{t:"choose",x:"Què esteu fent ara a classe de matemàtiques?",o:[["Equacions","eq"],["Expressions amb lletres","lletres"],["Una altra cosa","altra"],["No ho sé","altra"]]},
+altra:{t:"say",x:"D'acord. De moment començarem per l'àlgebra, que és la base de moltes altres coses. Quan vulguis, em dius què feu a classe i t'hi acompanyaré.",o:[["D'acord","eq"]]},
+lletres:{t:"choose",x:"Quan has d'escriure amb lletres una frase com «el doble d'un nombre més tres», com et va?",o:[["Ho faig bé","eq",{h:{"alg.traduir":"dec"}}],["Dubto de com posar-ho","actTraduir",{h:{"alg.traduir":"sos"}}],["No sé per on començar","actTraduir",{h:{"alg.traduir":"sos"}}]]},
+actTraduir:{t:"act",x:"Ho mirem? Et proposo 5 exercicis de llenguatge algebraic a step-quiz.net. Si t'encalles, et mostra la resolució pas a pas.",act:{l:"Llenguatge algebraic · 5 exercicis · uns 10 minuts",u:SQ+"llenguatge-algebraic.html?totaloperations=5&totalsessions=1&tutor=…",m:10,r:[["5 de 5, cap error","eq",{ev:{"alg.traduir":"ok"}}],["3 de 5: dues errades d'ordre (2(x + 3) en lloc de 2x + 3)","retTraduir",{ev:{"alg.traduir":"gap:ALG_TRADUCCIO_ORDRE"}}]]}},
+retTraduir:{t:"say",x:"Has encertat 3 de 5. Les dues que has fallat eren d'ordre: «el doble d'un nombre més tres» és 2x + 3, i no 2(x + 3). Demà hi tornarem amb uns quants exercicis curts.",o:[["D'acord","tancament",{dema:"traduir frases a lletres, fixant-nos en l'ordre"}]]},
+eq:{t:"choose",x:"Quan veus una equació com 3x − 4 = x + 6, què et passa?",o:[["La resolc sense problemes","actEq",{h:{"alg.eq1.dos-membres":"dec"}}],["Començo, però m'embolico","on",{h:{"alg.eq1.dos-membres":"sos"}}],["No sé per on començar","unpas",{h:{"alg.eq1.dos-membres":"sos","alg.eq1.dos-passos":"sos"}}]]},
+actEq:{t:"act",x:"Doncs ho comprovem, i així no perdem el temps amb el que ja saps: 5 equacions a step-quiz.net.",act:{l:"Equacions de 1r grau · 5 equacions · uns 8 minuts",u:SQ+"equacions.html?nivell=2&totaloperations=5&totalsessions=1&tutor=…",m:8,r:[["5 de 5, cap error","eqBe",{ev:{"alg.eq1.dos-membres":"ok"},calib:true}],["2 de 5: tres cops ha passat un terme sense canviar-li el signe","eqFalsa",{ev:{"alg.eq1.dos-membres":"gap:EQ_TRANSPOSICIO_SIGNE"},calib:false}]]}},
+eqBe:{t:"say",x:"5 de 5! Les equacions les tens dominades. Demà provarem les que tenen parèntesis, i després passarem als sistemes.",o:[["Perfecte","tancament",{dema:"equacions amb parèntesis"}]]},
+eqFalsa:{t:"say",x:"Has encertat 2 de 5. En les tres que has fallat, has passat un terme a l'altre costat sense canviar-li el signe. Passa molt sovint, i té arreglament. Ho mirem ara?",o:[["D'acord","actTransp"],["Per avui ja n'hi ha prou","tancament",{dema:"passar termes d'un costat a l'altre"}]]},
+on:{t:"choose",x:"On t'embolices més sovint?",o:[["Quan passo coses d'un costat a l'altre","actTransp",{h:{"alg.eq1.dos-passos":"sos"}}],["Amb els signes negatius","actEnters",{h:{"ent.suma-resta":"sos","ent.mult-div":"sos"}}],["Quan hi ha parèntesis","actPar",{h:{"alg.parentesis":"sos"}}],["No ho sé","actRepas"]]},
+actEnters:{t:"act",x:"Primer mirem si l'embolic ve dels signes. Et proposo 5 operacions amb nombres enters a step-quiz.net.",act:{l:"Nombres enters · 5 operacions · uns 8 minuts",u:SQ+"enters.html?nivell=2&totaloperations=5&totalsessions=1&tutor=…",m:8,r:[["5 de 5, cap error","entersBe",{ev:{"ent.suma-resta":"ok","ent.mult-div":"ok"}}],["3 de 5: ha fallat les dues restes d'un negatiu","entersMal",{ev:{"ent.suma-resta":"gap:ENT_RESTA_NEGATIU","ent.mult-div":"ok"}}]]}},
+entersBe:{t:"say",x:"5 de 5: els signes els domines! Llavors l'embolic deu ser en un altre lloc. Mirem com passes els termes d'un costat a l'altre?",o:[["D'acord","actTransp"],["Per avui ja n'hi ha prou","tancament",{dema:"passar termes d'un costat a l'altre"}]]},
+entersMal:{t:"say",x:"Has fallat les dues restes d'un negatiu, com 3 − (−4). Això explica part de l'embolic amb les equacions. Avui hi dediquem 10 minuts?",o:[["D'acord","actRestaNeg"],["Prefereixo anar a les equacions","actTransp",{dema:"restar nombres negatius"}]]},
+actRestaNeg:{t:"act",x:"Primer veuràs un exemple resolt sencer, i després en faràs tu uns quants.",act:{l:"Nombres enters · amb un exemple sencer · uns 10 minuts",u:SQ+"enters.html?nivell=2&totaloperations=5&totalsessions=1&esvaiment=1&inici=0&tutor=…",m:10,r:[["4 de 5","pracBe",{ev:{"ent.suma-resta":"learn"}}],["1 de 5: continua fallant les restes d'un negatiu","restaMal",{ev:{"ent.suma-resta":"gap:ENT_RESTA_NEGATIU"},h:{"ent.recta":"sos"}}]]}},
+pracBe:{t:"say",x:"Molt millor que abans! Demà en farem uns quants més per fixar-ho, i després tornarem a les equacions.",o:[["D'acord","tancament",{dema:"repassar el que has après avui i tornar a les equacions"}]]},
+restaMal:{t:"say",x:"Encara costa, i és normal: és dels passos més difícils. Demà ho mirarem d'una altra manera, amb la recta numèrica, que ajuda molt a veure què passa amb els negatius.",o:[["D'acord","tancament",{dema:"els nombres negatius a la recta numèrica"}]]},
+actTransp:{t:"act",x:"Et proposo 5 equacions de dos passos a step-quiz.net. Si t'encalles, et mostra la resolució pas a pas.",act:{l:"Equacions de 1r grau · 5 equacions · uns 10 minuts",u:SQ+"equacions.html?nivell=1&totaloperations=5&totalsessions=1&tutor=…",m:10,r:[["4 de 5","pracBe",{ev:{"alg.eq1.dos-passos":"learn"}}],["2 de 5: continua passant termes sense canviar el signe","transpMal",{ev:{"alg.eq1.dos-passos":"gap:EQ_TRANSPOSICIO_SIGNE"}}]]}},
+transpMal:{t:"say",x:"Encara passes alguns termes sense canviar-los el signe. Demà ho mirarem amb calma, amb una idea que ajuda molt: fer el mateix als dos costats, com en una balança.",o:[["D'acord","tancament",{dema:"equacions com una balança: el mateix als dos costats"}]]},
+actPar:{t:"act",x:"Mirem com treus els parèntesis: 5 exercicis d'expressions algebraiques a step-quiz.net.",act:{l:"Expressions algebraiques · 5 exercicis · uns 8 minuts",u:SQ+"expressions-algebraiques.html?nivell=1&totaloperations=5&totalsessions=1&tutor=…",m:8,r:[["5 de 5, cap error","parBe",{ev:{"alg.parentesis":"ok"}}],["2 de 5: amb un menys davant del parèntesi, només canvia el primer signe","parMal",{ev:{"alg.parentesis":"gap:ENT_MENYS_PARENTESI"}}]]}},
+parBe:{t:"say",x:"Els parèntesis els treus bé. Llavors el que costa és ajuntar-ho tot en una equació: demà en farem amb parèntesis, pas a pas.",o:[["D'acord","tancament",{dema:"equacions amb parèntesis, pas a pas"}]]},
+parMal:{t:"say",x:"Ja ho tenim: quan hi ha un menys davant del parèntesi, canvies només el signe del primer terme, i s'han de canviar tots. Demà començarem per aquí.",o:[["D'acord","tancament",{dema:"el signe menys davant d'un parèntesi"}]]},
+actRepas:{t:"act",x:"Doncs ho descobrirem junts. Et proposo 6 equacions curtes a repas: cada vegada que t'equivoquis, et dirà què ha passat.",act:{l:"Repàs · equacions de primer grau · 6 exercicis · uns 10 minuts",u:RP+"full.html?full=5&bloc=primer_grau&tutor=…",m:10,r:[["Sobretot errors en passar termes","diagT",{ev:{"alg.eq1.dos-passos":"gap:EQ_TRANSPOSICIO_SIGNE"}}],["Sobretot errors de signes amb negatius","diagS",{ev:{"ent.suma-resta":"gap:ENT_SIGNE_SUMA"}}]]}},
+diagT:{t:"say",x:"Ja ho veiem: l'embolic és en passar termes d'un costat a l'altre. Vols que ho practiquem 10 minuts?",o:[["D'acord","actTransp"],["Per avui ja n'hi ha prou","tancament",{dema:"passar termes d'un costat a l'altre"}]]},
+diagS:{t:"say",x:"Ja ho veiem: l'embolic no és amb les equacions, sinó amb els signes dels nombres negatius. Vols que ho practiquem 10 minuts?",o:[["D'acord","actRestaNeg"],["Per avui ja n'hi ha prou","tancament",{dema:"sumar i restar nombres negatius"}]]},
+unpas:{t:"self",x:"Anem a poc a poc. I una equació d'un sol pas, com x + 5 = 2?",o:[["Crec que la sé resoldre força bé","actUnPas",{h:{"alg.eq1.un-pas":"dec"}}],["Ho vaig entendre, però ara ho he oblidat","actUnPasEx",{h:{"alg.eq1.un-pas":"sos"}}],["M'ho van explicar i no ho vaig entendre massa","llibre",{h:{"alg.eq1.un-pas":"sos"}}],["No recordo haver-ho fet mai","llibre",{h:{"alg.eq1.un-pas":"sos"}}]]},
+llibre:{t:"act",x:"Abans de practicar, llegeix l'explicació del llibre: 2n d'ESO, unitat 4. Torna quan l'hagis llegida.",act:{l:"Llibre · 2n d'ESO, unitat 4 · uns 10 minuts",u:LB+"2eso.html",m:10,noRet:true,r:[["Ho he fet","actUnPasEx"],["No he pogut","tancament",{dema:"llegir l'explicació de les equacions"}]]}},
+actUnPas:{t:"act",x:"Ho comprovem amb 5 equacions d'un sol pas a step-quiz.net.",act:{l:"Equacions de 1r grau · 5 equacions · uns 6 minuts",u:SQ+"equacions.html?nivell=1&totaloperations=5&totalsessions=1&tutor=…",m:6,r:[["5 de 5, cap error","unpasBe",{ev:{"alg.eq1.un-pas":"ok"}}],["2 de 5: falla quan hi ha un menys davant de la x (−x = 3)","unpasMal",{ev:{"alg.eq1.un-pas":"gap:EQ_SIGNE_COEFICIENT"}}]]}},
+actUnPasEx:{t:"act",x:"Primer veuràs una equació resolta sencera, i després en resoldràs quatre tu.",act:{l:"Equacions de 1r grau · amb un exemple sencer · uns 10 minuts",u:SQ+"equacions.html?nivell=1&totaloperations=5&totalsessions=1&esvaiment=1&inici=0&tutor=…",m:10,r:[["4 de 5","unpasBe",{ev:{"alg.eq1.un-pas":"learn"}}],["2 de 5: falla quan hi ha un menys davant de la x (−x = 3)","unpasMal",{ev:{"alg.eq1.un-pas":"gap:EQ_SIGNE_COEFICIENT"}}]]}},
+unpasBe:{t:"say",x:"Molt bé! Comencem per aquí i anirem pujant de graó. Demà, equacions de dos passos.",o:[["D'acord","tancament",{dema:"equacions de dos passos"}]]},
+unpasMal:{t:"say",x:"Les que has fallat tenen un menys davant de la x, com −x = 3. És un cas que costa a molta gent. Demà començarem per aquí.",o:[["D'acord","tancament",{dema:"equacions amb un menys davant de la x"}]]},
+tancament:{t:"choose",x:"Per avui ja està. Com t'ha anat?",o:[["M'ha anat bé","fi"],["M'he encallat en un punt","fi"],["Massa difícil","fi"],["Massa fàcil","fi"]]},
+fi:{t:"end"}
+};
+const NOM={say:"missatge",choose:"pregunta",self:"autoavaluació",act:"activitat",end:"final"};
+const est=document.getElementById("est"),com=document.getElementById("com"),comG=document.getElementById("comG");
+let S,hist=[];
+function nou(){return{node:"inici",log:[],h:{},min:0,cami:["inici"],dema:"",fet:false,calib:null}}
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clone=o=>JSON.parse(JSON.stringify(o));
+function aplicaFx(fx){if(!fx)return;if(fx.min)S.minTotal=fx.min;if(fx.h)for(const[k,v]of Object.entries(fx.h))if(!S.h[k]||S.h[k]==="dec"||S.h[k]==="sos")S.h[k]=v;if(fx.ev)for(const[k,v]of Object.entries(fx.ev))S.h[k]=v;if(fx.dema)S.dema=fx.dema;if(fx.calib!==undefined)S.calib=fx.calib}
+function ves(to,etiqueta,fx,tipus){hist.push(clone(S));if(etiqueta)S.log.push({k:tipus||"a",x:etiqueta});aplicaFx(fx);S.node=to;S.cami.push(to);render(true)}
+function render(anim){
+const X=document.getElementById("xat");let h="";
+for(const l of S.log){if(l.k==="m")h+=`<div class="m"><div class="who">Maryam</div><p>${esc(l.x)}</p></div>`;else if(l.k==="act")h+=`<div class="act"><div class="t">${esc(l.t)}</div><div class="u">${esc(l.u)}</div><div class="res">${esc(l.x)}</div></div>`;else h+=`<div class="a">${esc(l.x)}</div>`}
+const n=G[S.node];
+if(n.t==="end"){h+=`<div class="m${anim?" nou":""}"><div class="who">Maryam</div><p>Gràcies! Ho tinc tot apuntat. Demà: ${esc(S.dema||"continuarem on ho hem deixat")}.</p></div><p class="fet">Final de la maqueta. Pots desfer passos o tornar a començar per provar un altre camí.</p>`}
+else{h+=`<div class="m${anim?" nou":""}"><div class="who">Maryam</div><p>${esc(n.x)}</p></div>`;
+if(n.t==="act"){h+=`<div class="act${anim?" nou":""}"><div class="t">${esc(n.act.l)}</div><div class="u">S'obriria: ${esc(n.act.u)}</div></div>`;
+if(!S.oberta)h+=`<div class="ops"><button type="button" data-k="obre">Som-hi</button><button type="button" data-k="no">Ara no</button></div>`;
+else h+=`<div class="sim"><p class="lb">${n.act.noRet?"Quan torna, la Maryam pregunta «Ho has fet?». Tria la resposta de l'alumne:":"Només a la maqueta: tria què ha tornat l'activitat"}</p><div class="ops">${n.act.r.map((r,i)=>`<button type="button" data-r="${i}">${esc(r[0])}</button>`).join("")}</div></div>`}
+else h+=`<div class="ops">${n.o.map((o,i)=>`<button type="button" data-o="${i}">${esc(o[0])}</button>`).join("")}</div>`}
+X.innerHTML=h;
+document.getElementById("hip").innerHTML=Object.keys(S.h).length?Object.entries(S.h).map(([k,v])=>{const[c,code]=v.split(":");const lab={sos:"sospita de mancança",dec:"diu que ho sap",ok:"comprovat: ho sap",learn:"comprovat: millora",gap:"comprovat: mancança"}[c];return `<li><span>${esc(T[k]||k)}${code?`<br><small>${esc(code)}</small>`:""}</span><span class="e ${c==="learn"?"ok":c}">${lab}</span></li>`}).join("")+(S.calib===false?`<li><span>Calibratge</span><span class="e gap">deia que ho sabia i no</span></li>`:S.calib===true?`<li><span>Calibratge</span><span class="e ok">diu el que sap</span></li>`:""):`<li class="fet">Encara res.</li>`;
+document.getElementById("cami").innerHTML=S.cami.map(c=>`<span>${esc(c)}</span>`).join("");
+document.getElementById("min").textContent=(S.minTotal?`Temps triat: ${S.minTotal} min · `:"")+`activitats: ${S.min} min`;
+document.getElementById("nodeNom").textContent=`Torn «${S.node}» (${NOM[n.t]})`;
+carregaCom();
+const last=X.lastElementChild;if(anim&&last)last.scrollIntoView({block:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
+}
+document.getElementById("xat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const n=G[S.node];
+if(b.dataset.o!==undefined){const o=n.o[+b.dataset.o];hist.push(clone(S));S.log.push({k:"m",x:n.x},{k:"a",x:o[0]});aplicaFx(o[2]);S.node=o[1];S.cami.push(o[1]);render(true);return}
+if(b.dataset.k==="obre"){hist.push(clone(S));S.oberta=true;render(true);return}
+if(b.dataset.k==="no"){hist.push(clone(S));S.log.push({k:"m",x:n.x},{k:"a",x:"Ara no"});S.node="tancament";S.cami.push("tancament");S.dema=S.dema||"ho tornarem a provar";render(true);return}
+if(b.dataset.r!==undefined){const r=n.act.r[+b.dataset.r];hist.push(clone(S));S.log.push({k:"m",x:n.x},{k:"act",t:n.act.l,u:n.act.u,x:(n.act.noRet?"«Ho has fet?» → ":"Resultat: ")+r[0]});S.min+=n.act.m;S.oberta=false;aplicaFx(r[2]);S.node=r[1];S.cami.push(r[1]);render(true)}});
+document.getElementById("enrere").addEventListener("click",()=>{if(hist.length){S=hist.pop();render(false)}});
+document.getElementById("reinicia").addEventListener("click",()=>{hist=[];S=nou();render(false)});
+/* Comments per node, saved in the artifact's database so Claude can read them. */
+let db=null;const coms={},reps={},tm={};
+function carregaCom(){if(document.activeElement!==com)com.value=coms[S.node]||"";document.getElementById("rep").textContent=reps[S.node]||""}
+function desa(id,text){try{localStorage.setItem("guia-maq-"+id,text)}catch(e){}if(!db)return;est.textContent="Desant…";db.doc("comentaris/"+id).set({torn:id,text,actualitzat:new Date().toLocaleString("ca-ES")}).then(()=>{est.textContent="Desat";est.classList.remove("mal")},()=>{est.textContent="No s'ha pogut desar: queda en aquest navegador";est.classList.add("mal")})}
+com.addEventListener("input",()=>{const id=S.node;coms[id]=com.value;clearTimeout(tm[id]);tm[id]=setTimeout(()=>desa(id,coms[id]),700)});
+comG.addEventListener("input",()=>{coms._general=comG.value;clearTimeout(tm.g);tm.g=setTimeout(()=>desa("_general",comG.value),700)});
+for(const id of Object.keys(G).concat("_general")){try{const v=localStorage.getItem("guia-maq-"+id);if(v)coms[id]=v}catch(e){}}
+comG.value=coms._general||"";
+S=nou();render(false);
+const sense=()=>{est.textContent="Sense connexió: els comentaris es desen només en aquest navegador";est.classList.add("mal")};
+const to=setTimeout(()=>{if(!db)sense()},10000);
+if(window.claude&&typeof window.claude.use==="function"){window.claude.use("db").then(d=>{if(!d){clearTimeout(to);sense();return}db=d;let first=true;
+d.collection("comentaris").onSnapshot(q=>{clearTimeout(to);if(q.metadata&&q.metadata.fromCache)return;const srv={};q.docs.forEach(x=>{srv[x.id]=x.data().text||""});
+if(first){first=false;for(const[k,v]of Object.entries(coms))if(v&&srv[k]===undefined)desa(k,v)}
+for(const[k,v]of Object.entries(srv))if(!tm[k]||coms[k]===undefined)coms[k]=v;
+if(document.activeElement!==comG)comG.value=coms._general||"";carregaCom();est.textContent="Connectat: els comentaris es desen sols";est.classList.remove("mal")},()=>{est.textContent="Error de connexió: es desa en aquest navegador";est.classList.add("mal")});
+d.collection("replica").onSnapshot(q=>{q.docs.forEach(x=>{reps[x.id]=x.data().text||""});document.getElementById("repG").textContent=reps._general||"";carregaCom()},()=>{})}).catch(()=>{clearTimeout(to);sense()})}else{clearTimeout(to);sense()}
+}
+</script>
+</body>
+</html>
