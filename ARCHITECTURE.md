@@ -77,7 +77,7 @@ Dependency rule: `ui → voice → engine ← io`. The engine never imports `io`
 
 ```json
 { "id": "alg.eq1.dos-membres",
-  "title": "Equacions amb la x a tots dos costats",
+  "title": "Equacions (nivell 3)",
   "curs": "3eso", "sentit": "algebraic",
   "recu": ["3eso-alg-equacions"],
   "prereq": ["alg.reduir", "ent.suma-resta"],

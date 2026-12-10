@@ -11,12 +11,12 @@
         "2eso-num-enters"
       ],
       "prereq": [],
-      "title": "Ordenar els nombres enters",
+      "title": "Ordenar els nombres enters (positius i negatius)",
       "checks": [
         "Dir quin és més gran de dos enters, també quan tots dos són negatius (−7 i −3).",
         "Posar el signe < o > entre dos enters.",
         "Ordenar de més petit a més gran una llista de 4 o 5 enters.",
-        "Situar un enter a la recta, i llegir el nombre d'un punt marcat a la recta."
+        "Situar un enter a la recta real, i llegir el nombre que correspon a un punt marcat a la recta."
       ]
     },
     {
@@ -30,7 +30,7 @@
       "prereq": [
         "ent.recta"
       ],
-      "title": "Sumar i restar nombres enters",
+      "title": "Sumar i restar nombres enters (positius i negatius)",
       "checks": [
         "Sumar dos enters de signe diferent (−8 + 5).",
         "Restar un enter negatiu: 3 − (−4).",
@@ -49,7 +49,7 @@
       "prereq": [
         "ent.suma-resta"
       ],
-      "title": "Multiplicar i dividir nombres enters",
+      "title": "Multiplicar i dividir nombres enters (positius i negatius)",
       "checks": [
         "Multiplicar i dividir dos enters aplicant la regla dels signes.",
         "Calcular un producte de tres o més factors negatius i dir-ne el signe.",
@@ -102,7 +102,7 @@
         "3eso-alg-llenguatge"
       ],
       "prereq": [],
-      "title": "Passar de les paraules a les lletres",
+      "title": "Traduir una frase a l'àlgebra",
       "checks": [
         "Traduir a expressió una frase curta: «el doble d'un nombre més tres».",
         "Traduir una relació entre quantitats: «l'edat d'aquí a cinc anys», «el perímetre d'un quadrat de costat x».",
@@ -120,7 +120,7 @@
       "prereq": [
         "ent.prioritat"
       ],
-      "title": "Calcular el valor d'una expressió",
+      "title": "Substituir una variable per un nombre i calcular",
       "checks": [
         "Calcular el valor numèric d'una expressió per a un valor positiu de la lletra.",
         "Calcular-lo per a un valor negatiu, amb parèntesis i potències: 2x² − x per a x = −3.",
@@ -138,7 +138,7 @@
       "prereq": [
         "ent.suma-resta"
       ],
-      "title": "Ajuntar termes semblants",
+      "title": "Agrupar termes semblants en àlgebra",
       "checks": [
         "Reduir una suma de termes semblants: 3x − 5x + x.",
         "Reduir una expressió amb termes en x i termes independents, sense barrejar-los.",
@@ -157,7 +157,7 @@
         "ent.distributiva",
         "alg.reduir"
       ],
-      "title": "Treure parèntesis amb lletres",
+      "title": "Treure parèntesis amb àlgebra",
       "checks": [
         "Treure un parèntesi multiplicat per un nombre: 3(x − 2).",
         "Treure un parèntesi amb un signe menys al davant: −(2x − 5).",
@@ -175,7 +175,7 @@
       "prereq": [
         "alg.valor"
       ],
-      "title": "Comprovar una solució",
+      "title": "Comprovar la solució d'una equació",
       "checks": [
         "Comprovar si un nombre és solució d'una equació, substituint-lo als dos membres.",
         "Triar, entre quatre nombres, el que és solució d'una equació.",
@@ -193,10 +193,12 @@
       "prereq": [
         "ent.mult-div"
       ],
-      "title": "Equacions d'un pas",
+      "title": "Equacions (nivell 1)",
       "checks": [
         "Resoldre x + a = b, també amb a o b negatius.",
         "Resoldre ax = b, també amb una solució negativa o fraccionària.",
+        "Resoldre ax = b quan el coeficient és una fracció: ½x = 4, x/3 = −2.",
+        "Resoldre equacions en què la x té signe menys o és al segon membre: −3 = −x, 12 = 4x.",
         "Dir quina operació cal fer als dos membres per aïllar la x."
       ]
     },
@@ -211,10 +213,11 @@
       "prereq": [
         "alg.eq1.un-pas"
       ],
-      "title": "Equacions de dos passos",
+      "title": "Equacions (nivell 2)",
       "checks": [
         "Resoldre ax + b = c.",
         "Resoldre equacions en què la x té coeficient negatiu: 5 − 2x = 11.",
+        "Resoldre equacions en què la x és al segon membre i el terme independent es repeteix: 3 = 3 − 2x, 5 = 2x + 5.",
         "Identificar l'error d'una resolució que passa un terme amb el signe equivocat."
       ]
     },
@@ -230,7 +233,7 @@
         "alg.eq1.dos-passos",
         "alg.reduir"
       ],
-      "title": "Equacions amb la x a tots dos costats",
+      "title": "Equacions (nivell 3)",
       "checks": [
         "Resoldre equacions amb termes en x als dos membres: 3x − 4 = x + 6.",
         "Resoldre equacions que tenen termes semblants per reduir abans de transposar.",
@@ -249,7 +252,7 @@
         "alg.eq1.dos-membres",
         "alg.parentesis"
       ],
-      "title": "Equacions amb parèntesis",
+      "title": "Equacions (nivell 4)",
       "checks": [
         "Resoldre una equació amb un parèntesi multiplicat per un nombre.",
         "Resoldre una equació amb un signe menys davant d'un parèntesi.",
@@ -268,7 +271,7 @@
         "alg.traduir",
         "alg.eq1.dos-membres"
       ],
-      "title": "Problemes amb una equació",
+      "title": "Problemes que es resolen amb una equació",
       "checks": [
         "Triar la incògnita i plantejar l'equació d'un enunciat curt (edats, nombres consecutius, preus).",
         "Resoldre el problema i donar la resposta amb les unitats.",
@@ -286,7 +289,7 @@
       "prereq": [
         "alg.eq.solucio"
       ],
-      "title": "Comprovar la solució d'un sistema",
+      "title": "Comprovar la solució d'un sistema d'equacions",
       "checks": [
         "Comprovar si un parell de valors compleix les dues equacions.",
         "Triar, entre quatre parells, el que és solució del sistema.",
@@ -304,7 +307,7 @@
       "prereq": [
         "alg.eq1.parentesis"
       ],
-      "title": "El mètode de substitució",
+      "title": "Sistema d'equacions: mètode de substitució",
       "checks": [
         "Aïllar una incògnita en l'equació on és més fàcil.",
         "Substituir-la a l'altra equació i resoldre l'equació que en surt.",
@@ -323,7 +326,7 @@
         "alg.eq1.dos-passos",
         "alg.reduir"
       ],
-      "title": "El mètode de reducció",
+      "title": "Sistema d'equacions: mètode de reducció",
       "checks": [
         "Resoldre un sistema en què una incògnita ja té coeficients oposats.",
         "Multiplicar una o totes dues equacions per obtenir coeficients oposats, i resoldre.",
@@ -341,7 +344,7 @@
       "prereq": [
         "alg.sis.solucio"
       ],
-      "title": "Sistemes i rectes",
+      "title": "Sistemes d'equacions i rectes",
       "checks": [
         "Llegir la solució d'un sistema com el punt de tall de dues rectes dibuixades.",
         "Dir si un sistema té una solució, cap o infinites mirant les rectes.",
@@ -360,7 +363,7 @@
         "alg.traduir",
         "alg.sis.substitucio"
       ],
-      "title": "Problemes amb dues incògnites",
+      "title": "Problemes que es resolen amb un sistema d'equacions",
       "checks": [
         "Triar les dues incògnites i plantejar el sistema d'un enunciat curt.",
         "Resoldre el sistema i donar la resposta amb les unitats.",
