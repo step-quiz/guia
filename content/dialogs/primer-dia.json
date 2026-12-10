@@ -326,7 +326,7 @@
     },
     "actRestaNeg": {
       "type": "activity",
-      "text": "Ara en faràs uns quants tu. Si t'encalles, prem «Mira com es resol» i veuràs una operació semblant resolta pas a pas.",
+      "text": "Ara faràs uns quants problemes.\\nSi et bloqueges o no saps continuar, prem «Mira com es resol».",
       "activity": {
         "resource": "op.enters",
         "label": "Nombres enters · 5 operacions · uns 10 minuts",
@@ -508,7 +508,7 @@
     },
     "actRepas": {
       "type": "activity",
-      "text": "Doncs ho mirem junts. Et proposo unes quantes equacions curtes a repas: cada vegada que t'equivoquis, et dirà què ha passat.",
+      "text": "Doncs ho mirem junts. Et proposo unes quantes equacions. Si t'equivoques, explicarem perquè està malament.",
       "activity": {
         "resource": "repas.full5.primer_grau",
         "label": "Repàs · equacions de primer grau · uns 10 minuts",
@@ -691,7 +691,7 @@
     },
     "probBe": {
       "type": "say",
-      "text": "Tots bé! Els problemes et surten bé. La propera sessió en farem d'una mica més llargs.",
+      "text": "Molt bé, els problemes et surten bé. La propera sessió farem problemes una mica més llargs.",
       "options": [
         {
           "text": "D'acord",
@@ -814,7 +814,7 @@
     },
     "actUnPas": {
       "type": "activity",
-      "text": "Ho comprovem amb 5 equacions senzilles a step-quiz.net.",
+      "text": "Molt bé! A continuació et proposaré 5 equacions.",
       "activity": {
         "resource": "op.equacions.n1",
         "label": "Equacions de 1r grau · 5 equacions · uns 6 minuts",
@@ -852,7 +852,7 @@
     },
     "actUnPasEx": {
       "type": "activity",
-      "text": "Ara en resoldràs unes quantes tu. Si t'encalles, prem «Mira com es resol» i veuràs una equació semblant resolta pas a pas.",
+      "text": "Ara resoldràs unes quantes equacions.\\nSi tens dificultats, pots prémer «Mira com es resol» i et mostrarem com es resol una equació semblant.",
       "activity": {
         "resource": "op.equacions.n1",
         "label": "Equacions de 1r grau · 5 equacions · uns 10 minuts",
