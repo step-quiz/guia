@@ -32,6 +32,7 @@ function ves(D, model, to) {
   if (D.nodes[to].type === "end" && m.avui) {
     const { day, minutes, feeling, challenge, done } = m.avui;
     m.sessions.push({ day, minutes, feeling, challenge, done, dialog: D.id, dema: m.dema });
+    m.nSessions = (m.nSessions || 0) + 1;
   }
   return m;
 }

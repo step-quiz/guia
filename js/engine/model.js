@@ -15,7 +15,8 @@ export function nouModel() {
     goal: { kind: "obert" },
     skills: {},
     calib: { agree: 0, total: 0 },
-    sessions: [],
+    sessions: [], // the recent sessions in detail (a continuation code keeps only the last one)
+    nSessions: 0, // how many sessions the student has finished, ever
     avui: null, // today's session while it lasts: { day, minutes, feeling, challenge, done: [] }
     pending: null, // activity opened, waiting for the student to come back: { token, resource, node }
     convo: null, // where the conversation is: { dialog, node, path }

@@ -24,4 +24,5 @@ catalog, the resource catalog `content/resources.json` (one host per site, exist
 `content/dialogs/` (schema, every turn reachable, every path ends, skills and error
 codes exist, the conversation never leaves the prerequisites of its top skills) and the mock (its embedded copy of
 the conversation and its map are up to date) and the engine in `js/engine/` (pure; every path of the conversation
-walked to the end).
+walked to the end) and `js/io/` (the continuation code survives a round trip for 400 simulated students and
+catches every one-character typo; the browser memory never fails).

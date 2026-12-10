@@ -38,10 +38,11 @@ proposes one thing at a time, routing the student to activities in the sibling s
 | `prototip/construeix.py`, `prototip/mapa.py` | Build the mock: run `python3 prototip/construeix.py` after every change to the dialog (needs Graphviz `dot`). |
 | `prototip/aplica-textos.py` | Applies David's text edits (`{key: new text}`) to the dialog JSON, verbatim. |
 | `js/engine/` (`model.js`, `mastery.js`, `conversation.js`) | Pure engine, step 3 part 1. API in `ARCHITECTURE.md` §6. |
-| `tests/run-all.js` (+ `tests/resources.js`, `tests/dialogs.js`, `tests/maqueta.js`, `tests/engine.js`) | Run with `node tests/run-all.js`. Expected output: «Tot correcte: 20 destreses…», «Recursos correctes: 8 activitats…», «Converses correctes: primer-dia (38 torns)…» and «Maqueta correcta: 38 torns…» and «Motor correcte: 16272 camins…». |
+| `js/io/` (`store.js`, `codec.js`) | Browser memory (`localStorage` «guia:v1») and the continuation code, step 3 part 2. `ARCHITECTURE.md` §8. **`skills.json` and `errors.json` are append-only**: codes refer to their order. |
+| `tests/run-all.js` (+ `tests/resources.js`, `tests/dialogs.js`, `tests/maqueta.js`, `tests/engine.js`, `tests/io.js`) | Run with `node tests/run-all.js`. Expected output: «Tot correcte: 20 destreses…», «Recursos correctes: 8 activitats…», «Converses correctes: primer-dia (38 torns)…» and «Maqueta correcta: 38 torns…» and «Motor correcte: 16272 camins…» and «Memòria i codi correctes: 1232 codis…». |
 | `.github/workflows/unzip-upload.yml`, `_uploads/` | The ZIP upload workflow, as in the siblings. |
 
-The engine has its first part (`js/engine/`: model, mastery, conversation). There is no storage, codec or UI yet. The sibling repos are untouched.
+The engine (`js/engine/`) and the storage and continuation code (`js/io/`) exist. There is no UI yet. The sibling repos are untouched.
 
 ## 4. The mock and its review loop
 
@@ -113,7 +114,7 @@ The engine has its first part (`js/engine/`: model, mastery, conversation). Ther
    «Mira com es resol» instead; no question counts promised for `repas`.
 3. In three parts, delivered one by one (David approved 2026-12-10):
    1. ~~The pure engine (`js/engine/`)~~ (done: conversation, model, mastery; `defaults.noMatch` added to the dialog).
-   2. Storage (`js/io/store.js`, `localStorage` key `guia:v1`) and the continuation code (`js/io/codec.js`, §8).
+   2. ~~Storage (`js/io/store.js`) and the continuation code (`js/io/codec.js`)~~ (done).
    3. A thin UI (`index.html`, `js/ui/`, narrator rendering the marks). Until step 4, when the student comes back from
       an activity that returns, the UI asks how it went instead of reading a result.
    Still open: variables for the sample numbers in texts such as «Has encertat 2 equacions»; planner, review and

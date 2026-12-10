@@ -1,6 +1,6 @@
 # ARCHITECTURE — `guia` (tutor: Maryam), draft 0
 
-Cold-start technical reference for the daily tutor at `guia.step-quiz.net`. Status: **design draft; first code in `js/engine/`** (model, mastery, conversation).
+Cold-start technical reference for the daily tutor at `guia.step-quiz.net`. Status: **design draft; first code in `js/engine/`** (model, mastery, conversation) **and `js/io/`** (store, codec).
 Every decision below traces to David's review (artifact «Tutor Step Quiz: decisions de disseny», point ids in
 brackets, e.g. [D1]). When code exists, the code is ground truth and this file must follow it.
 
@@ -52,8 +52,8 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
   (js/package.json marks js/ as ES modules for node; the browser ignores it)
 
 js/io/                                                     ← side effects, thin
-  store.js           localStorage, versioned key, try/catch, quota handling
-  codec.js           continuation code encode/decode [A4]
+  store.js           localStorage, versioned key, try/catch, quota handling                [done]
+  codec.js           continuation code encode/decode [A4] (pure)                        [done]
   retorn.js          parse and validate results coming back from sibling sites [R1]
   launch.js          build outgoing activity URLs from resources.json templates
 
@@ -238,6 +238,7 @@ One JSON object, key `guia:v1` in `localStorage`, with `schema` for migrations:
                            due: "2027-01-03", step: 2 } },          // due/step: with review.js (later)
   calib: { agree: 0, total: 0 },          // self-report vs. accuracy [S3]
   sessions: [{ day, minutes, feeling, challenge, done: [...], dialog, dema }],   // compacted after 60 days
+  nSessions: 0,                           // sessions finished, ever (the code keeps only the last one in detail)
   avui: { day, minutes, feeling, challenge, done: [...] } | null,   // today's session while it lasts
   pending: { token, resource, node } | null,            // activity opened, waiting for return [R1]
   convo: { dialog, node, path } | null,
@@ -322,10 +323,21 @@ the end of each activity's results screen.
 
 ## 8. Continuation code [A4]
 
-`codec.js` packs the learner model (skills as indices into `skills.json` order, states in 2 bits, due dates as day
-offsets, error counts capped) into bytes, deflate, base32 (Crockford, no ambiguous letters), groups of 4 plus a CRC-16.
-Target ≤ 200 characters for the prototype. Text only, no QR [A4]. The skill order is append-only (same discipline as
-`repas/tools/codi-ordre.json`) so old codes stay valid. The same code will later feed the teacher analyser [P2].
+Implemented in `js/io/codec.js` (pure): `codifica(model, cat)` and `descodifica(text, cat, nouModel)`, with
+`cat = catalogue(skillIds, errorCodes, dialogs)`. Bit fields (no deflate: the packing is already small), a version
+byte first and a CRC-16/CCITT last, written in base32 Crockford in groups of 4 («0640-001G-2NW8-…»). Reading forgives
+lower case, spaces, O for 0 and I/L for 1; every one-character change is detected (test).
+
+What travels: profile, calibration (≤ 63), number of sessions and the last one (day, minutes, feeling, challenge),
+tomorrow's plan, and per skill known: state, hypothesis, self-report, up to 7 error codes with counts ≤ 7, the last
+two "ok" days and the last evidence. What does not: a conversation halfway through, an opened activity, older
+sessions. A decoded model gives every skill the same state (`mastery.estat`) and re-encodes to the same code (test).
+Length: ≤ 118 characters over 1 232 simulated codes (target ≤ 200). Text only, no QR [A4].
+
+Positions, so append-only: skill ids in `skills.json` order, error codes in `errors.json` key order (same discipline
+as `repas/tools/codi-ordre.json`), and plans in the order the dialogs' `tomorrow` phrases first appear (editing a
+phrase is fine; removing or reordering one changes old codes' plan, which then falls back to none). The same code
+will later feed the teacher analyser [P2].
 
 ## 9. Phase 2 hooks (AI) [P4]
 
@@ -342,7 +354,8 @@ per app, no `tutor=`, skills exist, `llibre`/`calc` never return) and `tests/dia
 schema, every target exists, every node reachable from `start` and able to reach an end, skills and error codes exist,
 every skill stays inside the prerequisite closure of the dialog's top skills, text marks paired) and `tests/maqueta.js`
 (the mock's script parses, no identifier named `claude`, the embedded dialog is an exact copy of the file, the map is
-up to date) and `tests/engine.js` (engine modules are pure; every path of every dialog — 16 272 for the first
+up to date) `tests/io.js` (codes: 400 simulated students over up to 5 sessions, each continuing from its own code; length;
+typos; store: broken JSON, unknown schema, full or missing storage) and `tests/engine.js` (engine modules are pure; every path of every dialog — 16 272 for the first
 day — walked by the engine to an end with the intended result chosen at each activity; the rules of `coincideix`,
 `noMatch`, «Ara no», profile, calibration, self-report, challenge and mastery). Planned:
 
