@@ -77,14 +77,23 @@ Dependency rule: `ui → voice → engine ← io`. The engine never imports `io`
 
 ```json
 { "id": "alg.eq1.dos-membres",
-  "title": "Equació amb la x als dos membres",
+  "title": "Equacions amb la x a tots dos costats",
   "curs": "3eso", "sentit": "algebraic",
   "recu": ["3eso-alg-equacions"],
   "prereq": ["alg.reduir", "ent.suma-resta"],
   "domain": "algebra",
+  "checks": ["Resoldre equacions amb termes en x als dos membres: 3x − 4 = x + 6.",
+             "Reconèixer una equació sense solució o amb infinites solucions."],
   "probes": ["p.eq1.dos-membres.1", "p.eq1.dos-membres.2", "p.eq1.dos-membres.3"],
   "errors": ["EQ_transposicio_signe", "ENT_signe_resta"] }
 ```
+
+- `title` is **student-facing and shown verbatim**: on the skill map, in the end-of-session summary («Avui has
+  millorat: …») and in «Demà: …». Plain words for a 2n–4t ESO student. Changing it changes no behaviour.
+- `checks` are **internal** (never shown to students; later visible in the teacher view [P2]). Each check is one kind
+  of question; the skill's probes must cover every check, and mastery (§5.1) is measured on probes spread across the
+  checks. Changing a check changes which questions get written and what "mastered" means.
+- The engine uses only `id`, `prereq`, `domain` and the probe/resource links: no text is ever parsed.
 
 - `recu`: the backbone is `recu/assets/js/mapa.js` (the departmental *Repartiment de continguts ESO 2025-26*,
   course → sentit → saber). A tutor skill is a **finer** node inside one saber; every skill points to its saber(s), so
@@ -266,7 +275,8 @@ planner never exceeds minutes, mastery and review state transitions, codec round
 
 ## 11. Prototype content (draft, to be reviewed by David sentence by sentence)
 
-Skills (≈ 20), all inside `domain: "algebra"` except the integer roots:
+Skills (20), all inside `domain: "algebra"` except the integer roots. The table gives a working title; the reviewed
+student-facing titles and the checks are in `content/skills.json`, which wins:
 
 | id | title | recu saber | prereq |
 |---|---|---|---|

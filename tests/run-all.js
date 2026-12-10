@@ -16,9 +16,11 @@ const CURSOS = new Set(["primaria", "1eso", "2eso", "3eso", "4eso"]);
 for (const s of skills) {
   if (ids.has(s.id)) fail(`duplicated id: ${s.id}`);
   ids.set(s.id, s);
-  for (const k of ["id", "title", "desc", "domain", "curs", "sentit"]) {
+  for (const k of ["id", "title", "domain", "curs", "sentit"]) {
     if (typeof s[k] !== "string" || !s[k].trim()) fail(`${s.id}: missing field ${k}`);
   }
+  if (!Array.isArray(s.checks) || s.checks.length < 2 || s.checks.some((c) => typeof c !== "string" || !c.trim()))
+    fail(`${s.id}: needs at least 2 non-empty checks`);
   if (!DOMAINS.has(s.domain)) fail(`${s.id}: unknown domain ${s.domain}`);
   if (!CURSOS.has(s.curs)) fail(`${s.id}: unknown curs ${s.curs}`);
   // recu sabers are ids of recu/assets/js/mapa.js: <curs>-<sentit abbreviation>-<name>.

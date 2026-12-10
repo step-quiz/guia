@@ -16,4 +16,4 @@ step-quiz.net, repas, llibre, calc and cb.
 node tests/run-all.js
 ```
 
-Checks `content/skills.json`: unique ids, required fields, existing prerequisites, no cycles, well-formed `recu` saber ids.
+Checks `content/skills.json`: unique ids, required fields, at least two checks per skill, existing prerequisites, no cycles, well-formed `recu` saber ids.
