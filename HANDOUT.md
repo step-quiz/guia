@@ -76,9 +76,17 @@ There is no engine, UI, `resources.json` or `content/dialogs/` yet. The sibling 
      the page ignores docs whose `nou` equals the current text, so they need no cleanup.
   3. Answer each comment in `replica/<sameId>`; apply the approved changes to `G` in `prototip/maqueta.html`.
   4. Run the tests.
-  5. Republish the artifact with `publish_version`, using the live version as `base_version` (`get_artifact` gives it).
-     The db declaration carries over.
-  6. Commit.
+  5. Republish the artifact with `publish_files` (`prototip/maqueta.html` as `index.html`), using the live version as
+     `base_version` (`get_artifact` gives it). The db declaration carries over.
+  6. Write a short summary in `replica/_general`, update the version in this file, and commit (or deliver a ZIP).
+
+  **Artifacts are private to the account that published them.** A session on another claude.ai account gets
+  «not found» for this slug and cannot read or write its db. In that case, publish a new copy from
+  `prototip/maqueta.html` with `publish_files` and declare the db again (`declare_capabilities`). Then use the new
+  slug and give David the new link. Comments, text edits and coverage in the old db do not carry over: ask David to
+  finish any pending review there first.
+  Pushing to this repo also needs a GitHub connection with write access to the `step-quiz` org. Without it, deliver
+  a ZIP for `_uploads/`, built from the current `origin/main` (a ZIP overwrites whole files).
 
   If the artifact has gone, `publish_files` with `prototip/maqueta.html` creates a new one. Declare the db again
   (`declare_capabilities`).

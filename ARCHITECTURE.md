@@ -151,25 +151,28 @@ edges (the student's choices, or the outcome of an activity); one student's path
 A node is one of:
 
 - `say` — one short message, one button («D'acord»).
-- `choose` — one question about the student, 2–4 short phrases (never emoji faces) [S5]: «La resolc sense problemes»,
-  «Començo, però m'embolico», «No sé per on començar».
+- `choose` — one question about the student, 2–4 short phrases (never emoji faces) [S5]: «Jo sé resoldre aquesta
+  equació», «Ho he fet a classe, però no ho recordo massa bé», «No sé com es resol aquesta equació».
 - `self` — the four self-report answers taken from `repas` (`domino`, `oblidat`, `no_entes`, `mai`) about one skill.
 - `activity` — Maryam proposes one sibling activity («5 exercicis d'enters, uns 8 minuts»); the student accepts or
   declines; on return, the edges branch on the score and the error codes (§7).
 - `goto` — jump by condition on the learner model.
 
 Each `choose`/`self` edge carries **hypotheses**: it raises or lowers the suspicion of a gap in some skills (e.g.
-«M'embolico amb els signes negatius» → suspect `ent.suma-resta`, `ent.mult-div`). An `activity` node turns a hypothesis
+«No sé com es resol aquesta equació» → suspect `alg.eq1.dos-membres`, `alg.eq1.dos-passos`). Maryam never asks the
+student to locate their own difficulty («On t'embolices?»): a struggling student cannot answer that, so locating it is
+the job of a diagnostic activity (`repas` explains every error). An `activity` node turns a hypothesis
 into evidence. The skill graph says where the conversation may descend (from equations to integers) and the
 conversation never leaves it.
 
-Example path (first day): «Què esteu fent a classe?» → *Equacions* → «Quan veus 3x − 4 = x + 6, què et passa?» →
-*Començo, però m'embolico* → «On t'embolices més sovint?» → *Amb els signes negatius* → activity: 5 integer exercises
-on step-quiz.net → returns 3/5, two `ENT_RESTA_NEGATIU` → «Has fallat les dues restes d'un negatiu, com 3 − (−4). Això
-explica part de l'embolic amb les equacions. Avui hi dediquem 10 minuts?»
+Example path (first day): «Què esteu fent a classe?» → *Resolem equacions* → «Quan veus una equació com
+3x − 4 = x + 6, què et passa?» → *Ho he fet a classe, però no ho recordo massa bé* → activity: 6 short equations on
+`repas`, which explains every error → returns mostly `ENT_SIGNE_SUMA` → «Ja ho veiem: l'embolic no és amb les
+equacions, sinó amb els signes dels nombres negatius. Vols que ho practiquem 10 minuts?» → activity with a worked
+example on step-quiz.net.
 
 **Clickable mock (validation, not production code):** `prototip/maqueta.html` is a self-contained page with a
-36-node graph `G` that encodes this model informally (`t`: say/choose/self/act/end; edge `[label, target, fx]`, where
+38-node graph `G` that encodes this model informally (`t`: say/choose/self/act/end; edge `[label, target, fx]`, where
 `fx.h` = hypothesis, `fx.ev` = evidence, `fx.calib`, `fx.dema`, `fx.min`). It is published as a claude.ai artifact so
 David can walk paths and comment on each turn (see `HANDOUT.md` §4). Its graph is the seed of `content/dialogs/*.json`
 once David validates tone, phrases and descent; it is **not** the final schema.
