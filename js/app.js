@@ -23,6 +23,7 @@ import { adreca, token } from "./io/launch.js";
 import { index, llegeix, tradueix } from "./io/retorn.js";
 import { creaRellotge, suma } from "./io/rellotge.js";
 import { vistaHTML } from "./ui/screen.js";
+import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js";
 import { T } from "./voice/templates.ca.js";
 import { omple } from "./voice/narrator.js";
 import { VERSIO } from "./versio.js";
@@ -151,8 +152,23 @@ function actual() {
   return { tipus: "torn", text: it.text, opcions: it.options, enrere, tincCodi: primer };
 }
 
+// ---- Turn choreography (TODO A; timings in css/guia.css) ----
+// A new screen: the message fades in (0.2 s), then, after 0.3 s, everything the student can do (0.5 s).
+// A choice: the other options fade out (0.4 s), then the chosen one (0.6 s), then the step is taken.
+// Clicks inside the turn are ignored until the options start to appear, and while a choice leaves.
+// Reduced motion (the system setting): no animation and no wait, in the same order.
+const MOU = () => !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+const ENTRA_OPCIONS = 500; // ms: 0.2 s message + 0.3 s idle
+const SURT_ALTRES = 400;
+const SURT_TRIADA = 600;
+let quiet = 0; // until when (ms) clicks inside the turn are ignored
+
 function pinta(v, { focus = true } = {}) {
   vista = v;
+  const mou = MOU();
+  if (mou) arrel.setAttribute("data-anim", "entra");
+  else arrel.removeAttribute("data-anim");
+  quiet = mou ? Date.now() + ENTRA_OPCIONS : 0;
   arrel.innerHTML = vistaHTML(v);
   document.documentElement.setAttribute("data-llest", "1");
   if (focus) {
@@ -267,21 +283,71 @@ function envia(form) {
   pinta(actual());
 }
 
+// Buttons of the turn that leave with the choreography: the answers and «Ara no» (not links, the form or «Copia»).
+const SURTEN = new Set(["tria", "anat", "prova", "araNo", "comencem", "confirma", "torna", "continuaAqui"]);
+
 function clic(e) {
   if (!D || !model) return; // nothing to act on until the content and the model are there
   const el = e.target.closest("[data-acc]");
   if (!el || el.tagName === "FORM") return;
+  if (arrel.contains(el) && Date.now() < quiet) return e.preventDefault(); // still appearing, or leaving
   if (passiva && el.dataset.acc !== "continuaAqui") return e.preventDefault();
   const acc = ACCIONS[el.dataset.acc];
   if (!acc) return;
   const i = el.dataset.i === undefined ? undefined : Number(el.dataset.i);
+  if (arrel.contains(el) && el.tagName === "BUTTON" && SURTEN.has(el.dataset.acc) && MOU()) {
+    e.preventDefault();
+    quiet = Infinity; // until the next screen
+    for (const o of arrel.querySelectorAll(".opcio")) if (o !== el) o.classList.add("surt");
+    setTimeout(() => el.classList.add("surt-tria"), SURT_ALTRES);
+    setTimeout(() => {
+      quiet = 0;
+      acc(i);
+    }, SURT_ALTRES + SURT_TRIADA);
+    return;
+  }
   if (acc(i) !== "deixa") e.preventDefault();
 }
+
+// ---- The student's colour (TODO B; js/ui/colors.js) ----
+const LS = (() => {
+  try {
+    return window.localStorage;
+  } catch (e) {
+    return null; // storage forbidden: the colour lasts until the page closes
+  }
+})();
+function pintaColors() {
+  const caixa = document.getElementById("colors");
+  const actual = llegeixColor(LS);
+  caixa.setAttribute("aria-label", T.triaColor);
+  caixa.innerHTML = COLORS.map(
+    ([id, hex], i) =>
+      `<button type="button" class="mostra" data-acc="color" data-i="${i}" style="--c:${hex}" ` +
+      `aria-label="${T["color_" + id]}" aria-pressed="${hex === actual}"></button>`
+  ).join("");
+}
+ACCIONS.colors = () => {
+  const caixa = document.getElementById("colors");
+  const boto = document.querySelector("[data-acc=colors]");
+  const obre = caixa.hidden;
+  if (obre) pintaColors();
+  caixa.hidden = !obre;
+  boto.setAttribute("aria-expanded", String(obre));
+};
+ACCIONS.color = (i) => {
+  aplicaColor(COLORS[i][1], document.documentElement, LS);
+  pintaColors();
+  const b = document.querySelector(`#colors [data-i="${i}"]`);
+  if (b) b.focus();
+};
 
 async function comenca() {
   document.querySelector(".marca").textContent = T.marca;
   document.querySelector(".amb").textContent = T.ambMaryam;
   document.querySelector(".versio").textContent = omple(T.versio, { n: VERSIO });
+  document.querySelector("[data-acc=colors]").textContent = T.color;
+  aplicaColor(llegeixColor(LS), document.documentElement, LS); // an unknown stored value → violet
   document.title = T.titol;
   document.addEventListener("click", clic);
   // A middle click also opens «Som-hi» in a new tab: note the activity as opened, as with a normal click.

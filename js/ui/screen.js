@@ -20,9 +20,15 @@ export const tx = (k, vars) => {
 const boto = (acc, contingut, { i, cls } = {}) =>
   `<button type="button" class="${cls || "opcio"}" data-acc="${acc}"${i === undefined ? "" : ` data-i="${i}"`}>${contingut}</button>`;
 
+// Maryam's icon: 力 (lì, «effort»), two strokes drawn as a path — no CJK font is needed or downloaded.
+export const ICONA =
+  '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 8.2H18.6V16.8Q18.6 20.6 14.6 19.9' +
+  'M11.4 3.2V9.4Q10.9 16.4 4 20.2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" ' +
+  'stroke-linejoin="round"/></svg>';
+
 const missatge = (contingut) =>
-  `<div class="maryam"><div class="avatar" aria-hidden="true">M</div>` +
-  `<div class="bombolla"><p class="qui">${tx("maryam")}</p><p class="text" id="missatge" tabindex="-1">${contingut}</p></div></div>`;
+  `<div class="maryam"><p class="qui"><span class="avatar">${ICONA}</span>${tx("maryam")}</p>` +
+  `<p class="text" id="missatge" tabindex="-1">${contingut}</p></div>`;
 
 const opcions = (llista, acc) =>
   `<div class="opcions">${llista.map((o, i) => (o.apart ? '<hr class="apart">' : "") + boto(acc, html(o.text), { i })).join("")}</div>`;

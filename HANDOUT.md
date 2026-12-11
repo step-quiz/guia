@@ -140,16 +140,16 @@ analyser, «Èxits aconseguits», the planner, review and epochs.
 - **4d. Rich code and achievements:** «Guia: el codi ric i els èxits», https://claude.ai/artifact/GbQpVHWaPieU1LaKWAsTXs
   (slug `7e470c02-26e7-43cd-ad82-50e185672326`, version `1796975923-97aa`). His idea (a code that carries everything; a
   teacher analyser; «Èxits aconseguits» for the student). Answered 2026-12-11: one long code, copy-paste only and
-  never shown on screen (A1); active time with a scale per activity (B1 → B4, the draft scale, pending); progress by
+  never shown on screen (A1); active time with a scale per activity (B1 → B4, the draft scale, accepted); progress by
   skill and by errors that stop (B2); regularity with the school calendar (B3: he will pass his Google Sheet as CSV);
   analyser (C1); «Èxits» optimistic but honest (C2), six own aesthetics: stage (k-pop), epic cinema, school of magic,
   stadium, manga, arcade — generic, no real names or images, no random rewards (C3); no transparency line (C4);
-  order: step 4 → rich code → analyser → «Èxits» (D1). Still unanswered: B4 (the draft scale).
+  order: step 4 → rich code → analyser → «Èxits» (D1). B4 (the draft scale) accepted by David on 2026-12-11.
 - **4e. The look of «mode Maryam»:** «Guia: estètica del mode Maryam», https://claude.ai/artifact/3tGYTbf5ciMHUWUsunNvVd
   (Design canvas, slug `175ac9b5-a0f8-402d-8911-77b107f6f388`). Rows A Clara, B Suau, C Pissarra; David chose A, in
   violet and black (no blue: the siblings use it), and wants a Chinese character as Maryam's icon. Top row: three
   violet-and-black versions and the icon board. **Decided 2026-12-11** (green note on the canvas): light mode =
-  version 1 (light violet ground, black frames), dark mode = version 3, icon = 力 (esforç) only. Then restyle `css/guia.css` (system fonts only; the character drawn as an SVG path, no web font).
+  version 1 (light violet ground, black frames), dark mode = version 3, icon = 力 (esforç) only. **Done in version 4**: `css/guia.css` rewritten to V1/V3 (system fonts; 力 drawn as an SVG path, `ICONA` in `js/ui/screen.js`, also the favicon in `index.html`), plus TODO A (turn choreography, `js/app.js`) and TODO B (16 student colours, `js/ui/colors.js`). Browser checks: `/home/claude/proves/ui/escenaris.py` (69, run with reduced motion) and `/home/claude/proves/ui/anim_colors.py` (14: timings, ignored clicks, colours, dark violet).
 - **What David is judging:** tone and length of Maryam's messages; whether the phrases are what real students would say;
   whether the descent (equations → integers → number line) matches his teaching.
 

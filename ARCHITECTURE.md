@@ -72,6 +72,7 @@ js/voice/                                                  ← how it is said
 
 js/ui/                                                     ← one thing at a time
   screen.js          one view → HTML: Maryam's message + 1 to 5 choices, an activity card, the code [done]
+  colors.js          the student's accent colour: 16 colours, localStorage "guia:color" (TODO B) [done]
   map.js             the skill map that lights up [S5]                                    (later)
 
 js/app.js            wires the layers, keeps the model, saves after every step (§12)      [done]

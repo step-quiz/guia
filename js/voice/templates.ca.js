@@ -21,6 +21,13 @@ export const T = {
   elMeuCodi: "El meu codi",
   deNou: "Començar de nou",
   versio: "Versió {n}",
+  // The student's colour (footer; js/ui/colors.js). Each name is the swatch's accessible name.
+  color: "Color",
+  triaColor: "Tria el color de la pàgina",
+  color_violeta: "Violeta", color_lila: "Lila", color_fucsia: "Fúcsia", color_rosa: "Rosa",
+  color_vermell: "Vermell", color_granat: "Granat", color_taronja: "Taronja", color_marro: "Marró",
+  color_mostassa: "Mostassa", color_oliva: "Oliva", color_verd: "Verd", color_maragda: "Maragda",
+  color_turquesa: "Turquesa", color_cian: "Cian", color_indi: "Indi", color_pissarra: "Pissarra",
 
   // A sibling activity
   somHi: "Som-hi",

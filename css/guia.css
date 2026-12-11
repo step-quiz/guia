@@ -1,29 +1,45 @@
 /* css/guia.css — the screen of Maryam (index.html).
-   One column, one thing at a time; large, calm type; Maryam in green, activities in sand.
-   No font is downloaded from other servers (system fonts): the site asks nothing of anyone else.
-   Hover rule of every Step Quiz site: a thick pure-black border and a light-grey background, nothing moves
-   (the extra thickness is a box-shadow over the border). */
+   Design decided by David on 2026-12-11 (design canvas): light mode = «V1» (light violet ground, black frames),
+   dark mode = «V3», Maryam's icon = 力 (drawn as an SVG path in js/ui/screen.js: no font is downloaded).
+   One column, one thing at a time; large, calm type. System fonts only: the site asks nothing of anyone else.
+   --v is the accent: violet by default; the student may choose 1 of 16 (TODO B, js/ui/colors.js), all with white
+   text ≥ 4.5:1 on them. The accent is never used as text colour, only as a filled shape with white on it.
+   Hover rule of every Step Quiz site: a thick pure-black border (pure white in dark mode) and a light background, nothing moves
+   (the extra thickness is a box-shadow over the border).
+   Turn choreography (TODO A, js/app.js): message 0.2 s in, 0.3 s idle, options 0.5 s in; on a choice the other
+   options 0.4 s out, then the chosen one 0.6 s out. Reduced motion: nothing moves. */
 :root {
-  --bg: #f6f7f5; --card: #fff; --ink: #14181a; --mut: #556059; --line: #cfd6d1;
-  --g: #1f7a4d; --gs: #e7f3ec; --s: #fbf1df; --a: #9a5a00; --v: #6941c6; --vs: #f4f0ff; --r: #b42318;
-  --hover: #ececec;
+  --v: #6D28D9;
+  --bg: #F1EBFF; --card: #FFFFFF; --ink: #141217; --mut: #5E5868; --frame: #111014; --line: #111014;
+  --chev: #111014; --bar: #111014; --soft: #D8CDF3; --hover: #E7E2EF; --r: #B42318; --ok: #1F7A4D;
+  --primary-edge: #111014; --hover-edge: #000000;
   color-scheme: light;
+}
+/* Light mode: the ground is the accent, very light (violet → #F2ECFB, V1's lilac), so the student's colour tints the
+   whole page. Browsers without color-mix keep V1's lilac. Dark mode overrides these below. */
+@supports (color: color-mix(in srgb, red 10%, white)) {
+  :root {
+    --bg: color-mix(in srgb, var(--v) 9%, #FFFFFF);
+    --hover: color-mix(in srgb, var(--v) 16%, #FFFFFF);
+    --soft: color-mix(in srgb, var(--v) 30%, #FFFFFF);
+  }
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f1512; --card: #151d19; --ink: #e8ece9; --mut: #9aa59f; --line: #2f3a34;
-    --g: #5fcf95; --gs: #173325; --s: #2c2414; --a: #ffb057; --v: #b69cff; --vs: #221a38; --r: #ff8a80;
-    --hover: #2a2f2c;
+    --v: #7C3AED;
+    --bg: #111014; --card: #1D1A24; --ink: #F4F1FA; --mut: #B7AFC6; --frame: #F4F1FA; --line: #3C3548;
+    --chev: #B7AFC6; --bar: var(--v); --soft: #3C3548; --hover: #2A2533; --r: #FF8A80; --ok: #5FCF95;
+    --primary-edge: #B7AFC6; --hover-edge: #FFFFFF;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0f1512; --card: #151d19; --ink: #e8ece9; --mut: #9aa59f; --line: #2f3a34;
-  --g: #5fcf95; --gs: #173325; --s: #2c2414; --a: #ffb057; --v: #b69cff; --vs: #221a38; --r: #ff8a80;
-  --hover: #2a2f2c;
+  --v: #7C3AED;
+  --bg: #111014; --card: #1D1A24; --ink: #F4F1FA; --mut: #B7AFC6; --frame: #F4F1FA; --line: #3C3548;
+  --chev: #B7AFC6; --bar: var(--v); --soft: #3C3548; --hover: #2A2533; --r: #FF8A80; --ok: #5FCF95;
+  --primary-edge: #B7AFC6; --hover-edge: #FFFFFF;
   color-scheme: dark;
 }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -32,95 +48,119 @@ body {
   background: var(--bg); color: var(--ink);
   font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
-.cap, main, .peu, .avis { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 18px; padding-right: 18px; }
-.cap { padding-top: 18px; padding-bottom: 6px; display: flex; align-items: baseline; gap: 8px; }
-.marca { font-weight: 800; font-size: 22px; letter-spacing: -0.01em; color: var(--g); }
+body::before { content: ""; display: block; height: 6px; background: var(--bar); flex: none; }
+.cap, main, .peu, .avis { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+.cap { padding-top: 22px; padding-bottom: 0; display: flex; align-items: baseline; gap: 10px; }
+.marca { font-weight: 700; font-size: 21px; letter-spacing: -0.01em; color: var(--ink); }
 .amb { color: var(--mut); font-size: 16px; }
-main { flex: 1; padding-top: 18px; padding-bottom: 28px; }
-.avis { margin-top: 10px; margin-bottom: 0; padding: 10px 14px; border-radius: 10px; background: var(--s); color: var(--ink); font-size: 16px; border: 1px solid var(--line); }
+main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
+.avis { margin-top: 12px; margin-bottom: 0; padding: 10px 14px; border-radius: 12px; background: var(--card); color: var(--ink); font-size: 16px; border: 2px solid var(--line); }
 .avis[hidden] { display: none; }
 .carregant { color: var(--mut); }
 
-/* Maryam's turn */
-.maryam { display: flex; gap: 12px; align-items: flex-start; animation: entra .25s ease-out; }
-@keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Maryam's turn: the icon and her name, then her words, large */
+.qui { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 15px; font-weight: 600; color: var(--mut); }
 .avatar {
-  flex: none; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
-  background: var(--g); color: var(--bg); font-weight: 800; font-size: 20px;
+  flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--v); border: 2px solid var(--frame);
 }
-.bombolla { flex: 1; min-width: 0; background: var(--gs); border-radius: 4px 18px 18px 18px; padding: 12px 16px 14px; }
-.qui { margin: 0 0 2px; font-size: 14px; font-weight: 700; color: var(--g); }
-.text { margin: 0; font-size: 20px; line-height: 1.5; overflow-wrap: anywhere; }
+.avatar svg { width: 26px; height: 26px; display: block; }
+.text { margin: 16px 0 0; font-size: 27px; line-height: 1.38; font-weight: 500; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.text strong, .text b { font-weight: 750; }
 .text:focus { outline: none; }
 
 /* What the student can do */
-.opcions { display: flex; flex-direction: column; gap: 10px; margin: 22px 0 0 56px; }
+.opcions { display: flex; flex-direction: column; gap: 12px; margin: 32px 0 0; }
 .opcio {
-  display: block; width: 100%; min-height: 50px; padding: 12px 16px; text-align: left; text-decoration: none;
-  font: inherit; font-size: 18px; font-weight: 600; line-height: 1.35; color: var(--ink);
-  background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  width: 100%; min-height: 56px; padding: 15px 22px; text-align: left; text-decoration: none;
+  font: inherit; font-size: 19px; font-weight: 500; line-height: 1.35; color: var(--ink);
+  background: var(--card); border: 2px solid var(--line); border-radius: 16px; cursor: pointer;
 }
-.opcio.primari { background: var(--g); border-color: var(--g); color: var(--bg); text-align: center; }
-.opcio:hover, .enllac:hover { border-color: #000; box-shadow: 0 0 0 1.5px #000; background: var(--hover); color: var(--ink); }
-:focus-visible { outline: 3px solid var(--g); outline-offset: 2px; }
-hr.apart { width: 100%; border: 0; border-top: 1.5px dashed var(--line); margin: 6px 0; }
-.enllacos { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 20px 0 0 56px; }
+/* the chevron of a choice (V1/V3) */
+.opcions > .opcio:not(.primari)::after {
+  content: ""; flex: none; width: 18px; height: 18px; background: var(--chev);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.opcio.primari { justify-content: center; text-align: center; background: var(--v); border-color: var(--primary-edge); color: #FFFFFF; font-weight: 600; }
+.opcio:hover, .enllac:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); color: var(--ink); }
+.opcio.primari:hover { background: var(--v); color: #FFFFFF; filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--frame); outline-offset: 3px; }
+hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4px 0; }
+.enllacos { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 24px 0 0; }
 .enllac {
-  font: inherit; font-size: 15px; color: var(--mut); background: none; border: 1.5px solid transparent; border-radius: 8px;
+  font: inherit; font-size: 16px; color: var(--ink); background: none; border: 2px solid transparent; border-radius: 8px;
   padding: 6px 8px; margin: 0 -8px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; min-height: 36px;
 }
 
 /* A sibling activity */
-.activitat { margin: 22px 0 0 56px; padding: 14px 16px; background: var(--s); border-radius: 14px; border: 1.5px solid var(--line); }
-.etiqueta { margin: 0 0 10px; font-weight: 700; font-size: 17px; }
-.activitat .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.activitat .fila .opcio { text-align: center; }
+.activitat { margin: 32px 0 0; padding: 18px 20px; background: var(--card); border-radius: 18px; border: 2px solid var(--line); }
+.etiqueta { margin: 0 0 12px; font-weight: 600; font-size: 18px; }
+.activitat .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.activitat .fila .opcio { justify-content: center; text-align: center; }
 .activitat .enllac { margin: 0; padding: 4px 8px 4px 0; display: inline-block; }
 /* «Si ja l'has tancada, digues-me com t'ha anat:», above the answers of the waiting view */
-.nota { margin: 22px 0 0 56px; color: var(--mut); font-size: 16px; }
-.nota + .opcions { margin-top: 10px; }
-.prova { margin: 22px 0 0 56px; padding: 12px; border: 2px dashed var(--v); border-radius: 12px; background: var(--vs); }
-.prova > p { margin: 0 0 4px; color: var(--v); font-weight: 700; font-size: 15px; }
+.nota { margin: 28px 0 0; color: var(--mut); font-size: 16px; }
+.nota + .opcions { margin-top: 12px; }
+.prova { margin: 28px 0 0; padding: 14px; border: 2px dashed var(--mut); border-radius: 16px; }
+.prova > p { margin: 0 0 4px; color: var(--mut); font-weight: 700; font-size: 15px; }
 .prova .opcions { margin: 8px 0 0; }
-.prova .opcio { border-color: var(--v); font-size: 16px; }
+.prova .opcio { font-size: 16px; min-height: 48px; }
 
 /* The continuation code */
-.codi { margin: 24px 0 0 56px; padding: 16px; background: var(--card); border: 1.5px solid var(--line); border-radius: 14px; }
-.codi h2 { margin: 0 0 4px; font-size: 18px; }
-.codi p { margin: 0 0 10px; font-size: 16px; color: var(--mut); }
+.codi { margin: 28px 0 0; padding: 18px 20px; background: var(--card); border: 2px solid var(--line); border-radius: 18px; }
+.codi h2 { margin: 0 0 4px; font-size: 19px; }
+.codi p { margin: 0 0 12px; font-size: 16px; color: var(--mut); }
 .codi .valor {
   font: 700 21px/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.04em;
   color: var(--ink); background: var(--bg); padding: 10px 12px; border-radius: 10px; overflow-wrap: anywhere; user-select: all;
 }
-.codi .opcio { text-align: center; }
-.estat { min-height: 1.4em; margin: 8px 0 0 !important; color: var(--g) !important; font-weight: 600; }
+.codi .opcio { justify-content: center; text-align: center; }
+.estat { min-height: 1.4em; margin: 8px 0 0 !important; color: var(--ok) !important; font-weight: 600; }
 .codi + .opcions { margin-top: 14px; }
 
 /* Typing a code */
-.entra { margin: 22px 0 0 56px; }
+.entra { margin: 28px 0 0; }
 .entra input {
-  width: 100%; min-height: 52px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink);
+  width: 100%; min-height: 56px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink);
   font: 700 20px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.04em; text-transform: uppercase;
 }
-.entra input:focus-visible { outline: 3px solid var(--g); outline-offset: 2px; }
 .ajuda { margin: 8px 0 0; color: var(--mut); font-size: 15px; }
 .error { margin: 10px 0 0; color: var(--r); font-weight: 600; }
-.entra .opcions { margin-left: 0; }
-.detall { margin: 16px 0 0 56px; color: var(--mut); font: 13px ui-monospace, monospace; overflow-wrap: anywhere; }
+.entra .opcions { margin-top: 20px; }
+.detall { margin: 16px 0 0; color: var(--mut); font: 13px ui-monospace, monospace; overflow-wrap: anywhere; }
 
-/* Footer */
-.peu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 22px; padding-top: 10px; padding-bottom: 22px; color: var(--mut); font-size: 15px; }
-.peu .enllac { margin: 0; padding-left: 0; padding-right: 0; }
+/* Footer, and the student's colour (TODO B) */
+.peu { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding-top: 10px; padding-bottom: 26px; color: var(--mut); font-size: 15px; }
+.peu .enllac { margin: 0; padding-left: 0; padding-right: 0; font-size: 15px; }
 .versio { font-size: 14px; margin-left: auto; }
+.colors { flex-basis: 100%; display: grid; grid-template-columns: repeat(8, 36px); gap: 10px; padding: 12px 0 4px; }
+.colors[hidden] { display: none; }
+.mostra {
+  width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--frame); background: var(--c); cursor: pointer; padding: 0;
+}
+.mostra[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--frame); }
+.mostra:hover { transform: none; filter: brightness(0.9); }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
+/* Turn choreography (TODO A). js/app.js sets data-anim on #torn only when motion is allowed. */
+@keyframes guia-entra { from { opacity: 0; } to { opacity: 1; } }
+@keyframes guia-surt { from { opacity: 1; } to { opacity: 0; } }
+#torn[data-anim="entra"] .qui, #torn[data-anim="entra"] .text { animation: guia-entra .2s ease-out both; }
+#torn[data-anim="entra"] > :not(.maryam) { animation: guia-entra .5s ease-out .5s both; }
+#torn .surt { animation: guia-surt .4s ease-in both; pointer-events: none; }
+#torn .surt-tria { animation: guia-surt .6s ease-in both; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
 @media (max-width: 520px) {
   body { font-size: 17px; }
-  .text { font-size: 18px; }
-  .opcions, .enllacos, .activitat, .nota, .prova, .codi, .entra, .detall { margin-left: 0; }
-  .maryam { gap: 10px; }
-  .avatar { width: 36px; height: 36px; font-size: 17px; }
+  main { padding-top: 30px; }
+  .text { font-size: 22px; }
+  .opcio { font-size: 18px; padding: 14px 18px; }
   .activitat .fila { grid-template-columns: 1fr; }
   .codi .valor { font-size: 18px; }
+  .colors { grid-template-columns: repeat(8, 32px); gap: 8px; }
+  .mostra { width: 32px; height: 32px; }
 }

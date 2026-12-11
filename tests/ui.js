@@ -17,6 +17,7 @@ module.exports = (async () => {
   const { vistaHTML, tx } = await load("ui/screen.js");
   const { VERSIO } = await load("versio.js");
   const L = await load("io/launch.js");
+  const { COLORS, PER_DEFECTE, llegeixColor, aplicaColor } = await load("ui/colors.js");
   const D = JSON.parse(read("content", "dialogs", "primer-dia.json"));
   const errors = [];
   const check = (name, fn) => { try { fn(); } catch (e) { errors.push(`${name}: ${e.message}`); } };
@@ -79,6 +80,7 @@ module.exports = (async () => {
     const fonts = ["js/ui/screen.js", "js/app.js"].map((f) => read(f)).join("\n");
     const usades = new Set([...fonts.matchAll(/tx\("(\w+)"\s*[,)]/g), ...fonts.matchAll(/\bT\.(\w+)/g)].map((m) => m[1]));
     for (const e of ["curt", "lletres", "versio", "illegible", "equivocat"]) usades.add("codi_" + e); // tx("codi_" + error)
+    for (const [id] of COLORS) usades.add("color_" + id); // T["color_" + id] (js/app.js, the swatches)
     const html = read("index.html");
     for (const k of usades) if (!(k in T)) throw new Error(`falta el text ${k}`);
     for (const [k, v] of Object.entries(T)) {
@@ -109,6 +111,36 @@ module.exports = (async () => {
     assert.strictEqual(L.adreca({ url: "https://a.net/x.html", returns: true }, t), "https://a.net/x.html?guia=0123Z0ZZ");
     assert.strictEqual(L.adreca({ url: "https://a.net/x.html?f=5#b", returns: true }, t), "https://a.net/x.html?f=5&guia=0123Z0ZZ#b");
     assert.strictEqual(L.adreca({ url: "https://llibre.net/2eso.html#ud4", returns: false }, t), "https://llibre.net/2eso.html#ud4");
+  });
+
+  check("els 16 colors de l'alumne", () => {
+    const lum = (h) => {
+      const c = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+    };
+    assert.strictEqual(COLORS.length, 16);
+    assert.strictEqual(new Set(COLORS.map(([, h]) => h)).size, 16, "colors repetits");
+    assert.strictEqual(COLORS[0][1], PER_DEFECTE, "el violeta, el primer i per defecte");
+    for (const [id, h] of COLORS) {
+      const cr = 1.05 / (lum(h) + 0.05); // white text on the colour
+      if (cr < 4.5) throw new Error(`${id} ${h}: el text blanc hi fa ${cr.toFixed(2)}:1`);
+      if (!T["color_" + id]) throw new Error(`falta el nom del color ${id}`);
+    }
+    const mem = {};
+    const ls = { getItem: (k) => (k in mem ? mem[k] : null), setItem: (k, v) => (mem[k] = v), removeItem: (k) => delete mem[k] };
+    const estil = {};
+    const arrel = { style: { setProperty: (k, v) => (estil[k] = v), removeProperty: (k) => delete estil[k] } };
+    assert.strictEqual(llegeixColor(ls), PER_DEFECTE);
+    aplicaColor("#15803D", arrel, ls);
+    assert.strictEqual(llegeixColor(ls), "#15803D");
+    assert.strictEqual(estil["--v"], "#15803D");
+    aplicaColor(PER_DEFECTE, arrel, ls);
+    assert.ok(!("--v" in estil) && !("guia:color" in mem), "el violeta treu la tria: el mode fosc té el seu violeta");
+    mem["guia:color"] = "red";
+    assert.strictEqual(llegeixColor(ls), PER_DEFECTE, "un valor estrany → violeta");
+    assert.strictEqual(llegeixColor(null), PER_DEFECTE, "sense emmagatzematge → violeta");
+    const boom = { getItem() { throw new Error("x"); }, setItem() { throw new Error("x"); }, removeItem() { throw new Error("x"); } };
+    assert.strictEqual(aplicaColor("#15803D", arrel, boom), "#15803D", "si no es pot desar, el color s'aplica igual");
   });
 
   check("cap identificador «claude»", () => {
