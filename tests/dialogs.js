@@ -7,6 +7,7 @@ const path = require("path");
 const ROOT = path.join(__dirname, "..");
 const skills = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "skills.json"), "utf8")).skills.map((s) => [s.id, s]));
 const codes = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "errors.json"), "utf8")).errors));
+const temes = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes.map((t) => t.id));
 const resources = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8")).resources.map((r) => [r.id, r]));
 
 const TYPES = new Set(["say", "choose", "self", "activity", "end"]);
@@ -64,7 +65,16 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       }
       else if (k === "tomorrow") text(where + " tomorrow", v);
       else if (k === "sessionMinutes") { if (![15, 30, 45].includes(v)) fail(`${where}: sessionMinutes must be 15, 30 or 45`); }
-      else if (k === "profile") { for (const p of Object.keys(v)) if (!["curs", "calc"].includes(p)) fail(`${where}: unknown profile field ${p}`); }
+      else if (k === "profile") { for (const p of Object.keys(v)) if (!["curs", "calc", "itinerari"].includes(p)) fail(`${where}: unknown profile field ${p}`); }
+      else if (k === "temporada") {
+        // the series (ARCHITECTURE §4.1): one of { comenca: topic }, { zero: level }, { durada: 6 | 9 | 12 }
+        const ks = Object.keys(v);
+        if (ks.length !== 1) fail(`${where}: a temporada effect does one thing`);
+        else if (ks[0] === "comenca") { if (!temes.has(v.comenca)) fail(`${where}: unknown topic ${v.comenca} (content/temes.json)`); }
+        else if (ks[0] === "zero") { if (!Number.isInteger(v.zero) || v.zero < 0) fail(`${where}: zero must be a level`); }
+        else if (ks[0] === "durada") { if (![6, 9, 12].includes(v.durada)) fail(`${where}: durada must be 6, 9 or 12`); }
+        else fail(`${where}: unknown temporada effect ${ks[0]}`);
+      }
       else if (k === "challenge") { if (v !== "up") fail(`${where}: challenge must be "up"`); }
       else if (k === "feeling") { if (!FEELINGS.has(v)) fail(`${where}: unknown feeling ${v}`); }
       else fail(`${where}: unknown effect ${k}`);
@@ -87,6 +97,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   for (const [id, n] of Object.entries(N)) {
     if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
     text(id, n.text);
+    if ("simple" in n) text(id + " simple", n.simple); // the text in the plain vocabulary (§4.1)
     if (n.type === "end") { if (n.options || n.results) fail(`${id}: an end node has no way out`); continue; }
     if (n.type === "activity") {
       const a = n.activity || {};
@@ -125,7 +136,11 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         skill(id, n.skill);
         if (o.some((x) => !REPORTS.has(x.report))) fail(`${id}: every self-report option needs report domino/oblidat/no_entes/mai`);
       }
-      o.forEach((x, i) => { text(`${id} option ${i + 1}`, x.text); effects(`${id} option ${i + 1}`, x.effects); });
+      o.forEach((x, i) => {
+        text(`${id} option ${i + 1}`, x.text);
+        if ("simple" in x) text(`${id} option ${i + 1} simple`, x.simple);
+        effects(`${id} option ${i + 1}`, x.effects);
+      });
       if (o.some((x) => x.to === "@activitat") && !((nm && nm.to === id) || (pc && pc.to === id)))
         fail(`${id}: «@activitat» (back to the activity just returned) only fits in defaults.noMatch.to or defaults.pocs.to`);
     }
@@ -133,7 +148,10 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   }
 
   // Every node is reachable from the start, and from every node some end can be reached.
-  const seen = new Set([D.start]), st = [D.start];
+  // the starts of a returning student (§4.1): a season under way, or its chapter 0 left halfway
+  for (const k of ["startSeason", "startChapter"]) if (k in D && !N[D[k]]) fail(`${k} must name an existing node`);
+  const starts = [D.start, D.startSeason, D.startChapter].filter((x) => x && N[x]);
+  const seen = new Set(starts), st = [...starts];
   while (st.length) for (const t of out(N[st.pop()] || {})) if (N[t] && !seen.has(t)) { seen.add(t); st.push(t); }
   for (const id of Object.keys(N)) if (!seen.has(id)) fail(`${id}: unreachable from ${D.start}`);
   const ends = new Set(Object.keys(N).filter((k) => N[k].type === "end"));

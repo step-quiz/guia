@@ -115,3 +115,6 @@
 .estil .mini.es, .avatar-cap.es { background: #0F5132; color: #FFD23F; border-top: 3px solid #FFD23F; }
 .estil .mini.mg, .avatar-cap.mg { background: #fff radial-gradient(#0003 1px, transparent 1.4px) 0 0 / 5px 5px; color: #111; border: 2px solid #111; }
 .estil .mini.vj, .avatar-cap.vj { background: #14122B; color: #7CFFB2; font-family: ui-monospace, Consolas, monospace; }
+/* «Paraules» (the series' words or plain ones, js/app.js pintaParaules): the same buttons as the avatars, text only */
+#paraules { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.estil.paraula { padding: 4px 12px; }

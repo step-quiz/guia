@@ -89,6 +89,7 @@ module.exports = (async () => {
     for (const [id] of COLORS) usades.add("color_" + id); // T["color_" + id] (js/app.js, the swatches)
     for (const t of ["forca", "victoria", "superacio", "esforc", "objectiu"]) usades.add("ex_" + t); // T["ex_" + tipus]
     for (const id of ["escenari", "cinema", "magia", "esports", "manga", "videojocs"]) { usades.add("est_" + id); if (id !== "manga") usades.add("sub_" + id); } // manga has no subtitle
+    for (const v of ["serie", "simple"]) usades.add("paraules_" + v); // T["paraules_" + v] (js/app.js, «Paraules»)
     const html = read("index.html");
     for (const k of usades) if (!(k in T)) throw new Error(`falta el text ${k}`);
     for (const [k, v] of Object.entries(T)) {

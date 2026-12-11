@@ -2,9 +2,12 @@
   "id": "primer-dia",
   "title": "El primer dia amb la Maryam",
   "start": "inici",
+  "startSeason": "temporada",
+  "startChapter": "continua",
   "skills": [
     "alg.eq1.parentesis",
-    "alg.eq1.problemes"
+    "alg.eq1.problemes",
+    "alg.eq1.denominadors"
   ],
   "defaults": {
     "decline": {
@@ -42,7 +45,7 @@
       "options": [
         {
           "text": "3r d'ESO",
-          "to": "temps",
+          "to": "calc",
           "effects": {
             "profile": {
               "curs": "3eso"
@@ -51,12 +54,299 @@
         },
         {
           "text": "4t d'ESO",
-          "to": "temps",
+          "to": "itinerari",
           "effects": {
             "profile": {
               "curs": "4eso"
             }
           }
+        }
+      ]
+    },
+    "itinerari": {
+      "type": "choose",
+      "text": "Fas Matemàtiques A (aplicades) o Matemàtiques B (acadèmiques)?",
+      "options": [
+        {
+          "text": "Matemàtiques A (aplicades)",
+          "to": "calc",
+          "effects": {
+            "profile": {
+              "itinerari": "A"
+            }
+          }
+        },
+        {
+          "text": "Matemàtiques B (acadèmiques)",
+          "to": "calc",
+          "effects": {
+            "profile": {
+              "itinerari": "B"
+            }
+          }
+        }
+      ]
+    },
+    "calc": {
+      "type": "choose",
+      "text": "Tens calculadora per fer els exercicis?",
+      "options": [
+        {
+          "text": "Sí, en tinc",
+          "to": "triaTema",
+          "effects": {
+            "profile": {
+              "calc": "si"
+            }
+          }
+        },
+        {
+          "text": "No en tinc",
+          "to": "triaTema",
+          "effects": {
+            "profile": {
+              "calc": "cap"
+            }
+          }
+        }
+      ]
+    },
+    "triaTema": {
+      "type": "say",
+      "text": "Quin tema vols millorar?",
+      "options": [
+        {
+          "text": "Equacions",
+          "to": "temporada",
+          "effects": {
+            "temporada": {
+              "comenca": "equacions"
+            }
+          }
+        }
+      ]
+    },
+    "temporada": {
+      "type": "say",
+      "text": "Ho farem com en una sèrie: aquesta és la teva \\btemporada 1\\b, i cada sessió serà un capítol.\\nAbans de començar, el \\bcapítol 0\\b: veurem què ja saps fer.",
+      "simple": "Treballarem les equacions durant unes quantes sessions.\\nAbans de començar, veurem què ja saps fer.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "z1"
+        }
+      ]
+    },
+    "z1": {
+      "type": "choose",
+      "text": "Sabries resoldre aquesta equació?\\n\\mx + 4 = 10\\m",
+      "options": [
+        {
+          "text": "Sí, la sé resoldre",
+          "to": "z2",
+          "effects": {
+            "hyp": {
+              "alg.eq1.un-pas": "claims"
+            }
+          }
+        },
+        {
+          "text": "No, o no n'estic segur",
+          "to": "durada",
+          "effects": {
+            "hyp": {
+              "alg.eq1.un-pas": "suspect"
+            },
+            "temporada": {
+              "zero": 0
+            }
+          }
+        }
+      ]
+    },
+    "z2": {
+      "type": "choose",
+      "text": "I aquesta?\\n\\m3x + 5 = 20\\m",
+      "options": [
+        {
+          "text": "Sí, la sé resoldre",
+          "to": "z3",
+          "effects": {
+            "hyp": {
+              "alg.eq1.dos-passos": "claims"
+            }
+          }
+        },
+        {
+          "text": "No, o no n'estic segur",
+          "to": "durada",
+          "effects": {
+            "hyp": {
+              "alg.eq1.dos-passos": "suspect"
+            },
+            "temporada": {
+              "zero": 1
+            }
+          }
+        }
+      ]
+    },
+    "z3": {
+      "type": "choose",
+      "text": "I aquesta, amb la x als dos costats?\\n\\m5x − 2 = 3x + 8\\m",
+      "options": [
+        {
+          "text": "Sí, la sé resoldre",
+          "to": "z4",
+          "effects": {
+            "hyp": {
+              "alg.eq1.dos-membres": "claims"
+            }
+          }
+        },
+        {
+          "text": "No, o no n'estic segur",
+          "to": "durada",
+          "effects": {
+            "hyp": {
+              "alg.eq1.dos-membres": "suspect"
+            },
+            "temporada": {
+              "zero": 2
+            }
+          }
+        }
+      ]
+    },
+    "z4": {
+      "type": "choose",
+      "text": "I aquesta, amb parèntesis?\\n\\m2(x − 1) = x + 5\\m",
+      "options": [
+        {
+          "text": "Sí, la sé resoldre",
+          "to": "z5",
+          "effects": {
+            "hyp": {
+              "alg.eq1.parentesis": "claims"
+            }
+          }
+        },
+        {
+          "text": "No, o no n'estic segur",
+          "to": "durada",
+          "effects": {
+            "hyp": {
+              "alg.eq1.parentesis": "suspect"
+            },
+            "temporada": {
+              "zero": 3
+            }
+          }
+        }
+      ]
+    },
+    "z5": {
+      "type": "choose",
+      "text": "I aquesta, amb denominadors?\\n\\mx/2 + x/3 = 5\\m",
+      "options": [
+        {
+          "text": "Sí, la sé resoldre",
+          "to": "z6",
+          "effects": {
+            "hyp": {
+              "alg.eq1.denominadors": "claims"
+            }
+          }
+        },
+        {
+          "text": "No, o no n'estic segur",
+          "to": "durada",
+          "effects": {
+            "hyp": {
+              "alg.eq1.denominadors": "suspect"
+            },
+            "temporada": {
+              "zero": 4
+            }
+          }
+        }
+      ]
+    },
+    "z6": {
+      "type": "choose",
+      "text": "L'última: sabries plantejar i resoldre aquest problema?\\n«Un nombre més el seu doble fan 27. Quin és aquest nombre?»",
+      "options": [
+        {
+          "text": "Sí, el sé resoldre",
+          "to": "durada",
+          "effects": {
+            "hyp": {
+              "alg.eq1.problemes": "claims"
+            },
+            "temporada": {
+              "zero": 6
+            }
+          }
+        },
+        {
+          "text": "No, o no n'estic segur",
+          "to": "durada",
+          "effects": {
+            "hyp": {
+              "alg.eq1.problemes": "suspect"
+            },
+            "temporada": {
+              "zero": 5
+            }
+          }
+        }
+      ]
+    },
+    "durada": {
+      "type": "choose",
+      "text": "Gràcies! Ja sé per on començar.\\nEt recomano una temporada de \\b{capitols} capítols\\b. Quants capítols vols fer?",
+      "simple": "Gràcies! Ja sé per on començar.\\nEt recomano \\b{capitols} sessions\\b per a aquest tema. Quantes en vols fer?",
+      "options": [
+        {
+          "text": "6 capítols",
+          "simple": "6 sessions",
+          "to": "temps",
+          "effects": {
+            "temporada": {
+              "durada": 6
+            }
+          }
+        },
+        {
+          "text": "9 capítols",
+          "simple": "9 sessions",
+          "to": "temps",
+          "effects": {
+            "temporada": {
+              "durada": 9
+            }
+          }
+        },
+        {
+          "text": "12 capítols",
+          "simple": "12 sessions",
+          "to": "temps",
+          "effects": {
+            "temporada": {
+              "durada": 12
+            }
+          }
+        }
+      ]
+    },
+    "continua": {
+      "type": "say",
+      "text": "Continuem la teva temporada d'equacions.",
+      "simple": "Continuem amb les equacions.",
+      "options": [
+        {
+          "text": "Som-hi",
+          "to": "temps"
         }
       ]
     },

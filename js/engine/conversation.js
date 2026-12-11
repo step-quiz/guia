@@ -14,7 +14,12 @@
  *     res said by the student (font "alumne", «Com t'ha anat?»): { score }: the conversation follows the matching
  *         result, but its evidence counts only as hypotheses;
  *     res of the test box (#prova): { score } or { codes }; res of a resource that does not return: { answer }.
- * ctx = { day: "YYYY-MM-DD", ara: ms }: the day of the session and the moment (for the session's start and end).
+ * ctx = { day: "YYYY-MM-DD", ara: ms, temes }: the day of the session, the moment (for the session's start and end)
+ * and the topics (content/temes.json, a Map id → topic) for the season's effects.
+ *
+ * The series (§4.1): an option's or a result's `effects.temporada` is { comenca: topic } (a new season), { zero: n }
+ * (chapter 0 done: the level the student reached) or { durada: 6 | 9 | 12 }. A node or option may carry `simple`,
+ * its text in the plain vocabulary (model.vocab "simple": tema, sessió); "{capitols}" is the recommended length.
  *
  * Intents (§6): { t: "say" | "choose" | "self", node, text, options: [{ text, apart }], skill? }
  *               { t: "activity", node, text, label, minutes, purpose, resource, url, returns }
@@ -22,6 +27,31 @@
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
 import { aplica, copia, skill } from "./model.js";
+import { comenca, durada, fixaInicial, recomana, tanca } from "./temporada.js";
+
+/** effects.temporada (see above), applied after the other effects. */
+function temporada(m, e, ctx) {
+  if (!e) return m;
+  if (e.comenca) return comenca(m.temporada ? tanca(m, "no-acabada", ctx.day) : m, e.comenca, ctx.day); // one at a time (A3)
+  if (!m.temporada) throw new Error("conversa: no hi ha cap temporada");
+  if (Number.isInteger(e.zero)) {
+    const escala = ctx.temes && ctx.temes.get(m.temporada.tema);
+    if (!escala) throw new Error(`conversa: tema desconegut ${m.temporada.tema}`);
+    return fixaInicial(m, e.zero, escala, ctx.day);
+  }
+  if (e.durada) return durada(m, e.durada);
+  return m;
+}
+const aplicaTot = (model, effects, ctx) => temporada(aplica(model, effects, ctx), (effects || {}).temporada, ctx);
+
+/** The text the student sees: the plain vocabulary when chosen, and the season's recommended length. */
+function diu(model, o) {
+  const t = model.vocab === "simple" && o.simple ? o.simple : o.text;
+  if (!t.includes("{capitols}")) return t;
+  const tp = model.temporada;
+  const n = (tp && recomana(tp.nivellInicial, tp.maxim)) || 6;
+  return t.split("{capitols}").join(String(n));
+}
 
 const node = (D, model) => {
   const id = model.convo && model.convo.node;
@@ -57,9 +87,15 @@ function ves(D, model, to, ctx) {
   return m;
 }
 
+/**
+ * Where today's conversation starts: D.start; but with a season under way, D.startChapter (the profile and the
+ * season are not asked again), and with a season whose chapter 0 was left halfway, D.startSeason (chapter 0 again).
+ */
 export function inicia(D, model, ctx) {
   const m = copia(model);
-  m.convo = { dialog: D.id, node: D.start, path: [D.start] };
+  const t = m.temporada;
+  const on = t && t.capitols && D.startChapter ? D.startChapter : t && !t.capitols && D.startSeason ? D.startSeason : D.start;
+  m.convo = { dialog: D.id, node: on, path: [on] };
   // usats: minutes of the activities done today; repetides: activities opened again («Practiquem-ho», «En faig més»)
   m.avui = { day: ctx.day, inici: ctx.ara || null, minutes: null, feeling: null, challenge: null, done: [], usats: 0, repetides: [] };
   m.pending = null;
@@ -76,14 +112,14 @@ function textFinal(D, model, text) {
 export function torn(D, R, model) {
   const n = node(D, model);
   const id = model.convo.node;
-  if (n.type === "end") return { t: "end", node: id, text: textFinal(D, model, n.text) };
+  if (n.type === "end") return { t: "end", node: id, text: textFinal(D, model, diu(model, n)) };
   if (n.type === "activity") {
     const r = R.get(n.activity.resource);
     if (!r) throw new Error(`conversa: recurs desconegut ${n.activity.resource}`);
     const { label, minutes, purpose, resource } = n.activity;
-    return { t: "activity", node: id, text: n.text, label, minutes, purpose, resource, url: r.url, returns: r.returns };
+    return { t: "activity", node: id, text: diu(model, n), label, minutes, purpose, resource, url: r.url, returns: r.returns };
   }
-  const intent = { t: n.type, node: id, text: n.text, options: n.options.map((o) => ({ text: o.text, apart: !!o.apart })) };
+  const intent = { t: n.type, node: id, text: diu(model, n), options: n.options.map((o) => ({ text: diu(model, o), apart: !!o.apart })) };
   if (n.type === "self") intent.skill = n.skill;
   return intent;
 }
@@ -96,7 +132,7 @@ export function tria(D, model, i, ctx) {
   const n = node(D, model);
   const o = (n.options || [])[i];
   if (!o) throw new Error(`conversa: el torn ${model.convo.node} no té l'opció ${i}`);
-  let m = aplica(model, o.effects, ctx);
+  let m = aplicaTot(model, o.effects, ctx);
   let to = o.to;
   if (to === "@activitat") {
     to = m.convo.activitat;
@@ -206,7 +242,7 @@ export function retorn(D, R, model, res, ctx) {
     r = { ...res, ...resum(preguntes) };
   }
   const hit = n.results.find((x) => coincideix(x.when, r));
-  if (hit) return ves(D, aplica(m, res.font === "alumne" ? comHipotesi(hit.effects) : hit.effects, ctx), hit.to, ctx);
+  if (hit) return ves(D, aplicaTot(m, res.font === "alumne" ? comHipotesi(hit.effects) : hit.effects, ctx), hit.to, ctx);
   // No condition holds: Maryam does not pretend to know what happened. She offers to practise the same activity
   // once more (defaults.noMatch.to, «Ho tinc apuntat…»); a second unmatched return on it closes as «Ara no» does.
   const nm = D.defaults.noMatch;

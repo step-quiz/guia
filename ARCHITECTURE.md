@@ -335,7 +335,8 @@ David's metaphor of a streaming series is the structure of the whole product:
   finished (A4: David asked for 15). One per day; another session the same day is **«the director's cut»** of that
   chapter: its minutes add to the chapter's effort, it is not a new chapter (A5, David's words).
 - **Vocabulary** (`model.vocab`, David's general comment): the student chooses between the series words («Temporada 1
-  · Equacions · Capítol 4 de 9») and plain ones (objectiu, tema, sessió). The «Esports» avatar's «TEMPORADA 2026-27»
+  · Equacions · Capítol 4 de 9») and plain ones (objectiu, tema, sessió), in the menu's «Aparença» group; series
+  words by default, Maryam never asks (David, chat of 2026-12-11). The «Esports» avatar's «TEMPORADA 2026-27»
   becomes «CURS 2026-27» (A1).
 - **Topics as data** (D1): `content/temes.json` gives each topic a ladder of levels over skills (level 0 = the
   prerequisites). Three generic conversations (start of season, chapter, end of season) will replace the single
@@ -347,13 +348,24 @@ David's metaphor of a streaming series is the structure of the whole product:
   B5). Progress «proportional to effort» = the **normalized gain** (final − initial) / (max − initial) next to the
   effort (chapters, active minutes, questions); what counts as proportional will be calibrated from the first year's
   data, not invented (B3). **Levels and gain are for the teacher only** (absolute figures in the analyser); the
-  student sees only relative signs of improvement, never a level number or a failure (B1, B4). The measure is
+  student sees only relative signs of improvement, never a level number or a failure (B1, B4): at the end of a
+  season, **the new things they can do**, by the skills' plain names («Ara ja resols equacions amb parèntesis»;
+  David, chat of 2026-12-11). The measure is
   formative: it does not grade (B5); if it ever does, the final test is taken in class.
 - **Data** (C1–C3): still no server and no personal data. The backup is the teacher's: each chapter's code goes to
   the teacher, and the analyser will offer «Copia el darrer codi» to give it back (C2). Closed seasons will be kept in
   short in the code (C3), once the teacher's spreadsheet keeps the whole detail. No «No sóc jo» for shared computers
   (C4: no). No migration of students' data needed (C5: nobody has used it yet). No exam dates, no season history
   screen and no season achievements (E1, E2: no).
+
+In the dialogs (page version 26): `startSeason` / `startChapter` (where a returning student starts: chapter 0 left
+halfway, or a season under way: profile and season are not asked again; `conversation.inicia`); a node's or an
+option's `simple` (its text in the plain vocabulary); `"{capitols}"` (the recommended length, `recomana`); and
+`effects.temporada`: `{ comenca: topic }` (a season already under way is closed as `no-acabada` first),
+`{ zero: level }`, `{ durada: 6 | 9 | 12 }` (ctx.temes carries content/temes.json). Chapter 0 is provisional in
+version 26: a self-check ladder (z1–z6: «Sabries resoldre aquesta equació?», one equation per level on squared
+paper; «Sí» = hyp claims, «No, o no n'estic segur» = hyp suspect and the level reached), until step 3 brings the
+measured test. The day then goes on as before (time of today, «Què esteu fent ara a classe?»).
 
 Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`). Steps: 1, the model and the engine (page
 version 25, nothing visible); 2, profile, vocabulary and start of season (topic, chapter 0 with a provisional test);

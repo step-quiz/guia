@@ -35,6 +35,10 @@ export const T = {
   grupAparenca: "Aparença",
   estil: "Avatar",
   triaEstil: "Tria el teu avatar",
+  paraules: "Paraules",
+  triaParaules: "Tria amb quines paraules en parlem",
+  paraules_serie: "Sèrie: temporada i capítol",
+  paraules_simple: "Senzilles: tema i sessió",
   exTitol: "La meva evolució",
   exMissatge: "Aquí tens tot el que ja has aconseguit",
   ex_forca: "Força",
@@ -55,7 +59,7 @@ export const T = {
   sub_escenari: "Mates en directe · Els hits",
   sub_cinema: "La teva història èpica · Capítols",
   sub_magia: "Poders · habilitats",
-  sub_esports: "TEMPORADA · · · {curs}",
+  sub_esports: "CURS · · · {curs}", // «TEMPORADA» is the season of the series now (David, 2026-12-11, A1)
   // (manga has no subtitle: David left it empty)
   sub_videojocs: "NIVELL {n}",
   color_violeta: "Violeta", color_lila: "Lila", color_fucsia: "Fúcsia", color_rosa: "Rosa",

@@ -40,7 +40,7 @@ function avui() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
-const ctx = () => ({ day: avui(), ara: Date.now() });
+const ctx = () => ({ day: avui(), ara: Date.now(), temes });
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 const ANAT = [
@@ -55,6 +55,7 @@ const simula = (w) => ("answer" in w ? { answer: w.answer } : "score" in w ? { s
 let cal = null; // content/calendari.json (js/engine/exits.js)
 let errs = {}; // content/errors.json «errors» (names for «Superació»)
 let pausaConversa = 3;
+let temes = new Map(); // content/temes.json: id → topic, for the season's effects (js/engine/temporada.js)
 let D, R, cat, idx, store;
 let model;
 const PESTANYA = "guia:pestanya"; // which tab is Maryam now: { id, retorn }
@@ -362,6 +363,17 @@ const ACCIONS = {
     pinta(vistaExits());
   },
   estils: () => desplega("estils"),
+  paraules: () => desplega("paraules"),
+  paraula: (i) => {
+    // the series' words (sèrie, temporada, capítol) or plain ones (tema, sessió): part of the model, so they travel
+    // with the code; the turn on screen is said again with them (David, 2026-12-11)
+    model = { ...model, vocab: VOCABS[i] };
+    desa();
+    pintaParaules();
+    const b = document.querySelector(`#paraules [data-i="${i}"]`);
+    if (b) b.focus();
+    if (vista && vista.tipus === "torn") pinta(actual(), { focus: false });
+  },
   menu: () => (document.getElementById("menu").hidden ? obreMenu() : plegaMenu()),
   estil: (i) => {
     desaEstetica(ESTETIQUES[i][0], LS);
@@ -491,6 +503,15 @@ function pintaAvatar() {
   el.title = T["est_" + id];
 }
 
+const VOCABS = ["serie", "simple"];
+function pintaParaules() {
+  const caixa = document.getElementById("paraules");
+  caixa.setAttribute("aria-label", T.triaParaules);
+  caixa.innerHTML = VOCABS.map(
+    (v, i) => `<button type="button" class="estil paraula" data-acc="paraula" data-i="${i}" aria-pressed="${(model && model.vocab) === v}">${T["paraules_" + v]}</button>`
+  ).join("");
+}
+
 function pintaEstils() {
   const caixa = document.getElementById("estils");
   const actual = llegeixEstetica(LS);
@@ -526,11 +547,11 @@ ACCIONS.colors = () => desplega("colors");
 // ---- The footer menu (David, 2026-12-11): ☰ unfolds the two groups and folds everything again; «Color» and
 // «Estil» each open their choices below, one at a time (a second click on the same one folds it). Escape folds all.
 function desplega(quin) {
-  for (const k of ["colors", "estils"]) {
+  for (const k of ["colors", "estils", "paraules"]) {
     const caixa = document.getElementById(k);
     const boto = document.querySelector(`.peu [data-acc=${k}]`);
     const obre = k === quin && caixa.hidden;
-    if (obre) (k === "colors" ? pintaColors : pintaEstils)();
+    if (obre) ({ colors: pintaColors, estils: pintaEstils, paraules: pintaParaules })[k]();
     caixa.hidden = !obre;
     boto.setAttribute("aria-expanded", String(obre));
   }
@@ -566,6 +587,7 @@ async function comenca() {
   document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
   document.querySelector("[data-acc=exits] .nom-exits").textContent = T.elsMeusExits;
   document.querySelector("[data-acc=estils] .nom-estil").textContent = T.estil;
+  document.querySelector("[data-acc=paraules] .nom-paraules").textContent = T.paraules;
   pintaAvatar();
   document.querySelector("[data-acc=menu] .nom-menu").textContent = T.menu;
   document.getElementById("g-feina").textContent = T.grupFeina;
@@ -602,14 +624,16 @@ async function comenca() {
   });
   document.documentElement.setAttribute("data-fase", "dades");
   try {
-    const [dlg, res, sk, er, calendari] = await Promise.all([
+    const [dlg, res, sk, er, tm, calendari] = await Promise.all([
       json("content/dialogs/primer-dia.json"),
       json("content/resources.json"),
       json("content/skills.json"),
       json("content/errors.json"),
+      json("content/temes.json"),
       json("content/calendari.json").catch(() => null), // without it, Monday to Friday («Força»)
     ]);
     cal = calendari;
+    temes = new Map(tm.temes.map((t) => [t.id, t]));
     errs = er.errors;
     pausaConversa = res.pausaConversa;
     D = dlg;
