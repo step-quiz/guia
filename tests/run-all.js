@@ -39,6 +39,23 @@ function visit(id, trail) {
 }
 for (const s of skills) visit(s.id, []);
 
+// recu: every skill's sabers are in the snapshot of recu's map, and every saber from 1r to 4t except reading
+// comprehension has at least one skill (content/recu.json).
+const recu = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "recu.json"), "utf8")).sabers;
+const sabers = new Set(recu.map((b) => b.id));
+const cobert = new Set(skills.flatMap((s) => s.recu || []));
+for (const s of skills) {
+  if (!(s.recu || []).length) fail(`${s.id}: needs at least one recu saber`);
+  for (const r of s.recu || []) if (!sabers.has(r)) fail(`${s.id}: recu saber ${r} is not in content/recu.json`);
+}
+for (const b of recu) if (b.sentit !== "lectora" && !cobert.has(b.id)) fail(`recu saber ${b.id} has no skill`);
+// The old code (version 1) reads the first 20 skills: they never change place.
+const PRIMERES = ["ent.recta", "ent.suma-resta", "ent.mult-div", "ent.prioritat", "ent.distributiva", "alg.traduir",
+  "alg.valor", "alg.reduir", "alg.parentesis", "alg.eq.solucio", "alg.eq1.un-pas", "alg.eq1.dos-passos",
+  "alg.eq1.dos-membres", "alg.eq1.parentesis", "alg.eq1.problemes", "alg.sis.solucio", "alg.sis.substitucio",
+  "alg.sis.reduccio", "alg.sis.grafic", "alg.sis.problemes"];
+PRIMERES.forEach((id, i) => { if (!skills[i] || skills[i].id !== id) fail(`skill ${i} must be ${id} (append-only)`); });
+
 // Error catalog: every code has its internal name and description, the message for the student, and the mapping
 // lists for repas tags and cb codes.
 const errs = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "errors.json"), "utf8")).errors;
@@ -51,7 +68,7 @@ if (errors.length) {
   console.error(errors.map((e) => "✗ " + e).join("\n"));
   process.exit(1);
 }
-console.log(`Tot correcte: ${skills.length} destreses, graf sense cicles; ${Object.keys(errs).length} codis d'error.`);
+console.log(`Tot correcte: ${skills.length} destreses, graf sense cicles, els ${recu.filter((b) => b.sentit !== "lectora").length} sabers de recu coberts; ${Object.keys(errs).length} codis d'error.`);
 require("./resources.js");
 require("./dialogs.js");
 require("./maqueta.js");

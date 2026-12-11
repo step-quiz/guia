@@ -39,8 +39,9 @@ Today «Torna a la Maryam» navigates the activity tab to `https://guia.step-qui
 Planned since the start (ARCHITECTURE.md §2–§3, table of resources), not wired yet:
 
 - **recu** (`step-quiz/recu`, read-only): not an activity. Its curricular map (`assets/js/mapa.js`, the department's
-  *Repartiment de continguts ESO 2025-26*) is the backbone of `content/skills.json`. To do: check that every skill
-  of the map for 1r–4t ESO that Maryam needs is in the graph (append-only), with its `recu` ids.
+  *Repartiment de continguts ESO 2025-26*) is the backbone of `content/skills.json`. ~~To do: check that every skill
+  of the map for 1r–4t ESO that Maryam needs is in the graph (append-only), with its `recu` ids.~~ Done in version 22
+  (128 skills, content/recu.json, ARCHITECTURE §3.1). Pending: David's review of the 108 new titles (artifact).
 - **calc** (calc.step-quiz.net, calculator fitxes): role `calc` — Maryam sends the student there when an error is a
   calculator error, or before a computation-heavy skill. No return button (like `llibre`): «Ho has fet?». To do:
   read its fitxes, add them to `content/resources.json` (URLs checked against its code), and the dialog turns.

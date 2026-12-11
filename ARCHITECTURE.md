@@ -114,7 +114,13 @@ checks its imports). `app.js` wires them.
 
 - `recu`: the backbone is `recu/assets/js/mapa.js` (the departmental *Repartiment de continguts ESO 2025-26*,
   course → sentit → saber). A tutor skill is a **finer** node inside one saber; every skill points to its saber(s), so
-  course-level reports and the teacher analyser [P2, later] can aggregate.
+  course-level reports and the teacher analyser [P2, later] can aggregate. **Since page version 22 (2026-12-11) the
+  graph covers recu's whole map from 1r to 4t**: 128 skills, 2–4 per saber, every saber except reading comprehension
+  (sentit «lectora», transversal) has at least one. `content/recu.json` is a snapshot of the map's sabers (id, curs,
+  sentit, titol); `tests/run-all.js` checks both directions. 4t: a skill shared by Matemàtiques A and B points to both
+  sabers (`4eso-apl-…` and `4eso-aca-…`); logarithms, trigonometry, variance, variations and Newton's binomial are B
+  only. Only the first 20 skills have resources and dialogs so far; the rest are the map Maryam will grow into.
+  The old code (version 1) reads only the first 20 (`SKILLS_V1` in `js/io/codec.js`): one bit per skill.
 - `domain`: coarse entry areas used by the first conversation ("aritmètica", "àlgebra", "mesura", "geometria",
   "estadística"…). The first diagnostic only chooses a domain and a starting node, never the whole map [D1].
 - Edges point to prerequisites. The graph is a DAG (test). Roots may be primary-level skills.
@@ -559,7 +565,7 @@ stepping aside, a result never counted twice, a forged one ignored); that script
 
 ## 11. Prototype content (draft, to be reviewed by David sentence by sentence)
 
-Skills (20), all inside `domain: "algebra"` except the integer roots. The table gives a working title; the reviewed
+Skills of the prototype (the first 20, the only ones with resources and dialogs), all inside `domain: "algebra"` except the integer roots; the other 108 cover recu's map (§3.1). The table gives a working title; the reviewed
 student-facing titles and the checks are in `content/skills.json`, which wins:
 
 | id | title | recu saber | prereq |

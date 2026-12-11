@@ -28,8 +28,11 @@ const FEELINGS = [null, "be", "encallat", "dificil", "facil"];
 
 /**
  * The catalogue the code refers to: skill ids in skills.json order, error codes in errors.json order, and every
- * distinct «tomorrow» phrase of the dialogs (defaults included), in order of appearance.
+ * distinct «tomorrow» phrase of the dialogs (defaults included), in order of appearance. Only the first SKILLS_V1
+ * skills: the code takes one bit per skill, so the 108 skills added on 2026-12-11 (recu's whole map) would make
+ * every code already in students' hands unreadable. This code is only read now (new codes are TM2, codiric.js).
  */
+export const SKILLS_V1 = 20;
 export function catalogue(skills, errors, dialogs) {
   if (errors.length > 127) throw new Error("codi: hi caben 127 codis d'error; cal una versió nova del codi");
   const plans = [];
@@ -43,7 +46,7 @@ export function catalogue(skills, errors, dialogs) {
   // Plans added after codes were already in students' hands go last, so that old codes keep their plan.
   for (const D of dialogs) add(D.defaults && D.defaults.noTime && D.defaults.noTime.tomorrow);
   if (plans.length > 255) throw new Error("codi: hi caben 255 plans; cal una versió nova del codi");
-  return { skills, errors, plans };
+  return { skills: skills.slice(0, SKILLS_V1), errors, plans };
 }
 
 /** Days since 2026-01-01 (kept within 0–65535, the 16 bits a day takes in the code). */

@@ -1,0 +1,473 @@
+{
+  "note": "Snapshot of the sabers of recu's curricular map (step-quiz/recu, assets/js/mapa.js: the department's «Repartiment de continguts ESO 2025-26»), taken on 2026-12-11. tests/run-all.js checks that every skill's recu id is here and that every saber except reading comprehension (sentit «lectora») has at least one skill. If recu's map changes, take the snapshot again.",
+  "sabers": [
+    {
+      "id": "1eso-lec",
+      "curs": "1eso",
+      "sentit": "lectora",
+      "titol": "Comprensió lectora matemàtica"
+    },
+    {
+      "id": "1eso-num-naturals",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "titol": "Nombres naturals"
+    },
+    {
+      "id": "1eso-num-divisibilitat",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "titol": "Divisibilitat"
+    },
+    {
+      "id": "1eso-num-decimals",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "titol": "Nombres decimals"
+    },
+    {
+      "id": "1eso-num-fraccions",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "titol": "Fraccions"
+    },
+    {
+      "id": "1eso-num-fracdec",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "titol": "Fraccions i decimals"
+    },
+    {
+      "id": "1eso-num-arrel",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "titol": "Arrel quadrada"
+    },
+    {
+      "id": "1eso-esp-elements",
+      "curs": "1eso",
+      "sentit": "espacial",
+      "titol": "Elements geomètrics al pla"
+    },
+    {
+      "id": "1eso-esp-angles",
+      "curs": "1eso",
+      "sentit": "espacial",
+      "titol": "Angles"
+    },
+    {
+      "id": "1eso-esp-poligons",
+      "curs": "1eso",
+      "sentit": "espacial",
+      "titol": "Polígons"
+    },
+    {
+      "id": "1eso-esp-triangles",
+      "curs": "1eso",
+      "sentit": "espacial",
+      "titol": "Triangles"
+    },
+    {
+      "id": "1eso-mes-magnituds",
+      "curs": "1eso",
+      "sentit": "mesura",
+      "titol": "Magnituds i unitats"
+    },
+    {
+      "id": "1eso-mes-escala",
+      "curs": "1eso",
+      "sentit": "mesura",
+      "titol": "Escala"
+    },
+    {
+      "id": "1eso-mes-perimetres",
+      "curs": "1eso",
+      "sentit": "mesura",
+      "titol": "Càlcul de perímetres"
+    },
+    {
+      "id": "1eso-mes-arees",
+      "curs": "1eso",
+      "sentit": "mesura",
+      "titol": "Càlcul d'àrees"
+    },
+    {
+      "id": "1eso-mes-angles",
+      "curs": "1eso",
+      "sentit": "mesura",
+      "titol": "Angles (mesura i càlcul)"
+    },
+    {
+      "id": "1eso-alg-llenguatge",
+      "curs": "1eso",
+      "sentit": "algebraic",
+      "titol": "Llenguatge algebraic"
+    },
+    {
+      "id": "1eso-alg-grafics",
+      "curs": "1eso",
+      "sentit": "algebraic",
+      "titol": "Gràfics i taules"
+    },
+    {
+      "id": "2eso-lec",
+      "curs": "2eso",
+      "sentit": "lectora",
+      "titol": "Comprensió lectora matemàtica"
+    },
+    {
+      "id": "2eso-num-divisibilitat",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "titol": "Divisibilitat"
+    },
+    {
+      "id": "2eso-num-fraccions",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "titol": "Fraccions"
+    },
+    {
+      "id": "2eso-num-percentatges",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "titol": "Percentatges"
+    },
+    {
+      "id": "2eso-num-enters",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "titol": "Nombres enters"
+    },
+    {
+      "id": "2eso-num-potencies",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "titol": "Potències"
+    },
+    {
+      "id": "2eso-esp-vocabulari",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "titol": "Vocabulari geomètric"
+    },
+    {
+      "id": "2eso-esp-poligons",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "titol": "Polígons"
+    },
+    {
+      "id": "2eso-esp-triangles",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "titol": "Triangles i teorema de Pitàgores"
+    },
+    {
+      "id": "2eso-esp-circumferencia",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "titol": "Circumferència i cercle"
+    },
+    {
+      "id": "2eso-esp-poliedres",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "titol": "Poliedres"
+    },
+    {
+      "id": "2eso-esp-revolucio",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "titol": "Cossos de revolució"
+    },
+    {
+      "id": "2eso-mes-arees",
+      "curs": "2eso",
+      "sentit": "mesura",
+      "titol": "Perímetres i àrees al pla"
+    },
+    {
+      "id": "2eso-mes-volums",
+      "curs": "2eso",
+      "sentit": "mesura",
+      "titol": "Àrees i volums a l'espai"
+    },
+    {
+      "id": "2eso-alg-placartesia",
+      "curs": "2eso",
+      "sentit": "algebraic",
+      "titol": "El pla cartesià"
+    },
+    {
+      "id": "2eso-alg-proporcionalitat",
+      "curs": "2eso",
+      "sentit": "algebraic",
+      "titol": "Proporcionalitat"
+    },
+    {
+      "id": "2eso-alg-llenguatge",
+      "curs": "2eso",
+      "sentit": "algebraic",
+      "titol": "Llenguatge algebraic"
+    },
+    {
+      "id": "2eso-alg-equacions",
+      "curs": "2eso",
+      "sentit": "algebraic",
+      "titol": "Equació de 1r grau"
+    },
+    {
+      "id": "2eso-est-variables",
+      "curs": "2eso",
+      "sentit": "estocastic",
+      "titol": "Variables estadístiques"
+    },
+    {
+      "id": "2eso-est-centralitzacio",
+      "curs": "2eso",
+      "sentit": "estocastic",
+      "titol": "Mesures de centralització"
+    },
+    {
+      "id": "3eso-lec",
+      "curs": "3eso",
+      "sentit": "lectora",
+      "titol": "Comprensió lectora matemàtica"
+    },
+    {
+      "id": "3eso-num-enters",
+      "curs": "3eso",
+      "sentit": "numeric",
+      "titol": "Nombres enters i potències"
+    },
+    {
+      "id": "3eso-num-cientifica",
+      "curs": "3eso",
+      "sentit": "numeric",
+      "titol": "Notació científica"
+    },
+    {
+      "id": "3eso-esp-semblanca",
+      "curs": "3eso",
+      "sentit": "espacial",
+      "titol": "Semblança i teorema de Tales"
+    },
+    {
+      "id": "3eso-esp-moviments",
+      "curs": "3eso",
+      "sentit": "espacial",
+      "titol": "Moviments al pla"
+    },
+    {
+      "id": "3eso-mes-semblanca",
+      "curs": "3eso",
+      "sentit": "mesura",
+      "titol": "Perímetres i àrees de figures semblants"
+    },
+    {
+      "id": "3eso-alg-lineal",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "titol": "Funció lineal i funció afí"
+    },
+    {
+      "id": "3eso-alg-llenguatge",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "titol": "Llenguatge algebraic"
+    },
+    {
+      "id": "3eso-alg-equacions",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "titol": "Equació de 1r grau"
+    },
+    {
+      "id": "3eso-alg-sistemes",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "titol": "Sistemes d'equacions de 1r grau"
+    },
+    {
+      "id": "3eso-alg-funcions",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "titol": "Estudi d'una funció"
+    },
+    {
+      "id": "3eso-est-aleatoris",
+      "curs": "3eso",
+      "sentit": "estocastic",
+      "titol": "Experiments aleatoris"
+    },
+    {
+      "id": "4eso-apl-lec",
+      "curs": "4eso-apl",
+      "sentit": "lectora",
+      "titol": "Comprensió lectora matemàtica"
+    },
+    {
+      "id": "4eso-apl-num-reals",
+      "curs": "4eso-apl",
+      "sentit": "numeric",
+      "titol": "El conjunt dels nombres reals"
+    },
+    {
+      "id": "4eso-apl-num-percentatge",
+      "curs": "4eso-apl",
+      "sentit": "numeric",
+      "titol": "Percentatge"
+    },
+    {
+      "id": "4eso-apl-esp-repas",
+      "curs": "4eso-apl",
+      "sentit": "espacial",
+      "titol": "Repàs previ: Pitàgores i semblança"
+    },
+    {
+      "id": "4eso-apl-alg-llenguatge",
+      "curs": "4eso-apl",
+      "sentit": "algebraic",
+      "titol": "Llenguatge algebraic i identitats"
+    },
+    {
+      "id": "4eso-apl-alg-equacio2",
+      "curs": "4eso-apl",
+      "sentit": "algebraic",
+      "titol": "Equació de 2n grau"
+    },
+    {
+      "id": "4eso-apl-alg-inequacions",
+      "curs": "4eso-apl",
+      "sentit": "algebraic",
+      "titol": "Inequacions de 1r grau"
+    },
+    {
+      "id": "4eso-apl-alg-quadratica",
+      "curs": "4eso-apl",
+      "sentit": "algebraic",
+      "titol": "Funció quadràtica"
+    },
+    {
+      "id": "4eso-apl-alg-inversa",
+      "curs": "4eso-apl",
+      "sentit": "algebraic",
+      "titol": "Magnituds inversament proporcionals"
+    },
+    {
+      "id": "4eso-apl-alg-exponencial",
+      "curs": "4eso-apl",
+      "sentit": "algebraic",
+      "titol": "Funció exponencial"
+    },
+    {
+      "id": "4eso-apl-est-variable",
+      "curs": "4eso-apl",
+      "sentit": "estocastic",
+      "titol": "Variable estadística quantitativa"
+    },
+    {
+      "id": "4eso-apl-est-combinatoria",
+      "curs": "4eso-apl",
+      "sentit": "estocastic",
+      "titol": "Combinatòria"
+    },
+    {
+      "id": "4eso-apl-est-probabilitat",
+      "curs": "4eso-apl",
+      "sentit": "estocastic",
+      "titol": "Probabilitat"
+    },
+    {
+      "id": "4eso-aca-lec",
+      "curs": "4eso-aca",
+      "sentit": "lectora",
+      "titol": "Comprensió lectora matemàtica"
+    },
+    {
+      "id": "4eso-aca-num-reals",
+      "curs": "4eso-aca",
+      "sentit": "numeric",
+      "titol": "El conjunt dels nombres reals"
+    },
+    {
+      "id": "4eso-aca-num-logaritmes",
+      "curs": "4eso-aca",
+      "sentit": "numeric",
+      "titol": "Logaritmes"
+    },
+    {
+      "id": "4eso-aca-num-percentatge",
+      "curs": "4eso-aca",
+      "sentit": "numeric",
+      "titol": "Percentatge"
+    },
+    {
+      "id": "4eso-aca-esp-repas",
+      "curs": "4eso-aca",
+      "sentit": "espacial",
+      "titol": "Repàs previ a la trigonometria"
+    },
+    {
+      "id": "4eso-aca-mes-trigonometria",
+      "curs": "4eso-aca",
+      "sentit": "mesura",
+      "titol": "Trigonometria"
+    },
+    {
+      "id": "4eso-aca-alg-llenguatge",
+      "curs": "4eso-aca",
+      "sentit": "algebraic",
+      "titol": "Llenguatge algebraic i identitats"
+    },
+    {
+      "id": "4eso-aca-alg-equacio2",
+      "curs": "4eso-aca",
+      "sentit": "algebraic",
+      "titol": "Equació de 2n grau"
+    },
+    {
+      "id": "4eso-aca-alg-inequacions",
+      "curs": "4eso-aca",
+      "sentit": "algebraic",
+      "titol": "Inequacions de 1r grau"
+    },
+    {
+      "id": "4eso-aca-alg-quadratica",
+      "curs": "4eso-aca",
+      "sentit": "algebraic",
+      "titol": "Funció quadràtica"
+    },
+    {
+      "id": "4eso-aca-alg-inversa",
+      "curs": "4eso-aca",
+      "sentit": "algebraic",
+      "titol": "Magnituds inversament proporcionals"
+    },
+    {
+      "id": "4eso-aca-alg-exponencial",
+      "curs": "4eso-aca",
+      "sentit": "algebraic",
+      "titol": "Funció exponencial i logarítmica"
+    },
+    {
+      "id": "4eso-aca-est-variable",
+      "curs": "4eso-aca",
+      "sentit": "estocastic",
+      "titol": "Variable estadística quantitativa"
+    },
+    {
+      "id": "4eso-aca-est-combinatoria",
+      "curs": "4eso-aca",
+      "sentit": "estocastic",
+      "titol": "Combinatòria"
+    },
+    {
+      "id": "4eso-aca-est-probabilitat",
+      "curs": "4eso-aca",
+      "sentit": "estocastic",
+      "titol": "Probabilitat"
+    }
+  ]
+}

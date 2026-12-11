@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "Prototype skill graph. Order is append-only: the continuation code encodes skills by their index in this list. 'title' is shown to the student verbatim; 'checks' are internal: each one says what mastering the skill means, and sibling activities (content/resources.json) must cover it.",
+  "note": "Skill graph. Order is append-only: the old continuation code (version 1) encodes skills by their index in this list, and reads only the first 20 (js/io/codec.js, SKILLS_V1). 'title' is shown to the student verbatim; 'checks' are internal: each one says what mastering the skill means, and sibling activities (content/resources.json) must cover it (only for the skills Maryam already works on). 'recu': the sabers of recu's curricular map (content/recu.json) the skill belongs to; every saber from 1r to 4t except reading comprehension has at least one skill (2026-12-11).",
   "skills": [
     {
       "id": "ent.recta",
@@ -98,6 +98,7 @@
       "curs": "3eso",
       "sentit": "algebraic",
       "recu": [
+        "1eso-alg-llenguatge",
         "2eso-alg-llenguatge",
         "3eso-alg-llenguatge"
       ],
@@ -133,6 +134,7 @@
       "curs": "3eso",
       "sentit": "algebraic",
       "recu": [
+        "2eso-alg-equacions",
         "3eso-alg-llenguatge"
       ],
       "prereq": [
@@ -151,6 +153,7 @@
       "curs": "3eso",
       "sentit": "algebraic",
       "recu": [
+        "2eso-alg-equacions",
         "3eso-alg-llenguatge"
       ],
       "prereq": [
@@ -170,6 +173,7 @@
       "curs": "3eso",
       "sentit": "algebraic",
       "recu": [
+        "2eso-alg-llenguatge",
         "3eso-alg-llenguatge"
       ],
       "prereq": [
@@ -188,6 +192,7 @@
       "curs": "3eso",
       "sentit": "algebraic",
       "recu": [
+        "2eso-alg-equacions",
         "3eso-alg-equacions"
       ],
       "prereq": [
@@ -208,6 +213,7 @@
       "curs": "3eso",
       "sentit": "algebraic",
       "recu": [
+        "2eso-alg-equacions",
         "3eso-alg-equacions"
       ],
       "prereq": [
@@ -227,6 +233,7 @@
       "curs": "3eso",
       "sentit": "algebraic",
       "recu": [
+        "2eso-alg-equacions",
         "3eso-alg-equacions"
       ],
       "prereq": [
@@ -246,6 +253,7 @@
       "curs": "3eso",
       "sentit": "algebraic",
       "recu": [
+        "2eso-alg-equacions",
         "3eso-alg-equacions"
       ],
       "prereq": [
@@ -265,6 +273,7 @@
       "curs": "3eso",
       "sentit": "algebraic",
       "recu": [
+        "2eso-alg-equacions",
         "3eso-alg-equacions"
       ],
       "prereq": [
@@ -368,6 +377,1952 @@
         "Triar les dues incògnites i plantejar el sistema d'un enunciat curt.",
         "Resoldre el sistema i donar la resposta amb les unitats.",
         "Comprovar que la solució té sentit en el context."
+      ]
+    },
+    {
+      "id": "nat.numeracio",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-naturals"
+      ],
+      "prereq": [],
+      "title": "El valor de cada xifra d'un nombre",
+      "checks": [
+        "Dir el valor d'una xifra segons la seva posició en un nombre de fins a nou xifres.",
+        "Ordenar nombres naturals grans i llegir-los en veu alta."
+      ]
+    },
+    {
+      "id": "nat.potencies",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-naturals"
+      ],
+      "prereq": [],
+      "title": "Potències de nombres naturals",
+      "checks": [
+        "Calcular potències de base i exponent naturals: 2⁵, 10⁴.",
+        "Escriure un producte de factors iguals com a potència, i al revés."
+      ]
+    },
+    {
+      "id": "nat.prioritat",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-naturals"
+      ],
+      "prereq": [
+        "nat.potencies"
+      ],
+      "title": "Operacions combinades amb nombres naturals",
+      "checks": [
+        "Calcular respectant l'ordre: parèntesis, potències, multiplicacions i divisions, sumes i restes.",
+        "Calcular una expressió amb parèntesis i una potència: 3 + 2 · (5 − 1)²."
+      ]
+    },
+    {
+      "id": "div.multiples",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-divisibilitat",
+        "2eso-num-divisibilitat"
+      ],
+      "prereq": [],
+      "title": "Múltiples i divisors",
+      "checks": [
+        "Dir si un nombre és múltiple o divisor d'un altre.",
+        "Escriure els primers múltiples d'un nombre i tots els seus divisors."
+      ]
+    },
+    {
+      "id": "div.criteris",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-divisibilitat"
+      ],
+      "prereq": [
+        "div.multiples"
+      ],
+      "title": "Criteris de divisibilitat",
+      "checks": [
+        "Saber si un nombre és divisible per 2, 3, 5 o 10 sense fer la divisió.",
+        "Completar una xifra que falta perquè un nombre sigui divisible per 3."
+      ]
+    },
+    {
+      "id": "div.primers",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-divisibilitat",
+        "2eso-num-divisibilitat"
+      ],
+      "prereq": [
+        "div.criteris",
+        "nat.potencies"
+      ],
+      "title": "Nombres primers i descomposició en factors",
+      "checks": [
+        "Distingir nombres primers i compostos fins a 100.",
+        "Descompondre un nombre en factors primers: 360 = 2³ · 3² · 5."
+      ]
+    },
+    {
+      "id": "div.mcd-mcm",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-divisibilitat",
+        "2eso-num-divisibilitat"
+      ],
+      "prereq": [
+        "div.primers"
+      ],
+      "title": "Màxim comú divisor i mínim comú múltiple",
+      "checks": [
+        "Calcular el mcd i el mcm de dos o tres nombres a partir de la descomposició.",
+        "Decidir si un problema es resol amb el mcd (repartir en grups iguals) o amb el mcm (tornar a coincidir)."
+      ]
+    },
+    {
+      "id": "dec.ordre",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-decimals"
+      ],
+      "prereq": [],
+      "title": "Ordenar nombres decimals i situar-los a la recta",
+      "checks": [
+        "Ordenar decimals amb un nombre diferent de xifres decimals (0,8 i 0,75).",
+        "Situar un decimal a la recta entre dues unitats."
+      ]
+    },
+    {
+      "id": "dec.operacions",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-decimals"
+      ],
+      "prereq": [
+        "dec.ordre"
+      ],
+      "title": "Operar amb nombres decimals",
+      "checks": [
+        "Sumar i restar decimals posant les comes una sota l'altra.",
+        "Multiplicar i dividir decimals, també per 10, 100 i 1000."
+      ]
+    },
+    {
+      "id": "dec.arrodonir",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-decimals"
+      ],
+      "prereq": [
+        "dec.ordre"
+      ],
+      "title": "Arrodonir i truncar nombres decimals",
+      "checks": [
+        "Arrodonir un decimal a les unitats, a les dècimes o a les centèsimes.",
+        "Distingir truncar d'arrodonir amb un mateix nombre."
+      ]
+    },
+    {
+      "id": "fra.concepte",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-fraccions",
+        "2eso-num-fraccions"
+      ],
+      "prereq": [],
+      "title": "Què és una fracció",
+      "checks": [
+        "Representar una fracció en un dibuix, i escriure la fracció de la part pintada.",
+        "Distingir fraccions pròpies i impròpies, i passar una impròpia a nombre mixt."
+      ]
+    },
+    {
+      "id": "fra.equivalents",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-fraccions",
+        "2eso-num-fraccions"
+      ],
+      "prereq": [
+        "fra.concepte",
+        "div.multiples"
+      ],
+      "title": "Fraccions equivalents i simplificar",
+      "checks": [
+        "Trobar fraccions equivalents a una de donada.",
+        "Simplificar una fracció fins a la fracció irreductible."
+      ]
+    },
+    {
+      "id": "fra.comparar",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-fraccions"
+      ],
+      "prereq": [
+        "fra.equivalents"
+      ],
+      "title": "Comparar i ordenar fraccions",
+      "checks": [
+        "Comparar dues fraccions amb el mateix denominador o amb el mateix numerador.",
+        "Ordenar fraccions reduint-les a comú denominador."
+      ]
+    },
+    {
+      "id": "fra.suma-mateix",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-fraccions"
+      ],
+      "prereq": [
+        "fra.concepte"
+      ],
+      "title": "Sumar i restar fraccions amb el mateix denominador",
+      "checks": [
+        "Sumar i restar fraccions amb el mateix denominador.",
+        "Sumar un nombre natural i una fracció: 2 + 3/5."
+      ]
+    },
+    {
+      "id": "fra.dun-nombre",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-fraccions",
+        "2eso-num-fraccions"
+      ],
+      "prereq": [
+        "fra.concepte"
+      ],
+      "title": "La fracció d'un nombre",
+      "checks": [
+        "Calcular una fracció d'una quantitat: els 3/4 de 60.",
+        "Resoldre un problema en què es pren una fracció d'una quantitat i es calcula el que queda."
+      ]
+    },
+    {
+      "id": "fra.decimal",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-fracdec"
+      ],
+      "prereq": [
+        "fra.concepte",
+        "dec.operacions"
+      ],
+      "title": "Passar d'una fracció a un decimal i al revés",
+      "checks": [
+        "Escriure una fracció com a decimal fent la divisió, i dir si el decimal és exacte o periòdic.",
+        "Escriure un decimal exacte com a fracció i simplificar-la."
+      ]
+    },
+    {
+      "id": "arr.quadrada",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-arrel"
+      ],
+      "prereq": [
+        "nat.potencies"
+      ],
+      "title": "Quadrats perfectes i arrel quadrada",
+      "checks": [
+        "Reconèixer els quadrats perfectes fins a 400 i dir-ne l'arrel.",
+        "Dir entre quins dos nombres naturals és l'arrel d'un nombre que no és quadrat perfecte."
+      ]
+    },
+    {
+      "id": "geo.elements",
+      "domain": "geometria",
+      "curs": "1eso",
+      "sentit": "espacial",
+      "recu": [
+        "1eso-esp-elements"
+      ],
+      "prereq": [],
+      "title": "Punts, rectes, segments i angles",
+      "checks": [
+        "Distingir recta, semirecta i segment, i rectes paral·leles, secants i perpendiculars.",
+        "Anomenar els elements de la circumferència: centre, radi, diàmetre, corda i arc."
+      ]
+    },
+    {
+      "id": "geo.angles-tipus",
+      "domain": "geometria",
+      "curs": "1eso",
+      "sentit": "espacial",
+      "recu": [
+        "1eso-esp-angles",
+        "1eso-mes-angles"
+      ],
+      "prereq": [
+        "geo.elements"
+      ],
+      "title": "Tipus d'angles i el transportador",
+      "checks": [
+        "Classificar un angle en agut, recte, obtús, pla, convex o còncau.",
+        "Mesurar i dibuixar un angle amb el transportador."
+      ]
+    },
+    {
+      "id": "geo.angles-relacions",
+      "domain": "geometria",
+      "curs": "1eso",
+      "sentit": "espacial",
+      "recu": [
+        "1eso-esp-angles",
+        "1eso-mes-angles"
+      ],
+      "prereq": [
+        "geo.angles-tipus"
+      ],
+      "title": "Angles complementaris, suplementaris i oposats",
+      "checks": [
+        "Calcular el complementari i el suplementari d'un angle.",
+        "Trobar els quatre angles que formen dues rectes secants si se'n coneix un."
+      ]
+    },
+    {
+      "id": "geo.poligons",
+      "domain": "geometria",
+      "curs": "1eso",
+      "sentit": "espacial",
+      "recu": [
+        "1eso-esp-poligons",
+        "2eso-esp-poligons"
+      ],
+      "prereq": [
+        "geo.elements"
+      ],
+      "title": "Polígons i els seus elements",
+      "checks": [
+        "Identificar els vèrtexs, els costats, les diagonals i els angles interiors d'un polígon.",
+        "Anomenar un polígon pel nombre de costats i reconèixer si és regular.",
+        "Distingir polígons convexos i còncaus."
+      ]
+    },
+    {
+      "id": "geo.triangles",
+      "domain": "geometria",
+      "curs": "1eso",
+      "sentit": "espacial",
+      "recu": [
+        "1eso-esp-triangles",
+        "2eso-esp-poligons"
+      ],
+      "prereq": [
+        "geo.poligons"
+      ],
+      "title": "Classificar triangles",
+      "checks": [
+        "Classificar un triangle segons els costats i segons els angles.",
+        "Decidir si tres longituds poden formar un triangle."
+      ]
+    },
+    {
+      "id": "geo.angles-triangle",
+      "domain": "geometria",
+      "curs": "1eso",
+      "sentit": "espacial",
+      "recu": [
+        "1eso-esp-triangles",
+        "1eso-mes-angles"
+      ],
+      "prereq": [
+        "geo.angles-relacions",
+        "geo.triangles"
+      ],
+      "title": "Els angles d'un triangle i d'un quadrilàter",
+      "checks": [
+        "Calcular l'angle que falta en un triangle, sabent que els tres sumen 180°.",
+        "Calcular l'angle que falta en un quadrilàter, sabent que els quatre sumen 360°."
+      ]
+    },
+    {
+      "id": "mes.unitats",
+      "domain": "mesura",
+      "curs": "1eso",
+      "sentit": "mesura",
+      "recu": [
+        "1eso-mes-magnituds"
+      ],
+      "prereq": [
+        "dec.operacions"
+      ],
+      "title": "Unitats de longitud, massa i capacitat",
+      "checks": [
+        "Passar d'una unitat a una altra: km, m, cm i mm; kg i g; l i ml.",
+        "Triar la unitat adequada per mesurar una cosa."
+      ]
+    },
+    {
+      "id": "mes.superficie",
+      "domain": "mesura",
+      "curs": "1eso",
+      "sentit": "mesura",
+      "recu": [
+        "1eso-mes-magnituds",
+        "1eso-mes-arees"
+      ],
+      "prereq": [
+        "mes.unitats"
+      ],
+      "title": "Unitats de superfície",
+      "checks": [
+        "Passar de m² a dm² o cm², i al revés, sabent que cada pas multiplica o divideix per 100.",
+        "Fer-se una idea de la mida d'un metre quadrat."
+      ]
+    },
+    {
+      "id": "mes.escala",
+      "domain": "mesura",
+      "curs": "1eso",
+      "sentit": "mesura",
+      "recu": [
+        "1eso-mes-escala"
+      ],
+      "prereq": [
+        "mes.unitats"
+      ],
+      "title": "Escales de plànols i mapes",
+      "checks": [
+        "Calcular una distància real a partir d'un mapa i la seva escala.",
+        "Calcular la mida al plànol d'una distància real, i triar una escala adequada."
+      ]
+    },
+    {
+      "id": "mes.perimetres",
+      "domain": "mesura",
+      "curs": "1eso",
+      "sentit": "mesura",
+      "recu": [
+        "1eso-mes-perimetres",
+        "2eso-mes-arees"
+      ],
+      "prereq": [
+        "geo.poligons",
+        "mes.unitats"
+      ],
+      "title": "Perímetres",
+      "checks": [
+        "Calcular el perímetre d'un quadrat, d'un rectangle i d'un polígon regular.",
+        "Calcular la longitud d'una circumferència: L = 2πr."
+      ]
+    },
+    {
+      "id": "mes.arees-basiques",
+      "domain": "mesura",
+      "curs": "1eso",
+      "sentit": "mesura",
+      "recu": [
+        "1eso-mes-arees",
+        "2eso-mes-arees"
+      ],
+      "prereq": [
+        "mes.superficie"
+      ],
+      "title": "Àrees del quadrat, del rectangle i del triangle",
+      "checks": [
+        "Calcular l'àrea d'un quadrat, d'un rectangle i d'un triangle.",
+        "Triar la base i l'altura correctes d'un triangle."
+      ]
+    },
+    {
+      "id": "mes.arees-cercle",
+      "domain": "mesura",
+      "curs": "1eso",
+      "sentit": "mesura",
+      "recu": [
+        "1eso-mes-arees",
+        "2eso-mes-arees"
+      ],
+      "prereq": [
+        "mes.perimetres",
+        "mes.superficie"
+      ],
+      "title": "Àrea del cercle",
+      "checks": [
+        "Calcular l'àrea d'un cercle: A = πr².",
+        "Distingir quan cal la longitud de la circumferència i quan l'àrea del cercle."
+      ]
+    },
+    {
+      "id": "mes.arees-compostes",
+      "domain": "mesura",
+      "curs": "1eso",
+      "sentit": "mesura",
+      "recu": [
+        "1eso-mes-arees"
+      ],
+      "prereq": [
+        "mes.arees-basiques",
+        "mes.arees-cercle"
+      ],
+      "title": "Àrees de figures compostes",
+      "checks": [
+        "Descompondre una figura en rectangles, triangles i trossos de cercle, i sumar-ne les àrees.",
+        "Calcular una àrea restant una figura d'una altra: un marc, una corona circular."
+      ]
+    },
+    {
+      "id": "fun.grafics",
+      "domain": "algebra",
+      "curs": "1eso",
+      "sentit": "algebraic",
+      "recu": [
+        "1eso-alg-grafics"
+      ],
+      "prereq": [],
+      "title": "Llegir gràfics i taules",
+      "checks": [
+        "Llegir valors en un gràfic de línies o de barres i en una taula.",
+        "Descobrir la regla d'una taula de valors i continuar-la."
+      ]
+    },
+    {
+      "id": "ent.oposat",
+      "domain": "aritmetica",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-enters"
+      ],
+      "prereq": [
+        "ent.recta"
+      ],
+      "title": "Oposat i valor absolut d'un nombre enter",
+      "checks": [
+        "Escriure l'oposat d'un enter.",
+        "Calcular el valor absolut d'un enter i entendre'l com la distància al 0."
+      ]
+    },
+    {
+      "id": "pct.concepte",
+      "domain": "aritmetica",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-percentatges",
+        "4eso-apl-num-reals",
+        "4eso-aca-num-reals"
+      ],
+      "prereq": [
+        "fra.decimal"
+      ],
+      "title": "Fracció, decimal i percentatge",
+      "checks": [
+        "Passar d'un percentatge a fracció i a decimal, i al revés: 25 % = 1/4 = 0,25.",
+        "Representar un percentatge en un dibuix, i entendre els percentatges més grans que 100 %."
+      ]
+    },
+    {
+      "id": "pct.calcul",
+      "domain": "aritmetica",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-percentatges"
+      ],
+      "prereq": [
+        "pct.concepte",
+        "fra.dun-nombre"
+      ],
+      "title": "Calcular percentatges",
+      "checks": [
+        "Calcular un percentatge d'una quantitat: el 15 % de 80.",
+        "Calcular quin percentatge representa una part del total."
+      ]
+    },
+    {
+      "id": "fra.comu-denominador",
+      "domain": "aritmetica",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-fraccions"
+      ],
+      "prereq": [
+        "fra.suma-mateix",
+        "fra.equivalents",
+        "div.mcd-mcm"
+      ],
+      "title": "Sumar i restar fraccions amb denominadors diferents",
+      "checks": [
+        "Reduir fraccions a comú denominador amb el mcm.",
+        "Sumar i restar fraccions amb denominadors diferents i simplificar el resultat."
+      ]
+    },
+    {
+      "id": "fra.mult-div",
+      "domain": "aritmetica",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-fraccions"
+      ],
+      "prereq": [
+        "fra.equivalents"
+      ],
+      "title": "Multiplicar i dividir fraccions",
+      "checks": [
+        "Multiplicar dues fraccions i simplificar el resultat.",
+        "Dividir dues fraccions."
+      ]
+    },
+    {
+      "id": "fra.combinades",
+      "domain": "aritmetica",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-fraccions"
+      ],
+      "prereq": [
+        "fra.comu-denominador",
+        "fra.mult-div",
+        "nat.prioritat"
+      ],
+      "title": "Operacions combinades amb fraccions",
+      "checks": [
+        "Calcular una expressió amb fraccions respectant la prioritat de les operacions.",
+        "Calcular una expressió amb fraccions i parèntesis."
+      ]
+    },
+    {
+      "id": "pot.enteres",
+      "domain": "aritmetica",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-potencies",
+        "3eso-num-enters"
+      ],
+      "prereq": [
+        "nat.potencies",
+        "ent.mult-div"
+      ],
+      "title": "Potències de nombres enters i de fraccions",
+      "checks": [
+        "Calcular potències de base negativa i saber-ne el signe: (−2)³, (−3)².",
+        "Distingir (−3)² de −3².",
+        "Calcular potències d'una fracció: (2/3)³."
+      ]
+    },
+    {
+      "id": "pot.propietats",
+      "domain": "aritmetica",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-potencies",
+        "3eso-num-enters"
+      ],
+      "prereq": [
+        "pot.enteres"
+      ],
+      "title": "Propietats de les potències",
+      "checks": [
+        "Multiplicar i dividir potències de la mateixa base.",
+        "Calcular la potència d'una potència i la potència d'un producte."
+      ]
+    },
+    {
+      "id": "geo.cossos",
+      "domain": "geometria",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "recu": [
+        "2eso-esp-vocabulari"
+      ],
+      "prereq": [
+        "geo.poligons"
+      ],
+      "title": "Cossos geomètrics: vocabulari",
+      "checks": [
+        "Distingir poliedres i cossos de revolució.",
+        "Identificar els vèrtexs, les arestes i les cares d'un poliedre."
+      ]
+    },
+    {
+      "id": "geo.quadrilaters",
+      "domain": "geometria",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "recu": [
+        "2eso-esp-poligons"
+      ],
+      "prereq": [
+        "geo.poligons"
+      ],
+      "title": "Classificar quadrilàters",
+      "checks": [
+        "Distingir paral·lelogram, rectangle, rombe, quadrat, trapezi i trapezoide.",
+        "Reconèixer com són els costats, els angles i les diagonals de cada quadrilàter."
+      ]
+    },
+    {
+      "id": "geo.altures",
+      "domain": "geometria",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "recu": [
+        "2eso-esp-triangles"
+      ],
+      "prereq": [
+        "geo.triangles"
+      ],
+      "title": "Altures d'un triangle",
+      "checks": [
+        "Dibuixar l'altura d'un triangle sobre un costat i marcar-ne el peu.",
+        "Dibuixar l'altura d'un triangle obtusangle, quan el peu queda fora del costat."
+      ]
+    },
+    {
+      "id": "geo.pitagores",
+      "domain": "geometria",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "recu": [
+        "2eso-esp-triangles",
+        "4eso-apl-esp-repas",
+        "4eso-aca-esp-repas"
+      ],
+      "prereq": [
+        "arr.quadrada",
+        "geo.triangles"
+      ],
+      "title": "El teorema de Pitàgores",
+      "checks": [
+        "Identificar els catets i la hipotenusa d'un triangle rectangle.",
+        "Calcular la hipotenusa o un catet amb el teorema de Pitàgores.",
+        "Decidir si un triangle és rectangle a partir dels seus costats."
+      ]
+    },
+    {
+      "id": "geo.pitagores-problemes",
+      "domain": "geometria",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "recu": [
+        "2eso-esp-triangles"
+      ],
+      "prereq": [
+        "geo.pitagores",
+        "geo.altures"
+      ],
+      "title": "Problemes amb el teorema de Pitàgores",
+      "checks": [
+        "Trobar el triangle rectangle amagat en una figura: la diagonal d'un rectangle, l'altura d'un triangle isòsceles.",
+        "Resoldre un problema de context: una escala recolzada en una paret."
+      ]
+    },
+    {
+      "id": "geo.circumferencia",
+      "domain": "geometria",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "recu": [
+        "2eso-esp-circumferencia",
+        "4eso-apl-esp-repas",
+        "4eso-aca-esp-repas"
+      ],
+      "prereq": [
+        "geo.elements",
+        "geo.poligons"
+      ],
+      "title": "Circumferència, cercle i polígons inscrits",
+      "checks": [
+        "Distingir radi, diàmetre, corda i arc.",
+        "Calcular l'angle central d'un polígon regular inscrit en una circumferència."
+      ]
+    },
+    {
+      "id": "geo.poliedres",
+      "domain": "geometria",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "recu": [
+        "2eso-esp-poliedres"
+      ],
+      "prereq": [
+        "geo.cossos"
+      ],
+      "title": "Poliedres i fórmula d'Euler",
+      "checks": [
+        "Comprovar la fórmula d'Euler, C + V = A + 2, en un poliedre.",
+        "Reconèixer els cinc poliedres regulars i el desenvolupament pla d'un poliedre."
+      ]
+    },
+    {
+      "id": "geo.revolucio",
+      "domain": "geometria",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "recu": [
+        "2eso-esp-revolucio"
+      ],
+      "prereq": [
+        "geo.cossos"
+      ],
+      "title": "Cilindre, con i esfera",
+      "checks": [
+        "Identificar la base, l'altura i la generatriu d'un cilindre i d'un con.",
+        "Reconèixer el desenvolupament pla d'un cilindre i d'un con."
+      ]
+    },
+    {
+      "id": "mes.arees-quadrilaters",
+      "domain": "mesura",
+      "curs": "2eso",
+      "sentit": "mesura",
+      "recu": [
+        "2eso-mes-arees"
+      ],
+      "prereq": [
+        "mes.arees-basiques",
+        "geo.quadrilaters"
+      ],
+      "title": "Àrees del rombe, del paral·lelogram i del trapezi",
+      "checks": [
+        "Calcular l'àrea d'un rombe amb les diagonals.",
+        "Calcular l'àrea d'un paral·lelogram i d'un trapezi."
+      ]
+    },
+    {
+      "id": "mes.arees-cossos",
+      "domain": "mesura",
+      "curs": "2eso",
+      "sentit": "mesura",
+      "recu": [
+        "2eso-mes-volums"
+      ],
+      "prereq": [
+        "mes.arees-basiques",
+        "mes.arees-cercle",
+        "geo.poliedres",
+        "geo.revolucio"
+      ],
+      "title": "Àrea de les cares d'un cos",
+      "checks": [
+        "Calcular l'àrea total d'un cub i d'un ortoedre.",
+        "Calcular l'àrea lateral i total d'un cilindre a partir del desenvolupament pla."
+      ]
+    },
+    {
+      "id": "mes.volums",
+      "domain": "mesura",
+      "curs": "2eso",
+      "sentit": "mesura",
+      "recu": [
+        "2eso-mes-volums"
+      ],
+      "prereq": [
+        "mes.arees-basiques",
+        "mes.arees-cercle"
+      ],
+      "title": "Volums del cub, de l'ortoedre i del cilindre",
+      "checks": [
+        "Passar entre m³, dm³, cm³ i litres.",
+        "Calcular el volum d'un cub, d'un ortoedre i d'un cilindre."
+      ]
+    },
+    {
+      "id": "mes.volums-piramide",
+      "domain": "mesura",
+      "curs": "2eso",
+      "sentit": "mesura",
+      "recu": [
+        "2eso-mes-volums"
+      ],
+      "prereq": [
+        "mes.volums"
+      ],
+      "title": "Volums de la piràmide i del con",
+      "checks": [
+        "Calcular el volum d'una piràmide i d'un con com un terç del prisma o del cilindre.",
+        "Calcular el volum d'un cos fet de dues peces: un cilindre amb un con a sobre."
+      ]
+    },
+    {
+      "id": "fun.pla-cartesia",
+      "domain": "algebra",
+      "curs": "2eso",
+      "sentit": "algebraic",
+      "recu": [
+        "2eso-alg-placartesia",
+        "4eso-apl-esp-repas",
+        "4eso-aca-esp-repas"
+      ],
+      "prereq": [
+        "ent.recta"
+      ],
+      "title": "El pla cartesià",
+      "checks": [
+        "Llegir les coordenades d'un punt i dibuixar un punt donat, als quatre quadrants.",
+        "Dir en quin quadrant és un punt mirant els signes de les coordenades."
+      ]
+    },
+    {
+      "id": "fun.proporcionalitat",
+      "domain": "algebra",
+      "curs": "2eso",
+      "sentit": "algebraic",
+      "recu": [
+        "2eso-alg-proporcionalitat"
+      ],
+      "prereq": [
+        "fra.equivalents"
+      ],
+      "title": "Magnituds directament proporcionals",
+      "checks": [
+        "Decidir si dues magnituds són directament proporcionals a partir d'una taula.",
+        "Resoldre un problema de proporcionalitat directa."
+      ]
+    },
+    {
+      "id": "fun.lineal",
+      "domain": "algebra",
+      "curs": "2eso",
+      "sentit": "algebraic",
+      "recu": [
+        "2eso-alg-proporcionalitat",
+        "3eso-alg-lineal"
+      ],
+      "prereq": [
+        "fun.proporcionalitat",
+        "fun.pla-cartesia"
+      ],
+      "title": "La recta y = mx",
+      "checks": [
+        "Fer la taula de valors de y = mx i dibuixar-ne la recta.",
+        "Trobar el valor de m a partir d'un punt de la recta."
+      ]
+    },
+    {
+      "id": "alg.vocabulari",
+      "domain": "algebra",
+      "curs": "2eso",
+      "sentit": "algebraic",
+      "recu": [
+        "2eso-alg-llenguatge",
+        "3eso-alg-llenguatge"
+      ],
+      "prereq": [],
+      "title": "Les paraules de les equacions",
+      "checks": [
+        "Distingir una equació d'una identitat.",
+        "Dir els membres, els termes, la incògnita i el grau d'una equació."
+      ]
+    },
+    {
+      "id": "alg.patrons",
+      "domain": "algebra",
+      "curs": "2eso",
+      "sentit": "algebraic",
+      "recu": [
+        "2eso-alg-llenguatge",
+        "4eso-apl-alg-llenguatge",
+        "4eso-aca-alg-llenguatge"
+      ],
+      "prereq": [
+        "alg.traduir",
+        "fun.grafics"
+      ],
+      "title": "Trobar la fórmula d'un patró",
+      "checks": [
+        "Continuar una sèrie de figures i dir quantes peces té la figura 10.",
+        "Escriure l'expressió de la figura n d'un patró o d'una taula."
+      ]
+    },
+    {
+      "id": "est.variables",
+      "domain": "estadistica",
+      "curs": "2eso",
+      "sentit": "estocastic",
+      "recu": [
+        "2eso-est-variables",
+        "4eso-apl-est-variable",
+        "4eso-aca-est-variable"
+      ],
+      "prereq": [],
+      "title": "Població, mostra i tipus de variables",
+      "checks": [
+        "Distingir població i mostra.",
+        "Classificar una variable en qualitativa o quantitativa, i en discreta o contínua."
+      ]
+    },
+    {
+      "id": "est.frequencies",
+      "domain": "estadistica",
+      "curs": "2eso",
+      "sentit": "estocastic",
+      "recu": [
+        "2eso-est-variables"
+      ],
+      "prereq": [
+        "est.variables",
+        "fra.decimal"
+      ],
+      "title": "Taula de freqüències",
+      "checks": [
+        "Fer la taula de freqüències absolutes i relatives d'unes dades.",
+        "Calcular les freqüències acumulades i els percentatges."
+      ]
+    },
+    {
+      "id": "est.grafics",
+      "domain": "estadistica",
+      "curs": "2eso",
+      "sentit": "estocastic",
+      "recu": [
+        "2eso-est-variables",
+        "4eso-apl-num-percentatge",
+        "4eso-aca-num-percentatge"
+      ],
+      "prereq": [
+        "est.frequencies",
+        "geo.angles-tipus"
+      ],
+      "title": "Gràfic de barres i diagrama de sectors",
+      "checks": [
+        "Fer i llegir un gràfic de barres.",
+        "Calcular els graus de cada sector i dibuixar un diagrama de sectors."
+      ]
+    },
+    {
+      "id": "est.mitjana",
+      "domain": "estadistica",
+      "curs": "2eso",
+      "sentit": "estocastic",
+      "recu": [
+        "2eso-est-centralitzacio",
+        "4eso-apl-est-variable",
+        "4eso-aca-est-variable"
+      ],
+      "prereq": [
+        "dec.operacions"
+      ],
+      "title": "La mitjana",
+      "checks": [
+        "Calcular la mitjana d'unes dades.",
+        "Calcular la mitjana a partir d'una taula de freqüències."
+      ]
+    },
+    {
+      "id": "est.mediana",
+      "domain": "estadistica",
+      "curs": "2eso",
+      "sentit": "estocastic",
+      "recu": [
+        "2eso-est-centralitzacio"
+      ],
+      "prereq": [
+        "est.variables"
+      ],
+      "title": "La mediana i els quartils",
+      "checks": [
+        "Ordenar les dades i trobar la mediana, amb un nombre parell o senar de dades.",
+        "Trobar el primer i el tercer quartil."
+      ]
+    },
+    {
+      "id": "est.ponderada",
+      "domain": "estadistica",
+      "curs": "2eso",
+      "sentit": "estocastic",
+      "recu": [
+        "2eso-est-centralitzacio",
+        "4eso-apl-num-percentatge",
+        "4eso-aca-num-percentatge"
+      ],
+      "prereq": [
+        "est.mitjana"
+      ],
+      "title": "La mitjana ponderada",
+      "checks": [
+        "Calcular una nota final quan cada part té un pes diferent.",
+        "Explicar per què la mitjana ponderada no és la mitjana dels valors."
+      ]
+    },
+    {
+      "id": "pot.exponent-negatiu",
+      "domain": "aritmetica",
+      "curs": "3eso",
+      "sentit": "numeric",
+      "recu": [
+        "3eso-num-enters",
+        "4eso-apl-num-reals",
+        "4eso-aca-num-reals"
+      ],
+      "prereq": [
+        "pot.propietats",
+        "fra.mult-div"
+      ],
+      "title": "Potències amb exponent zero i negatiu",
+      "checks": [
+        "Saber que a⁰ = 1.",
+        "Escriure una potència d'exponent negatiu com a fracció: 2⁻³ = 1/8."
+      ]
+    },
+    {
+      "id": "num.cientifica",
+      "domain": "aritmetica",
+      "curs": "3eso",
+      "sentit": "numeric",
+      "recu": [
+        "3eso-num-cientifica"
+      ],
+      "prereq": [
+        "pot.exponent-negatiu"
+      ],
+      "title": "Escriure en notació científica",
+      "checks": [
+        "Calcular potències de 10 amb exponent positiu i negatiu.",
+        "Passar un nombre molt gran o molt petit a notació científica, i al revés."
+      ]
+    },
+    {
+      "id": "num.cientifica-operar",
+      "domain": "aritmetica",
+      "curs": "3eso",
+      "sentit": "numeric",
+      "recu": [
+        "3eso-num-cientifica"
+      ],
+      "prereq": [
+        "num.cientifica",
+        "dec.arrodonir"
+      ],
+      "title": "Operar en notació científica",
+      "checks": [
+        "Multiplicar i dividir nombres en notació científica.",
+        "Arrodonir i comparar nombres en notació científica."
+      ]
+    },
+    {
+      "id": "alg.eq1.denominadors",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-equacions"
+      ],
+      "prereq": [
+        "alg.eq1.parentesis",
+        "fra.comu-denominador"
+      ],
+      "title": "Equacions (nivell 5)",
+      "checks": [
+        "Treure denominadors multiplicant els dos membres pel mcm.",
+        "Resoldre una equació amb un denominador sota un binomi, (x − 1)/3, posant-lo entre parèntesis.",
+        "Canviar tots els signes d'un numerador quan hi ha un menys davant de la fracció."
+      ]
+    },
+    {
+      "id": "geo.tales",
+      "domain": "geometria",
+      "curs": "3eso",
+      "sentit": "espacial",
+      "recu": [
+        "3eso-esp-semblanca"
+      ],
+      "prereq": [
+        "fun.proporcionalitat"
+      ],
+      "title": "El teorema de Tales",
+      "checks": [
+        "Reconèixer triangles en posició de Tales.",
+        "Calcular un segment desconegut amb el teorema de Tales."
+      ]
+    },
+    {
+      "id": "geo.semblanca",
+      "domain": "geometria",
+      "curs": "3eso",
+      "sentit": "espacial",
+      "recu": [
+        "3eso-esp-semblanca",
+        "4eso-apl-esp-repas",
+        "4eso-aca-esp-repas"
+      ],
+      "prereq": [
+        "geo.tales"
+      ],
+      "title": "Figures semblants",
+      "checks": [
+        "Decidir si dos triangles són semblants.",
+        "Calcular la raó de semblança i un costat desconegut.",
+        "Resoldre un problema d'ombres o d'altures amb triangles semblants."
+      ]
+    },
+    {
+      "id": "mes.semblanca",
+      "domain": "mesura",
+      "curs": "3eso",
+      "sentit": "mesura",
+      "recu": [
+        "3eso-mes-semblanca"
+      ],
+      "prereq": [
+        "geo.semblanca",
+        "mes.arees-basiques"
+      ],
+      "title": "Perímetres i àrees de figures semblants",
+      "checks": [
+        "Saber que si la raó de semblança és k, els perímetres es multipliquen per k.",
+        "Saber que les àrees es multipliquen per k²."
+      ]
+    },
+    {
+      "id": "geo.vectors",
+      "domain": "geometria",
+      "curs": "3eso",
+      "sentit": "espacial",
+      "recu": [
+        "3eso-esp-moviments"
+      ],
+      "prereq": [
+        "fun.pla-cartesia",
+        "geo.pitagores"
+      ],
+      "title": "Vectors al pla",
+      "checks": [
+        "Calcular les coordenades d'un vector a partir de l'origen i l'extrem.",
+        "Dir el mòdul, la direcció i el sentit d'un vector."
+      ]
+    },
+    {
+      "id": "geo.moviments",
+      "domain": "geometria",
+      "curs": "3eso",
+      "sentit": "espacial",
+      "recu": [
+        "3eso-esp-moviments"
+      ],
+      "prereq": [
+        "geo.vectors",
+        "geo.angles-tipus"
+      ],
+      "title": "Translacions, girs i simetries",
+      "checks": [
+        "Traslladar una figura amb un vector.",
+        "Girar una figura un angle al voltant d'un punt.",
+        "Fer la simetria d'una figura respecte d'un eix i respecte d'un punt."
+      ]
+    },
+    {
+      "id": "fun.afi",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-lineal"
+      ],
+      "prereq": [
+        "fun.lineal",
+        "alg.valor"
+      ],
+      "title": "La recta y = mx + n",
+      "checks": [
+        "Dibuixar la recta y = mx + n amb una taula de valors.",
+        "Llegir el pendent i l'ordenada a l'origen.",
+        "Reconèixer rectes paral·leles pel pendent."
+      ]
+    },
+    {
+      "id": "fun.equacio-recta",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-lineal"
+      ],
+      "prereq": [
+        "fun.afi",
+        "alg.eq1.dos-passos"
+      ],
+      "title": "Trobar l'equació d'una recta",
+      "checks": [
+        "Trobar l'equació d'una recta que passa per dos punts.",
+        "Trobar l'equació d'una recta coneixent-ne el pendent i un punt."
+      ]
+    },
+    {
+      "id": "fun.concepte",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-funcions"
+      ],
+      "prereq": [
+        "fun.grafics",
+        "fun.pla-cartesia"
+      ],
+      "title": "Què és una funció",
+      "checks": [
+        "Decidir si una gràfica o una taula és una funció.",
+        "Dir quina és la variable independent i quina la dependent.",
+        "Passar d'un text a una taula, a una gràfica o a una fórmula."
+      ]
+    },
+    {
+      "id": "fun.estudi",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-funcions"
+      ],
+      "prereq": [
+        "fun.concepte"
+      ],
+      "title": "Estudiar una funció a partir de la gràfica",
+      "checks": [
+        "Trobar el domini d'una funció a la gràfica.",
+        "Dir on creix i on decreix, i trobar els màxims i els mínims.",
+        "Trobar els punts de tall amb els eixos."
+      ]
+    },
+    {
+      "id": "prob.experiments",
+      "domain": "estadistica",
+      "curs": "3eso",
+      "sentit": "estocastic",
+      "recu": [
+        "3eso-est-aleatoris"
+      ],
+      "prereq": [],
+      "title": "Experiments aleatoris",
+      "checks": [
+        "Escriure l'espai mostral d'un experiment aleatori.",
+        "Distingir esdeveniment elemental, segur, impossible i contrari."
+      ]
+    },
+    {
+      "id": "prob.laplace",
+      "domain": "estadistica",
+      "curs": "3eso",
+      "sentit": "estocastic",
+      "recu": [
+        "3eso-est-aleatoris",
+        "4eso-apl-est-probabilitat",
+        "4eso-aca-est-probabilitat"
+      ],
+      "prereq": [
+        "prob.experiments",
+        "fra.equivalents"
+      ],
+      "title": "La regla de Laplace",
+      "checks": [
+        "Calcular una probabilitat com a casos favorables entre casos possibles.",
+        "Calcular la probabilitat de l'esdeveniment contrari: 1 − p."
+      ]
+    },
+    {
+      "id": "prob.taules-arbres",
+      "domain": "estadistica",
+      "curs": "3eso",
+      "sentit": "estocastic",
+      "recu": [
+        "3eso-est-aleatoris",
+        "4eso-apl-est-probabilitat",
+        "4eso-aca-est-probabilitat"
+      ],
+      "prereq": [
+        "prob.laplace"
+      ],
+      "title": "Diagrames de Venn, taules i arbres",
+      "checks": [
+        "Representar dos esdeveniments en un diagrama de Venn.",
+        "Fer una taula de doble entrada o un diagrama d'arbre i calcular-ne probabilitats."
+      ]
+    },
+    {
+      "id": "real.conjunts",
+      "domain": "aritmetica",
+      "curs": "4eso",
+      "sentit": "numeric",
+      "recu": [
+        "4eso-apl-num-reals",
+        "4eso-aca-num-reals"
+      ],
+      "prereq": [
+        "fra.decimal",
+        "arr.quadrada"
+      ],
+      "title": "Naturals, enters, racionals i irracionals",
+      "checks": [
+        "Classificar un nombre com a natural, enter, racional o irracional.",
+        "Trobar un nombre entre dos decimals donats, per a propers que siguin.",
+        "Saber que x² = k no té cap solució real si k < 0."
+      ]
+    },
+    {
+      "id": "real.exponent-fraccionari",
+      "domain": "aritmetica",
+      "curs": "4eso",
+      "sentit": "numeric",
+      "recu": [
+        "4eso-apl-num-reals",
+        "4eso-aca-num-reals"
+      ],
+      "prereq": [
+        "pot.exponent-negatiu",
+        "arr.quadrada"
+      ],
+      "title": "Potències amb exponent fraccionari",
+      "checks": [
+        "Escriure una arrel com a potència d'exponent fraccionari: √5 = 5^(1/2).",
+        "Calcular potències senzilles d'exponent fraccionari: 8^(1/3)."
+      ]
+    },
+    {
+      "id": "pct.augments",
+      "domain": "aritmetica",
+      "curs": "4eso",
+      "sentit": "numeric",
+      "recu": [
+        "4eso-apl-num-percentatge",
+        "4eso-aca-num-percentatge"
+      ],
+      "prereq": [
+        "pct.calcul"
+      ],
+      "title": "Augments i descomptes percentuals",
+      "checks": [
+        "Calcular un preu després d'un augment o d'un descompte amb una sola multiplicació (· 1,21, · 0,85).",
+        "Encadenar dos percentatges, i trobar el preu inicial a partir del final."
+      ]
+    },
+    {
+      "id": "pct.iva-interes",
+      "domain": "aritmetica",
+      "curs": "4eso",
+      "sentit": "numeric",
+      "recu": [
+        "4eso-apl-num-percentatge",
+        "4eso-aca-num-percentatge"
+      ],
+      "prereq": [
+        "pct.augments"
+      ],
+      "title": "L'IVA i l'interès",
+      "checks": [
+        "Calcular l'IVA i el total d'una factura.",
+        "Calcular l'interès d'un préstec o d'un dipòsit."
+      ]
+    },
+    {
+      "id": "alg.identitats",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-apl-alg-llenguatge",
+        "4eso-aca-alg-llenguatge"
+      ],
+      "prereq": [
+        "alg.parentesis",
+        "pot.enteres"
+      ],
+      "title": "Les identitats notables",
+      "checks": [
+        "Desenvolupar (a + b)², (a − b)² i (a + b)(a − b).",
+        "Escriure un trinomi quadrat perfecte com un quadrat.",
+        "Explicar (a + b)² amb un dibuix de quadrats i rectangles."
+      ]
+    },
+    {
+      "id": "alg.eq2.incompletes",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-apl-alg-equacio2",
+        "4eso-aca-alg-equacio2"
+      ],
+      "prereq": [
+        "alg.eq1.dos-passos",
+        "arr.quadrada"
+      ],
+      "title": "Equacions de 2n grau incompletes",
+      "checks": [
+        "Resoldre x² = k i (x − a)² = k.",
+        "Resoldre un producte igual a zero: (2x − 1)(x + 3) = 0.",
+        "Resoldre ax² + bx = 0 traient factor comú."
+      ]
+    },
+    {
+      "id": "alg.eq2.completes",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-apl-alg-equacio2",
+        "4eso-aca-alg-equacio2"
+      ],
+      "prereq": [
+        "alg.eq2.incompletes"
+      ],
+      "title": "Equacions de 2n grau completes",
+      "checks": [
+        "Resoldre ax² + bx + c = 0 amb la fórmula.",
+        "Dir quantes solucions té una equació a partir del discriminant."
+      ]
+    },
+    {
+      "id": "alg.eq2.problemes",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-aca-alg-equacio2"
+      ],
+      "prereq": [
+        "alg.eq2.completes",
+        "alg.eq1.problemes"
+      ],
+      "title": "Problemes que es resolen amb una equació de 2n grau",
+      "checks": [
+        "Plantejar l'equació d'un problema d'àrees o de nombres.",
+        "Descartar la solució que no té sentit en el problema."
+      ]
+    },
+    {
+      "id": "alg.inequacions",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-apl-alg-inequacions",
+        "4eso-aca-alg-inequacions"
+      ],
+      "prereq": [
+        "alg.eq1.parentesis"
+      ],
+      "title": "Inequacions de 1r grau",
+      "checks": [
+        "Resoldre una inequació, girant la desigualtat quan es multiplica o es divideix per un negatiu.",
+        "Escriure la solució com a desigualtat, com a interval i a la recta."
+      ]
+    },
+    {
+      "id": "alg.inequacions-problemes",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-apl-alg-inequacions",
+        "4eso-aca-alg-inequacions"
+      ],
+      "prereq": [
+        "alg.inequacions",
+        "alg.eq1.problemes"
+      ],
+      "title": "Problemes que es resolen amb una inequació",
+      "checks": [
+        "Plantejar la inequació d'un enunciat («com a màxim», «com a mínim»).",
+        "Interpretar la solució en el problema."
+      ]
+    },
+    {
+      "id": "fun.quadratica",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-apl-alg-quadratica",
+        "4eso-aca-alg-quadratica"
+      ],
+      "prereq": [
+        "fun.estudi",
+        "pot.enteres"
+      ],
+      "title": "La paràbola y = ax² + c",
+      "checks": [
+        "Fer la taula i dibuixar y = ax² i y = ax² + c.",
+        "Dir si la paràbola s'obre cap amunt o cap avall segons el signe de a."
+      ]
+    },
+    {
+      "id": "fun.quadratica-completa",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-apl-alg-quadratica",
+        "4eso-aca-alg-quadratica"
+      ],
+      "prereq": [
+        "fun.quadratica",
+        "alg.eq2.completes"
+      ],
+      "title": "Vèrtex i punts de tall d'una paràbola",
+      "checks": [
+        "Calcular els punts de tall de y = ax² + bx + c amb els eixos.",
+        "Calcular el vèrtex i l'eix de simetria.",
+        "Fer servir les paraules vèrtex, eix i branques."
+      ]
+    },
+    {
+      "id": "fun.inversa",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-apl-alg-inversa",
+        "4eso-aca-alg-inversa"
+      ],
+      "prereq": [
+        "fun.proporcionalitat",
+        "fun.concepte"
+      ],
+      "title": "Proporcionalitat inversa i hipèrbola",
+      "checks": [
+        "Decidir si dues magnituds són inversament proporcionals.",
+        "Dibuixar y = k/x i saber com és segons el signe de k."
+      ]
+    },
+    {
+      "id": "fun.exponencial",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-apl-alg-exponencial",
+        "4eso-aca-alg-exponencial"
+      ],
+      "prereq": [
+        "fun.estudi",
+        "pot.exponent-negatiu"
+      ],
+      "title": "La funció exponencial",
+      "checks": [
+        "Dibuixar y = bˣ amb una taula de valors.",
+        "Dir si creix o decreix segons si b > 1 o 0 < b < 1, i trobar l'asímptota.",
+        "Reconèixer situacions de creixement exponencial: poblacions, interès compost."
+      ]
+    },
+    {
+      "id": "est.agrupades",
+      "domain": "estadistica",
+      "curs": "4eso",
+      "sentit": "estocastic",
+      "recu": [
+        "4eso-apl-est-variable",
+        "4eso-aca-est-variable"
+      ],
+      "prereq": [
+        "est.frequencies",
+        "est.mitjana"
+      ],
+      "title": "Dades agrupades en intervals",
+      "checks": [
+        "Agrupar dades en intervals i trobar-ne la marca de classe.",
+        "Calcular la mitjana amb dades agrupades."
+      ]
+    },
+    {
+      "id": "est.dispersio",
+      "domain": "estadistica",
+      "curs": "4eso",
+      "sentit": "estocastic",
+      "recu": [
+        "4eso-apl-est-variable",
+        "4eso-aca-est-variable"
+      ],
+      "prereq": [
+        "est.mitjana"
+      ],
+      "title": "Recorregut i desviació mitjana",
+      "checks": [
+        "Calcular el recorregut d'unes dades.",
+        "Calcular la desviació mitjana i explicar què mesura."
+      ]
+    },
+    {
+      "id": "comb.recompte",
+      "domain": "estadistica",
+      "curs": "4eso",
+      "sentit": "estocastic",
+      "recu": [
+        "4eso-apl-est-combinatoria",
+        "4eso-aca-est-combinatoria"
+      ],
+      "prereq": [],
+      "title": "Comptar amb arbres",
+      "checks": [
+        "Fer un diagrama d'arbre per comptar tots els resultats possibles.",
+        "Aplicar el principi multiplicatiu: menús, matrícules, contrasenyes."
+      ]
+    },
+    {
+      "id": "comb.permutacions",
+      "domain": "estadistica",
+      "curs": "4eso",
+      "sentit": "estocastic",
+      "recu": [
+        "4eso-apl-est-combinatoria",
+        "4eso-aca-est-combinatoria"
+      ],
+      "prereq": [
+        "comb.recompte"
+      ],
+      "title": "Permutacions i factorial",
+      "checks": [
+        "Calcular n!.",
+        "Comptar de quantes maneres es poden ordenar n objectes."
+      ]
+    },
+    {
+      "id": "prob.composta",
+      "domain": "estadistica",
+      "curs": "4eso",
+      "sentit": "estocastic",
+      "recu": [
+        "4eso-apl-est-probabilitat",
+        "4eso-aca-est-probabilitat"
+      ],
+      "prereq": [
+        "prob.taules-arbres"
+      ],
+      "title": "Probabilitat composta i condicionada",
+      "checks": [
+        "Calcular la probabilitat de dues extraccions seguides amb un arbre, amb reemplaçament i sense.",
+        "Calcular una probabilitat condicionada a partir d'una taula."
+      ]
+    },
+    {
+      "id": "prob.grans-nombres",
+      "domain": "estadistica",
+      "curs": "4eso",
+      "sentit": "estocastic",
+      "recu": [
+        "4eso-apl-est-probabilitat",
+        "4eso-aca-est-probabilitat"
+      ],
+      "prereq": [
+        "prob.laplace",
+        "est.frequencies"
+      ],
+      "title": "Freqüència relativa i llei dels grans nombres",
+      "checks": [
+        "Estimar una probabilitat amb la freqüència relativa de molts intents.",
+        "Explicar per què la freqüència s'acosta a la probabilitat quan es repeteix molt l'experiment."
+      ]
+    },
+    {
+      "id": "log.definicio",
+      "domain": "aritmetica",
+      "curs": "4eso",
+      "sentit": "numeric",
+      "recu": [
+        "4eso-aca-num-logaritmes"
+      ],
+      "prereq": [
+        "pot.exponent-negatiu"
+      ],
+      "title": "Què és un logaritme",
+      "checks": [
+        "Calcular logaritmes senzills amb la definició: log₂ 8, log 0,01.",
+        "Fer servir la calculadora per a log i ln."
+      ]
+    },
+    {
+      "id": "log.propietats",
+      "domain": "aritmetica",
+      "curs": "4eso",
+      "sentit": "numeric",
+      "recu": [
+        "4eso-aca-num-logaritmes"
+      ],
+      "prereq": [
+        "log.definicio",
+        "pot.propietats"
+      ],
+      "title": "Propietats dels logaritmes",
+      "checks": [
+        "Fer servir el logaritme d'un producte, d'un quocient i d'una potència.",
+        "Desenvolupar o agrupar una expressió amb logaritmes."
+      ]
+    },
+    {
+      "id": "fun.logaritmica",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-aca-alg-exponencial"
+      ],
+      "prereq": [
+        "fun.exponencial",
+        "log.definicio"
+      ],
+      "title": "La funció logarítmica",
+      "checks": [
+        "Dibuixar y = log x i y = ln x i dir-ne el domini.",
+        "Entendre la funció logarítmica com la inversa de l'exponencial."
+      ]
+    },
+    {
+      "id": "trig.raons",
+      "domain": "mesura",
+      "curs": "4eso",
+      "sentit": "mesura",
+      "recu": [
+        "4eso-aca-mes-trigonometria"
+      ],
+      "prereq": [
+        "geo.pitagores",
+        "geo.semblanca"
+      ],
+      "title": "Sinus, cosinus i tangent",
+      "checks": [
+        "Calcular el sinus, el cosinus i la tangent d'un angle d'un triangle rectangle.",
+        "Saber les raons de 30°, 45° i 60°.",
+        "Relacionar les raons de dos angles complementaris."
+      ]
+    },
+    {
+      "id": "trig.resoldre",
+      "domain": "mesura",
+      "curs": "4eso",
+      "sentit": "mesura",
+      "recu": [
+        "4eso-aca-mes-trigonometria"
+      ],
+      "prereq": [
+        "trig.raons"
+      ],
+      "title": "Resoldre triangles rectangles",
+      "checks": [
+        "Calcular un costat a partir d'un angle i un altre costat.",
+        "Calcular un angle amb la calculadora (sin⁻¹, cos⁻¹, tan⁻¹).",
+        "Resoldre problemes d'altures i de distàncies."
+      ]
+    },
+    {
+      "id": "trig.circumferencia",
+      "domain": "mesura",
+      "curs": "4eso",
+      "sentit": "mesura",
+      "recu": [
+        "4eso-aca-mes-trigonometria"
+      ],
+      "prereq": [
+        "trig.raons",
+        "fun.pla-cartesia"
+      ],
+      "title": "La circumferència goniomètrica",
+      "checks": [
+        "Dir el signe de les raons d'un angle segons el quadrant.",
+        "Reduir al primer quadrant un angle entre 0° i 270°."
+      ]
+    },
+    {
+      "id": "trig.sinus-cosinus",
+      "domain": "mesura",
+      "curs": "4eso",
+      "sentit": "mesura",
+      "recu": [
+        "4eso-aca-mes-trigonometria"
+      ],
+      "prereq": [
+        "trig.resoldre"
+      ],
+      "title": "Teoremes del sinus i del cosinus",
+      "checks": [
+        "Resoldre un triangle qualsevol amb el teorema del sinus.",
+        "Fer servir el teorema del cosinus quan es coneixen dos costats i l'angle que formen."
+      ]
+    },
+    {
+      "id": "est.desviacio",
+      "domain": "estadistica",
+      "curs": "4eso",
+      "sentit": "estocastic",
+      "recu": [
+        "4eso-aca-est-variable"
+      ],
+      "prereq": [
+        "est.dispersio"
+      ],
+      "title": "Variància i desviació típica",
+      "checks": [
+        "Calcular la variància i la desviació típica d'unes dades.",
+        "Comparar dues sèries de dades amb la mateixa mitjana i diferent dispersió."
+      ]
+    },
+    {
+      "id": "comb.variacions",
+      "domain": "estadistica",
+      "curs": "4eso",
+      "sentit": "estocastic",
+      "recu": [
+        "4eso-aca-est-combinatoria"
+      ],
+      "prereq": [
+        "comb.permutacions"
+      ],
+      "title": "Variacions i combinacions",
+      "checks": [
+        "Decidir si importa l'ordre i si es poden repetir elements.",
+        "Calcular variacions i combinacions."
+      ]
+    },
+    {
+      "id": "comb.tartaglia",
+      "domain": "estadistica",
+      "curs": "4eso",
+      "sentit": "estocastic",
+      "recu": [
+        "4eso-aca-est-combinatoria"
+      ],
+      "prereq": [
+        "comb.variacions",
+        "alg.identitats"
+      ],
+      "title": "Triangle de Tartaglia i binomi de Newton",
+      "checks": [
+        "Construir el triangle de Tartaglia i relacionar-lo amb els nombres combinatoris.",
+        "Desenvolupar (a + b)⁴ amb el binomi de Newton."
       ]
     }
   ]
