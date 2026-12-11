@@ -6,9 +6,10 @@
  */
 export const T = {
   // Page and frame
-  // The header: the 力 icon and the name (David, 2026-12-11: «Guia amb la Maryam» → «Maryam»)
-  titol: "Maryam",
-  marca: "Maryam",
+  // The header (David, 2026-12-11, header configurator: design «targeta», compact, left; the icon changes
+  // with the day of the week: ICONES_DIA in js/app.js)
+  titol: "TOP-Mates",
+  marca: "TOP-Mates",
   maryam: "Maryam",
   carregant: "Un moment…",
   // These three also appear, the same, in index.html: they must show even when the JavaScript does not run.

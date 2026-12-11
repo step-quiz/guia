@@ -57,9 +57,10 @@ body::before { content: ""; display: block; height: 6px; background: var(--bar);
 .cap, main, .peu, .avis { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
 .cap { padding-top: 22px; padding-bottom: 0; display: flex; align-items: baseline; gap: 10px; }
 .cap { align-items: center; }
-.avatar.petit { width: 32px; height: 32px; }
-.avatar.petit svg { width: 20px; height: 20px; }
-.marca { font-weight: 600; font-size: 21px; letter-spacing: -0.01em; color: var(--ink); }
+/* The header: a card like the answers (design «targeta», David 2026-12-11), the day's icon in the accent */
+.bandera { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 8px; background: var(--card); border: 2px solid var(--frame); border-radius: 14px; line-height: 1.25; }
+.bandera-icona { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--v); font-size: 15px; line-height: 1; }
+.marca { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; color: var(--ink); }
 .amb { color: var(--mut); font-size: 16px; }
 main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .avis { margin-top: 12px; margin-bottom: 0; padding: 10px 14px; border-radius: 12px; background: var(--card); color: var(--ink); font-size: 16px; border: 2px solid var(--line); }

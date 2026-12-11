@@ -342,6 +342,9 @@ function clic(e) {
   if (acc(i) !== "deixa") e.preventDefault();
 }
 
+// The header's icon by day of the week, Monday first (David's header configurator, mode «setmana»).
+const ICONES_DIA = ["🌱", "✨", "⭐", "☀️", "🧩", "🚀", "🎯"];
+
 // ---- The student's colour (TODO B; js/ui/colors.js) ----
 const LS = (() => {
   try {
@@ -379,6 +382,7 @@ ACCIONS.color = (i) => {
 
 async function comenca() {
   document.querySelector(".marca").textContent = T.marca;
+  document.querySelector(".bandera-icona").textContent = ICONES_DIA[(new Date().getDay() + 6) % 7];
   document.querySelector(".versio").textContent = omple(T.versio, { n: VERSIO });
   document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
   aplicaColor(llegeixColor(LS), document.documentElement, LS); // an unknown stored value → violet
