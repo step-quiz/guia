@@ -190,14 +190,14 @@ function actual() {
 // ---- Turn choreography (TODO A; timings in css/guia.css) ----
 // A new screen: the message fades in (0.4 s), then, after 0.5 s, everything the student can do (0.4 s).
 // A choice: the other options fade out (0.6 s), then the chosen one (0.3 s), then the step is taken.
-// A single option («D'acord»): it fades out in 0.6 s, with nothing before. (David, 2026-12-11, version 17.)
+// A single option («D'acord»): it fades out in 0.3 s, with nothing before. (David, 2026-12-11, version 18.)
 // Clicks inside the turn are ignored until the options start to appear, and while a choice leaves.
 // Reduced motion (the system setting): no animation and no wait, in the same order.
 const MOU = () => !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 const ENTRA_OPCIONS = 900; // ms: 0.4 s message + 0.5 s idle
 const SURT_ALTRES = 600;
 const SURT_TRIADA = 300;
-const SURT_SOLA = 600; // the only option of the turn
+const SURT_SOLA = 300; // the only option of the turn (David, 2026-12-11: 0.3 s, as a chosen one)
 let quiet = 0; // until when (ms) clicks inside the turn are ignored
 
 // ---- The answers' widths (David, 2026-12-11): each answer is as wide as its text; but answers of similar length
@@ -321,6 +321,7 @@ const ACCIONS = {
   estil: (i) => {
     desaEstetica(ESTETIQUES[i][0], LS);
     pintaEstils();
+    pintaAvatar();
     const b = document.querySelector(`#estils [data-i="${i}"]`);
     if (b) b.focus();
     if (vista && vista.tipus === "exits") pinta(vistaExits(), { focus: false });
@@ -364,7 +365,13 @@ const ACCIONS = {
       caixa.select();
     };
     try {
-      navigator.clipboard.writeText(valor).then(() => (estat.textContent = T.copiat), mal);
+      // copied: the button itself says so, in green (David, 2026-12-11); nothing written below
+      const boto = document.getElementById("copia");
+      navigator.clipboard.writeText(valor).then(() => {
+        boto.textContent = T.copiat;
+        boto.classList.add("copiat");
+        estat.textContent = "";
+      }, mal);
     } catch (e) {
       mal();
     }
@@ -424,6 +431,16 @@ function vistaExits() {
   const e = exits(model, { cal, R, errors: errs, pausaConversa, avui: avui() });
   const sup = e.aconseguits.find((a) => a.tipus === "superacio");
   return { tipus: "exits", exits: e, estetica: llegeixEstetica(LS), nomError: sup && errs[sup.codi] ? errs[sup.codi].nom : null };
+}
+
+// The chosen avatar's icon, soft, at the right of «TOP-Mates» (David, 2026-12-11)
+function pintaAvatar() {
+  const id = llegeixEstetica(LS);
+  const [, cls, icones] = ESTETIQUES.find(([e]) => e === id) || ESTETIQUES[0];
+  const el = document.getElementById("avatar-cap");
+  el.className = `avatar-cap mini ${cls}`;
+  el.textContent = icones[0];
+  el.title = T["est_" + id];
 }
 
 function pintaEstils() {
@@ -500,6 +517,7 @@ async function comenca() {
   document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
   document.querySelector("[data-acc=exits] .nom-exits").textContent = T.elsMeusExits;
   document.querySelector("[data-acc=estils] .nom-estil").textContent = T.estil;
+  pintaAvatar();
   document.querySelector("[data-acc=menu] .nom-menu").textContent = T.menu;
   document.getElementById("g-feina").textContent = T.grupFeina;
   document.getElementById("g-aparenca").textContent = T.grupAparenca;

@@ -9,8 +9,13 @@
    white text (David, 2026-12-11), the small pills a light one, nothing moves
    (the extra thickness is a box-shadow over the border).
    Turn choreography (TODO A, js/app.js; David's timings of version 17): message 0.4 s in, 0.5 s idle, options 0.4 s
-   in; on a choice the other options 0.6 s out, then the chosen one 0.3 s out; a single option («D'acord») 0.6 s out. Reduced motion: nothing moves. */
+   in; on a choice the other options 0.6 s out, then the chosen one 0.3 s out; a single option («D'acord») 0.3 s out. Reduced motion: nothing moves. */
 :root {
+  /* Type scale (David chose «B», 2026-12-11): four sizes, each with one job. Every text of the page uses one of them
+     (the achievements window, css/exits.css, keeps its own: each look is a world of its own).
+     conversa: Maryam's words, the answers, her name, box titles · secundari: TOP-Mates, box texts, the pills of the
+     conversation, help · menu: the menu, the version · peu: menu group names, the licence */
+  --f-conversa: 19px; --f-secundari: 16px; --f-menu: 14px; --f-peu: 12px;
   --v: #6D28D9;
   --bg: #F1EBFF; --card: #FFFFFF; --ink: #141217; --mut: #5E5868; --frame: #111014; --line: #111014;
   --chev: #111014; --bar: #111014; --soft: #D8CDF3; --hover: #E7E2EF; --r: #B42318; --ok: #1F7A4D;
@@ -52,7 +57,7 @@ html { -webkit-text-size-adjust: 100%; }
 body {
   margin: 0; min-height: 100vh; display: flex; flex-direction: column;
   background: var(--bg); color: var(--ink);
-  font: 18px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font: var(--f-secundari)/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 body::before { content: ""; display: block; height: 6px; background: var(--bar); flex: none; }
 .cap, main, .peu, .avis { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
@@ -61,26 +66,29 @@ body::before { content: ""; display: block; height: 6px; background: var(--bar);
 /* The header: a card like the answers (design «targeta», David 2026-12-11), the day's icon in the accent */
 .bandera { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 8px; background: var(--card); border: 2px solid var(--frame); border-radius: 14px; line-height: 1.25; }
 .bandera-icona { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--v); font-size: 15px; line-height: 1; }
-.marca { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; color: var(--ink); }
+.cap .avatar-cap { width: 34px; height: 34px; border-radius: 9px; flex: none; display: grid; place-items: center; font-size: 16px;
+  line-height: 1; opacity: 0.45; filter: saturate(0.6); }
+.cap .avatar-cap:empty { display: none; }
+.marca { font-weight: 600; font-size: var(--f-secundari); letter-spacing: -0.01em; color: var(--ink); }
 /* 10 s after the page opens the header steps back (David, 2026-12-11): 60% and a softer palette (the accent mixed
    with white), so that the eye stays on Maryam's questions. js/app.js adds .discreta. */
 .bandera, .bandera-icona { transition: opacity 1.2s ease, background-color 1.2s ease, border-color 1.2s ease; }
 .bandera.discreta { opacity: 0.6; border-color: var(--soft); }
 .bandera.discreta .bandera-icona { background: color-mix(in srgb, var(--v) 45%, #FFFFFF); }
-.amb { color: var(--mut); font-size: 16px; }
+.amb { color: var(--mut); font-size: var(--f-secundari); }
 main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
-.avis { margin-top: 12px; margin-bottom: 0; padding: 10px 14px; border-radius: 12px; background: var(--card); color: var(--ink); font-size: 16px; border: 2px solid var(--line); }
+.avis { margin-top: 12px; margin-bottom: 0; padding: 10px 14px; border-radius: 12px; background: var(--card); color: var(--ink); font-size: var(--f-secundari); border: 2px solid var(--line); }
 .avis[hidden] { display: none; }
 .carregant { color: var(--mut); }
 
 /* Maryam's turn: the icon and her name, then her words, large */
-.qui { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 18px; font-weight: 500; color: var(--mut); }
+.qui { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--f-conversa); font-weight: 500; color: var(--mut); }
 .avatar {
   flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
   background: var(--v); border: 2px solid var(--frame);
 }
 .avatar svg { width: 26px; height: 26px; display: block; }
-.text { margin: 14px 0 0; font-size: 19px; line-height: 1.38; font-weight: 400; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.text { margin: 14px 0 0; font-size: var(--f-conversa); line-height: 1.38; font-weight: 400; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .text strong, .text b { font-weight: 600; }
 .text:focus { outline: none; }
 
@@ -89,7 +97,7 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .opcio {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   width: auto; max-width: 100%; min-height: 52px; padding: 13px 22px; text-align: left; text-decoration: none;
-  font: inherit; font-size: 19px; font-weight: 400; line-height: 1.35; color: var(--ink);
+  font: inherit; font-size: var(--f-conversa); font-weight: 400; line-height: 1.35; color: var(--ink);
   background: var(--card); border: 2px solid var(--line); border-radius: 16px; cursor: pointer;
 }
 /* the chevron of a choice (V1/V3) */
@@ -110,38 +118,40 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
    lighter than an answer. */
 .enllac {
   display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 13px; margin: 0;
-  font: inherit; font-size: 15px; font-weight: 400; line-height: 1.3; color: var(--ink); text-decoration: none;
+  font: inherit; font-size: var(--f-secundari); font-weight: 400; line-height: 1.3; color: var(--ink); text-decoration: none;
   background: var(--pill); border: 1.5px solid var(--soft); border-radius: 999px; cursor: pointer; text-align: left;
 }
 
 /* A sibling activity */
 .activitat { margin: 32px 0 0; padding: 18px 20px; background: var(--card); border-radius: 18px; border: 2px solid var(--line); }
-.etiqueta { margin: 0 0 12px; font-weight: 500; font-size: 18px; }
+.etiqueta { margin: 0 0 12px; font-weight: 600; font-size: var(--f-conversa); }
 .activitat .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .activitat .fila .opcio { justify-content: center; text-align: center; }
 .enllac:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); color: var(--ink); }
 @media (max-width: 520px) { .enllacos .enllac { border-radius: 18px; } }
 .activitat .enllac { margin-top: 12px; }
 /* «Si ja l'has tancada, digues-me com t'ha anat:», above the answers of the waiting view */
-.nota { margin: 28px 0 0; color: var(--mut); font-size: 16px; }
+.nota { margin: 28px 0 0; color: var(--mut); font-size: var(--f-secundari); }
 .nota + .opcions { margin-top: 12px; }
 .prova { margin: 28px 0 0; padding: 14px; border: 2px dashed var(--mut); border-radius: 16px; }
-.prova > p { margin: 0 0 4px; color: var(--mut); font-weight: 600; font-size: 15px; }
+.prova > p { margin: 0 0 4px; color: var(--mut); font-weight: 600; font-size: var(--f-menu); }
 .prova .opcions { margin: 8px 0 0; }
-.prova .opcio { font-size: 16px; min-height: 48px; }
+.prova .opcio { font-size: var(--f-secundari); min-height: 48px; }
 
 /* The continuation code */
 .codi { margin: 28px 0 0; padding: 18px 20px; background: var(--card); border: 2px solid var(--line); border-radius: 18px; }
-.codi h2 { margin: 0 0 4px; font-size: 19px; }
-.codi p { margin: 0 0 12px; font-size: 16px; color: var(--mut); }
+.codi h2 { margin: 0 0 4px; font-size: var(--f-conversa); font-weight: 600; }
+.codi p { margin: 0 0 12px; font-size: var(--f-secundari); color: var(--mut); }
 .codi .valor {
   font: 600 21px/1.6 ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.04em;
   color: var(--ink); background: var(--bg); padding: 10px 12px; border-radius: 10px; overflow-wrap: anywhere; user-select: all;
 }
 .codi .opcio { justify-content: center; text-align: center; }
 .codi > .opcio { display: inline-flex; }
-.codi textarea.valor { display: block; width: 100%; min-height: 7em; margin: 0 0 12px; border: 0; resize: vertical; font-size: 14px; font-weight: 400; letter-spacing: 0; }
+.codi > .opcio.copiat, .codi > .opcio.copiat:hover { background: #1F7A4D; border-color: #11402A; color: #FFFFFF; }
+.codi textarea.valor { display: block; width: 100%; min-height: 7em; margin: 0 0 12px; border: 0; resize: vertical; font-size: var(--f-menu); font-weight: 400; letter-spacing: 0; }
 .codi textarea.valor[hidden] { display: none; }
+.estat:empty { display: none; }
 .estat { min-height: 1.4em; margin: 8px 0 0 !important; color: var(--ok) !important; font-weight: 500; }
 .codi + .opcions { margin-top: 14px; }
 
@@ -149,16 +159,16 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .entra { margin: 28px 0 0; }
 .entra input {
   width: 100%; min-height: 56px; padding: 10px 14px; border: 2px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink);
-  font: 600 20px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.04em; text-transform: uppercase;
+  font: 600 var(--f-conversa) ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; letter-spacing: 0.04em; text-transform: uppercase;
 }
-.ajuda { margin: 8px 0 0; color: var(--mut); font-size: 15px; }
+.ajuda { margin: 8px 0 0; color: var(--mut); font-size: var(--f-secundari); }
 .error { margin: 10px 0 0; color: var(--r); font-weight: 500; }
 .entra .opcions { margin-top: 20px; }
-.detall { margin: 16px 0 0; color: var(--mut); font: 13px ui-monospace, monospace; overflow-wrap: anywhere; }
+.detall { margin: 16px 0 0; color: var(--mut); font: var(--f-peu) ui-monospace, monospace; overflow-wrap: anywhere; }
 
 /* Footer, and the student's colour (TODO B) */
-.peu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; padding-bottom: calc(26px + var(--llic-reserva)); color: var(--mut); font-size: 14px; }
-.peu .enllac { font-size: 14px; min-height: 34px; padding: 5px 12px; }
+.peu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; padding-bottom: calc(26px + var(--llic-reserva)); color: var(--mut); font-size: var(--f-menu); }
+.peu .enllac { font-size: var(--f-menu); min-height: 34px; padding: 5px 12px; }
 /* The footer menu (David, 2026-12-11): ☰ + «Versió» in one line; below, when open, two groups and the choices */
 .peu .menu { gap: 8px; }
 @media (max-width: 759px) { .peu.obert { padding-top: 10px; padding-left: 10px; padding-right: 10px; margin-top: 6px; } }
@@ -170,10 +180,10 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .peu .menu[aria-expanded="true"] { border-color: var(--frame); background: var(--card); font-weight: 500; }
 .peu .menu[aria-expanded="true"] .hamb path { stroke-width: 2.6; }
 .menu-cos[hidden] { display: none; }
-.grup-nom { margin: 0 0 6px; font-size: 12.5px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mut); }
+.grup-nom { margin: 0 0 6px; font-size: var(--f-peu); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mut); }
 .grup .fila { display: flex; flex-wrap: wrap; gap: 8px; }
 .peu [aria-expanded="true"]:not(.menu) { border-color: var(--frame); box-shadow: inset 0 0 0 1px var(--frame); }
-.estrella { font-size: 13px; line-height: 1; }
+.estrella { font-size: var(--f-menu); line-height: 1; }
 .punt { width: 11px; height: 11px; border-radius: 50%; background: var(--v); border: 1px solid var(--frame); flex: none; }
 
 /* The licence pill, copied from operacions (css/peu.css): floating, centred, always in sight. The CC badge is drawn
@@ -184,7 +194,7 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   border: 1px solid var(--llic-vora); border-radius: 999px; background: var(--llic-fons);
   -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
   box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.3), 0 1px 3px rgba(15, 23, 42, 0.08);
-  color: var(--mut); font-size: 13px; line-height: 1.3; white-space: nowrap;
+  color: var(--mut); font-size: var(--f-peu); line-height: 1.3; white-space: nowrap;
 }
 .llicencia a { color: inherit; }
 .llicencia a.llic-cc { color: #FFFFFF; }
@@ -196,9 +206,9 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .llic-cc i { width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; color: #1E1E1E; display: grid; place-items: center; font: 700 8px/1 system-ui, sans-serif; font-style: normal; }
 .llic-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 900px) { .llic-llicencies { display: none; } }
-@media (max-width: 560px) { .llicencia { font-size: 12px; gap: 8px; padding-right: 12px; } .llic-dept { display: none; } }
+@media (max-width: 560px) { .llicencia { gap: 8px; padding-right: 12px; } .llic-dept { display: none; } }
 @media print { .llicencia { position: static; transform: none; box-shadow: none; margin: 12px auto; } }
-.versio { font-size: 14px; margin-left: auto; }
+.versio { font-size: var(--f-menu); margin-left: auto; }
 .colors { flex-basis: 100%; display: grid; grid-template-columns: repeat(8, 36px); gap: 10px; padding: 12px 0 4px; }
 .colors[hidden] { display: none; }
 .mostra {
@@ -216,14 +226,13 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 #torn[data-anim="entra"] > :not(.maryam) { animation: guia-entra .4s ease-out .9s both; }
 #torn .surt { animation: guia-surt .6s ease-in both; pointer-events: none; }
 #torn .surt-tria { animation: guia-surt .3s ease-in both; pointer-events: none; }
-#torn .surt-sola { animation: guia-surt .6s ease-in both; pointer-events: none; }
+#torn .surt-sola { animation: guia-surt .3s ease-in both; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 @media (max-width: 520px) {
-  body { font-size: 17px; }
+  :root { --f-conversa: 17px; --f-secundari: 15px; }
   main { padding-top: 30px; }
-  .text { font-size: 17px; }
-  .opcio { font-size: 18px; padding: 14px 18px; }
+  .opcio { padding: 14px 18px; }
   .activitat .fila { grid-template-columns: 1fr; }
   .codi .valor { font-size: 18px; }
   .colors { grid-template-columns: repeat(8, 32px); gap: 8px; }
@@ -242,7 +251,8 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   .menu-cos { padding-top: 6px; }
   .colors { grid-template-columns: repeat(6, 32px); gap: 8px; }
   .mostra { width: 32px; height: 32px; }
-  .estils { grid-template-columns: 1fr; }
+  .estil { font-size: var(--f-menu); }
+  .estil .mini { width: 24px; height: 24px; font-size: 12px; }
   main, .avis { margin-left: max(290px, calc((100vw - 680px) / 2)); margin-right: 0; width: min(680px, calc(100vw - 310px)); }
   main { padding-top: 40px; padding-bottom: calc(24px + var(--llic-reserva)); }
 }
