@@ -45,8 +45,8 @@ module.exports = (async () => {
     { tipus: "carregant" },
     { tipus: "error", detall: "content/x.json: 404" },
     { tipus: "torn", text: "Hola!\\n\\bComencem?\\b", opcions: [{ text: "Sí", apart: false }, { text: "Ara no", apart: true }], enrere: true, tincCodi: true },
-    { tipus: "activitat", text: "Ara faràs unes quantes operacions.", label: "Nombres enters · 5 operacions · uns 10 minuts <b>", href: "https://step-quiz.net/enters.html?a=1&tutor=ABCD2345", enrere: false },
-    { tipus: "espera", label: "Repàs", href: "https://repas.step-quiz.net/full.html?full=5&tutor=X", returns: true, opcions: [{ text: T.anatTotes }], prova: [{ text: "Tots bé" }], enrere: true },
+    { tipus: "activitat", text: "Ara faràs unes quantes operacions.", label: "Nombres enters · 5 operacions · uns 10 minuts <b>", href: "https://step-quiz.net/enters.html?a=1&guia=ABCD2345", enrere: false },
+    { tipus: "espera", label: "Repàs", href: "https://repas.step-quiz.net/full.html?full=5&guia=X", returns: true, opcions: [{ text: T.anatTotes }], prova: [{ text: "Tots bé" }], enrere: true },
     { tipus: "espera", label: "Llibre", href: "https://llibre.step-quiz.net/2eso.html#ud4", returns: false, opcions: [{ text: "Ho he fet" }], prova: null, enrere: false },
     { tipus: "final", text: "Gràcies! La propera sessió treballarem x.", codi: "0640-001G" },
     { tipus: "codi", codi: "0640-001G" },
@@ -55,6 +55,8 @@ module.exports = (async () => {
     { tipus: "benvinguda", dema: "les equacions <amb> parèntesis" },
     { tipus: "benvinguda", dema: null },
     { tipus: "segur" },
+    { tipus: "altra", retorn: true },
+    { tipus: "altra", retorn: false },
   ];
   check("vistes", () => {
     for (const v of VISTES) {
@@ -66,8 +68,11 @@ module.exports = (async () => {
     assert.throws(() => vistaHTML({ tipus: "inventada" }));
     assert.throws(() => tx("noExisteix"));
     assert.ok(vistaHTML(VISTES[2]).includes('<hr class="apart">'));
-    assert.ok(vistaHTML(VISTES[3]).includes('href="https://step-quiz.net/enters.html?a=1&amp;tutor=ABCD2345"'));
+    assert.ok(vistaHTML(VISTES[3]).includes('href="https://step-quiz.net/enters.html?a=1&amp;guia=ABCD2345"'));
     assert.ok(!vistaHTML(VISTES[5]).includes('class="prova"'));
+    assert.ok(vistaHTML(VISTES[4]).includes(N.esc(T.siTancada)) && !vistaHTML(VISTES[5]).includes(N.esc(T.siTancada)), "«Si ja l'has tancada…» només on hi ha botó de tornada");
+    const altra = VISTES.filter((v) => v.tipus === "altra").map(vistaHTML);
+    assert.ok(altra[0].includes(N.esc(T.altraRetorn)) && altra[1].includes(N.esc(T.altra)) && altra.every((h) => h.includes('data-acc="continuaAqui"')));
   });
 
   check("plantilles", () => {
@@ -100,9 +105,9 @@ module.exports = (async () => {
     const bytes = () => Uint8Array.from([0, 1, 2, 3, 31, 32, 63, 255]);
     const t = L.token(bytes);
     assert.strictEqual(t, "0123Z0ZZ"); // each byte keeps its 5 lowest bits: 32 → 0, 63 and 255 → 31
-    assert.strictEqual(L.adreca({ url: "https://a.net/x.html?n=1", returns: true }, t), "https://a.net/x.html?n=1&tutor=0123Z0ZZ");
-    assert.strictEqual(L.adreca({ url: "https://a.net/x.html", returns: true }, t), "https://a.net/x.html?tutor=0123Z0ZZ");
-    assert.strictEqual(L.adreca({ url: "https://a.net/x.html?f=5#b", returns: true }, t), "https://a.net/x.html?f=5&tutor=0123Z0ZZ#b");
+    assert.strictEqual(L.adreca({ url: "https://a.net/x.html?n=1", returns: true }, t), "https://a.net/x.html?n=1&guia=0123Z0ZZ");
+    assert.strictEqual(L.adreca({ url: "https://a.net/x.html", returns: true }, t), "https://a.net/x.html?guia=0123Z0ZZ");
+    assert.strictEqual(L.adreca({ url: "https://a.net/x.html?f=5#b", returns: true }, t), "https://a.net/x.html?f=5&guia=0123Z0ZZ#b");
     assert.strictEqual(L.adreca({ url: "https://llibre.net/2eso.html#ud4", returns: false }, t), "https://llibre.net/2eso.html#ud4");
   });
 

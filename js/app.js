@@ -7,8 +7,12 @@
  *   · a conversation left halfway (even on another day): the same turn again; an opened activity: «Com t'ha anat?»;
  *   · today's conversation finished: its end and the continuation code;
  *   · a finished conversation from another day, or a code just typed: «Hola de nou!» and the plan.
- * Until the siblings send results back (HANDOUT §5, step 4), the student says how the activity went: the
+ * An activity comes back by itself: «Torna a la Maryam» turns the activity's tab into Maryam, with the result in
+ * the address (#r1…, js/io/retorn.js, ARCHITECTURE.md §7); it counts only for the activity Maryam opened with that
+ * token, once. If the student comes back without the button, they say how it went («Com t'ha anat?»): the
  * conversation follows that, and the engine keeps it as a hypothesis, not as evidence (font: "alumne").
+ * Two tabs: the last one opened or used is Maryam; the others say «Continuem a l'altra pestanya» and stop writing.
+ * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
 import { nouModel } from "./engine/model.js";
@@ -16,6 +20,8 @@ import * as C from "./engine/conversation.js";
 import { creaStore } from "./io/store.js";
 import { catalogue, codifica, descodifica } from "./io/codec.js";
 import { adreca, token } from "./io/launch.js";
+import { index, llegeix, tradueix } from "./io/retorn.js";
+import { creaRellotge, suma } from "./io/rellotge.js";
 import { vistaHTML } from "./ui/screen.js";
 import { T } from "./voice/templates.ca.js";
 import { omple } from "./voice/narrator.js";
@@ -30,7 +36,7 @@ function avui() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
-const ctx = () => ({ day: avui() });
+const ctx = () => ({ day: avui(), ara: Date.now() });
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 const ANAT = [
@@ -42,8 +48,12 @@ const ANAT = [
 /** What a result's condition needs, to simulate it in the test box (as tests/engine.js does). */
 const simula = (w) => ("answer" in w ? { answer: w.answer } : "score" in w ? { score: w.score.min } : { codes: { [w.code]: 2 } });
 
-let D, R, cat, store;
+let D, R, cat, idx, store;
 let model;
+const PESTANYA = "guia:pestanya"; // which tab is Maryam now: { id, retorn }
+const jo = token(); // this tab
+let passiva = null; // another tab took over: { retorn }
+let rel = null; // this tab's clock for today's session: { inici, base, r }
 let hist = []; // earlier models of this visit, for «← Enrere» (not saved)
 let vista = null; // the view on screen
 let tornada = null; // the view to come back to from «El meu codi», the code form or «Començar de nou»
@@ -64,8 +74,42 @@ function memoria() {
   }
 }
 
+/** Today's conversation keeps a record of its visible time and pauses: what earlier tabs or visits saved, plus this
+ *  tab's clock since it took this session up. */
+function anotaTemps() {
+  const a = model && model.avui;
+  if (!a) return;
+  const ara = Date.now();
+  if (!rel || rel.inici !== a.inici) rel = { inici: a.inici, base: a.rellotge || null, r: creaRellotge(ara, document.visibilityState === "visible") };
+  a.rellotge = suma(rel.base, rel.r.foto(ara));
+}
+
 function desa() {
+  if (passiva) return; // another tab is Maryam now: this one must not write over what it saves
+  anotaTemps();
   if (!store.desa(model) && store.disponible) mostraAvis(T.senseMemoria);
+}
+
+/** This tab is Maryam from now on; any other tab sees it (the storage event) and steps aside. */
+function reclama(retorn) {
+  try {
+    window.localStorage.setItem(PESTANYA, JSON.stringify({ id: jo, retorn: !!retorn, t: Date.now() }));
+  } catch (e) {
+    /* no storage: no other tab can share the model either */
+  }
+}
+
+/**
+ * A result sent back by a sibling (§7). It counts only for the activity Maryam opened with that token and is still
+ * waiting for (so never twice, nor from another student's link), and only if it comes from that activity's site.
+ */
+function rep(ret) {
+  const p = model.pending;
+  if (!p || p.token !== ret.tk || !model.convo || model.convo.node !== p.node) return;
+  const r = R.get(p.resource);
+  if (!r || r.app !== ret.app) return;
+  model = C.retorn(D, R, model, tradueix(ret, idx), ctx());
+  desa();
 }
 
 function mostraAvis(text) {
@@ -119,6 +163,8 @@ function pinta(v, { focus = true } = {}) {
 
 /** A step of the conversation: remember the model for «Enrere», apply the step, save, draw. */
 function pas(fer) {
+  reclama(false);
+  anotaTemps(); // so that a session that ends now keeps its time up to now
   hist.push(model);
   model = fer(model);
   tk = null;
@@ -169,7 +215,18 @@ const ACCIONS = {
     pinta({ tipus: "segur" });
   },
   torna: () => pinta(tornada || actual()),
+  continuaAqui: () => {
+    model = store.carrega() || model; // what the other tab left
+    passiva = null;
+    hist = [];
+    tk = null;
+    tornada = null;
+    rel = null;
+    reclama(false);
+    pinta(actual());
+  },
   confirma: () => {
+    reclama(false);
     store.esborra();
     model = nouModel();
     hist = [];
@@ -197,9 +254,11 @@ const ACCIONS = {
 };
 
 function envia(form) {
+  if (passiva) return;
   const valor = form.elements.codi.value;
   const r = descodifica(valor, cat, nouModel);
   if (r.error) return pinta({ tipus: "entraCodi", error: r.error, valor });
+  reclama(false);
   model = r.model;
   hist = [];
   tk = null;
@@ -212,6 +271,7 @@ function clic(e) {
   if (!D || !model) return; // nothing to act on until the content and the model are there
   const el = e.target.closest("[data-acc]");
   if (!el || el.tagName === "FORM") return;
+  if (passiva && el.dataset.acc !== "continuaAqui") return e.preventDefault();
   const acc = ACCIONS[el.dataset.acc];
   if (!acc) return;
   const i = el.dataset.i === undefined ? undefined : Number(el.dataset.i);
@@ -232,6 +292,24 @@ async function comenca() {
     e.preventDefault();
     envia(e.target);
   });
+  // The clock: a click, a key, a touch or the wheel is activity; a hidden page counts no time (js/io/rellotge.js).
+  for (const tipus of ["pointerdown", "keydown", "wheel", "touchstart"])
+    document.addEventListener(tipus, () => rel && rel.r.toca(Date.now()), { capture: true, passive: true });
+  // Only the clock hears the page being hidden or shown: saving then could write over what another tab, or a code
+  // just typed, has saved since. Every step saves anyway (pas), with the time up to that moment.
+  document.addEventListener("visibilitychange", () => rel && rel.r.visible(Date.now(), document.visibilityState === "visible"));
+  window.addEventListener("storage", (e) => {
+    if (e.key !== PESTANYA || !e.newValue || !D || !model) return;
+    let v;
+    try {
+      v = JSON.parse(e.newValue);
+    } catch (x) {
+      return;
+    }
+    if (!v || v.id === jo) return;
+    passiva = { retorn: !!v.retorn };
+    pinta({ tipus: "altra", retorn: passiva.retorn }, { focus: false });
+  });
   try {
     const [dlg, res, sk, er] = await Promise.all([
       json("content/dialogs/primer-dia.json"),
@@ -242,6 +320,7 @@ async function comenca() {
     D = dlg;
     R = new Map(res.resources.map((r) => [r.id, r]));
     cat = catalogue(sk.skills.map((s) => s.id), Object.keys(er.errors), [D]);
+    idx = index(er.errors);
   } catch (e) {
     pinta({ tipus: "error", detall: String((e && e.message) || e) }, { focus: false });
     return;
@@ -254,6 +333,13 @@ async function comenca() {
     model.convo = null;
     model.pending = null;
   }
+  // «Torna a la Maryam»: the result is in the address. It is read once; the address loses it at once (a reload, or
+  // the back button, must not bring it again). A return that is not valid, or not awaited, is simply ignored.
+  const ret = llegeix(location.hash);
+  if (ret) history.replaceState(null, "", location.pathname + location.search);
+  reclama(!!ret);
+  if (ret && !ret.error) rep(ret);
+  anotaTemps();
   pinta(actual(), { focus: false });
 }
 

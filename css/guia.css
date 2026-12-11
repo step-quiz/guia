@@ -76,6 +76,9 @@ hr.apart { width: 100%; border: 0; border-top: 1.5px dashed var(--line); margin:
 .activitat .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .activitat .fila .opcio { text-align: center; }
 .activitat .enllac { margin: 0; padding: 4px 8px 4px 0; display: inline-block; }
+/* «Si ja l'has tancada, digues-me com t'ha anat:», above the answers of the waiting view */
+.nota { margin: 22px 0 0 56px; color: var(--mut); font-size: 16px; }
+.nota + .opcions { margin-top: 10px; }
 .prova { margin: 22px 0 0 56px; padding: 12px; border: 2px dashed var(--v); border-radius: 12px; background: var(--vs); }
 .prova > p { margin: 0 0 4px; color: var(--v); font-weight: 700; font-size: 15px; }
 .prova .opcions { margin: 8px 0 0; }
@@ -115,7 +118,7 @@ hr.apart { width: 100%; border: 0; border-top: 1.5px dashed var(--line); margin:
 @media (max-width: 520px) {
   body { font-size: 17px; }
   .text { font-size: 18px; }
-  .opcions, .enllacos, .activitat, .prova, .codi, .entra, .detall { margin-left: 0; }
+  .opcions, .enllacos, .activitat, .nota, .prova, .codi, .entra, .detall { margin-left: 0; }
   .maryam { gap: 10px; }
   .avatar { width: 36px; height: 36px; font-size: 17px; }
   .activitat .fila { grid-template-columns: 1fr; }

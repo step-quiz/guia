@@ -54,7 +54,7 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
 - **Questions to David:** always with the multiple-choice dialog (AskUserQuestion).
 - **Hover (UI rule, as in the siblings):** every clickable control reacts on hover with a thick pure-black border and
   a light-grey background, without moving anything (a 1–1.5 px `box-shadow` over the border).
-- **Sibling sites** are changed only behind `?tutor=` (return protocol, `ARCHITECTURE.md` §7): without that parameter
+- **Sibling sites** are changed only behind `?guia=` (return protocol, `ARCHITECTURE.md` §7): without that parameter
   they must behave exactly as before.
 
 Tests (from the repository root):

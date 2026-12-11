@@ -27,7 +27,8 @@ export const T = {
   pestanyaNova: "(s'obre en una pestanya nova)",
   araNo: "Ara no",
   obreDeNou: "Torna a obrir l'activitat",
-  espera: "Quan acabis, torna aquí i explica'm com t'ha anat.",
+  espera: "Quan acabis, prem «Torna a la Maryam» a l'activitat i continuarem.",
+  siTancada: "Si ja l'has tancada, digues-me com t'ha anat:",
   esperaLlibre: "Quan acabis, torna aquí.",
   hoHasFet: "Ho has fet?",
   anatTotes: "Les he fet totes bé",
@@ -35,6 +36,11 @@ export const T = {
   anatPoques: "M'he equivocat en bastantes",
   anatNoPogut: "No l'he pogut fer",
   prova: "Només per provar (l'alumne no ho veu): tria què ha tornat l'activitat.",
+
+  // Two tabs with Maryam (the activity's tab became Maryam with «Torna a la Maryam», or the page is open twice)
+  altraRetorn: "Ja pots continuar a l'altra pestanya que t'he obert.",
+  altra: "Continuem a l'altra pestanya.",
+  continuaAqui: "Continua aquí",
 
   // The continuation code
   codiTitol: "El teu codi",

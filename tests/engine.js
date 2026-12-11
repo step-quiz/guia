@@ -13,6 +13,7 @@ const load = (f) => import(pathToFileURL(path.join(DIR, f)).href);
 module.exports = (async () => {
   const { nouModel, aplica } = await load("model.js");
   const { estat, fiable } = await load("mastery.js");
+  const { tempsActiu } = await load("temps.js");
   const C = await load("conversation.js");
   const D = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "dialogs", "primer-dia.json"), "utf8"));
   const R = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8")).resources.map((r) => [r.id, r]));
@@ -65,7 +66,13 @@ module.exports = (async () => {
     assert.ok(C.coincideix({ code: "EQ_PLANTEIG" }, { codes: { EQ_PLANTEIG: 2, GEN_CALCUL: 1 } }));
     assert.ok(!C.coincideix({ code: "EQ_PLANTEIG" }, { codes: { EQ_PLANTEIG: 1, GEN_CALCUL: 2 } }));
     assert.ok(C.coincideix({ answer: "no" }, { answer: "no" }));
-    assert.strictEqual(C.dominant({}), null);
+    assert.ok(C.coincideix({ code: "EQ_PLANTEIG" }, { codes: { EQ_PLANTEIG: 2, GEN_CALCUL: 2 } }), "empatats: tots dos hi coincideixen");
+    assert.ok(!C.coincideix({ code: "EQ_PLANTEIG" }, { codes: {} }));
+    assert.deepStrictEqual(C.maxims({}), []);
+    assert.deepStrictEqual(C.maxims({ A: 1, B: 3, C: 3 }), ["B", "C"]);
+    assert.deepStrictEqual(C.resum([]), { score: 0, codes: {} });
+    assert.deepStrictEqual(C.resum([{ bona: true, codis: [] }, { bona: false, codis: ["X", "Y"] }, { bona: false, codis: ["X"] }, { bona: true }]),
+      { score: 0.5, codes: { X: 2, Y: 1 } });
   });
   const at = (m, id) => ({ ...m, convo: { dialog: D.id, node: id, path: [id] } });
   check("retorn sense cap coincidència", () => {
@@ -84,9 +91,8 @@ module.exports = (async () => {
     m = C.tria(D, m, 0, ctx); // inici → curs
     assert.strictEqual(m.convo.node, "curs");
     m = C.tria(D, m, 1, ctx); // 4t d'ESO
-    m = C.tria(D, m, 1, ctx); // no tinc calculadora
     m = C.tria(D, m, 2, ctx); // 45 minuts
-    assert.deepStrictEqual(m.profile, { curs: "4eso", calc: "cap" });
+    assert.deepStrictEqual(m.profile, { curs: "4eso", calc: null });
     assert.strictEqual(m.avui.minutes, 45);
     m = at(m, "eq");
     m = C.tria(D, m, 0, ctx); // «Jo sé resoldre aquesta equació» → actEq, a claim on dos-membres
@@ -115,6 +121,104 @@ module.exports = (async () => {
     const k = C.retorn(D, R, at(C.inicia(D, nouModel(), ctx), "actTransp"), { score: 0.8, font: "alumne" }, ctx);
     assert.strictEqual(k.convo.node, "pracBe");
     assert.deepStrictEqual(C.comHipotesi({ ev: { a: "gap:X", b: "learn" }, tomorrow: "t" }), { hyp: { a: "suspect", b: "claims" }, tomorrow: "t" });
+  });
+  check("resultat que no encaixa: practicar-ho un cop més", () => {
+    let m = C.inicia(D, nouModel(), ctx);
+    m = at(m, "actEq");
+    m = C.retorn(D, R, C.obre(D, R, m, "T"), { score: 0.4, codes: { GEN_CALCUL: 3 } }, ctx);
+    assert.strictEqual(m.convo.node, D.defaults.noMatch.to);
+    assert.strictEqual(C.torn(D, R, m).options[0].text, "Practiquem-ho");
+    m = C.tria(D, m, 0, ctx);
+    assert.strictEqual(m.convo.node, "actEq", "torna a la mateixa activitat");
+    m = C.retorn(D, R, C.obre(D, R, m, "T"), { score: 0.4 }, ctx);
+    assert.strictEqual(m.convo.node, D.defaults.decline.to, "el segon cop, tanca");
+    const n = C.tria(D, C.retorn(D, R, at(C.inicia(D, nouModel(), ctx), "actPar"), { score: 0.1 }, ctx), 1, ctx);
+    assert.strictEqual(n.convo.node, "tancament", "«Ho deixem aquí»");
+  });
+  check("el temps triat", () => {
+    let m = C.inicia(D, nouModel(), ctx);
+    for (const i of [0, 0, 0, 0, 1]) m = C.tria(D, m, i, ctx); // 15 minuts, equacions, «Ho he fet a classe…» → repas (10 min)
+    assert.strictEqual(m.convo.node, "actRepas");
+    m = C.retorn(D, R, C.obre(D, R, m, "T"), { codes: { EQ_TRANSPOSICIO_SIGNE: 3 } }, ctx); // → diagT
+    m = C.tria(D, m, 0, ctx); // «D'acord» → actTransp (8 min): 10 + 8 > 15
+    assert.strictEqual(m.convo.node, D.defaults.noTime.to);
+    assert.strictEqual(m.dema, D.defaults.noTime.tomorrow);
+    let k = C.inicia(D, nouModel(), ctx);
+    for (const i of [0, 0, 2, 0, 1]) k = C.tria(D, k, i, ctx); // 45 minuts
+    k = C.tria(D, C.retorn(D, R, C.obre(D, R, k, "T"), { codes: { EQ_TRANSPOSICIO_SIGNE: 3 } }, ctx), 0, ctx);
+    assert.strictEqual(k.convo.node, "actTransp", "amb 45 minuts sí que hi cap");
+  });
+  check("models desats per la versió 1 (sense usats ni repetides)", () => {
+    let m = at(C.inicia(D, nouModel(), ctx), "actEq");
+    delete m.avui.usats; delete m.avui.repetides;
+    m = C.retorn(D, R, m, { score: 0.2 }, ctx);
+    m = C.tria(D, m, 0, ctx);
+    assert.strictEqual(m.convo.node, "actEq");
+  });
+  // Results sent back by a sibling (js/io/retorn.js has already turned each question into { bona, codis }).
+  const P = (bona, ...codis) => ({ encert: bona, intents: 1, ajuda: false, segons: 30, errors: [], bona, codis });
+  const web = (preguntes, extra = {}) => ({ font: "web", app: "operacions", act: "equacions", durada: 420, visible: 400, pauses: [], preguntes, ...extra });
+  check("resultat d'un web germà", () => {
+    const m0 = C.obre(D, R, at(C.inicia(D, nouModel(), ctx), "actEq"), "T");
+    let m = C.retorn(D, R, m0, web([P(true), P(true), P(true), P(true), P(true)]), ctx);
+    assert.strictEqual(m.convo.node, "eqBe");
+    assert.deepStrictEqual(m.skills["alg.eq1.dos-membres"].ev.map((e) => e.r), ["ok"]);
+    assert.strictEqual(m.avui.usats, 7, "el temps que de debò ha durat: 420 s són 7 minuts");
+    assert.strictEqual(m.avui.done[0].preguntes.length, 5, "les preguntes queden apuntades");
+    m = C.retorn(D, R, m0, web([P(true), P(true), P(true), P(false, "EQ_TRANSPOSICIO_SIGNE", "EQ_TRANSPOSICIO_SIGNE"), P(false, "GEN_CALCUL")]), ctx);
+    assert.strictEqual(m.convo.node, "eqFalsa", "3 de 5, i l'error que més surt és el del signe en passar termes");
+    m = C.retorn(D, R, m0, web([P(true), P(false)]), ctx);
+    assert.strictEqual(m.convo.node, D.defaults.noMatch.to, "cap error conegut i no totes bé: «Ho tinc apuntat…»");
+  });
+  check("un error que val per dos codis: decideix l'ordre del diàleg", () => {
+    // repas PARENTESI_NO_DISTRIBUIT is ENT_MENYS_PARENTESI and ALG_DISTRIB_INCOMPLETA: tied, and the dialog names the first
+    const m0 = C.obre(D, R, at(C.inicia(D, nouModel(), ctx), "actRepas"), "T");
+    const dos = ["ENT_MENYS_PARENTESI", "ALG_DISTRIB_INCOMPLETA"];
+    const m = C.retorn(D, R, m0, web([P(false, ...dos), P(true), P(false, ...dos)], { app: "repas", act: "full5.primer_grau" }), ctx);
+    assert.strictEqual(m.convo.node, "diagP");
+  });
+  check("massa pocs exercicis (C2)", () => {
+    const rep = (ps) => web(ps, { app: "repas", act: "full5.primer_grau" });
+    const m0 = C.obre(D, R, at(C.inicia(D, nouModel(), ctx), "actRepas"), "T");
+    let m = C.retorn(D, R, m0, rep([P(true), P(true)]), ctx);
+    assert.strictEqual(m.convo.node, D.defaults.pocs.to);
+    assert.strictEqual(m.convo.parcial.preguntes.length, 2);
+    m = C.tria(D, m, 0, ctx); // «Sí, en faig més»
+    assert.strictEqual(m.convo.node, "actRepas", "torna a la mateixa activitat");
+    m = C.retorn(D, R, C.obre(D, R, m, "U"), rep([P(true)]), ctx);
+    assert.strictEqual(m.convo.node, "repasBe", "2 + 1 = 3, totes ben fetes: «Bona feina!»");
+    assert.ok(!m.convo.parcial);
+    assert.strictEqual(m.avui.done.length, 2, "les dues visites queden apuntades");
+    let k = C.tria(D, C.retorn(D, R, m0, rep([P(true)]), ctx), 0, ctx);
+    k = C.retorn(D, R, C.obre(D, R, k, "U"), rep([]), ctx);
+    assert.strictEqual(k.convo.node, D.defaults.decline.to, "encara massa pocs el segon cop: com «Ara no»");
+    const z = C.retorn(D, R, C.obre(D, R, at(C.inicia(D, nouModel(), ctx), "actEq"), "T"), web([]), ctx);
+    assert.strictEqual(z.convo.node, D.defaults.decline.to, "cap pregunta: com «Ara no»");
+    const n = C.tria(D, C.retorn(D, R, m0, rep([P(true)]), ctx), 1, ctx);
+    assert.strictEqual(n.convo.node, "tancament", "«Ho deixem per a la propera sessió»");
+  });
+  check("problemes: la Maryam pregunta què ha costat (C3)", () => {
+    const m0 = C.obre(D, R, at(C.inicia(D, nouModel(), ctx), "actProb"), "T");
+    let m = C.retorn(D, R, m0, web([P(true), P(false), P(true), P(true), P(false)], { app: "repas", act: "full5.problemes" }), ctx);
+    assert.strictEqual(m.convo.node, "probQue");
+    assert.strictEqual(C.tria(D, m, 0, ctx).convo.node, "probPlant");
+    assert.strictEqual(C.tria(D, m, 0, ctx).skills["alg.eq1.problemes"].hyp, "suspect");
+    assert.strictEqual(C.tria(D, m, 1, ctx).convo.node, "probRes");
+    assert.strictEqual(C.retorn(D, R, m0, { score: 0.4, font: "alumne" }, ctx).convo.node, "probQue", "també amb el «Com t'ha anat?»");
+    assert.strictEqual(C.retorn(D, R, m0, web([P(true), P(true), P(true)], { app: "repas" }), ctx).convo.node, "probBe");
+  });
+  check("la sessió apunta quan comença, quan acaba i el seu rellotge", () => {
+    let m = at(C.inicia(D, nouModel(), { day: "2026-12-11", ara: 1000 }), "tancament");
+    m.avui.rellotge = { visible: 120, pauses: [75] };
+    m = C.tria(D, m, 0, { day: "2026-12-11", ara: 9000 });
+    assert.deepStrictEqual([m.sessions[0].inici, m.sessions[0].fi], [1000, 9000]);
+    assert.deepStrictEqual(m.sessions[0].rellotge, { visible: 120, pauses: [75] });
+  });
+  check("temps actiu (barem)", () => {
+    assert.strictEqual(tempsActiu({ visible: 600, pauses: [90, 400] }, 5), 500, "de la pausa de 400 s, en sobren 100");
+    assert.strictEqual(tempsActiu({ visible: 600, pauses: [90, 400] }, 1), 230);
+    assert.strictEqual(tempsActiu({ visible: 100, pauses: [900] }, 3), 0, "mai negatiu");
+    assert.strictEqual(tempsActiu(null, 3), 0);
   });
   check("autoavaluació", () => {
     const m = C.tria(D, at(C.inicia(D, nouModel(), ctx), "unpas"), 0, ctx);

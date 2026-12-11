@@ -75,9 +75,15 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   const nm = D.defaults && D.defaults.noMatch;
   if (!nm || !N[nm.to]) fail("defaults.noMatch.to must name an existing node (where a return that matches no result goes)");
   else text("defaults.noMatch.tomorrow", nm.tomorrow);
+  const nt = D.defaults && D.defaults.noTime;
+  if (!nt || !N[nt.to] || N[nt.to].type === "activity") fail("defaults.noTime.to must name an existing node that is not an activity (where an activity that does not fit in the time goes)");
+  else text("defaults.noTime.tomorrow", nt.tomorrow);
+  const pc = D.defaults && D.defaults.pocs;
+  if (!pc || !N[pc.to] || N[pc.to].type === "activity") fail("defaults.pocs.to must name an existing node that is not an activity (where a return with too few questions goes)");
   text("defaults.tomorrow", (D.defaults || {}).tomorrow);
   text("defaults.challengeUp", (D.defaults || {}).challengeUp);
-  const out = (n) => (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(dec ? dec.to : []) : (n.options || []).map((o) => o.to));
+  const extra = [dec && dec.to, nm && nm.to, nt && nt.to, pc && pc.to].filter(Boolean);
+  const out = (n) => (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(extra) : (n.options || []).map((o) => o.to)).filter((t) => t !== "@activitat");
   for (const [id, n] of Object.entries(N)) {
     if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
     text(id, n.text);
@@ -104,6 +110,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
           if ("answer" in w) fail(`${where}: «answer» is only for activities that do not return`);
           if ("code" in w && !codes.has(w.code)) fail(`${where}: unknown error code ${w.code}`);
           if ("score" in w && !(w.score.min >= 0 && w.score.min <= 1)) fail(`${where}: score.min must be in [0, 1]`);
+          // { score: { min: 0 } } takes every return that has come this far: nothing after it could ever match.
+          if ("score" in w && w.score.min === 0 && i < n.results.length - 1) fail(`${where}: «score min 0» takes every return; the results after it are never reached`);
         } else if (w.answer !== "fet" && w.answer !== "no") fail(`${where}: a non-returning activity branches on answer fet/no`);
         text(where + " sim", r.sim);
         effects(where, r.effects);
@@ -118,6 +126,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         if (o.some((x) => !REPORTS.has(x.report))) fail(`${id}: every self-report option needs report domino/oblidat/no_entes/mai`);
       }
       o.forEach((x, i) => { text(`${id} option ${i + 1}`, x.text); effects(`${id} option ${i + 1}`, x.effects); });
+      if (o.some((x) => x.to === "@activitat") && !((nm && nm.to === id) || (pc && pc.to === id)))
+        fail(`${id}: «@activitat» (back to the activity just returned) only fits in defaults.noMatch.to or defaults.pocs.to`);
     }
     for (const t of out(n)) if (!N[t]) fail(`${id} → ${t}: no such node`);
   }

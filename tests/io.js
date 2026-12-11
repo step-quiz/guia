@@ -83,12 +83,14 @@ module.exports = (async () => {
     const code = K.codifica(m, cat);
     assert.ok(!K.descodifica(code.toLowerCase().replace(/-/g, " "), cat, nouModel).error, "minúscules i espais");
     assert.ok(!K.descodifica(code.replace(/0/g, "O").replace(/1/g, "l"), cat, nouModel).error, "O per 0, l per 1");
+    // every other character in every position (31 × length changes), not one sample per position
     let caught = 0, tried = 0;
     for (let i = 0; i < code.length; i++) {
       if (code[i] === "-") continue;
-      const alt = "0123456789ABCDEFGHJKMNPQRSTVWXYZ".replace(code[i], "")[i % 31];
-      tried++;
-      if (K.descodifica(code.slice(0, i) + alt + code.slice(i + 1), cat, nouModel).error) caught++;
+      for (const alt of "0123456789ABCDEFGHJKMNPQRSTVWXYZ".replace(code[i], "")) {
+        tried++;
+        if (K.descodifica(code.slice(0, i) + alt + code.slice(i + 1), cat, nouModel).error) caught++;
+      }
     }
     assert.strictEqual(caught, tried, `${tried - caught} canvis d'un caràcter no detectats`);
     assert.strictEqual(K.descodifica("ABC", cat, nouModel).error, "curt");

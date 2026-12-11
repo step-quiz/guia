@@ -15,11 +15,15 @@ export function nouModel() {
     goal: { kind: "obert" },
     skills: {},
     calib: { agree: 0, total: 0 },
-    sessions: [], // the recent sessions in detail (a continuation code keeps only the last one)
+    // the recent sessions in detail: { day, inici, fi, minutes, feeling, challenge, done, rellotge, dialog, dema }
+    // (a continuation code keeps only the last one, without done or rellotge)
+    sessions: [],
     nSessions: 0, // how many sessions the student has finished, ever
-    avui: null, // today's session while it lasts: { day, minutes, feeling, challenge, done: [] }
+    // today's session while it lasts: { day, inici, minutes, feeling, challenge, done: [what each activity returned],
+    // usats, repetides, rellotge: { visible, pauses } of the conversation itself, fi once it ends }
+    avui: null,
     pending: null, // activity opened, waiting for the student to come back: { token, resource, node }
-    convo: null, // where the conversation is: { dialog, node, path }
+    convo: null, // where the conversation is: { dialog, node, path, activitat?, parcial? (too few questions so far) }
     dema: null, // tomorrow's plan, a noun phrase («les equacions amb parèntesis»)
   };
 }

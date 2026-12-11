@@ -8,10 +8,13 @@
  *   tria(D, model, i, ctx)             → model   (the student picked option i)
  *   obre(D, R, model, token)           → model   (the activity is opened; Maryam waits)
  *   rebutja(D, model, ctx)             → model   (the student said «Ara no» to the activity)
- *   retorn(D, R, model, res, ctx)      → model   (the activity came back: { score } and/or { codes }, or { answer })
- *                                                 res.font = "alumne": the student said it, nothing measured it
- *                                                 (until the siblings return results): the conversation follows
- *                                                 the matching result, but its evidence counts only as hypotheses.
+ *   retorn(D, R, model, res, ctx)      → model   (the activity came back)
+ *     res from a sibling (font "web", js/io/retorn.js): { preguntes: [{ bona, codis, … }], durada, visible, pauses }
+ *         → score = share of questions well done, codes = how often each of Maryam's codes appears;
+ *     res said by the student (font "alumne", «Com t'ha anat?»): { score }: the conversation follows the matching
+ *         result, but its evidence counts only as hypotheses;
+ *     res of the test box (#prova): { score } or { codes }; res of a resource that does not return: { answer }.
+ * ctx = { day: "YYYY-MM-DD", ara: ms }: the day of the session and the moment (for the session's start and end).
  *
  * Intents (§6): { t: "say" | "choose" | "self", node, text, options: [{ text, apart }], skill? }
  *               { t: "activity", node, text, label, minutes, purpose, resource, url, returns }
@@ -26,15 +29,29 @@ const node = (D, model) => {
   return D.nodes[id];
 };
 
-/** Moves the conversation to node `to`; closing the session when it is an end node. */
-function ves(D, model, to) {
+/**
+ * Moves the conversation to node `to`; closing the session when it is an end node.
+ * Time (§5.2): an activity that no longer fits in the minutes the student chose today is not started; the
+ * conversation goes to defaults.noTime (the close) and the plan, if none was set, says so.
+ */
+function ves(D, model, to, ctx) {
   if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
   const m = copia(model);
+  const t = D.nodes[to];
+  if (t.type === "activity" && m.avui && m.avui.minutes && (m.avui.usats || 0) + t.activity.minutes > m.avui.minutes) {
+    const nt = D.defaults.noTime;
+    if (!m.dema) m.dema = nt.tomorrow;
+    to = nt.to;
+  }
   m.convo.node = to;
   m.convo.path.push(to);
   if (D.nodes[to].type === "end" && m.avui) {
-    const { day, minutes, feeling, challenge, done } = m.avui;
-    m.sessions.push({ day, minutes, feeling, challenge, done, dialog: D.id, dema: m.dema });
+    if (ctx && ctx.ara) m.avui.fi = ctx.ara;
+    // rellotge: the conversation's own record of visible time and pauses (js/io/rellotge.js), kept by js/app.js
+    const { day, inici, fi, minutes, feeling, challenge, done, rellotge } = m.avui;
+    const sessio = { day, inici, fi, minutes, feeling, challenge, done, rellotge, dialog: D.id, dema: m.dema };
+    for (const k of Object.keys(sessio)) if (sessio[k] === undefined) delete sessio[k]; // as it will be once saved
+    m.sessions.push(sessio);
     m.nSessions = (m.nSessions || 0) + 1;
   }
   return m;
@@ -43,7 +60,8 @@ function ves(D, model, to) {
 export function inicia(D, model, ctx) {
   const m = copia(model);
   m.convo = { dialog: D.id, node: D.start, path: [D.start] };
-  m.avui = { day: ctx.day, minutes: null, feeling: null, challenge: null, done: [] };
+  // usats: minutes of the activities done today; repetides: activities opened again («Practiquem-ho», «En faig més»)
+  m.avui = { day: ctx.day, inici: ctx.ara || null, minutes: null, feeling: null, challenge: null, done: [], usats: 0, repetides: [] };
   m.pending = null;
   m.dema = null; // today's conversation sets the next plan (the previous one is kept in sessions)
   return m;
@@ -70,17 +88,27 @@ export function torn(D, R, model) {
   return intent;
 }
 
+/**
+ * The student picked option i. An option whose target is "@activitat" goes back to the activity whose return
+ * matched no result (defaults.noMatch → «Practiquem-ho»); each activity is repeated so at most once a session.
+ */
 export function tria(D, model, i, ctx) {
   const n = node(D, model);
   const o = (n.options || [])[i];
   if (!o) throw new Error(`conversa: el torn ${model.convo.node} no té l'opció ${i}`);
   let m = aplica(model, o.effects, ctx);
+  let to = o.to;
+  if (to === "@activitat") {
+    to = m.convo.activitat;
+    if (!to || !D.nodes[to]) throw new Error("conversa: no hi ha cap activitat per repetir");
+    if (m.avui) (m.avui.repetides = m.avui.repetides || []).push(to); // models saved by version 1 lack it
+  }
   if (n.type === "self") {
     const s = skill(m, n.skill);
     s.self = o.report;
     m.skills[n.skill] = s;
   }
-  return ves(D, m, o.to);
+  return ves(D, m, to, ctx);
 }
 
 export function obre(D, R, model, token) {
@@ -98,22 +126,33 @@ export function rebutja(D, model, ctx) {
   const m = copia(model);
   m.pending = null;
   if (!m.dema) m.dema = dec.tomorrow;
-  return ves(D, m, dec.to);
+  return ves(D, m, dec.to, ctx);
 }
 
-/** The error code that appears most often in a return ({ CODE: times }); null if there is none. */
-export function dominant(codes) {
-  let best = null;
-  for (const [c, n] of Object.entries(codes || {})) if (best === null || n > codes[best]) best = c;
-  return best;
+/** The error codes that appear most often in a return ({ CODE: times }): one, or several tied; none if no code. */
+export function maxims(codes) {
+  const v = Object.values(codes || {});
+  if (!v.length) return [];
+  const m = Math.max(...v);
+  return Object.keys(codes).filter((c) => codes[c] === m);
 }
 
-/** Whether a result condition (`when`) holds for a return. */
+/** Score and codes of a list of questions from a sibling (js/io/retorn.js: each with bona and codis). */
+export function resum(preguntes) {
+  const codes = {};
+  for (const p of preguntes) for (const c of p.codis || []) codes[c] = (codes[c] || 0) + 1;
+  return { score: preguntes.length ? preguntes.filter((p) => p.bona).length / preguntes.length : 0, codes };
+}
+
+/**
+ * Whether a result condition (`when`) holds for a return. { code } holds when that code is among the most frequent:
+ * with a tie (or a tag that stands for two codes), the first result of the dialog that names one of them wins.
+ */
 export function coincideix(when, res) {
   const w = when || {};
   if ("answer" in w) return res.answer === w.answer;
   if ("score" in w) return typeof res.score === "number" && res.score >= w.score.min;
-  if ("code" in w) return dominant(res.codes) === w.code;
+  if ("code" in w) return maxims(res.codes).includes(w.code);
   return true;
 }
 
@@ -128,16 +167,51 @@ export function comHipotesi(effects) {
   return e;
 }
 
+const repetida = (m, id) => !!(m.avui && (m.avui.repetides || []).includes(id));
+
+/** The session goes on as after «Ara no»: to defaults.decline, with its plan if none was set. */
+function comAraNo(D, m, ctx) {
+  const dec = D.defaults.decline;
+  if (!m.dema) m.dema = dec.tomorrow;
+  return ves(D, m, dec.to, ctx);
+}
+
 export function retorn(D, R, model, res, ctx) {
   const n = node(D, model);
   if (n.type !== "activity") throw new Error("conversa: aquest torn no és una activitat");
-  const hit = n.results.find((r) => coincideix(r.when, res));
+  const id = model.convo.node;
+  const recurs = (R && R.get(n.activity.resource)) || {};
   let m = copia(model);
   m.pending = null;
-  if (m.avui) m.avui.done.push({ resource: n.activity.resource, ...res });
-  if (hit) return ves(D, aplica(m, res.font === "alumne" ? comHipotesi(hit.effects) : hit.effects, ctx), hit.to);
-  // No condition holds: Maryam does not pretend to know what happened; the session closes and the plan stays.
+  if (m.avui) {
+    m.avui.done.push({ resource: n.activity.resource, ...res });
+    // Today's chosen time (§5.2): what the activity really took when the sibling says so, else what it should take.
+    m.avui.usats = (m.avui.usats || 0) + (res.durada ? Math.ceil(res.durada / 60) : n.activity.minutes);
+  }
+  let r = res;
+  if (Array.isArray(res.preguntes)) {
+    // After «Amb tan pocs exercicis…» (defaults.pocs) and «Sí, en faig més», the second visit adds to the first.
+    const abans = m.convo.parcial && m.convo.parcial.node === id ? m.convo.parcial.preguntes : [];
+    delete m.convo.parcial;
+    const preguntes = abans.concat(res.preguntes);
+    if ((recurs.minim && preguntes.length < recurs.minim) || !preguntes.length) {
+      // Too few questions to say how it went (decision C2): once, Maryam asks for some more; then, as «Ara no».
+      if (recurs.minim && !repetida(m, id)) {
+        m.convo.parcial = { node: id, preguntes };
+        m.convo.activitat = id;
+        return ves(D, m, D.defaults.pocs.to, ctx);
+      }
+      return comAraNo(D, m, ctx);
+    }
+    r = { ...res, ...resum(preguntes) };
+  }
+  const hit = n.results.find((x) => coincideix(x.when, r));
+  if (hit) return ves(D, aplica(m, res.font === "alumne" ? comHipotesi(hit.effects) : hit.effects, ctx), hit.to, ctx);
+  // No condition holds: Maryam does not pretend to know what happened. She offers to practise the same activity
+  // once more (defaults.noMatch.to, «Ho tinc apuntat…»); a second unmatched return on it closes as «Ara no» does.
   const nm = D.defaults.noMatch;
   if (!m.dema) m.dema = nm.tomorrow;
-  return ves(D, m, nm.to);
+  if (repetida(m, id)) return ves(D, m, D.defaults.decline.to, ctx);
+  m.convo.activitat = id;
+  return ves(D, m, nm.to, ctx);
 }

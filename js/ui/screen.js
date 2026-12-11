@@ -6,6 +6,7 @@
  * Views: carregant · error {detall} · torn {text, opcions[{text, apart}], enrere, tincCodi}
  *        activitat {text, label, href, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
  *        final {text, codi} · codi {codi} · entraCodi {error, valor} · benvinguda {dema} · segur
+ *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html() (marks, escaping); templates through tx() (escaped, {vars} filled).
  */
 import { esc, html, omple } from "../voice/narrator.js";
@@ -64,6 +65,7 @@ export function vistaHTML(v) {
       return (
         missatge(v.returns ? tx("espera") : `${tx("esperaLlibre")}<br>${tx("hoHasFet")}`) +
         `<div class="activitat"><p class="etiqueta">${esc(v.label)}</p>${obre("reobre", v.href, tx("obreDeNou"))}</div>` +
+        (v.returns ? `<p class="nota">${tx("siTancada")}</p>` : "") +
         opcions(v.opcions, "anat") +
         (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "") +
         enllacos(enrere(v))
@@ -88,6 +90,8 @@ export function vistaHTML(v) {
         `<div class="opcions">${boto("comencem", tx("comencem"))}</div>` +
         enllacos(boto("tincCodi", tx("tincCodi"), { cls: "enllac" }), boto("deNou", tx("noSocJo"), { cls: "enllac" }))
       );
+    case "altra":
+      return missatge(v.retorn ? tx("altraRetorn") : tx("altra")) + `<div class="opcions">${boto("continuaAqui", tx("continuaAqui"))}</div>`;
     case "segur":
       return missatge(tx("segur")) + `<div class="opcions">${boto("confirma", tx("siDeNou"))}${boto("torna", tx("no"))}</div>`;
     default:

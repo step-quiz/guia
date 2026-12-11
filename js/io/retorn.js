@@ -1,0 +1,127 @@
+/**
+ * js/io/retorn.js — what a sibling site sends back with «Torna a la Maryam» (ARCHITECTURE.md §7). Pure.
+ *
+ * The button opens https://guia.step-quiz.net/#r1.<app>.<payload>, with app = operacions | repas and
+ * payload = base64url (no padding) of the UTF-8 JSON
+ *   { tk, act, durada, visible, pauses: [s…],
+ *     preguntes: [{ encert, intents, ajuda?, segons?, errors?: [ETIQUETA…], id? }] }
+ * The siblings send facts in their own vocabulary; turning them into Maryam's codes is done here.
+ *
+ *   llegeix(hash)       → null (the address is not a return) | { error } | the return, checked and normalised
+ *   escriu(app, dades)  → the hash a sibling builds (the reference encoder: the tests use it)
+ *   index(errors)       → { app: { etiqueta: [codis de Maryam] } } from content/errors.json (lists "repas" and
+ *                         "operacions"; operacions tags go as "<pàgina>:<ETIQUETA>", since each of its activities
+ *                         has its own catalogue)
+ *   tradueix(ret, idx)  → the engine's `res`: { font: "web", app, act, durada, visible, pauses,
+ *                                               preguntes: [{ …, bona, codis }] }
+ */
+export const APPS = ["operacions", "repas"];
+const PREFIX = "#r1.";
+
+/**
+ * When a question counts as well done (bona). David, 2026-12-11: «a la primera i sense ajuda», for now; he may
+ * change it to «a la primera o a la segona, sense ajuda» (INTENTS_BONA = 2). Help is «Mira com es resol» opened
+ * (step-quiz.net) or a hint (repas): such a question is being learnt, not yet known (decision B5).
+ */
+export const INTENTS_BONA = 1;
+export const bona = (p) => p.encert && p.intents <= INTENTS_BONA && !p.ajuda;
+
+const TOKEN = /^[0-9A-Z]{8}$/;
+const ID = /^[\w.-]{1,40}$/;
+const ETIQUETA = /^[A-Z][A-Z0-9_]{0,39}$/;
+const DIA = 86400;
+const enter = (v, min, max) => Number.isInteger(v) && v >= min && v <= max;
+
+function bytesDe(b64) {
+  if (!/^[A-Za-z0-9_-]+$/.test(b64)) throw new Error("base64url");
+  const b = b64.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(b + "===".slice((b.length + 3) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+function b64De(bytes) {
+  let bin = "";
+  for (const x of bytes) bin += String.fromCharCode(x);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+/** The first thing wrong with a payload, or null. Anything unexpected rejects the whole return. */
+function falla(d) {
+  if (!d || typeof d !== "object" || Array.isArray(d)) return "forma";
+  if (typeof d.tk !== "string" || !TOKEN.test(d.tk)) return "token";
+  if (typeof d.act !== "string" || !ID.test(d.act)) return "act";
+  if (!enter(d.durada, 0, DIA) || !enter(d.visible, 0, DIA)) return "temps";
+  if (!Array.isArray(d.pauses) || d.pauses.length > 1000 || !d.pauses.every((p) => enter(p, 0, DIA))) return "temps";
+  if (!Array.isArray(d.preguntes) || d.preguntes.length > 100) return "preguntes";
+  for (const p of d.preguntes) {
+    if (!p || typeof p !== "object" || typeof p.encert !== "boolean" || !enter(p.intents, 1, 20)) return "preguntes";
+    if (p.ajuda !== undefined && typeof p.ajuda !== "boolean") return "preguntes";
+    if (p.segons !== undefined && !enter(p.segons, 0, DIA)) return "preguntes";
+    if (p.id !== undefined && (typeof p.id !== "string" || !ID.test(p.id))) return "preguntes";
+    if (p.errors !== undefined && !(Array.isArray(p.errors) && p.errors.length <= 20 && p.errors.every((t) => typeof t === "string" && ETIQUETA.test(t)))) return "preguntes";
+  }
+  return null;
+}
+
+export function llegeix(hash) {
+  if (typeof hash !== "string" || !hash.startsWith(PREFIX)) return null;
+  const resta = hash.slice(PREFIX.length);
+  const i = resta.indexOf(".");
+  if (i < 0) return { error: "forma" };
+  const app = resta.slice(0, i);
+  if (!APPS.includes(app)) return { error: "app" };
+  let d;
+  try {
+    d = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytesDe(resta.slice(i + 1))));
+  } catch (e) {
+    return { error: "illegible" };
+  }
+  const error = falla(d);
+  if (error) return { error };
+  return {
+    app,
+    tk: d.tk,
+    act: d.act,
+    durada: d.durada,
+    visible: d.visible,
+    pauses: d.pauses.slice(),
+    preguntes: d.preguntes.map((p) => ({
+      encert: p.encert,
+      intents: p.intents,
+      ajuda: p.ajuda === true,
+      segons: p.segons === undefined ? null : p.segons,
+      errors: (p.errors || []).slice(),
+      ...(p.id === undefined ? {} : { id: p.id }),
+    })),
+  };
+}
+
+export function escriu(app, dades) {
+  return PREFIX + app + "." + b64De(new TextEncoder().encode(JSON.stringify(dades)));
+}
+
+export function index(errors) {
+  const idx = Object.fromEntries(APPS.map((a) => [a, {}]));
+  for (const [codi, e] of Object.entries(errors))
+    for (const app of APPS) for (const t of e[app] || []) (idx[app][t] = idx[app][t] || []).push(codi);
+  return idx;
+}
+
+/**
+ * A tag may stand for more than one of Maryam's codes (repas PARENTESI_NO_DISTRIBUIT is both ENT_MENYS_PARENTESI
+ * and ALG_DISTRIB_INCOMPLETA): it counts for each of them, and the dialog's results decide (js/engine/conversation.js,
+ * coincideix). A tag with no code is kept in `errors` and counts for none.
+ */
+export function tradueix(ret, idx) {
+  const taula = idx[ret.app] || {};
+  const clau = (t) => (ret.app === "operacions" ? `${ret.act}:${t}` : t);
+  return {
+    font: "web",
+    app: ret.app,
+    act: ret.act,
+    durada: ret.durada,
+    visible: ret.visible,
+    pauses: ret.pauses,
+    preguntes: ret.preguntes.map((p) => ({ ...p, bona: bona(p), codis: p.errors.flatMap((t) => taula[clau(t)] || []) })),
+  };
+}

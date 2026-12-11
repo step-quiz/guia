@@ -40,6 +40,8 @@ export function catalogue(skills, errors, dialogs) {
     for (const n of Object.values(D.nodes))
       for (const e of (n.options || []).concat(n.results || [])) add(e.effects && e.effects.tomorrow);
   }
+  // Plans added after codes were already in students' hands go last, so that old codes keep their plan.
+  for (const D of dialogs) add(D.defaults && D.defaults.noTime && D.defaults.noTime.tomorrow);
   if (plans.length > 255) throw new Error("codi: hi caben 255 plans; cal una versió nova del codi");
   return { skills, errors, plans };
 }
@@ -167,6 +169,8 @@ export function descodifica(text, cat, nouModel) {
     if (len < 3) continue;
     const dades = bytes.slice(0, len - 2);
     if (crc16(dades) !== ((bytes[len - 2] << 8) | bytes[len - 1])) continue;
+    // The last character may carry padding bits that hold no data: a typo there would pass the CRC.
+    if (base32(bytes.slice(0, len)) !== net) continue;
     if (dades[0] !== VERSIO) return { error: "versio" };
     try {
       return { model: llegeix(new Lector(dades), cat, nouModel()) };

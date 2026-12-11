@@ -8,7 +8,7 @@ David (maths teacher, Catalonia, ESO/Batxillerat) runs four static sites in the 
 (step-quiz.net: practice with step-by-step resolution), `repas` (repas.step-quiz.net: worksheets with error feedback),
 `llibre` (llibre.step-quiz.net: textbook PDF viewer) and `calc` (calc.step-quiz.net: calculator fitxes). Two more are
 read-only references: `step-quiz/recu` (curriculum map `assets/js/mapa.js`, the skill-graph backbone) and `step-quiz/cb`.
-Students find them "too much". `guia` (planned at `guia.step-quiz.net`) is the single daily entry point. The tutor,
+Students find them "too much". `guia` (live at `guia.step-quiz.net`, not yet announced to students) is the single daily entry point. The tutor,
 Maryam (after Maryam Mirzakhani), talks to the student every day. The student picks 15, 30 or 45 minutes, and Maryam
 proposes one thing at a time, routing the student to activities in the sibling sites.
 
@@ -33,24 +33,26 @@ proposes one thing at a time, routing the student to activities in the sibling s
 | `ARCHITECTURE.md` | Design reference; the code is ground truth and the document follows it. §12: the screen. |
 | `index.html`, `css/guia.css`, `js/app.js`, `js/ui/`, `js/voice/`, `js/versio.js`, `_headers` | The site: the first day works end to end (step 3 part 3). Needs a web server (`python3 -m http.server`). `ARCHITECTURE.md` §12. |
 | `content/skills.json` | 20 skills, 65 internal `checks`. `title` (shown to students) was reviewed by David. Ids are append-only: the codec depends on their order. |
-| `content/errors.json` | 38 error codes, each mapped to repas tax tags and cb codes; `missatge` is student-facing (draft, not yet reviewed). |
-| `content/resources.json` | 8 sibling activities used by the dialog, URL parameters verified in each sibling's code (field `verified`). |
-| `content/dialogs/primer-dia.json` | The first-day conversation, 38 turns, validated by David on the mock. **Source of truth for every text and edge.** Schema: `ARCHITECTURE.md` §3.5. |
+| `content/errors.json` | 38 error codes, each mapped to repas tax tags, operacions tags (`"<page>:<TAG>"`) and cb codes; `missatge` is student-facing (draft, being reviewed: §4b). |
+| `content/resources.json` | 8 sibling activities used by the dialog, URL parameters verified in each sibling's code (field `verified`); `pausa` (the scale of active time, draft) and `minim` (repas). |
+| `content/dialogs/primer-dia.json` | The first-day conversation, 41 turns, validated by David on the mock. **Source of truth for every text and edge.** Schema: `ARCHITECTURE.md` §3.5. |
 | `prototip/maqueta.html` | Clickable mock, **built** from the dialog by `prototip/construeix.py` (embeds the JSON and the SVG map). Validation tool, not production code. Never edit its embedded data by hand. |
 | `prototip/construeix.py`, `prototip/mapa.py` | Build the mock: run `python3 prototip/construeix.py` after every change to the dialog (needs Graphviz `dot`). |
 | `prototip/aplica-textos.py` | Applies David's text edits (`{key: new text}`) to the dialog JSON, verbatim. |
-| `js/engine/` (`model.js`, `mastery.js`, `conversation.js`) | Pure engine, step 3 part 1. API in `ARCHITECTURE.md` §6. |
-| `js/io/` (`store.js`, `codec.js`, `launch.js`) | Browser memory (`localStorage` «guia:v1») and the continuation code, step 3 part 2. `ARCHITECTURE.md` §8. **`skills.json` and `errors.json` are append-only**: codes refer to their order. |
-| `tests/run-all.js` (+ `resources.js`, `dialogs.js`, `maqueta.js`, `engine.js`, `io.js`, `ui.js`) | Run with `node tests/run-all.js`; exit code 0. Seven lines: «Tot correcte…», «Recursos correctes…», «Converses correctes…», «Maqueta correcta…», «Motor correcte…», «Pantalla correcta…», «Memòria i codi correctes…» (the last three come from async tests, in any order). |
+| `js/engine/` (`model.js`, `mastery.js`, `conversation.js`, `temps.js`) | Pure engine, step 3 part 1; results from the siblings and active time, step 4. API in `ARCHITECTURE.md` §6. |
+| `js/io/` (`store.js`, `codec.js`, `launch.js`, `retorn.js`, `rellotge.js`) | Browser memory (`localStorage` «guia:v1») and the continuation code, step 3 part 2 (`ARCHITECTURE.md` §8); the return from the siblings and the page's clock, step 4 (§7). **`skills.json` and `errors.json` are append-only**: codes refer to their order. |
+| `tests/run-all.js` (+ `resources.js`, `dialogs.js`, `maqueta.js`, `engine.js`, `io.js`, `retorn.js`, `ui.js`) | Run with `node tests/run-all.js`; exit code 0. Eight lines: «Tot correcte…», «Recursos correctes…», «Converses correctes…», «Maqueta correcta…», «Motor correcte…», «Retorns correctes…», «Pantalla correcta…», «Memòria i codi correctes…» (the last four come from async tests, in any order). |
 | `.github/workflows/unzip-upload.yml`, `_uploads/` | The ZIP upload workflow, as in the siblings. |
 
-The first day works end to end on `index.html`. Missing: the return protocol (step 4), the planner, review and
-epochs (§5 of `ARCHITECTURE.md`). The sibling repos are untouched.
+The first day works end to end on `index.html`, served at `guia.step-quiz.net` (Versió 3 from the step-4 ZIP of
+2026-12-11, which also carries version 2, never uploaded). Maryam's side of the return is done (`ARCHITECTURE.md` §7);
+the sibling repos are still untouched: their step-4 ZIPs are next (§5). Missing after that: the rich code, the
+analyser, «Èxits aconseguits», the planner, review and epochs.
 
 ## 4. The artifacts and their review loops
 
 - **Preview of the site:** «Guia: la Maryam (previsualització)», https://claude.ai/artifact/LDMarFaM463D5Km1cTLgjb
-  (slug `9b973eb0-503f-4d46-9a25-39de4ea4bb9a`, version `1796944790-7a17`). The site's served files with the same paths: `index.html`,
+  (slug `9b973eb0-503f-4d46-9a25-39de4ea4bb9a`, version `1796975810-0bf8`, Versió 3). The site's served files with the same paths: `index.html`,
   `css/guia.css`, every `js/**/*.js` except `js/package.json`, `content/dialogs/primer-dia.json`,
   `content/resources.json`, `content/skills.json`, `content/errors.json`; plus a `claude:search` meta added only to
   the published copy of `index.html`. Republish with `publish_files` (same paths) after any change to them. `#prova`
@@ -58,10 +60,11 @@ epochs (§5 of `ARCHITECTURE.md`). The sibling repos are untouched.
 - **The mock** (below): for reviewing a dialog turn by turn.
 
 - **Published artifact:** «Guia: maqueta del primer dia amb la Maryam», https://claude.ai/artifact/SCY5DWZWgTDRqk7G2ERJhT
-  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796944791-da3d`, owned by David's account. Republished on
+  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796975812-140d`, owned by David's account. Republished on
     2026-12-10 because the previous artifact (slug `9c34987c-…`) was no longer reachable; its comments were not carried over.
   - Its contents are byte-identical to `prototip/maqueta.html` (checked). David validated the conversation on
-    2026-12-10; the loop below stays available for later rounds (new dialogs, text tweaks).
+    2026-12-10 (since then: turns `obert`, `pocs`, `repasBe`, `probQue`, the time guard, no «Tens calculadora?»; their
+    texts are in «Per revisar»); the loop below stays available for later rounds (new dialogs, text tweaks).
   - Verified: the script parses; there is no identifier named `claude`; with `window.claude` stubbed, a scripted path
     runs to the end with 0 page errors; the graph check passes.
   - Comments and text edits save to the artifact db when it is available, else to `localStorage`
@@ -116,17 +119,37 @@ epochs (§5 of `ARCHITECTURE.md`). The sibling repos are untouched.
   If the artifact has gone, `publish_files` with `prototip/maqueta.html` creates a new one. Declare the db again
   (`declare_capabilities`).
 - **4b. Review of step 3:** «Guia: revisió del pas 3», https://claude.ai/artifact/H4PaPBVMCPFZif9fphQLqa (slug
-  `820b5cd0-3cd6-4b1f-91bb-ea5e3984c2a5`, db declared like the mock's). One page: 9 decisions (A1–A5, B1–B4), what
-  was already fixed, and 75 sentences that the mock does not show (the screen's templates and the dialog's plans).
+  `820b5cd0-3cd6-4b1f-91bb-ea5e3984c2a5`, version `1796970126-3c1f`, db declared like the mock's). One page: 9
+  decisions (A1–A5, B1–B4, all answered and applied 2026-12-11: A1 A2 A3 B1 B2 B3 B4 yes, A4 no, A5 David published
+  the site himself), what was already fixed, and 121 sentences that the mock does not show (the screen's templates,
+  the dialog's plans and, for B4, the 38 `missatge` of `errors.json`). Built by `/home/claude/revisio/dades.mjs`
+  (session scratch, not in the repo). Pending: David's pass over the sentences, chiefly «Missatges d'error».
   - `decisions/<id>` `{resposta: "si" | "no" | "despres" | "parlem" | null, comentari}`: David's answer.
   - `textos/<clau>` `{grup, clau, original, nou, on}`, only for changed sentences: `T.<key>.<i>` is sentence i of
     `T.<key>` in `js/voice/templates.ca.js` (sentences joined with one space); `P.<n>` is a plan, and `on` lists every
     place of `content/dialogs/primer-dia.json` that holds it (apply it to all of them); `P.repte` is
-    `defaults.challengeUp`. A change to `T.vigia`, `T.antic` or `T.senseJs` goes to `index.html` too.
+    `defaults.challengeUp`; `E.<CODE>.<i>` is sentence i of `errors.<CODE>.missatge` in `content/errors.json`. A change to `T.vigia`, `T.antic` or `T.senseJs` goes to `index.html` too.
   - `grups/<grup>` `{comentari}`; Claude answers in `replica/<id>` (decision) or `replica/g:<grup>` (group).
   - «Revisa artifact»: read the three collections, answer each point in `replica`, do what was approved (each
     approved decision says what it changes), bump `VERSIO` if a served file changes, rebuild and republish the
     preview, the mock (`construeix.py`) and this page if its data changed, run the tests, deliver one ZIP.
+- **4c. Step 4:** «Guia: el pas 4, com ho farem», https://claude.ai/artifact/RVgLJuG5gSRuji8pTSLg2V (slug
+  `c65c64a6-7abf-438c-ab6d-e75ab025e6da`, version `1796975883-daea`, same db shape as §4b). 11 decisions, all answered
+  2026-12-11 (A1 with his sentence for the old tab; B2–B3: the new messages only in «mode guia»; the rest yes) and
+  answered in `replica`; group `nous` = 5 new screen templates (`T.<key>.0`) for his review.
+- **4d. Rich code and achievements:** «Guia: el codi ric i els èxits», https://claude.ai/artifact/GbQpVHWaPieU1LaKWAsTXs
+  (slug `7e470c02-26e7-43cd-ad82-50e185672326`, version `1796975923-97aa`). His idea (a code that carries everything; a
+  teacher analyser; «Èxits aconseguits» for the student). Answered 2026-12-11: one long code, copy-paste only and
+  never shown on screen (A1); active time with a scale per activity (B1 → B4, the draft scale, pending); progress by
+  skill and by errors that stop (B2); regularity with the school calendar (B3: he will pass his Google Sheet as CSV);
+  analyser (C1); «Èxits» optimistic but honest (C2), six own aesthetics: stage (k-pop), epic cinema, school of magic,
+  stadium, manga, arcade — generic, no real names or images, no random rewards (C3); no transparency line (C4);
+  order: step 4 → rich code → analyser → «Èxits» (D1).
+- **4e. The look of «mode Maryam»:** «Guia: estètica del mode Maryam», https://claude.ai/artifact/3tGYTbf5ciMHUWUsunNvVd
+  (Design canvas, slug `175ac9b5-a0f8-402d-8911-77b107f6f388`). Rows A Clara, B Suau, C Pissarra; David chose A, in
+  violet and black (no blue: the siblings use it), and wants a Chinese character as Maryam's icon. Top row: three
+  violet-and-black versions and the icon board (力 esforç, 恒 constància, 进 avançar, 成 aconseguir). Pending his
+  choice; then restyle `css/guia.css` (system fonts only; the character drawn as an SVG path, no web font).
 - **What David is judging:** tone and length of Maryam's messages; whether the phrases are what real students would say;
   whether the descent (equations → integers → number line) matches his teaching.
 
@@ -141,10 +164,17 @@ epochs (§5 of `ARCHITECTURE.md`). The sibling repos are untouched.
    2. ~~Storage (`js/io/store.js`) and the continuation code (`js/io/codec.js`)~~ (done).
    3. ~~The screen (`index.html`)~~ (done, with a preview artifact). Until step 4, the student says how an activity
       went (`font: "alumne"`, kept as hypotheses).
-   Still open: the review of step 3 (§4b): the decisions there, then the texts of the screen.
-4. The `?tutor=` return in `operacions` and `repas`. Approved, but only behind the parameter.
-5. Cloudflare Pages: `index.html` exists, so David can set up `guia.step-quiz.net` whenever he decides (a question in
-   the review of step 3). After that, the teacher analyser (P2).
+   Review of step 3 (§4b): decisions applied (version 2); still open, David's pass over its sentences.
+4. Step 4, «Torna a la Maryam» (artifact §4c), three ZIPs, one per answer:
+   1. ~~guia~~ (done 2026-12-11, version 3): the parameter is `guia=` (David: «mode guia»), `js/io/retorn.js`,
+      the clock, the old tab, the fallback, C2, C3, «Bona feina!». **«Well done» = first attempt, no help: provisional**
+      (David may switch to first or second attempt: `INTENTS_BONA` in `js/io/retorn.js`). The scale of active time
+      is a draft (§4d, B4).
+   2. **Next:** `operacions` (B1–B5, `ARCHITECTURE.md` §7.4): button, record, tags, messages only in mode guia.
+   3. `repas` (C1): the fixed button and the record across its pages.
+   Then the rich code, the analyser and «Èxits» (§4d, D1), and the restyle once David picks the look (§4e).
+5. ~~Cloudflare Pages~~ (done by David: `guia.step-quiz.net` is live, not yet announced to students).
+   Rejected (A4): no extra «shared computer» line under the code.
 
 ## 6. Working rules for David
 

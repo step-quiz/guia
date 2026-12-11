@@ -38,13 +38,13 @@ def talla(t, ample, linies):
 
 # Branches (clusters). A node not listed falls into «Altres».
 BRANQUES = [
-    ("Començament", ["inici", "curs", "calc", "temps", "tema", "altra"]),
+    ("Començament", ["inici", "curs", "temps", "tema", "altra"]),
     ("Llenguatge algebraic", ["lletres", "actTraduir", "retTraduir"]),
-    ("Problemes", ["prob", "actProb", "probBe", "probPlant", "probRes"]),
-    ("Equacions", ["eq", "actEq", "eqBe", "eqFalsa", "actRepas", "diagT", "diagS", "diagP", "actTransp", "transpMal",
+    ("Problemes", ["prob", "actProb", "probBe", "probQue", "probPlant", "probRes"]),
+    ("Equacions", ["eq", "actEq", "eqBe", "eqFalsa", "actRepas", "repasBe", "diagT", "diagS", "diagP", "actTransp", "transpMal",
                    "pracBe", "actPar", "parBe", "parMal", "actRestaNeg", "restaMal"]),
     ("Equacions d'un pas", ["unpas", "llibre", "actUnPas", "actUnPasEx", "unpasBe", "unpasMal"]),
-    ("Tancament", ["tancament", "fi"]),
+    ("Tancament", ["obert", "pocs", "tancament", "fi"]),
 ]
 
 def dot_src(G):
@@ -68,8 +68,19 @@ def dot_src(G):
             arestes += [(k, r[1], f"{k}-r{i}", talla(r[0], 26, 2), "ed res") for i, r in enumerate(n["act"]["r"])]
         else:
             arestes += [(k, o[1], f"{k}-o{i}", talla(o[0], 24, 2), "ed") for i, o in enumerate(n.get("o", []))]
+    D = json.load(open(DIALEG, encoding="utf8"))
+    # Turns reached from the defaults, not from an edge (a return that matches nothing; too few questions): say so
+    for clau, etiqueta in (("noMatch", "resultat que\nno encaixa"), ("pocs", "massa pocs\nexercicis")):
+        desti = D["defaults"].get(clau, {}).get("to")
+        if desti in G and desti != "tancament":
+            L.append(f'"{clau}-stub" [shape=plain, style="", label="{etiqueta}", fontsize=8.5, class="stub"];')
+            L.append(f'"{clau}-stub" -> {q(desti)} [style=dashed];')
     for de, a, clau, lab, cl in arestes:
-        if a == "tancament" and de != "tancament":
+        if a == "@activitat":
+            st = "t-" + clau
+            L.append(f'{q(st)} [id={q("s-"+clau)}, class="stub", shape=plain, style="", label="→ l\'activitat d\'abans", fontsize=8.5];')
+            a = st
+        elif a == "tancament" and de != "tancament":
             st = "t-" + clau
             L.append(f'{q(st)} [id={q("s-"+clau)}, class="stub", shape=plain, style="", label="→ tancament", fontsize=8.5];')
             a = st

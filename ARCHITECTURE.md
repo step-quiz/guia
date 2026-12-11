@@ -1,7 +1,8 @@
 # ARCHITECTURE — `guia` (tutor: Maryam), draft 0
 
 Cold-start technical reference for the daily tutor at `guia.step-quiz.net`. Status: **first working version of the first day**: the screen (`index.html`, §12), the engine (`js/engine/`), the
-memory and continuation code (`js/io/`). Planner, review, epochs and the return protocol (§5, §7) are still design.
+memory and continuation code (`js/io/`), and Maryam's side of the return protocol (§7, version 3; `operacions`
+and `repas` add theirs in their own step-4 ZIPs). Planner, review and epochs (§5) are still design.
 Every decision below traces to David's review (artifact «Tutor Step Quiz: decisions de disseny», point ids in
 brackets, e.g. [D1]). When code exists, the code is ground truth and this file must follow it.
 
@@ -51,6 +52,7 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
   model.js           learner model + effects of the dialogs on it (aplica), calibration   [done]
   mastery.js         skill state from evidence [S3]                                       [done]
   conversation.js    walks a dialog over the model; emits intents (§6)                    [done]
+  temps.js           active time of a record { visible, pauses } with a scale (§7.3)      [done]
   planner.js         builds today's session for 15/30/45 min [S1]                         (later)
   review.js          spaced repetition scheduler [S2]                                     (later)
   epochs.js          decides when to open a "new conversation" (re-check goals) [D1]      (later)
@@ -59,8 +61,9 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
 js/io/                                                     ← side effects, thin
   store.js           localStorage, versioned key, try/catch, quota handling                [done]
   codec.js           continuation code encode/decode [A4] (pure)                          [done]
-  launch.js          activity address + token (tutor=) from resources.json                [done]
-  retorn.js          parse and validate results coming back from sibling sites [R1]       (step 4)
+  launch.js          activity address + token (guia=) from resources.json                 [done]
+  retorn.js          reads, checks and translates what a sibling sends back (§7) (pure)    [done]
+  rellotge.js        a page's clock: visible time and pauses (§7.3) (pure)                [done]
 
 js/voice/                                                  ← how it is said
   narrator.js        phase 1: renders the marks of a text as safe HTML (html, pla, omple) [done]
@@ -123,17 +126,20 @@ Implemented (8 resources, checked by `tests/resources.js`). Every URL parameter 
   "role": "practice",
   "minutes": 8,
   "returns": true,
+  "pausa": 5,
   "verified": "nivell=2 «La x als dos costats» …" }
 ```
 
-The URL never carries `tutor=` (launch adds it). Facts found in the siblings' code (2026-12-10), which shape the
+`pausa` (minutes, every resource that returns): the scale of active time, §7.3. `minim` (optional, repas): fewer
+questions than this say too little, so Maryam asks for some more once (decision C2). Top level: `pausaConversa`, the
+scale of Maryam's own page. The URL never carries `guia=` (launch adds it). Facts found in the siblings' code (2026-12-10), which shape the
 dialogs: `operacions` reads `totaloperations` (1–10) and `totalsessions` (1–5) everywhere; `equacions` has
 `nivell` 1–5 (1 = x on one side, including ax + b = c; 2 = x on both sides; 3 parentheses; 4–5 denominators) and
 no pure one-step level; `enters` has no levels (difficulty grows with the question); `expressions-algebraiques` needs
 `tipus=distributiva` to practise only parentheses; the worked-example mode `esvaiment=1` exists only in
 `prioritat`, so the dialogs rely on the «Mira com es resol» link that every step-by-step activity shows; `repas`
-opens a whole block (`full.html?full=5&bloc=…`) and cannot limit the number of questions, so Maryam never promises
-a number there; `llibre` opens a unit with `#udN` (2n ESO unit 4 = equations).
+opens a whole block (`full.html?full=5&bloc=…`) and cannot limit the number of questions, so Maryam asks for 5
+(«fes-ne 5», decision C2) and `minim` (3) says when too few came back; `llibre` opens a unit with `#udN` (2n ESO unit 4 = equations).
 `role` follows the agreed split [S4]:
 
 | app | role | returns a result |
@@ -160,8 +166,17 @@ padding options ("No es pot saber") were not real misconceptions. Do not reintro
 
 Codes `<AREA>_<misconception>` (`ENT_`, `ALG_`, `EQ_`, `SIS_`, `GEN_`), in the style of `tutor-div`. Each entry has
 `nom` and `desc` (internal), `missatge` (**shown to the student** when Maryam comments on a returned result: one short sentence, e.g. «Has fallat les dues restes d'un negatiu»),
-and two mapping lists, `repas` (tags of `repas/tools/tax`) and `cb` (codes of `cb/errors.json`), so that results coming
-back from those sites land in the same vocabulary. A gap is stored as **(skill, error code)**, not just "skill failed".
+and three mapping lists, `repas` (tags of `repas/tools/tax`), `operacions` and `cb` (codes of `cb/errors.json`), so
+that results coming back from those sites land in the same vocabulary (`js/io/retorn.js`, `index`/`tradueix`).
+`operacions` entries are `"<page>:<TAG>"` because each activity of step-quiz.net has its own catalogue
+(`expressions-algebraiques`: `js/expressions-algebraiques/errors.js`, mapped 2026-12-11: `DIST_MENYS` →
+`ENT_MENYS_PARENTESI`, `SIGNE_TERME` → `ENT_DISTRIB_SIGNE`, `SIGNE_PRODUCTE` → `ENT_REGLA_SIGNES`, `DIST_NOMES_PRIMER`
+→ `ALG_DISTRIB_INCOMPLETA`, `SEMBLANTS_NO` → `ALG_TERMES_NO_SEMBLANTS`, `EXP_NO_SUMA` → `ALG_POTENCIA_PRODUCTE`;
+`equacions:AILLAR_SIGNE`/`DIVIDIR_SIGNE`, `enters:RESTA_NEGATIU`, `llenguatge-algebraic:TRADUCCIO_ORDRE`/
+`TRADUCCIO_OPERACIO` are the tags the step-4 ZIP of operacions adds, §7.4). A tag may stand for two codes
+(repas `PARENTESI_NO_DISTRIBUIT`, `SIGNE_QUOCIENT`, `DISTRIBUCIO_INCOMPLETA`): it counts for both, and the dialog
+decides (§3.5, `code`). `tests/retorn.js` checks that every code a dialog branches on can come back from the site
+its activity opens. A gap is stored as **(skill, error code)**, not just "skill failed".
 
 ### 3.5 Conversation graph — `content/dialogs/*.json` [D1]
 
@@ -193,7 +208,7 @@ Example path (first day): «Què esteu fent a classe?» → *Resolem equacions* 
 equacions, sinó amb els signes dels nombres negatius. Vols que ho practiquem 10 minuts?» → integer practice on
 step-quiz.net, with «Mira com es resol» if the student gets stuck.
 
-**File schema** (first file: `content/dialogs/primer-dia.json`, 38 turns, validated by David on the mock; checked by
+**File schema** (first file: `content/dialogs/primer-dia.json`, 41 turns, validated by David on the mock; checked by
 `tests/dialogs.js`):
 
 ```js
@@ -202,7 +217,9 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
   skills: ["alg.eq1.parentesis", "alg.eq1.problemes"],   // top skills: every skill the dialog touches must be one
                                                           // of them or one of their prerequisites (transitively)
   defaults: { decline: { to: "tancament", tomorrow },     // «Ara no» on any activity
-              noMatch: { to: "tancament", tomorrow },     // a return that matches no result
+              noMatch: { to: "obert", tomorrow },         // a return that matches no result
+              noTime: { to: "tancament", tomorrow },      // the next activity does not fit in today's minutes
+              pocs: { to: "pocs" },                       // a return with fewer questions than the resource's minim
               tomorrow,                                   // plan used when no edge set one
               challengeUp },                              // appended to the plan after effect challenge: "up"
   nodes: { "<id>": {
@@ -216,17 +233,33 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
     results: [{ when, to, sim, effects? }] } } }          // activity only; first match wins
 ```
 
-- `when`: `{ score: { min } }` (fraction correct), `{ code }` (dominant error code of the return, from
-  `errors.json`), or `{ answer: "fet" | "no" }` for activities that do not return (`llibre`, `calc`: «Ho has fet?»).
+- `when`: `{ score: { min } }` (the share of questions well done, §7.2; `{ score: { min: 0 } }` takes every return,
+  so it can only be the last result, test), `{ code }` (holds when that code is among the most frequent of the
+  return: with a tie, the first result that names one of them wins), or `{ answer: "fet" | "no" }` for activities
+  that do not return (`llibre`, `calc`: «Ho has fet?»).
   `sim` is the outcome as the mock (and the screen's `#prova` box) shows it. For a resource that does not return,
   `sim` is also what the student answers to «Ho has fet?», so it is student-facing there.
 - `effects`: `hyp` `{skill: "suspect" | "claims"}`; `ev` `{skill: "ok" | "learn" | "gap:<CODE>"}` (calibration is
   not an effect: the engine works it out, §5.1); `tomorrow` (a noun phrase that fits «La propera sessió treballarem …»);
-  `sessionMinutes` (15/30/45); `profile` `{curs, calc}`; `feeling` (be/encallat/dificil/facil); `challenge: "up"`.
+  `sessionMinutes` (15/30/45); `profile` `{curs}` (`calc` is still in the model but no longer asked on the first day:
+  it will be asked before the first calculator activity); `feeling` (be/encallat/dificil/facil); `challenge: "up"`.
 - `apart`: UI only; the option is shown set apart (the fourth close answer asks for a change of strategy, not a
   degree of difficulty).
-- `defaults.noMatch { to, tomorrow }`: where a return that matches no `when` goes. Still open: texts such as «Has
-  encertat 2 equacions» carry the mock's sample numbers, to become variables. Each result may only record evidence on the resource's skills or
+- `defaults.noMatch { to, tomorrow }`: where a return that matches no `when` goes: the turn `obert` («Ho tinc
+  apuntat. Vols practicar-ho una mica més ara, o ho deixem per a la propera sessió?»). Its option `to: "@activitat"`
+  reopens the activity that just returned (allowed only in the `noMatch.to` node, test). Once only: a second return of
+  the same activity that matches nothing goes to `decline.to`.
+- `defaults.noTime { to, tomorrow }`: the time guard (§6). `to` must not be an activity (test).
+- `defaults.pocs { to }`: a return with fewer questions than the resource's `minim` (repas, where the student
+  chooses how many) goes to the turn `pocs` («Amb tan pocs exercicis no puc saber com t'ha anat. En fas alguns
+  més?», decision C2), whose «Sí, en faig més» (`@activitat`) reopens the activity; the second visit adds its questions
+  to the first. Still too few after that, or no question at all: as «Ara no».
+- Since step 4: `actRepas` (the diagnosis of «Ho he fet a classe, però no ho recordo massa bé») has a first result
+  «totes ben fetes» → `repasBe` («Bona feina!», David: no patronizing phrase); `actProb` has no error-code branches
+  (repas tags nothing about setting up a problem) but «totes ben fetes» → `probBe` and anything else → `probQue`
+  («Què t'ha costat més: plantejar l'equació o resoldre-la?») → `probPlant` / `probRes` (decision C3).
+- No sample numbers in the texts («Totes bé!», «Algunes no t'han sortit»). «La propera
+  sessió», never «Demà»: the student may not come back the next day. Each result may only record evidence on the resource's skills or
   their prerequisites (test).
 
 **Clickable mock (validation, not production code):** `prototip/maqueta.html` embeds this file (and the skill titles)
@@ -244,17 +277,22 @@ One JSON object, key `guia:v1` in `localStorage`, with `schema` for migrations:
 
 ```js
 { schema: 1,
-  profile: { curs: "3eso" | "4eso", calc: "si" | "cap" },  // [D3]; unitat (null | "llibre:3eso-ud3" | free text): later
+  profile: { curs: "3eso" | "4eso", calc: "si" | "cap" | null },  // [D3]; calc not asked on the first day; unitat (null | "llibre:3eso-ud3" | free text): later
   goal: { kind: "obert" },                // [D2]; { kind: "examen", skills: [...], date } comes with the planner
   skills: { "<skillId>": { st: "unknown"|"gap"|"learning"|"mastered", hyp: "suspect"|"claims"|null,
                            self: lastSelfReport, ev: [{ day, r: "ok"|"learn"|"gap", code? }], errs: {code: n},
                            due: "2027-01-03", step: 2 } },          // due/step: with review.js (later)
   calib: { agree: 0, total: 0 },          // self-report vs. accuracy [S3]
-  sessions: [{ day, minutes, feeling, challenge, done: [...], dialog, dema }],   // (later: compacted after 60 days)
+  sessions: [{ day, inici, fi, minutes, feeling, challenge, done: [...], rellotge, dialog, dema }],
+                                          // inici/fi: ms; done: what each activity returned (§7.2), raw;
+                                          // rellotge: the conversation's own { visible, pauses } (§7.3); (later: compacted)
   nSessions: 0,                           // sessions finished, ever (the code keeps only the last one in detail)
-  avui: { day, minutes, feeling, challenge, done: [...] } | null,   // today's session while it lasts
+  avui: { day, inici, minutes, feeling, challenge, done: [...], usats, repetides: [...], rellotge, fi? } | null,
+                                          // today's session; usats = minutes of returned activities (their real
+                                          // durada when they say it), repetides = activities reopened via @activitat
   pending: { token, resource, node } | null,            // activity opened, waiting for return [R1]
-  convo: { dialog, node, path } | null,
+  convo: { dialog, node, path, activitat?, parcial? } | null,   // parcial: the questions of a visit that brought
+                                          // too few (defaults.pocs), added to the next visit's
   dema: null | "<noun phrase>" }          // the plan set by today's conversation («La propera sessió treballarem …»)
 ```
 
@@ -322,26 +360,108 @@ The engine only emits intents; narrator and UI render them. This is the seam for
 ```
 
 The other calls: `inicia(D, model, ctx)`, `tria(D, model, i, ctx)`, `obre(D, R, model, token)`, `rebutja(D, model,
-ctx)`, `retorn(D, R, model, { score?, codes?, answer?, font? }, ctx)`; each returns a new model. `font: "alumne"`: the
-student said how it went and nothing measured it (until step 4, §12): the conversation follows the matching result,
-but its evidence is turned into hypotheses (`comHipotesi`: ok, learn → claims; gap → suspect). `ctx = { day }`: the engine
-never reads the clock. A return matching no result goes to `defaults.noMatch` (the session closes, the plan becomes
-`noMatch.tomorrow` if none was set).
+ctx)`, `retorn(D, R, model, res, ctx)`; each returns a new model. `res` from a sibling (`font: "web"`, §7.2):
+`{ preguntes: [{ bona, codis, … }], durada, visible, pauses }`, and the engine works out score and codes (`resum`);
+`font: "alumne"`: the student said how it went («Com t'ha anat?», `{ score }`) and nothing measured it: the
+conversation follows the matching result, but its evidence is turned into hypotheses (`comHipotesi`: ok, learn →
+claims; gap → suspect); the test box (#prova) sends `{ score }` or `{ codes }`; a resource that does not return,
+`{ answer }`. `ctx = { day, ara }`: the engine never reads the clock (`ara`, ms, dates the session's start and end). A return matching no result goes to `defaults.noMatch.to` (`obert`; the plan becomes
+`noMatch.tomorrow` if none was set), or to `decline.to` if that activity was already repeated (`avui.repetides`).
+**Time guard:** `avui.usats` adds up the minutes of the activities that returned; when an edge leads to an activity and
+`usats + minutes > avui.minutes`, the edge goes to `defaults.noTime.to` instead and the plan becomes `noTime.tomorrow`
+if none was set. `usats` and `repetides` are new in version 2; a version-1 model without them is read as 0 and [].
+**Too few questions** (`minim` of the resource, decision C2): once, to `defaults.pocs.to` with the questions kept in
+`convo.parcial`; the next visit adds to them; still too few, or none at all: as «Ara no».
 
-## 7. Return protocol with sibling sites [R1]
+## 7. Return protocol with sibling sites [R1] — the contract of step 4
 
-1. The tutor opens `<activity url>&tutor=<token>` (token: 8 random base32 characters, stored in `pending`).
-   Implemented in `js/io/launch.js`; the siblings ignore `tutor=` until they implement steps 2–3.
-2. With `?tutor=` present, `operacions` and `repas` show, at the end, a button «Torna a la Maryam». Without it, nothing
-   changes in those sites.
-3. The button opens `https://guia.step-quiz.net/#r1.<app>.<payload>`, the payload in base64url JSON:
-   `{ tk, act, n, ok, items: [[id, ok, errCode?]...], sol: openedSolution }`.
-4. `retorn.js` accepts it only if `tk` matches `pending.token`, ignores it otherwise (no double counting, no forged
-   links from other students). The destination host is hard-coded in the siblings; nothing else is accepted.
-5. `llibre` and `calc` do not return: when the student comes back, Maryam asks «Ho has fet?» (no check questions) [R3].
+Decided by David on 2026-12-11 (artifact «Guia: el pas 4, com ho farem», points A1–C3). Maryam's side is
+implemented (version 3); `operacions` and `repas` implement theirs in their own step-4 ZIPs (§7.4). Change this
+section first, then the three repos.
 
-Changes needed in siblings (small, guarded by `?tutor=`): a shared snippet `tutor-retorn.js` per repo, and one call at
-the end of each activity's results screen.
+### 7.1 Opening
+
+- Maryam opens `<resource url>&guia=<token>` in a new tab (`js/io/launch.js`); the token, 8 characters of
+  `0-9A-Z`, is kept in `model.pending` with the activity's node.
+- «Mode guia» in a sibling = `guia` present in its address, whatever its value. In that mode the sibling may show
+  its extra help (operacions: the new messages of equacions and enters, B2–B3, only in this mode). «Torna a la Maryam»
+  shows only when the value is a token Maryam could have made (`/^[0-9A-Z]{8}$/`): `?guia=1` gives the help
+  without a button, for a teacher's own link. Without `guia`, nothing changes in the sibling, nor in its
+  verification code.
+
+### 7.2 The result
+
+- `operacions`: the button is on the final screen, after the last question, next to «Copiar codi» (B1). `repas`: a
+  fixed button «Torna a la Maryam · N fets» on every page of that visit (C1); the token and the opening time live in
+  `localStorage` (repas's own origin), so they survive moving between the block's page and its exercises.
+- The button takes the same tab to `https://guia.step-quiz.net/#r1.<app>.<payload>` (host written in the sibling,
+  never taken from the address); `app` is `operacions` or `repas`; payload = base64url, without padding, of this
+  UTF-8 JSON:
+
+```js
+{ tk: "ABCD2345",               // the token it was opened with
+  act: "equacions",             // operacions: the page (equacions, enters, llenguatge-algebraic,
+                                //   expressions-algebraiques…): Maryam reads its tags as "<page>:<TAG>"
+                                // repas: "full<N>.<bloc>" (only kept)
+  durada: 431,                  // s from the opening to the button (clock time)
+  visible: 402,                 // s the page (or pages) were visible
+  pauses: [75, 312],            // s of each pause ≥ 60 s while visible (§7.3)
+  preguntes: [                  // operacions: every question of the session, in order; repas: each exercise of the
+                                // block finished since the opening, as repas records it (its first result counts)
+    { encert: true,             // solved in the end
+      intents: 1,               // attempts used: 1 = right at once (operacions: its code 1/2/3/4 → 1, 2, 3, encert
+                                //   false; repas: net/pista → 1, segon → 2, fallat → encert false)
+      ajuda: false,             // «Mira com es resol» opened for it (operacions) / a hint asked (repas, «pista»)
+      segons: 47,               // s on it (optional)
+      errors: ["AILLAR_SIGNE"], // the sibling's own tags of the wrong attempts, in order (optional)
+      id: "76a" } ] }           // repas: the exercise (optional)
+```
+
+- `llegeix` (`js/io/retorn.js`) rejects the whole result on anything unexpected: token `[0-9A-Z]{8}`, `act`
+  `[\w.-]{1,40}`, `durada`, `visible`, `segons` integers 0–86 400, at most 1000 pauses, at most 100 questions,
+  `intents` 1–20, at most 20 tags of `[A-Z][A-Z0-9_]{0,39}`, `id` `[\w.-]{1,40}`. `escriu(app, dades)` is the
+  reference encoder; in a sibling: `btoa` over the UTF-8 bytes of `JSON.stringify(dades)`, then `+` → `-`, `/` → `_`,
+  no `=`.
+- Maryam (`js/app.js`): a `#r1.` address is read once and removed at once (`history.replaceState`: a reload or the
+  back button must not bring it again). It counts only if `model.pending` has that token, the conversation is on
+  that activity and the resource is on that app: so never twice, never from another student's link. Anything else
+  is ignored, silently.
+- Translation (`tradueix`): each question gets `bona` and `codis` (Maryam's codes for its tags, errors.json §3.4).
+  **Well done (`bona`) = solved at the first attempt and without help** (David, 2026-12-11: provisional, «potser
+  canviem d'opció»; the alternative is «at the first or the second attempt»: `INTENTS_BONA = 2` in
+  `js/io/retorn.js`, one line). The engine (`resum`) turns the questions into a score (share of bones) and codes (how
+  often each appears), and the dialog's results decide as always (§3.5). The time guard uses `durada`.
+- Tabs: the activity's tab becomes Maryam. The tab that opened it sees that (the `storage` event on
+  `guia:pestanya`) and says «Ja pots continuar a l'altra pestanya que t'he obert.» with «Continua aquí» (A1); a tab
+  that has stepped aside never writes the model. Every action that writes the model first claims the tab. A
+  student who comes back without the button can still answer «Com t'ha anat?» in the old tab (A2): a hypothesis,
+  not evidence.
+
+### 7.3 Active time
+
+- Each page keeps `{ visible, pauses }` (`js/io/rellotge.js`): visible time only (hidden or closed counts nothing);
+  a pause is a visible stretch of 60 s or more with no `pointerdown`, `keydown`, `touchstart` or `wheel`, ending at
+  the next of them or when the page is hidden. The siblings keep the same record by the same rules.
+- Active time = `visible` − Σ max(0, pause − scale) (`js/engine/temps.js`). The scale is the resource's `pausa`
+  (`pausaConversa` for Maryam's page), in minutes: how long a pause may last and still count as thinking or work on
+  paper («són alumnes amb dificultats»). David: «depèn de la feina» — a scale by assumed difficulty. Draft values,
+  pending his review: llenguatge algebraic 3, enters 3, equacions n1 4, n2 5, expressions 4, repas primer grau 6,
+  repas problemes 8, the conversation 3. The raw pauses are kept, so a new scale applies to old sessions too.
+- Maryam's own record is `model.avui.rellotge`, refreshed at every step and copied into the session when it ends;
+  each activity's is in `avui.done`.
+
+### 7.4 What each sibling ZIP does (step 4, ZIPs 2 and 3)
+
+- `operacions` (B1–B5): read `guia` from the address (`js/config.js`); a module that keeps the record of §7.3 and,
+  per question, `intents`, `ajuda` («Mira com es resol» opened), `segons` and the tags of the wrong attempts; the
+  button on the final screen (only with a token); new tags, each shown as a message only in mode guia:
+  `equacions` `AILLAR_SIGNE` (a term passed to the other side without changing its sign: the typed value is the one
+  that error gives) and `DIVIDIR_SIGNE` (the last step, dividing without the coefficient's sign), `enters`
+  `RESTA_NEGATIU` (a − (−b) done as a − b); `llenguatge-algebraic` marks its distractors `TRADUCCIO_ORDRE` and
+  `TRADUCCIO_OPERACIO` (nothing visible). Its tests, and no change at all without `guia`.
+- `repas` (C1): the same record across its pages; the fixed button with the count; the exercises of the opened block
+  finished since the opening, with repas's own tags. `minim` and «fes-ne 5» are Maryam's (C2).
+- `llibre` and `calc` do not return (R3): when the student comes back, Maryam asks «Ho has fet?».
 
 ## 8. Continuation code [A4]
 
@@ -350,17 +470,21 @@ Implemented in `js/io/codec.js` (pure): `codifica(model, cat)` and `descodifica(
 `lletres`, `versio`, `illegible`, `equivocat`); the sentence for the student is `T.codi_<key>` (`templates.ca.js`).
 Limits: 127 error codes, 255 plans, days 2026-01-01 + 0…65535; a value that does not fit is refused, never cut. Bit fields (no deflate: the packing is already small), a version
 byte first and a CRC-16/CCITT last, written in base32 Crockford in groups of 4 («0640-001G-2NW8-…»). Reading forgives
-lower case, spaces, O for 0 and I/L for 1; every one-character change is detected (test).
+lower case, spaces, O for 0 and I/L for 1; every one-character change is detected (test: all 31 alternatives at
+every position). Decoding re-encodes the bytes and refuses any input that is not the canonical spelling (a change in
+the last character's padding bits used to pass the CRC).
 
 What travels: profile, calibration (≤ 63), number of sessions and the last one (day, minutes, feeling, challenge),
 tomorrow's plan, and per skill known: state, hypothesis, self-report, up to 7 error codes with counts ≤ 7, the last
 two "ok" days and the last evidence. What does not: a conversation halfway through, an opened activity, older
 sessions. A decoded model gives every skill the same state (`mastery.estat`) and re-encodes to the same code (test).
-Length: ≤ 118 characters over 1 232 simulated codes (target ≤ 200). Text only, no QR [A4].
+Length: ≤ 122 characters over 1 160 simulated codes (target ≤ 200). Text only, no QR [A4].
 
 Positions, so append-only: skill ids in `skills.json` order, error codes in `errors.json` key order (same discipline
-as `repas/tools/codi-ordre.json`), and plans in the order the dialogs' `tomorrow` phrases first appear (editing a
-phrase is fine; removing or reordering one changes old codes' plan, which then falls back to none). The same code
+as `repas/tools/codi-ordre.json`), and plans in the order the dialogs' `tomorrow` phrases first appear, with phrases added later
+appended at the end (version 2 appended `noTime.tomorrow`: the 18 plans of version 1 keep their positions, checked
+against the version-1 codec). Editing a phrase is fine; removing or reordering one changes old codes' plan, which
+then falls back to none. The same code
 will later feed the teacher analyser [P2].
 
 ## 9. Phase 2 hooks (AI) [P4]
@@ -376,19 +500,26 @@ will later feed the teacher analyser [P2].
 Implemented now: `tests/run-all.js` (skill graph, error catalog), which also runs `tests/ui.js` (the narrator's marks
 and escaping, every view of the screen, every template used and none missing, the copies in `index.html`, `VERSIO`
 in sync, the activity addresses), `tests/resources.js` (ids, host
-per app, no `tutor=`, skills exist, `llibre`/`calc` never return) and `tests/dialogs.js` (every dialog:
+per app, no `guia=`, skills exist, `llibre`/`calc` never return, a scale `pausa` for every resource that returns,
+`minim`) and `tests/dialogs.js` (every dialog:
 schema, every target exists, every node reachable from `start` and able to reach an end, skills and error codes exist,
-every skill stays inside the prerequisite closure of the dialog's top skills, text marks paired) and `tests/maqueta.js`
+every skill stays inside the prerequisite closure of the dialog's top skills, text marks paired, `@activitat` only in
+the turns of `noMatch` and `pocs`, nothing after `score min 0`) and `tests/maqueta.js`
 (the mock's script parses, no identifier named `claude`, the embedded dialog is an exact copy of the file, the map is
 up to date) `tests/io.js` (codes: 400 simulated students over up to 5 sessions, each continuing from its own code; length;
-typos; store: broken JSON, unknown schema, full or missing storage) and `tests/engine.js` (engine modules are pure; every path of every dialog — 16 272 for the first
-day — walked by the engine to an end with the intended result chosen at each activity; the rules of `coincideix`,
-`noMatch`, «Ara no», profile, calibration, self-report, challenge and mastery). Planned:
+typos; store: broken JSON, unknown schema, full or missing storage), `tests/retorn.js` (§7: round trip of a
+result, 23 malformed results rejected, the «well done» rule, the mapping of errors.json — every code a dialog
+branches on can come back from its activity's site —, translation, a result from the button to the engine, the
+page's clock) and `tests/engine.js` (engine modules are pure; every path of every dialog — 6 224 for the first
+day — walked by the engine to an end with the intended result chosen at each activity; the rules of `coincideix`
+(ties), `noMatch` and «Practiquem-ho» once, the time guard, version-1 models, «Ara no», profile, calibration,
+self-report, results from a sibling, too few questions, the problems' question, the session's times, active time,
+challenge and mastery). Planned:
 
 every check is covered by ≥ 1 resource, planner never exceeds minutes, review state transitions, old-code
-compatibility (once a second code version exists), `retorn.js` rejects wrong tokens. Plus ESLint/Prettier as in
-`operacions`. The screen is also checked in a real browser (Playwright) before each delivery; that script is not in the
-repository yet.
+compatibility (once a second code version exists). Plus ESLint/Prettier as in `operacions`. The screen is also
+checked in a real browser (Playwright) before each delivery, two tabs included (a result coming back, the old tab
+stepping aside, a result never counted twice, a forged one ignored); that script is not in the repository yet.
 
 ## 11. Prototype content (draft, to be reviewed by David sentence by sentence)
 
@@ -436,11 +567,14 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   waiting view. Today's conversation finished: its end and the code. A finished conversation from another day, or a
   code just typed: «Hola de nou!», yesterday's plan, «D'acord, comencem» (the first-day dialog again: there is no
   planner yet) and «No sóc jo: vull començar de zero» (shared computers).
-- **Activities.** «Som-hi» is a plain link (new tab) to the resource's address with `tutor=<token>`; the click notes
-  `pending`. Back on the page, the waiting view: «Torna a obrir l'activitat», and how it went. Until the siblings
-  return results (step 4), for a resource that returns the student picks «Les he fet totes bé» (score 1), «N'he fet
-  bé la majoria» (0.8), «M'he equivocat en bastantes» (0.4), all sent with `font: "alumne"`, or «No l'he pogut fer»
-  (= «Ara no»). Results that branch on an error code cannot be reached this way: a low score goes to `noMatch`. For a
+- **Activities.** «Som-hi» is a plain link (new tab) to the resource's address with `guia=<token>`; the click notes
+  `pending`. The waiting view: «Quan acabis, prem «Torna a la Maryam» a l'activitat i continuarem.», «Torna a obrir
+  l'activitat», and, under «Si ja l'has tancada, digues-me com t'ha anat:», the fallback (A2): «Les he fet totes bé»
+  (score 1), «N'he fet bé la majoria» (0.8), «M'he equivocat en bastantes» (0.4), all sent with `font: "alumne"`, or
+  «No l'he pogut fer» (= «Ara no»). Results that branch on an error code cannot be reached this way: a low score goes
+  to `noMatch` (`obert`). The result itself comes back with the button (§7.2): the activity's tab becomes Maryam.
+- **Two tabs.** The last tab opened or used is Maryam; another one shows «Ja pots continuar a l'altra pestanya que
+  t'he obert.» (or «Continuem a l'altra pestanya.» when it was not a return) and «Continua aquí», and writes nothing. For a
   resource that does not return (`llibre`), the options are the results' `sim` («Ho he fet», «No he pogut»).
 - **`#prova`** (or `?prova=1`): the waiting view adds the mock's violet box with every result's `sim`, sent as a
   measured result, to walk every branch. Not visible without it.
@@ -451,5 +585,6 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   shows «No he pogut carregar la conversa» with the technical reason underneath.
 - **Accessibility.** Real buttons and links, 44 px+ targets, visible focus, focus moved to Maryam's message after each
   step, light and dark themes (`prefers-color-scheme`, or `data-theme` set by a host page), reduced motion respected.
-- **Preview.** Until Cloudflare Pages serves it, the same files are published as a claude.ai artifact
-  («Guia: la Maryam (previsualització)», `HANDOUT.md` §4).
+- **Published** at `guia.step-quiz.net` (Cloudflare Pages, set up by David), not yet announced to students (until
+  the siblings have their step-4 ZIPs). The same files are also published as a claude.ai artifact («Guia: la Maryam (previsualització)»,
+  `HANDOUT.md` §4).

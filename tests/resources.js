@@ -5,7 +5,8 @@ const path = require("path");
 
 const ROOT = path.join(__dirname, "..");
 const skills = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "skills.json"), "utf8")).skills.map((s) => s.id));
-const R = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8")).resources;
+const CAT = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8"));
+const R = CAT.resources;
 
 // Each app lives on its own host; llibre and calc never return a result (§7, R3).
 const HOST = { operacions: "step-quiz.net", repas: "repas.step-quiz.net", llibre: "llibre.step-quiz.net", calc: "calc.step-quiz.net", cb: "cb.step-quiz.net" };
@@ -23,15 +24,22 @@ for (const r of R) {
   let u;
   try { u = new URL(r.url); } catch (e) { fail("url is not a valid address"); continue; }
   if (u.protocol !== "https:" || u.hostname !== HOST[r.app]) fail(`url must be on https://${HOST[r.app]}`);
-  if (u.searchParams.has("tutor")) fail("the url must not carry tutor= (launch adds it)");
+  for (const k of ["guia", "tutor"]) if (u.searchParams.has(k)) fail(`the url must not carry ${k}= (launch adds guia=)`);
   if (!Array.isArray(r.skills) || !r.skills.length) fail("needs at least one skill");
   for (const s of r.skills || []) if (!skills.has(s)) fail(`unknown skill ${s}`);
   if (!ROLES.has(r.role)) fail(`unknown role ${r.role}`);
   if (!(Number.isInteger(r.minutes) && r.minutes > 0 && r.minutes <= 20)) fail("minutes must be 1–20");
   if (typeof r.returns !== "boolean") fail("returns must be true or false");
   else if (NO_RETURN.has(r.app) && r.returns) fail(`${r.app} does not return results`);
+  // The scale of active time (§7.3): how long a pause may last and still count as work, in minutes.
+  if (r.returns && !(Number.isInteger(r.pausa) && r.pausa >= 1 && r.pausa <= 30)) fail("a resource that returns needs «pausa», 1–30 minutes");
+  if (!r.returns && "pausa" in r) fail("«pausa» is only for resources that return (Maryam cannot measure the others)");
+  // Fewer questions than «minim» say too little (decision C2); only where the student chooses how many to do.
+  if ("minim" in r && !(r.returns && Number.isInteger(r.minim) && r.minim >= 1 && r.minim <= 20)) fail("«minim» must be 1–20, and only on a resource that returns");
   if (typeof r.verified !== "string" || !r.verified.trim()) fail("say in «verified» what was checked in the sibling's code");
 }
+
+if (!(Number.isInteger(CAT.pausaConversa) && CAT.pausaConversa >= 1 && CAT.pausaConversa <= 30)) errors.push("pausaConversa (the scale of Maryam's own page) must be 1–30 minutes");
 
 if (errors.length) {
   console.error(errors.map((e) => "✗ " + e).join("\n"));

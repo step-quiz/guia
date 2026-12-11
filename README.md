@@ -2,8 +2,10 @@
 
 A guide for students to all the Step Quiz resources for practising Mathematics (step-quiz.net and its sibling sites).
 
-**Status:** the first day works end to end on [`index.html`](index.html) (not published yet at `guia.step-quiz.net`).
-Until the sibling sites send results back, the student says how each activity went. The design is in
+**Status:** the first day works end to end on [`index.html`](index.html), published at
+[guia.step-quiz.net](https://guia.step-quiz.net) (not yet announced to students).
+The sibling sites will send their results back with «Torna a la Maryam» (Maryam's side is ready; theirs comes
+next); until then, the student says how each activity went. The design is in
 [`ARCHITECTURE.md`](ARCHITECTURE.md); the skill graph in [`content/skills.json`](content/skills.json); the first-day
 conversation in [`content/dialogs/primer-dia.json`](content/dialogs/primer-dia.json); a clickable mock for reviewing
 it in [`prototip/maqueta.html`](prototip/maqueta.html) (rebuild it with `python3 prototip/construeix.py`, which needs

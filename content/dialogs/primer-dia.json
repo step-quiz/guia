@@ -12,8 +12,15 @@
       "tomorrow": "el que avui no hem pogut fer"
     },
     "noMatch": {
-      "to": "tancament",
+      "to": "obert",
       "tomorrow": "el que hem treballat avui"
+    },
+    "noTime": {
+      "to": "tancament",
+      "tomorrow": "el que avui no ens ha donat temps de fer"
+    },
+    "pocs": {
+      "to": "pocs"
     },
     "tomorrow": "a partir d'on ho hem deixat",
     "challengeUp": ", amb reptes més difícils"
@@ -35,7 +42,7 @@
       "options": [
         {
           "text": "3r d'ESO",
-          "to": "calc",
+          "to": "temps",
           "effects": {
             "profile": {
               "curs": "3eso"
@@ -44,34 +51,10 @@
         },
         {
           "text": "4t d'ESO",
-          "to": "calc",
+          "to": "temps",
           "effects": {
             "profile": {
               "curs": "4eso"
-            }
-          }
-        }
-      ]
-    },
-    "calc": {
-      "type": "choose",
-      "text": "Tens calculadora?",
-      "options": [
-        {
-          "text": "Sí, tinc calculadora",
-          "to": "temps",
-          "effects": {
-            "profile": {
-              "calc": "si"
-            }
-          }
-        },
-        {
-          "text": "No tinc calculadora",
-          "to": "temps",
-          "effects": {
-            "profile": {
-              "calc": "cap"
             }
           }
         }
@@ -213,7 +196,7 @@
     },
     "retTraduir": {
       "type": "say",
-      "text": "Has encertat 3 de 5. Les dues que has fallat eren d'ordre: «el doble d'un nombre més tres» és 2x + 3, i no 2(x + 3). Demà hi tornarem amb uns quants exercicis curts.",
+      "text": "Algunes no t'han sortit, i eren d'ordre: «el doble d'un nombre més tres» és 2x + 3, i no 2(x + 3). La propera sessió hi tornarem amb uns quants exercicis curts.",
       "options": [
         {
           "text": "D'acord",
@@ -298,7 +281,7 @@
     },
     "eqBe": {
       "type": "say",
-      "text": "5 de 5! Les equacions les tens dominades. Demà provarem les que tenen parèntesis, i després passarem als sistemes.",
+      "text": "Totes bé! Les equacions les tens dominades. La propera sessió provarem les que tenen parèntesis, i després passarem als sistemes.",
       "options": [
         {
           "text": "Perfecte",
@@ -311,7 +294,7 @@
     },
     "eqFalsa": {
       "type": "choose",
-      "text": "Has encertat 2 equacions.\\nEn les equacions que has fallat, has passat un terme a l'altre costat sense canviar-li el signe. T'ajudo a millorar-ho?",
+      "text": "Algunes equacions no t'han sortit.\\nEn les que has fallat, has passat un terme a l'altre costat sense canviar-li el signe. T'ajudo a millorar-ho?",
       "options": [
         {
           "text": "D'acord, ho mirem ara",
@@ -369,7 +352,7 @@
     },
     "pracBe": {
       "type": "say",
-      "text": "Molt millor que abans! Demà en farem uns quants més per fixar-ho, i després tornarem a les equacions.",
+      "text": "Molt millor que abans! La propera sessió en farem uns quants més per fixar-ho, i després tornarem a les equacions.",
       "options": [
         {
           "text": "D'acord",
@@ -382,7 +365,7 @@
     },
     "restaMal": {
       "type": "say",
-      "text": "Encara costa, i és normal: és dels passos més difícils. Demà ho mirarem d'una altra manera, amb la recta numèrica, que ajuda molt a veure què passa amb els negatius.",
+      "text": "Encara costa, i és normal: és dels passos més difícils. La propera sessió ho mirarem d'una altra manera, amb la recta numèrica, que ajuda molt a veure què passa amb els negatius.",
       "options": [
         {
           "text": "D'acord",
@@ -433,7 +416,7 @@
     },
     "transpMal": {
       "type": "say",
-      "text": "Encara passes alguns termes sense canviar-los el signe. Demà ho mirarem amb calma, amb una idea que ajuda molt: fer el mateix als dos costats, com en una balança.",
+      "text": "Encara passes alguns termes sense canviar-los el signe. La propera sessió ho mirarem amb calma, amb una idea que ajuda molt: fer el mateix als dos costats, com en una balança.",
       "options": [
         {
           "text": "D'acord",
@@ -484,7 +467,7 @@
     },
     "parBe": {
       "type": "say",
-      "text": "Els parèntesis els treus bé. Llavors el que costa és ajuntar-ho tot en una equació: demà en farem amb parèntesis, pas a pas.",
+      "text": "Els parèntesis els treus bé. Llavors el que costa és ajuntar-ho tot en una equació: la propera sessió en farem amb parèntesis, pas a pas.",
       "options": [
         {
           "text": "D'acord",
@@ -497,7 +480,7 @@
     },
     "parMal": {
       "type": "say",
-      "text": "Ja ho tenim: quan hi ha un menys davant del parèntesi, canvies només el signe del primer terme, i s'han de canviar tots. Demà començarem per aquí.",
+      "text": "Ja ho tenim: quan hi ha un menys davant del parèntesi, canvies només el signe del primer terme, i s'han de canviar tots. La propera sessió començarem per aquí.",
       "options": [
         {
           "text": "D'acord",
@@ -510,14 +493,30 @@
     },
     "actRepas": {
       "type": "activity",
-      "text": "Doncs ho mirem junts. Et proposo unes quantes equacions. Si t'equivoques, t'explicarem per què està malament.",
+      "text": "Doncs ho mirem junts. Et proposo unes quantes equacions: fes-ne 5. Si t'equivoques, t'explicarem per què està malament.",
       "activity": {
         "resource": "repas.full5.primer_grau",
-        "label": "Repàs · equacions de primer grau · uns 10 minuts",
+        "label": "Repàs · equacions de primer grau · 5 exercicis · uns 10 minuts",
         "minutes": 10,
         "purpose": "check"
       },
       "results": [
+        {
+          "when": {
+            "score": {
+              "min": 1
+            }
+          },
+          "to": "repasBe",
+          "sim": "Totes bé, cap error",
+          "effects": {
+            "ev": {
+              "alg.eq1.dos-passos": "ok",
+              "alg.eq1.dos-membres": "ok",
+              "alg.eq1.parentesis": "ok"
+            }
+          }
+        },
         {
           "when": {
             "code": "EQ_TRANSPOSICIO_SIGNE"
@@ -553,6 +552,16 @@
               "alg.parentesis": "gap:ENT_MENYS_PARENTESI"
             }
           }
+        }
+      ]
+    },
+    "repasBe": {
+      "type": "say",
+      "text": "Bona feina!",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament"
         }
       ]
     },
@@ -643,10 +652,10 @@
     },
     "actProb": {
       "type": "activity",
-      "text": "Et proposo uns quants problemes curts a repas. Cada vegada que t'equivoquis, et dirà què ha passat.",
+      "text": "Et proposo uns quants problemes curts a repas: fes-ne 5. Cada vegada que t'equivoquis, et dirà què ha passat.",
       "activity": {
         "resource": "repas.full5.problemes",
-        "label": "Repàs · problemes d'equacions · uns 12 minuts",
+        "label": "Repàs · problemes d'equacions · 5 problemes · uns 12 minuts",
         "minutes": 12,
         "purpose": "check"
       },
@@ -667,27 +676,12 @@
         },
         {
           "when": {
-            "code": "EQ_PLANTEIG"
-          },
-          "to": "probPlant",
-          "sim": "Sobretot errors en plantejar l'equació",
-          "effects": {
-            "ev": {
-              "alg.eq1.problemes": "gap:EQ_PLANTEIG"
+            "score": {
+              "min": 0
             }
-          }
-        },
-        {
-          "when": {
-            "code": "EQ_TRANSPOSICIO_SIGNE"
           },
-          "to": "probRes",
-          "sim": "Planteja bé, però s'equivoca en passar termes",
-          "effects": {
-            "ev": {
-              "alg.eq1.dos-membres": "gap:EQ_TRANSPOSICIO_SIGNE"
-            }
-          }
+          "to": "probQue",
+          "sim": "N'hi ha que no li han sortit"
         }
       ]
     },
@@ -704,9 +698,33 @@
         }
       ]
     },
+    "probQue": {
+      "type": "choose",
+      "text": "Què t'ha costat més: plantejar l'equació o resoldre-la?",
+      "options": [
+        {
+          "text": "Plantejar l'equació",
+          "to": "probPlant",
+          "effects": {
+            "hyp": {
+              "alg.eq1.problemes": "suspect"
+            }
+          }
+        },
+        {
+          "text": "Resoldre-la",
+          "to": "probRes",
+          "effects": {
+            "hyp": {
+              "alg.eq1.dos-membres": "suspect"
+            }
+          }
+        }
+      ]
+    },
     "probPlant": {
       "type": "choose",
-      "text": "Les equacions les resols bé, però costa passar de l'enunciat a l'equació. Practiquem com es tradueix una frase a l'àlgebra?",
+      "text": "Llavors el que costa és passar de l'enunciat a l'equació. Practiquem com es tradueix una frase a l'àlgebra?",
       "options": [
         {
           "text": "D'acord",
@@ -723,7 +741,7 @@
     },
     "probRes": {
       "type": "choose",
-      "text": "Els problemes els planteges bé! Les errades són en resoldre l'equació: passes termes sense canviar-los el signe. Ho practiquem?",
+      "text": "Llavors el que costa és resoldre l'equació. Practiquem com es passen els termes d'un costat a l'altre?",
       "options": [
         {
           "text": "D'acord",
@@ -774,7 +792,7 @@
           }
         },
         {
-          "text": "No sé fer aquesta equació",
+          "text": "No recordo haver-ho fet mai",
           "to": "llibre",
           "report": "mai",
           "effects": {
@@ -892,7 +910,7 @@
     },
     "unpasBe": {
       "type": "say",
-      "text": "Molt bé! Comencem per aquí i anirem pujant de graó. Demà, equacions de dos passos.",
+      "text": "Molt bé! Comencem per aquí i anirem pujant de graó. La propera sessió, equacions de dos passos.",
       "options": [
         {
           "text": "D'acord",
@@ -905,7 +923,7 @@
     },
     "unpasMal": {
       "type": "say",
-      "text": "Les que has fallat tenen un menys davant de la x, com −x = 3. És un cas que costa a molta gent. Demà començarem per aquí.",
+      "text": "Les que has fallat tenen un menys davant de la x, com −x = 3. És un cas que costa a molta gent. La propera sessió començarem per aquí.",
       "options": [
         {
           "text": "D'acord",
@@ -949,6 +967,34 @@
             "challenge": "up",
             "feeling": "facil"
           }
+        }
+      ]
+    },
+    "obert": {
+      "type": "choose",
+      "text": "Ho tinc apuntat. Vols practicar-ho una mica més ara, o ho deixem per a la propera sessió?",
+      "options": [
+        {
+          "text": "Practiquem-ho",
+          "to": "@activitat"
+        },
+        {
+          "text": "Ho deixem aquí",
+          "to": "tancament"
+        }
+      ]
+    },
+    "pocs": {
+      "type": "choose",
+      "text": "Amb tan pocs exercicis no puc saber com t'ha anat. En fas alguns més?",
+      "options": [
+        {
+          "text": "Sí, en faig més",
+          "to": "@activitat"
+        },
+        {
+          "text": "Ho deixem per a la propera sessió",
+          "to": "tancament"
         }
       ]
     },
