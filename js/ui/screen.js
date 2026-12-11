@@ -5,12 +5,14 @@
  *
  * Views: carregant · error {detall} · torn {text, opcions[{text, apart}], enrere, tincCodi}
  *        activitat {text, label, href, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
- *        final {text} · codi {} · entraCodi {error, valor} · benvinguda {dema} · segur
+ *        final {text} · codi {} · exits {exits, estetica, nomError} · entraCodi {error, valor} · benvinguda {dema} · segur
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html() (marks, escaping); templates through tx() (escaped, {vars} filled).
  */
 import { esc, html, omple } from "../voice/narrator.js";
 import { T } from "../voice/templates.ca.js";
+import { ESTETIQUES } from "./estetiques.js";
+import { TIPUS } from "../engine/exits.js";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -53,6 +55,38 @@ const codi = () =>
   `<button type="button" class="opcio" data-acc="copia" id="copia" disabled>${tx("copia")}</button>` +
   `<p class="estat" id="copiat" role="status"></p></section>`;
 
+// «La meva evolució» (v.exits from js/engine/exits.js, v.estetica an id of js/ui/estetiques.js, v.nomError for
+// «Superació»). Facts become sentences here; the look only changes colours, type and icons.
+function evolucio(v) {
+  const [id, cls, icones] = ESTETIQUES.find(([e]) => e === v.estetica) || ESTETIQUES[0];
+  const { aconseguits, objectiu } = v.exits;
+  const icona = (tipus) => icones[TIPUS.indexOf(tipus)];
+  const ic = (tipus) => `<span class="ic" aria-hidden="true">${id === "manga" ? `<span class="b">${icona(tipus)}</span>` : icona(tipus)}</span>`;
+  const det = (a) => {
+    if (a.tipus === "forca") return a.n ? omple(T.exForcaAra, { n: a.n }) : omple(T.exForcaRecord, { n: a.record });
+    if (a.tipus === "victoria") return omple(T.exVictoria, { n: a.n });
+    if (a.tipus === "superacio") return omple(T.exSuperacio, { error: v.nomError || a.codi });
+    if (a.tipus === "esforc") return omple(T.exEsforc, { min: a.min, max: a.max });
+    return "";
+  };
+  const item = (a) => `<li>${ic(a.tipus)}<div><p class="nom">${esc(T["ex_" + a.tipus])}</p><p class="det">${esc(det(a))}</p></div></li>`;
+  const pct = Math.round((100 * objectiu.fet) / objectiu.total);
+  const cami =
+    `<li class="cami">${ic("objectiu")}<div><p class="nom">${esc(T.ex_objectiu)}</p>` +
+    `<p class="det">${esc(omple(T.exObjectiu, { t: objectiu.total }))}</p>` +
+    `<p class="det prog">${esc(omple(T.exProgres, { fet: objectiu.fet, t: objectiu.total }))}</p>` +
+    `<div class="barra" role="img" aria-label="${pct}%"><i style="--fet:${pct}%"></i></div></div></li>`;
+  const titol = id === "videojocs" ? "&gt; " + esc(T.exTitol) : id === "manga" ? esc(T.exTitol.toUpperCase()) : esc(T.exTitol);
+  const sub = T["sub_" + id] ? omple(T["sub_" + id], { n: aconseguits.length }) : "";
+  return (
+    `<section class="ex ${cls}" aria-labelledby="ex-titol"><header><h2 class="tt" id="ex-titol">${titol}</h2>` +
+    (sub ? `<p class="st">${esc(sub)}</p>` : "") +
+    `</header>` +
+    (aconseguits.length ? "" : `<p class="buit">${esc(T.exBuit)}</p>`) +
+    `<ol>${aconseguits.map(item).join("")}${cami}</ol></section>`
+  );
+}
+
 export function vistaHTML(v) {
   switch (v.tipus) {
     case "carregant":
@@ -85,6 +119,8 @@ export function vistaHTML(v) {
       return missatge(html(v.text)) + codi() + `<div class="opcions">${boto("unaMes", tx("unaMicaMes"))}</div>`;
     case "codi":
       return codi() + `<div class="opcions">${boto("torna", tx("torna"))}</div>`;
+    case "exits":
+      return missatge(tx("exMissatge")) + evolucio(v) + `<div class="opcions">${boto("torna", tx("torna"))}</div>`;
     case "entraCodi":
       return (
         missatge(tx("entraTitol")) +

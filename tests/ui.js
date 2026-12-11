@@ -51,6 +51,8 @@ module.exports = (async () => {
     { tipus: "espera", label: "Llibre", href: "https://llibre.step-quiz.net/2eso.html#ud4", returns: false, opcions: [{ text: "Ho he fet" }], prova: null, enrere: false },
     { tipus: "final", text: "Gràcies! La propera sessió treballarem x." },
     { tipus: "codi" },
+    { tipus: "exits", estetica: "manga", nomError: "Signe en passar", exits: { aconseguits: [{ tipus: "forca", n: 3 }, { tipus: "victoria", n: 9 }, { tipus: "superacio", codi: "X" }, { tipus: "esforc", min: 37, max: 12 }], objectiu: { tipus: "objectiu", fet: 3, total: 5 } } },
+    { tipus: "exits", estetica: "videojocs", exits: { aconseguits: [], objectiu: { tipus: "objectiu", fet: 0, total: 3 } } },
     { tipus: "entraCodi" },
     ...["curt", "lletres", "versio", "illegible", "equivocat"].map((error) => ({ tipus: "entraCodi", error, valor: "abc\"<" })),
     { tipus: "benvinguda", dema: "les equacions <amb> parèntesis" },
@@ -81,6 +83,8 @@ module.exports = (async () => {
     const usades = new Set([...fonts.matchAll(/tx\("(\w+)"\s*[,)]/g), ...fonts.matchAll(/\bT\.(\w+)/g)].map((m) => m[1]));
     for (const e of ["curt", "lletres", "versio", "illegible", "equivocat"]) usades.add("codi_" + e); // tx("codi_" + error)
     for (const [id] of COLORS) usades.add("color_" + id); // T["color_" + id] (js/app.js, the swatches)
+    for (const t of ["forca", "victoria", "superacio", "esforc", "objectiu"]) usades.add("ex_" + t); // T["ex_" + tipus]
+    for (const id of ["escenari", "cinema", "magia", "esports", "manga", "videojocs"]) { usades.add("est_" + id); if (id !== "manga") usades.add("sub_" + id); } // manga has no subtitle
     const html = read("index.html");
     for (const k of usades) if (!(k in T)) throw new Error(`falta el text ${k}`);
     for (const [k, v] of Object.entries(T)) {

@@ -1,0 +1,118 @@
+/* css/exits.css — «La meva evolució»: the six looks (from the design artifact David approved, 2026-12-11). */
+/* shared structure of the window */
+  .ex { border-radius: 18px; overflow: hidden; min-height: 520px; display: flex; flex-direction: column; }
+  .ex header { padding: 18px 20px 12px; }
+  .ex .tt { margin: 0; font-size: 22px; line-height: 1.2; }
+  .ex .st { margin: 4px 0 0; font-size: 13.5px; }
+  .ex ol { list-style: none; margin: 0; padding: 6px 16px 4px; display: grid; gap: 10px; flex: 1; }
+  .ex li { display: flex; gap: 12px; align-items: flex-start; padding: 10px 12px; }
+  .ex .ic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; font-size: 20px; line-height: 1; }
+  .ex .nom { margin: 0; font-size: 15px; line-height: 1.3; }
+  .ex .det { margin: 2px 0 0; font-size: 13px; line-height: 1.35; }
+  .ex .barra { height: 8px; margin-top: 7px; }
+  .ex .barra i { display: block; height: 100%; width: var(--fet, 0%); }
+  .ex footer { padding: 10px 18px 16px; font-size: 12px; }
+
+  /* 1 · Escenari (k-pop) */
+  .ex.kp { background: radial-gradient(120% 60% at 50% -10%, #3B0A5E 0%, #12061F 60%); color: #FFF4FB; }
+  .ex.kp header { text-align: center; }
+  .ex.kp .tt { font-weight: 800; letter-spacing: .06em; text-transform: uppercase; background: linear-gradient(90deg, #FF5FC8, #B78CFF, #5FE3FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .ex.kp .st { color: #E3C6FF; }
+  .ex.kp li { background: rgba(255,255,255,.07); border: 1px solid rgba(255,95,200,.45); border-radius: 16px; box-shadow: 0 0 18px -6px #FF5FC8; }
+  .ex.kp .ic { border-radius: 50%; background: linear-gradient(135deg, #FF5FC8, #7B5CFF); box-shadow: 0 0 14px #FF5FC8; }
+  .ex.kp .nom { font-weight: 700; }
+  .ex.kp .det { color: #E8D7F5; }
+  .ex.kp .barra { background: rgba(255,255,255,.15); border-radius: 99px; } .ex.kp .barra i { border-radius: 99px; background: linear-gradient(90deg, #FF5FC8, #5FE3FF); }
+  .ex.kp .cami { border-style: dashed; box-shadow: none; }
+  .ex.kp footer { text-align: center; color: #CDB3E6; }
+
+  /* 2 · Cinema èpic */
+  .ex.ci { background: #0E0C0A; color: #EFE6D2; border-top: 14px solid #000; border-bottom: 14px solid #000; }
+  .ex.ci header { text-align: center; border-bottom: 1px solid #3A3226; margin: 0 20px; padding-left: 0; padding-right: 0; }
+  .ex.ci .tt { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: .28em; text-transform: uppercase; font-size: 19px; color: #E2B85C; }
+  .ex.ci .st { font-family: Georgia, serif; font-style: italic; color: #B9AC92; }
+  .ex.ci li { border-left: 2px solid #E2B85C; padding-left: 14px; }
+  .ex.ci .ic { border: 1px solid #E2B85C; color: #E2B85C; border-radius: 4px; font-family: Georgia, serif; font-size: 15px; }
+  .ex.ci .nom { font-family: Georgia, serif; font-size: 16px; color: #F5ECD8; }
+  .ex.ci .det { color: #B9AC92; }
+  .ex.ci .barra { background: #2A241B; } .ex.ci .barra i { background: #E2B85C; }
+  .ex.ci .cami { border-left-style: dotted; opacity: .85; }
+  .ex.ci footer { text-align: center; font-family: Georgia, serif; font-style: italic; color: #8E836E; }
+
+  /* 3 · Escola de màgia */
+  .ex.ma { background: #F3E7C9 radial-gradient(90% 70% at 50% 40%, #FBF3DC, #EAD8AE); color: #2E1F12; border: 3px double #7A4E1F; }
+  .ex.ma header { text-align: center; }
+  .ex.ma .tt { font-family: Georgia, "Palatino Linotype", serif; font-weight: 700; color: #5B1A1A; font-size: 23px; }
+  .ex.ma .st { font-family: Georgia, serif; font-style: italic; color: #6B4A2B; }
+  .ex.ma li { border-bottom: 1px solid #C9A86B; padding-left: 4px; }
+  .ex.ma .ic { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #C0392B, #7B1414); color: #FBE9C6; box-shadow: 0 2px 0 #5B0E0E; font-family: Georgia, serif; font-size: 16px; }
+  .ex.ma .nom { font-family: Georgia, serif; font-weight: 700; color: #3B2410; }
+  .ex.ma .det { color: #5C4630; }
+  .ex.ma .barra { background: #DCC594; border-radius: 99px; } .ex.ma .barra i { border-radius: 99px; background: linear-gradient(90deg, #1E5B3A, #2E7D4F); }
+  .ex.ma .cami .ic { background: none; border: 2px dashed #7B1414; color: #7B1414; box-shadow: none; }
+  .ex.ma footer { text-align: center; font-family: Georgia, serif; font-style: italic; color: #6B4A2B; }
+
+  /* 4 · Esports */
+  .ex.es { background: #0F5132 repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 40px, transparent 40px 80px); color: #fff; }
+  .ex.es header { background: #0B0F14; border-bottom: 4px solid #FFD23F; display: flex; justify-content: space-between; align-items: baseline; }
+  .ex.es .tt { font-weight: 900; font-style: italic; text-transform: uppercase; letter-spacing: .02em; font-size: 21px; }
+  .ex.es .st { color: #FFD23F; font-weight: 700; font-variant-numeric: tabular-nums; margin: 0; }
+  .ex.es ol { padding-top: 14px; }
+  .ex.es li { background: #fff; color: #0B0F14; border-radius: 6px; border-left: 8px solid #FFD23F; }
+  .ex.es .ic { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFE680, #E0A800); border: 2px solid #8A6A00; font-weight: 900; font-size: 19px; color: #5A4500; }
+  .ex.es .nom { font-weight: 800; text-transform: uppercase; font-size: 14px; letter-spacing: .02em; }
+  .ex.es .det { color: #3C4650; }
+  .ex.es .barra { background: #DDE3E8; } .ex.es .barra i { background: #0F5132; }
+  .ex.es .cami { border-left-color: #9AA5AF; }
+  .ex.es footer { color: #CFE8DA; }
+
+  /* 5 · Manga */
+  .ex.mg { background: #fff radial-gradient(#0002 1px, transparent 1.4px) 0 0 / 7px 7px; color: #111; border: 3px solid #111; }
+  .ex.mg header { text-align: center; position: relative; background: #111; color: #fff; margin: 12px 14px 4px; border-radius: 4px; padding: 12px 16px; transform: skewX(-4deg); }
+  .ex.mg .tt { font-weight: 900; font-size: 21px; letter-spacing: .02em; }
+  .ex.mg .st { color: #ddd; }
+  .ex.mg li { background: #fff; border: 2.5px solid #111; border-radius: 22px 22px 22px 4px; box-shadow: 4px 4px 0 #111; }
+  .ex.mg .ic { border: 2.5px solid #111; border-radius: 50%; background: repeating-conic-gradient(#111 0 6deg, #fff 6deg 18deg); }
+  .ex.mg .ic .b { background: #fff; border-radius: 50%; width: 26px; height: 26px; display: grid; place-items: center; font-size: 15px; }
+  .ex.mg .nom { font-weight: 900; }
+  .ex.mg .det { color: #333; }
+  .ex.mg .barra { border: 2px solid #111; height: 10px; } .ex.mg .barra i { background: repeating-linear-gradient(45deg, #111 0 3px, #fff 3px 6px); }
+  .ex.mg .cami { box-shadow: none; border-style: dashed; }
+  .ex.mg footer { font-weight: 700; text-align: center; }
+
+  /* 6 · Videojocs */
+  .ex.vj { background: #14122B; color: #E6F1FF; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  .ex.vj header { border-bottom: 4px solid #2D2A5A; }
+  .ex.vj .tt { font-size: 18px; color: #7CFFB2; text-transform: uppercase; letter-spacing: .05em; text-shadow: 3px 3px 0 #0A3D24; }
+  .ex.vj .st { color: #9FB4FF; }
+  .ex.vj li { background: #1E1B3F; box-shadow: 0 0 0 3px #2D2A5A, 4px 4px 0 3px #0B0A1C; }
+  .ex.vj .ic { background: #FFD447; color: #3A2A00; box-shadow: inset -4px -4px 0 #C99A00, inset 4px 4px 0 #FFF0A8; font-size: 16px; font-weight: 700; }
+  .ex.vj .nom { font-size: 14px; color: #fff; }
+  .ex.vj .det { color: #AEB8E0; font-size: 12.5px; }
+  .ex.vj .barra { background: #0B0A1C; box-shadow: 0 0 0 2px #2D2A5A; } .ex.vj .barra i { background: repeating-linear-gradient(90deg, #7CFFB2 0 10px, #4AD98A 10px 12px); }
+  .ex.vj .cami .ic { background: #2D2A5A; color: #7C78B8; box-shadow: none; }
+  .ex.vj footer { color: #7C78B8; font-size: 11.5px; }
+
+
+/* «La meva evolució» (js/engine/exits.js, js/ui/estetiques.js): six looks, the student's choice. The window keeps its
+   own colours in light and dark mode: each look is a world of its own. */
+.ex { min-height: 0; margin: 28px 0 0; color-scheme: normal; }
+.ex .tt, .ex .st, .ex .nom, .ex .det { overflow-wrap: anywhere; }
+.ex .buit { margin: 4px 18px 10px; font-size: 15px; }
+.ex footer:empty { display: none; }
+.ex .det.prog { margin-top: 2px; font-variant-numeric: tabular-nums; }
+.ex.mg header { text-align: center; }
+.estils { flex-basis: 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 12px 0 4px; }
+.estils[hidden] { display: none; }
+.estil { display: flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 12px 6px 6px; font: inherit; font-size: 14px; color: var(--ink);
+  background: var(--pill); border: 1.5px solid var(--soft); border-radius: 12px; cursor: pointer; text-align: left; }
+.estil:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); }
+.estil[aria-pressed="true"] { border-color: var(--frame); box-shadow: 0 0 0 2px var(--frame); }
+.estil .mini { width: 28px; height: 28px; border-radius: 7px; flex: none; display: grid; place-items: center; font-size: 14px; line-height: 1; }
+.estil .mini.kp { background: radial-gradient(120% 80% at 50% 0, #3B0A5E, #12061F); color: #FF5FC8; }
+.estil .mini.ci { background: #0E0C0A; color: #E2B85C; border-top: 4px solid #000; border-bottom: 4px solid #000; font-family: Georgia, serif; }
+.estil .mini.ma { background: #F3E7C9; color: #7B1414; border: 2px double #7A4E1F; font-family: Georgia, serif; }
+.estil .mini.es { background: #0F5132; color: #FFD23F; border-top: 3px solid #FFD23F; }
+.estil .mini.mg { background: #fff radial-gradient(#0003 1px, transparent 1.4px) 0 0 / 5px 5px; color: #111; border: 2px solid #111; }
+.estil .mini.vj { background: #14122B; color: #7CFFB2; font-family: ui-monospace, Consolas, monospace; }
+.estils .replega { grid-column: 1 / -1; justify-self: start; margin-top: 4px; }

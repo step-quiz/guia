@@ -1,0 +1,56 @@
+/* css/analitzador.css — the teacher's analyser (analitzador.html): the same violet and black as Maryam, wider, light
+   type; tables to read and compare. Light and dark follow the system. */
+:root { --v: #6D28D9; --bg: #F4F0FB; --card: #fff; --ink: #141217; --mut: #5E5868; --frame: #111014; --soft: #D8CDF3; --line: #E2DCEC;
+  --ok: #1F7A4D; --ko: #B42318; --hover: #EEE8F7; color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root { --v: #7C3AED; --bg: #111014; --card: #1D1A24; --ink: #F4F1FA; --mut: #B7AFC6; --frame: #F4F1FA; --soft: #3C3548; --line: #2E2938;
+    --ok: #5FCF95; --ko: #FF8A80; --hover: #2A2533; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight: 400; }
+body::before { content: ""; display: block; height: 6px; background: var(--frame); }
+.cap, main { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+.cap { padding-top: 22px; }
+.cap h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+.cap h1 span { color: var(--mut); font-weight: 400; }
+.cap p { margin: 6px 0 0; color: var(--mut); max-width: 760px; }
+code { font: 0.92em ui-monospace, Menlo, Consolas, monospace; background: var(--card); padding: 1px 5px; border-radius: 5px; }
+.entrada { margin: 22px 0 0; background: var(--card); border: 2px solid var(--frame); border-radius: 16px; padding: 16px 18px; }
+.entrada label { font-weight: 600; }
+textarea { display: block; width: 100%; min-height: 150px; margin: 8px 0 0; padding: 10px 12px; resize: vertical; color: var(--ink); background: var(--bg);
+  border: 1.5px solid var(--soft); border-radius: 12px; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.ajuda { margin: 8px 0 0; color: var(--mut); font-size: 14px; }
+.botons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; }
+button { font: inherit; font-size: 15px; color: var(--ink); background: var(--card); border: 1.5px solid var(--soft); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+button:hover { border-color: #000; box-shadow: 0 0 0 1.5px #000; background: var(--hover); }
+@media (prefers-color-scheme: dark) { button:hover { border-color: #fff; box-shadow: 0 0 0 1.5px #fff; } }
+button.pri { background: var(--v); color: #fff; border-color: var(--frame); font-weight: 500; }
+button.pri:hover { background: var(--v); color: #fff; filter: brightness(0.92); }
+:focus-visible { outline: 3px solid var(--frame); outline-offset: 2px; }
+.estat { min-height: 1.4em; margin: 8px 0 0; color: var(--mut); }
+#resultat { margin: 22px 0 48px; }
+#resultat h2 { font-size: 20px; font-weight: 600; margin: 28px 0 8px; }
+.taula-wrap { overflow-x: auto; background: var(--card); border: 2px solid var(--frame); border-radius: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; font-size: 13px; color: var(--mut); white-space: nowrap; }
+th button { all: unset; cursor: pointer; } th button:hover { text-decoration: underline; } th button:focus-visible { outline: 2px solid var(--frame); }
+td.n, th.n { text-align: right; }
+tbody tr:last-child td { border-bottom: 0; }
+.baix { color: var(--ko); font-weight: 500; } .alt { color: var(--ok); font-weight: 500; }
+.mut { color: var(--mut); }
+.fitxa { margin: 14px 0 0; background: var(--card); border: 1.5px solid var(--soft); border-radius: 14px; }
+.fitxa > summary { padding: 12px 16px; cursor: pointer; font-weight: 600; font-size: 17px; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; }
+.fitxa > summary::-webkit-details-marker { display: none; }
+.fitxa > summary::before { content: "›"; display: inline-block; transition: transform 0.15s; color: var(--mut); }
+.fitxa[open] > summary::before { transform: rotate(90deg); }
+.fitxa > summary span { font-weight: 400; font-size: 14px; color: var(--mut); }
+.cos { padding: 0 16px 16px; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); }
+.bloc.ample { grid-column: 1 / -1; }
+.bloc h3 { margin: 6px 0 6px; font-size: 15px; font-weight: 600; }
+.bloc p { margin: 0 0 4px; font-size: 14.5px; }
+.bloc table { font-size: 13.5px; } .bloc .taula-wrap { border-width: 1px; border-color: var(--line); border-radius: 10px; }
+.etiq { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; margin-left: 4px; }
+.illegibles { color: var(--ko); }
+.avis { max-width: 1180px; margin: 20px auto; padding: 0 20px; }
+@media print { body::before, .entrada { display: none; } .fitxa { break-inside: avoid; } details { open: true; } }

@@ -25,6 +25,8 @@ import { index, llegeix, tradueix } from "./io/retorn.js";
 import { creaRellotge, suma } from "./io/rellotge.js";
 import { vistaHTML } from "./ui/screen.js";
 import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js";
+import { exits } from "./engine/exits.js";
 import { T } from "./voice/templates.ca.js";
 import { omple } from "./voice/narrator.js";
 import { VERSIO } from "./versio.js";
@@ -50,6 +52,9 @@ const ANAT = [
 /** What a result's condition needs, to simulate it in the test box (as tests/engine.js does). */
 const simula = (w) => ("answer" in w ? { answer: w.answer } : "score" in w ? { score: w.score.min } : { codes: { [w.code]: 2 } });
 
+let cal = null; // content/calendari.json (js/engine/exits.js)
+let errs = {}; // content/errors.json «errors» (names for «Superació»)
+let pausaConversa = 3;
 let D, R, cat, idx, store;
 let model;
 const PESTANYA = "guia:pestanya"; // which tab is Maryam now: { id, retorn }
@@ -273,6 +278,26 @@ const ACCIONS = {
     if (!["codi", "entraCodi", "segur"].includes(vista.tipus)) tornada = vista;
     pinta({ tipus: "codi" });
   },
+  exits: () => {
+    if (!["codi", "entraCodi", "segur", "exits"].includes(vista.tipus)) tornada = vista;
+    pinta(vistaExits());
+  },
+  estils: () => {
+    const caixa = document.getElementById("estils");
+    const boto = document.querySelector(".peu > [data-acc=estils]");
+    const obre = caixa.hidden;
+    if (obre) pintaEstils();
+    caixa.hidden = !obre;
+    boto.setAttribute("aria-expanded", String(obre));
+    if (!obre) boto.focus();
+  },
+  estil: (i) => {
+    desaEstetica(ESTETIQUES[i][0], LS);
+    pintaEstils();
+    const b = document.querySelector(`#estils [data-i="${i}"]`);
+    if (b) b.focus();
+    if (vista && vista.tipus === "exits") pinta(vistaExits(), { focus: false });
+  },
   deNou: () => {
     if (!["codi", "entraCodi", "segur"].includes(vista.tipus)) tornada = vista;
     pinta({ tipus: "segur" });
@@ -366,6 +391,25 @@ function clic(e) {
 const ICONES_DIA = ["🌱", "✨", "⭐", "☀️", "🧩", "🚀", "🎯"];
 const DISCRETA_MS = 10000; // then the header dims (css/guia.css .discreta)
 
+// ---- «La meva evolució» (js/engine/exits.js) and its six looks (js/ui/estetiques.js) ----
+function vistaExits() {
+  const e = exits(model, { cal, R, errors: errs, pausaConversa, avui: avui() });
+  const sup = e.aconseguits.find((a) => a.tipus === "superacio");
+  return { tipus: "exits", exits: e, estetica: llegeixEstetica(LS), nomError: sup && errs[sup.codi] ? errs[sup.codi].nom : null };
+}
+
+function pintaEstils() {
+  const caixa = document.getElementById("estils");
+  const actual = llegeixEstetica(LS);
+  caixa.setAttribute("aria-label", T.estilExits);
+  caixa.innerHTML =
+    ESTETIQUES.map(
+      ([id, cls, icones], i) =>
+        `<button type="button" class="estil" data-acc="estil" data-i="${i}" aria-pressed="${id === actual}">` +
+        `<span class="mini ${cls}" aria-hidden="true">${icones[0]}</span>${T["est_" + id]}</button>`
+    ).join("") + `<button type="button" class="enllac replega" data-acc="estils"><span aria-hidden="true">✕</span> ${T.amagaEstils}</button>`;
+}
+
 // ---- The student's colour (TODO B; js/ui/colors.js) ----
 const LS = (() => {
   try {
@@ -407,6 +451,8 @@ async function comenca() {
   setTimeout(() => document.querySelector(".bandera").classList.add("discreta"), DISCRETA_MS);
   document.querySelector(".versio").textContent = omple(T.versio, { n: VERSIO });
   document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
+  document.querySelector("[data-acc=exits] .nom-exits").textContent = T.elsMeusExits;
+  for (const b of document.querySelectorAll("[data-acc=estils]")) b.setAttribute("aria-label", T.estilExits);
   aplicaColor(llegeixColor(LS), document.documentElement, LS); // an unknown stored value → violet
   document.title = T.titol;
   document.addEventListener("click", clic);
@@ -443,6 +489,10 @@ async function comenca() {
       json("content/skills.json"),
       json("content/errors.json"),
     ]);
+    // the school calendar, for the days of class in a row of «Força»: without it, Monday to Friday
+    cal = await json("content/calendari.json").catch(() => null);
+    errs = er.errors;
+    pausaConversa = res.pausaConversa;
     D = dlg;
     R = new Map(res.resources.map((r) => [r.id, r]));
     cat = catalogue(sk.skills.map((s) => s.id), Object.keys(er.errors), [D]);

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Analitzador · TOP-Mates</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%236D28D9' stroke='%23111014' stroke-width='1.5'/%3E%3Cpath d='M5.5 8.7H17.6V16.3Q17.6 19.6 14.2 19M11.4 4.2V9.8Q10.9 15.9 5 19.2' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/analitzador.css?v=1">
+</head>
+<body>
+<header class="cap">
+  <h1>Analitzador <span>· TOP-Mates</span></h1>
+  <p>Enganxa els codis dels alumnes (els que comencen per <code>TM2.</code>) i en surt l'informe. Tot es fa en aquest navegador: els codis no s'envien enlloc.</p>
+</header>
+<main>
+  <section class="entrada">
+    <label for="codis">Codis dels alumnes</label>
+    <textarea id="codis" spellcheck="false" placeholder="Anna: TM2.eJx…&#10;Biel: TM2.eJy…&#10;(o només els codis, un per línia)"></textarea>
+    <p class="ajuda">Un codi per alumne. Si poses el nom davant (<code>Nom: codi</code>) o a la línia d'abans, l'informe el farà servir. Un codi partit en diverses línies, com passa en un correu, també es llegeix.</p>
+    <div class="botons"><button type="button" class="pri" id="analitza">Analitza</button><button type="button" id="esborra">Esborra</button></div>
+    <p class="estat" id="estat" role="status"></p>
+  </section>
+  <section id="resultat" hidden></section>
+</main>
+<noscript><p class="avis">L'analitzador necessita JavaScript.</p></noscript>
+<script type="module" src="js/analisi/pagina.js?v=1"></script>
+</body>
+</html>

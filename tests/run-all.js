@@ -60,6 +60,14 @@ require("./io.js");
 require("./retorn.js");
 require("./ui.js");
 // the rich code (version 2) is an ES module with async compression: imported, and a failure stops the run
+import("./informe.mjs").catch((e) => {
+  console.error("✗ analitzador: " + (e && e.message));
+  process.exit(1);
+});
+import("./exits.mjs").catch((e) => {
+  console.error("✗ èxits: " + (e && e.message));
+  process.exit(1);
+});
 import("./codiric.mjs").catch((e) => {
   console.error("✗ codi ric: " + (e && e.message));
   process.exit(1);
