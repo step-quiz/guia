@@ -19,11 +19,11 @@ export const APPS = ["operacions", "repas"];
 const PREFIX = "#r1.";
 
 /**
- * When a question counts as well done (bona). David, 2026-12-11: «a la primera i sense ajuda», for now; he may
- * change it to «a la primera o a la segona, sense ajuda» (INTENTS_BONA = 2). Help is «Mira com es resol» opened
+ * When a question counts as well done (bona). David, 2026-12-11 (review artifact «pauses i ben feta»): «a la primera
+ * o a la segona, sense ajuda» (INTENTS_BONA = 2; it was 1, first attempt only). Help is «Mira com es resol» opened
  * (step-quiz.net) or a hint (repas): such a question is being learnt, not yet known (decision B5).
  */
-export const INTENTS_BONA = 1;
+export const INTENTS_BONA = 2;
 export const bona = (p) => p.encert && p.intents <= INTENTS_BONA && !p.ajuda;
 
 const TOKEN = /^[0-9A-Z]{8}$/;

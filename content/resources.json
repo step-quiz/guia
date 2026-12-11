@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "Activities of the sibling sites that the dialogs use (ARCHITECTURE.md §3.2). Every URL parameter was checked against the sibling's code on 2026-12-10; `verified` says what it does there. Maryam adds &guia=<token> when she opens a resource that returns (js/io/launch.js); the sibling then shows «Torna a la Maryam» (§7). `pausa`: the scale of active time, in minutes: a pause without touching anything counts as work up to this long (David, 2026-12-11: it depends on how hard the work is; draft values, pending his review); `pausaConversa` is the same for Maryam's own page. `minim`: fewer questions than this say too little (repas, where the student chooses how many to do): Maryam asks for some more, once (decision C2).",
+  "note": "Activities of the sibling sites that the dialogs use (ARCHITECTURE.md §3.2). Every URL parameter was checked against the sibling's code on 2026-12-10; `verified` says what it does there. Maryam adds &guia=<token> when she opens a resource that returns (js/io/launch.js); the sibling then shows «Torna a la Maryam» (§7). `pausa`: the scale of active time, in minutes: a pause without touching anything counts as work up to this long (David, 2026-12-11: it depends on how hard the work is; values reviewed by David the same day); `pausaConversa` is the same for Maryam's own page. `minim`: fewer questions than this say too little (repas, where the student chooses how many to do): Maryam asks for some more, once (decision C2).",
   "pausaConversa": 3,
   "resources": [
     {
@@ -33,7 +33,7 @@
       "role": "practice",
       "minutes": 8,
       "returns": true,
-      "pausa": 5,
+      "pausa": 4,
       "verified": "nivell=2 «La x als dos costats»: 25 % level-1 forms, the rest with x on both sides or several x terms. Levels 3–5: parentheses, one denominator, minus before a fraction."
     },
     {
@@ -55,7 +55,7 @@
       "role": "practice",
       "minutes": 8,
       "returns": true,
-      "pausa": 4,
+      "pausa": 3,
       "verified": "js/expressions-algebraiques: ?tipus=distributiva only parentheses; nivell=2 «Un menys o un monomi davant» (the resolution's level 4). Without ?tipus= the page mixes reducing, monomials, parentheses and binomials."
     },
     {
@@ -66,7 +66,7 @@
       "role": "measure",
       "minutes": 10,
       "returns": true,
-      "pausa": 6,
+      "pausa": 4,
       "minim": 3,
       "verified": "full.html: ?full=1–12; js/hub.js: ?bloc= highlights the block and scrolls to it. Full 5 block primer_grau has 29 items. repas cannot limit the number of questions."
     },
@@ -78,7 +78,7 @@
       "role": "measure",
       "minutes": 12,
       "returns": true,
-      "pausa": 8,
+      "pausa": 4,
       "minim": 3,
       "verified": "Full 5 block problemes has 16 items. repas cannot limit the number of questions."
     },

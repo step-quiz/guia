@@ -443,9 +443,9 @@ section first, then the three repos.
   that activity and the resource is on that app: so never twice, never from another student's link. Anything else
   is ignored, silently.
 - Translation (`tradueix`): each question gets `bona` and `codis` (Maryam's codes for its tags, errors.json §3.4).
-  **Well done (`bona`) = solved at the first attempt and without help** (David, 2026-12-11: provisional, «potser
-  canviem d'opció»; the alternative is «at the first or the second attempt»: `INTENTS_BONA = 2` in
-  `js/io/retorn.js`, one line). The engine (`resum`) turns the questions into a score (share of bones) and codes (how
+  **Well done (`bona`) = solved at the first or second attempt and without help** (David, 2026-12-11, review
+  artifact «pauses i ben feta»; it was first attempt only: `INTENTS_BONA = 2` in `js/io/retorn.js`). `bona` is not
+  stored in the rich code: it is worked out again on reading, so the rule applies to the whole history. The engine (`resum`) turns the questions into a score (share of bones) and codes (how
   often each appears), and the dialog's results decide as always (§3.5). The time guard uses `durada`.
 - Tabs: the activity's tab becomes Maryam. The tab that opened it sees that (the `storage` event on
   `guia:pestanya`) and says «Ja pots continuar a l'altra pestanya que t'he obert.» with «Continua aquí» (A1); a tab

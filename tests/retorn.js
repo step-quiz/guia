@@ -88,10 +88,11 @@ module.exports = (async () => {
     for (const [h, e] of casos) assert.deepStrictEqual(T.llegeix(h), { error: e }, h.slice(0, 40));
   });
 
-  check("quan una pregunta és «ben feta» (provisional: a la primera i sense ajuda)", () => {
-    assert.strictEqual(T.INTENTS_BONA, 1);
+  check("quan una pregunta és «ben feta» (a la primera o a la segona, sense ajuda)", () => {
+    assert.strictEqual(T.INTENTS_BONA, 2);
     assert.ok(T.bona({ encert: true, intents: 1, ajuda: false }));
-    assert.ok(!T.bona({ encert: true, intents: 2, ajuda: false }), "a la segona");
+    assert.ok(T.bona({ encert: true, intents: 2, ajuda: false }), "a la segona");
+    assert.ok(!T.bona({ encert: true, intents: 3, ajuda: false }), "a la tercera");
     assert.ok(!T.bona({ encert: true, intents: 1, ajuda: true }), "amb «Mira com es resol» o una pista (B5)");
     assert.ok(!T.bona({ encert: false, intents: 1, ajuda: false }));
   });
@@ -127,7 +128,7 @@ module.exports = (async () => {
   check("traducció", () => {
     const r = T.tradueix(T.llegeix(T.escriu("operacions", { ...bo, preguntes: [...bo.preguntes, { encert: false, intents: 3, errors: ["DESCONEGUT"] }] })), idx);
     assert.strictEqual(r.font, "web");
-    assert.deepStrictEqual(r.preguntes.map((p) => p.bona), [true, false, false, false]);
+    assert.deepStrictEqual(r.preguntes.map((p) => p.bona), [true, true, false, false]);
     assert.deepStrictEqual(r.preguntes.map((p) => p.codis), [[], ["EQ_TRANSPOSICIO_SIGNE"], ["EQ_TRANSPOSICIO_SIGNE", "EQ_SIGNE_COEFICIENT"], []]);
     assert.deepStrictEqual(r.preguntes[3].errors, ["DESCONEGUT"], "una etiqueta sense codi es guarda igualment");
     const q = T.tradueix(T.llegeix(T.escriu("repas", { ...bo, act: "full5.primer_grau", preguntes: [{ encert: false, intents: 2, errors: ["AILLAR_SIGNE", "SIGNE_TERME_INDEPENDENT"] }] })), idx);

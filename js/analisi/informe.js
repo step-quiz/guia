@@ -8,7 +8,7 @@
  *   resumCsv(files)                     → the class summary as CSV text (for a spreadsheet)
  *
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
- * «bona» = at the first attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
+ * «bona» = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
 import { tempsActiu } from "../engine/temps.js";
 import { exits, lectiu, ratxes, superada } from "../engine/exits.js";

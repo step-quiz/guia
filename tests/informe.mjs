@@ -27,7 +27,7 @@ let n = 0;
   n++;
 }
 // 2. The facts of a student
-const q = (bona, codis = [], ajuda = false) => ({ encert: bona || !ajuda, intents: bona ? 1 : 2, ajuda, errors: [], codis, bona });
+const q = (bona, codis = [], ajuda = false) => ({ encert: bona || !ajuda, intents: bona ? 1 : 3, ajuda, errors: [], codis, bona });
 const m = nouModel();
 m.profile.curs = "4eso";
 m.calib = { agree: 2, total: 3 };
