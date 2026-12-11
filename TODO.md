@@ -2,13 +2,13 @@
 
 UX work requested by David (2026-12-11). **A and B: done in version 4** (with the V1/V3 restyle). **C: done in version 5** (ARCHITECTURE §7.2).
 
-## A — Turn choreography (timings are exact, as requested; revised by David on 2026-12-11, version 7) — DONE v4 (`js/app.js`, `css/guia.css`)
+## A — Turn choreography (timings are exact, as requested; revised by David on 2026-12-11, version 17) — DONE v4 (`js/app.js`, `css/guia.css`)
 
 1. Maryam's message appears: fade-in **0.4 s**.
-2. Idle **0.4 s**.
-3. All answer options appear **at once**: fade-in **0.7 s**.
-4. On click, the non-selected options fade out: **0.8 s**.
-5. Then the selected option fades out: **1.2 s** (starts after step 4 ends). A turn with a single option («D'acord»): it fades out in **0.6 s**, nothing before.
+2. Idle **0.5 s**.
+3. All answer options appear **at once**: fade-in **0.4 s**.
+4. On click, the non-selected options fade out: **0.6 s**.
+5. Then the selected option fades out: **0.3 s** (starts after step 4 ends). A turn with a single option («D'acord»): it fades out in **0.6 s**, nothing before.
 
 Notes:
 - Ignore clicks during the animations (no double submit). Keyboard choice `(1)`, `(2)`… follows the same sequence.

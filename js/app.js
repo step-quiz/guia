@@ -188,15 +188,15 @@ function actual() {
 }
 
 // ---- Turn choreography (TODO A; timings in css/guia.css) ----
-// A new screen: the message fades in (0.4 s), then, after 0.4 s, everything the student can do (0.7 s).
-// A choice: the other options fade out (0.8 s), then the chosen one (1.2 s), then the step is taken.
-// A single option («D'acord»): it fades out in 0.6 s, with nothing before. (David, 2026-12-11, version 7.)
+// A new screen: the message fades in (0.4 s), then, after 0.5 s, everything the student can do (0.4 s).
+// A choice: the other options fade out (0.6 s), then the chosen one (0.3 s), then the step is taken.
+// A single option («D'acord»): it fades out in 0.6 s, with nothing before. (David, 2026-12-11, version 17.)
 // Clicks inside the turn are ignored until the options start to appear, and while a choice leaves.
 // Reduced motion (the system setting): no animation and no wait, in the same order.
 const MOU = () => !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-const ENTRA_OPCIONS = 800; // ms: 0.4 s message + 0.4 s idle
-const SURT_ALTRES = 800;
-const SURT_TRIADA = 1200;
+const ENTRA_OPCIONS = 900; // ms: 0.4 s message + 0.5 s idle
+const SURT_ALTRES = 600;
+const SURT_TRIADA = 300;
 const SURT_SOLA = 600; // the only option of the turn
 let quiet = 0; // until when (ms) clicks inside the turn are ignored
 
@@ -472,6 +472,7 @@ function desplega(quin) {
 }
 function obreMenu() {
   document.getElementById("menu").hidden = false;
+  document.querySelector(".peu").classList.add("obert");
   document.querySelector(".peu [data-acc=menu]").setAttribute("aria-expanded", "true");
 }
 function plegaMenu({ focus = true } = {}) {
@@ -479,6 +480,7 @@ function plegaMenu({ focus = true } = {}) {
   if (menu.hidden) return;
   desplega(null);
   menu.hidden = true;
+  document.querySelector(".peu").classList.remove("obert");
   const boto = document.querySelector(".peu [data-acc=menu]");
   boto.setAttribute("aria-expanded", "false");
   if (focus && menu.contains(document.activeElement)) boto.focus();
