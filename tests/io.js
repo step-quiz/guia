@@ -109,6 +109,10 @@ module.exports = (async () => {
     assert.strictEqual(st.carrega(), null, "un JSON trencat no fa caure res");
     s1.setItem(CLAU, JSON.stringify({ ...m, schema: 99 }));
     assert.strictEqual(st.carrega(), null, "un esquema desconegut no es carrega");
+    const { vocab, temporada, historial, ...vell } = m;
+    s1.setItem(CLAU, JSON.stringify({ ...vell, schema: 1, profile: { curs: "3eso", calc: "si" } }));
+    const mig = st.carrega();
+    assert.deepStrictEqual([mig.schema, mig.vocab, mig.temporada, mig.historial, mig.profile], [2, "serie", null, [], { itinerari: null, curs: "3eso", calc: "si" }], "esquema 1 → 2: la sèrie");
     st.esborra();
     assert.strictEqual(st.carrega(), null);
     const ple = { getItem: () => null, setItem: (k) => { if (k === CLAU) throw new Error("QuotaExceeded"); }, removeItem: () => {} };

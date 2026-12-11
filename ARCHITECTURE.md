@@ -290,8 +290,11 @@ same edges; the graph structure stays.
 One JSON object, key `guia:v1` in `localStorage`, with `schema` for migrations:
 
 ```js
-{ schema: 1,
-  profile: { curs: "3eso" | "4eso", calc: "si" | "cap" | null },  // [D3]; calc not asked on the first day; unitat (null | "llibre:3eso-ud3" | free text): later
+{ schema: 2,                             // 2 (2026-12-11): the series, §4.1; js/io/store.js migrates 1 → 2
+  profile: { curs: "3eso" | "4eso", calc: "si" | "cap" | null, itinerari: null | "A" | "B" },  // itinerari: 4t only
+  vocab: "serie" | "simple",              // the words the student sees (§4.1)
+  temporada: null | { n, tema, inici, zero, capitols, nivellInicial, nivellFinal, maxim, fets: [{ day, minuts, talls }] },
+  historial: [{ n, tema, inici, fi, estat, capitols, fets, talls, minuts, nivellInicial, nivellFinal, maxim, guany }],  // [D3]; calc not asked on the first day; unitat (null | "llibre:3eso-ud3" | free text): later
   goal: { kind: "obert" },                // [D2]; { kind: "examen", skills: [...], date } comes with the planner
   skills: { "<skillId>": { st: "unknown"|"gap"|"learning"|"mastered", hyp: "suspect"|"claims"|null,
                            self: lastSelfReport, ev: [{ day, r: "ok"|"learn"|"gap", code? }], errs: {code: n},
@@ -314,6 +317,49 @@ One JSON object, key `guia:v1` in `localStorage`, with `schema` for migrations:
   («el que em calgui»: discovered through conversations). No "recover a pending course" goal [D2].
 - `profile.curs` is required; `calc` accepts «no en tinc» (then no `calc` resources); `unitat` is optional and may be
   free text because most classes do not use the textbook [D3].
+
+### 4.1 The series: seasons and chapters (David, 2026-12-11; review artifact https://claude.ai/artifact/3jozCKHyEnw9LwuBZdWFaG)
+
+David's metaphor of a streaming series is the structure of the whole product:
+
+- **The series** = the student: profile and every skill's evidence (`skills`, `calib`). It never ends and nothing in it
+  is erased: a new season restarts the *conversation* («gairebé de zero»: profile confirmed, topic chosen again), not
+  what Maryam knows (A2). The profile is confirmed at the start of every season; 4t adds «Matemàtiques A (aplicades)
+  o B (acadèmiques)?» (D2).
+- **A season** (`model.temporada`) = one topic of `content/temes.json`, of 6, 9 or 12 chapters. One at a time;
+  changing topic closes it as `no-acabada` (A3). It opens with **chapter 0** (the level test, «el capítol promo»;
+  not one of the 6/9/12, A7); after it Maryam recommends a length from the levels still missing (`recomana`: 1–2 → 6,
+  3–4 → 9, ≥ 5 → 12) and the student chooses. Its last chapter ends with the same level test (B2). ≥ 14 days without
+  a chapter: Maryam asks whether to go on or start another (A6); a new school year closes it (`curs-nou`).
+- **A chapter** = a day's session with ≥ 15 active minutes (`temps.js` with the pause scale) and ≥ 1 activity
+  finished (A4: David asked for 15). One per day; another session the same day is **«the director's cut»** of that
+  chapter: its minutes add to the chapter's effort, it is not a new chapter (A5, David's words).
+- **Vocabulary** (`model.vocab`, David's general comment): the student chooses between the series words («Temporada 1
+  · Equacions · Capítol 4 de 9») and plain ones (objectiu, tema, sessió). The «Esports» avatar's «TEMPORADA 2026-27»
+  becomes «CURS 2026-27» (A1).
+- **Topics as data** (D1): `content/temes.json` gives each topic a ladder of levels over skills (level 0 = the
+  prerequisites). Three generic conversations (start of season, chapter, end of season) will replace the single
+  first-day dialog; a topic is offered only when every level has activities. Only «Equacions» now; 4t uses the 3r
+  ladder until step-quiz.net has 2nd-degree equations.
+- **Measuring progress** (B1–B5): the level test is a ladder (≈ 2 questions per level, from low up, stops at the first
+  level not passed) run inside step-quiz.net in one trip, with fresh but equivalent items (the seed). The starting
+  level is never below what Maryam already knew (`nivellConegut`: the defence against a test done badly on purpose,
+  B5). Progress «proportional to effort» = the **normalized gain** (final − initial) / (max − initial) next to the
+  effort (chapters, active minutes, questions); what counts as proportional will be calibrated from the first year's
+  data, not invented (B3). **Levels and gain are for the teacher only** (absolute figures in the analyser); the
+  student sees only relative signs of improvement, never a level number or a failure (B1, B4). The measure is
+  formative: it does not grade (B5); if it ever does, the final test is taken in class.
+- **Data** (C1–C3): still no server and no personal data. The backup is the teacher's: each chapter's code goes to
+  the teacher, and the analyser will offer «Copia el darrer codi» to give it back (C2). Closed seasons will be kept in
+  short in the code (C3), once the teacher's spreadsheet keeps the whole detail. No «No sóc jo» for shared computers
+  (C4: no). No migration of students' data needed (C5: nobody has used it yet). No exam dates, no season history
+  screen and no season achievements (E1, E2: no).
+
+Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`). Steps: 1, the model and the engine (page
+version 25, nothing visible); 2, profile, vocabulary and start of season (topic, chapter 0 with a provisional test);
+3, the level test in step-quiz.net (operacions, guia mode); 4, the chapter conversation (header, planner by level,
+`registra` at the end, director's cut, stopped seasons); 5, the end of season (final test, the student's relative
+signs); 6, the analyser (seasons, gain, effort, «Copia el darrer codi», detailed CSV) and then the short code.
 
 ## 5. Decisions the engine makes
 

@@ -10,10 +10,19 @@
  */
 export const CLAU = "guia:v1";
 
-/** Older saved models are brought up to the current schema here (none yet: schema 1 is the first). */
-const MIGRACIONS = {};
+/** Older saved models are brought up to the current schema here. 1 → 2: the series (js/engine/temporada.js). */
+const MIGRACIONS = {
+  1: (m) => ({
+    ...m,
+    schema: 2,
+    profile: { itinerari: null, ...m.profile },
+    vocab: "serie",
+    temporada: null,
+    historial: [],
+  }),
+};
 
-export function creaStore(storage, schema = 1) {
+export function creaStore(storage, schema = 2) {
   const fiable = (() => {
     try {
       const k = CLAU + ":prova";

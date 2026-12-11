@@ -12,7 +12,7 @@ const r = (k) => Math.floor(Math.random() * k);
 
 function curs(sessions, preguntesPerAct = 10) {
   const m = nouModel();
-  m.profile = { curs: "4t", calc: "be" };
+  m.profile = { curs: "4t", calc: "be", itinerari: "B" };
   m.nSessions = sessions;
   m.dema = "les equacions amb parèntesis";
   for (let s = 0; s < sessions; s++) {
@@ -57,6 +57,16 @@ for (const s of [0, 1, 5, 40]) {
   assert.equal(model.convo, null); assert.equal(model.pending, null); assert.equal(model.avui, null);
   m.avui.fi = 2; // a finished session of today does travel (the other computer shows the end of today)
   assert.equal((await descodificaRic(await codificaRic(m), nouModel)).model.avui.fi, 2);
+  n++;
+}
+// 2b. A code made before the series (schema 1) comes back as schema 2, with the series blank
+{
+  const m = curs(2);
+  const { vocab, temporada, historial, ...vell } = m;
+  vell.schema = 1;
+  vell.profile = { curs: "3eso", calc: "si" };
+  const { model } = await descodificaRic(await codificaRic(vell), nouModel);
+  assert.deepEqual([model.schema, model.vocab, model.temporada, model.historial, model.profile], [2, "serie", null, [], { curs: "3eso", calc: "si", itinerari: null }]);
   n++;
 }
 // 3. Pasting forgives spaces, line breaks and a lower-case prefix

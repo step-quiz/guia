@@ -1,0 +1,19 @@
+{
+  "note": "Topics (seasons) Maryam offers: each one is a ladder of levels over skills of content/skills.json (ARCHITECTURE.md §4.1; David, 2026-12-11, B1). Levels are internal: the teacher sees them, the student only sees relative signs of improvement. Level 0 = the prerequisites. A topic is offered to a course only if every level has activities (D1). 4t uses the 3r ladder until step-quiz.net has 2nd-degree equations.",
+  "temes": [
+    {
+      "id": "equacions",
+      "titol": "Equacions",
+      "cursos": ["3eso", "4eso"],
+      "nivells": [
+        { "n": 0, "skills": ["ent.suma-resta", "ent.mult-div", "alg.traduir", "alg.reduir"] },
+        { "n": 1, "skills": ["alg.eq1.un-pas"] },
+        { "n": 2, "skills": ["alg.eq1.dos-passos"] },
+        { "n": 3, "skills": ["alg.eq1.dos-membres"] },
+        { "n": 4, "skills": ["alg.eq1.parentesis"] },
+        { "n": 5, "skills": ["alg.eq1.denominadors"] },
+        { "n": 6, "skills": ["alg.eq1.problemes"] }
+      ]
+    }
+  ]
+}

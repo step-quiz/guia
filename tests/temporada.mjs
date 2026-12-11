@@ -1,0 +1,98 @@
+// The series, its seasons and their chapters (js/engine/temporada.js, ARCHITECTURE.md §4.1).
+import assert from "node:assert";
+import fs from "node:fs";
+import { nouModel } from "../js/engine/model.js";
+import * as T from "../js/engine/temporada.js";
+
+const temes = JSON.parse(fs.readFileSync(new URL("../content/temes.json", import.meta.url), "utf8")).temes;
+const skills = new Set(JSON.parse(fs.readFileSync(new URL("../content/skills.json", import.meta.url), "utf8")).skills.map((s) => s.id));
+let ok = 0;
+const errors = [];
+const check = (nom, fn) => { try { fn(); ok++; } catch (e) { errors.push(`${nom}: ${e.message}`); } };
+
+check("content/temes.json: nivells 0..n seguits, destreses que existeixen", () => {
+  for (const t of temes) {
+    t.nivells.forEach((l, i) => assert.strictEqual(l.n, i, `${t.id}: nivell ${i}`));
+    for (const l of t.nivells) for (const s of l.skills) assert.ok(skills.has(s), `${t.id}: ${s} no és al graf`);
+  }
+});
+const eq = temes.find((t) => t.id === "equacions");
+const domina = (m, ids) => { for (const id of ids) m.skills[id] = { st: "mastered", ev: [], errs: {} }; return m; };
+
+check("model nou: la sèrie buida", () => {
+  const m = nouModel();
+  assert.deepStrictEqual([m.vocab, m.temporada, m.historial, m.profile.itinerari], ["serie", null, [], null]);
+});
+check("nivell conegut: els nivells dominats seguits des de l'1", () => {
+  const m = domina(nouModel(), ["alg.eq1.un-pas", "alg.eq1.dos-passos", "alg.eq1.parentesis"]);
+  assert.strictEqual(T.nivellConegut(m, eq), 2, "el 4 sense el 3 no compta");
+  assert.strictEqual(T.nivellConegut(nouModel(), eq), 0);
+});
+check("capítol 0: el punt de partida mai és més baix del que la Maryam ja sabia (B5)", () => {
+  let m = domina(nouModel(), ["alg.eq1.un-pas", "alg.eq1.dos-passos"]);
+  m = T.comenca(m, "equacions", "2027-01-11");
+  const m1 = T.fixaInicial(m, 1, eq, "2027-01-11");
+  assert.deepStrictEqual([m1.temporada.nivellInicial, m1.temporada.maxim, m1.temporada.zero.day], [2, 6, "2027-01-11"]);
+  assert.strictEqual(T.fixaInicial(m, 4, eq, "2027-01-11").temporada.nivellInicial, 4);
+  assert.strictEqual(m.temporada.nivellInicial, null, "no canvia el model que rep");
+});
+check("recomanació: 1-2 nivells → 6, 3-4 → 9, 5 o més → 12, cap → null", () => {
+  assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 0].map((f) => T.recomana(6 - f, 6)), [6, 6, 9, 9, 12, 12, null]);
+});
+check("capítol: 15 minuts actius i una activitat (A4)", () => {
+  assert.ok(T.compta(15, 1));
+  assert.ok(!T.compta(14.9, 3));
+  assert.ok(!T.compta(40, 0));
+});
+const iniciada = () => T.durada(T.fixaInicial(T.comenca(nouModel(), "equacions", "2027-01-11"), 2, eq, "2027-01-11"), 6);
+check("un capítol per dia; la segona sessió del dia és el director's cut (A5)", () => {
+  let m = iniciada();
+  const s = (day, n) => ({ day, done: Array(n).fill({}) });
+  m = T.registra(m, s("2027-01-12", 2), 20);
+  m = T.registra(m, s("2027-01-12", 1), 12);
+  m = T.registra(m, s("2027-01-13", 1), 10); // too short: not a chapter
+  m = T.registra(m, s("2027-01-14", 1), 30);
+  assert.deepStrictEqual(m.temporada.fets, [{ day: "2027-01-12", minuts: 32, talls: 1 }, { day: "2027-01-14", minuts: 30, talls: 0 }]);
+});
+check("sense durada triada no es compta res; mai més capítols dels triats", () => {
+  const m0 = T.comenca(nouModel(), "equacions", "2027-01-11");
+  assert.strictEqual(T.registra(m0, { day: "2027-01-12", done: [{}] }, 20), m0);
+  let m = iniciada();
+  for (let d = 12; d < 22; d++) m = T.registra(m, { day: `2027-01-${d}`, done: [{}] }, 20);
+  assert.strictEqual(m.temporada.fets.length, 6);
+});
+check("durada: només 6, 9 o 12", () => {
+  assert.throws(() => T.durada(T.comenca(nouModel(), "equacions", "2027-01-11"), 7));
+});
+check("aturada: 14 dies sense capítol (A6)", () => {
+  const m = T.registra(iniciada(), { day: "2027-01-12", done: [{}] }, 20);
+  assert.ok(!T.aturada(m.temporada, "2027-01-25"));
+  assert.ok(T.aturada(m.temporada, "2027-01-26"));
+  assert.ok(T.aturada(iniciada().temporada, "2027-01-25"), "sense capítols, des del capítol 0");
+  assert.ok(!T.aturada(null, "2027-01-26"));
+});
+check("curs escolar d'un dia: des del setembre, el nou", () => {
+  assert.deepStrictEqual(["2026-08-31", "2026-09-01", "2027-06-20", "2099-12-01"].map(T.cursEscolarDe), ["2025-26", "2026-27", "2026-27", "2099-00"]);
+});
+check("guany normalitzat (B3)", () => {
+  assert.strictEqual(T.guany(2, 5, 6), 0.75);
+  assert.strictEqual(T.guany(2, 2, 6), 0);
+  assert.strictEqual(T.guany(6, 6, 6), null, "ja era al màxim");
+  assert.strictEqual(T.guany(2, null, 6), null, "sense prova final");
+});
+check("tancar: el resum va a l'historial i la temporada següent és la 2", () => {
+  let m = iniciada();
+  m = T.registra(m, { day: "2027-01-12", done: [{}] }, 20);
+  m = T.registra(m, { day: "2027-01-12", done: [{}] }, 5);
+  m = T.fixaFinal(m, 5);
+  m = T.tanca(m, "acabada", "2027-02-01");
+  assert.strictEqual(m.temporada, null);
+  assert.deepStrictEqual(m.historial, [{ n: 1, tema: "equacions", inici: "2027-01-11", fi: "2027-02-01", estat: "acabada", capitols: 6, fets: 1, talls: 1, minuts: 25, nivellInicial: 2, nivellFinal: 5, maxim: 6, guany: 0.75 }]);
+  assert.strictEqual(T.comenca(m, "equacions", "2027-02-02").temporada.n, 2);
+});
+
+if (errors.length) {
+  console.log(errors.map((e) => "  ✗ " + e).join("\n"));
+  process.exit(1);
+}
+console.log(`  ✓ temporades: ${ok} comprovacions`);

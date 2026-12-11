@@ -109,7 +109,9 @@ export async function descodificaRic(text, nouModel) {
   } catch (e) {
     return { error: "illegible" };
   }
-  // Fields a newer blank model has and this code lacks keep their blank value.
-  const model = Object.assign(nouModel(), m, { convo: null, pending: null });
+  // Fields a newer blank model has and this code lacks keep their blank value (a code made before the series, schema
+  // 1, comes back as schema 2: profile.itinerari, vocab, temporada and historial blank).
+  const buit = nouModel();
+  const model = Object.assign(buit, m, { convo: null, pending: null, schema: buit.schema, profile: { ...buit.profile, ...m.profile } });
   return { model };
 }

@@ -92,7 +92,7 @@ module.exports = (async () => {
     assert.strictEqual(m.convo.node, "curs");
     m = C.tria(D, m, 1, ctx); // 4t d'ESO
     m = C.tria(D, m, 2, ctx); // 45 minuts
-    assert.deepStrictEqual(m.profile, { curs: "4eso", calc: null });
+    assert.deepStrictEqual(m.profile, { curs: "4eso", calc: null, itinerari: null });
     assert.strictEqual(m.avui.minutes, 45);
     m = at(m, "eq");
     m = C.tria(D, m, 0, ctx); // «Jo sé resoldre aquesta equació» → actEq, a claim on dos-membres

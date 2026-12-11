@@ -34,7 +34,7 @@ export function superada(vegades, despres, finsDarrera) {
 
 // Day arithmetic without Date (the engine never reads a clock): «YYYY-MM-DD» ↔ days since 1970-01-01, by the civil
 // calendar (H. Hinnant's days_from_civil / civil_from_days).
-function numero(s) {
+export function numero(s) {
   let y = +s.slice(0, 4);
   const m = +s.slice(5, 7);
   const d = +s.slice(8, 10);

@@ -5,13 +5,18 @@
  */
 import { estat } from "./mastery.js";
 
-export const SCHEMA = 1;
+export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial), 2026-12-11
 
 /** A blank model: what Maryam knows about a student on the first visit. */
 export function nouModel() {
   return {
     schema: SCHEMA,
-    profile: { curs: null, calc: null },
+    profile: { curs: null, calc: null, itinerari: null }, // itinerari: "A" (aplicades) | "B" (acadèmiques), 4t only
+    // The series (js/engine/temporada.js, ARCHITECTURE.md §4.1): the words the student sees ("serie": sèrie, temporada,
+    // capítol; "simple": objectiu, tema, sessió), the season under way and the closed ones, in short.
+    vocab: "serie",
+    temporada: null,
+    historial: [],
     goal: { kind: "obert" },
     skills: {},
     calib: { agree: 0, total: 0 },

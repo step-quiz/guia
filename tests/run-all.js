@@ -89,3 +89,7 @@ import("./codiric.mjs").catch((e) => {
   console.error("✗ codi ric: " + (e && e.message));
   process.exit(1);
 });
+import("./temporada.mjs").catch((e) => {
+  console.error("✗ temporades: " + (e && e.message));
+  process.exit(1);
+});
