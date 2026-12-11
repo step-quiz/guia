@@ -379,7 +379,7 @@ async function comenca() {
   document.querySelector(".marca").textContent = T.marca;
   document.querySelector(".amb").textContent = T.ambMaryam;
   document.querySelector(".versio").textContent = omple(T.versio, { n: VERSIO });
-  document.querySelector("[data-acc=colors]").textContent = T.color;
+  document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
   aplicaColor(llegeixColor(LS), document.documentElement, LS); // an unknown stored value → violet
   document.title = T.titol;
   document.addEventListener("click", clic);
