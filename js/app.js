@@ -182,14 +182,15 @@ function actual() {
 }
 
 // ---- Turn choreography (TODO A; timings in css/guia.css) ----
-// A new screen: the message fades in (0.2 s), then, after 0.3 s, everything the student can do (0.5 s).
-// A choice: the other options fade out (0.4 s), then the chosen one (0.6 s), then the step is taken.
+// A new screen: the message fades in (0.4 s), then, after 0.6 s, everything the student can do (1.0 s).
+// A choice: the other options fade out (0.8 s), then the chosen one (1.2 s), then the step is taken.
+// (David, 2026-12-11: the first timings, doubled.)
 // Clicks inside the turn are ignored until the options start to appear, and while a choice leaves.
 // Reduced motion (the system setting): no animation and no wait, in the same order.
 const MOU = () => !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-const ENTRA_OPCIONS = 500; // ms: 0.2 s message + 0.3 s idle
-const SURT_ALTRES = 400;
-const SURT_TRIADA = 600;
+const ENTRA_OPCIONS = 1000; // ms: 0.4 s message + 0.6 s idle
+const SURT_ALTRES = 800;
+const SURT_TRIADA = 1200;
 let quiet = 0; // until when (ms) clicks inside the turn are ignored
 
 function pinta(v, { focus = true } = {}) {

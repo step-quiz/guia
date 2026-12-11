@@ -6,8 +6,8 @@
    text ≥ 4.5:1 on them. The accent is never used as text colour, only as a filled shape with white on it.
    Hover rule of every Step Quiz site: a thick pure-black border (pure white in dark mode) and a light background, nothing moves
    (the extra thickness is a box-shadow over the border).
-   Turn choreography (TODO A, js/app.js): message 0.2 s in, 0.3 s idle, options 0.5 s in; on a choice the other
-   options 0.4 s out, then the chosen one 0.6 s out. Reduced motion: nothing moves. */
+   Turn choreography (TODO A, js/app.js): message 0.4 s in, 0.6 s idle, options 1.0 s in; on a choice the other
+   options 0.8 s out, then the chosen one 1.2 s out (the first timings, doubled). Reduced motion: nothing moves. */
 :root {
   --v: #6D28D9;
   --bg: #F1EBFF; --card: #FFFFFF; --ink: #141217; --mut: #5E5868; --frame: #111014; --line: #111014;
@@ -148,10 +148,10 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 /* Turn choreography (TODO A). js/app.js sets data-anim on #torn only when motion is allowed. */
 @keyframes guia-entra { from { opacity: 0; } to { opacity: 1; } }
 @keyframes guia-surt { from { opacity: 1; } to { opacity: 0; } }
-#torn[data-anim="entra"] .qui, #torn[data-anim="entra"] .text { animation: guia-entra .2s ease-out both; }
-#torn[data-anim="entra"] > :not(.maryam) { animation: guia-entra .5s ease-out .5s both; }
-#torn .surt { animation: guia-surt .4s ease-in both; pointer-events: none; }
-#torn .surt-tria { animation: guia-surt .6s ease-in both; pointer-events: none; }
+#torn[data-anim="entra"] .qui, #torn[data-anim="entra"] .text { animation: guia-entra .4s ease-out both; }
+#torn[data-anim="entra"] > :not(.maryam) { animation: guia-entra 1s ease-out 1s both; }
+#torn .surt { animation: guia-surt .8s ease-in both; pointer-events: none; }
+#torn .surt-tria { animation: guia-surt 1.2s ease-in both; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 @media (max-width: 520px) {
