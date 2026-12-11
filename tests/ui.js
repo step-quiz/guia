@@ -88,7 +88,7 @@ module.exports = (async () => {
       if (!usades.has(k) && !html.includes(v)) throw new Error(`${k}: no es fa servir enlloc`);
     }
     // index.html carries a copy of the texts that must show before (or without) the JavaScript.
-    for (const k of ["titol", "marca", "ambMaryam", "carregant", "vigia", "antic", "senseJs", "elMeuCodi", "deNou"])
+    for (const k of ["titol", "marca", "carregant", "vigia", "antic", "senseJs", "elMeuCodi", "deNou"])
       if (!html.includes(T[k])) throw new Error(`index.html no diu «${T[k]}» (${k})`);
   });
 

@@ -6,9 +6,9 @@
  */
 export const T = {
   // Page and frame
-  titol: "Guia · Maryam",
-  marca: "Guia",
-  ambMaryam: "amb la Maryam",
+  // The header: the 力 icon and the name (David, 2026-12-11: «Guia amb la Maryam» → «Maryam»)
+  titol: "Maryam",
+  marca: "Maryam",
   maryam: "Maryam",
   carregant: "Un moment…",
   // These three also appear, the same, in index.html: they must show even when the JavaScript does not run.
@@ -24,6 +24,7 @@ export const T = {
   // The student's colour (footer; js/ui/colors.js). Each name is the swatch's accessible name.
   color: "Color",
   triaColor: "Tria el color de la pàgina",
+  amagaColors: "Amaga els colors",
   color_violeta: "Violeta", color_lila: "Lila", color_fucsia: "Fúcsia", color_rosa: "Rosa",
   color_vermell: "Vermell", color_granat: "Granat", color_taronja: "Taronja", color_marro: "Marró",
   color_mostassa: "Mostassa", color_oliva: "Oliva", color_verd: "Verd", color_maragda: "Maragda",

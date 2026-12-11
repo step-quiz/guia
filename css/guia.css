@@ -56,6 +56,9 @@ body {
 body::before { content: ""; display: block; height: 6px; background: var(--bar); flex: none; }
 .cap, main, .peu, .avis { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
 .cap { padding-top: 22px; padding-bottom: 0; display: flex; align-items: baseline; gap: 10px; }
+.cap { align-items: center; }
+.avatar.petit { width: 32px; height: 32px; }
+.avatar.petit svg { width: 20px; height: 20px; }
 .marca { font-weight: 600; font-size: 21px; letter-spacing: -0.01em; color: var(--ink); }
 .amb { color: var(--mut); font-size: 16px; }
 main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
@@ -161,7 +164,7 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .llicencia strong { color: var(--ink); font-weight: 600; }
 .llic-cc {
   flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 3px 6px 3px 3px; border-radius: 4px;
-  background: #1E1E1E; color: #FFFFFF; font: 600 10px/1 system-ui, sans-serif; letter-spacing: 0.03em; text-decoration: none;
+  background: #4D4D4D; color: #FFFFFF; font: 600 10px/1 system-ui, sans-serif; letter-spacing: 0.03em; text-decoration: none;
 }
 .llic-cc i { width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; color: #1E1E1E; display: grid; place-items: center; font: 700 8px/1 system-ui, sans-serif; font-style: normal; }
 .llic-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -174,6 +177,7 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .mostra {
   width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--frame); background: var(--c); cursor: pointer; padding: 0;
 }
+.colors .replega { grid-column: 1 / -1; justify-self: start; margin-top: 4px; }
 .mostra[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--frame); }
 .mostra:hover { transform: none; filter: brightness(0.9); }
 

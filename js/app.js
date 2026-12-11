@@ -358,15 +358,17 @@ function pintaColors() {
     ([id, hex], i) =>
       `<button type="button" class="mostra" data-acc="color" data-i="${i}" style="--c:${hex}" ` +
       `aria-label="${T["color_" + id]}" aria-pressed="${hex === actual}"></button>`
-  ).join("");
+  ).join("") +
+    `<button type="button" class="enllac replega" data-acc="colors"><span aria-hidden="true">✕</span> ${T.amagaColors}</button>`;
 }
 ACCIONS.colors = () => {
   const caixa = document.getElementById("colors");
-  const boto = document.querySelector("[data-acc=colors]");
+  const boto = document.querySelector(".peu > [data-acc=colors]");
   const obre = caixa.hidden;
   if (obre) pintaColors();
   caixa.hidden = !obre;
   boto.setAttribute("aria-expanded", String(obre));
+  if (!obre) boto.focus(); // closed from «Amaga els colors»: back to «Color»
 };
 ACCIONS.color = (i) => {
   aplicaColor(COLORS[i][1], document.documentElement, LS);
@@ -377,7 +379,6 @@ ACCIONS.color = (i) => {
 
 async function comenca() {
   document.querySelector(".marca").textContent = T.marca;
-  document.querySelector(".amb").textContent = T.ambMaryam;
   document.querySelector(".versio").textContent = omple(T.versio, { n: VERSIO });
   document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
   aplicaColor(llegeixColor(LS), document.documentElement, LS); // an unknown stored value → violet
