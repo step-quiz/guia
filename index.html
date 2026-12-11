@@ -6,8 +6,8 @@
 <title>TOP-Mates</title>
 <meta name="description" content="La Maryam t'acompanya a practicar matemàtiques: cada dia, una cosa cada vegada, amb les activitats de Step Quiz.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%236D28D9' stroke='%23111014' stroke-width='1.5'/%3E%3Cpath d='M5.5 8.7H17.6V16.3Q17.6 19.6 14.2 19M11.4 4.2V9.8Q10.9 15.9 5 19.2' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/guia.css?v=23">
-<link rel="stylesheet" href="css/exits.css?v=23">
+<link rel="stylesheet" href="css/guia.css?v=24">
+<link rel="stylesheet" href="css/exits.css?v=24">
 <script>
   // The student's colour (js/ui/colors.js), before the first paint: only a #RRGGBB value is ever applied.
   try {
@@ -18,24 +18,24 @@
 <script type="importmap">
 {
  "imports": {
-  "/js/app.js": "/js/app.js?v=23",
-  "/js/engine/conversation.js": "/js/engine/conversation.js?v=23",
-  "/js/engine/exits.js": "/js/engine/exits.js?v=23",
-  "/js/engine/mastery.js": "/js/engine/mastery.js?v=23",
-  "/js/engine/model.js": "/js/engine/model.js?v=23",
-  "/js/engine/temps.js": "/js/engine/temps.js?v=23",
-  "/js/io/codec.js": "/js/io/codec.js?v=23",
-  "/js/io/codiric.js": "/js/io/codiric.js?v=23",
-  "/js/io/launch.js": "/js/io/launch.js?v=23",
-  "/js/io/rellotge.js": "/js/io/rellotge.js?v=23",
-  "/js/io/retorn.js": "/js/io/retorn.js?v=23",
-  "/js/io/store.js": "/js/io/store.js?v=23",
-  "/js/ui/colors.js": "/js/ui/colors.js?v=23",
-  "/js/ui/estetiques.js": "/js/ui/estetiques.js?v=23",
-  "/js/ui/screen.js": "/js/ui/screen.js?v=23",
-  "/js/versio.js": "/js/versio.js?v=23",
-  "/js/voice/narrator.js": "/js/voice/narrator.js?v=23",
-  "/js/voice/templates.ca.js": "/js/voice/templates.ca.js?v=23"
+  "/js/app.js": "/js/app.js?v=24",
+  "/js/engine/conversation.js": "/js/engine/conversation.js?v=24",
+  "/js/engine/exits.js": "/js/engine/exits.js?v=24",
+  "/js/engine/mastery.js": "/js/engine/mastery.js?v=24",
+  "/js/engine/model.js": "/js/engine/model.js?v=24",
+  "/js/engine/temps.js": "/js/engine/temps.js?v=24",
+  "/js/io/codec.js": "/js/io/codec.js?v=24",
+  "/js/io/codiric.js": "/js/io/codiric.js?v=24",
+  "/js/io/launch.js": "/js/io/launch.js?v=24",
+  "/js/io/rellotge.js": "/js/io/rellotge.js?v=24",
+  "/js/io/retorn.js": "/js/io/retorn.js?v=24",
+  "/js/io/store.js": "/js/io/store.js?v=24",
+  "/js/ui/colors.js": "/js/ui/colors.js?v=24",
+  "/js/ui/estetiques.js": "/js/ui/estetiques.js?v=24",
+  "/js/ui/screen.js": "/js/ui/screen.js?v=24",
+  "/js/versio.js": "/js/versio.js?v=24",
+  "/js/voice/narrator.js": "/js/voice/narrator.js?v=24",
+  "/js/voice/templates.ca.js": "/js/voice/templates.ca.js?v=24"
  }
 }
 </script>
@@ -50,41 +50,57 @@
   }, true);
 </script>
 <script>
-  // If the page has not drawn its first screen after a while (a file that did not load, an error), say so instead
-  // of leaving it blank. js/app.js marks <html data-llest> when it draws.
+  // If the page has not drawn its first screen after a while (a file that did not arrive, an error), it reloads
+  // itself once; if it still cannot, it says so instead of staying at «Un moment…» (David, 2026-12-11: stuck after
+  // «Lloc web per a ordinador» on his phone). js/app.js marks <html data-fase> as it goes and <html data-llest> when
+  // it draws, and forgets the retry then. The detail says where it stopped and which files never arrived.
+  function diagnosiGuia() {
+    var h = document.documentElement, parts = ["fase: " + (h.getAttribute("data-fase") || "html")], falten = [];
+    var ls = document.querySelectorAll('link[rel="modulepreload"]');
+    for (var i = 0; i < ls.length; i++)
+      if (window.performance && performance.getEntriesByName && !performance.getEntriesByName(ls[i].href).length)
+        falten.push(ls[i].href.split("/").pop().split("?")[0]);
+    if (falten.length) parts.push("sense resposta: " + falten.slice(0, 6).join(", ") + (falten.length > 6 ? "…" : ""));
+    if (window.__errors.length) parts.push(window.__errors.slice(-1)[0].slice(0, 120));
+    return parts.join(" · ");
+  }
   setTimeout(function () {
-    if (!document.documentElement.hasAttribute("data-llest")) {
-      var e = document.getElementById("vigia");
-      if (!e) return;
-      e.hidden = false;
-      // what failed, in one short line, for the teacher (and «Torna a carregar» fetches every file again)
-      var d = document.getElementById("vigia-detall");
-      if (d && window.__errors.length) d.textContent = window.__errors.slice(-1)[0].slice(0, 160);
-      var c = document.getElementById("carregant");
-      if (c) c.hidden = true;
-    }
+    if (document.documentElement.hasAttribute("data-llest")) return;
+    var detall = diagnosiGuia(), abans = null, pot = true;
+    try {
+      abans = sessionStorage.getItem("guia:reintent");
+      if (abans === null) sessionStorage.setItem("guia:reintent", detall);
+    } catch (x) { pot = false; }
+    if (pot && abans === null) { location.reload(); return; } // once: most of these heal with a new load
+    var e = document.getElementById("vigia");
+    if (!e) return;
+    e.hidden = false;
+    var d = document.getElementById("vigia-detall");
+    if (d) d.textContent = detall + (abans && abans !== detall ? " (abans: " + abans + ")" : "");
+    var c = document.getElementById("carregant");
+    if (c) c.hidden = true;
   }, 6000);
 </script>
 <!-- every module at once, not one level after another (2026-12-11: 1.7 s → see HANDOUT) -->
-<link rel="modulepreload" href="/js/app.js?v=23">
-<link rel="modulepreload" href="/js/engine/conversation.js?v=23">
-<link rel="modulepreload" href="/js/engine/exits.js?v=23">
-<link rel="modulepreload" href="/js/engine/mastery.js?v=23">
-<link rel="modulepreload" href="/js/engine/model.js?v=23">
-<link rel="modulepreload" href="/js/engine/temps.js?v=23">
-<link rel="modulepreload" href="/js/io/codec.js?v=23">
-<link rel="modulepreload" href="/js/io/codiric.js?v=23">
-<link rel="modulepreload" href="/js/io/launch.js?v=23">
-<link rel="modulepreload" href="/js/io/rellotge.js?v=23">
-<link rel="modulepreload" href="/js/io/retorn.js?v=23">
-<link rel="modulepreload" href="/js/io/store.js?v=23">
-<link rel="modulepreload" href="/js/ui/colors.js?v=23">
-<link rel="modulepreload" href="/js/ui/estetiques.js?v=23">
-<link rel="modulepreload" href="/js/ui/screen.js?v=23">
-<link rel="modulepreload" href="/js/versio.js?v=23">
-<link rel="modulepreload" href="/js/voice/narrator.js?v=23">
-<link rel="modulepreload" href="/js/voice/templates.ca.js?v=23">
-<script type="module" src="js/app.js?v=23"></script>
+<link rel="modulepreload" href="/js/app.js?v=24">
+<link rel="modulepreload" href="/js/engine/conversation.js?v=24">
+<link rel="modulepreload" href="/js/engine/exits.js?v=24">
+<link rel="modulepreload" href="/js/engine/mastery.js?v=24">
+<link rel="modulepreload" href="/js/engine/model.js?v=24">
+<link rel="modulepreload" href="/js/engine/temps.js?v=24">
+<link rel="modulepreload" href="/js/io/codec.js?v=24">
+<link rel="modulepreload" href="/js/io/codiric.js?v=24">
+<link rel="modulepreload" href="/js/io/launch.js?v=24">
+<link rel="modulepreload" href="/js/io/rellotge.js?v=24">
+<link rel="modulepreload" href="/js/io/retorn.js?v=24">
+<link rel="modulepreload" href="/js/io/store.js?v=24">
+<link rel="modulepreload" href="/js/ui/colors.js?v=24">
+<link rel="modulepreload" href="/js/ui/estetiques.js?v=24">
+<link rel="modulepreload" href="/js/ui/screen.js?v=24">
+<link rel="modulepreload" href="/js/versio.js?v=24">
+<link rel="modulepreload" href="/js/voice/narrator.js?v=24">
+<link rel="modulepreload" href="/js/voice/templates.ca.js?v=24">
+<script type="module" src="js/app.js?v=24"></script>
 <script nomodule>
   document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("antic").hidden = false;
@@ -104,7 +120,7 @@
   <!-- One menu (David, 2026-12-11): ☰ unfolds and folds everything; two groups; Color and Estil open their choices
        below, one at a time. Texts are filled from templates.ca.js by js/app.js (these are the same, for no-JS). -->
   <button type="button" class="enllac menu" data-acc="menu" aria-expanded="false" aria-controls="menu"><svg class="hamb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="nom-menu">Menú</span></button>
-  <span class="versio">Versió 23</span>
+  <span class="versio">Versió 24</span>
   <div class="menu-cos" id="menu" hidden>
     <div class="grup" role="group" aria-labelledby="g-feina">
       <p class="grup-nom" id="g-feina">La meva feina</p>

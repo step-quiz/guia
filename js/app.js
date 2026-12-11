@@ -71,7 +71,17 @@ let obrint = false; // «Som-hi» was just clicked: a second click must not note
 // the school year of «Esports» is taken from it («2026-27»); without it, this computer's clock.
 let desfase = 0;
 async function json(nom) {
-  const r = await fetch(nom, { cache: "no-cache" });
+  // A request that never answers must not leave the page at «Un moment…» for ever (index.html's watchdog).
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  const t = ctl && setTimeout(() => ctl.abort(), 10000);
+  let r;
+  try {
+    r = await fetch(nom, { cache: "no-cache", signal: ctl ? ctl.signal : undefined });
+  } catch (e) {
+    throw new Error(`${nom}: ${ctl && ctl.signal.aborted ? "no ha arribat" : e.message}`);
+  } finally {
+    clearTimeout(t);
+  }
   if (!r.ok) throw new Error(`${nom}: ${r.status}`);
   const d = Date.parse(r.headers.get("Date") || "");
   if (Number.isFinite(d)) desfase = d - Date.now();
@@ -278,7 +288,18 @@ function pinta(v, { focus = true } = {}) {
   arrel.addEventListener("pointermove", () => arrel.classList.remove("quiet-hover"), { once: true });
   imant();
   if (v.tipus === "final" || v.tipus === "codi") ompleCodi(v);
-  document.documentElement.setAttribute("data-llest", "1");
+  if (!document.documentElement.hasAttribute("data-llest")) {
+    document.documentElement.setAttribute("data-llest", "1");
+    // Drawn: a later failure in this tab may retry once again. Not on the error view: the reload itself aborts the
+    // pending requests, and the dying page would draw the error and forget the retry (a reload every 6 s, found in
+    // the browser test).
+    if (v.tipus !== "error")
+      try {
+        sessionStorage.removeItem("guia:reintent");
+      } catch (e) {
+        /* no storage */
+      }
+  }
   if (focus) {
     const m = document.getElementById("entrada") || document.getElementById("missatge");
     if (m) m.focus();
@@ -537,6 +558,7 @@ ACCIONS.color = (i) => {
 };
 
 async function comenca() {
+  document.documentElement.setAttribute("data-fase", "codi"); // every module arrived (index.html's watchdog)
   document.querySelector(".marca").textContent = T.marca;
   document.querySelector(".bandera-icona").textContent = ICONES_DIA[(new Date().getDay() + 6) % 7];
   setTimeout(() => document.querySelector(".bandera").classList.add("discreta"), DISCRETA_MS);
@@ -578,6 +600,7 @@ async function comenca() {
     passiva = { retorn: !!v.retorn };
     pinta({ tipus: "altra", retorn: passiva.retorn }, { focus: false });
   });
+  document.documentElement.setAttribute("data-fase", "dades");
   try {
     const [dlg, res, sk, er, calendari] = await Promise.all([
       json("content/dialogs/primer-dia.json"),
@@ -597,6 +620,7 @@ async function comenca() {
     pinta({ tipus: "error", detall: String((e && e.message) || e) }, { focus: false });
     return;
   }
+  document.documentElement.setAttribute("data-fase", "memoria");
   store = memoria();
   if (!store.disponible) mostraAvis(T.senseMemoria);
   model = store.carrega() || nouModel();
