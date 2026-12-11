@@ -25,11 +25,14 @@ export const T = {
   // The student's colour (footer; js/ui/colors.js). Each name is the swatch's accessible name.
   color: "Color",
   triaColor: "Tria el color de la pàgina",
-  amagaColors: "Amaga els colors",
   // «La meva evolució», the achievements (js/engine/exits.js; the look: js/ui/estetiques.js). David, 2026-12-11.
   elsMeusExits: "Els meus èxits",
-  estilExits: "Tria l'estil dels teus èxits",
-  amagaEstils: "Amaga els estils",
+  // the footer menu (David, 2026-12-11): ☰, two groups
+  menu: "Menú",
+  grupFeina: "La meva feina",
+  grupAparenca: "Aparença",
+  estil: "Estil",
+  triaEstil: "Tria l'estil dels teus èxits",
   exTitol: "La meva evolució",
   exMissatge: "Mira tot el que ja has fet.",
   ex_forca: "Força",

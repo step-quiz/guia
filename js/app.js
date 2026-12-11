@@ -29,7 +29,7 @@ import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js";
 import { exits } from "./engine/exits.js";
 import { T } from "./voice/templates.ca.js";
 import { omple } from "./voice/narrator.js";
-import { VERSIO } from "./versio.js";
+import { BETA, VERSIO } from "./versio.js";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -275,22 +275,17 @@ const ACCIONS = {
     pinta({ tipus: "entraCodi" });
   },
   elMeuCodi: () => {
+    plegaMenu({ focus: false });
     if (!["codi", "entraCodi", "segur"].includes(vista.tipus)) tornada = vista;
     pinta({ tipus: "codi" });
   },
   exits: () => {
+    plegaMenu({ focus: false });
     if (!["codi", "entraCodi", "segur", "exits"].includes(vista.tipus)) tornada = vista;
     pinta(vistaExits());
   },
-  estils: () => {
-    const caixa = document.getElementById("estils");
-    const boto = document.querySelector(".peu > [data-acc=estils]");
-    const obre = caixa.hidden;
-    if (obre) pintaEstils();
-    caixa.hidden = !obre;
-    boto.setAttribute("aria-expanded", String(obre));
-    if (!obre) boto.focus();
-  },
+  estils: () => desplega("estils"),
+  menu: () => (document.getElementById("menu").hidden ? obreMenu() : plegaMenu()),
   estil: (i) => {
     desaEstetica(ESTETIQUES[i][0], LS);
     pintaEstils();
@@ -299,6 +294,7 @@ const ACCIONS = {
     if (vista && vista.tipus === "exits") pinta(vistaExits(), { focus: false });
   },
   deNou: () => {
+    plegaMenu({ focus: false });
     if (!["codi", "entraCodi", "segur"].includes(vista.tipus)) tornada = vista;
     pinta({ tipus: "segur" });
   },
@@ -401,13 +397,13 @@ function vistaExits() {
 function pintaEstils() {
   const caixa = document.getElementById("estils");
   const actual = llegeixEstetica(LS);
-  caixa.setAttribute("aria-label", T.estilExits);
+  caixa.setAttribute("aria-label", T.triaEstil);
   caixa.innerHTML =
     ESTETIQUES.map(
       ([id, cls, icones], i) =>
         `<button type="button" class="estil" data-acc="estil" data-i="${i}" aria-pressed="${id === actual}">` +
         `<span class="mini ${cls}" aria-hidden="true">${icones[0]}</span>${T["est_" + id]}</button>`
-    ).join("") + `<button type="button" class="enllac replega" data-acc="estils"><span aria-hidden="true">✕</span> ${T.amagaEstils}</button>`;
+    ).join("");
 }
 
 // ---- The student's colour (TODO B; js/ui/colors.js) ----
@@ -426,18 +422,35 @@ function pintaColors() {
     ([id, hex], i) =>
       `<button type="button" class="mostra" data-acc="color" data-i="${i}" style="--c:${hex}" ` +
       `aria-label="${T["color_" + id]}" aria-pressed="${hex === actual}"></button>`
-  ).join("") +
-    `<button type="button" class="enllac replega" data-acc="colors"><span aria-hidden="true">✕</span> ${T.amagaColors}</button>`;
+  ).join("");
 }
-ACCIONS.colors = () => {
-  const caixa = document.getElementById("colors");
-  const boto = document.querySelector(".peu > [data-acc=colors]");
-  const obre = caixa.hidden;
-  if (obre) pintaColors();
-  caixa.hidden = !obre;
-  boto.setAttribute("aria-expanded", String(obre));
-  if (!obre) boto.focus(); // closed from «Amaga els colors»: back to «Color»
-};
+ACCIONS.colors = () => desplega("colors");
+
+// ---- The footer menu (David, 2026-12-11): ☰ unfolds the two groups and folds everything again; «Color» and
+// «Estil» each open their choices below, one at a time (a second click on the same one folds it). Escape folds all.
+function desplega(quin) {
+  for (const k of ["colors", "estils"]) {
+    const caixa = document.getElementById(k);
+    const boto = document.querySelector(`.peu [data-acc=${k}]`);
+    const obre = k === quin && caixa.hidden;
+    if (obre) (k === "colors" ? pintaColors : pintaEstils)();
+    caixa.hidden = !obre;
+    boto.setAttribute("aria-expanded", String(obre));
+  }
+}
+function obreMenu() {
+  document.getElementById("menu").hidden = false;
+  document.querySelector(".peu [data-acc=menu]").setAttribute("aria-expanded", "true");
+}
+function plegaMenu({ focus = true } = {}) {
+  const menu = document.getElementById("menu");
+  if (menu.hidden) return;
+  desplega(null);
+  menu.hidden = true;
+  const boto = document.querySelector(".peu [data-acc=menu]");
+  boto.setAttribute("aria-expanded", "false");
+  if (focus && menu.contains(document.activeElement)) boto.focus();
+}
 ACCIONS.color = (i) => {
   aplicaColor(COLORS[i][1], document.documentElement, LS);
   pintaColors();
@@ -452,7 +465,11 @@ async function comenca() {
   document.querySelector(".versio").textContent = omple(T.versio, { n: VERSIO });
   document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
   document.querySelector("[data-acc=exits] .nom-exits").textContent = T.elsMeusExits;
-  for (const b of document.querySelectorAll("[data-acc=estils]")) b.setAttribute("aria-label", T.estilExits);
+  document.querySelector("[data-acc=estils] .nom-estil").textContent = T.estil;
+  document.querySelector("[data-acc=menu] .nom-menu").textContent = T.menu;
+  document.getElementById("g-feina").textContent = T.grupFeina;
+  document.getElementById("g-aparenca").textContent = T.grupAparenca;
+  if (!BETA) document.querySelector(".versio").hidden = true; // the final version shows no number (David)
   aplicaColor(llegeixColor(LS), document.documentElement, LS); // an unknown stored value → violet
   document.title = T.titol;
   document.addEventListener("click", clic);
@@ -518,6 +535,9 @@ async function comenca() {
   anotaTemps();
   pinta(actual(), { focus: false });
   window.addEventListener("message", missatge);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") plegaMenu();
+  });
 }
 
 comenca();
