@@ -182,15 +182,16 @@ function actual() {
 }
 
 // ---- Turn choreography (TODO A; timings in css/guia.css) ----
-// A new screen: the message fades in (0.4 s), then, after 0.6 s, everything the student can do (1.0 s).
+// A new screen: the message fades in (0.4 s), then, after 0.4 s, everything the student can do (0.7 s).
 // A choice: the other options fade out (0.8 s), then the chosen one (1.2 s), then the step is taken.
-// (David, 2026-12-11: the first timings, doubled.)
+// A single option («D'acord»): it fades out in 0.6 s, with nothing before. (David, 2026-12-11, version 7.)
 // Clicks inside the turn are ignored until the options start to appear, and while a choice leaves.
 // Reduced motion (the system setting): no animation and no wait, in the same order.
 const MOU = () => !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-const ENTRA_OPCIONS = 1000; // ms: 0.4 s message + 0.6 s idle
+const ENTRA_OPCIONS = 800; // ms: 0.4 s message + 0.4 s idle
 const SURT_ALTRES = 800;
 const SURT_TRIADA = 1200;
+const SURT_SOLA = 600; // the only option of the turn
 let quiet = 0; // until when (ms) clicks inside the turn are ignored
 
 function pinta(v, { focus = true } = {}) {
@@ -328,12 +329,14 @@ function clic(e) {
   if (arrel.contains(el) && el.tagName === "BUTTON" && SURTEN.has(el.dataset.acc) && MOU()) {
     e.preventDefault();
     quiet = Infinity; // until the next screen
-    for (const o of arrel.querySelectorAll(".opcio")) if (o !== el) o.classList.add("surt");
-    setTimeout(() => el.classList.add("surt-tria"), SURT_ALTRES);
+    const altres = [...arrel.querySelectorAll(".opcio")].filter((o) => o !== el);
+    for (const o of altres) o.classList.add("surt");
+    const abans = altres.length ? SURT_ALTRES : 0;
+    setTimeout(() => el.classList.add(altres.length ? "surt-tria" : "surt-sola"), abans);
     setTimeout(() => {
       quiet = 0;
       acc(i);
-    }, SURT_ALTRES + SURT_TRIADA);
+    }, abans + (altres.length ? SURT_TRIADA : SURT_SOLA));
     return;
   }
   if (acc(i) !== "deixa") e.preventDefault();
