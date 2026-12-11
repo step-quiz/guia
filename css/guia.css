@@ -61,6 +61,11 @@ body::before { content: ""; display: block; height: 6px; background: var(--bar);
 .bandera { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 8px; background: var(--card); border: 2px solid var(--frame); border-radius: 14px; line-height: 1.25; }
 .bandera-icona { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--v); font-size: 15px; line-height: 1; }
 .marca { font-weight: 600; font-size: 18px; letter-spacing: -0.01em; color: var(--ink); }
+/* 10 s after the page opens the header steps back (David, 2026-12-11): 60% and a softer palette (the accent mixed
+   with white), so that the eye stays on Maryam's questions. js/app.js adds .discreta. */
+.bandera, .bandera-icona { transition: opacity 1.2s ease, background-color 1.2s ease, border-color 1.2s ease; }
+.bandera.discreta { opacity: 0.6; border-color: var(--soft); }
+.bandera.discreta .bandera-icona { background: color-mix(in srgb, var(--v) 45%, #FFFFFF); }
 .amb { color: var(--mut); font-size: 16px; }
 main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .avis { margin-top: 12px; margin-bottom: 0; padding: 10px 14px; border-radius: 12px; background: var(--card); color: var(--ink); font-size: 16px; border: 2px solid var(--line); }
