@@ -33,3 +33,19 @@ Today «Torna a la Maryam» navigates the activity tab to `https://guia.step-qui
 - Preconditions to verify first: guia opens the activity with `window.open` from a click, without `noopener`/`noreferrer` (an `<a target=_blank>` implies noopener); no `Cross-Origin-Opener-Policy` header in `_headers` of any of the three sites.
 - Test: opener closed, opener reloaded, opener on another tab-takeover state, duplicated payload (must be idempotent: same `tk` applied once).
 - After the three ZIPs (operacions, repas) are live. Not before.
+
+## D — The other sibling repos (David asked, 2026-12-11; not started)
+
+Planned since the start (ARCHITECTURE.md §2–§3, table of resources), not wired yet:
+
+- **recu** (`step-quiz/recu`, read-only): not an activity. Its curricular map (`assets/js/mapa.js`, the department's
+  *Repartiment de continguts ESO 2025-26*) is the backbone of `content/skills.json`. To do: check that every skill
+  of the map for 1r–4t ESO that Maryam needs is in the graph (append-only), with its `recu` ids.
+- **calc** (calc.step-quiz.net, calculator fitxes): role `calc` — Maryam sends the student there when an error is a
+  calculator error, or before a computation-heavy skill. No return button (like `llibre`): «Ho has fet?». To do:
+  read its fitxes, add them to `content/resources.json` (URLs checked against its code), and the dialog turns.
+- **cb** (`step-quiz/cb`, real competency-test items): role `apply`, «later». `content/errors.json` already has a
+  `cb` list per code. To do: the return protocol there (ARCHITECTURE §7.4, as in operacions and repas: «Torna a la
+  Maryam», `#r1.cb.<payload>`, postMessage), its error codes mapped, and `cb` added to `retorn.APPS` and to guia's
+  `ORIGENS` (TODO C). One ZIP for cb, one for guia.
+- Order to propose to David: recu (content), then cb (it returns data), then calc.
