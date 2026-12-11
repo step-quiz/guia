@@ -52,7 +52,7 @@ analyser, «Èxits aconseguits», the planner, review and epochs.
 ## 4. The artifacts and their review loops
 
 - **Preview of the site:** «Guia: la Maryam (previsualització)», https://claude.ai/artifact/LDMarFaM463D5Km1cTLgjb
-  (slug `9b973eb0-503f-4d46-9a25-39de4ea4bb9a`, version `1796975810-0bf8`, Versió 3). The site's served files with the same paths: `index.html`,
+  (slug `9b973eb0-503f-4d46-9a25-39de4ea4bb9a`, version `1796977046-67e5`, Versió 3). The site's served files with the same paths: `index.html`,
   `css/guia.css`, every `js/**/*.js` except `js/package.json`, `content/dialogs/primer-dia.json`,
   `content/resources.json`, `content/skills.json`, `content/errors.json`; plus a `claude:search` meta added only to
   the published copy of `index.html`. Republish with `publish_files` (same paths) after any change to them. `#prova`
@@ -60,7 +60,7 @@ analyser, «Èxits aconseguits», the planner, review and epochs.
 - **The mock** (below): for reviewing a dialog turn by turn.
 
 - **Published artifact:** «Guia: maqueta del primer dia amb la Maryam», https://claude.ai/artifact/SCY5DWZWgTDRqk7G2ERJhT
-  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796975812-140d`, owned by David's account. Republished on
+  - slug `cc10cc14-c240-4bb4-ae68-25f32c5b037e`, version `1796977038-59e9`, owned by David's account. Republished on
     2026-12-10 because the previous artifact (slug `9c34987c-…`) was no longer reachable; its comments were not carried over.
   - Its contents are byte-identical to `prototip/maqueta.html` (checked). David validated the conversation on
     2026-12-10 (since then: turns `obert`, `pocs`, `repasBe`, `probQue`, the time guard, no «Tens calculadora?»; their
@@ -144,12 +144,12 @@ analyser, «Èxits aconseguits», the planner, review and epochs.
   skill and by errors that stop (B2); regularity with the school calendar (B3: he will pass his Google Sheet as CSV);
   analyser (C1); «Èxits» optimistic but honest (C2), six own aesthetics: stage (k-pop), epic cinema, school of magic,
   stadium, manga, arcade — generic, no real names or images, no random rewards (C3); no transparency line (C4);
-  order: step 4 → rich code → analyser → «Èxits» (D1).
+  order: step 4 → rich code → analyser → «Èxits» (D1). Still unanswered: B4 (the draft scale).
 - **4e. The look of «mode Maryam»:** «Guia: estètica del mode Maryam», https://claude.ai/artifact/3tGYTbf5ciMHUWUsunNvVd
   (Design canvas, slug `175ac9b5-a0f8-402d-8911-77b107f6f388`). Rows A Clara, B Suau, C Pissarra; David chose A, in
   violet and black (no blue: the siblings use it), and wants a Chinese character as Maryam's icon. Top row: three
-  violet-and-black versions and the icon board (力 esforç, 恒 constància, 进 avançar, 成 aconseguir). Pending his
-  choice; then restyle `css/guia.css` (system fonts only; the character drawn as an SVG path, no web font).
+  violet-and-black versions and the icon board. **Decided 2026-12-11** (green note on the canvas): light mode =
+  version 1 (light violet ground, black frames), dark mode = version 3, icon = 力 (esforç) only. Then restyle `css/guia.css` (system fonts only; the character drawn as an SVG path, no web font).
 - **What David is judging:** tone and length of Maryam's messages; whether the phrases are what real students would say;
   whether the descent (equations → integers → number line) matches his teaching.
 

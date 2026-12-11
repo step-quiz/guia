@@ -257,7 +257,8 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
 - Since step 4: `actRepas` (the diagnosis of «Ho he fet a classe, però no ho recordo massa bé») has a first result
   «totes ben fetes» → `repasBe` («Bona feina!», David: no patronizing phrase); `actProb` has no error-code branches
   (repas tags nothing about setting up a problem) but «totes ben fetes» → `probBe` and anything else → `probQue`
-  («Què t'ha costat més: plantejar l'equació o resoldre-la?») → `probPlant` / `probRes` (decision C3).
+  («Què t'ha costat més?» (1) escriure l'equació, (2) resoldre-la, (3) les dues coses) → `probPlant` / `probRes` /
+  `probPlant` with both suspicions (decision C3; the third answer, David 2026-12-11).
 - No sample numbers in the texts («Totes bé!», «Algunes no t'han sortit»). «La propera
   sessió», never «Demà»: the student may not come back the next day. Each result may only record evidence on the resource's skills or
   their prerequisites (test).
@@ -478,7 +479,7 @@ What travels: profile, calibration (≤ 63), number of sessions and the last one
 tomorrow's plan, and per skill known: state, hypothesis, self-report, up to 7 error codes with counts ≤ 7, the last
 two "ok" days and the last evidence. What does not: a conversation halfway through, an opened activity, older
 sessions. A decoded model gives every skill the same state (`mastery.estat`) and re-encodes to the same code (test).
-Length: ≤ 122 characters over 1 160 simulated codes (target ≤ 200). Text only, no QR [A4].
+Length: ≤ 122 characters over 1 149 simulated codes (target ≤ 200). Text only, no QR [A4].
 
 Positions, so append-only: skill ids in `skills.json` order, error codes in `errors.json` key order (same discipline
 as `repas/tools/codi-ordre.json`), and plans in the order the dialogs' `tomorrow` phrases first appear, with phrases added later
@@ -510,7 +511,7 @@ up to date) `tests/io.js` (codes: 400 simulated students over up to 5 sessions, 
 typos; store: broken JSON, unknown schema, full or missing storage), `tests/retorn.js` (§7: round trip of a
 result, 23 malformed results rejected, the «well done» rule, the mapping of errors.json — every code a dialog
 branches on can come back from its activity's site —, translation, a result from the button to the engine, the
-page's clock) and `tests/engine.js` (engine modules are pure; every path of every dialog — 6 224 for the first
+page's clock) and `tests/engine.js` (engine modules are pure; every path of every dialog — 7 104 for the first
 day — walked by the engine to an end with the intended result chosen at each activity; the rules of `coincideix`
 (ties), `noMatch` and «Practiquem-ho» once, the time guard, version-1 models, «Ara no», profile, calibration,
 self-report, results from a sibling, too few questions, the problems' question, the session's times, active time,
