@@ -396,6 +396,15 @@ section first, then the three repos.
 - `operacions`: the button is on the final screen, after the last question, next to «Copiar codi» (B1). `repas`: a
   fixed button «Torna a la Maryam · N fets» on every page of that visit (C1); the token and the opening time live in
   `localStorage` (repas's own origin), so they survive moving between the block's page and its exercises.
+- **By message first (TODO C, version 5).** Maryam opens the activity with `rel="opener"`. On the button, if
+  `window.opener` is there, the sibling posts `{tipus: "guia-retorn", r1: "<app>.<payload>"}` (the very text that follows
+  `#r1.` below) to `https://guia.step-quiz.net` only. Maryam (`missatge` in `js/app.js`) hears only
+  `https://step-quiz.net` (app `operacions`) and `https://repas.step-quiz.net` (app `repas`), reads `r1` with the same
+  strict `llegeix`, applies it only if her tab is the active one and the result is awaited (`rep`), redraws, answers
+  `{tipus: "guia-ack", tk}` to that origin and calls `window.focus()`. On the answer the sibling closes its tab (if the
+  browser refuses, it says «La Maryam ja ho té. Pots tancar aquesta pestanya.»). No answer in 1.5 s, no opener, or a
+  passive Maryam tab → plan B, the address below, unchanged. Checked end to end at the real origins:
+  `/home/claude/proves/ui/creuat_c.py` (12 checks).
 - The button takes the same tab to `https://guia.step-quiz.net/#r1.<app>.<payload>` (host written in the sibling,
   never taken from the address); `app` is `operacions` or `repas`; payload = base64url, without padding, of this
   UTF-8 JSON:

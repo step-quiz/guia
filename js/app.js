@@ -106,11 +106,40 @@ function reclama(retorn) {
  */
 function rep(ret) {
   const p = model.pending;
-  if (!p || p.token !== ret.tk || !model.convo || model.convo.node !== p.node) return;
+  if (!p || p.token !== ret.tk || !model.convo || model.convo.node !== p.node) return false;
   const r = R.get(p.resource);
-  if (!r || r.app !== ret.app) return;
+  if (!r || r.app !== ret.app) return false;
   model = C.retorn(D, R, model, tradueix(ret, idx), ctx());
   desa();
+  return true;
+}
+
+// ---- The return by message (TODO C; ARCHITECTURE §7.2) ----
+// The activity's tab (opened by this one, rel="opener") posts {tipus: "guia-retorn", r1: "<app>.<payload>"}: the same
+// text as the #r1 address, read by the same strict reader. This tab applies it only if it is the active Maryam and
+// the result is awaited (rep), then answers {tipus: "guia-ack", tk} so that the activity's tab can close. Without
+// that answer the activity goes on to the #r1 address as before (plan B). Only the two sibling sites are heard.
+const ORIGENS = { "https://step-quiz.net": "operacions", "https://repas.step-quiz.net": "repas" };
+
+function missatge(e) {
+  if (!Object.prototype.hasOwnProperty.call(ORIGENS, e.origin) || !D || !model || passiva) return;
+  const d = e.data;
+  if (!d || d.tipus !== "guia-retorn" || typeof d.r1 !== "string" || d.r1.length > 60000) return;
+  const ret = llegeix("#r1." + d.r1);
+  if (!ret || ret.error || ret.app !== ORIGENS[e.origin]) return;
+  reclama(false);
+  anotaTemps();
+  if (!rep(ret)) return;
+  hist = [];
+  tk = null;
+  tornada = null;
+  pinta(actual());
+  try {
+    e.source.postMessage({ tipus: "guia-ack", tk: ret.tk }, e.origin);
+  } catch (x) {
+    /* the activity's tab is gone: nothing to tell it */
+  }
+  window.focus();
 }
 
 function mostraAvis(text) {
@@ -407,6 +436,7 @@ async function comenca() {
   if (ret && !ret.error) rep(ret);
   anotaTemps();
   pinta(actual(), { focus: false });
+  window.addEventListener("message", missatge);
 }
 
 comenca();

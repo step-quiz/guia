@@ -39,8 +39,9 @@ const enllacos = (...items) => {
 };
 const enrere = (v) => (v.enrere ? boto("enrere", tx("enrere"), { cls: "enllac" }) : "");
 
+// rel="opener": the activity's tab must be able to hand its result back to this tab (postMessage, TODO C).
 const obre = (acc, href, text) =>
-  `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}" target="_blank" rel="noopener">` +
+  `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}" target="_blank" rel="opener">` +
   `${text} <span aria-hidden="true">↗</span><span class="sr"> ${tx("pestanyaNova")}</span></a>`;
 
 const codi = (valor) =>

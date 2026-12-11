@@ -1,6 +1,6 @@
 # TODO — guia (Maryam)
 
-UX work requested by David (2026-12-11). **A and B: done in version 4** (with the V1/V3 restyle). **C: pending.**
+UX work requested by David (2026-12-11). **A and B: done in version 4** (with the V1/V3 restyle). **C: done in version 5** (ARCHITECTURE §7.2).
 
 ## A — Turn choreography (timings are exact, as requested) — DONE v4 (`js/app.js`, `css/guia.css`)
 
@@ -23,7 +23,7 @@ Notes:
 - Every colour must keep text contrast ≥ WCAG AA in light and in dark mode: pick the 16 colours with that in mind and test them.
 - Storage access wrapped in try/catch; if it fails, use violet.
 
-## C — Return through `postMessage` (one Maryam tab instead of two)
+## C — Return through `postMessage` (one Maryam tab instead of two) — DONE v5 (guia `js/app.js` `missatge`; operacions `js/guia.js`; repas `js/guia.js`)
 
 Today «Torna a la Maryam» navigates the activity tab to `https://guia.step-quiz.net/#r1.<app>.<payload>`; the old Maryam tab then shows the passive view («Ja pots continuar a l'altra pestanya…»). Improvement:
 
