@@ -1,0 +1,6 @@
+# Cloudflare Pages headers (https://developers.cloudflare.com/pages/configuration/headers/), as in the sibling sites.
+# The browser may keep the files, but must ask the server whether they changed before using them (no-cache): if
+# they did not, the answer is a quick «304»; if they did, it gets the new ones. So after each publication nobody is
+# left with a mix of old and new files (the JavaScript modules import each other without ?v=).
+/*
+  Cache-Control: no-cache

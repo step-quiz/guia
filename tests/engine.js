@@ -88,14 +88,33 @@ module.exports = (async () => {
     m = C.tria(D, m, 2, ctx); // 45 minuts
     assert.deepStrictEqual(m.profile, { curs: "4eso", calc: "cap" });
     assert.strictEqual(m.avui.minutes, 45);
-    m = at(m, "actEq");
+    m = at(m, "eq");
+    m = C.tria(D, m, 0, ctx); // «Jo sé resoldre aquesta equació» → actEq, a claim on dos-membres
+    assert.strictEqual(m.convo.node, "actEq");
+    assert.strictEqual(m.skills["alg.eq1.dos-membres"].hyp, "claims");
     const ok = C.retorn(D, R, m, { score: 1 }, ctx);
     assert.deepStrictEqual(ok.calib, { agree: 1, total: 1 });
+    assert.strictEqual(ok.skills["alg.eq1.dos-membres"].hyp, null, "la pretensió ja s'ha comprovat");
     assert.strictEqual(ok.skills["alg.eq1.dos-membres"].st, "learning");
     const ko = C.retorn(D, R, m, { codes: { EQ_TRANSPOSICIO_SIGNE: 3 } }, ctx);
     assert.deepStrictEqual(ko.calib, { agree: 0, total: 1 });
     assert.strictEqual(ko.skills["alg.eq1.dos-membres"].st, "gap");
     assert.deepStrictEqual(ko.skills["alg.eq1.dos-membres"].errs, { EQ_TRANSPOSICIO_SIGNE: 1 });
+  });
+  check("calibratge només quan l'alumne ho deia", () => {
+    const m = C.retorn(D, R, at(C.inicia(D, nouModel(), ctx), "actEq"), { score: 1 }, ctx);
+    assert.deepStrictEqual(m.calib, { agree: 0, total: 0 });
+  });
+  check("resultat dit per l'alumne (sense mesura)", () => {
+    let m = at(C.inicia(D, nouModel(), ctx), "actEq");
+    m = C.retorn(D, R, m, { score: 1, font: "alumne" }, ctx);
+    assert.strictEqual(m.convo.node, "eqBe", "la conversa segueix el resultat que coincideix");
+    assert.deepStrictEqual(m.skills["alg.eq1.dos-membres"].ev, [], "cap prova: només una hipòtesi");
+    assert.strictEqual(m.skills["alg.eq1.dos-membres"].hyp, "claims");
+    assert.strictEqual(m.avui.done[0].font, "alumne");
+    const k = C.retorn(D, R, at(C.inicia(D, nouModel(), ctx), "actTransp"), { score: 0.8, font: "alumne" }, ctx);
+    assert.strictEqual(k.convo.node, "pracBe");
+    assert.deepStrictEqual(C.comHipotesi({ ev: { a: "gap:X", b: "learn" }, tomorrow: "t" }), { hyp: { a: "suspect", b: "claims" }, tomorrow: "t" });
   });
   check("autoavaluació", () => {
     const m = C.tria(D, at(C.inicia(D, nouModel(), ctx), "unpas"), 0, ctx);

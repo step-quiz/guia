@@ -3,7 +3,8 @@
  * the student copies to continue on another computer. Pure (no DOM, no storage, no clock).
  *
  *   codifica(model, cat) → "K3F9-0QZ2-…"            cat = catalogue(skills, errors, dialogs)
- *   descodifica(text, cat) → { model } | { error }   error: a sentence in Catalan for the student
+ *   descodifica(text, cat, nouModel) → { model } | { error }   error: curt | lletres | versio | illegible | equivocat
+ *                                                    (the sentence for the student: T.codi_<error>, templates.ca.js)
  *
  * Bytes: version, then bit fields (below), then CRC-16/CCITT of all of them; written in base32 Crockford (no I, L,
  * O, U), in groups of 4 joined by «-». Reading forgives lower case, spaces, O for 0 and I/L for 1.
@@ -30,6 +31,7 @@ const FEELINGS = [null, "be", "encallat", "dificil", "facil"];
  * distinct «tomorrow» phrase of the dialogs (defaults included), in order of appearance.
  */
 export function catalogue(skills, errors, dialogs) {
+  if (errors.length > 127) throw new Error("codi: hi caben 127 codis d'error; cal una versió nova del codi");
   const plans = [];
   const add = (t) => { if (t && !plans.includes(t)) plans.push(t); };
   for (const D of dialogs) {
@@ -38,16 +40,21 @@ export function catalogue(skills, errors, dialogs) {
     for (const n of Object.values(D.nodes))
       for (const e of (n.options || []).concat(n.results || [])) add(e.effects && e.effects.tomorrow);
   }
+  if (plans.length > 255) throw new Error("codi: hi caben 255 plans; cal una versió nova del codi");
   return { skills, errors, plans };
 }
 
-export const dia = (s) => Math.round((Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) - EPOCA) / 864e5);
+/** Days since 2026-01-01 (kept within 0–65535, the 16 bits a day takes in the code). */
+export const dia = (s) =>
+  Math.min(65535, Math.max(0, Math.round((Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) - EPOCA) / 864e5)));
 export const data = (n) => new Date(EPOCA + n * 864e5).toISOString().slice(0, 10);
 const posa = (llista, v) => Math.max(0, llista.indexOf(v)); // unknown values travel as «none» (position 0)
 
 class Bits {
   constructor() { this.bytes = []; this.n = 0; }
   put(v, w) {
+    // A value that does not fit would be cut silently and the code would say something else: refuse it.
+    if (!Number.isInteger(v) || v < 0 || v >= 2 ** w) throw new Error(`codi: el valor ${v} no hi cap en ${w} bits`);
     for (let i = w - 1; i >= 0; i--) {
       if (this.n % 8 === 0) this.bytes.push(0);
       if ((v >> i) & 1) this.bytes[this.bytes.length - 1] |= 1 << (7 - (this.n % 8));
@@ -149,25 +156,25 @@ export function codifica(model, cat) {
   return text.match(/.{1,4}/g).join("-");
 }
 
-/** The model a code describes (a fresh model with what the code carries), or an error to show the student. */
+/** The model a code describes (a fresh model with what the code carries), or the key of what is wrong with it. */
 export function descodifica(text, cat, nouModel) {
   const net = String(text || "").toUpperCase().replace(/[\s-]/g, "").replace(/O/g, "0").replace(/[IL]/g, "1");
-  if (net.length < 8) return { error: "Aquest codi és massa curt. Copia'l sencer." };
+  if (net.length < 8) return { error: "curt" };
   const bytes = desBase32(net);
-  if (!bytes) return { error: "Aquest codi té lletres que no hi poden ser. Revisa'l." };
+  if (!bytes) return { error: "lletres" };
   // base32 can leave one extra, incomplete byte at the end: try the length that makes the CRC agree
   for (const len of [bytes.length, bytes.length - 1]) {
     if (len < 3) continue;
     const dades = bytes.slice(0, len - 2);
     if (crc16(dades) !== ((bytes[len - 2] << 8) | bytes[len - 1])) continue;
-    if (dades[0] !== VERSIO) return { error: "Aquest codi és d'una altra versió de la Maryam." };
+    if (dades[0] !== VERSIO) return { error: "versio" };
     try {
       return { model: llegeix(new Lector(dades), cat, nouModel()) };
     } catch (e) {
-      return { error: "Aquest codi no es pot llegir. Revisa'l." };
+      return { error: "illegible" };
     }
   }
-  return { error: "Aquest codi té algun caràcter equivocat. Revisa'l lletra per lletra." };
+  return { error: "equivocat" };
 }
 
 function llegeix(l, cat, m) {

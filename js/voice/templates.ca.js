@@ -1,0 +1,67 @@
+/**
+ * js/voice/templates.ca.js — every sentence of the screen that is not part of a dialog: buttons, the waiting
+ * screen, the continuation code, the welcome back. Student-facing, Catalan, reviewed by David sentence by sentence.
+ * The dialogs' own texts live in content/dialogs/*.json.
+ * {name} is a variable the screen fills in (its value is escaped).
+ */
+export const T = {
+  // Page and frame
+  titol: "Guia · Maryam",
+  marca: "Guia",
+  ambMaryam: "amb la Maryam",
+  maryam: "Maryam",
+  carregant: "Un moment…",
+  // These three also appear, the same, in index.html: they must show even when the JavaScript does not run.
+  vigia: "La pàgina no s'ha pogut carregar bé. Torna-la a carregar; si continua igual, avisa el teu professor.",
+  antic: "Aquest navegador és massa antic per parlar amb la Maryam. Prova-ho amb un altre navegador actualitzat.",
+  senseJs: "Per parlar amb la Maryam cal que el navegador tingui el JavaScript activat.",
+  errorCarrega: "No he pogut carregar la conversa. Torna-ho a provar d'aquí a una estona.",
+  senseMemoria: "Aquest navegador no em deixa guardar res: quan tanquis la pàgina, ho oblidaré. Apunta't el codi que et donaré al final.",
+  enrere: "← Enrere",
+  elMeuCodi: "El meu codi",
+  deNou: "Començar de nou",
+  versio: "Versió {n}",
+
+  // A sibling activity
+  somHi: "Som-hi",
+  pestanyaNova: "(s'obre en una pestanya nova)",
+  araNo: "Ara no",
+  obreDeNou: "Torna a obrir l'activitat",
+  espera: "Quan acabis, torna aquí i explica'm com t'ha anat.",
+  esperaLlibre: "Quan acabis, torna aquí.",
+  hoHasFet: "Ho has fet?",
+  anatTotes: "Les he fet totes bé",
+  anatMajoria: "N'he fet bé la majoria",
+  anatPoques: "M'he equivocat en bastantes",
+  anatNoPogut: "No l'he pogut fer",
+  prova: "Només per provar (l'alumne no ho veu): tria què ha tornat l'activitat.",
+
+  // The continuation code
+  codiTitol: "El teu codi",
+  codiExplica: "Si un altre dia fas servir un altre ordinador, escriu-hi aquest codi i continuarem on ho hem deixat.",
+  copia: "Copia el codi",
+  copiat: "Copiat!",
+  noCopiat: "No l'he pogut copiar: selecciona'l i copia'l tu.",
+  torna: "Torna",
+  tincCodi: "Ja he parlat amb la Maryam en un altre ordinador",
+  entraTitol: "Escriu el codi que et va donar la Maryam.",
+  entraAjuda: "Són lletres i xifres en grups de quatre, com ara 0640-001G-2NW8…",
+  continua: "Continua",
+  codi_curt: "Aquest codi és massa curt. Copia'l sencer.",
+  codi_lletres: "Aquest codi té lletres que no hi poden ser. Revisa'l.",
+  codi_versio: "Aquest codi és d'una altra versió de la Maryam.",
+  codi_illegible: "Aquest codi no es pot llegir. Revisa'l.",
+  codi_equivocat: "Aquest codi té algun caràcter equivocat. Revisa'l lletra per lletra.",
+
+  // Coming back
+  holaDeNou: "Hola de nou!",
+  quedat: "L'últim dia vam quedar que la propera sessió treballaríem {dema}.",
+  aprenent: "Encara estic aprenent a preparar les sessions següents. De moment, podem tornar a fer la conversa del primer dia.",
+  comencem: "D'acord, comencem",
+  noSocJo: "No sóc jo: vull començar de zero",
+
+  // Starting again
+  segur: "Segur que vols començar de nou? S'esborrarà el que la Maryam sap de tu en aquest ordinador. Si tens el teu codi, ho podràs recuperar.",
+  siDeNou: "Sí, comença de nou",
+  no: "No",
+};

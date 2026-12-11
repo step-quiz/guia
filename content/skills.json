@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "Prototype skill graph. Order is append-only: the continuation code encodes skills by their index in this list. 'title' is shown to the student verbatim; 'checks' are internal: each one is a kind of question that the skill's probes must cover.",
+  "note": "Prototype skill graph. Order is append-only: the continuation code encodes skills by their index in this list. 'title' is shown to the student verbatim; 'checks' are internal: each one says what mastering the skill means, and sibling activities (content/resources.json) must cover it.",
   "skills": [
     {
       "id": "ent.recta",

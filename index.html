@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guia · Maryam</title>
+<meta name="description" content="La Maryam t'acompanya a practicar matemàtiques: cada dia, una cosa cada vegada, amb les activitats de Step Quiz.">
+<link rel="stylesheet" href="css/guia.css?v=1">
+<script>
+  // If the page has not drawn its first screen after a while (a file that did not load, an error), say so instead
+  // of leaving it blank. js/app.js marks <html data-llest> when it draws.
+  setTimeout(function () {
+    if (!document.documentElement.hasAttribute("data-llest")) {
+      var e = document.getElementById("vigia");
+      if (e) e.hidden = false;
+    }
+  }, 10000);
+</script>
+<script type="module" src="js/app.js?v=1"></script>
+<script nomodule>
+  document.addEventListener("DOMContentLoaded", function () {
+    document.getElementById("antic").hidden = false;
+    document.documentElement.setAttribute("data-llest", "1");
+  });
+</script>
+</head>
+<body>
+<header class="cap"><span class="marca">Guia</span> <span class="amb">amb la Maryam</span></header>
+<p class="avis" id="avis" role="status" hidden></p>
+<main id="torn"><p class="carregant">Un moment…</p></main>
+<p class="avis" id="vigia" role="alert" hidden>La pàgina no s'ha pogut carregar bé. Torna-la a carregar; si continua igual, avisa el teu professor.</p>
+<p class="avis" id="antic" role="alert" hidden>Aquest navegador és massa antic per parlar amb la Maryam. Prova-ho amb un altre navegador actualitzat.</p>
+<noscript><p class="avis">Per parlar amb la Maryam cal que el navegador tingui el JavaScript activat.</p></noscript>
+<footer class="peu">
+  <button type="button" class="enllac" data-acc="elMeuCodi">El meu codi</button>
+  <button type="button" class="enllac" data-acc="deNou">Començar de nou</button>
+  <span class="versio">Versió 1</span>
+</footer>
+</body>
+</html>

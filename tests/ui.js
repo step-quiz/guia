@@ -1,0 +1,119 @@
+// Tests of the screen without a browser: the narrator (marks, escaping), every view of js/ui/screen.js, the
+// templates (none missing, none unused, the copies in index.html identical), the versions and the activity links.
+// Run by tests/run-all.js.
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const assert = require("assert");
+const { pathToFileURL } = require("url");
+
+const ROOT = path.join(__dirname, "..");
+const load = (f) => import(pathToFileURL(path.join(ROOT, "js", f)).href);
+const read = (...p) => fs.readFileSync(path.join(ROOT, ...p), "utf8");
+
+module.exports = (async () => {
+  const N = await load("voice/narrator.js");
+  const { T } = await load("voice/templates.ca.js");
+  const { vistaHTML, tx } = await load("ui/screen.js");
+  const { VERSIO } = await load("versio.js");
+  const L = await load("io/launch.js");
+  const D = JSON.parse(read("content", "dialogs", "primer-dia.json"));
+  const errors = [];
+  const check = (name, fn) => { try { fn(); } catch (e) { errors.push(`${name}: ${e.message}`); } };
+
+  check("marques", () => {
+    assert.strictEqual(N.html("a\\bb\\bc"), "a<strong>b</strong>c");
+    assert.strictEqual(N.html("a\\b\\ub\\bc\\u d"), "a<strong><u>b</u></strong><u>c</u> d");
+    assert.strictEqual(N.html("u\\nd"), "u<br>d");
+    assert.strictEqual(N.html("u\\n\nd"), "u<br>d", "\\n i un salt real compten com un sol salt");
+    assert.strictEqual(N.html("u\nd"), "u<br>d");
+    assert.strictEqual(N.html("<i>x</i> & 'y'"), "&lt;i&gt;x&lt;/i&gt; &amp; &#39;y&#39;");
+    assert.strictEqual(N.html("\\bsense tancar"), "<strong>sense tancar</strong>");
+    assert.strictEqual(N.pla("\\bHola\\b\\nquè tal"), "Hola què tal");
+    assert.strictEqual(N.omple("L'últim {x}: {y}", { x: "<b>", y: "ok" }), "L'últim &lt;b&gt;: ok");
+  });
+  check("tots els textos del diàleg es poden mostrar", () => {
+    for (const [id, n] of Object.entries(D.nodes)) {
+      for (const t of [n.text, ...(n.options || []).map((o) => o.text), ...(n.results || []).map((r) => r.sim)]) {
+        const h = N.html(t);
+        if (/\\[nbu]|undefined/.test(h)) throw new Error(`${id}: «${t}» → ${h}`);
+      }
+    }
+  });
+
+  const VISTES = [
+    { tipus: "carregant" },
+    { tipus: "error", detall: "content/x.json: 404" },
+    { tipus: "torn", text: "Hola!\\n\\bComencem?\\b", opcions: [{ text: "Sí", apart: false }, { text: "Ara no", apart: true }], enrere: true, tincCodi: true },
+    { tipus: "activitat", text: "Ara faràs unes quantes operacions.", label: "Nombres enters · 5 operacions · uns 10 minuts <b>", href: "https://step-quiz.net/enters.html?a=1&tutor=ABCD2345", enrere: false },
+    { tipus: "espera", label: "Repàs", href: "https://repas.step-quiz.net/full.html?full=5&tutor=X", returns: true, opcions: [{ text: T.anatTotes }], prova: [{ text: "Tots bé" }], enrere: true },
+    { tipus: "espera", label: "Llibre", href: "https://llibre.step-quiz.net/2eso.html#ud4", returns: false, opcions: [{ text: "Ho he fet" }], prova: null, enrere: false },
+    { tipus: "final", text: "Gràcies! La propera sessió treballarem x.", codi: "0640-001G" },
+    { tipus: "codi", codi: "0640-001G" },
+    { tipus: "entraCodi" },
+    ...["curt", "lletres", "versio", "illegible", "equivocat"].map((error) => ({ tipus: "entraCodi", error, valor: "abc\"<" })),
+    { tipus: "benvinguda", dema: "les equacions <amb> parèntesis" },
+    { tipus: "benvinguda", dema: null },
+    { tipus: "segur" },
+  ];
+  check("vistes", () => {
+    for (const v of VISTES) {
+      const h = vistaHTML(v);
+      if (/undefined|NaN|\{\w+\}|\[object/.test(h)) throw new Error(`${v.tipus}: ${h.slice(0, 200)}`);
+      if (/<b>|<amb>|"</.test(h)) throw new Error(`${v.tipus}: un valor no s'ha escapat`);
+      if (!/id="missatge"|class="codi"/.test(h)) throw new Error(`${v.tipus}: no hi ha missatge de la Maryam`);
+    }
+    assert.throws(() => vistaHTML({ tipus: "inventada" }));
+    assert.throws(() => tx("noExisteix"));
+    assert.ok(vistaHTML(VISTES[2]).includes('<hr class="apart">'));
+    assert.ok(vistaHTML(VISTES[3]).includes('href="https://step-quiz.net/enters.html?a=1&amp;tutor=ABCD2345"'));
+    assert.ok(!vistaHTML(VISTES[5]).includes('class="prova"'));
+  });
+
+  check("plantilles", () => {
+    const fonts = ["js/ui/screen.js", "js/app.js"].map((f) => read(f)).join("\n");
+    const usades = new Set([...fonts.matchAll(/tx\("(\w+)"\s*[,)]/g), ...fonts.matchAll(/\bT\.(\w+)/g)].map((m) => m[1]));
+    for (const e of ["curt", "lletres", "versio", "illegible", "equivocat"]) usades.add("codi_" + e); // tx("codi_" + error)
+    const html = read("index.html");
+    for (const k of usades) if (!(k in T)) throw new Error(`falta el text ${k}`);
+    for (const [k, v] of Object.entries(T)) {
+      if (typeof v !== "string" || !v.trim()) throw new Error(`${k}: text buit`);
+      if (!usades.has(k) && !html.includes(v)) throw new Error(`${k}: no es fa servir enlloc`);
+    }
+    // index.html carries a copy of the texts that must show before (or without) the JavaScript.
+    for (const k of ["titol", "marca", "ambMaryam", "carregant", "vigia", "antic", "senseJs", "elMeuCodi", "deNou"])
+      if (!html.includes(T[k])) throw new Error(`index.html no diu «${T[k]}» (${k})`);
+  });
+
+  check("versió", () => {
+    const html = read("index.html");
+    const vs = [...html.matchAll(/(?:src|href)="([^"]+)\?v=(\d+)"/g)];
+    assert.ok(vs.length >= 2, "index.html ha de portar ?v= a l'estil i al mòdul principal");
+    for (const [, f, v] of vs) {
+      if (+v !== VERSIO) throw new Error(`${f}?v=${v}, però VERSIO = ${VERSIO}`);
+      if (!fs.existsSync(path.join(ROOT, f))) throw new Error(`${f} no existeix`);
+    }
+    if (!html.includes(T.versio.replace("{n}", VERSIO))) throw new Error(`el peu d'index.html ha de dir «${T.versio.replace("{n}", VERSIO)}»`);
+  });
+
+  check("enllaços a les activitats", () => {
+    const bytes = () => Uint8Array.from([0, 1, 2, 3, 31, 32, 63, 255]);
+    const t = L.token(bytes);
+    assert.strictEqual(t, "0123Z0ZZ"); // each byte keeps its 5 lowest bits: 32 → 0, 63 and 255 → 31
+    assert.strictEqual(L.adreca({ url: "https://a.net/x.html?n=1", returns: true }, t), "https://a.net/x.html?n=1&tutor=0123Z0ZZ");
+    assert.strictEqual(L.adreca({ url: "https://a.net/x.html", returns: true }, t), "https://a.net/x.html?tutor=0123Z0ZZ");
+    assert.strictEqual(L.adreca({ url: "https://a.net/x.html?f=5#b", returns: true }, t), "https://a.net/x.html?f=5&tutor=0123Z0ZZ#b");
+    assert.strictEqual(L.adreca({ url: "https://llibre.net/2eso.html#ud4", returns: false }, t), "https://llibre.net/2eso.html#ud4");
+  });
+
+  check("cap identificador «claude»", () => {
+    const tots = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? tots(path.join(d, e.name)) : [path.join(d, e.name)]));
+    for (const f of tots(path.join(ROOT, "js")).filter((f) => f.endsWith(".js")))
+      if (/\b(let|const|var|function|class)\s+claude\b/.test(fs.readFileSync(f, "utf8"))) throw new Error(path.relative(ROOT, f));
+  });
+
+  if (errors.length) {
+    console.error(errors.map((e) => "✗ " + e).join("\n"));
+    process.exitCode = 1;
+  } else console.log(`Pantalla correcta: ${VISTES.length} vistes, ${Object.keys(T).length} textos, versió ${VERSIO} a tot arreu.`);
+})();

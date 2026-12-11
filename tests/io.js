@@ -69,7 +69,8 @@ module.exports = (async () => {
         const back = K.descodifica(code, cat, nouModel);
         if (back.error) throw new Error(`${code}: ${back.error}`);
         assert.deepStrictEqual(portable(back.model), portable(m));
-        for (const [id, s] of Object.entries(back.model.skills)) assert.strictEqual(estat(s, back.model.calib), s.st, id);
+        // the compacted evidence gives every skill the same state as the full evidence (with the same calibration)
+        for (const [id, s] of Object.entries(back.model.skills)) assert.strictEqual(estat(s, back.model.calib), estat(m.skills[id], back.model.calib), id);
         assert.strictEqual(K.codifica(back.model, cat), code, "tornar a codificar dona el mateix codi");
         m = back.model; // the next session continues from the code, as on another computer
       }
@@ -90,8 +91,9 @@ module.exports = (async () => {
       if (K.descodifica(code.slice(0, i) + alt + code.slice(i + 1), cat, nouModel).error) caught++;
     }
     assert.strictEqual(caught, tried, `${tried - caught} canvis d'un caràcter no detectats`);
-    assert.ok(K.descodifica("ABC", cat, nouModel).error);
-    assert.ok(K.descodifica(code + "U", cat, nouModel).error);
+    assert.strictEqual(K.descodifica("ABC", cat, nouModel).error, "curt");
+    assert.strictEqual(K.descodifica(code + "U", cat, nouModel).error, "lletres");
+    assert.strictEqual(K.descodifica(code.replace(/^0/, "1"), cat, nouModel).error, "equivocat");
   });
 
   check("memòria del navegador", () => {

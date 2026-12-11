@@ -279,8 +279,7 @@
           "effects": {
             "ev": {
               "alg.eq1.dos-membres": "ok"
-            },
-            "calib": true
+            }
           }
         },
         {
@@ -292,8 +291,7 @@
           "effects": {
             "ev": {
               "alg.eq1.dos-membres": "gap:EQ_TRANSPOSICIO_SIGNE"
-            },
-            "calib": false
+            }
           }
         }
       ]

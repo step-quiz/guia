@@ -1,0 +1,96 @@
+/**
+ * js/ui/screen.js — one screen, one thing (ARCHITECTURE.md axiom 1): Maryam's message and what the student can do.
+ * Pure: a view (a plain object built by js/app.js) in, an HTML string out; tests/ui.js renders every kind.
+ * Clickable elements carry data-acc (the action) and data-i (which option); js/app.js listens to them.
+ *
+ * Views: carregant · error {detall} · torn {text, opcions[{text, apart}], enrere, tincCodi}
+ *        activitat {text, label, href, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
+ *        final {text, codi} · codi {codi} · entraCodi {error, valor} · benvinguda {dema} · segur
+ * Texts of the dialog go through html() (marks, escaping); templates through tx() (escaped, {vars} filled).
+ */
+import { esc, html, omple } from "../voice/narrator.js";
+import { T } from "../voice/templates.ca.js";
+
+export const tx = (k, vars) => {
+  if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
+  return omple(esc(T[k]), vars);
+};
+
+const boto = (acc, contingut, { i, cls } = {}) =>
+  `<button type="button" class="${cls || "opcio"}" data-acc="${acc}"${i === undefined ? "" : ` data-i="${i}"`}>${contingut}</button>`;
+
+const missatge = (contingut) =>
+  `<div class="maryam"><div class="avatar" aria-hidden="true">M</div>` +
+  `<div class="bombolla"><p class="qui">${tx("maryam")}</p><p class="text" id="missatge" tabindex="-1">${contingut}</p></div></div>`;
+
+const opcions = (llista, acc) =>
+  `<div class="opcions">${llista.map((o, i) => (o.apart ? '<hr class="apart">' : "") + boto(acc, html(o.text), { i })).join("")}</div>`;
+
+const enllacos = (...items) => {
+  const fets = items.filter(Boolean);
+  return fets.length ? `<p class="enllacos">${fets.join("")}</p>` : "";
+};
+const enrere = (v) => (v.enrere ? boto("enrere", tx("enrere"), { cls: "enllac" }) : "");
+
+const obre = (acc, href, text) =>
+  `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}" target="_blank" rel="noopener">` +
+  `${text} <span aria-hidden="true">↗</span><span class="sr"> ${tx("pestanyaNova")}</span></a>`;
+
+const codi = (valor) =>
+  `<section class="codi" aria-labelledby="codi-titol"><h2 id="codi-titol">${tx("codiTitol")}</h2>` +
+  `<p>${tx("codiExplica")}</p><p class="valor" id="codi">${esc(valor)}</p>` +
+  `${boto("copia", tx("copia"))}<p class="estat" id="copiat" role="status"></p></section>`;
+
+export function vistaHTML(v) {
+  switch (v.tipus) {
+    case "carregant":
+      return missatge(tx("carregant"));
+    case "error":
+      return missatge(tx("errorCarrega")) + (v.detall ? `<p class="detall">${esc(v.detall)}</p>` : "");
+    case "torn":
+      return (
+        missatge(html(v.text)) +
+        opcions(v.opcions, "tria") +
+        enllacos(v.tincCodi ? boto("tincCodi", tx("tincCodi"), { cls: "enllac" }) : "", enrere(v))
+      );
+    case "activitat":
+      return (
+        missatge(html(v.text)) +
+        `<div class="activitat"><p class="etiqueta">${esc(v.label)}</p>` +
+        `<div class="fila">${obre("obre", v.href, tx("somHi"))}${boto("araNo", tx("araNo"))}</div></div>` +
+        enllacos(enrere(v))
+      );
+    case "espera":
+      return (
+        missatge(v.returns ? tx("espera") : `${tx("esperaLlibre")}<br>${tx("hoHasFet")}`) +
+        `<div class="activitat"><p class="etiqueta">${esc(v.label)}</p>${obre("reobre", v.href, tx("obreDeNou"))}</div>` +
+        opcions(v.opcions, "anat") +
+        (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "") +
+        enllacos(enrere(v))
+      );
+    case "final":
+      return missatge(html(v.text)) + codi(v.codi);
+    case "codi":
+      return codi(v.codi) + `<div class="opcions">${boto("torna", tx("torna"))}</div>`;
+    case "entraCodi":
+      return (
+        missatge(tx("entraTitol")) +
+        `<form class="entra" data-acc="envia" novalidate><label class="sr" for="entrada">${tx("entraTitol")}</label>` +
+        `<input id="entrada" name="codi" type="text" value="${esc(v.valor || "")}" autocomplete="off" autocapitalize="characters" ` +
+        `spellcheck="false" aria-describedby="entra-ajuda${v.error ? " entra-error" : ""}">` +
+        `<p class="ajuda" id="entra-ajuda">${tx("entraAjuda")}</p>` +
+        (v.error ? `<p class="error" id="entra-error" role="alert">${tx("codi_" + v.error)}</p>` : "") +
+        `<div class="opcions"><button type="submit" class="opcio primari">${tx("continua")}</button>${boto("torna", tx("torna"))}</div></form>`
+      );
+    case "benvinguda":
+      return (
+        missatge(tx("holaDeNou") + (v.dema ? "<br>" + tx("quedat", { dema: v.dema }) : "") + "<br>" + tx("aprenent")) +
+        `<div class="opcions">${boto("comencem", tx("comencem"))}</div>` +
+        enllacos(boto("tincCodi", tx("tincCodi"), { cls: "enllac" }), boto("deNou", tx("noSocJo"), { cls: "enllac" }))
+      );
+    case "segur":
+      return missatge(tx("segur")) + `<div class="opcions">${boto("confirma", tx("siDeNou"))}${boto("torna", tx("no"))}</div>`;
+    default:
+      throw new Error(`pantalla: vista desconeguda ${v.tipus}`);
+  }
+}

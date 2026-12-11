@@ -9,6 +9,9 @@
  *   obre(D, R, model, token)           → model   (the activity is opened; Maryam waits)
  *   rebutja(D, model, ctx)             → model   (the student said «Ara no» to the activity)
  *   retorn(D, R, model, res, ctx)      → model   (the activity came back: { score } and/or { codes }, or { answer })
+ *                                                 res.font = "alumne": the student said it, nothing measured it
+ *                                                 (until the siblings return results): the conversation follows
+ *                                                 the matching result, but its evidence counts only as hypotheses.
  *
  * Intents (§6): { t: "say" | "choose" | "self", node, text, options: [{ text, apart }], skill? }
  *               { t: "activity", node, text, label, minutes, purpose, resource, url, returns }
@@ -114,6 +117,17 @@ export function coincideix(when, res) {
   return true;
 }
 
+/** Effects of a result the student reported: evidence becomes a hypothesis (ok, learn → claims; gap → suspect). */
+export function comHipotesi(effects) {
+  const e = { ...(effects || {}) };
+  if (e.ev) {
+    e.hyp = { ...(e.hyp || {}) };
+    for (const [s, v] of Object.entries(e.ev)) e.hyp[s] = v.startsWith("gap") ? "suspect" : "claims";
+    delete e.ev;
+  }
+  return e;
+}
+
 export function retorn(D, R, model, res, ctx) {
   const n = node(D, model);
   if (n.type !== "activity") throw new Error("conversa: aquest torn no és una activitat");
@@ -121,7 +135,7 @@ export function retorn(D, R, model, res, ctx) {
   let m = copia(model);
   m.pending = null;
   if (m.avui) m.avui.done.push({ resource: n.activity.resource, ...res });
-  if (hit) return ves(D, aplica(m, hit.effects, ctx), hit.to);
+  if (hit) return ves(D, aplica(m, res.font === "alumne" ? comHipotesi(hit.effects) : hit.effects, ctx), hit.to);
   // No condition holds: Maryam does not pretend to know what happened; the session closes and the plan stays.
   const nm = D.defaults.noMatch;
   if (!m.dema) m.dema = nm.tomorrow;

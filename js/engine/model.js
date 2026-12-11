@@ -33,7 +33,10 @@ export function skill(m, id) {
 
 /**
  * Applies the effects of one edge (an option or an activity result) to the model.
- * effects: { hyp, ev, calib, tomorrow, sessionMinutes, profile, feeling, challenge } — all optional.
+ * effects: { hyp, ev, tomorrow, sessionMinutes, profile, feeling, challenge } — all optional.
+ * Calibration (§5.1) is not an effect: when evidence arrives on a skill the student claimed to master (hyp "claims",
+ * set by «Jo sé resoldre aquesta equació» or a «domino» self-report), calib counts whether the claim held, and the
+ * claim is then cleared so that it counts only once.
  */
 export function aplica(model, effects, ctx) {
   const m = copia(model);
@@ -43,13 +46,14 @@ export function aplica(model, effects, ctx) {
     s.hyp = h;
     m.skills[id] = s;
   }
-  if ("calib" in e) {
-    m.calib.total += 1;
-    if (e.calib) m.calib.agree += 1;
-  }
   for (const [id, v] of Object.entries(e.ev || {})) {
     const s = skill(m, id);
     const [r, code] = v.split(":");
+    if (s.hyp === "claims") {
+      m.calib.total += 1;
+      if (r === "ok") m.calib.agree += 1;
+      s.hyp = null;
+    }
     s.ev.push(code ? { day: ctx.day, r, code } : { day: ctx.day, r });
     if (code) s.errs[code] = (s.errs[code] || 0) + 1;
     m.skills[id] = s;

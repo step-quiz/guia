@@ -63,7 +63,6 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         if (st === "gap" && !codes.has(code)) fail(`${where}: unknown error code ${code}`);
       }
       else if (k === "tomorrow") text(where + " tomorrow", v);
-      else if (k === "calib") { if (typeof v !== "boolean") fail(`${where}: calib must be true or false`); }
       else if (k === "sessionMinutes") { if (![15, 30, 45].includes(v)) fail(`${where}: sessionMinutes must be 15, 30 or 45`); }
       else if (k === "profile") { for (const p of Object.keys(v)) if (!["curs", "calc"].includes(p)) fail(`${where}: unknown profile field ${p}`); }
       else if (k === "challenge") { if (v !== "up") fail(`${where}: challenge must be "up"`); }
@@ -98,11 +97,10 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       const reach = closure(res.skills || []);
       for (const r of n.results || []) for (const s of Object.keys((r.effects || {}).ev || {}))
         if (!reach.has(s)) fail(`${id}: evidence on ${s}, but ${a.resource} works on ${(res.skills || []).join(", ")}`);
-      a.returns = res.returns; // used below; not part of the file
       if (!Array.isArray(n.results) || !n.results.length) fail(`${id}: an activity needs results`);
       (n.results || []).forEach((r, i) => {
         const w = r.when || {}, where = `${id} result ${i + 1}`;
-        if (a.returns) {
+        if (res.returns) {
           if ("answer" in w) fail(`${where}: «answer» is only for activities that do not return`);
           if ("code" in w && !codes.has(w.code)) fail(`${where}: unknown error code ${w.code}`);
           if ("score" in w && !(w.score.min >= 0 && w.score.min <= 1)) fail(`${where}: score.min must be in [0, 1]`);

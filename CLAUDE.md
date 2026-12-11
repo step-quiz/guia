@@ -34,9 +34,16 @@ repositori, si n'hi ha més avall, manen sobre aquestes quan diuen una altra cos
 gets one thing at a time: a short conversation, activities from the sibling sites, a short close. Memory lives in the
 browser, portable by a continuation code. Phase 1 has no AI; the code is built so that phase 2 can add it.
 
-**Read first:** `HANDOUT.md` (cold-start briefing: state, open work, next step), then `ARCHITECTURE.md` (design reference; status: draft 0, no code yet). `content/skills.json` is the skill
-graph of the prototype (algebraic language → linear equation → linear systems); `content/dialogs/primer-dia.json` is the
-first-day conversation, and `prototip/maqueta.html` is built from it (`python3 prototip/construeix.py`).
+**Read first:** `HANDOUT.md` (cold-start briefing: state, open work, next step), then `ARCHITECTURE.md` (design
+reference; the code is ground truth). The site is `index.html` + `css/` + `js/` (ES modules: serve it with
+`python3 -m http.server`); `content/skills.json` is the skill graph (algebraic language → linear equation → linear
+systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `prototip/maqueta.html` is built from it
+(`python3 prototip/construeix.py`).
+- **Versioning:** any change to a served `.js`/`.css` bumps `VERSIO` (`js/versio.js`), every `?v=` in `index.html` and
+  its footer «Versió N». `tests/ui.js` checks it.
+- **Student texts:** the dialog's in `content/dialogs/`, the screen's in `js/voice/templates.ca.js` (and the three
+  copies in `index.html` that must show without JavaScript). Every text Claude changes on its own goes to David's
+  «Per revisar» list (`HANDOUT.md` §4).
 
 - **Axioms:** never overwhelming (one question per screen); Maryam converses and routes, she never asks maths
   questions of her own: every measurement happens in a sibling site and comes back (`ARCHITECTURE.md` §3.3, §3.5);

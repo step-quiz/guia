@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "Error catalog of the tutor. 'nom' and 'desc' are internal; 'missatge' is shown to the student after a wrong option. 'repas' and 'cb' map the sibling sites' tags onto these codes, so results returned from those sites land in the same vocabulary.",
+  "note": "Error catalog of the tutor. 'nom' and 'desc' are internal; 'missatge' is student-facing: Maryam will say it when a sibling site returns this error (not used yet; return protocol, ARCHITECTURE.md §7). 'repas' and 'cb' map the sibling sites' tags onto these codes, so results returned from those sites land in the same vocabulary.",
   "errors": {
     "ENT_ORDRE_NEGATIUS": {
       "nom": "Ordre amb negatius",
