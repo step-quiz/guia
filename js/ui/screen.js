@@ -117,7 +117,8 @@ export function vistaHTML(v) {
         enllacos(enrere(v))
       );
     case "final":
-      return missatge(html(v.text)) + codi() + `<div class="opcions">${boto("unaMes", tx("unaMicaMes"))}</div>`;
+      // the end of the session: the code, then «see your achievements» first (David, 2026-12-11) and «another session»
+      return missatge(html(v.text)) + codi() + `<div class="opcions">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>`;
     case "codi":
       return codi() + `<div class="opcions">${boto("torna", tx("torna"))}</div>`;
     case "exits":

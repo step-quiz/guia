@@ -91,6 +91,7 @@ export const T = {
   noCopiat: "No l'he pogut copiar: selecciona'l i copia'l tu.",
   // The final screen: one more short session the same day (David, 2026-12-11)
   unaMicaMes: "Vull fer una altra sessió",
+  veureExits: "Mira els teus èxits",
   torna: "Torna",
   tincCodi: "Ja he parlat amb la Maryam en un altre ordinador",
   entraTitol: "Enganxa el codi que et va donar la Maryam",

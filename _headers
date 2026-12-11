@@ -4,3 +4,13 @@
 # left with a mix of old and new files (the JavaScript modules import each other without ?v=).
 /*
   Cache-Control: no-cache
+
+# JavaScript and CSS always go with ?v=<version> (index.html and analitzador.html: import maps, link and script tags;
+# tests/ui.js checks it). A new version is a new address, so these may be kept for good: no question to the server on
+# each visit (David, 2026-12-11: the first screen took 1.7 s on a phone). «!» drops the rule above for them.
+/js/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/css/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

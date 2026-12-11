@@ -263,7 +263,19 @@ function pinta(v, { focus = true } = {}) {
   if (mou) arrel.setAttribute("data-anim", "entra");
   else arrel.removeAttribute("data-anim");
   quiet = mou ? Date.now() + ENTRA_OPCIONS : 0;
-  arrel.innerHTML = vistaHTML(v);
+  // No blinks (David, 2026-12-11): Maryam's icon and name stay on screen from one turn to the next (the same node is
+  // kept); only what changes is drawn again.
+  const nou = document.createElement("div");
+  nou.innerHTML = vistaHTML(v);
+  const quiVell = arrel.querySelector(".maryam > .qui");
+  const quiNou = nou.querySelector(".maryam > .qui");
+  if (quiVell && quiNou) quiNou.replaceWith(quiVell);
+  arrel.toggleAttribute("data-mateixa", !!(quiVell && quiNou));
+  arrel.classList.remove("marxa");
+  arrel.replaceChildren(...nou.childNodes);
+  // An answer that appears under a still mouse is not «chosen»: no hover until the mouse moves (proposal of 2026-12-11)
+  arrel.classList.add("quiet-hover");
+  arrel.addEventListener("pointermove", () => arrel.classList.remove("quiet-hover"), { once: true });
   imant();
   if (v.tipus === "final" || v.tipus === "codi") ompleCodi(v);
   document.documentElement.setAttribute("data-llest", "1");
@@ -407,7 +419,7 @@ async function envia(form) {
 }
 
 // Buttons of the turn that leave with the choreography: the answers and «Ara no» (not links, the form or «Copia»).
-const SURTEN = new Set(["tria", "anat", "prova", "araNo", "comencem", "confirma", "torna", "continuaAqui", "unaMes"]);
+const SURTEN = new Set(["tria", "anat", "prova", "araNo", "comencem", "confirma", "torna", "continuaAqui", "unaMes", "exits"]);
 
 function clic(e) {
   if (!D || !model) return; // nothing to act on until the content and the model are there
@@ -421,10 +433,13 @@ function clic(e) {
   if (arrel.contains(el) && el.tagName === "BUTTON" && SURTEN.has(el.dataset.acc) && MOU()) {
     e.preventDefault();
     quiet = Infinity; // until the next screen
+    // The chosen answer looks chosen (a tint of the accent and a tick); the others go; then the whole turn (question
+    // and answer) leaves together, and Maryam's icon and name stay (proposal of 2026-12-11).
+    el.classList.add("triada");
     const altres = [...arrel.querySelectorAll(".opcio")].filter((o) => o !== el);
     for (const o of altres) o.classList.add("surt");
     const abans = altres.length ? SURT_ALTRES : 0;
-    setTimeout(() => el.classList.add(altres.length ? "surt-tria" : "surt-sola"), abans);
+    setTimeout(() => arrel.classList.add("marxa"), abans);
     setTimeout(() => {
       quiet = 0;
       acc(i);
@@ -564,14 +579,14 @@ async function comenca() {
     pinta({ tipus: "altra", retorn: passiva.retorn }, { focus: false });
   });
   try {
-    const [dlg, res, sk, er] = await Promise.all([
+    const [dlg, res, sk, er, calendari] = await Promise.all([
       json("content/dialogs/primer-dia.json"),
       json("content/resources.json"),
       json("content/skills.json"),
       json("content/errors.json"),
+      json("content/calendari.json").catch(() => null), // without it, Monday to Friday («Força»)
     ]);
-    // the school calendar, for the days of class in a row of «Força»: without it, Monday to Friday
-    cal = await json("content/calendari.json").catch(() => null);
+    cal = calendari;
     errs = er.errors;
     pausaConversa = res.pausaConversa;
     D = dlg;

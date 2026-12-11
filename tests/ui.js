@@ -133,6 +133,22 @@ module.exports = (async () => {
     recorre("js");
     for (const f of tots) assert.equal(mapa["/" + f], `/${f}?v=${VERSIO}`, f);
     assert.equal(Object.keys(mapa).length, tots.length, "el mapa té mòduls que no existeixen");
+    // every module is also preloaded at once (no waterfall of requests)
+    const pre = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
+    assert.deepEqual(pre.slice().sort(), Object.values(mapa).sort(), "modulepreload ≠ mapa");
+    // the analyser: its own map, with its modules too, and the same version
+    const an = fs.readFileSync(path.join(ROOT, "analitzador.html"), "utf8");
+    const mapaA = JSON.parse(an.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
+    const totsA = [];
+    const recorreA = (d) => {
+      for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
+        const r = d + "/" + f.name;
+        if (f.isDirectory()) recorreA(r); else if (f.name.endsWith(".js")) totsA.push(r);
+      }
+    };
+    recorreA("js");
+    for (const f of totsA) assert.equal(mapaA["/" + f], `/${f}?v=${VERSIO}`, "analitzador: " + f);
+    assert.ok(an.includes(`js/analisi/pagina.js?v=${VERSIO}"`) && an.includes(`css/analitzador.css?v=${VERSIO}"`), "analitzador: ?v=");
   });
 
   check("els 16 colors de l'alumne", () => {

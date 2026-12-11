@@ -108,10 +108,21 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 .opcio.primari { justify-content: center; text-align: center; background: var(--v); border-color: var(--primary-edge); color: #FFFFFF; font-weight: 500; }
+.opcio { transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease; }
+.opcio::after { transition: background-color .18s ease; }
 .opcio:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: #666666; color: #FFFFFF; }
 .opcio:hover::after { background: #FFFFFF; }
+/* a new turn: no hover under a still mouse (js/app.js removes .quiet-hover on the first move) */
+#torn.quiet-hover .opcio:not(.primari):hover { border-color: var(--line); box-shadow: none; background: var(--card); color: var(--ink); }
+#torn.quiet-hover .opcio:not(.primari):hover::after { background: var(--chev); }
+/* the chosen answer: a tint of the accent and a tick instead of the chevron (no dark block) */
+#torn .opcio.triada, #torn .opcio.triada:hover { background: color-mix(in srgb, var(--v) 14%, var(--card)); color: var(--ink);
+  border-color: var(--v); box-shadow: 0 0 0 1.5px var(--v); }
+#torn .opcio.triada::after { background: var(--v);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 .enllac:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); color: var(--ink); }
-.opcio.primari:hover { background: #666666; color: #FFFFFF; }
+.opcio.primari:hover { background: var(--v); color: #FFFFFF; filter: brightness(0.86); } /* «Som-hi»: only darker, never grey */
 :focus-visible { outline: 3px solid var(--frame); outline-offset: 3px; }
 hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4px 0; }
 .enllacos { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
@@ -223,11 +234,13 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 /* Turn choreography (TODO A). js/app.js sets data-anim on #torn only when motion is allowed. */
 @keyframes guia-entra { from { opacity: 0; } to { opacity: 1; } }
 @keyframes guia-surt { from { opacity: 1; } to { opacity: 0; } }
-#torn[data-anim="entra"] .qui, #torn[data-anim="entra"] .text { animation: guia-entra .4s ease-out both; }
-#torn[data-anim="entra"] > :not(.maryam) { animation: guia-entra .4s ease-out .9s both; }
-#torn .surt { animation: guia-surt .6s ease-in both; pointer-events: none; }
-#torn .surt-tria { animation: guia-surt .3s ease-in both; pointer-events: none; }
-#torn .surt-sola { animation: guia-surt .3s ease-in both; pointer-events: none; }
+#torn[data-anim="entra"]:not([data-mateixa]) .qui, #torn[data-anim="entra"] .text { animation: guia-entra .4s ease-out both; }
+#torn[data-anim="entra"] > :not(.maryam) { animation: guia-entra-amunt .4s ease-out .9s both; }
+@keyframes guia-entra-amunt { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes guia-surt-avall { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(4px); } }
+#torn .surt { animation: guia-surt-avall .6s ease-in both; pointer-events: none; }
+/* the whole turn leaves together (0.3 s): the question and the chosen answer; Maryam's icon and name stay */
+#torn.marxa > :not(.maryam), #torn.marxa .maryam > :not(.qui) { animation: guia-surt .3s ease-in both; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 @media (max-width: 520px) {
