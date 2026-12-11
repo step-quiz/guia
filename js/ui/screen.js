@@ -62,25 +62,26 @@ function evolucio(v) {
   const { aconseguits, objectiu } = v.exits;
   const icona = (tipus) => icones[TIPUS.indexOf(tipus)];
   const ic = (tipus) => `<span class="ic" aria-hidden="true">${id === "manga" ? `<span class="b">${icona(tipus)}</span>` : icona(tipus)}</span>`;
+  // tx(): the template escaped, then its {vars} filled (omple escapes them): already HTML, not escaped again
   const det = (a) => {
-    if (a.tipus === "forca") return a.n ? omple(T.exForcaAra, { n: a.n }) : omple(T.exForcaRecord, { n: a.record });
-    if (a.tipus === "victoria") return omple(T.exVictoria, { n: a.n });
-    if (a.tipus === "superacio") return omple(T.exSuperacio, { error: v.nomError || a.codi });
-    if (a.tipus === "esforc") return omple(T.exEsforc, { min: a.min, max: a.max });
+    if (a.tipus === "forca") return a.n ? tx("exForcaAra", { n: a.n }) : tx("exForcaRecord", { n: a.record });
+    if (a.tipus === "victoria") return tx("exVictoria", { n: a.n });
+    if (a.tipus === "superacio") return tx("exSuperacio", { error: v.nomError || a.codi });
+    if (a.tipus === "esforc") return tx("exEsforc", { min: a.min, max: a.max });
     return "";
   };
-  const item = (a) => `<li>${ic(a.tipus)}<div><p class="nom">${esc(T["ex_" + a.tipus])}</p><p class="det">${esc(det(a))}</p></div></li>`;
+  const item = (a) => `<li>${ic(a.tipus)}<div><p class="nom">${esc(T["ex_" + a.tipus])}</p><p class="det">${det(a)}</p></div></li>`;
   const pct = Math.round((100 * objectiu.fet) / objectiu.total);
   const cami =
     `<li class="cami">${ic("objectiu")}<div><p class="nom">${esc(T.ex_objectiu)}</p>` +
-    `<p class="det">${esc(omple(T.exObjectiu, { t: objectiu.total }))}</p>` +
-    `<p class="det prog">${esc(omple(T.exProgres, { fet: objectiu.fet, t: objectiu.total }))}</p>` +
+    `<p class="det">${tx("exObjectiu", { t: objectiu.total })}</p>` +
+    `<p class="det prog">${tx("exProgres", { fet: objectiu.fet, t: objectiu.total })}</p>` +
     `<div class="barra" role="img" aria-label="${pct}%"><i style="--fet:${pct}%"></i></div></div></li>`;
   const titol = id === "videojocs" ? "&gt; " + esc(T.exTitol) : id === "manga" ? esc(T.exTitol.toUpperCase()) : esc(T.exTitol);
-  const sub = T["sub_" + id] ? omple(T["sub_" + id], { n: aconseguits.length }) : "";
+  const sub = T["sub_" + id] ? tx("sub_" + id, { n: aconseguits.length, curs: v.curs || "" }) : "";
   return (
     `<section class="ex ${cls}" aria-labelledby="ex-titol"><header><h2 class="tt" id="ex-titol">${titol}</h2>` +
-    (sub ? `<p class="st">${esc(sub)}</p>` : "") +
+    (sub ? `<p class="st">${sub}</p>` : "") +
     `</header>` +
     (aconseguits.length ? "" : `<p class="buit">${esc(T.exBuit)}</p>`) +
     `<ol>${aconseguits.map(item).join("")}${cami}</ol></section>`

@@ -67,10 +67,22 @@ let tornada = null; // the view to come back to from «El meu codi», the code f
 let tk = null; // the token of the activity on screen, before it is opened
 let obrint = false; // «Som-hi» was just clicked: a second click must not note the activity twice
 
+// The server's clock (the official time, David): every answer of our own server carries it (the Date header). Only
+// the school year of «Esports» is taken from it («2026-27»); without it, this computer's clock.
+let desfase = 0;
 async function json(nom) {
   const r = await fetch(nom, { cache: "no-cache" });
   if (!r.ok) throw new Error(`${nom}: ${r.status}`);
+  const d = Date.parse(r.headers.get("Date") || "");
+  if (Number.isFinite(d)) desfase = d - Date.now();
   return r.json();
+}
+
+/** The school year, «2026-27»: from September it is the new one. */
+export function cursEscolar(ara = Date.now() + desfase) {
+  const t = new Date(ara);
+  const inici = t.getMonth() >= 8 ? t.getFullYear() : t.getFullYear() - 1;
+  return `${inici}-${String((inici + 1) % 100).padStart(2, "0")}`;
 }
 
 function memoria() {
@@ -430,7 +442,7 @@ const DISCRETA_MS = 10000; // then the header dims (css/guia.css .discreta)
 function vistaExits() {
   const e = exits(model, { cal, R, errors: errs, pausaConversa, avui: avui() });
   const sup = e.aconseguits.find((a) => a.tipus === "superacio");
-  return { tipus: "exits", exits: e, estetica: llegeixEstetica(LS), nomError: sup && errs[sup.codi] ? errs[sup.codi].nom : null };
+  return { tipus: "exits", exits: e, estetica: llegeixEstetica(LS), nomError: sup && errs[sup.codi] ? errs[sup.codi].alumne || errs[sup.codi].nom : null, curs: cursEscolar() };
 }
 
 // The chosen avatar's icon, soft, at the right of «TOP-Mates» (David, 2026-12-11)

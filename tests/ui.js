@@ -51,7 +51,7 @@ module.exports = (async () => {
     { tipus: "espera", label: "Llibre", href: "https://llibre.step-quiz.net/2eso.html#ud4", returns: false, opcions: [{ text: "Ho he fet" }], prova: null, enrere: false },
     { tipus: "final", text: "Gràcies! La propera sessió treballarem x." },
     { tipus: "codi" },
-    { tipus: "exits", estetica: "manga", nomError: "Signe en passar", exits: { aconseguits: [{ tipus: "forca", n: 3 }, { tipus: "victoria", n: 9 }, { tipus: "superacio", codi: "X" }, { tipus: "esforc", min: 37, max: 12 }], objectiu: { tipus: "objectiu", fet: 3, total: 5 } } },
+    { tipus: "exits", estetica: "esports", curs: "2026-27", nomError: "passar a l'altre costat <b>", exits: { aconseguits: [{ tipus: "forca", n: 3 }, { tipus: "victoria", n: 9 }, { tipus: "superacio", codi: "X" }, { tipus: "esforc", min: 37, max: 12 }], objectiu: { tipus: "objectiu", fet: 3, total: 5 } } },
     { tipus: "exits", estetica: "videojocs", exits: { aconseguits: [], objectiu: { tipus: "objectiu", fet: 0, total: 3 } } },
     { tipus: "entraCodi" },
     ...["curt", "lletres", "versio", "illegible", "equivocat"].map((error) => ({ tipus: "entraCodi", error, valor: "abc\"<" })),
@@ -66,6 +66,7 @@ module.exports = (async () => {
       const h = vistaHTML(v);
       if (/undefined|NaN|\{\w+\}|\[object/.test(h)) throw new Error(`${v.tipus}: ${h.slice(0, 200)}`);
       if (/<b>|<amb>|"</.test(h)) throw new Error(`${v.tipus}: un valor no s'ha escapat`);
+      if (/&amp;(#\d+|[a-z]+);/.test(h)) throw new Error(`${v.tipus}: un valor s'ha escapat dues vegades`);
       if (!/id="missatge"|class="codi"/.test(h)) throw new Error(`${v.tipus}: no hi ha missatge de la Maryam`);
     }
     assert.throws(() => vistaHTML({ tipus: "inventada" }));
@@ -115,6 +116,23 @@ module.exports = (async () => {
     assert.strictEqual(L.adreca({ url: "https://a.net/x.html", returns: true }, t), "https://a.net/x.html?guia=0123Z0ZZ");
     assert.strictEqual(L.adreca({ url: "https://a.net/x.html?f=5#b", returns: true }, t), "https://a.net/x.html?f=5&guia=0123Z0ZZ#b");
     assert.strictEqual(L.adreca({ url: "https://llibre.net/2eso.html#ud4", returns: false }, t), "https://llibre.net/2eso.html#ud4");
+  });
+
+  check("el mapa d'importacions: tots els mòduls, amb la versió d'ara", () => {
+    const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+    const m = html.match(/<script type="importmap">([\s\S]*?)<\/script>/);
+    assert.ok(m, "falta el mapa d'importacions");
+    const mapa = JSON.parse(m[1]).imports;
+    const tots = [];
+    const recorre = (d) => {
+      for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
+        const r = d + "/" + f.name;
+        if (f.isDirectory()) { if (r !== "js/analisi") recorre(r); } else if (f.name.endsWith(".js")) tots.push(r);
+      }
+    };
+    recorre("js");
+    for (const f of tots) assert.equal(mapa["/" + f], `/${f}?v=${VERSIO}`, f);
+    assert.equal(Object.keys(mapa).length, tots.length, "el mapa té mòduls que no existeixen");
   });
 
   check("els 16 colors de l'alumne", () => {

@@ -6,8 +6,8 @@
 <title>TOP-Mates</title>
 <meta name="description" content="La Maryam t'acompanya a practicar matemàtiques: cada dia, una cosa cada vegada, amb les activitats de Step Quiz.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%236D28D9' stroke='%23111014' stroke-width='1.5'/%3E%3Cpath d='M5.5 8.7H17.6V16.3Q17.6 19.6 14.2 19M11.4 4.2V9.8Q10.9 15.9 5 19.2' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="css/guia.css?v=18">
-<link rel="stylesheet" href="css/exits.css?v=18">
+<link rel="stylesheet" href="css/guia.css?v=19">
+<link rel="stylesheet" href="css/exits.css?v=19">
 <script>
   // The student's colour (js/ui/colors.js), before the first paint: only a #RRGGBB value is ever applied.
   try {
@@ -15,17 +15,57 @@
     if (/^#[0-9A-F]{6}$/i.test(c || "")) document.documentElement.style.setProperty("--v", c);
   } catch (e) {}
 </script>
+<script type="importmap">
+{
+ "imports": {
+  "/js/app.js": "/js/app.js?v=19",
+  "/js/engine/conversation.js": "/js/engine/conversation.js?v=19",
+  "/js/engine/exits.js": "/js/engine/exits.js?v=19",
+  "/js/engine/mastery.js": "/js/engine/mastery.js?v=19",
+  "/js/engine/model.js": "/js/engine/model.js?v=19",
+  "/js/engine/temps.js": "/js/engine/temps.js?v=19",
+  "/js/io/codec.js": "/js/io/codec.js?v=19",
+  "/js/io/codiric.js": "/js/io/codiric.js?v=19",
+  "/js/io/launch.js": "/js/io/launch.js?v=19",
+  "/js/io/rellotge.js": "/js/io/rellotge.js?v=19",
+  "/js/io/retorn.js": "/js/io/retorn.js?v=19",
+  "/js/io/store.js": "/js/io/store.js?v=19",
+  "/js/ui/colors.js": "/js/ui/colors.js?v=19",
+  "/js/ui/estetiques.js": "/js/ui/estetiques.js?v=19",
+  "/js/ui/screen.js": "/js/ui/screen.js?v=19",
+  "/js/versio.js": "/js/versio.js?v=19",
+  "/js/voice/narrator.js": "/js/voice/narrator.js?v=19",
+  "/js/voice/templates.ca.js": "/js/voice/templates.ca.js?v=19"
+ }
+}
+</script>
+<script>
+  // The import map above (David's phone, 2026-12-11): every module of the page, with this version's ?v=, so that a
+  // browser can never mix modules of two versions (an old cached module that lacks an export stops the whole page
+  // at «Un moment…»). tests/ui.js checks that it lists every module and the current version. Browsers without import
+  // maps just ignore it (the no-cache header of _headers still applies).
+  window.__errors = [];
+  window.addEventListener("error", function (ev) {
+    window.__errors.push(String(ev.message || (ev.target && ev.target.src) || "error"));
+  }, true);
+</script>
 <script>
   // If the page has not drawn its first screen after a while (a file that did not load, an error), say so instead
   // of leaving it blank. js/app.js marks <html data-llest> when it draws.
   setTimeout(function () {
     if (!document.documentElement.hasAttribute("data-llest")) {
       var e = document.getElementById("vigia");
-      if (e) e.hidden = false;
+      if (!e) return;
+      e.hidden = false;
+      // what failed, in one short line, for the teacher (and «Torna a carregar» fetches every file again)
+      var d = document.getElementById("vigia-detall");
+      if (d && window.__errors.length) d.textContent = window.__errors.slice(-1)[0].slice(0, 160);
+      var c = document.getElementById("carregant");
+      if (c) c.hidden = true;
     }
-  }, 10000);
+  }, 6000);
 </script>
-<script type="module" src="js/app.js?v=18"></script>
+<script type="module" src="js/app.js?v=19"></script>
 <script nomodule>
   document.addEventListener("DOMContentLoaded", function () {
     document.getElementById("antic").hidden = false;
@@ -36,15 +76,16 @@
 <body>
 <header class="cap"><div class="bandera"><span class="bandera-icona" aria-hidden="true">🌱</span><span class="marca">TOP-Mates</span></div><span class="avatar-cap mini" id="avatar-cap" aria-hidden="true"></span></header>
 <p class="avis" id="avis" role="status" hidden></p>
-<main id="torn"><p class="carregant">Un moment…</p></main>
-<p class="avis" id="vigia" role="alert" hidden>La pàgina no s'ha pogut carregar bé. Torna-la a carregar; si continua igual, avisa el teu professor.</p>
+<main id="torn"><p class="carregant" id="carregant">Un moment…</p></main>
+<div class="avis" id="vigia" role="alert" hidden><p>La pàgina no s'ha pogut carregar bé. Torna-la a carregar; si continua igual, avisa el teu professor.</p>
+  <p><button type="button" class="enllac" onclick="location.reload()">Torna a carregar</button></p><p class="detall" id="vigia-detall"></p></div>
 <p class="avis" id="antic" role="alert" hidden>Aquest navegador és massa antic per parlar amb la Maryam. Prova-ho amb un altre navegador actualitzat.</p>
 <noscript><p class="avis">Per parlar amb la Maryam cal que el navegador tingui el JavaScript activat.</p></noscript>
 <footer class="peu">
   <!-- One menu (David, 2026-12-11): ☰ unfolds and folds everything; two groups; Color and Estil open their choices
        below, one at a time. Texts are filled from templates.ca.js by js/app.js (these are the same, for no-JS). -->
   <button type="button" class="enllac menu" data-acc="menu" aria-expanded="false" aria-controls="menu"><svg class="hamb" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="nom-menu">Menú</span></button>
-  <span class="versio">Versió 18</span>
+  <span class="versio">Versió 19</span>
   <div class="menu-cos" id="menu" hidden>
     <div class="grup" role="group" aria-labelledby="g-feina">
       <p class="grup-nom" id="g-feina">La meva feina</p>

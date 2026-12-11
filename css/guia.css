@@ -79,6 +79,7 @@ body::before { content: ""; display: block; height: 6px; background: var(--bar);
 main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .avis { margin-top: 12px; margin-bottom: 0; padding: 10px 14px; border-radius: 12px; background: var(--card); color: var(--ink); font-size: var(--f-secundari); border: 2px solid var(--line); }
 .avis[hidden] { display: none; }
+.avis p { margin: 0 0 6px; }
 .carregant { color: var(--mut); }
 
 /* Maryam's turn: the icon and her name, then her words, large */
