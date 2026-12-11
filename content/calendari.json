@@ -1,0 +1,12 @@
+{
+  "_doc": "School calendar of the course, for the rich code (regularity counts school days only). Source: David, 2026-12-11 (text + the Generalitat poster for 2026-2027). Dates are inclusive, ISO yyyy-mm-dd. «festius» and «lliureEleccio» read from the poster and confirmed by David on 2026-12-11 (lliure elecció = his school's 4 days; 2027-05-14, marked on the poster, is a school day at his school).",
+  "curs": "2026-2027",
+  "inici": "2026-09-08",
+  "fi": "2027-06-21",
+  "vacances": [
+    { "nom": "Nadal", "des": "2026-12-22", "fins": "2027-01-07" },
+    { "nom": "Setmana Santa", "des": "2027-03-20", "fins": "2027-03-29" }
+  ],
+  "festius": ["2026-09-11", "2026-10-12", "2026-12-08"],
+  "lliureEleccio": ["2026-10-30", "2026-12-07", "2027-02-08", "2027-05-17"]
+}

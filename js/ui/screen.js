@@ -5,7 +5,7 @@
  *
  * Views: carregant · error {detall} · torn {text, opcions[{text, apart}], enrere, tincCodi}
  *        activitat {text, label, href, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
- *        final {text, codi} · codi {codi} · entraCodi {error, valor} · benvinguda {dema} · segur
+ *        final {text} · codi {} · entraCodi {error, valor} · benvinguda {dema} · segur
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html() (marks, escaping); templates through tx() (escaped, {vars} filled).
  */
@@ -44,10 +44,14 @@ const obre = (acc, href, text) =>
   `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}" target="_blank" rel="opener">` +
   `${text} <span aria-hidden="true">↗</span><span class="sr"> ${tx("pestanyaNova")}</span></a>`;
 
-const codi = (valor) =>
+// The code (version 2, js/io/codiric.js) is long and never shown (decision A1): only «Copia el codi». It is made
+// after the view is drawn (it takes a few ms); js/app.js fills #codi and enables the button. #codi becomes visible
+// only if the browser refuses to copy, so that the student can select it and copy it by hand.
+const codi = () =>
   `<section class="codi" aria-labelledby="codi-titol"><h2 id="codi-titol">${tx("codiTitol")}</h2>` +
-  `<p>${tx("codiExplica")}</p><p class="valor" id="codi">${esc(valor)}</p>` +
-  `${boto("copia", tx("copia"))}<p class="estat" id="copiat" role="status"></p></section>`;
+  `<p>${tx("codiExplica")}</p><textarea class="valor" id="codi" readonly hidden aria-label="${tx("codiTitol")}"></textarea>` +
+  `<button type="button" class="opcio" data-acc="copia" id="copia" disabled>${tx("copia")}</button>` +
+  `<p class="estat" id="copiat" role="status"></p></section>`;
 
 export function vistaHTML(v) {
   switch (v.tipus) {
@@ -78,9 +82,9 @@ export function vistaHTML(v) {
         enllacos(enrere(v))
       );
     case "final":
-      return missatge(html(v.text)) + codi(v.codi);
+      return missatge(html(v.text)) + codi() + `<div class="opcions">${boto("unaMes", tx("unaMicaMes"))}</div>`;
     case "codi":
-      return codi(v.codi) + `<div class="opcions">${boto("torna", tx("torna"))}</div>`;
+      return codi() + `<div class="opcions">${boto("torna", tx("torna"))}</div>`;
     case "entraCodi":
       return (
         missatge(tx("entraTitol")) +

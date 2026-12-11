@@ -60,7 +60,8 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
 
 js/io/                                                     ← side effects, thin
   store.js           localStorage, versioned key, try/catch, quota handling                [done]
-  codec.js           continuation code encode/decode [A4] (pure)                          [done]
+  codec.js           continuation code, version 1 (short; still read) [A4] (pure)          [done]
+  codiric.js         the rich code, version 2: everything, copy-paste only (§8.2)           [done]
   launch.js          activity address + token (guia=) from resources.json                 [done]
   retorn.js          reads, checks and translates what a sibling sends back (§7) (pure)    [done]
   rellotge.js        a page's clock: visible time and pauses (§7.3) (pure)                [done]
@@ -497,6 +498,26 @@ appended at the end (version 2 appended `noTime.tomorrow`: the 18 plans of versi
 against the version-1 codec). Editing a phrase is fine; removing or reordering one changes old codes' plan, which
 then falls back to none. The same code
 will later feed the teacher analyser [P2].
+
+### 8.2 The rich code (version 2, `js/io/codiric.js`; David's decision A1 of 2026-12-11)
+
+Since version 12 the page makes only rich codes; short version-1 codes are still accepted when pasted.
+
+- **What:** the whole model except a conversation halfway (`convo`), an opened activity (`pending`) and an
+  unfinished `avui`: profile, goal, every skill with all its evidence, calibration, `dema`, and **every session**
+  with what each activity returned (questions, the sibling's active time and pauses, Maryam's own clock).
+- **Form:** `TM2.` + base64url(deflate(JSON `{v: 2, m}`)). zlib's Adler-32 catches damage; any change of one
+  character is refused (`tests/codiric.mjs`). Questions travel as arrays `[encert, intents, ajuda, segons, errors,
+  id, codis]`; `bona` is worked out again on reading (`retorn.bona`), so a change of `INTENTS_BONA` re-reads all history.
+- **Size:** a whole course (179 school days × 3 activities × 10 questions, random data) ≈ 37–43 KB.
+- **On screen:** never shown (A1). The final view and «El meu codi» show «Copia el codi», enabled once the code is
+  made (async `CompressionStream`); the code is shown, selected, only if the browser refuses to copy.
+- **Pasting:** `envia` sends `TM2.…` to `descodificaRic` (spaces, line breaks and a lower-case prefix forgiven), any
+  other text to version 1's `descodifica`. A code from a newer Maryam → `T.codi_versio`.
+- **Readers:** this page, the teacher's analyser and «Èxits» (next steps). The school calendar for the regularity
+  measures is `content/calendari.json` (2026-2027, confirmed by David: 179 school days).
+- **«Vull fer una mica més»** (final view, David 2026-12-11): `C.inicia` again the same day; each session is kept in
+  `sessions`. Regularity counts days, not sessions; active time adds up.
 
 ## 9. Phase 2 hooks (AI) [P4]
 

@@ -161,7 +161,7 @@ analyser, «Èxits aconseguits», the planner, review and epochs.
    «Mira com es resol» instead; no question counts promised for `repas`.
 3. In three parts, delivered one by one (David approved 2026-12-10):
    1. ~~The pure engine (`js/engine/`)~~ (done: conversation, model, mastery; `defaults.noMatch` added to the dialog).
-   2. ~~Storage (`js/io/store.js`) and the continuation code (`js/io/codec.js`)~~ (done).
+   2. ~~Storage (`js/io/store.js`) and the continuation code (`js/io/codec.js`)~~ (done). **Rich code (version 2, `js/io/codiric.js`, ARCHITECTURE §8.2): done in page version 12**, with «Vull fer una mica més» and `content/calendari.json`. Next: the analyser, then «Èxits» (design: artifact https://claude.ai/artifact/1qj5ENNe4b3t5co4np7Aa7, slug `06cda11b-c8f1-4b57-bc51-6e039ed94a84`, db `revisio/*` and `replica/*`: all six aesthetics kept; five kinds Força, Victòria, Superació, Esforç, Objectiu; sports icons only for sports).
    3. ~~The screen (`index.html`)~~ (done, with a preview artifact). Until step 4, the student says how an activity
       went (`font: "alumne"`, kept as hypotheses).
    Review of step 3 (§4b): decisions applied (version 2); still open, David's pass over its sentences.

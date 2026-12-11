@@ -53,14 +53,16 @@ export const T = {
 
   // The continuation code
   codiTitol: "El teu codi",
-  codiExplica: "Si un altre dia fas servir un altre ordinador, escriu-hi aquest codi i continuarem on ho hem deixat.",
+  codiExplica: "Si un altre dia fas servir un altre ordinador, copia aquest codi i guarda'l (en un document o en un correu). Allà, enganxa'l i continuarem on ho hem deixat.",
   copia: "Copia el codi",
   copiat: "Copiat!",
   noCopiat: "No l'he pogut copiar: selecciona'l i copia'l tu.",
+  // The final screen: one more short session the same day (David, 2026-12-11)
+  unaMicaMes: "Vull fer una mica més",
   torna: "Torna",
   tincCodi: "Ja he parlat amb la Maryam en un altre ordinador",
-  entraTitol: "Escriu el codi que et va donar la Maryam.",
-  entraAjuda: "Són lletres i xifres en grups de quatre, com ara 0640-001G-2NW8…",
+  entraTitol: "Enganxa el codi que et va donar la Maryam.",
+  entraAjuda: "És un text llarg que comença per TM2. Enganxa'l sencer.",
   continua: "Continua",
   codi_curt: "Aquest codi és massa curt. Copia'l sencer.",
   codi_lletres: "Aquest codi té lletres que no hi poden ser. Revisa'l.",

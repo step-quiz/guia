@@ -18,7 +18,8 @@
 import { nouModel } from "./engine/model.js";
 import * as C from "./engine/conversation.js";
 import { creaStore } from "./io/store.js";
-import { catalogue, codifica, descodifica } from "./io/codec.js";
+import { catalogue, descodifica } from "./io/codec.js";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js";
 import { adreca, token } from "./io/launch.js";
 import { index, llegeix, tradueix } from "./io/retorn.js";
 import { creaRellotge, suma } from "./io/rellotge.js";
@@ -157,7 +158,7 @@ function actual() {
   const it = C.torn(D, R, model);
   const enrere = hist.length > 0;
   if (it.t === "end") {
-    if (model.avui && model.avui.day === avui()) return { tipus: "final", text: it.text, codi: codifica(model, cat) };
+    if (model.avui && model.avui.day === avui()) return { tipus: "final", text: it.text };
     return { tipus: "benvinguda", dema: model.dema };
   }
   if (it.t === "activity") {
@@ -194,6 +195,20 @@ const SURT_TRIADA = 1200;
 const SURT_SOLA = 600; // the only option of the turn
 let quiet = 0; // until when (ms) clicks inside the turn are ignored
 
+// The rich code (js/io/codiric.js) is made after the view is drawn; «Copia el codi» waits for it.
+function ompleCodi(v) {
+  codificaRic(model).then(
+    (c) => {
+      if (vista !== v) return; // the student has already moved on
+      document.getElementById("codi").value = c;
+      document.getElementById("copia").disabled = false;
+    },
+    () => {
+      if (vista === v) document.getElementById("copiat").textContent = T.noCopiat;
+    }
+  );
+}
+
 function pinta(v, { focus = true } = {}) {
   vista = v;
   const mou = MOU();
@@ -201,6 +216,7 @@ function pinta(v, { focus = true } = {}) {
   else arrel.removeAttribute("data-anim");
   quiet = mou ? Date.now() + ENTRA_OPCIONS : 0;
   arrel.innerHTML = vistaHTML(v);
+  if (v.tipus === "final" || v.tipus === "codi") ompleCodi(v);
   document.documentElement.setAttribute("data-llest", "1");
   if (focus) {
     const m = document.getElementById("entrada") || document.getElementById("missatge");
@@ -255,7 +271,7 @@ const ACCIONS = {
   },
   elMeuCodi: () => {
     if (!["codi", "entraCodi", "segur"].includes(vista.tipus)) tornada = vista;
-    pinta({ tipus: "codi", codi: codifica(model, cat) });
+    pinta({ tipus: "codi" });
   },
   deNou: () => {
     if (!["codi", "entraCodi", "segur"].includes(vista.tipus)) tornada = vista;
@@ -281,16 +297,18 @@ const ACCIONS = {
     pinta(actual());
   },
   comencem: () => pas((m) => C.inicia(D, m, ctx())),
+  unaMes: () => pas((m) => C.inicia(D, m, ctx())), // one more session the same day: a new «avui»
   copia: () => {
-    const valor = document.getElementById("codi").textContent;
+    const caixa = document.getElementById("codi");
+    const valor = caixa.value;
+    if (!valor) return;
     const estat = document.getElementById("copiat");
     const mal = () => {
+      // the only time the code is seen: the browser would not copy it, so the student selects it
       estat.textContent = T.noCopiat;
-      const sel = window.getSelection();
-      const rang = document.createRange();
-      rang.selectNodeContents(document.getElementById("codi"));
-      sel.removeAllRanges();
-      sel.addRange(rang);
+      caixa.hidden = false;
+      caixa.focus();
+      caixa.select();
     };
     try {
       navigator.clipboard.writeText(valor).then(() => (estat.textContent = T.copiat), mal);
@@ -300,11 +318,13 @@ const ACCIONS = {
   },
 };
 
-function envia(form) {
+async function envia(form) {
   if (passiva) return;
   const valor = form.elements.codi.value;
-  const r = descodifica(valor, cat, nouModel);
-  if (r.error) return pinta({ tipus: "entraCodi", error: r.error, valor });
+  // a rich code (TM2.…, version 2) or a short one of version 1, which still works
+  const r = esRic(valor) ? await descodificaRic(valor, nouModel) : descodifica(valor, cat, nouModel);
+  if (passiva) return;
+  if (r.error) return pinta({ tipus: "entraCodi", error: r.error, valor: esRic(valor) ? "" : valor });
   reclama(false);
   model = r.model;
   hist = [];
@@ -315,7 +335,7 @@ function envia(form) {
 }
 
 // Buttons of the turn that leave with the choreography: the answers and «Ara no» (not links, the form or «Copia»).
-const SURTEN = new Set(["tria", "anat", "prova", "araNo", "comencem", "confirma", "torna", "continuaAqui"]);
+const SURTEN = new Set(["tria", "anat", "prova", "araNo", "comencem", "confirma", "torna", "continuaAqui", "unaMes"]);
 
 function clic(e) {
   if (!D || !model) return; // nothing to act on until the content and the model are there

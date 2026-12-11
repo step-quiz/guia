@@ -136,6 +136,8 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   color: var(--ink); background: var(--bg); padding: 10px 12px; border-radius: 10px; overflow-wrap: anywhere; user-select: all;
 }
 .codi .opcio { justify-content: center; text-align: center; }
+.codi textarea.valor { display: block; width: 100%; min-height: 7em; margin: 0 0 12px; border: 0; resize: vertical; font-size: 14px; font-weight: 400; letter-spacing: 0; }
+.codi textarea.valor[hidden] { display: none; }
 .estat { min-height: 1.4em; margin: 8px 0 0 !important; color: var(--ok) !important; font-weight: 500; }
 .codi + .opcions { margin-top: 14px; }
 
