@@ -236,7 +236,8 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
               challengeUp },                              // appended to the plan after effect challenge: "up"
   nodes: { "<id>": {
     type: "say" | "choose" | "self" | "activity" | "end",
-    text,                                   // Maryam's words; marks \n (line break), \b…\b (bold), \u…\u (underline);
+    text,                                   // Maryam's words; marks \n (line break), \b…\b (bold), \u…\u (underline),
+                                            // \m…\m (maths on squared paper, span.quad; version 23);
                                             // in the end node, {dema} = tomorrow's plan
     skill,                                  // self only: the skill the self-report is about
     options: [{ text, to, apart?, report?, effects? }],   // say: 1; choose/self: 2–5; self: report ∈ domino/oblidat/no_entes/mai
@@ -362,7 +363,7 @@ improved is planned (intent `summary`).
 ## 6. Engine output: intents
 
 The engine only emits intents; narrator and UI render them. This is the seam for phase 2. Implemented
-(`conversation.js` `torn()`); in phase 1 the text comes from the dialog, marks (`\n`, `\b`, `\u`) included, and
+(`conversation.js` `torn()`); in phase 1 the text comes from the dialog, marks (`\n`, `\b`, `\u`, `\m`) included, and
 `{dema}` is already substituted:
 
 ```

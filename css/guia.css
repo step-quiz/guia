@@ -92,6 +92,23 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .text { margin: 14px 0 0; font-size: var(--f-conversa); line-height: 1.38; font-weight: 400; letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .text strong, .text b { font-weight: 600; }
 .text:focus { outline: none; }
+/* Maths on squared paper (the \m mark, js/voice/narrator.js), after the notebook of step-quiz/errades: white paper,
+   a 12 px pale-blue grid, blue ink, Patrick Hand (OFL, vendor/fonts). Inline, so the sentence keeps its place; a
+   line of its own when the text puts it on one. Dark mode: dark paper, the grid barely visible, light-blue ink. */
+@font-face { font-family: "Patrick Hand"; font-style: normal; font-weight: 400; font-display: swap; size-adjust: 115%;
+  src: url("../vendor/fonts/patrick-hand-latin-400-normal.woff2") format("woff2"); }
+:root { --quad-paper: #FFFFFF; --quad-linia: #E2EBF7; --quad-vora: #D4DAE6; --quad-tinta: #1F2F86; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --quad-paper: #1B2030; --quad-linia: rgba(150, 170, 230, 0.16); --quad-vora: #3A4258; --quad-tinta: #C7D2FF; } }
+:root[data-theme="dark"] { --quad-paper: #1B2030; --quad-linia: rgba(150, 170, 230, 0.16); --quad-vora: #3A4258; --quad-tinta: #C7D2FF; }
+.quad {
+  display: inline-block; padding: 0.05em 0.5em; margin: 0.08em 0; border: 1px solid var(--quad-vora); border-radius: 6px;
+  background:
+    linear-gradient(var(--quad-linia) 1px, transparent 1px) -1px -1px / 12px 12px,
+    linear-gradient(90deg, var(--quad-linia) 1px, transparent 1px) -1px -1px / 12px 12px,
+    var(--quad-paper);
+  color: var(--quad-tinta); font-family: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive;
+  font-size: 1.12em; line-height: 1.25; letter-spacing: 0.02em; white-space: nowrap; vertical-align: 0.04em;
+}
 
 /* What the student can do */
 .opcions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 28px 0 0; }

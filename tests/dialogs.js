@@ -13,7 +13,7 @@ const TYPES = new Set(["say", "choose", "self", "activity", "end"]);
 const PURPOSES = new Set(["check", "practice", "review", "explain"]);
 const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
 const FEELINGS = new Set(["be", "encallat", "dificil", "facil"]);
-const MARK = /\\(?![nbu])/; // the only marks allowed in texts are \n, \b and \u
+const MARK = /\\(?![nbum])/; // the only marks allowed in texts are \n, \b, \u and \m
 
 // Prerequisite closure: every skill a dialog may touch is one of its top skills or lies below them.
 function closure(top) {
@@ -45,8 +45,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
 
   const text = (where, t) => {
     if (typeof t !== "string" || !t.trim()) return fail(`${where}: empty text`);
-    if (MARK.test(t)) fail(`${where}: unknown mark (only \\n, \\b, \\u)`);
-    for (const m of ["\\b", "\\u"]) if (t.split(m).length % 2 === 0) fail(`${where}: unpaired ${m}`);
+    if (MARK.test(t)) fail(`${where}: unknown mark (only \\n, \\b, \\u, \\m)`);
+    for (const m of ["\\b", "\\u", "\\m"]) if (t.split(m).length % 2 === 0) fail(`${where}: unpaired ${m}`);
   };
   const skill = (where, s) => {
     if (!skills.has(s)) fail(`${where}: unknown skill ${s}`);

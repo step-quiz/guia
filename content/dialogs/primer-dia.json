@@ -196,7 +196,7 @@
     },
     "retTraduir": {
       "type": "say",
-      "text": "Algunes no t'han sortit, i eren d'ordre: «el doble d'un nombre més tres» és 2x + 3, i no 2(x + 3). La propera sessió hi tornarem amb uns quants exercicis curts.",
+      "text": "Algunes no t'han sortit, i eren d'ordre: «el doble d'un nombre més tres» és \\m2x + 3\\m, i no \\m2(x + 3)\\m. La propera sessió hi tornarem amb uns quants exercicis curts.",
       "options": [
         {
           "text": "D'acord",
@@ -209,7 +209,7 @@
     },
     "eq": {
       "type": "choose",
-      "text": "Quan veus una equació com 3x − 4 = x + 6, què et passa?",
+      "text": "Quan veus una equació com \\m3x − 4 = x + 6\\m, què et passa?",
       "options": [
         {
           "text": "Jo sé resoldre aquesta equació",
@@ -768,7 +768,7 @@
     },
     "unpas": {
       "type": "self",
-      "text": "Anem a poc a poc.\\nSabries resoldre aquesta equació?\\nx + 4 = 10",
+      "text": "Anem a poc a poc.\\nSabries resoldre aquesta equació?\\n\\mx + 4 = 10\\m",
       "skill": "alg.eq1.un-pas",
       "options": [
         {
@@ -933,7 +933,7 @@
     },
     "unpasMal": {
       "type": "say",
-      "text": "Has fallat equacions del tipus \"−x = 3\", perquè aquest signe negatiu de vegades despista molt.\\nLa propera sessió començarem per aquí.",
+      "text": "Has fallat equacions del tipus \\m−x = 3\\m, perquè aquest signe negatiu de vegades despista molt.\\nLa propera sessió començarem per aquí.",
       "options": [
         {
           "text": "D'acord",

@@ -26,6 +26,9 @@ module.exports = (async () => {
     assert.strictEqual(N.html("a\\bb\\bc"), "a<strong>b</strong>c");
     assert.strictEqual(N.html("a\\b\\ub\\bc\\u d"), "a<strong><u>b</u></strong><u>c</u> d");
     assert.strictEqual(N.html("u\\nd"), "u<br>d");
+    assert.strictEqual(N.html("com \\m3x − 4 = x + 6\\m, què"), 'com <span class="quad">3x − 4 = x + 6</span>, què', "\\m: paper quadriculat");
+    assert.strictEqual(N.html("\\mx < 2\\m"), '<span class="quad">x &lt; 2</span>', "dins de \\m també s'escapa");
+    assert.strictEqual(N.pla("com \\m2x + 3\\m"), "com 2x + 3");
     assert.strictEqual(N.html("u\\n\nd"), "u<br>d", "\\n i un salt real compten com un sol salt");
     assert.strictEqual(N.html("u\nd"), "u<br>d");
     assert.strictEqual(N.html("<i>x</i> & 'y'"), "&lt;i&gt;x&lt;/i&gt; &amp; &#39;y&#39;");
