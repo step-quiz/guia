@@ -200,6 +200,37 @@ const SURT_TRIADA = 1200;
 const SURT_SOLA = 600; // the only option of the turn
 let quiet = 0; // until when (ms) clicks inside the turn are ignored
 
+// ---- The answers' widths (David, 2026-12-11): each answer is as wide as its text; but answers of similar length
+// «attract» each other and take the same width (the widest of them), so a list of similar answers lines up.
+// Similar: within IMANT of the widest of the group (greedy, from the widest down). Measured, so redone on resize.
+const IMANT = 0.78;
+export function grups(amples, llindar = IMANT) {
+  const ordre = amples.map((w, i) => [w, i]).sort((a, b) => b[0] - a[0]);
+  const res = new Array(amples.length);
+  let cap = null;
+  for (const [w, i] of ordre) {
+    if (!cap || w < cap * llindar) cap = w;
+    res[i] = cap;
+  }
+  return res;
+}
+function imant() {
+  for (const llista of arrel.querySelectorAll(".opcions")) {
+    const botons = [...llista.children].filter((b) => b.classList.contains("opcio"));
+    if (botons.length < 2) continue;
+    for (const b of botons) b.style.width = "";
+    const amples = botons.map((b) => b.getBoundingClientRect().width);
+    grups(amples).forEach((w, k) => {
+      if (w > amples[k] + 0.5) botons[k].style.width = Math.ceil(w) + "px";
+    });
+  }
+}
+let reimant = 0;
+window.addEventListener("resize", () => {
+  cancelAnimationFrame(reimant);
+  reimant = requestAnimationFrame(imant);
+});
+
 // The rich code (js/io/codiric.js) is made after the view is drawn; «Copia el codi» waits for it.
 function ompleCodi(v) {
   codificaRic(model).then(
@@ -221,6 +252,7 @@ function pinta(v, { focus = true } = {}) {
   else arrel.removeAttribute("data-anim");
   quiet = mou ? Date.now() + ENTRA_OPCIONS : 0;
   arrel.innerHTML = vistaHTML(v);
+  imant();
   if (v.tipus === "final" || v.tipus === "codi") ompleCodi(v);
   document.documentElement.setAttribute("data-llest", "1");
   if (focus) {
