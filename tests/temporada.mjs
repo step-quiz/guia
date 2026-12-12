@@ -99,6 +99,43 @@ check("tancar: el resum va a l'historial i la temporada següent és la 2", () =
   assert.strictEqual(T.comenca(m, "equacions", "2027-02-02").temporada.n, 2);
 });
 
+check("en acabar una sessió: capítol nou, director's cut o no compta (avui.capitol)", () => {
+  const ses = (day, n) => ({ day, done: Array(n).fill({}) });
+  const acaba = (m, sessio, minuts) => { m = { ...m, sessions: [...m.sessions, sessio], avui: { day: sessio.day, fi: 1 } }; return T.tancaSessio(m, sessio, minuts); };
+  let m = iniciada();
+  m = acaba(m, ses("2027-01-11", 2), 30);
+  assert.deepStrictEqual([m.temporada.fets.length, m.avui.capitol], [0, undefined], "el dia del capítol 0 no és cap capítol (A7)");
+  m = acaba(m, ses("2027-01-12", 1), 20);
+  assert.deepStrictEqual(m.avui.capitol, { estat: "nou", n: 1, de: 6 });
+  m = acaba(m, ses("2027-01-12", 1), 8);
+  assert.deepStrictEqual([m.avui.capitol, m.temporada.fets[0].minuts, m.temporada.fets[0].talls], [{ estat: "tall", n: 1, de: 6 }, 28, 1]);
+  m = acaba(m, ses("2027-01-13", 1), 9);
+  assert.deepStrictEqual(m.avui.capitol, { estat: "no", n: 2, de: 6 }, "9 minuts no són un capítol");
+  m.sessions[m.sessions.length - 1].minutsActius = 9;
+  m = acaba(m, ses("2027-01-13", 0), 7);
+  assert.deepStrictEqual([m.avui.capitol, m.temporada.fets[1]], [{ estat: "nou", n: 2, de: 6 }, { day: "2027-01-13", minuts: 16, talls: 0 }], "9 + 7 minuts del mateix dia, amb una activitat: sí");
+});
+check("el capítol d'un dia, per a la pantalla", () => {
+  let m = iniciada();
+  assert.deepStrictEqual(T.capitolDe(m.temporada, "2027-01-11"), { n: 0, de: 6 }, "el dia del capítol 0");
+  assert.deepStrictEqual(T.capitolDe(m.temporada, "2027-01-12"), { n: 1, de: 6 });
+  m = T.registra(m, { day: "2027-01-12", done: [{}] }, 20);
+  assert.deepStrictEqual([T.capitolDe(m.temporada, "2027-01-12"), T.capitolDe(m.temporada, "2027-01-14")], [{ n: 1, de: 6 }, { n: 2, de: 6 }]);
+  assert.deepStrictEqual(T.capitolDe(T.comenca(nouModel(), "equacions", "2027-01-11").temporada, "2027-01-11"), { n: 0, de: null });
+  assert.strictEqual(T.capitolDe(null, "2027-01-11"), null);
+});
+check("aturada i «Continuem»: els 14 dies tornen a comptar des d'aquell dia", () => {
+  const m = T.repren(iniciada(), "2027-01-30");
+  assert.ok(!T.aturada(m.temporada, "2027-02-12"));
+  assert.ok(T.aturada(m.temporada, "2027-02-13"));
+});
+check("minuts actius d'una sessió: la pàgina de la Maryam i cada activitat, amb la seva escala", () => {
+  const R = new Map([["a", { pausa: 4 }]]);
+  const s = { rellotge: { visible: 600, pauses: [300] }, done: [{ resource: "a", visible: 900, pauses: [360] }, { score: 1 }] };
+  assert.strictEqual(T.minutsSessio(s, R, 3), (600 - 120 + 900 - 120) / 60);
+  assert.strictEqual(T.minutsSessio({ done: [] }), 0);
+});
+
 if (errors.length) {
   console.log(errors.map((e) => "  ✗ " + e).join("\n"));
   process.exit(1);

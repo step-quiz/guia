@@ -21,6 +21,13 @@
  *   recomana(nivell, maxim)                → 6|9|12|null   chapters for the levels still missing (A7); null = none left
  *   durada(model, n)                       → model   the student chose 6, 9 or 12
  *   registra(model, sessio, minuts)        → model   a finished session: a new chapter, a director's cut, or nothing
+ *                                                    (the day of chapter 0 is chapter 0, never one of the 6/9/12, A7)
+ *   minutsSessio(sessio, R, pausaConversa) → number  the active minutes of a session: Maryam's page and every
+ *                                                    activity, each with its pause scale (temps.js)
+ *   tancaSessio(model, sessio, minuts)     → model   registra, and what it meant in model.avui.capitol:
+ *                                                    { estat: "nou" | "tall" | "no", n, de } (null: nothing to say)
+ *   capitolDe(temporada, day)              → { n, de } | null   the chapter of a day, for the screen (n 0: chapter 0)
+ *   repren(model, day)                     → model   after a stop (A6) the student goes on: the 14 days count again
  *   compta(minuts, activitats)             → bool    whether a session is a chapter
  *   aturada(temporada, day)                → bool    ≥ DIES_ATURADA days without a chapter (A6: Maryam asks)
  *   cursEscolarDe(day)                     → "2026-27"
@@ -34,6 +41,7 @@
  */
 import { copia } from "./model.js";
 import { numero } from "./exits.js";
+import { tempsActiu } from "./temps.js";
 
 export const MINUTS_CAPITOL = 15; // David, A4: «com a mínim 15 minuts»
 export const DIES_ATURADA = 14;
@@ -111,7 +119,7 @@ export const compta = (minuts, activitats) => minuts >= MINUTS_CAPITOL && activi
  */
 export function registra(model, sessio, minuts) {
   const t = model.temporada;
-  if (!t || !t.capitols) return model;
+  if (!t || !t.capitols || (t.zero && t.zero.day === sessio.day)) return model;
   const m = copia(model);
   const fets = m.temporada.fets;
   const ja = fets.find((c) => c.day === sessio.day);
@@ -125,12 +133,64 @@ export function registra(model, sessio, minuts) {
   return m;
 }
 
+export function minutsSessio(sessio, R, pausaConversa = 3) {
+  let seg = tempsActiu(sessio.rellotge, pausaConversa);
+  for (const d of sessio.done || []) {
+    if (!Number.isInteger(d.visible)) continue;
+    const r = R && R.get && R.get(d.resource);
+    seg += tempsActiu({ visible: d.visible, pauses: d.pauses }, (r && r.pausa) || 3);
+  }
+  return seg / 60;
+}
+
+/**
+ * A session has just finished (model.sessions ends with it). Its chapter: the day's, if there is one already (the
+ * director's cut); otherwise every session of that day together, so 10 + 10 minutes the same day make a chapter.
+ * What happened is left in model.avui.capitol, for the end screen.
+ */
+export function tancaSessio(model, sessio, minuts) {
+  const t = model.temporada;
+  if (!t || !t.capitols || (t.zero && t.zero.day === sessio.day)) return model;
+  const ja = t.fets.findIndex((c) => c.day === sessio.day);
+  let m;
+  if (ja >= 0) m = registra(model, sessio, minuts);
+  else {
+    if (t.fets.length >= t.capitols) return model; // the season's chapters are all done: its end is step 5
+    const abans = model.sessions.slice(0, -1).filter((s) => s.day === sessio.day);
+    const done = abans.flatMap((s) => s.done || []).concat(sessio.done || []);
+    const previs = abans.reduce((s, x) => s + (x.minutsActius || 0), 0);
+    m = registra(model, { day: sessio.day, done }, minuts + previs);
+  }
+  const fets = m.temporada.fets;
+  const i = fets.findIndex((c) => c.day === sessio.day);
+  const capitol = ja >= 0 ? { estat: "tall", n: ja + 1, de: t.capitols } : i >= 0 ? { estat: "nou", n: i + 1, de: t.capitols } : { estat: "no", n: fets.length + 1, de: t.capitols };
+  if (m === model) m = copia(model);
+  if (m.avui) m.avui.capitol = capitol;
+  return m;
+}
+
+/** The chapter of a day: the day's own if it counted, else the next one; 0 on the day of chapter 0 or before. */
+export function capitolDe(t, day) {
+  if (!t) return null;
+  if (!t.capitols || !t.zero || t.zero.day === day) return { n: 0, de: t.capitols };
+  const i = t.fets.findIndex((c) => c.day === day);
+  return { n: i >= 0 ? i + 1 : Math.min(t.fets.length + 1, t.capitols), de: t.capitols };
+}
+
+export function repren(model, day) {
+  if (!model.temporada) return model;
+  const m = copia(model);
+  m.temporada.represa = day;
+  return m;
+}
+
 // Days between two "YYYY-MM-DD", by the civil calendar of exits.js (the engine never uses the clock's objects).
 const dies = (a, b) => numero(b) - numero(a);
 
 export function aturada(t, day) {
   if (!t) return false;
-  const darrer = t.fets.length ? t.fets[t.fets.length - 1].day : (t.zero && t.zero.day) || t.inici;
+  let darrer = t.fets.length ? t.fets[t.fets.length - 1].day : (t.zero && t.zero.day) || t.inici;
+  if (t.represa && t.represa > darrer) darrer = t.represa; // «Continuem» after a stop: the days count from then
   return dies(darrer, day) >= DIES_ATURADA;
 }
 

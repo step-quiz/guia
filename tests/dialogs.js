@@ -67,12 +67,13 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       else if (k === "sessionMinutes") { if (![15, 30, 45].includes(v)) fail(`${where}: sessionMinutes must be 15, 30 or 45`); }
       else if (k === "profile") { for (const p of Object.keys(v)) if (!["curs", "calc", "itinerari"].includes(p)) fail(`${where}: unknown profile field ${p}`); }
       else if (k === "temporada") {
-        // the series (ARCHITECTURE §4.1): one of { comenca: topic }, { zero: level }, { durada: 6 | 9 | 12 }
+        // the series (ARCHITECTURE §4.1): one of { comenca: topic }, { zero: level }, { durada: 6 | 9 | 12 }, { repren: true }
         const ks = Object.keys(v);
         if (ks.length !== 1) fail(`${where}: a temporada effect does one thing`);
         else if (ks[0] === "comenca") { if (!temes.has(v.comenca)) fail(`${where}: unknown topic ${v.comenca} (content/temes.json)`); }
         else if (ks[0] === "zero") { if (!(Number.isInteger(v.zero) && v.zero >= 0) && v.zero !== "prova") fail(`${where}: zero must be a level, or «prova» (the level test's)`); }
         else if (ks[0] === "durada") { if (![6, 9, 12].includes(v.durada)) fail(`${where}: durada must be 6, 9 or 12`); }
+        else if (ks[0] === "repren") { if (v.repren !== true) fail(`${where}: repren must be true`); }
         else fail(`${where}: unknown temporada effect ${ks[0]}`);
       }
       else if (k === "challenge") { if (v !== "up") fail(`${where}: challenge must be "up"`); }
@@ -152,8 +153,9 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
 
   // Every node is reachable from the start, and from every node some end can be reached.
   // the starts of a returning student (§4.1): a season under way, or its chapter 0 left halfway
-  for (const k of ["startSeason", "startChapter"]) if (k in D && !N[D[k]]) fail(`${k} must name an existing node`);
-  const starts = [D.start, D.startSeason, D.startChapter].filter((x) => x && N[x]);
+  // and (page version 30) a season of an earlier school year, or one stopped for 14 days (A6)
+  for (const k of ["startSeason", "startChapter", "startStopped", "startNewYear"]) if (k in D && !N[D[k]]) fail(`${k} must name an existing node`);
+  const starts = [D.start, D.startSeason, D.startChapter, D.startStopped, D.startNewYear].filter((x) => x && N[x]);
   const seen = new Set(starts), st = [...starts];
   while (st.length) for (const t of out(N[st.pop()] || {})) if (N[t] && !seen.has(t)) { seen.add(t); st.push(t); }
   for (const id of Object.keys(N)) if (!seen.has(id)) fail(`${id}: unreachable from ${D.start}`);

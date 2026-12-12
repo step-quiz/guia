@@ -18,8 +18,11 @@
  * and the topics (content/temes.json, a Map id → topic) for the season's effects.
  *
  * The series (§4.1): an option's or a result's `effects.temporada` is { comenca: topic } (a new season), { zero: n }
- * (chapter 0 done: the level the student reached) or { durada: 6 | 9 | 12 }. A node or option may carry `simple`,
- * its text in the plain vocabulary (model.vocab "simple": tema, sessió); "{capitols}" is the recommended length.
+ * (chapter 0 done: the level the student reached), { durada: 6 | 9 | 12 } or { repren: true } (after a stop, the
+ * student goes on with the season). A node or option may carry `simple`, its text in the plain vocabulary
+ * (model.vocab "simple": tema, sessió); "{capitols}" is the recommended length and "{temporada}" the season's number.
+ * A session that ends with a season under way may be a chapter (temporada.js tancaSessio: ctx.R and
+ * ctx.pausaConversa give its active minutes); model.avui.capitol says what it was, for the end screen.
  *
  * Intents (§6): { t: "say" | "choose" | "self", node, text, options: [{ text, apart }], skill? }
  *               { t: "activity", node, text, label, minutes, purpose, resource, url, returns }
@@ -27,7 +30,7 @@
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
 import { aplica, copia, skill } from "./model.js";
-import { comenca, durada, fixaInicial, nivellDeProva, recomana, tanca } from "./temporada.js";
+import { aturada, comenca, cursEscolarDe, durada, fixaInicial, minutsSessio, nivellDeProva, recomana, repren, tanca, tancaSessio } from "./temporada.js";
 
 /** effects.temporada (see above), applied after the other effects. */
 function temporada(m, e, ctx) {
@@ -40,6 +43,7 @@ function temporada(m, e, ctx) {
     return fixaInicial(m, e.zero, escala, ctx.day);
   }
   if (e.durada) return durada(m, e.durada);
+  if (e.repren) return repren(m, ctx.day);
   return m;
 }
 const aplicaTot = (model, effects, ctx) => temporada(aplica(model, effects, ctx), (effects || {}).temporada, ctx);
@@ -47,10 +51,11 @@ const aplicaTot = (model, effects, ctx) => temporada(aplica(model, effects, ctx)
 /** The text the student sees: the plain vocabulary when chosen, and the season's recommended length. */
 function diu(model, o) {
   const t = model.vocab === "simple" && o.simple ? o.simple : o.text;
-  if (!t.includes("{capitols}")) return t;
   const tp = model.temporada;
-  const n = (tp && recomana(tp.nivellInicial, tp.maxim)) || 6;
-  return t.split("{capitols}").join(String(n));
+  let s = t;
+  if (s.includes("{capitols}")) s = s.split("{capitols}").join(String((tp && recomana(tp.nivellInicial, tp.maxim)) || 6));
+  if (s.includes("{temporada}")) s = s.split("{temporada}").join(String((tp && tp.n) || 1));
+  return s;
 }
 
 const node = (D, model) => {
@@ -81,8 +86,10 @@ function ves(D, model, to, ctx) {
     const { day, inici, fi, minutes, feeling, challenge, done, rellotge } = m.avui;
     const sessio = { day, inici, fi, minutes, feeling, challenge, done, rellotge, dialog: D.id, dema: m.dema };
     for (const k of Object.keys(sessio)) if (sessio[k] === undefined) delete sessio[k]; // as it will be once saved
+    if (m.temporada) sessio.minutsActius = Math.round(minutsSessio(sessio, ctx && ctx.R, ctx && ctx.pausaConversa) * 100) / 100;
     m.sessions.push(sessio);
     m.nSessions = (m.nSessions || 0) + 1;
+    if (m.temporada) return tancaSessio(m, sessio, sessio.minutsActius);
   }
   return m;
 }
@@ -90,11 +97,19 @@ function ves(D, model, to, ctx) {
 /**
  * Where today's conversation starts: D.start; but with a season under way, D.startChapter (the profile and the
  * season are not asked again), and with a season whose chapter 0 was left halfway, D.startSeason (chapter 0 again).
+ * A season of an earlier school year is closed («curs-nou») and the talk starts at D.startNewYear; a season under way
+ * with 14 days or more without a chapter (A6) starts at D.startStopped (Maryam asks whether to go on).
  */
 export function inicia(D, model, ctx) {
-  const m = copia(model);
-  const t = m.temporada;
-  const on = t && t.capitols && D.startChapter ? D.startChapter : t && !t.capitols && D.startSeason ? D.startSeason : D.start;
+  let m = copia(model);
+  let t = m.temporada;
+  let on = null;
+  if (t && D.startNewYear && cursEscolarDe(t.inici) !== cursEscolarDe(ctx.day)) {
+    m = tanca(m, "curs-nou", ctx.day);
+    t = null;
+    on = D.startNewYear;
+  } else if (t && t.capitols && D.startStopped && aturada(t, ctx.day)) on = D.startStopped;
+  if (!on) on = t && t.capitols && D.startChapter ? D.startChapter : t && !t.capitols && D.startSeason ? D.startSeason : D.start;
   m.convo = { dialog: D.id, node: on, path: [on] };
   // usats: minutes of the activities done today; repetides: activities opened again («Practiquem-ho», «En faig més»)
   m.avui = { day: ctx.day, inici: ctx.ara || null, minutes: null, feeling: null, challenge: null, done: [], usats: 0, repetides: [] };

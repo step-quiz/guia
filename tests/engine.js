@@ -89,6 +89,41 @@ module.exports = (async () => {
     assert.strictEqual(m.convo.node, D.defaults.decline.to);
     assert.strictEqual(m.dema, D.defaults.decline.tomorrow);
   });
+  check("la sèrie (pas 4): un capítol en acabar, el director's cut, la temporada aturada i el curs nou", () => {
+    const T = { day: "2026-12-10", temes, R, pausaConversa: 3 };
+    let m = C.inicia(D, nouModel(), T);
+    for (const i of [0, 0, 1, 0]) m = C.tria(D, m, i, T); // inici, 3r, sense calculadora, Equacions
+    assert.match(C.torn(D, R, m).text, /temporada 1/, "{temporada}");
+    m = C.tria(D, m, 0, T);
+    m = C.retorn(D, R, C.obre(D, R, m, "T"), { preguntes: prova(2) }, T);
+    m = C.tria(D, m, 1, T); // 9 capítols
+    const sessio = (dia, minuts) => {
+      const ctx2 = { ...T, day: dia };
+      let x = C.inicia(D, m, ctx2);
+      x.avui.done.push({ resource: "op.equacions.n1", visible: minuts * 60, pauses: [] });
+      return C.tria(D, at(x, "tancament"), 0, ctx2);
+    };
+    assert.strictEqual(C.inicia(D, m, { ...T, day: "2026-12-11" }).convo.node, "continua");
+    m = sessio("2026-12-11", 20);
+    assert.deepStrictEqual([m.convo.node, m.avui.capitol, m.temporada.fets.length], ["fi", { estat: "nou", n: 1, de: 9 }, 1]);
+    assert.ok(m.sessions[m.sessions.length - 1].minutsActius >= 20);
+    m = sessio("2026-12-11", 5);
+    assert.deepStrictEqual(m.avui.capitol, { estat: "tall", n: 1, de: 9 }, "la segona sessió del dia");
+    m = sessio("2026-12-14", 5);
+    assert.deepStrictEqual(m.avui.capitol, { estat: "no", n: 2, de: 9 }, "massa curta");
+    // 14 dies sense capítol: la Maryam pregunta; «Continuem» torna a comptar els dies
+    const at29 = C.inicia(D, m, { ...T, day: "2026-12-29" });
+    assert.strictEqual(at29.convo.node, "aturada");
+    const segueix = C.tria(D, at29, 0, { ...T, day: "2026-12-29" });
+    assert.deepStrictEqual([segueix.convo.node, segueix.temporada.represa], ["temps", "2026-12-29"]);
+    assert.strictEqual(C.inicia(D, segueix, { ...T, day: "2026-12-30" }).convo.node, "continua");
+    const torna = C.tria(D, C.tria(D, at29, 1, { ...T, day: "2026-12-29" }), 0, { ...T, day: "2026-12-29" });
+    assert.deepStrictEqual([torna.temporada.n, torna.historial[0].estat], [2, "no-acabada"], "tornar a començar: la temporada 2");
+    assert.match(C.torn(D, R, torna).text, /temporada 2/);
+    // un curs nou tanca la temporada
+    const nou = C.inicia(D, m, { ...T, day: "2027-09-14" });
+    assert.deepStrictEqual([nou.convo.node, nou.temporada, nou.historial[0].estat], ["cursNou", null, "curs-nou"]);
+  });
   check("perfil, temps i calibratge", () => {
     let m = C.inicia(D, nouModel(), ctx);
     m = C.tria(D, m, 0, ctx); // inici → curs

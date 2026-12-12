@@ -63,7 +63,7 @@ body {
 /* The bar at the top: fixed to the window, so it never scrolls away halfway (David saw it «irregular»), and 3 px,
    half of what it was (David, 2026-12-12). Above everything; nothing can be clicked through it. */
 body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--bar); z-index: 50; pointer-events: none; }
-.cap, main, .peu, .avis { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+.cap, main, .peu, .avis, .capitol { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
 .cap { padding-top: 22px; padding-bottom: 0; display: flex; align-items: baseline; gap: 10px; }
 .cap { align-items: center; }
 /* The header: design «B · Adhesiu» (canvas «Mates-PRO · Estètica del rètol», David 2026-12-12): a sticker with a thick
@@ -85,6 +85,20 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .bandera.discreta { opacity: 0.6; border-color: var(--soft); box-shadow: 4px 4px 0 var(--soft); }
 .amb { color: var(--mut); font-size: var(--f-secundari); }
 main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
+/* The season and its chapter (page version 30): a quiet line above Maryam's words; on wide screens, at the top of
+   her column, beside the header. */
+.capitol { margin-top: 22px; margin-bottom: 0; color: var(--mut); font-size: var(--f-menu); font-weight: 600; letter-spacing: 0.02em; }
+.capitol[hidden] { display: none; }
+.capitol:not([hidden]) + main { padding-top: 22px; }
+/* The chapter's little animation (js/ui/festa.js): over the top of the turn, never in the way of a click. */
+#torn { position: relative; }
+.festa { position: absolute; left: 0; right: 0; top: 0; height: 200px; overflow: hidden; pointer-events: none; z-index: 3; }
+.festa .an { position: absolute; pointer-events: none; }
+.festa .moneda { text-align: center; }
+.festa .moneda span { display: block; font: 700 15px/1 ui-monospace, Consolas, monospace; color: #111111; margin-top: 2px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .festa .moneda span { color: #FFFFFF; } }
+:root[data-theme="dark"] .festa .moneda span { color: #FFFFFF; }
+@media (prefers-reduced-motion: reduce) { .festa { display: none; } }
 .avis { margin-top: 12px; margin-bottom: 0; padding: 10px 14px; border-radius: 12px; background: var(--card); color: var(--ink); font-size: var(--f-secundari); border: 2px solid var(--line); }
 .avis[hidden] { display: none; }
 .avis p { margin: 0 0 6px; }
@@ -291,6 +305,6 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   .mostra { width: 32px; height: 32px; }
   .estil { font-size: var(--f-menu); }
   .estil .mini { width: 24px; height: 24px; font-size: 12px; }
-  main, .avis { margin-left: max(290px, calc((100vw - 680px) / 2)); margin-right: 0; width: min(680px, calc(100vw - 310px)); }
+  main, .avis, .capitol { margin-left: max(290px, calc((100vw - 680px) / 2)); margin-right: 0; width: min(680px, calc(100vw - 310px)); }
   main { padding-top: 40px; padding-bottom: calc(24px + var(--llic-reserva)); }
 }

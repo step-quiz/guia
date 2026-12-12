@@ -4,6 +4,8 @@
   "start": "inici",
   "startSeason": "temporada",
   "startChapter": "continua",
+  "startStopped": "aturada",
+  "startNewYear": "cursNou",
   "skills": [
     "alg.eq1.parentesis",
     "alg.eq1.problemes",
@@ -128,7 +130,7 @@
     },
     "temporada": {
       "type": "say",
-      "text": "Ho farem com en una sèrie: aquesta és la teva \\btemporada 1\\b, i cada sessió serà un capítol.\\nAbans de començar, el \\bcapítol 0\\b: veurem què ja saps fer.",
+      "text": "Ho farem com en una sèrie: aquesta és la teva \\btemporada {temporada}\\b, i cada sessió serà un capítol.\\nAbans de començar, el \\bcapítol 0\\b: veurem què ja saps fer.",
       "simple": "Treballarem les equacions durant unes quantes sessions.\\nAbans de començar, veurem què ja saps fer.",
       "options": [
         {
@@ -394,6 +396,38 @@
         {
           "text": "Som-hi",
           "to": "temps"
+        }
+      ]
+    },
+    "aturada": {
+      "type": "choose",
+      "text": "Fa dies que no fem cap capítol de la teva temporada d'equacions. Com ho vols fer?",
+      "simple": "Fa dies que no treballem les equacions. Com ho vols fer?",
+      "options": [
+        {
+          "text": "Continuem aquesta temporada",
+          "simple": "Continuem on ho vam deixar",
+          "to": "temps",
+          "effects": {
+            "temporada": {
+              "repren": true
+            }
+          }
+        },
+        {
+          "text": "Prefereixo tornar a començar",
+          "to": "triaTema"
+        }
+      ]
+    },
+    "cursNou": {
+      "type": "say",
+      "text": "Comença un curs nou! La temporada de l'any passat queda tancada, i en començarem una de nova.",
+      "simple": "Comença un curs nou! Tornem a començar des del principi.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "curs"
         }
       ]
     },

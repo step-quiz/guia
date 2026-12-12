@@ -90,6 +90,8 @@ module.exports = (async () => {
     for (const t of ["forca", "victoria", "superacio", "esforc", "objectiu"]) usades.add("ex_" + t); // T["ex_" + tipus]
     for (const id of ["escenari", "cinema", "magia", "esports", "manga", "videojocs"]) { usades.add("est_" + id); if (id !== "manga") usades.add("sub_" + id); } // manga has no subtitle
     for (const v of ["serie", "simple"]) usades.add("paraules_" + v); // T["paraules_" + v] (js/app.js, «Paraules»)
+    for (const k of ["capitolSerie", "capitolSimple", "capitolSerieZero", "capitolSimpleZero"]) usades.add(k); // pintaCapitol (js/app.js)
+    for (const e of ["fetNou", "fetTall", "fetNo"]) for (const v of ["Serie", "Simple"]) usades.add(e + v); // the end of a session
     const html = read("index.html");
     for (const k of usades) if (!(k in T)) throw new Error(`falta el text ${k}`);
     for (const [k, v] of Object.entries(T)) {

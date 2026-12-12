@@ -39,6 +39,18 @@ export const T = {
   triaParaules: "Tria amb quines paraules en parlem",
   paraules_serie: "Sèrie: temporada i capítol",
   paraules_simple: "Senzilles: tema i sessió",
+  // The season and its chapter, above Maryam's words (page version 30), in either vocabulary
+  capitolSerie: "Temporada {t} · {tema} · Capítol {n} de {de}",
+  capitolSerieZero: "Temporada {t} · {tema} · Capítol 0",
+  capitolSimple: "{tema} · Sessió {n} de {de}",
+  capitolSimpleZero: "{tema} · Comencem",
+  // At the end of a session with a season under way: what the session was (js/engine/temporada.js tancaSessio)
+  fetNouSerie: "Avui has fet el \\bcapítol {n} de {de}\\b.",
+  fetNouSimple: "Avui has fet la \\bsessió {n} de {de}\\b.",
+  fetTallSerie: "Aquesta sessió és el \\bdirector's cut\\b del capítol {n}: els minuts se sumen al capítol d'avui.",
+  fetTallSimple: "Aquests minuts se sumen a la sessió d'avui.",
+  fetNoSerie: "Avui no compta com a capítol: calen 15 minuts i una activitat acabada. Tot el que has fet queda apuntat.",
+  fetNoSimple: "Avui no compta com a sessió: calen 15 minuts i una activitat acabada. Tot el que has fet queda apuntat.",
   exTitol: "La meva evolució",
   exMissatge: "Aquí tens tot el que ja has aconseguit",
   ex_forca: "Força",

@@ -27,6 +27,8 @@ import { vistaHTML } from "./ui/screen.js";
 import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js";
 import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js";
 import { exits } from "./engine/exits.js";
+import { capitolDe } from "./engine/temporada.js";
+import { festa } from "./ui/festa.js";
 import { T } from "./voice/templates.ca.js";
 import { omple } from "./voice/narrator.js";
 import { BETA, VERSIO } from "./versio.js";
@@ -40,7 +42,8 @@ function avui() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
-const ctx = () => ({ day: avui(), ara: Date.now(), temes });
+// R and the conversation's pause scale: a session that ends with a season under way may be a chapter (its active minutes)
+const ctx = () => ({ day: avui(), ara: Date.now(), temes, R, pausaConversa });
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 const ANAT = [
@@ -74,6 +77,33 @@ let vista = null; // the view on screen
 let tornada = null; // the view to come back to from «El meu codi», the code form or «Començar de nou»
 let tk = null; // the token of the activity on screen, before it is opened
 let obrint = false; // «Som-hi» was just clicked: a second click must not note the activity twice
+// the session (avui.inici) whose chapter animation has already played in this tab (kept for a reload of the tab)
+let celebrat = (() => {
+  try {
+    return Number(sessionStorage.getItem("guia:festa")) || null;
+  } catch (e) {
+    return null;
+  }
+})();
+
+/** A template's {variables}, plain (the text then goes through the narrator, which escapes it). */
+const posaVars = (t, vars) => String(t).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+
+/** «Temporada 1 · Equacions · Capítol 4 de 9» above Maryam's words, in the student's vocabulary; none without a season. */
+function pintaCapitol() {
+  const p = document.getElementById("capitol");
+  if (!p) return;
+  const t = model && model.temporada;
+  const c = t && capitolDe(t, avui());
+  if (!c) {
+    p.hidden = true;
+    return;
+  }
+  const tema = (temes.get(t.tema) && temes.get(t.tema).titol) || t.tema;
+  const k = (model.vocab === "simple" ? "capitolSimple" : "capitolSerie") + (c.n === 0 ? "Zero" : "");
+  p.textContent = posaVars(T[k], { t: t.n, tema, n: c.n, de: c.de });
+  p.hidden = false;
+}
 
 // The server's clock (the official time, David): every answer of our own server carries it (the Date header). Only
 // the school year of «Esports» is taken from it («2026-27»); without it, this computer's clock.
@@ -193,7 +223,15 @@ function actual() {
   const it = C.torn(D, R, model);
   const enrere = hist.length > 0;
   if (it.t === "end") {
-    if (model.avui && model.avui.day === avui()) return { tipus: "final", text: it.text };
+    if (model.avui && model.avui.day === avui()) {
+      // What the session was in the season (page version 30): a new chapter (and its little animation, once, right
+      // after it ends: not after a reload later on), the director's cut of today's chapter, or not a chapter yet.
+      const cap = model.avui.capitol;
+      if (!cap) return { tipus: "final", text: it.text };
+      const k = { nou: "fetNou", tall: "fetTall", no: "fetNo" }[cap.estat] + (model.vocab === "simple" ? "Simple" : "Serie");
+      const ara = cap.estat === "nou" && model.avui.fi && Date.now() - model.avui.fi < 60000 && celebrat !== model.avui.inici;
+      return { tipus: "final", text: `${posaVars(T[k], cap)}\n${it.text}`, festa: ara ? model.avui.inici : null };
+    }
     return { tipus: "benvinguda", dema: model.dema };
   }
   if (it.t === "activity") {
@@ -296,6 +334,25 @@ function pinta(v, { focus = true } = {}) {
   arrel.addEventListener("pointermove", () => arrel.classList.remove("quiet-hover"), { once: true });
   imant();
   if (v.tipus === "final" || v.tipus === "codi") ompleCodi(v);
+  pintaCapitol();
+  if (v.festa && celebrat !== v.festa) {
+    // the chapter's little animation, over the top of Maryam's column; nothing can be clicked on it
+    celebrat = v.festa;
+    try {
+      sessionStorage.setItem("guia:festa", String(v.festa));
+    } catch (e) {
+      /* no storage: a reload within the minute would play it again */
+    }
+    const capa = document.createElement("div");
+    capa.className = "festa";
+    capa.setAttribute("aria-hidden", "true");
+    arrel.appendChild(capa);
+    // just below Maryam's words, so that they stay readable while it plays (over the code's box: nothing is lost)
+    const mq = arrel.querySelector(".maryam");
+    if (mq) capa.style.top = `${mq.offsetTop + mq.offsetHeight + 4}px`;
+    if (festa(capa, llegeixEstetica(LS))) setTimeout(() => capa.remove(), 4000);
+    else capa.remove();
+  }
   if (!document.documentElement.hasAttribute("data-llest")) {
     document.documentElement.setAttribute("data-llest", "1");
     // Drawn: a later failure in this tab may retry once again. Not on the error view: the reload itself aborts the

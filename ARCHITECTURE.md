@@ -373,6 +373,27 @@ step-quiz.net does not test, is still a self-check); a student-reported return �
 hyp claims, «No, o no n'estic segur» = hyp suspect and the level reached). «Ara no» leaves chapter 0 for next time
 (`startSeason`). The test's minutes count in today's time. The day then goes on as before.
 
+**Chapters since page version 30** (step 4; David, 2026-12-12). When a session ends (`conversation.ves` reaches an end
+node) with a season under way, its active minutes are worked out (`minutsSessio`: Maryam's page with
+`pausaConversa`, every activity with its `pausa`; ctx carries `R` and `pausaConversa`) and kept in the session record
+(`minutsActius`), and `tancaSessio` decides what it was, left in `model.avui.capitol` = `{ estat, n, de }`:
+`"nou"` (a new chapter: ≥ 15 active minutes and ≥ 1 activity, counting every session of that day together, so 10 + 10
+minutes make a chapter), `"tall"` (the day already has its chapter: the director's cut, its minutes add to it) or
+`"no"` (not a chapter yet); nothing on the day of chapter 0 (that day is chapter 0, never one of the 6/9/12, A7) nor
+once all the chapters are done (the end of the season is step 5). The end screen says it first
+(templates `fetNou…`, `fetTall…`, `fetNo…`, in either vocabulary) and, for a new chapter only, plays the avatar's
+little animation once (`js/ui/festa.js`: notes, popcorn, sparkles and a comet, a swinging medal, «SUGOI!», coins;
+under 3 s, no sound, `pointer-events: none`, just below Maryam's words; never with reduced motion; not again after a
+reload: `sessionStorage` «guia:festa»). Above Maryam's words, `#capitol` says «Temporada 1 · Equacions · Capítol 4 de
+9» («Equacions · Sessió 4 de 9»; `capitolDe`: the day's chapter if it counted, else the next; «Capítol 0» on the day
+of chapter 0 or before the length is chosen). `conversation.inicia`: a season begun in an earlier school year is
+closed (`curs-nou`) and the talk starts at `D.startNewYear` (node `cursNou`, then the profile); a season under way
+with ≥ 14 days without a chapter starts at `D.startStopped` (node `aturada`): «Continuem» (`{ temporada: { repren:
+true } }`: the 14 days count from that day, `temporada.represa`) or «Prefereixo tornar a començar» (`triaTema`: the
+season is closed `no-acabada` and the next one starts, with its number: `{temporada}` in the node `temporada`).
+Still to do in step 4: the planner by level (today's activities chosen from the season's level; the first-day dialog
+still proposes its own).
+
 Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`). Steps: 1, the model and the engine (page
 version 25, nothing visible); 2, profile, vocabulary and start of season (topic, chapter 0 with a provisional test);
 3, the level test in step-quiz.net (operacions, guia mode); 4, the chapter conversation (header, planner by level,
