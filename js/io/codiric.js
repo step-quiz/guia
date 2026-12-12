@@ -18,7 +18,7 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=38";
+import { bona } from "./retorn.js?v=39";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -176,7 +176,8 @@ export function modelValid(m) {
     esObj(m.goal) && esObj(m.skills) && Object.entries(m.skills).every(([k, s]) => k.length <= 80 && skillBona(s)) &&
     esObj(m.calib) && esEnter(m.calib.agree) && esEnter(m.calib.total) &&
     llistaDe(m.sessions, sessioBona, 5000) && esEnter(m.nSessions) && opc(m.dema, cadena) &&
-    opc(m.avui, (a) => esObj(a) && esDia(a.day) && opc(a.done, (x) => llistaDe(x, fetBo, 200)) && opc(a.rellotge, rellotgeBo));
+    // today's session is read as one more session (the analyser): the same checks (audit v38 B10)
+    opc(m.avui, (a) => sessioBona(a) && opc(a.usats, esNum) && opc(a.repetides, (x) => llistaDe(x, (y) => cadena(y, 60), 200)));
 }
 
 function b64(bytes) {

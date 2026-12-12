@@ -16,7 +16,7 @@
  *   esforc     active minutes (temps.js, with each activity's scale): { min } in all and { max } the best day
  *   objectiu   the next run of days to reach: 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179
  */
-import { tempsActiu } from "./temps.js?v=38";
+import { tempsActiu } from "./temps.js?v=39";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
 const FITES = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179];
@@ -30,6 +30,26 @@ const SENSE_TORNAR = 5; // questions of the same activity without the error, aft
  */
 export function superada(vegades, despres, finsDarrera) {
   return vegades >= 2 && despres >= Math.max(SENSE_TORNAR, Math.ceil((2 * finsDarrera) / vegades));
+}
+
+/**
+ * The rule applied to the questions of ONE activity, in order: whether error `codi` is overcome there, and how many
+ * questions since it last came. Both the student's «Superació» and the analyser use this (audit v38 B8: the analyser
+ * counted the error's times across activities with the position in the last one, and the two could disagree).
+ */
+export function superadaEn(preguntes, codi) {
+  let vegades = 0;
+  let darrera = -1;
+  preguntes.forEach((p, i) => {
+    const n = (p.codis || []).filter((c) => c === codi).length;
+    if (n) {
+      vegades += n;
+      darrera = i;
+    }
+  });
+  if (darrera < 0) return { superada: false, despres: null };
+  const despres = preguntes.length - 1 - darrera;
+  return { superada: superada(vegades, despres, darrera + 1), despres };
 }
 
 // Day arithmetic without Date (the engine never reads a clock): «YYYY-MM-DD» ↔ days since 1970-01-01, by the civil
@@ -144,18 +164,10 @@ function superat(model, errors) {
   }
   let millor = null; // { codi, quan } quan = how many questions since the error last came (more = surer)
   for (const preguntes of perAct.values()) {
-    const vegades = new Map();
-    const darrera = new Map();
-    preguntes.forEach((p, i) => {
-      for (const c of p.codis || []) {
-        vegades.set(c, (vegades.get(c) || 0) + 1);
-        darrera.set(c, i);
-      }
-    });
-    for (const [c, n] of vegades) {
-      const despres = preguntes.length - 1 - darrera.get(c);
-      if (superada(n, despres, darrera.get(c) + 1) && (!errors || errors[c]) && (!millor || despres < millor.despres))
-        millor = { codi: c, despres };
+    const codis = new Set(preguntes.flatMap((p) => p.codis || []));
+    for (const c of codis) {
+      const { superada: ok, despres } = superadaEn(preguntes, c);
+      if (ok && (!errors || errors[c]) && (!millor || despres < millor.despres)) millor = { codi: c, despres };
     }
   }
   return millor && millor.codi;

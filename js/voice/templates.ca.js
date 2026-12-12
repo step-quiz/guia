@@ -134,4 +134,8 @@ export const T = {
   segur: "Segur que vols començar de nou? S'esborrarà el que la Maryam sap de tu en aquest ordinador. Si tens el teu codi, ho podràs recuperar.",
   siDeNou: "Sí, comença de nou",
   no: "No",
+
+  // A code older than what this computer keeps (page version 39, audit v38): replacing would lose the newer work
+  codiAntic: "Aquest codi és d'abans: arriba fins al {codi}, i aquí tinc el que has fet fins al {local}. Si el fas servir, perdràs el que vas fer després.",
+  usaCodi: "Sí, fes servir el codi",
 };

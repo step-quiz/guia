@@ -97,4 +97,37 @@ for (const minuts of [15, 30, 45])
   assert.equal(m.convo.node, "be", "les 2 + 2 preguntes compten juntes");
   casos++;
 }
+// The last chapter (audit v38 B2): the final test alone (~8 minutes) makes the chapter count, with 15, 30 or 45 minutes
+for (const minuts of [15, 30, 45]) {
+  let m = C.inicia(DC, temporada(2, { darrer: true }), ctx);
+  m = C.tria(DC, C.tria(DC, m, 0, ctx), [15, 30, 45].indexOf(minuts), ctx);
+  assert.equal(C.torn(DC, R, m).resource, eq.prova, "el darrer capítol comença per la prova");
+  m = C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), { ...prova(3), durada: 480, visible: 470 }, ctx);
+  for (let k = 0; k < 8 && C.torn(DC, R, m).t !== "end"; k++) m = C.tria(DC, m, 0, ctx);
+  assert.equal(C.torn(DC, R, m).t, "end");
+  const h = m.historial.at(-1);
+  assert.deepEqual([m.sessions.at(-1).capitol.estat, h.estat, h.fets, h.capitols], ["nou", "acabada", 6, 6], `${minuts}': la temporada acaba amb 6 de 6`);
+  casos++;
+}
+// The level test (audit v38 B3): one question of a level is not enough to pass it
+{
+  const p = (b, n) => q(b, n);
+  assert.equal(T.nivellDeProva([p(true, 1), p(true, 2), p(true, 3)]), 0, "una pregunta per nivell no aprova cap nivell");
+  assert.equal(T.nivellDeProva([p(true, 1), p(true, 1), p(true, 2), p(true, 2), p(true, 3)]), 2, "el nivell 3, amb una sola pregunta, no");
+  assert.equal(T.nivellDeProva([p(true, 1), p(true, 1), p(true, 2), p(false, 2)]), 1);
+  casos++;
+}
+// «No ho he pogut veure» (audit v38 B12): not an activity done, and the worked example is offered again
+{
+  const res2 = eq.nivells.find((l) => l.n === 2).resolucio; // today's level for nivellInicial 1
+  const sessio = { day: "2027-02-16", done: [{ resource: res2, answer: "no" }] };
+  let m = temporada(1);
+  m.temporada.fets = [];
+  m = T.registra(m, sessio, 20);
+  assert.equal(m.temporada.fets.length, 0, "20 minuts però cap activitat feta: no és capítol");
+  m.sessions = [sessio];
+  m.avui = { day: DIA, minutes: 30, done: [] };
+  assert.equal((T.planifica(m, "resolucio", eq, R) || {}).resource, res2, "«Mira com es resol» no vist: el torna a oferir");
+  casos++;
+}
 console.log(`Capítols correctes: ${camins} camins del diàleg dels capítols (${casos} casos: 15/30/45 minuts, cada nivell inicial, capítol normal i darrer), sense bucles; «complet» només amb tot dominat; «@activitat» reobre la mateixa activitat.`);

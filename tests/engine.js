@@ -157,10 +157,11 @@ module.exports = (async () => {
     const fet2 = C.retorn(DC, R, C.obre(DC, R, seg, "T"), tandaDe(5, 2), dia);
     assert.strictEqual(fet2.convo.node, "provat");
     assert.strictEqual(C.tria(DC, fet2, 0, dia).convo.node, "tancament", "30 minuts: dues tandes i prou (sense full de repàs: encara no és al nivell 5)");
-    // malament: com es resol una altra vegada, i una segona tanda; si tampoc, ho deixem
+    // malament: com es resol una altra vegada (directament, «Aquesta tanda t'ha costat. Mira com es resol…»: version
+    // 39, audit v38 B5), i una segona tanda; si tampoc, ho deixem
     const mal = C.retorn(DC, R, C.obre(DC, R, m, "T"), tandaDe(5, 2), dia);
-    assert.deepStrictEqual([mal.convo.node, mal.skills["alg.eq1.dos-membres"].ev.map((e) => e.r)], ["malament", ["gap"]]);
-    let x = C.tria(DC, mal, 0, dia);
+    assert.deepStrictEqual([mal.convo.node, mal.skills["alg.eq1.dos-membres"].ev.map((e) => e.r)], ["reveure", ["gap"]]);
+    let x = mal;
     assert.deepStrictEqual([x.convo.node, C.torn(DC, R, x).resource], ["reveure", "op.resolucio.equacions2"]);
     x = C.retorn(DC, R, C.obre(DC, R, x, "T"), { answer: "fet" }, dia);
     assert.deepStrictEqual([x.convo.node, C.torn(DC, R, x).resource], ["repeteix", "op.equacions.n2"]);
@@ -370,7 +371,7 @@ module.exports = (async () => {
     assert.strictEqual(m.avui.done[0].preguntes.length, 5, "les preguntes queden apuntades");
     m = C.retorn(D, R, m0, web([P(true), P(true), P(true), P(false, "EQ_TRANSPOSICIO_SIGNE", "EQ_TRANSPOSICIO_SIGNE"), P(false, "GEN_CALCUL")]), ctx);
     assert.strictEqual(m.convo.node, "eqFalsa", "3 de 5, i l'error que més surt és el del signe en passar termes");
-    m = C.retorn(D, R, m0, web([P(true), P(false)]), ctx);
+    m = C.retorn(D, R, m0, web([P(true), P(true), P(false)]), ctx); // 3: the minimum of a set of 5 (version 39)
     assert.strictEqual(m.convo.node, D.defaults.noMatch.to, "cap error conegut i no totes bé: «Ho tinc apuntat…»");
   });
   check("un error que val per dos codis: decideix l'ordre del diàleg", () => {
@@ -395,8 +396,13 @@ module.exports = (async () => {
     let k = C.tria(D, C.retorn(D, R, m0, rep([P(true)]), ctx), 0, ctx);
     k = C.retorn(D, R, C.obre(D, R, k, "U"), rep([]), ctx);
     assert.strictEqual(k.convo.node, D.defaults.decline.to, "encara massa pocs el segon cop: com «Ara no»");
-    const z = C.retorn(D, R, C.obre(D, R, at(C.inicia(D, nouModel(), ctx), "actEq"), "T"), web([]), ctx);
-    assert.strictEqual(z.convo.node, D.defaults.decline.to, "cap pregunta: com «Ara no»");
+    // a set of operacions (minim 3 since version 39, audit v38 B3): none or too few → asks for more, once
+    const z0 = C.obre(D, R, at(C.inicia(D, nouModel(), ctx), "actEq"), "T");
+    const z = C.retorn(D, R, z0, web([]), ctx);
+    assert.strictEqual(z.convo.node, D.defaults.pocs.to, "cap pregunta d'una tanda de 5: en demana més");
+    assert.strictEqual(C.retorn(D, R, z0, web([P(true)]), ctx).convo.node, D.defaults.pocs.to, "una sola pregunta no diu prou (no 100 %)");
+    const y = C.retorn(D, R, C.obre(D, R, C.tria(D, z, 0, ctx), "U"), web([]), ctx);
+    assert.strictEqual(y.convo.node, D.defaults.decline.to, "cap pregunta el segon cop: com «Ara no»");
     const n = C.tria(D, C.retorn(D, R, m0, rep([P(true)]), ctx), 1, ctx);
     assert.strictEqual(n.convo.node, "tancament", "«Ho deixem per a la propera sessió»");
   });

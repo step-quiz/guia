@@ -6,15 +6,16 @@
  * Views: carregant · error {detall} · torn {text, opcions[{text, apart}], enrere, tincCodi}
  *        activitat {text, label, href, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
  *        final {text} · codi {} · exits {exits, estetica, nomError} · entraCodi {error, valor} · segur
+ *        codiAntic {codi, local}: the last day of the code typed and of this computer's work, when the code is older
  *        benvinguda {dema, capitol}: capitol = the next session is a chapter (then «we will do the first-day talk again»
  *        is not true and is left out: audit B2)
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html() (marks, escaping); templates through tx() (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=38";
-import { T } from "../voice/templates.ca.js?v=38";
-import { ESTETIQUES } from "./estetiques.js?v=38";
-import { TIPUS } from "../engine/exits.js?v=38";
+import { esc, html, omple } from "../voice/narrator.js?v=39";
+import { T } from "../voice/templates.ca.js?v=39";
+import { ESTETIQUES } from "./estetiques.js?v=39";
+import { TIPUS } from "../engine/exits.js?v=39";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -145,6 +146,10 @@ export function vistaHTML(v) {
       return missatge(v.retorn ? tx("altraRetorn") : tx("altra")) + `<div class="opcions">${boto("continuaAqui", tx("continuaAqui"))}</div>`;
     case "segur":
       return missatge(tx("segur")) + `<div class="opcions">${boto("confirma", tx("siDeNou"))}${boto("torna", tx("no"))}</div>`;
+    case "codiAntic": {
+      const dia = (d) => (typeof d === "string" && d.length === 10 ? `${+d.slice(8, 10)}/${+d.slice(5, 7)}/${d.slice(0, 4)}` : "—");
+      return missatge(tx("codiAntic", { codi: dia(v.codi), local: dia(v.local) })) + `<div class="opcions">${boto("usaCodi", tx("usaCodi"))}${boto("torna", tx("no"))}</div>`;
+    }
     default:
       throw new Error(`pantalla: vista desconeguda ${v.tipus}`);
   }

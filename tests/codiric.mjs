@@ -171,6 +171,8 @@ assert.ok(!JSON.stringify(compacta(curs(1))).includes('"bona"'), "«bona» no vi
     (m) => { m.dema = { text: "x" }; },
     (m) => { m.profile = { curs: ["3eso"] }; },
     (m) => { m.nSessions = "2"; },
+    (m) => { m.avui = { day: "2026-10-01", feeling: { toString: null, valueOf: null }, done: [] }; }, // audit v38 B10
+    (m) => { m.avui = { day: "2026-10-01", done: [{ visible: "x" }] }; },
   ];
   for (const [k, canvia] of dolents.entries()) {
     const m = base();

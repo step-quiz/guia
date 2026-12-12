@@ -102,4 +102,30 @@ n++;
   assert.ok(fila.includes(`"'=HYPERLINK(""x"")"`) && fila.includes("'-1+1") && fila.includes("-1"), fila.join(";"));
   n++;
 }
+// The day one season closes and the next starts (audit v38 B7): each session in its own season, once
+{
+  const dia = "2027-02-01";
+  const ses = (n, temporada) => ({ day: dia, temporada, minutes: 15, rellotge: { visible: 300, pauses: [] }, done: [{ resource: "op.equacions.n1", app: "operacions", act: "equacions", visible: 300, pauses: [], preguntes: Array.from({ length: n }, () => q(true)) }] });
+  const m = { ...nouModel(), sessions: [ses(5, 1), ses(3, 2)], nSessions: 2,
+    historial: [{ n: 1, tema: "equacions", estat: "acabada", inici: "2027-01-10", fi: dia, capitols: 6, fets: 6, talls: 0, minuts: 90, nivellInicial: 1, nivellFinal: 3, maxim: 6, guany: 0.4 }],
+    temporada: { n: 2, tema: "equacions", inici: dia, zero: { day: dia }, capitols: null, nivellInicial: 3, nivellFinal: null, maxim: 6, fets: [] } };
+  const f = informe(m, { avui: "2027-02-02" });
+  assert.deepEqual(f.temporades.map((t) => [t.n, t.preguntes]), [[1, 5], [2, 3]], "cada sessió, a la seva temporada");
+  assert.deepEqual(f.detall.map((d) => d.temporada), [1, 2]);
+  n++;
+}
+// «Superació» and the analyser agree (audit v38 B8): an error once in each of two activities is overcome in neither
+{
+  const act = (actv, ps) => ({ resource: "x", app: "operacions", act: actv, visible: 60, pauses: [], preguntes: ps });
+  const E = "EQ_TRANSPOSICIO_SIGNE";
+  const m = { ...nouModel(), nSessions: 1, sessions: [{ day: "2027-02-01", minutes: 15, rellotge: { visible: 60, pauses: [] },
+    done: [act("a", [q(false, [E]), q(true)]), act("b", [q(false, [E]), ...Array.from({ length: 12 }, () => q(true))])] }] };
+  const f = informe(m, { avui: "2027-02-02" });
+  assert.equal(f.errors.find((e) => e.codi === E).superat, false, "una vegada a cada activitat: no superat");
+  assert.ok(!f.exits.aconseguits.some((x) => x.tipus === "superacio"), "ni per a l'alumne");
+  m.sessions[0].done[1].preguntes.splice(1, 0, q(false, [E]));
+  const g = informe(m, { avui: "2027-02-02" });
+  assert.equal(g.errors.find((e) => e.codi === E).superat, true, "dues vegades a «b» i després 12 sense: superat");
+  n++;
+}
 console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis enganxats de qualsevol manera, els fets d'un alumne, el CSV, les temporades i el darrer codi).`);

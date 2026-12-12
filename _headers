@@ -8,7 +8,7 @@
 # style="--c:…"); data: images for the favicon. No comment lines inside a block: Cloudflare reads them as headers.
 /*
   Cache-Control: no-cache
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-T6NdInQoJqwOaJqRPnn4nJ5xl4UI5JoOny0zz4azqDc=' 'sha256-V/NbFQ52vn+qnu7rwA4pftd0gAfDd/MqqGTT/E+fmB8=' 'sha256-cvOspQwrOfyP+hqR5x76T7j5T6waDIdlqjkzMUPJcEg=' 'sha256-ZjJre2zQfy2QL2Ttx6VIO0zx/xYjx6mIZzH79KuspmU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-T6NdInQoJqwOaJqRPnn4nJ5xl4UI5JoOny0zz4azqDc=' 'sha256-V/NbFQ52vn+qnu7rwA4pftd0gAfDd/MqqGTT/E+fmB8=' 'sha256-/qjRzEe2zKl1153bpeQo7panHZTctrA6eFilit5vjrQ=' 'sha256-ZjJre2zQfy2QL2Ttx6VIO0zx/xYjx6mIZzH79KuspmU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 

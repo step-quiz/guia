@@ -47,9 +47,9 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David, B1 and B4). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=38";
-import { numero } from "./exits.js?v=38";
-import { tempsActiu } from "./temps.js?v=38";
+import { copia } from "./model.js?v=39";
+import { numero } from "./exits.js?v=39";
+import { tempsActiu } from "./temps.js?v=39";
 
 export const MINUTS_CAPITOL = 15; // David, A4: «com a mínim 15 minuts»
 export const DIES_ATURADA = 14;
@@ -99,8 +99,9 @@ export function nivellDeProva(preguntes) {
   const per = new Map();
   for (const p of preguntes || []) if (Number.isInteger(p.nivell)) (per.get(p.nivell) || per.set(p.nivell, []).get(p.nivell)).push(p);
   let n = 0;
+  // a level passes with its (≈ 2) questions all well done; one question alone says too little (audit v38 B3)
   for (let l = 1; per.has(l); l++) {
-    if (!per.get(l).every((p) => p.bona)) break;
+    if (per.get(l).length < 2 || !per.get(l).every((p) => p.bona)) break;
     n = l;
   }
   return n;
@@ -121,21 +122,26 @@ export function durada(model, n) {
 
 export const compta = (minuts, activitats) => minuts >= MINUTS_CAPITOL && activitats >= 1;
 
+/** An activity really done: «No ho he pogut veure» (answer "no") is not one (audit v38 B12). */
+const feta = (d) => d && d.answer !== "no";
+
 /**
  * A finished session of the season (after chapter 0 and the choice of length). The session's chapter is the one of
  * its day if there is one already (director's cut: more minutes, one more cut); otherwise a new chapter if it counts.
  */
-export function registra(model, sessio, minuts) {
+export function registra(model, sessio, minuts, provaFeta = false) {
   const t = model.temporada;
   if (!t || !t.capitols || (t.zero && t.zero.day === sessio.day)) return model;
   const m = copia(model);
   const fets = m.temporada.fets;
   const ja = fets.find((c) => c.day === sessio.day);
-  const activitats = (sessio.done || []).length;
+  const activitats = (sessio.done || []).filter(feta).length;
   if (ja) {
     ja.minuts += minuts;
     ja.talls = (ja.talls || 0) + 1;
-  } else if (fets.length < t.capitols && compta(minuts, activitats)) {
+  } else if (fets.length < t.capitols && (provaFeta || compta(minuts, activitats))) {
+    // provaFeta: the season's final test done this session makes the chapter count, whatever its minutes (David,
+    // 2026-12-12, audit v38 B2: the test alone is ~8 minutes, and the last chapter used to be lost)
     fets.push({ day: sessio.day, minuts, talls: 0 });
   }
   return m;
@@ -168,7 +174,7 @@ export function tancaSessio(model, sessio, minuts) {
     const abans = model.sessions.slice(0, -1).filter((s) => s.day === sessio.day);
     const done = abans.flatMap((s) => s.done || []).concat(sessio.done || []);
     const previs = abans.reduce((s, x) => s + (x.minutsActius || 0), 0);
-    m = registra(model, { day: sessio.day, done }, minuts + previs);
+    m = registra(model, { day: sessio.day, done }, minuts + previs, t.provaFinal === sessio.day);
   }
   const fets = m.temporada.fets;
   const i = fets.findIndex((c) => c.day === sessio.day);
@@ -199,6 +205,8 @@ function fet(model, resource) {
   const des = (model.temporada && model.temporada.inici) || "";
   const totes = (model.sessions || []).filter((s) => s.day >= des).flatMap((s) => s.done || []);
   if (model.avui && !model.avui.fi) totes.push(...(model.avui.done || []));
+  // «No ho he pogut veure» does not count as seen (audit v38 B12)
+  for (let i = totes.length - 1; i >= 0; i--) if (!feta(totes[i])) totes.splice(i, 1);
   return totes.some((d) => d.resource === resource);
 }
 

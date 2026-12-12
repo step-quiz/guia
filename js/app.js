@@ -15,33 +15,35 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel } from "./engine/model.js?v=38";
-import * as C from "./engine/conversation.js?v=38";
-import { creaStore } from "./io/store.js?v=38";
-import { catalogue, descodifica } from "./io/codec.js?v=38";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=38";
-import { adreca, token } from "./io/launch.js?v=38";
-import { index, llegeix, tradueix } from "./io/retorn.js?v=38";
-import { creaRellotge, suma } from "./io/rellotge.js?v=38";
-import { vistaHTML } from "./ui/screen.js?v=38";
-import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=38";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=38";
-import { exits } from "./engine/exits.js?v=38";
-import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=38";
-import { festa } from "./ui/festa.js?v=38";
-import { T } from "./voice/templates.ca.js?v=38";
-import { omple } from "./voice/narrator.js?v=38";
-import { BETA, VERSIO } from "./versio.js?v=38";
+import { nouModel } from "./engine/model.js?v=39";
+import * as C from "./engine/conversation.js?v=39";
+import { creaStore } from "./io/store.js?v=39";
+import { catalogue, descodifica } from "./io/codec.js?v=39";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=39";
+import { adreca, token } from "./io/launch.js?v=39";
+import { index, llegeix, tradueix } from "./io/retorn.js?v=39";
+import { creaRellotge, suma } from "./io/rellotge.js?v=39";
+import { vistaHTML } from "./ui/screen.js?v=39";
+import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=39";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=39";
+import { exits } from "./engine/exits.js?v=39";
+import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=39";
+import { festa } from "./ui/festa.js?v=39";
+import { T } from "./voice/templates.ca.js?v=39";
+import { omple } from "./voice/narrator.js?v=39";
+import { BETA, VERSIO } from "./versio.js?v=39";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
 const PROVA = location.hash === "#prova" || new URLSearchParams(location.search).get("prova") === "1";
 
-/** Today, in the student's own time zone. */
-function avui() {
-  const d = new Date();
+/** The day of a moment (ms; now by default), in the student's own time zone. */
+function diaDe(ms = Date.now()) {
+  const d = new Date(ms);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
+/** Today, in the student's own time zone. */
+const avui = () => diaDe();
 // R and the conversation's pause scale: a session that ends with a season under way may be a chapter (its active minutes)
 const ctx = () => ({ day: avui(), ara: Date.now(), temes, R, pausaConversa });
 
@@ -296,7 +298,9 @@ function vistaDe() {
   const it = C.torn(D, R, model);
   const enrere = hist.length > 0;
   if (it.t === "end") {
-    if (model.avui && model.avui.day === avui()) {
+    // the end screen (with the code) on the day the session ENDED: one begun yesterday and finished today, or across
+    // midnight, used to go to «Hola de nou!» without the code (audit v38 B1)
+    if (model.avui && (model.avui.fi ? diaDe(model.avui.fi) : model.avui.day) === avui()) {
       // What the session was in the season (page version 30): a new chapter (and its little animation, once, right
       // after it ends: not after a reload later on), the director's cut of today's chapter, or not a chapter yet.
       const cap = model.avui.capitol;
@@ -429,6 +433,9 @@ function pinta(v, { focus = true } = {}) {
   }
   if (!document.documentElement.hasAttribute("data-llest")) {
     document.documentElement.setAttribute("data-llest", "1");
+    // a slow load that ended well: the watchdog's notice, if it came up meanwhile, goes (audit v38 B6)
+    const vigia = document.getElementById("vigia");
+    if (vigia && v.tipus !== "error") vigia.hidden = true;
     // Drawn: a later failure in this tab may retry once again. Not on the error view: the reload itself aborts the
     // pending requests, and the dying page would draw the error and forget the retry (a reload every 6 s, found in
     // the browser test).
@@ -512,12 +519,12 @@ const ACCIONS = {
   },
   elMeuCodi: () => {
     plegaMenu({ focus: false });
-    if (!["codi", "entraCodi", "segur"].includes(vista.tipus)) tornada = vista;
+    if (!["codi", "entraCodi", "segur", "codiAntic"].includes(vista.tipus)) tornada = vista;
     pinta({ tipus: "codi" });
   },
   exits: () => {
     plegaMenu({ focus: false });
-    if (!["codi", "entraCodi", "segur", "exits"].includes(vista.tipus)) tornada = vista;
+    if (!["codi", "entraCodi", "segur", "codiAntic", "exits"].includes(vista.tipus)) tornada = vista;
     pinta(vistaExits());
   },
   estils: () => desplega("estils"),
@@ -542,7 +549,7 @@ const ACCIONS = {
   },
   deNou: () => {
     plegaMenu({ focus: false });
-    if (!["codi", "entraCodi", "segur"].includes(vista.tipus)) tornada = vista;
+    if (!["codi", "entraCodi", "segur", "codiAntic"].includes(vista.tipus)) tornada = vista;
     pinta({ tipus: "segur" });
   },
   torna: () => pinta(tornada || actual()),
@@ -555,6 +562,9 @@ const ACCIONS = {
     rel = null;
     reclama(false);
     pinta(actual());
+  },
+  usaCodi: () => {
+    if (codiPendent) usa(codiPendent);
   },
   confirma: () => {
     reclama(false);
@@ -599,8 +609,23 @@ async function envia(form) {
   const r = esRic(valor) ? await descodificaRic(valor, nouModel) : descodifica(valor, cat, nouModel);
   if (passiva) return;
   if (r.error) return pinta({ tipus: "entraCodi", error: r.error, valor: esRic(valor) ? "" : valor });
+  // a code older than the work this computer keeps: ask first, replacing it would lose the newer sessions (audit v38)
+  if (model && (model.nSessions || 0) > (r.model.nSessions || 0)) {
+    codiPendent = r.model;
+    return pinta({ tipus: "codiAntic", codi: darrerDia(r.model), local: darrerDia(model) });
+  }
+  usa(r.model);
+}
+
+/** The last day with work in a model: its last session, or today's if it is under way. */
+const darrerDia = (m) => (m.avui && m.avui.day) || ((m.sessions || []).at(-1) || {}).day || null;
+let codiPendent = null; // the older code waiting for «Sí, fes servir el codi»
+
+/** A code typed in becomes what Maryam knows. */
+function usa(nou) {
+  codiPendent = null;
   reclama(false);
-  model = r.model;
+  model = nou;
   hist = [];
   tk = null;
   tornada = null;
@@ -609,7 +634,7 @@ async function envia(form) {
 }
 
 // Buttons of the turn that leave with the choreography: the answers and «Ara no» (not links, the form or «Copia»).
-const SURTEN = new Set(["tria", "anat", "prova", "araNo", "comencem", "confirma", "torna", "continuaAqui", "unaMes", "exits"]);
+const SURTEN = new Set(["tria", "anat", "prova", "araNo", "comencem", "confirma", "usaCodi", "torna", "continuaAqui", "unaMes", "exits"]);
 
 function clic(e) {
   if (!D || !model) return; // nothing to act on until the content and the model are there

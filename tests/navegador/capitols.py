@@ -166,5 +166,33 @@ with sync_playwright() as p:
         pg.screenshot(path=OUT + f"c9-progres{'-mobil' if mobil else ''}.png")
         ok("barra: cap error", not errs, "; ".join(errs))
         ctx.close()
+    # 10. A session begun yesterday and finished today (version 39, audit v38 B1): the end screen, with the code
+    m = model(); m["avui"]["day"] = dia(-1)
+    ctx, pg, errs = obre(b, m)
+    acaba(pg)
+    ok("sessió d'ahir acabada avui: pantalla final amb el codi", pg.is_visible("#copia") and "Hola de nou" not in pg.text_content("#missatge"), pg.text_content("#missatge")[:80])
+    ok("sessió d'ahir: cap error", not errs, "; ".join(errs))
+    ctx.close()
+    # 11. A code older than this computer's work (version 39): Maryam asks before replacing it
+    m = model(); m["convo"] = None; m["avui"] = None; m["nSessions"] = 5
+    ctx = b.new_context()
+    ctx.add_init_script(f"if (!sessionStorage.getItem('x')) {{ sessionStorage.setItem('x','1'); localStorage.setItem('guia:v1', {json.dumps(json.dumps(m))}); }}")
+    pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg.goto(BASE); pg.wait_for_selector("#torn [data-acc=tincCodi]"); pg.wait_for_timeout(2000)
+    vell = pg.evaluate("""async () => { const v = document.querySelector('script[src*="app.js"]').src.split('?')[1];
+      const C = await import('/js/io/codiric.js?' + v); const M = await import('/js/engine/model.js?' + v);
+      const m = M.nouModel(); m.nSessions = 2; m.sessions = [{ day: '2026-11-09', minutes: 15, done: [] }];
+      return C.codificaRic(m); }""")
+    pg.click("#torn [data-acc=tincCodi]"); pg.wait_for_selector("#entrada"); pg.fill("#entrada", vell); pg.click("form.entra button[type=submit]")
+    pg.wait_for_selector("[data-acc=usaCodi]"); pg.wait_for_timeout(500)
+    ok("codi més antic: pregunta abans", "9/11/2026" in pg.text_content("#missatge") and "perdràs" in pg.text_content("#missatge"), pg.text_content("#missatge")[:140])
+    pg.click("#torn [data-acc=torna]"); pg.wait_for_timeout(2000)
+    ok("codi més antic, «No»: no canvia res", json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["nSessions"] == 5)
+    pg.reload(); pg.wait_for_selector("#torn [data-acc=tincCodi]"); pg.wait_for_timeout(2000)
+    pg.click("#torn [data-acc=tincCodi]"); pg.wait_for_selector("#entrada"); pg.fill("#entrada", vell); pg.click("form.entra button[type=submit]")
+    pg.wait_for_selector("[data-acc=usaCodi]"); pg.wait_for_timeout(500); pg.click("[data-acc=usaCodi]"); pg.wait_for_timeout(1200)
+    ok("codi més antic, «Sí»: el fa servir", json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["nSessions"] == 2)
+    ok("codi més antic: cap error", not errs, "; ".join(errs))
+    ctx.close()
     b.close()
 print(f"\n{sum(res)} de {len(res)} correctes")

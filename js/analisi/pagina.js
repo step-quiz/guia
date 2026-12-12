@@ -5,10 +5,10 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back (C2).
  */
-import { descodificaRic } from "../io/codiric.js?v=38";
-import { nouModel } from "../engine/model.js?v=38";
-import { NOMS_ESTAT_TEMPORADA, darrerCodi, detallCsv, informe, resumCsv, trobaCodis } from "./informe.js?v=38";
-import { esc } from "../voice/narrator.js?v=38";
+import { descodificaRic } from "../io/codiric.js?v=39";
+import { nouModel } from "../engine/model.js?v=39";
+import { NOMS_ESTAT_TEMPORADA, darrerCodi, detallCsv, informe, resumCsv, trobaCodis } from "./informe.js?v=39";
+import { esc } from "../voice/narrator.js?v=39";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -40,7 +40,21 @@ async function carregaContext() {
   return ctx;
 }
 
+let enMarxa = false;
 async function analitza() {
+  // one reading at a time: a double click used to fill the table twice (audit v38 B11)
+  if (enMarxa) return;
+  enMarxa = true;
+  $("analitza").disabled = true;
+  try {
+    await llegeixCodis();
+  } finally {
+    enMarxa = false;
+    $("analitza").disabled = false;
+  }
+}
+
+async function llegeixCodis() {
   const trobats = trobaCodis($("codis").value);
   if (!trobats.length) {
     $("estat").textContent = "No hi he trobat cap codi (han de començar per TM2.).";
@@ -57,7 +71,7 @@ async function analitza() {
   }
   const dia = avui();
   const dolents = [];
-  files = [];
+  const noves = [];
   const models = [];
   for (const [k, t] of trobats.entries()) {
     const r = await descodificaRic(t.codi, nouModel);
@@ -70,8 +84,16 @@ async function analitza() {
     if (!models[k]) return;
     const d = t.nom && darrers.get(t.nom);
     if (d && d.index !== k) return;
-    files.push({ nom: t.nom || `Alumne ${k + 1}`, codi: t.codi, de: d ? d.de : 1, inf: informe(models[k], { ...c, avui: dia }) });
+    const nom = t.nom || `Alumne ${k + 1}`;
+    // one code the report cannot take is that student's problem, never the whole class's (audit v38 B10)
+    try {
+      noves.push({ nom, codi: t.codi, de: d ? d.de : 1, inf: informe(models[k], { ...c, avui: dia }) });
+    } catch (e) {
+      console.error("Analitzador:", nom, e);
+      dolents.push({ nom, error: "illegible" });
+    }
   });
+  files = noves;
   $("estat").textContent = `${files.length} ${files.length === 1 ? "alumne" : "alumnes"}` + (dolents.length ? ` · ${dolents.length} codi(s) que no es poden llegir` : "") + ".";
   pinta(dolents);
 }

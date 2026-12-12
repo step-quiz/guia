@@ -217,7 +217,7 @@
               "min": 0
             }
           },
-          "to": "malament",
+          "to": "reveure",
           "sim": "Menys de 4 de 5"
         }
       ]
@@ -314,19 +314,19 @@
     },
     "malament": {
       "type": "say",
-      "text": "Aquesta tanda t'ha costat. Mirem com es resol una equació d'aquest pas.",
+      "text": "Aquesta tanda t'ha costat.",
       "options": [
         {
           "text": "D'acord",
-          "to": "reveure"
+          "to": "repeteix"
         }
       ]
     },
     "reveure": {
       "type": "pla",
       "pas": "reveure",
-      "text": "Mira com es resol, amb calma. Fixa't en cada pas.",
-      "buit": "repeteix",
+      "text": "Aquesta tanda t'ha costat. Mira com es resol, amb calma. Fixa't en cada pas.",
+      "buit": "malament",
       "results": [
         {
           "when": {

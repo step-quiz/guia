@@ -16,9 +16,9 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { tempsActiu } from "../engine/temps.js?v=38";
-import { exits, lectiu, ratxes, superada } from "../engine/exits.js?v=38";
-import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=38";
+import { tempsActiu } from "../engine/temps.js?v=39";
+import { exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=39";
+import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=39";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -145,7 +145,8 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
         nom: (errors && errors[e.codi] && errors[e.codi].nom) || e.codi,
         n: e.n,
         despres, // questions of the same activity since the error last came
-        superat: superada(e.n, despres, e.darrera.i + 1), // the same rule as «Superació» (js/engine/exits.js)
+        // overcome in some activity, counted within that activity: the same rule and inputs as «Superació»
+        superat: [...e.acts].some((clau) => superadaEn(perAct.get(clau).preguntes, e.codi).superada),
       };
     })
     .sort((x, y) => y.n - x.n);
@@ -157,10 +158,19 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
   });
 
   // The seasons: the closed ones (model.historial) and the one under way, each with the questions of its days
-  const delPeriode = (des, fins) => {
+  // The season a session belongs to: the number it carries (page version 38), 0 = none; older sessions by their day.
+  // By day only, the session of the day one season closes and the next starts counted in both (audit v38 B7).
+  const periodes = (model.historial || []).map((h) => ({ n: h.n, inici: h.inici, fi: h.fi }));
+  if (model.temporada) periodes.push({ n: model.temporada.n, inici: model.temporada.inici, fi: null });
+  const temporadaDe = (s) => {
+    if (Number.isInteger(s.temporada)) return s.temporada > 0 ? s.temporada : null;
+    const p = periodes.find((x) => s.day >= x.inici && (!x.fi || s.day <= x.fi));
+    return p ? p.n : null;
+  };
+  const delPeriode = (num) => {
     let n = 0, b = 0, minuts = 0;
     sessions.forEach((s, k) => {
-      if (!s.day || s.day < des || (fins && s.day > fins)) return;
+      if (!s.day || temporadaDe(s) !== num) return;
       minuts += minutsSessio[k];
       if (s.resum) { n += s.preguntes || 0; b += s.bones || 0; }
       for (const d of s.done || []) for (const p of d.preguntes || []) { n++; if (p.bona) b++; }
@@ -171,7 +181,7 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
   const temporades = (model.historial || []).map((h) => ({
     n: h.n, tema: titolTema(h.tema), estat: h.estat, inici: h.inici, fi: h.fi, capitols: h.capitols, fets: h.fets, talls: h.talls,
     nivellInicial: h.nivellInicial, nivell: h.nivellFinal, maxim: h.maxim, guany: h.guany === null || h.guany === undefined ? null : Math.round(100 * h.guany),
-    novetats: h.novetats || [], ...delPeriode(h.inici, h.fi),
+    novetats: h.novetats || [], ...delPeriode(h.n),
   }));
   const t = model.temporada;
   if (t) {
@@ -182,7 +192,7 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
     temporades.push({
       n: t.n, tema: titolTema(t.tema), estat: "en-marxa", inici: t.inici, fi: null, capitols: t.capitols, fets: t.fets.length,
       talls: t.fets.reduce((s, c) => s + (c.talls || 0), 0), nivellInicial: t.nivellInicial, nivell: ara, maxim: max,
-      guany: g === null ? null : Math.round(100 * g), novetats: [], ...delPeriode(t.inici, null),
+      guany: g === null ? null : Math.round(100 * g), novetats: [], ...delPeriode(t.n),
     });
   }
 
@@ -217,7 +227,7 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
       return {
         dia: s.day, triats: s.minutes || null, minuts: Math.round(minutsSessio[k]), activitats: s.resum ? s.activitats || 0 : (s.done || []).length,
         preguntes: np, bones: pct(nb, np), sentiment: s.feeling || null,
-        capitol: s.capitol || null, temporada: (temporades.find((x) => s.day >= x.inici && (!x.fi || s.day <= x.fi)) || {}).n || null,
+        capitol: s.capitol || null, temporada: temporadaDe(s),
       };
     }),
     exits: exits(model, { cal, R, errors, pausaConversa, avui }),

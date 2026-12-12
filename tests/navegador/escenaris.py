@@ -82,7 +82,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Em dic Maryam" in text(pg), text(pg)[:60])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: «Ja he parlat…»", pg.locator("[data-acc=tincCodi]").count() == 1)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 38")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 39")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem"); tria(pg, "4t d'ESO")
     ok("4t: Matemàtiques A o B", "aplicades" in text(pg), text(pg)[:60])
@@ -161,6 +161,7 @@ with sync_playwright() as p:
        and "fi" not in m3["avui"] and len(m3["sessions"]) == 1 and m3["convo"] is not None, text(pg)[:60])
     # Another day: the saved session is from yesterday
     model["avui"]["day"] = "2026-01-05"
+    if model["avui"].get("fi"): model["avui"]["fi"] = 1767600000000  # it also ENDED that day (2026-01-05; version 39 decides by fi)
     pg.evaluate("m => localStorage.setItem('guia:v1', m)", json.dumps(model))
     pg.reload(); pg.wait_for_selector("#missatge")
     ok("un altre dia: «Hola de nou!»", text(pg).startswith("Hola de nou!"), text(pg)[:90])
@@ -250,7 +251,7 @@ with sync_playwright() as p:
     pg.route("**/js/app.js*", lambda r: r.fulfill(status=404, body="no"))
     navs = []
     pg.on("framenavigated", lambda f: f == pg.main_frame and navs.append(1))
-    pg.goto(BASE); pg.wait_for_timeout(13200)
+    pg.goto(BASE); pg.wait_for_timeout(25500)  # two watchdog rounds of 12 s (version 39)
     ok("app que no carrega: torna a carregar sola una vegada, i després el vigia avisa", pg.is_visible("#vigia") and len(navs) == 2, f"{len(navs)} càrregues")
     ok("el vigia diu on s'ha aturat", "fase: html" in pg.text_content("#vigia-detall"), pg.text_content("#vigia-detall"))
     ctx.close()

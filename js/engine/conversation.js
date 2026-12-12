@@ -29,8 +29,8 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=38";
-import { aturada, comenca, cursEscolarDe, durada, fixaFinal, fixaInicial, minutsSessio, nivellConegut, nivellDeProva, novetats, planifica, quedenTandes, recomana, repren, tanca, tancaSessio } from "./temporada.js?v=38";
+import { aplica, copia, skill } from "./model.js?v=39";
+import { aturada, comenca, cursEscolarDe, durada, fixaFinal, fixaInicial, minutsSessio, nivellConegut, nivellDeProva, novetats, planifica, quedenTandes, recomana, repren, tanca, tancaSessio } from "./temporada.js?v=39";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
