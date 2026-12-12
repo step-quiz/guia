@@ -2,6 +2,64 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
+## 0. START HERE — state on 2026-12-12, page version 37 (written for a brand-new session)
+
+The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
+§4.1 (the series) and §12 (the screen). The code is ground truth.
+
+**Product.** «Mates-PRO» (was «TOP-Mates»): Maryam, a no-AI tutor at `guia.step-quiz.net`, routes 3r–4t ESO students
+to activities of the sibling sites (`step-quiz/operacions` = step-quiz.net, `step-quiz/repas`), one thing at a time.
+Not yet announced to students (`BETA = true` in `js/versio.js`; set false for the final version).
+
+**The series (David's metaphor, ARCHITECTURE §4.1) — steps 1–6 all done (versions 25–35).**
+- Season = one topic (only «Equacions» now, `content/temes.json`: ladder of levels 0–6, each with `nom`, `practica`,
+  `resolucio`; topic `prova`, `consolida`). Chapter 0 = level test at step-quiz.net (`?prova=nivell`).
+- `content/dialogs/primer-dia.json`: first day, profile, topic, chapter 0, choice of 6/9/12 chapters, new school year.
+  `content/dialogs/capitol.json`: every chapter (nodes of type `pla`: `temporada.planifica` picks the activity by
+  level; «Mira com es resol» for a new level; one set per 15 minutes; final test in the last chapter; `acabada` says
+  «Ara ja resols …» without level numbers). `conversation.triaDialeg` picks the dialog.
+- A chapter = ≥ 15 active minutes + ≥ 1 activity, one a day; more sessions that day = «director's cut».
+  14 days without a chapter → `aturada`. End screen: the avatar's little animation (`js/ui/festa.js`) for a new chapter.
+- Header line «Temporada 1 · Equacions · Capítol 4 de 9» (`#capitol`); progress bar top right (`#progres`: stopwatch
+  icon, active minutes / minutes chosen, mark at 15 min, yellow highlights where each activity finished).
+- Teacher's analyser `analitzador.html`: seasons, levels, gain, detailed CSV per session, «Copia el darrer codi».
+- Rich code `TM2.…` (`js/io/codiric.js`): closed seasons travel in short (C3).
+
+**Pending for David (remind him; also in the planning artifact «TOP-Mates · Things to do», task «Artifacts per
+revisar»).** Each is a review artifact with autosave; when he says «Revisa artifact», read its db, apply, answer in
+its `replica` collection:
+1. «Mates-PRO · Textos del pla del capítol» — https://claude.ai/artifact/966idn4GtbhiAJSM7YpR27, slug
+   `417f5a13-f8d8-485e-b7a0-1bb6add2c228` (34 sentences: turns of capitol.json + resource labels). db: `canvis/*`
+   `{clau, grup, original, nou}`, `comentaris/<grup>`, `replica/*`. Keys: node id, `<node>-simple`, `<node>-o<i>`,
+   `<node>-dema`, `vist-fet`/`vist-no` (results' `sim` of «Mira com es resol»), resource ids (labels).
+   Note: `reinici`/`fiReinici` still mention «capítol 0», like the sentence David removed in v37 as intimidating:
+   suggest removing it there too.
+2. «Mates-PRO · Textos del final de temporada» — https://claude.ai/artifact/CB6GxEGWvCLnZHWJADx5bq, slug
+   `5a7d36bc-c214-4864-8b86-fd28d6f7812c` (16: nodes `final`, `acabada`, `complet` + levels' `nom`). Same db shape.
+3. The 108 new skill titles — https://claude.ai/artifact/SKM2fsGn8Uz6zEiFXhtx9s.
+4. Not yet in any review: templates `progres`, `progresEtiqueta`, `progresMarca` (js/voice/templates.ca.js).
+5. Test the site on his phone (v36 fixed the stale-module bug; v37 the needless vertical scroll: `100svh`).
+
+**Planning artifact** «TOP-Mates · Things to do»: https://claude.ai/artifact/D3E5PMcj582f4DA6ohEMj9, slug
+`617d35a7-c953-45fa-9736-3f9b8aff9964`, db collection `tasques` {columna: ara|despres|idea|fet, ordre, titol, detall,
+qui, repos, quan}. Keep it updated (every db_write on an existing doc needs `ifVersion`).
+
+**Open work (propose first, David decides):** TODO.md §D — recu (done), cb (return protocol), calc (fitxes); a 4t
+ladder with 2nd-degree equations once step-quiz.net has them; more topics (data only: temes.json + resources);
+BETA = false at the end.
+
+**How to work here.**
+- Deliver ZIPs only (`GUIA-…zip`, `OPERACIONS-…zip`), paths from the repo root, built against the current
+  `origin/main` (`git fetch; git reset origin/main` keeps the working tree, then zip `git status --short` files).
+- Version bump (any served .js/.css change): `sed -i 's/?v=OLD/?v=NEW/g; s/Versió OLD/Versió NEW/g' index.html
+  analitzador.html $(grep -rl '?v=' js)` + `VERSIO` in js/versio.js + the version string in tests/navegador/escenaris.py.
+- Tests: `node tests/run-all.js` (all must pass); browser (Python Playwright, serve the repo with
+  `python3 -m http.server 8765 --bind 127.0.0.1` in the SAME shell command, it does not survive between calls):
+  `tests/navegador/escenaris.py` (81), `capitols.py` (45), `paraules.py` (9), `menu.py`.
+  After a dialog change: `python3 prototip/construeix.py` (needs Graphviz `dot`).
+- Every new student-facing text goes to a sentence-by-sentence review artifact (template: any of the two text
+  artifacts above; its page reads `window["claude"]`, never an identifier named `claude`).
+
 ## 1. What this is
 
 David (maths teacher, Catalonia, ESO/Batxillerat) runs four static sites in the `step-quiz` org: `operacions`

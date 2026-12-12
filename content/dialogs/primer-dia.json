@@ -130,8 +130,8 @@
     },
     "temporada": {
       "type": "say",
-      "text": "Ho farem com en una sèrie: aquesta és la teva \\btemporada {temporada}\\b, i cada sessió serà un capítol.\\nAbans de començar, el \\bcapítol 0\\b: veurem què ja saps fer.",
-      "simple": "Treballarem les equacions durant unes quantes sessions.\\nAbans de començar, veurem què ja saps fer.",
+      "text": "Ho farem com en una sèrie: aquesta és la teva \\btemporada {temporada}\\b, i cada sessió serà un capítol.",
+      "simple": "Treballarem les equacions durant unes quantes sessions.",
       "options": [
         {
           "text": "D'acord",
