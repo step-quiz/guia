@@ -500,7 +500,7 @@ function vistaExits() {
   return { tipus: "exits", exits: e, estetica: llegeixEstetica(LS), nomError: sup && errs[sup.codi] ? errs[sup.codi].alumne || errs[sup.codi].nom : null, curs: cursEscolar() };
 }
 
-// The chosen avatar's icon, soft, at the right of «TOP-Mates» (David, 2026-12-11)
+// The chosen avatar's icon, soft, at the right of «Mates-PRO» (David, 2026-12-11)
 function pintaAvatar() {
   const id = llegeixEstetica(LS);
   const [, cls, icones] = ESTETIQUES.find(([e]) => e === id) || ESTETIQUES[0];

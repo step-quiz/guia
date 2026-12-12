@@ -8,7 +8,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; font-weight: 400; }
-body::before { content: ""; display: block; height: 6px; background: var(--frame); }
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--frame); z-index: 50; pointer-events: none; } /* as Maryam's page (css/guia.css) */
 .cap, main { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
 .cap { padding-top: 22px; }
 .cap h1 { margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }

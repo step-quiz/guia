@@ -5,21 +5,22 @@
    found the first version too bold). System fonts only: the site asks nothing of anyone else.
    --v is the accent: violet by default; the student may choose 1 of 16 (TODO B, js/ui/colors.js), all with white
    text ≥ 4.5:1 on them. The accent is never used as text colour, only as a filled shape with white on it.
-   Hover rule: a thick pure-black border (pure white in dark mode); the answers take a 60% grey ground (#666) with
-   white text (David, 2026-12-11), the small pills a light one, nothing moves
+   Hover rule: a thick pure-black border (pure white in dark mode); the answers take a 20% grey ground (#CCC;
+   in dark mode the card lightened 20%) and keep their text colour (David, 2026-12-12; it was #666 with white text),
+   the small pills a light one, nothing moves
    (the extra thickness is a box-shadow over the border).
    Turn choreography (TODO A, js/app.js; David's timings of version 17): message 0.4 s in, 0.5 s idle, options 0.4 s
    in; on a choice the other options 0.6 s out, then the chosen one 0.3 s out; a single option («D'acord») 0.3 s out. Reduced motion: nothing moves. */
 :root {
   /* Type scale (David chose «B», 2026-12-11): four sizes, each with one job. Every text of the page uses one of them
      (the achievements window, css/exits.css, keeps its own: each look is a world of its own).
-     conversa: Maryam's words, the answers, her name, box titles · secundari: TOP-Mates, box texts, the pills of the
+     conversa: Maryam's words, the answers, her name, box titles · secundari: Mates-PRO, box texts, the pills of the
      conversation, help · menu: the menu, the version · peu: menu group names, the licence */
   --f-conversa: 19px; --f-secundari: 16px; --f-menu: 14px; --f-peu: 12px;
   --v: #6D28D9;
   --bg: #F1EBFF; --card: #FFFFFF; --ink: #141217; --mut: #5E5868; --frame: #111014; --line: #111014;
   --chev: #111014; --bar: #111014; --soft: #D8CDF3; --hover: #E7E2EF; --r: #B42318; --ok: #1F7A4D;
-  --primary-edge: #111014; --hover-edge: #000000;
+  --primary-edge: #111014; --hover-edge: #000000; --hover-opcio: #CCCCCC; /* a 20% grey under the black text */
   --pill: rgba(255, 255, 255, 0.55); --llic-fons: rgba(255, 255, 255, 0.86); --llic-vora: #E2E8F0;
   --llic-reserva: calc(52px + env(safe-area-inset-bottom, 0px));
   color-scheme: light;
@@ -38,7 +39,7 @@
     --v: #7C3AED;
     --bg: #111014; --card: #1D1A24; --ink: #F4F1FA; --mut: #B7AFC6; --frame: #F4F1FA; --line: #3C3548;
     --chev: #B7AFC6; --bar: var(--v); --soft: #3C3548; --hover: #2A2533; --r: #FF8A80; --ok: #5FCF95;
-    --primary-edge: #B7AFC6; --hover-edge: #FFFFFF;
+    --primary-edge: #B7AFC6; --hover-edge: #FFFFFF; --hover-opcio: color-mix(in srgb, #FFFFFF 20%, var(--card));
     --pill: rgba(255, 255, 255, 0.04); --llic-fons: rgba(29, 26, 36, 0.88); --llic-vora: #3C3548;
     color-scheme: dark;
   }
@@ -47,7 +48,7 @@
   --v: #7C3AED;
   --bg: #111014; --card: #1D1A24; --ink: #F4F1FA; --mut: #B7AFC6; --frame: #F4F1FA; --line: #3C3548;
   --chev: #B7AFC6; --bar: var(--v); --soft: #3C3548; --hover: #2A2533; --r: #FF8A80; --ok: #5FCF95;
-  --primary-edge: #B7AFC6; --hover-edge: #FFFFFF;
+  --primary-edge: #B7AFC6; --hover-edge: #FFFFFF; --hover-opcio: color-mix(in srgb, #FFFFFF 20%, var(--card));
   --pill: rgba(255, 255, 255, 0.04); --llic-fons: rgba(29, 26, 36, 0.88); --llic-vora: #3C3548;
   color-scheme: dark;
 }
@@ -59,7 +60,9 @@ body {
   background: var(--bg); color: var(--ink);
   font: var(--f-secundari)/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
-body::before { content: ""; display: block; height: 6px; background: var(--bar); flex: none; }
+/* The bar at the top: fixed to the window, so it never scrolls away halfway (David saw it «irregular»), and 3 px,
+   half of what it was (David, 2026-12-12). Above everything; nothing can be clicked through it. */
+body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--bar); z-index: 50; pointer-events: none; }
 .cap, main, .peu, .avis { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
 .cap { padding-top: 22px; padding-bottom: 0; display: flex; align-items: baseline; gap: 10px; }
 .cap { align-items: center; }
@@ -127,8 +130,7 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .opcio.primari { justify-content: center; text-align: center; background: var(--v); border-color: var(--primary-edge); color: #FFFFFF; font-weight: 500; }
 .opcio { transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .opcio::after { transition: background-color .18s ease; }
-.opcio:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: #666666; color: #FFFFFF; }
-.opcio:hover::after { background: #FFFFFF; }
+.opcio:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover-opcio); color: var(--ink); }
 /* a new turn: no hover under a still mouse (js/app.js removes .quiet-hover on the first move) */
 #torn.quiet-hover .opcio:not(.primari):hover { border-color: var(--line); box-shadow: none; background: var(--card); color: var(--ink); }
 #torn.quiet-hover .opcio:not(.primari):hover::after { background: var(--chev); }
@@ -270,7 +272,7 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   .mostra { width: 32px; height: 32px; }
 }
 
-/* PC, laptop and tablet (David, 2026-12-11): «TOP-Mates» at the top-left of the window and «Menú» just below it, in a
+/* PC, laptop and tablet (David, 2026-12-11): «Mates-PRO» at the top-left of the window and «Menú» just below it, in a
    left column; Maryam's column keeps its place to the right of it. Phones keep header above and menu below. */
 @media (min-width: 760px) {
   .cap { position: fixed; top: 22px; left: 24px; width: auto; max-width: 250px; padding: 0; margin: 0; z-index: 5; }

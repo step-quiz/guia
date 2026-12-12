@@ -207,7 +207,7 @@ $("resultat").addEventListener("click", (e) => {
     const blob = new Blob(["﻿" + resumCsv(ordena())], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `TOP-Mates-resum-${avui()}.csv`;
+    a.download = `Mates-PRO-resum-${avui()}.csv`;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }

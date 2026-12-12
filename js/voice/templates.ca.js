@@ -8,8 +8,8 @@ export const T = {
   // Page and frame
   // The header (David, 2026-12-11, header configurator: design «targeta», compact, left; the icon changes
   // with the day of the week: ICONES_DIA in js/app.js)
-  titol: "TOP-Mates",
-  marca: "TOP-Mates",
+  titol: "Mates-PRO",
+  marca: "Mates-PRO",
   maryam: "Maryam",
   carregant: "Un moment…",
   // These three also appear, the same, in index.html: they must show even when the JavaScript does not run.
@@ -22,7 +22,7 @@ export const T = {
   elMeuCodi: "El meu codi",
   deNou: "Començar de nou",
   versio: "Versió {n}",
-  // Texts reviewed by David on 2026-12-11 (artifact «TOP-Mates · revisió de textos»): the achievement lines carry no
+  // Texts reviewed by David on 2026-12-11 (artifact «TOP-Mates · revisió de textos», the name of then): the achievement lines carry no
   // final full stop; {curs} is the school year worked out from the server's clock (js/app.js, «2026-27»).
   // The student's colour (footer; js/ui/colors.js). Each name is the swatch's accessible name.
   color: "Color",
