@@ -4,7 +4,8 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { trobaCodis, informe, resumCsv } from "../js/analisi/informe.js";
+import { trobaCodis, informe, resumCsv, detallCsv, darrerCodi } from "../js/analisi/informe.js";
+import * as Tp from "../js/engine/temporada.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
 import { nouModel } from "../js/engine/model.js";
 
@@ -13,6 +14,7 @@ const cal = llegeix("calendari.json");
 const R = new Map(llegeix("resources.json").resources.map((r) => [r.id, r]));
 const errors = llegeix("errors.json").errors;
 const skills = llegeix("skills.json").skills;
+const temes = new Map(llegeix("temes.json").temes.map((t) => [t.id, t]));
 let n = 0;
 
 // 1. Finding codes, in every layout a teacher may paste
@@ -59,4 +61,37 @@ const csv = resumCsv([{ nom: 'Anna "la; gran"', inf: i }]);
 assert.equal(csv.split("\n").length, 2);
 assert.ok(csv.split("\n")[1].startsWith('"Anna ""la; gran"""'));
 n++;
-console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis enganxats de qualsevol manera, els fets d'un alumne, el CSV).`);
+// 4. The seasons (step 6): a closed one and the one under way, levels and gain in absolute figures
+{
+  const eq = temes.get("equacions");
+  let s = Tp.durada(Tp.fixaInicial(Tp.comenca(nouModel(), "equacions", "2026-10-01"), 1, eq, "2026-10-01"), 6);
+  s = Tp.fixaFinal(s, 4);
+  s.temporada.novetats = ["a", "b", "c"];
+  s = Tp.tanca(s, "acabada", "2026-11-10");
+  s = Tp.durada(Tp.fixaInicial(Tp.comenca(s, "equacions", "2026-11-20"), 4, eq, "2026-11-20"), 6);
+  s.temporada.fets = [{ day: "2026-11-25", minuts: 20, talls: 1 }];
+  for (const id of ["alg.eq1.un-pas", "alg.eq1.dos-passos", "alg.eq1.dos-membres", "alg.eq1.parentesis", "alg.eq1.denominadors"]) s.skills[id] = { st: "mastered", ev: [], errs: {} };
+  s.sessions = [
+    { day: "2026-10-05", minutes: 30, rellotge: { visible: 600, pauses: [] }, done: [{ resource: "op.equacions.n1", visible: 600, pauses: [], preguntes: [q(true), q(false)] }] },
+    { day: "2026-11-25", minutes: 15, feeling: "be", capitol: { estat: "nou", n: 1 }, rellotge: { visible: 300, pauses: [] }, done: [{ resource: "op.equacions.n3", visible: 900, pauses: [], preguntes: [q(true), q(true), q(true)] }] },
+  ];
+  const { model: ms } = await descodificaRic(await codificaRic(s), nouModel);
+  const f = informe(ms, { cal, R, errors, skills, temes, avui: "2026-11-30" });
+  assert.equal(f.temporades.length, 2);
+  const [t1, t2] = f.temporades;
+  assert.deepEqual([t1.n, t1.estat, t1.nivellInicial, t1.nivell, t1.maxim, t1.guany, t1.preguntes, t1.bones, t1.novetats.length], [1, "acabada", 1, 4, 6, 60, 2, 50, 3]);
+  assert.deepEqual([t2.estat, t2.fets, t2.talls, t2.nivellInicial, t2.nivell, t2.guany, t2.preguntes, t2.minuts], ["en-marxa", 1, 1, 4, 5, 50, 3, 20]);
+  assert.equal(f.temporada.n, 2);
+  assert.deepEqual(f.detall.map((d) => [d.dia, d.temporada, d.capitol && d.capitol.estat]), [["2026-10-05", 1, null], ["2026-11-25", 2, "nou"]]);
+  const res = resumCsv([{ nom: "Anna", inf: f }]).split("\n");
+  assert.ok(res[0].endsWith("Nivell inicial;Nivell ara;Nivell màxim;Guany %") && res[1].endsWith(";2;Equacions;en marxa;1;6;4;5;6;50"), res[1]);
+  const det = detallCsv([{ nom: "Anna", inf: f }]).split("\n");
+  assert.equal(det.length, 3);
+  assert.ok(det[2].startsWith("Anna;2026-11-25;2;1;capítol;15;20;1;3;100;be"), det[2]);
+  // several codes of the same student: the most recent work counts
+  const vell = { ...ms, sessions: ms.sessions.slice(0, 1), nSessions: 1 };
+  const d = darrerCodi([{ nom: "Anna", codi: "A" }, { nom: "Anna", codi: "B" }, { nom: "Biel", codi: "C" }, { nom: "", codi: "D" }], [ms, vell, vell, ms]);
+  assert.deepEqual([d.get("Anna").codi, d.get("Anna").de, d.get("Biel").codi, d.has("")], ["A", 2, "C", false]);
+  n++;
+}
+console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis enganxats de qualsevol manera, els fets d'un alumne, el CSV, les temporades i el darrer codi).`);

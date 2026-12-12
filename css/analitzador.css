@@ -54,3 +54,5 @@ tbody tr:last-child td { border-bottom: 0; }
 .illegibles { color: var(--ko); }
 .avis { max-width: 1180px; margin: 20px auto; padding: 0 20px; }
 @media print { body::before, .entrada { display: none; } .fitxa { break-inside: avoid; } details { open: true; } }
+.copiat { align-self: center; color: var(--ok); font-weight: 500; } /* «Copia el darrer codi» (step 6) */
+td.n { white-space: nowrap; } /* «2 → 3 / 6» on one line */

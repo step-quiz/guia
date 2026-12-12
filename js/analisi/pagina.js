@@ -1,17 +1,19 @@
 /**
  * js/analisi/pagina.js — the analyser's screen (analitzador.html). Reads the pasted text, decodes every rich code
  * in this browser (nothing is sent anywhere), and shows: the class table (sortable, and as CSV), then one report
- * per student. The facts come from js/analisi/informe.js; this file only lays them out.
+ * per student. The facts come from js/analisi/informe.js; this file only lays them out. Step 6 of the series: the
+ * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
+ * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back (C2).
  */
 import { descodificaRic } from "../io/codiric.js";
 import { nouModel } from "../engine/model.js";
-import { informe, resumCsv, trobaCodis } from "./informe.js";
+import { NOMS_ESTAT_TEMPORADA, darrerCodi, detallCsv, informe, resumCsv, trobaCodis } from "./informe.js";
 import { esc } from "../voice/narrator.js";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
 let ctx = null; // { cal, R, errors, skills, pausaConversa }
-let files = []; // [{ nom, inf }]
+let files = []; // [{ nom, inf, codi, de }]
 let ordre = { camp: "nom", amunt: true };
 
 const avui = () => {
@@ -25,13 +27,14 @@ const NOMS_ESTAT = { unknown: "sense dades", gap: "li falta una base", learning:
 
 async function carregaContext() {
   if (ctx) return ctx;
-  const [res, er, sk, cal] = await Promise.all([
+  const [res, er, sk, cal, tm] = await Promise.all([
     json("content/resources.json"),
     json("content/errors.json"),
     json("content/skills.json"),
     json("content/calendari.json").catch(() => null),
+    json("content/temes.json"),
   ]);
-  ctx = { R: new Map(res.resources.map((r) => [r.id, r])), errors: er.errors, skills: sk.skills, cal, pausaConversa: res.pausaConversa };
+  ctx = { R: new Map(res.resources.map((r) => [r.id, r])), errors: er.errors, skills: sk.skills, cal, pausaConversa: res.pausaConversa, temes: new Map(tm.temes.map((t) => [t.id, t])) };
   return ctx;
 }
 
@@ -53,12 +56,20 @@ async function analitza() {
   const dia = avui();
   const dolents = [];
   files = [];
+  const models = [];
   for (const [k, t] of trobats.entries()) {
-    const nom = t.nom || `Alumne ${k + 1}`;
     const r = await descodificaRic(t.codi, nouModel);
-    if (r.error) dolents.push({ nom, error: r.error });
-    else files.push({ nom, inf: informe(r.model, { ...c, avui: dia }) });
+    models.push(r.error ? null : r.model);
+    if (r.error) dolents.push({ nom: t.nom || `Alumne ${k + 1}`, error: r.error });
   }
+  // the same name more than once (a code per chapter): only the most recent work counts
+  const darrers = darrerCodi(trobats, models);
+  trobats.forEach((t, k) => {
+    if (!models[k]) return;
+    const d = t.nom && darrers.get(t.nom);
+    if (d && d.index !== k) return;
+    files.push({ nom: t.nom || `Alumne ${k + 1}`, codi: t.codi, de: d ? d.de : 1, inf: informe(models[k], { ...c, avui: dia }) });
+  });
   $("estat").textContent = `${files.length} ${files.length === 1 ? "alumne" : "alumnes"}` + (dolents.length ? ` · ${dolents.length} codi(s) que no es poden llegir` : "") + ".";
   pinta(dolents);
 }
@@ -73,6 +84,9 @@ const COLS = [
   ["bones", "Bé a la 1a", (f) => f.inf.preguntes.bones, true],
   ["ajuda", "Amb ajuda", (f) => f.inf.preguntes.ajuda, true],
   ["error", "Error més freqüent", (f) => (f.inf.errors[0] ? f.inf.errors[0].nom : ""), false],
+  ["temporada", "Temporada", (f) => (f.inf.temporada ? f.inf.temporada.n * 100 + (f.inf.temporada.fets || 0) : null), true],
+  ["nivell", "Nivell", (f) => (f.inf.temporada ? f.inf.temporada.nivell : null), true],
+  ["guany", "Guany", (f) => (f.inf.temporada ? f.inf.temporada.guany : null), true],
   ["darrer", "Darrer dia", (f) => f.inf.darrer || "", false],
 ];
 
@@ -96,12 +110,16 @@ function taula() {
   const files_ = ordena()
     .map((f) => {
       const i = f.inf;
+      const t = i.temporada;
       return (
         `<tr><td><a href="#a-${files.indexOf(f)}">${esc(f.nom)}</a></td><td class="n">${i.sessions}</td>` +
         `<td class="n ${classe(i.regularitat.pct, 40, 75)}">${num(i.regularitat.pct, "%")}</td><td class="n">${i.regularitat.ratxa}</td>` +
         `<td class="n">${i.temps.total}</td><td class="n">${i.preguntes.total}</td>` +
         `<td class="n ${classe(i.preguntes.bones, 40, 75)}">${num(i.preguntes.bones, "%")}</td><td class="n">${num(i.preguntes.ajuda, "%")}</td>` +
-        `<td>${esc(i.errors[0] ? i.errors[0].nom + " (" + i.errors[0].n + ")" : "—")}</td><td>${dataCurta(i.darrer)}</td></tr>`
+        `<td>${esc(i.errors[0] ? i.errors[0].nom + " (" + i.errors[0].n + ")" : "—")}</td>` +
+        `<td class="n">${t ? `T${t.n} · ${t.fets}/${t.capitols || "—"}${t.estat === "en-marxa" ? "" : " ✓"}` : "—"}</td>` +
+        `<td class="n">${t && Number.isInteger(t.nivellInicial) ? `${t.nivellInicial} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "—"}</td>` +
+        `<td class="n ${t ? classe(t.guany, 20, 50) : ""}">${t ? num(t.guany, "%") : "—"}</td><td>${dataCurta(i.darrer)}</td></tr>`
       );
     })
     .join("");
@@ -154,6 +172,21 @@ function fitxa(f, k) {
       i.destreses.map((d) => `<tr><td>${esc(d.titol)}</td><td>${esc(NOMS_ESTAT[d.estat] || d.estat)}</td><td class="n">${d.proves} (${d.ok})</td></tr>`).join("") +
       `</tbody></table></div>`
     : `<p class="mut">Encara sense dades de destreses.</p>`;
+  const temps_ = i.temporades.length
+    ? `<div class="taula-wrap"><table><thead><tr><th>Temporada</th><th>Estat</th><th class="n">Capítols</th><th class="n">Nivell</th><th class="n">Guany</th><th class="n">Minuts</th><th class="n">Preg. (bé a la 1a)</th><th>Dates</th></tr></thead><tbody>` +
+      i.temporades
+        .map(
+          (t) =>
+            `<tr><td>${t.n} · ${esc(t.tema)}</td><td>${esc(NOMS_ESTAT_TEMPORADA[t.estat] || t.estat)}</td>` +
+            `<td class="n">${t.fets} de ${t.capitols || "—"}${t.talls ? ` <span class="mut">(+${t.talls} director's cut)</span>` : ""}</td>` +
+            `<td class="n">${Number.isInteger(t.nivellInicial) ? `${t.nivellInicial} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "capítol 0 pendent"}</td>` +
+            `<td class="n ${classe(t.guany, 20, 50)}">${num(t.guany, "%")}</td><td class="n">${t.minuts}</td><td class="n">${t.preguntes} (${num(t.bones, "%")})</td>` +
+            `<td>${dataCurta(t.inici)} – ${t.fi ? dataCurta(t.fi) : "ara"}</td></tr>`
+        )
+        .join("") +
+      `</tbody></table></div>` +
+      `<p class="mut">Nivell: el de l'escala del tema (0 = els prerequisits). Guany = (nivell ara − inicial) / (màxim − inicial). L'alumne no veu mai aquestes xifres.</p>`
+    : `<p class="mut">Encara no ha començat cap temporada.</p>`;
   const sent = Object.entries(i.sentiments).map(([s, n]) => `${esc(NOMS_SENTIMENT[s] || s)}: ${n}`).join(" · ") || "—";
   const ex = i.exits.aconseguits.map((a) => ({ forca: "Força", victoria: "Victòria", superacio: "Superació", esforc: "Esforç" })[a.tipus]).join(" · ") || "cap encara";
   return (
@@ -166,9 +199,12 @@ function fitxa(f, k) {
     (i.preguntes.dites ? `<p class="mut">${i.preguntes.dites} activitats sense preguntes (ho va dir l'alumne).</p>` : "") +
     (i.calibracio ? `<p class="mut">Quan deia que ho sabia fer, l'encertava ${i.calibracio.encerta} de ${i.calibracio.de} vegades.</p>` : "") +
     `<p class="mut">Èxits: ${esc(ex)} · Pla de la Maryam: ${esc(i.dema || "—")}</p></div>` +
+    `<div class="bloc ample"><h3>Temporades</h3>${temps_}</div>` +
     `<div class="bloc ample"><h3>Per activitat</h3>${act}</div>` +
     `<div class="bloc ample"><h3>Errors</h3>${errs}</div>` +
     `<div class="bloc ample"><h3>Destreses</h3>${dest}</div>` +
+    `<div class="bloc ample"><h3>El seu codi</h3><p>${f.de > 1 ? `N'has enganxat ${f.de}; aquest informe és el del més recent. ` : ""}Si l'alumne perd les dades del navegador, dona-li aquest codi i que l'enganxi a «Ja he parlat amb la Maryam en un altre ordinador».</p>` +
+    `<div class="botons"><button type="button" data-copia="${k}">Copia el darrer codi</button><span class="copiat" id="copiat-${k}" role="status"></span></div></div>` +
     `</div></details>`
   );
 }
@@ -178,7 +214,7 @@ function pinta(dolents) {
   res.hidden = false;
   res.innerHTML =
     `<h2>La classe</h2>${files.length ? taula() : `<p class="mut">Cap codi llegible.</p>`}` +
-    (files.length ? `<div class="botons"><button type="button" id="csv">Descarrega el resum (CSV)</button><button type="button" id="obre">Obre totes les fitxes</button></div>` : "") +
+    (files.length ? `<div class="botons"><button type="button" id="csv">Descarrega el resum (CSV)</button><button type="button" id="csv-detall">Descarrega el detall per sessió (CSV)</button><button type="button" id="obre">Obre totes les fitxes</button></div>` : "") +
     (dolents.length
       ? `<p class="illegibles">No es poden llegir: ${dolents.map((d) => esc(d.nom) + (d.error === "versio" ? " (d'una versió més nova de la Maryam)" : " (tallat o modificat)")).join(", ")}.</p>`
       : "") +
@@ -203,13 +239,25 @@ $("resultat").addEventListener("click", (e) => {
     $("resultat").querySelector(`[data-ordre="${camp}"]`).focus();
     return;
   }
-  if (e.target.id === "csv") {
-    const blob = new Blob(["﻿" + resumCsv(ordena())], { type: "text/csv;charset=utf-8" });
+  const baixa = (text, nom) => {
+    const blob = new Blob(["﻿" + text], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `Mates-PRO-resum-${avui()}.csv`;
+    a.download = nom;
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  if (e.target.id === "csv") baixa(resumCsv(ordena()), `Mates-PRO-resum-${avui()}.csv`);
+  if (e.target.id === "csv-detall") baixa(detallCsv(ordena()), `Mates-PRO-detall-${avui()}.csv`);
+  const cp = e.target.closest("[data-copia]");
+  if (cp) {
+    const k = Number(cp.dataset.copia);
+    const diu = (t) => { const s = $("copiat-" + k); if (s) s.textContent = t; };
+    try {
+      navigator.clipboard.writeText(files[k].codi).then(() => diu("Copiat"), () => diu("No s'ha pogut copiar"));
+    } catch (x) {
+      diu("No s'ha pogut copiar");
+    }
   }
   if (e.target.id === "obre") for (const d of document.querySelectorAll(".fitxa")) d.open = true;
   const enllac = e.target.closest('a[href^="#a-"]');

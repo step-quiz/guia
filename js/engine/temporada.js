@@ -173,6 +173,9 @@ export function tancaSessio(model, sessio, minuts) {
   const capitol = ja >= 0 ? { estat: "tall", n: ja + 1, de: t.capitols } : i >= 0 ? { estat: "nou", n: i + 1, de: t.capitols } : { estat: "no", n: fets.length + 1, de: t.capitols };
   if (m === model) m = copia(model);
   if (m.avui) m.avui.capitol = capitol;
+  // the session's record keeps it too (the analyser's detailed CSV, step 6)
+  const s = m.sessions[m.sessions.length - 1];
+  if (s && s.day === sessio.day) s.capitol = { estat: capitol.estat, n: capitol.n };
   return m;
 }
 

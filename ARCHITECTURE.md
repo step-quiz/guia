@@ -426,6 +426,16 @@ goes to the history as `acabada` (with `novetats`; the teacher's figures: levels
 session confirms the profile and asks the topic (`primer-dia` `startNoSeason` → `curs`), and season n + 1 starts with
 its chapter 0.
 
+**The analyser since page version 34** (step 6; `js/analisi/informe.js`, `pagina.js`). For each student: the seasons
+(`temporades`: the closed ones from `historial`, the one under way with its level now = max(starting level, levels
+mastered)), in absolute figures for the teacher only (B1): chapters done of the chosen ones, director's cuts, the
+level at the start → now (or at the end) / the top of the ladder, the normalized gain in % (B3), active minutes and
+questions of its days. The class table shows the last season (Temporada «T1 · 6/9», Nivell «2 → 3 / 6», Guany); the
+summary CSV adds its columns; «Descarrega el detall per sessió (CSV)» gives one line per session (day, season, chapter
+and what the session was, minutes chosen and worked, activities, questions, well done %, feeling): the spreadsheet
+that keeps the whole detail (C3). Codes pasted more than once under the same name: the most recent work counts
+(`darrerCodi`), and each report offers «Copia el darrer codi» to give it back to a student who lost it (C2).
+
 Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`). Steps: 1, the model and the engine (page
 version 25, nothing visible); 2, profile, vocabulary and start of season (topic, chapter 0 with a provisional test);
 3, the level test in step-quiz.net (operacions, guia mode); 4, the chapter conversation (header, planner by level,

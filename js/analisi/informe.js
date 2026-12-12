@@ -4,14 +4,21 @@
  * each decoded model into the facts of a report. Pure: no DOM, no storage, no clock (the day comes from outside).
  *
  *   trobaCodis(text)                    → [{ nom, codi }]   one per «TM2.…» found (name: what comes before it)
- *   informe(model, { cal, R, errors, skills, pausaConversa, avui }) → the facts of one student (below)
+ *   informe(model, { cal, R, errors, skills, temes, pausaConversa, avui }) → the facts of one student (below)
  *   resumCsv(files)                     → the class summary as CSV text (for a spreadsheet)
+ *   detallCsv(files)                    → one line per session of every student (the detailed CSV, step 6)
+ *   darrerCodi(trobats, models)         → for each name, the code with the most recent work (when a teacher pastes
+ *                                         several codes of the same student: «Copia el darrer codi», C2)
+ *
+ * The series (ARCHITECTURE §4.1, step 6): the teacher sees the seasons in absolute figures (B1): the level at the
+ * start, now (or at the end), the top of the ladder, the normalized gain (B3), the chapters and the effort.
  *
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
 import { tempsActiu } from "../engine/temps.js";
 import { exits, lectiu, ratxes, superada } from "../engine/exits.js";
+import { guany, maxim, nivellConegut } from "../engine/temporada.js";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -51,7 +58,7 @@ const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
 const mitjana = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
 /** The facts of one student. */
-export function informe(model, { cal, R, errors, skills, pausaConversa = 3, avui } = {}) {
+export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 3, avui } = {}) {
   const sessions = (model.sessions || []).slice();
   if (model.avui && model.avui.fi && !sessions.some((s) => s.inici === model.avui.inici)) sessions.push(model.avui);
   const dies = [...new Set(sessions.map((s) => s.day).filter(Boolean))].sort();
@@ -147,6 +154,35 @@ export function informe(model, { cal, R, errors, skills, pausaConversa = 3, avui
     return { id, titol: sk ? sk.title : id, estat: s.st, proves: ev.length, ok: ev.filter((e) => e.r === "ok").length, autoinforme: s.self || null };
   });
 
+  // The seasons: the closed ones (model.historial) and the one under way, each with the questions of its days
+  const delPeriode = (des, fins) => {
+    let n = 0, b = 0, minuts = 0;
+    sessions.forEach((s, k) => {
+      if (!s.day || s.day < des || (fins && s.day > fins)) return;
+      minuts += minutsSessio[k];
+      for (const d of s.done || []) for (const p of d.preguntes || []) { n++; if (p.bona) b++; }
+    });
+    return { preguntes: n, bones: pct(b, n), minuts: Math.round(minuts) };
+  };
+  const titolTema = (id) => (temes && temes.get && temes.get(id) && temes.get(id).titol) || id;
+  const temporades = (model.historial || []).map((h) => ({
+    n: h.n, tema: titolTema(h.tema), estat: h.estat, inici: h.inici, fi: h.fi, capitols: h.capitols, fets: h.fets, talls: h.talls,
+    nivellInicial: h.nivellInicial, nivell: h.nivellFinal, maxim: h.maxim, guany: h.guany === null || h.guany === undefined ? null : Math.round(100 * h.guany),
+    novetats: h.novetats || [], ...delPeriode(h.inici, h.fi),
+  }));
+  const t = model.temporada;
+  if (t) {
+    const escala = temes && temes.get && temes.get(t.tema);
+    const ara = escala && Number.isInteger(t.nivellInicial) ? Math.max(t.nivellInicial, nivellConegut(model, escala)) : t.nivellInicial;
+    const max = t.maxim || (escala ? maxim(escala) : null);
+    const g = guany(t.nivellInicial, ara, max);
+    temporades.push({
+      n: t.n, tema: titolTema(t.tema), estat: "en-marxa", inici: t.inici, fi: null, capitols: t.capitols, fets: t.fets.length,
+      talls: t.fets.reduce((s, c) => s + (c.talls || 0), 0), nivellInicial: t.nivellInicial, nivell: ara, maxim: max,
+      guany: g === null ? null : Math.round(100 * g), novetats: [], ...delPeriode(t.inici, null),
+    });
+  }
+
   const sentiments = {};
   for (const s of sessions) if (s.feeling) sentiments[s.feeling] = (sentiments[s.feeling] || 0) + 1;
 
@@ -169,6 +205,16 @@ export function informe(model, { cal, R, errors, skills, pausaConversa = 3, avui
     calibracio: model.calib && model.calib.total ? { encerta: model.calib.agree, de: model.calib.total } : null,
     sentiments,
     dema: model.dema || null,
+    temporades,
+    temporada: temporades.length ? temporades[temporades.length - 1] : null, // the last one: under way, or the last closed
+    detall: sessions.map((s, k) => {
+      const ps = (s.done || []).flatMap((d) => d.preguntes || []);
+      return {
+        dia: s.day, triats: s.minutes || null, minuts: Math.round(minutsSessio[k]), activitats: (s.done || []).length,
+        preguntes: ps.length, bones: pct(ps.filter((p) => p.bona).length, ps.length), sentiment: s.feeling || null,
+        capitol: s.capitol || null, temporada: (temporades.find((x) => s.day >= x.inici && (!x.fi || s.day <= x.fi)) || {}).n || null,
+      };
+    }),
     exits: exits(model, { cal, R, errors, pausaConversa, avui }),
   };
 }
@@ -186,13 +232,49 @@ const csv = (v) => {
   return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
 };
 
+export const NOMS_ESTAT_TEMPORADA = { "en-marxa": "en marxa", acabada: "acabada", "no-acabada": "no acabada", "curs-nou": "tancada pel curs nou" };
+
 /** The class summary as CSV («;» as separator, as a Catalan spreadsheet expects). */
 export function resumCsv(files) {
-  const cap = ["Alumne", "Curs", "Sessions", "Dies", "Regularitat %", "Dies seguits ara", "Rècord", "Minuts de feina", "Preguntes", "Bé a la primera %", "Ajuda %", "Error més freqüent", "Darrer dia"];
-  const linies = files.map(({ nom, inf }) =>
-    [nom, inf.curs, inf.sessions, inf.dies, inf.regularitat.pct, inf.regularitat.ratxa, inf.regularitat.record, inf.temps.total, inf.preguntes.total, inf.preguntes.bones, inf.preguntes.ajuda, inf.errors[0] ? inf.errors[0].nom : "", inf.darrer]
+  const cap = ["Alumne", "Curs", "Sessions", "Dies", "Regularitat %", "Dies seguits ara", "Rècord", "Minuts de feina", "Preguntes", "Bé a la primera %", "Ajuda %", "Error més freqüent", "Darrer dia",
+    "Temporada", "Tema", "Estat", "Capítols fets", "Capítols triats", "Nivell inicial", "Nivell ara", "Nivell màxim", "Guany %"];
+  const linies = files.map(({ nom, inf }) => {
+    const t = inf.temporada || {};
+    return [nom, inf.curs, inf.sessions, inf.dies, inf.regularitat.pct, inf.regularitat.ratxa, inf.regularitat.record, inf.temps.total, inf.preguntes.total, inf.preguntes.bones, inf.preguntes.ajuda, inf.errors[0] ? inf.errors[0].nom : "", inf.darrer,
+      t.n, t.tema, NOMS_ESTAT_TEMPORADA[t.estat] || t.estat, t.fets, t.capitols, t.nivellInicial, t.nivell, t.maxim, t.guany]
       .map(csv)
-      .join(";")
-  );
+      .join(";");
+  });
   return [cap.join(";"), ...linies].join("\n");
+}
+
+const NOMS_CAPITOL = { nou: "capítol", tall: "director's cut", no: "no compta" };
+
+/** One line per session of every student: what a spreadsheet keeps for good (C3). */
+export function detallCsv(files) {
+  const cap = ["Alumne", "Dia", "Temporada", "Capítol", "Sessió", "Minuts triats", "Minuts de feina", "Activitats", "Preguntes", "Bé a la primera %", "Com se sentia"];
+  const linies = [];
+  for (const { nom, inf } of files)
+    for (const d of inf.detall)
+      linies.push([nom, d.dia, d.temporada, d.capitol ? d.capitol.n : "", d.capitol ? NOMS_CAPITOL[d.capitol.estat] || d.capitol.estat : "", d.triats, d.minuts, d.activitats, d.preguntes, d.bones, d.sentiment].map(csv).join(";"));
+  return [cap.join(";"), ...linies].join("\n");
+}
+
+/**
+ * Several codes of the same student (the teacher keeps every chapter's code, C2): the one with the most recent work,
+ * by its last session's day, then by the number of sessions. trobats: [{ nom, codi }]; models: the decoded models
+ * in the same order (null for a code that cannot be read). → Map nom → { codi, index, de } (de: codes of that name)
+ */
+export function darrerCodi(trobats, models) {
+  const per = new Map();
+  trobats.forEach((t, k) => {
+    const m = models[k];
+    if (!m || !t.nom) return;
+    const ss = m.sessions || [];
+    const clau = [(ss[ss.length - 1] || {}).day || "", m.nSessions || 0];
+    const ja = per.get(t.nom);
+    const millor = !ja || clau[0] > ja.clau[0] || (clau[0] === ja.clau[0] && clau[1] >= ja.clau[1]);
+    per.set(t.nom, { ...(millor ? { codi: t.codi, index: k, clau } : ja), de: ((ja && ja.de) || 0) + 1 });
+  });
+  return per;
 }
