@@ -17,8 +17,7 @@ module.exports = (async () => {
   const C = await load("conversation.js");
   const D = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "dialogs", "primer-dia.json"), "utf8"));
   const R = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8")).resources.map((r) => [r.id, r]));
-  const temes = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes.map((t) => [t.id, t]));
-  const ctx = { day: "2026-12-10", temes };
+  const ctx = { day: "2026-12-10" };
   const errors = [];
   const check = (name, fn) => { try { fn(); } catch (e) { errors.push(`${name}: ${e.message}`); } };
 
@@ -92,24 +91,8 @@ module.exports = (async () => {
     m = C.tria(D, m, 0, ctx); // inici → curs
     assert.strictEqual(m.convo.node, "curs");
     m = C.tria(D, m, 1, ctx); // 4t d'ESO
-    assert.strictEqual(m.convo.node, "itinerari", "a 4t, A o B");
-    m = C.tria(D, m, 1, ctx); // Matemàtiques B
-    m = C.tria(D, m, 1, ctx); // no tinc calculadora
-    m = C.tria(D, m, 0, ctx); // Equacions: la temporada 1
-    assert.deepStrictEqual([m.temporada.n, m.temporada.tema, m.temporada.inici], [1, "equacions", "2026-12-10"]);
-    m = C.tria(D, m, 0, ctx); // «D'acord» → capítol 0
-    m = C.tria(D, m, 0, ctx); // z1: sí
-    m = C.tria(D, m, 0, ctx); // z2: sí
-    m = C.tria(D, m, 1, ctx); // z3: no → nivell 2
-    assert.deepStrictEqual([m.convo.node, m.temporada.nivellInicial, m.temporada.maxim], ["durada", 2, 6]);
-    assert.deepStrictEqual([m.skills["alg.eq1.dos-passos"].hyp, m.skills["alg.eq1.dos-membres"].hyp], ["claims", "suspect"]);
-    assert.match(C.torn(D, R, m).text, /temporada de \\b9 capítols\\b/, "falten 4 nivells: 9 capítols");
-    assert.match(C.torn(D, R, { ...m, vocab: "simple" }).text, /9 sessions/, "les paraules senzilles");
-    assert.strictEqual(C.torn(D, R, { ...m, vocab: "simple" }).options[1].text, "9 sessions");
-    m = C.tria(D, m, 1, ctx); // 9 capítols
-    assert.strictEqual(m.temporada.capitols, 9);
     m = C.tria(D, m, 2, ctx); // 45 minuts
-    assert.deepStrictEqual(m.profile, { curs: "4eso", calc: "cap", itinerari: "B" });
+    assert.deepStrictEqual(m.profile, { curs: "4eso", calc: null, itinerari: null });
     assert.strictEqual(m.avui.minutes, 45);
     m = at(m, "eq");
     m = C.tria(D, m, 0, ctx); // «Jo sé resoldre aquesta equació» → actEq, a claim on dos-membres
@@ -154,14 +137,14 @@ module.exports = (async () => {
   });
   check("el temps triat", () => {
     let m = C.inicia(D, nouModel(), ctx);
-    for (const i of [0, 0, 0, 0, 0, 1, 0, 0, 0, 1]) m = C.tria(D, m, i, ctx); // fins a «temps»; 15 minuts, equacions, «Ho he fet a classe…» → repas (10 min)
+    for (const i of [0, 0, 0, 0, 1]) m = C.tria(D, m, i, ctx); // 15 minuts, equacions, «Ho he fet a classe…» → repas (10 min)
     assert.strictEqual(m.convo.node, "actRepas");
     m = C.retorn(D, R, C.obre(D, R, m, "T"), { codes: { EQ_TRANSPOSICIO_SIGNE: 3 } }, ctx); // → diagT
     m = C.tria(D, m, 0, ctx); // «D'acord» → actTransp (8 min): 10 + 8 > 15
     assert.strictEqual(m.convo.node, D.defaults.noTime.to);
     assert.strictEqual(m.dema, D.defaults.noTime.tomorrow);
     let k = C.inicia(D, nouModel(), ctx);
-    for (const i of [0, 0, 0, 0, 0, 1, 0, 2, 0, 1]) k = C.tria(D, k, i, ctx); // 45 minuts
+    for (const i of [0, 0, 2, 0, 1]) k = C.tria(D, k, i, ctx); // 45 minuts
     k = C.tria(D, C.retorn(D, R, C.obre(D, R, k, "T"), { codes: { EQ_TRANSPOSICIO_SIGNE: 3 } }, ctx), 0, ctx);
     assert.strictEqual(k.convo.node, "actTransp", "amb 45 minuts sí que hi cap");
   });
