@@ -67,9 +67,9 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .cap { padding-top: 22px; padding-bottom: 0; display: flex; align-items: baseline; gap: 10px; }
 .cap { align-items: center; }
 /* The header: design «B · Adhesiu» (canvas «Mates-PRO · Estètica del rètol», David 2026-12-12): a sticker with a thick
-   black edge and a hard shadow, the day's line icon on a yellow circle, «Mates» heavy and «PRO» on a pink sticker,
+   black edge and a hard shadow, the day's line icon on a yellow circle, «Mates» heavy and «PRO» on a sticker in the student's colour,
    a little turned. Only the header: the rest of the page keeps its look. Dark mode: the card, edge and shadow follow
-   the theme; the yellow and the pink keep their black edges. */
+   the theme; the yellow and the «PRO» keep their black edges. */
 .bandera { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; background: var(--card);
   border: 3px solid var(--frame); border-radius: 16px; box-shadow: 4px 4px 0 var(--frame); line-height: 1.2; }
 .bandera-icona { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%;
@@ -77,7 +77,8 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .bandera-icona svg { display: block; }
 .marca { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
 .marca-nom { font-weight: 800; font-size: var(--f-conversa); letter-spacing: -0.02em; }
-.marca .pro { font-weight: 800; font-size: var(--f-peu); letter-spacing: 0.06em; color: #111111; background: #FF7AB8;
+/* «PRO» takes the student's colour (David, 2026-12-12, version 31): every one of the 16 carries white text (colors.js) */
+.marca .pro { font-weight: 800; font-size: var(--f-peu); letter-spacing: 0.06em; color: #FFFFFF; background: var(--v);
   border: 2px solid #111111; border-radius: 7px; padding: 1px 7px; transform: rotate(-6deg); }
 /* 10 s after the page opens the header steps back (David, 2026-12-11): 60%, edge and shadow softer, so that the eye
    stays on Maryam's questions. js/app.js adds .discreta. */
