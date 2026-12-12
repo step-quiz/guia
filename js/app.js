@@ -385,7 +385,6 @@ const ACCIONS = {
   estil: (i) => {
     desaEstetica(ESTETIQUES[i][0], LS);
     pintaEstils();
-    pintaAvatar();
     const b = document.querySelector(`#estils [data-i="${i}"]`);
     if (b) b.focus();
     if (vista && vista.tipus === "exits") pinta(vistaExits(), { focus: false });
@@ -490,7 +489,17 @@ function clic(e) {
 }
 
 // The header's icon by day of the week, Monday first (David's header configurator, mode «setmana»).
-const ICONES_DIA = ["🌱", "✨", "⭐", "☀️", "🧩", "🚀", "🎯"];
+// The day's icon (Monday first): line drawings in black on the yellow circle of the header (design «B · Adhesiu»,
+// canvas «Mates-PRO · Estètica del rètol», David 2026-12-12): emojis looked different on every device.
+const ICONES_DIA = [
+  '<path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
+  '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
+  '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+  '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  '<path d="M5 5h5a2 2 0 1 1 4 0h5v5a2 2 0 1 0 0 4v5h-5a2 2 0 1 0-4 0H5v-5a2 2 0 1 1 0-4z"/>',
+  '<path d="M12 2c3 2 5 6 4 11l-4 3-4-3c-1-5 1-9 4-11z"/><circle cx="12" cy="9" r="1.6"/><path d="M8 13l-3 3 3 1M16 13l3 3-3 1M10 19l2 3 2-3"/>',
+  '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+];
 const DISCRETA_MS = 10000; // then the header dims (css/guia.css .discreta)
 
 // ---- «La meva evolució» (js/engine/exits.js) and its six looks (js/ui/estetiques.js) ----
@@ -500,15 +509,7 @@ function vistaExits() {
   return { tipus: "exits", exits: e, estetica: llegeixEstetica(LS), nomError: sup && errs[sup.codi] ? errs[sup.codi].alumne || errs[sup.codi].nom : null, curs: cursEscolar() };
 }
 
-// The chosen avatar's icon, soft, at the right of «Mates-PRO» (David, 2026-12-11)
-function pintaAvatar() {
-  const id = llegeixEstetica(LS);
-  const [, cls, icones] = ESTETIQUES.find(([e]) => e === id) || ESTETIQUES[0];
-  const el = document.getElementById("avatar-cap");
-  el.className = `avatar-cap mini ${cls}`;
-  el.textContent = icones[0];
-  el.title = T["est_" + id];
-}
+// The avatar no longer shows in the header (David, 2026-12-12): it will be the chapter's little animation.
 
 const VOCABS = ["serie", "simple"];
 function pintaParaules() {
@@ -587,15 +588,18 @@ ACCIONS.color = (i) => {
 
 async function comenca() {
   document.documentElement.setAttribute("data-fase", "codi"); // every module arrived (index.html's watchdog)
-  document.querySelector(".marca").textContent = T.marca;
-  document.querySelector(".bandera-icona").textContent = ICONES_DIA[(new Date().getDay() + 6) % 7];
+  // «Mates» and the «PRO» sticker; the whole name is the label (screen readers, the copy in index.html)
+  const [nom, pro] = T.marca.split("-");
+  document.querySelector(".marca").setAttribute("aria-label", T.marca);
+  document.querySelector(".marca-nom").textContent = nom;
+  document.querySelector(".marca .pro").textContent = pro;
+  document.querySelector(".bandera-icona").innerHTML = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES_DIA[(new Date().getDay() + 6) % 7]}</svg>`;
   setTimeout(() => document.querySelector(".bandera").classList.add("discreta"), DISCRETA_MS);
   document.querySelector(".versio").textContent = omple(T.versio, { n: VERSIO });
   document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
   document.querySelector("[data-acc=exits] .nom-exits").textContent = T.elsMeusExits;
   document.querySelector("[data-acc=estils] .nom-estil").textContent = T.estil;
   document.querySelector("[data-acc=paraules] .nom-paraules").textContent = T.paraules;
-  pintaAvatar();
   document.querySelector("[data-acc=menu] .nom-menu").textContent = T.menu;
   document.getElementById("g-feina").textContent = T.grupFeina;
   document.getElementById("g-aparenca").textContent = T.grupAparenca;

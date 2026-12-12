@@ -109,12 +109,12 @@
 .estil:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); }
 .estil[aria-pressed="true"] { border-color: var(--frame); box-shadow: 0 0 0 2px var(--frame); }
 .estil .mini { width: 28px; height: 28px; border-radius: 7px; flex: none; display: grid; place-items: center; font-size: 14px; line-height: 1; }
-.estil .mini.kp, .avatar-cap.kp { background: radial-gradient(120% 80% at 50% 0, #3B0A5E, #12061F); color: #FF5FC8; }
-.estil .mini.ci, .avatar-cap.ci { background: #0E0C0A; color: #E2B85C; border-top: 4px solid #000; border-bottom: 4px solid #000; font-family: Georgia, serif; }
-.estil .mini.ma, .avatar-cap.ma { background: #F3E7C9; color: #7B1414; border: 2px double #7A4E1F; font-family: Georgia, serif; }
-.estil .mini.es, .avatar-cap.es { background: #0F5132; color: #FFD23F; border-top: 3px solid #FFD23F; }
-.estil .mini.mg, .avatar-cap.mg { background: #fff radial-gradient(#0003 1px, transparent 1.4px) 0 0 / 5px 5px; color: #111; border: 2px solid #111; }
-.estil .mini.vj, .avatar-cap.vj { background: #14122B; color: #7CFFB2; font-family: ui-monospace, Consolas, monospace; }
+.estil .mini.kp { background: radial-gradient(120% 80% at 50% 0, #3B0A5E, #12061F); color: #FF5FC8; }
+.estil .mini.ci { background: #0E0C0A; color: #E2B85C; border-top: 4px solid #000; border-bottom: 4px solid #000; font-family: Georgia, serif; }
+.estil .mini.ma { background: #F3E7C9; color: #7B1414; border: 2px double #7A4E1F; font-family: Georgia, serif; }
+.estil .mini.es { background: #0F5132; color: #FFD23F; border-top: 3px solid #FFD23F; }
+.estil .mini.mg { background: #fff radial-gradient(#0003 1px, transparent 1.4px) 0 0 / 5px 5px; color: #111; border: 2px solid #111; }
+.estil .mini.vj { background: #14122B; color: #7CFFB2; font-family: ui-monospace, Consolas, monospace; }
 /* «Paraules» (the series' words or plain ones, js/app.js pintaParaules): the same buttons as the avatars, text only */
 #paraules { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
 .estil.paraula { padding: 4px 12px; }
