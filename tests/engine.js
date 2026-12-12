@@ -32,7 +32,9 @@ module.exports = (async () => {
 
   // 2. Every path of the dialog, walked by the engine: it must reach the end, choose the intended result, leave no
   //    {…} in the final text, record the session, and never change the model it receives.
-  const answerFor = (w) => ("answer" in w ? { answer: w.answer } : "score" in w ? { score: w.score.min } : { codes: { [w.code]: 3 } });
+  // the level test (chapter 0): two questions per level, all well done up to the level, then a level not passed
+  const prova = (k) => Array.from({ length: 2 * Math.min(k + 1, 5) }, (_, i) => ({ bona: i < 2 * k, codis: [], nivell: Math.floor(i / 2) + 1 }));
+  const answerFor = (w) => ("answer" in w ? { answer: w.answer } : "font" in w ? { score: 0.5, font: w.font } : "nivell" in w ? { preguntes: prova(w.nivell.min), nivell: w.nivell.min } : "score" in w ? { score: w.score.min } : { codes: { [w.code]: 3 } });
   let paths = 0;
   function walk(model, steps) {
     if (steps > 60) throw new Error("massa passos: hi ha un cicle?");
@@ -97,7 +99,16 @@ module.exports = (async () => {
     m = C.tria(D, m, 1, ctx); // no tinc calculadora
     m = C.tria(D, m, 0, ctx); // Equacions: la temporada 1
     assert.deepStrictEqual([m.temporada.n, m.temporada.tema, m.temporada.inici], [1, "equacions", "2026-12-10"]);
-    m = C.tria(D, m, 0, ctx); // «D'acord» → capítol 0
+    m = C.tria(D, m, 0, ctx); // «D'acord» → capítol 0: la prova de nivell
+    assert.strictEqual(m.convo.node, "actZero");
+    const ambProva = C.retorn(D, R, C.obre(D, R, m, "T"), { preguntes: prova(3) }, ctx);
+    assert.deepStrictEqual([ambProva.convo.node, ambProva.temporada.nivellInicial], ["durada", 3], "la prova arriba al nivell 3");
+    const totes = C.retorn(D, R, C.obre(D, R, m, "T"), { preguntes: prova(5) }, ctx);
+    assert.deepStrictEqual([totes.convo.node, totes.temporada.nivellInicial], ["z6", 5], "totes bé: falta el problema");
+    assert.strictEqual(C.tria(D, totes, 0, ctx).temporada.nivellInicial, 6, "i el problema també: nivell 6");
+    // la prova no ha tornat i l'alumne diu com li ha anat: la Maryam li pregunta equació per equació
+    m = C.retorn(D, R, C.obre(D, R, m, "T"), { score: 0.5, font: "alumne" }, ctx);
+    assert.strictEqual(m.convo.node, "z1");
     m = C.tria(D, m, 0, ctx); // z1: sí
     m = C.tria(D, m, 0, ctx); // z2: sí
     m = C.tria(D, m, 1, ctx); // z3: no → nivell 2
@@ -152,16 +163,29 @@ module.exports = (async () => {
     const n = C.tria(D, C.retorn(D, R, at(C.inicia(D, nouModel(), ctx), "actPar"), { score: 0.1 }, ctx), 1, ctx);
     assert.strictEqual(n.convo.node, "tancament", "«Ho deixem aquí»");
   });
-  check("el temps triat", () => {
+  // Del principi fins a «temps»: 3r, calculadora, Equacions, la prova de nivell (nivell 0), 6 capítols
+  const finsTemps = () => {
     let m = C.inicia(D, nouModel(), ctx);
-    for (const i of [0, 0, 0, 0, 0, 1, 0, 0, 0, 1]) m = C.tria(D, m, i, ctx); // fins a «temps»; 15 minuts, equacions, «Ho he fet a classe…» → repas (10 min)
-    assert.strictEqual(m.convo.node, "actRepas");
-    m = C.retorn(D, R, C.obre(D, R, m, "T"), { codes: { EQ_TRANSPOSICIO_SIGNE: 3 } }, ctx); // → diagT
-    m = C.tria(D, m, 0, ctx); // «D'acord» → actTransp (8 min): 10 + 8 > 15
+    for (const i of [0, 0, 0, 0, 0]) m = C.tria(D, m, i, ctx);
+    m = C.retorn(D, R, C.obre(D, R, m, "T"), { preguntes: prova(0) }, ctx);
+    return C.tria(D, m, 0, ctx);
+  };
+  check("el temps triat", () => {
+    // la prova de nivell ja n'ha gastat 8: amb 15 minuts, el repàs (10) ja no hi cap
+    let m = finsTemps();
+    assert.strictEqual(m.convo.node, "temps");
+    for (const i of [0, 0, 1]) m = C.tria(D, m, i, ctx); // 15 minuts, equacions, «Ho he fet a classe…» → repas (10 min)
     assert.strictEqual(m.convo.node, D.defaults.noTime.to);
     assert.strictEqual(m.dema, D.defaults.noTime.tomorrow);
-    let k = C.inicia(D, nouModel(), ctx);
-    for (const i of [0, 0, 0, 0, 0, 1, 0, 2, 0, 1]) k = C.tria(D, k, i, ctx); // 45 minuts
+    // amb 30: el repàs sí (8 + 10), però després les equacions de dos passos (8 més) ja no
+    m = finsTemps();
+    for (const i of [1, 0, 1]) m = C.tria(D, m, i, ctx);
+    assert.strictEqual(m.convo.node, "actRepas");
+    m = C.retorn(D, R, C.obre(D, R, m, "T"), { codes: { EQ_TRANSPOSICIO_SIGNE: 3 } }, ctx); // → diagT
+    m = C.tria(D, m, 0, ctx); // «D'acord» → actTransp (8 min): 8 + 10 + 8 = 26, hi cap
+    assert.strictEqual(m.convo.node, "actTransp", "amb 30 minuts hi cap");
+    let k = finsTemps();
+    for (const i of [2, 0, 1]) k = C.tria(D, k, i, ctx); // 45 minuts
     k = C.tria(D, C.retorn(D, R, C.obre(D, R, k, "T"), { codes: { EQ_TRANSPOSICIO_SIGNE: 3 } }, ctx), 0, ctx);
     assert.strictEqual(k.convo.node, "actTransp", "amb 45 minuts sí que hi cap");
   });

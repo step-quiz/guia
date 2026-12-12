@@ -4,7 +4,8 @@
  * The button opens https://guia.step-quiz.net/#r1.<app>.<payload>, with app = operacions | repas and
  * payload = base64url (no padding) of the UTF-8 JSON
  *   { tk, act, durada, visible, pauses: [s…],
- *     preguntes: [{ encert, intents, ajuda?, segons?, errors?: [ETIQUETA…], id? }] }
+ *     preguntes: [{ encert, intents, ajuda?, segons?, errors?: [ETIQUETA…], id?, nivell? }] }
+ *     (nivell: the level of the ladder of step-quiz.net's level test, 1–9; ARCHITECTURE §4.1)
  * The siblings send facts in their own vocabulary; turning them into Maryam's codes is done here.
  *
  *   llegeix(hash)       → null (the address is not a return) | { error } | the return, checked and normalised
@@ -58,6 +59,7 @@ function falla(d) {
     if (p.ajuda !== undefined && typeof p.ajuda !== "boolean") return "preguntes";
     if (p.segons !== undefined && !enter(p.segons, 0, DIA)) return "preguntes";
     if (p.id !== undefined && (typeof p.id !== "string" || !ID.test(p.id))) return "preguntes";
+    if (p.nivell !== undefined && !enter(p.nivell, 1, 9)) return "preguntes";
     if (p.errors !== undefined && !(Array.isArray(p.errors) && p.errors.length <= 20 && p.errors.every((t) => typeof t === "string" && ETIQUETA.test(t)))) return "preguntes";
   }
   return null;
@@ -92,6 +94,7 @@ export function llegeix(hash) {
       segons: p.segons === undefined ? null : p.segons,
       errors: (p.errors || []).slice(),
       ...(p.id === undefined ? {} : { id: p.id }),
+      ...(p.nivell === undefined ? {} : { nivell: p.nivell }),
     })),
   };
 }

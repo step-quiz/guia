@@ -26,7 +26,9 @@ module.exports = (async () => {
   // A student walks the dialog choosing at random (fixed seed, so the test always does the same).
   let seed = 12345;
   const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
-  const answerFor = (w) => ("answer" in w ? { answer: w.answer } : "score" in w ? { score: w.score.min } : { codes: { [w.code]: 2 } });
+  // the level test (chapter 0): two questions per level, all well done up to the level, then a level not passed
+  const prova = (k) => Array.from({ length: 2 * Math.min(k + 1, 5) }, (_, i) => ({ bona: i < 2 * k, codis: [], nivell: Math.floor(i / 2) + 1 }));
+  const answerFor = (w) => ("answer" in w ? { answer: w.answer } : "font" in w ? { score: 0.5, font: w.font } : "nivell" in w ? { preguntes: prova(w.nivell.min), nivell: w.nivell.min } : "score" in w ? { score: w.score.min } : { codes: { [w.code]: 2 } });
   function sessio(model, day) {
     const ctx = { day, temes };
     let m = C.inicia(D, model, ctx);

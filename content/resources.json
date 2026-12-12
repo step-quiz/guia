@@ -7,7 +7,9 @@
       "id": "op.llenguatge-algebraic",
       "app": "operacions",
       "url": "https://step-quiz.net/llenguatge-algebraic.html?totaloperations=5&totalsessions=1",
-      "skills": ["alg.traduir"],
+      "skills": [
+        "alg.traduir"
+      ],
       "role": "practice",
       "minutes": 10,
       "returns": true,
@@ -18,7 +20,10 @@
       "id": "op.equacions.n1",
       "app": "operacions",
       "url": "https://step-quiz.net/equacions.html?nivell=1&totaloperations=5&totalsessions=1",
-      "skills": ["alg.eq1.un-pas", "alg.eq1.dos-passos"],
+      "skills": [
+        "alg.eq1.un-pas",
+        "alg.eq1.dos-passos"
+      ],
       "role": "practice",
       "minutes": 8,
       "returns": true,
@@ -29,7 +34,9 @@
       "id": "op.equacions.n2",
       "app": "operacions",
       "url": "https://step-quiz.net/equacions.html?nivell=2&totaloperations=5&totalsessions=1",
-      "skills": ["alg.eq1.dos-membres"],
+      "skills": [
+        "alg.eq1.dos-membres"
+      ],
       "role": "practice",
       "minutes": 8,
       "returns": true,
@@ -37,10 +44,30 @@
       "verified": "nivell=2 «La x als dos costats»: 25 % level-1 forms, the rest with x on both sides or several x terms. Levels 3–5: parentheses, one denominator, minus before a fraction."
     },
     {
+      "id": "op.equacions.prova",
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?prova=nivell&totaloperations=10&totalsessions=1",
+      "skills": [
+        "alg.eq1.un-pas",
+        "alg.eq1.dos-passos",
+        "alg.eq1.dos-membres",
+        "alg.eq1.parentesis",
+        "alg.eq1.denominadors"
+      ],
+      "role": "measure",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/equacions/prova-nivell.js (2026-12-11): ?prova=nivell, the level test of chapter 0: 5 levels × 2 equations (ax = b; ax + b = c; x on both sides; parentheses; one denominator), stops at the first level not well done; each question returns its `nivell`. The final screen shows no mark."
+    },
+    {
       "id": "op.enters",
       "app": "operacions",
       "url": "https://step-quiz.net/enters.html?totaloperations=5&totalsessions=1",
-      "skills": ["ent.suma-resta", "ent.mult-div"],
+      "skills": [
+        "ent.suma-resta",
+        "ent.mult-div"
+      ],
       "role": "practice",
       "minutes": 10,
       "returns": true,
@@ -51,7 +78,9 @@
       "id": "op.expressions.distributiva",
       "app": "operacions",
       "url": "https://step-quiz.net/expressions-algebraiques.html?tipus=distributiva&nivell=2&totaloperations=5&totalsessions=1",
-      "skills": ["alg.parentesis"],
+      "skills": [
+        "alg.parentesis"
+      ],
       "role": "practice",
       "minutes": 8,
       "returns": true,
@@ -62,7 +91,11 @@
       "id": "repas.full5.primer_grau",
       "app": "repas",
       "url": "https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau",
-      "skills": ["alg.eq1.dos-passos", "alg.eq1.dos-membres", "alg.eq1.parentesis"],
+      "skills": [
+        "alg.eq1.dos-passos",
+        "alg.eq1.dos-membres",
+        "alg.eq1.parentesis"
+      ],
       "role": "measure",
       "minutes": 10,
       "returns": true,
@@ -74,7 +107,9 @@
       "id": "repas.full5.problemes",
       "app": "repas",
       "url": "https://repas.step-quiz.net/full.html?full=5&bloc=problemes",
-      "skills": ["alg.eq1.problemes"],
+      "skills": [
+        "alg.eq1.problemes"
+      ],
       "role": "measure",
       "minutes": 12,
       "returns": true,
@@ -86,7 +121,10 @@
       "id": "llibre.2eso.ud4",
       "app": "llibre",
       "url": "https://llibre.step-quiz.net/2eso.html#ud4",
-      "skills": ["alg.eq1.un-pas", "alg.eq1.dos-passos"],
+      "skills": [
+        "alg.eq1.un-pas",
+        "alg.eq1.dos-passos"
+      ],
       "role": "explain",
       "minutes": 10,
       "returns": false,

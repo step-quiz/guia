@@ -27,7 +27,7 @@
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
 import { aplica, copia, skill } from "./model.js";
-import { comenca, durada, fixaInicial, recomana, tanca } from "./temporada.js";
+import { comenca, durada, fixaInicial, nivellDeProva, recomana, tanca } from "./temporada.js";
 
 /** effects.temporada (see above), applied after the other effects. */
 function temporada(m, e, ctx) {
@@ -189,6 +189,9 @@ export function coincideix(when, res) {
   if ("answer" in w) return res.answer === w.answer;
   if ("score" in w) return typeof res.score === "number" && res.score >= w.score.min;
   if ("code" in w) return maxims(res.codes).includes(w.code);
+  // the series (§4.1): who reported the result («alumne»: «Com t'ha anat?»), and the level test's level
+  if ("font" in w) return (res.font || "web") === w.font;
+  if ("nivell" in w) return Number.isInteger(res.nivell) && res.nivell >= w.nivell.min;
   return true;
 }
 
@@ -240,9 +243,15 @@ export function retorn(D, R, model, res, ctx) {
       return comAraNo(D, m, ctx);
     }
     r = { ...res, ...resum(preguntes) };
+    if (preguntes.some((p) => Number.isInteger(p.nivell))) r.nivell = nivellDeProva(preguntes);
   }
   const hit = n.results.find((x) => coincideix(x.when, r));
-  if (hit) return ves(D, aplicaTot(m, res.font === "alumne" ? comHipotesi(hit.effects) : hit.effects, ctx), hit.to, ctx);
+  if (hit) {
+    let e = res.font === "alumne" ? comHipotesi(hit.effects) : hit.effects;
+    // chapter 0 (§4.1): { zero: "prova" } takes the level the test reached
+    if (e && e.temporada && e.temporada.zero === "prova") e = { ...e, temporada: { zero: Number.isInteger(r.nivell) ? r.nivell : 0 } };
+    return ves(D, aplicaTot(m, e, ctx), hit.to, ctx);
+  }
   // No condition holds: Maryam does not pretend to know what happened. She offers to practise the same activity
   // once more (defaults.noMatch.to, «Ho tinc apuntat…»); a second unmatched return on it closes as «Ara no» does.
   const nm = D.defaults.noMatch;

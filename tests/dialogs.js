@@ -71,7 +71,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         const ks = Object.keys(v);
         if (ks.length !== 1) fail(`${where}: a temporada effect does one thing`);
         else if (ks[0] === "comenca") { if (!temes.has(v.comenca)) fail(`${where}: unknown topic ${v.comenca} (content/temes.json)`); }
-        else if (ks[0] === "zero") { if (!Number.isInteger(v.zero) || v.zero < 0) fail(`${where}: zero must be a level`); }
+        else if (ks[0] === "zero") { if (!(Number.isInteger(v.zero) && v.zero >= 0) && v.zero !== "prova") fail(`${where}: zero must be a level, or «prova» (the level test's)`); }
         else if (ks[0] === "durada") { if (![6, 9, 12].includes(v.durada)) fail(`${where}: durada must be 6, 9 or 12`); }
         else fail(`${where}: unknown temporada effect ${ks[0]}`);
       }
@@ -121,6 +121,9 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
           if ("answer" in w) fail(`${where}: «answer» is only for activities that do not return`);
           if ("code" in w && !codes.has(w.code)) fail(`${where}: unknown error code ${w.code}`);
           if ("score" in w && !(w.score.min >= 0 && w.score.min <= 1)) fail(`${where}: score.min must be in [0, 1]`);
+          if ("font" in w && w.font !== "alumne") fail(`${where}: font can only be «alumne» (the student said how it went)`);
+          if ("nivell" in w && !(Number.isInteger(w.nivell.min) && w.nivell.min >= 0)) fail(`${where}: nivell.min must be a level`);
+          if ((r.effects || {}).temporada && r.effects.temporada.zero === "prova" && !("nivell" in w)) fail(`${where}: «zero: prova» needs a level test result (when.nivell)`);
           // { score: { min: 0 } } takes every return that has come this far: nothing after it could ever match.
           if ("score" in w && w.score.min === 0 && i < n.results.length - 1) fail(`${where}: «score min 0» takes every return; the results after it are never reached`);
         } else if (w.answer !== "fet" && w.answer !== "no") fail(`${where}: a non-returning activity branches on answer fet/no`);

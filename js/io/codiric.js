@@ -36,6 +36,7 @@ function compactaPreguntes(done) {
         p.errors || [],
         p.id || "",
         p.codis || [],
+        Number.isInteger(p.nivell) ? p.nivell : 0, // the level test's level (§4.1); 0: none (older codes lack it)
       ]);
 }
 
@@ -47,6 +48,7 @@ function expandeixPreguntes(done) {
         const p = { encert: a[0] === 1, intents: a[1], ajuda: a[2] === 1, errors: a[4] || [], codis: a[6] || [] };
         if (a[3] >= 0) p.segons = a[3];
         if (a[5]) p.id = a[5];
+        if (Number.isInteger(a[7]) && a[7] > 0) p.nivell = a[7];
         p.bona = bona(p);
         return p;
       });

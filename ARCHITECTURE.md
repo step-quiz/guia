@@ -362,10 +362,16 @@ In the dialogs (page version 26): `startSeason` / `startChapter` (where a return
 halfway, or a season under way: profile and season are not asked again; `conversation.inicia`); a node's or an
 option's `simple` (its text in the plain vocabulary); `"{capitols}"` (the recommended length, `recomana`); and
 `effects.temporada`: `{ comenca: topic }` (a season already under way is closed as `no-acabada` first),
-`{ zero: level }`, `{ durada: 6 | 9 | 12 }` (ctx.temes carries content/temes.json). Chapter 0 is provisional in
-version 26: a self-check ladder (z1–z6: «Sabries resoldre aquesta equació?», one equation per level on squared
-paper; «Sí» = hyp claims, «No, o no n'estic segur» = hyp suspect and the level reached), until step 3 brings the
-measured test. The day then goes on as before (time of today, «Què esteu fent ara a classe?»).
+`{ zero: level }`, `{ durada: 6 | 9 | 12 }` (ctx.temes carries content/temes.json). **Chapter 0 is measured since
+version 27**: the activity `actZero` opens step-quiz.net's level test (`op.equacions.prova`,
+`equacions.html?prova=nivell&totaloperations=10&totalsessions=1`: 5 levels × 2 equations, it stops at the first level
+not well done; operacions `js/equacions/prova-nivell.js`), each returned question carries `nivell` (§7.2), and
+`nivellDeProva` (temporada.js) gives the level reached. Its results use two conditions of their own: `{ nivell:
+{ min } }` (the level reached) and `{ font: "alumne" }` (no return, the student said how it went); the effect
+`{ temporada: { zero: "prova" } }` takes the test's level. All five levels → `z6` (the word problem, level 6, which
+step-quiz.net does not test, is still a self-check); a student-reported return → the self-check ladder z1–z6 («Sí» =
+hyp claims, «No, o no n'estic segur» = hyp suspect and the level reached). «Ara no» leaves chapter 0 for next time
+(`startSeason`). The test's minutes count in today's time. The day then goes on as before.
 
 Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`). Steps: 1, the model and the engine (page
 version 25, nothing visible); 2, profile, vocabulary and start of season (topic, chapter 0 with a provisional test);
@@ -495,12 +501,13 @@ section first, then the three repos.
       ajuda: false,             // «Mira com es resol» opened for it (operacions) / a hint asked (repas, «pista»)
       segons: 47,               // s on it (optional)
       errors: ["AILLAR_SIGNE"], // the sibling's own tags of the wrong attempts, in order (optional)
-      id: "76a" } ] }           // repas: the exercise (optional)
+      id: "76a",                // repas: the exercise (optional)
+      nivell: 2 } ] }           // operacions' level test (?prova=nivell): the level of the ladder, 1–9 (optional, §4.1)
 ```
 
 - `llegeix` (`js/io/retorn.js`) rejects the whole result on anything unexpected: token `[0-9A-Z]{8}`, `act`
   `[\w.-]{1,40}`, `durada`, `visible`, `segons` integers 0–86 400, at most 1000 pauses, at most 100 questions,
-  `intents` 1–20, at most 20 tags of `[A-Z][A-Z0-9_]{0,39}`, `id` `[\w.-]{1,40}`. `escriu(app, dades)` is the
+  `intents` 1–20, at most 20 tags of `[A-Z][A-Z0-9_]{0,39}`, `id` `[\w.-]{1,40}`, `nivell` an integer 1–9. `escriu(app, dades)` is the
   reference encoder; in a sibling: `btoa` over the UTF-8 bytes of `JSON.stringify(dades)`, then `+` → `-`, `/` → `_`,
   no `=`.
 - Maryam (`js/app.js`): a `#r1.` address is read once and removed at once (`history.replaceState`: a reload or the
@@ -577,7 +584,7 @@ Since version 12 the page makes only rich codes; short version-1 codes are still
   with what each activity returned (questions, the sibling's active time and pauses, Maryam's own clock).
 - **Form:** `TM2.` + base64url(deflate(JSON `{v: 2, m}`)). zlib's Adler-32 catches damage; any change of one
   character is refused (`tests/codiric.mjs`). Questions travel as arrays `[encert, intents, ajuda, segons, errors,
-  id, codis]`; `bona` is worked out again on reading (`retorn.bona`), so a change of `INTENTS_BONA` re-reads all history.
+  id, codis, nivell]` (nivell: the level test's, 0 = none; codes made before version 27 have 7 elements); `bona` is worked out again on reading (`retorn.bona`), so a change of `INTENTS_BONA` re-reads all history.
 - **Size:** a whole course (179 school days × 3 activities × 10 questions, random data) ≈ 37–43 KB.
 - **On screen:** never shown (A1). The final view and «El meu codi» show «Copia el codi», enabled once the code is
   made (async `CompressionStream`); the code is shown, selected, only if the browser refuses to copy.

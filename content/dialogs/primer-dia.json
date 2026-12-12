@@ -133,7 +133,54 @@
       "options": [
         {
           "text": "D'acord",
-          "to": "z1"
+          "to": "actZero"
+        }
+      ]
+    },
+    "actZero": {
+      "type": "activity",
+      "text": "Et proposo unes equacions a step-quiz.net: cada vegada una mica més difícils. Fes-les tan bé com puguis i sense ajuda; quan una no et surti, la prova s'acabarà.",
+      "activity": {
+        "resource": "op.equacions.prova",
+        "label": "Prova de nivell · fins a 10 equacions · uns 8 minuts",
+        "minutes": 8,
+        "purpose": "check"
+      },
+      "results": [
+        {
+          "when": {
+            "font": "alumne"
+          },
+          "to": "z1",
+          "sim": "No ha tornat: l'alumne diu com li ha anat (es pregunta equació per equació)"
+        },
+        {
+          "when": {
+            "nivell": {
+              "min": 5
+            }
+          },
+          "to": "z6",
+          "sim": "Les 10 equacions bé (nivell 5): falta el problema",
+          "effects": {
+            "temporada": {
+              "zero": "prova"
+            }
+          }
+        },
+        {
+          "when": {
+            "nivell": {
+              "min": 0
+            }
+          },
+          "to": "durada",
+          "sim": "S'ha aturat abans (per exemple, al nivell 3)",
+          "effects": {
+            "temporada": {
+              "zero": "prova"
+            }
+          }
         }
       ]
     },
@@ -274,7 +321,7 @@
     },
     "z6": {
       "type": "choose",
-      "text": "L'última: sabries plantejar i resoldre aquest problema?\\n«Un nombre més el seu doble fan 27. Quin és aquest nombre?»",
+      "text": "Les equacions et surten molt bé! L'última: sabries plantejar i resoldre aquest problema?\\n«Un nombre més el seu doble fan 27. Quin és aquest nombre?»",
       "options": [
         {
           "text": "Sí, el sé resoldre",

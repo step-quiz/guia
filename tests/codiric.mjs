@@ -69,6 +69,14 @@ for (const s of [0, 1, 5, 40]) {
   assert.deepEqual([model.schema, model.vocab, model.temporada, model.historial, model.profile], [2, "serie", null, [], { curs: "3eso", calc: "si", itinerari: null }]);
   n++;
 }
+// 2c. The level test's questions keep their level (chapter 0 of a season, version 27)
+{
+  const m = curs(1);
+  m.sessions[0].done[0].preguntes.forEach((p, i) => { p.nivell = Math.floor(i / 2) + 1; });
+  const { model } = await descodificaRic(await codificaRic(m), nouModel);
+  assert.deepEqual(model.sessions[0].done[0].preguntes.map((p) => p.nivell), m.sessions[0].done[0].preguntes.map((p) => p.nivell));
+  n++;
+}
 // 3. Pasting forgives spaces, line breaks and a lower-case prefix
 {
   const c = await codificaRic(curs(3));

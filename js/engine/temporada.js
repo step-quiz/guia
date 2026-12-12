@@ -15,6 +15,9 @@
  *   nivellConegut(model, escala)           → n       the highest level whose skills (and those below) are mastered
  *   fixaInicial(model, nivell, escala)     → model   chapter 0 done: the starting level, never below what Maryam
  *                                                    already knew (B5)
+ *   nivellDeProva(preguntes)              → n       the level reached in step-quiz.net's level test (chapter 0, B2):
+ *                                                    the last level of the ladder whose questions are all well done
+ *                                                    (bona), every level below too; 0 if none
  *   recomana(nivell, maxim)                → 6|9|12|null   chapters for the levels still missing (A7); null = none left
  *   durada(model, n)                       → model   the student chose 6, 9 or 12
  *   registra(model, sessio, minuts)        → model   a finished session: a new chapter, a director's cut, or nothing
@@ -74,6 +77,17 @@ export function fixaInicial(model, nivell, escala, day) {
   t.maxim = maxim(escala);
   t.nivellInicial = Math.max(nivell, nivellConegut(model, escala));
   return m;
+}
+
+export function nivellDeProva(preguntes) {
+  const per = new Map();
+  for (const p of preguntes || []) if (Number.isInteger(p.nivell)) (per.get(p.nivell) || per.set(p.nivell, []).get(p.nivell)).push(p);
+  let n = 0;
+  for (let l = 1; per.has(l); l++) {
+    if (!per.get(l).every((p) => p.bona)) break;
+    n = l;
+  }
+  return n;
 }
 
 export function recomana(nivell, max) {

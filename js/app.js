@@ -50,7 +50,14 @@ const ANAT = [
   { text: T.anatNoPogut, decline: true },
 ];
 /** What a result's condition needs, to simulate it in the test box (as tests/engine.js does). */
-const simula = (w) => ("answer" in w ? { answer: w.answer } : "score" in w ? { score: w.score.min } : { codes: { [w.code]: 2 } });
+// The level test (chapter 0): two questions per level, well done up to the level, then a level not passed.
+const provaFins = (k) => Array.from({ length: 2 * Math.min(k + 1, 5) }, (_, i) => ({ bona: i < 2 * k, codis: [], nivell: Math.floor(i / 2) + 1 }));
+const simula = (w) =>
+  "answer" in w ? { answer: w.answer }
+  : "font" in w ? { score: 0.5, font: w.font }
+  : "nivell" in w ? { preguntes: provaFins(w.nivell.min) }
+  : "score" in w ? { score: w.score.min }
+  : { codes: { [w.code]: 2 } };
 
 let cal = null; // content/calendari.json (js/engine/exits.js)
 let errs = {}; // content/errors.json «errors» (names for «Superació»)

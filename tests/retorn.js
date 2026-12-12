@@ -51,6 +51,8 @@ module.exports = (async () => {
     });
     const m = T.llegeix(T.escriu("repas", { ...bo, act: "full5.primer_grau", preguntes: [{ encert: true, intents: 1 }] }));
     assert.deepStrictEqual(m.preguntes, [{ encert: true, intents: 1, ajuda: false, segons: null, errors: [] }], "el que falta pren el valor per defecte");
+    const pn = T.llegeix(T.escriu("operacions", { ...bo, preguntes: [{ encert: true, intents: 1, nivell: 3 }] }));
+    assert.strictEqual(pn.preguntes[0].nivell, 3, "la prova de nivell: cada pregunta porta el seu nivell");
   });
 
   check("no és un retorn", () => {
@@ -84,6 +86,8 @@ module.exports = (async () => {
       [amb({ preguntes: [{ ...p0, errors: ["aillar_signe"] }] }), "preguntes"],
       [amb({ preguntes: [{ ...p0, errors: Array(21).fill("A") }] }), "preguntes"],
       [amb({ preguntes: [{ ...p0, id: "<b>" }] }), "preguntes"],
+      [amb({ preguntes: [{ ...p0, nivell: 0 }] }), "preguntes"],
+      [amb({ preguntes: [{ ...p0, nivell: "2" }] }), "preguntes"],
     ];
     for (const [h, e] of casos) assert.deepStrictEqual(T.llegeix(h), { error: e }, h.slice(0, 40));
   });

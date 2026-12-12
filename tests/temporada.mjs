@@ -74,6 +74,14 @@ check("aturada: 14 dies sense capítol (A6)", () => {
 check("curs escolar d'un dia: des del setembre, el nou", () => {
   assert.deepStrictEqual(["2026-08-31", "2026-09-01", "2027-06-20", "2099-12-01"].map(T.cursEscolarDe), ["2025-26", "2026-27", "2026-27", "2099-00"]);
 });
+check("la prova de nivell: el darrer nivell amb totes les preguntes ben fetes (B2)", () => {
+  const P = (nivell, bona) => ({ nivell, bona });
+  assert.strictEqual(T.nivellDeProva([P(1, true), P(1, true), P(2, true), P(2, false)]), 1);
+  assert.strictEqual(T.nivellDeProva([P(1, false), P(1, true)]), 0);
+  assert.strictEqual(T.nivellDeProva([1, 2, 3, 4, 5].flatMap((l) => [P(l, true), P(l, true)])), 5);
+  assert.strictEqual(T.nivellDeProva([P(1, true), P(1, true), P(3, true)]), 1, "sense el nivell 2, el 3 no compta");
+  assert.strictEqual(T.nivellDeProva([{ bona: true }]), 0, "preguntes sense nivell");
+});
 check("guany normalitzat (B3)", () => {
   assert.strictEqual(T.guany(2, 5, 6), 0.75);
   assert.strictEqual(T.guany(2, 2, 6), 0);
