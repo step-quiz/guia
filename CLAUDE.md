@@ -43,6 +43,7 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   `analitzador.html` **and every import between modules in `js/`** (`from "./x.js?v=N"`, since version 36: a phone
   that ignored the import map used a stale cached module), and the footer «Versió N». `tests/ui.js` checks it all.
   One command: `sed -i 's/?v=OLD/?v=NEW/g; s/Versió OLD/Versió NEW/g' index.html analitzador.html $(grep -rl '?v=' js)`.
+  A changed inline `<script>` in an HTML file needs its new `sha256` in the CSP of `_headers` (`tests/ui.js` gives it).
 - **Student texts:** the dialog's in `content/dialogs/`, the screen's in `js/voice/templates.ca.js` (and the three
   copies in `index.html` that must show without JavaScript). Every text Claude changes on its own goes to David's
   «Per revisar» list (`HANDOUT.md` §4).

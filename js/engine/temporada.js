@@ -35,6 +35,7 @@
  *   planifica(model, pas, escala, R)       → plan | null   the activity of a step of the chapter's plan (page version 32,
  *                                                    David's review «Pla del capítol»): { resource, nivell, skills,
  *                                                    label, minutes, returns }; null when that step has nothing to offer
+ *   quedenTandes(model, R)                 → bool    whether today's minutes allow another set (P5)
  *   compta(minuts, activitats)             → bool    whether a session is a chapter
  *   aturada(temporada, day)                → bool    ≥ DIES_ATURADA days without a chapter (A6: Maryam asks)
  *   cursEscolarDe(day)                     → "2026-27"
@@ -46,9 +47,9 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David, B1 and B4). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=37";
-import { numero } from "./exits.js?v=37";
-import { tempsActiu } from "./temps.js?v=37";
+import { copia } from "./model.js?v=38";
+import { numero } from "./exits.js?v=38";
+import { tempsActiu } from "./temps.js?v=38";
 
 export const MINUTS_CAPITOL = 15; // David, A4: «com a mínim 15 minuts»
 export const DIES_ATURADA = 14;
@@ -201,10 +202,17 @@ function fet(model, resource) {
   return totes.some((d) => d.resource === resource);
 }
 
-/** The sets of questions done today (resources that return): 15 minutes → 1, 30 → 2, 45 → 3 (P5). */
+/**
+ * The sets of questions done today (resources that return): 15 minutes → 1, 30 → 2, 45 → 3 (P5). A visit that brought
+ * too few questions (`parcial`: «Amb tan pocs exercicis…») is not a set: its questions join the next visit (audit B1).
+ */
 function tandesAvui(model, R) {
-  return ((model.avui && model.avui.done) || []).filter((d) => R && R.get(d.resource) && R.get(d.resource).returns).length;
+  return ((model.avui && model.avui.done) || []).filter((d) => !d.parcial && R && R.get(d.resource) && R.get(d.resource).returns).length;
 }
+const limitTandes = (model) => Math.max(1, Math.floor(((model.avui && model.avui.minutes) || 15) / 15));
+
+/** Whether today's minutes still allow another set of questions (P5). */
+export const quedenTandes = (model, R) => tandesAvui(model, R) < limitTandes(model);
 
 /**
  * The steps of a chapter (content/dialogs/capitol.json, nodes of type "pla"):
@@ -222,8 +230,7 @@ export function planifica(model, pas, escala, R) {
   if (!t || !escala || !R) return null;
   const n = nivellActual(model, escala);
   const nivell = escala.nivells.find((l) => l.n === n);
-  const limit = Math.max(1, Math.floor(((model.avui && model.avui.minutes) || 15) / 15));
-  const tanda = () => tandesAvui(model, R) < limit;
+  const tanda = () => quedenTandes(model, R);
   const pla = (id, nv, skills) => {
     const r = R.get(id);
     if (!r) return null;

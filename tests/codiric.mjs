@@ -134,4 +134,54 @@ assert.ok(!JSON.stringify(compacta(curs(1))).includes('"bona"'), "«bona» no vi
   assert.equal(v(d).n, v(m).n, "«Victòria» compta igual");
   n++;
 }
+// 7b. The day a season closes and the next one starts: each session goes by the season it belongs to (audit B4)
+{
+  const m = curs(2);
+  const dia = m.sessions[1].day;
+  m.sessions[0].day = dia;
+  m.sessions[0].temporada = 1; // the last chapter of season 1
+  m.sessions[1].temporada = 2; // «Vull fer una mica més»: chapter 0 of season 2, the same day
+  m.historial = [{ n: 1, tema: "equacions", inici: "2026-09-01", fi: dia, estat: "acabada", capitols: 6, fets: 6, talls: 0, minuts: 90, nivellInicial: 1, nivellFinal: 4, maxim: 6, guany: 0.6 }];
+  m.temporada = { n: 2, tema: "equacions", inici: dia, zero: { day: dia }, capitols: null, nivellInicial: 4, nivellFinal: null, maxim: 6, fets: [] };
+  const { model } = await descodificaRic(await codificaRic(m), nouModel);
+  assert.deepEqual(model.sessions.map((s) => !!s.resum), [true, false], "la temporada nova del mateix dia, sencera");
+  assert.equal(model.sessions[0].temporada, 1);
+  n++;
+}
+// 8. Codes written by hand (audit S1, R4): a TM2 code is only deflate + base64 of JSON, so anyone can make one
+{
+  const fes = async (obj) => {
+    const z = new Uint8Array(await new Response(new Blob([new TextEncoder().encode(JSON.stringify(obj))]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+    return "TM2." + Buffer.from(z).toString("base64url");
+  };
+  const base = () => JSON.parse(JSON.stringify(compacta(curs(2)).m));
+  const h = { n: 1, tema: "equacions", estat: "acabada", inici: "2026-09-08", fi: "2026-10-01", capitols: 6, fets: 3, talls: 0, minuts: 50, nivellInicial: 1, nivellFinal: 3, maxim: 6, guany: 0.4 };
+  const ok = base(); ok.historial = [h];
+  assert.ok((await descodificaRic(await fes({ v: 2, m: ok }), nouModel)).model, "un codi fet a mà però ben format es llegeix");
+  const dolents = [
+    (m) => { m.historial = [{ ...h, capitols: '<img src=x onerror="alert(1)">' }]; },
+    (m) => { m.historial = [{ ...h, n: "<b>1</b>" }]; },
+    (m) => { m.historial = [{ ...h, inici: "<script>" }]; },
+    (m) => { m.temporada = { n: 1, tema: "equacions", inici: "2026-09-08", capitols: "9", fets: [] }; },
+    (m) => { m.sessions[0].day = "ahir"; },
+    (m) => { m.sessions[0].done[0].visible = "10"; },
+    (m) => { m.sessions[0].minutes = { a: 1 }; },
+    (m) => { m.calib = { agree: "3", total: 4 }; },
+    (m) => { m.skills.eq1.ev = [{ day: 3, r: "ok" }]; },
+    (m) => { m.dema = { text: "x" }; },
+    (m) => { m.profile = { curs: ["3eso"] }; },
+    (m) => { m.nSessions = "2"; },
+  ];
+  for (const [k, canvia] of dolents.entries()) {
+    const m = base();
+    canvia(m);
+    assert.equal((await descodificaRic(await fes({ v: 2, m }), nouModel)).error, "illegible", `codi fet a mà ${k}`);
+    n++;
+  }
+  // a tiny code that inflates to more than 8 MB is refused while inflating, without holding it all
+  const bomba = await fes({ v: 2, m: { ...base(), dema: "a".repeat(9 * 1024 * 1024) } });
+  assert.ok(bomba.length < 40000, "la bomba és petita");
+  assert.equal((await descodificaRic(bomba, nouModel)).error, "illegible", "bomba de deflate");
+  n++;
+}
 console.log(`Codi ric correcte: ${n} comprovacions; un curs sencer (179 dies) fa ${(any.length / 1024).toFixed(0)} KB (amb una temporada tancada, molt menys); un canvi d'un caràcter es detecta.`);

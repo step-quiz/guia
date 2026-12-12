@@ -200,6 +200,7 @@
       "pas": "practica",
       "text": "Ara et toca a tu: unes quantes equacions d'aquest pas.\\n\\bRecorda\\b: si no et surten, no passa res, perquè estem aquí per millorar.",
       "buit": "complet",
+      "buitTandes": "tancament",
       "results": [
         {
           "when": {

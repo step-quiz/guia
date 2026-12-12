@@ -15,7 +15,7 @@ with sync_playwright() as p:
     ok("☰ té nom i estat", pg.get_attribute("footer [data-acc=menu]", "aria-expanded") == "false" and pg.text_content("footer [data-acc=menu]").strip() == "Menú")
     pg.click("footer [data-acc=menu]")
     ok("☰ desplega els dos grups", vis("#menu") and pg.text_content("#g-feina") == "La meva feina" and pg.text_content("#g-aparenca") == "Aparença")
-    ok("cinc opcions, «Estil» amb text", [t.strip() for t in pg.locator("#menu .fila > button").all_text_contents()] == ["Els meus èxits", "El meu codi", "Començar de nou", "Color", "✦Avatar"])
+    ok("sis opcions, «Avatar» amb text", [t.strip() for t in pg.locator("#menu .fila > button").all_text_contents()] == ["Els meus èxits", "El meu codi", "Començar de nou", "Color", "✦Avatar", "Paraules"])
     ok("cap «Amaga»", "Amaga" not in pg.text_content("footer"))
     pg.click("footer [data-acc=colors]")
     ok("Color obre els colors", vis("#colors") and not vis("#estils") and pg.locator("#colors .mostra").count() == 16)

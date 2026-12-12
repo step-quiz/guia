@@ -2,6 +2,7 @@
 // templates (none missing, none unused, the copies in index.html identical), the versions and the activity links.
 // Run by tests/run-all.js.
 "use strict";
+const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
 const assert = require("assert");
@@ -142,11 +143,12 @@ module.exports = (async () => {
         assert.ok(m[1].endsWith(`.js?v=${VERSIO}`), `${f}: ${m[1]} sense ?v=${VERSIO}`);
     }
   });
-  check("el mapa d'importacions: tots els mòduls, amb la versió d'ara", () => {
+  // Version 38 (audit C4): no import map any more (every import names its version itself, so the map never matched
+  // anything); every module of the page is still preloaded at once (no waterfall of requests).
+  check("cap mapa d'importacions; modulepreload: tots els mòduls de la pàgina, amb la versió d'ara", () => {
     const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-    const m = html.match(/<script type="importmap">([\s\S]*?)<\/script>/);
-    assert.ok(m, "falta el mapa d'importacions");
-    const mapa = JSON.parse(m[1]).imports;
+    const an = fs.readFileSync(path.join(ROOT, "analitzador.html"), "utf8");
+    assert.ok(!/type="importmap"/.test(html) && !/type="importmap"/.test(an), "sobra un mapa d'importacions");
     const tots = [];
     const recorre = (d) => {
       for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
@@ -155,24 +157,28 @@ module.exports = (async () => {
       }
     };
     recorre("js");
-    for (const f of tots) assert.equal(mapa["/" + f], `/${f}?v=${VERSIO}`, f);
-    assert.equal(Object.keys(mapa).length, tots.length, "el mapa té mòduls que no existeixen");
-    // every module is also preloaded at once (no waterfall of requests)
     const pre = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
-    assert.deepEqual(pre.slice().sort(), Object.values(mapa).sort(), "modulepreload ≠ mapa");
-    // the analyser: its own map, with its modules too, and the same version
-    const an = fs.readFileSync(path.join(ROOT, "analitzador.html"), "utf8");
-    const mapaA = JSON.parse(an.match(/<script type="importmap">([\s\S]*?)<\/script>/)[1]).imports;
-    const totsA = [];
-    const recorreA = (d) => {
-      for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
-        const r = d + "/" + f.name;
-        if (f.isDirectory()) recorreA(r); else if (f.name.endsWith(".js")) totsA.push(r);
-      }
-    };
-    recorreA("js");
-    for (const f of totsA) assert.equal(mapaA["/" + f], `/${f}?v=${VERSIO}`, "analitzador: " + f);
+    assert.deepEqual(pre.slice().sort(), tots.map((f) => `/${f}?v=${VERSIO}`).sort(), "modulepreload ≠ els mòduls de js/");
     assert.ok(an.includes(`js/analisi/pagina.js?v=${VERSIO}"`) && an.includes(`css/analitzador.css?v=${VERSIO}"`), "analitzador: ?v=");
+  });
+
+  // Version 38 (audit S2): the Content-Security-Policy of _headers lets in only the site's own scripts and the inline
+  // scripts of the pages by their hash; an inline handler (onclick=…) would be blocked, so none may exist.
+  check("_headers: la CSP té el hash de cada script en línia; cap onclick=… a l'HTML", () => {
+    const cap = fs.readFileSync(path.join(ROOT, "_headers"), "utf8");
+    const csp = (cap.match(/^\s+Content-Security-Policy: (.*)$/m) || [])[1];
+    assert.ok(csp, "_headers sense Content-Security-Policy");
+    const scriptSrc = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("script-src ")) || "";
+    assert.ok(scriptSrc.includes("'self'") && !scriptSrc.includes("unsafe-inline"), "script-src: 'self' i hashes, mai 'unsafe-inline'");
+    for (const linia of cap.split("\n")) assert.ok(!/^\s+#/.test(linia), "un comentari dins d'un bloc de _headers: " + linia);
+    for (const f of ["index.html", "analitzador.html"]) {
+      const html = fs.readFileSync(path.join(ROOT, f), "utf8");
+      for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
+        const h = `'sha256-${crypto.createHash("sha256").update(m[1], "utf8").digest("base64")}'`;
+        assert.ok(csp.includes(h), `${f}: un script en línia ha canviat; posa ${h} a la CSP de _headers (i treu el hash vell)`);
+      }
+      assert.ok(!/<[^>]+\son[a-z]+\s*=/i.test(html), `${f}: un atribut on…= (la CSP no el deixaria funcionar)`);
+    }
   });
 
   check("els 16 colors de l'alumne", () => {

@@ -64,7 +64,7 @@ export const T = {
   ex_objectiu: "Objectiu",
   exForcaAra: "Has vingut {n} dies seguits",
   exForcaRecord: "El teu rècord: {n} dies seguits",
-  exVictoria: "{n} exercicis resolts a la primera, sense ajuda",
+  exVictoria: "{n} exercicis ben resolts, sense ajuda",
   exSuperacio: "Això ja ho domines: {error}",
   exEsforc: "{min} minuts de feina de debò; el teu millor dia, {max} minuts",
   exObjectiu: "Aconseguir {t} dies seguits",

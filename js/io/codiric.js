@@ -18,7 +18,7 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=37";
+import { bona } from "./retorn.js?v=38";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -63,12 +63,18 @@ export function resumSessio(s) {
   const ps = (s.done || []).flatMap((d) => d.preguntes || []);
   const r = { day: s.day, resum: true, activitats: (s.done || []).length, preguntes: ps.length, bones: ps.filter((p) => p.bona).length,
     encerts: ps.filter((p) => p.encert).length, ajudes: ps.filter((p) => p.ajuda).length };
-  for (const k of ["minutes", "feeling", "challenge", "capitol", "minutsActius", "dialog", "inici", "fi"]) if (s[k] !== undefined && s[k] !== null) r[k] = s[k];
+  for (const k of ["minutes", "feeling", "challenge", "capitol", "minutsActius", "dialog", "inici", "fi", "temporada"]) if (s[k] !== undefined && s[k] !== null) r[k] = s[k];
   return r;
 }
 
-/** Whether a day falls in one of the closed seasons. */
-const tancada = (historial, day) => (historial || []).some((h) => h.inici && h.fi && day >= h.inici && day <= h.fi);
+/**
+ * Whether a session belongs to a closed season: by the season's number it carries (page version 38), else (older
+ * sessions) by its day. The day alone mixed up the two seasons of the day one closes and the next starts (audit B4).
+ */
+const tancada = (historial, s) =>
+  Number.isInteger(s.temporada)
+    ? s.temporada > 0 && (historial || []).some((h) => h.n === s.temporada)
+    : (historial || []).some((h) => h.inici && h.fi && s.day >= h.inici && s.day <= h.fi);
 
 /** The part of the model that travels. */
 export function compacta(model) {
@@ -76,7 +82,7 @@ export function compacta(model) {
   delete m.convo;
   delete m.pending;
   if (m.avui && !m.avui.fi) m.avui = null; // a session halfway through does not travel (as with version 1)
-  m.sessions = (m.sessions || []).map((s) => (tancada(m.historial, s.day) ? resumSessio(s) : s));
+  m.sessions = (m.sessions || []).map((s) => (tancada(m.historial, s) ? resumSessio(s) : s));
   for (const s of m.sessions) compactaPreguntes(s.done);
   if (m.avui) compactaPreguntes(m.avui.done);
   return { v: VERSIO_RIC, m };
@@ -85,6 +91,92 @@ export function compacta(model) {
 async function passa(bytes, stream) {
   const sortida = new Blob([bytes]).stream().pipeThrough(stream);
   return new Uint8Array(await new Response(sortida).arrayBuffer());
+}
+
+/** Inflates, but stops as soon as the result would pass `max` bytes (a tiny code must not take MBs: audit R4). */
+async function infla(bytes, max) {
+  const lector = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate")).getReader();
+  const trossos = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await lector.read();
+    if (done) break;
+    total += value.length;
+    if (total > max) {
+      lector.cancel().catch(() => {});
+      return null;
+    }
+    trossos.push(value);
+  }
+  const out = new Uint8Array(total);
+  let k = 0;
+  for (const t of trossos) {
+    out.set(t, k);
+    k += t.length;
+  }
+  return out;
+}
+
+// ---- What a decoded code may hold (audit S1). A code is only deflate + base64 of JSON: anyone can write one by hand.
+// Every reader escapes what it shows, but the engine and the analyser also compute with these values, so their TYPES
+// are checked here (not their vocabulary: an unknown word is harmless, a string where a number goes is not).
+const DIA_RE = /^\d{4}-\d{2}-\d{2}$/;
+const esObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+const esDia = (v) => typeof v === "string" && DIA_RE.test(v);
+const esNum = (v) => typeof v === "number" && Number.isFinite(v);
+const esEnter = (v) => Number.isInteger(v);
+const cadena = (v, max = 300) => typeof v === "string" && v.length <= max;
+const opc = (v, f) => v === undefined || v === null || f(v);
+const llistaDe = (v, f, max = 100000) => Array.isArray(v) && v.length <= max && v.every(f);
+
+function preguntaBona(p) {
+  return esObj(p) && typeof p.encert === "boolean" && opc(p.intents, esEnter) && typeof p.ajuda === "boolean" &&
+    opc(p.segons, esEnter) && opc(p.nivell, esEnter) && opc(p.id, (x) => cadena(x, 60)) &&
+    llistaDe(p.errors, (x) => cadena(x, 60), 50) && llistaDe(p.codis, (x) => cadena(x, 60), 50);
+}
+function fetBo(d) {
+  return esObj(d) && opc(d.resource, (x) => cadena(x, 80)) && opc(d.app, (x) => cadena(x, 40)) && opc(d.act, (x) => cadena(x, 60)) &&
+    opc(d.font, (x) => cadena(x, 20)) && opc(d.answer, (x) => cadena(x, 20)) && opc(d.durada, esNum) && opc(d.visible, esNum) &&
+    opc(d.minut, esNum) && opc(d.score, esNum) && opc(d.nivell, esEnter) && opc(d.pauses, (x) => llistaDe(x, esNum, 5000)) &&
+    opc(d.codes, (x) => esObj(x) && Object.values(x).every(esNum)) && opc(d.preguntes, (x) => llistaDe(x, preguntaBona, 1000));
+}
+const rellotgeBo = (r) => esObj(r) && esNum(r.visible) && llistaDe(r.pauses, esNum, 5000);
+const capitolBo = (c) => esObj(c) && cadena(c.estat, 10) && esEnter(c.n);
+function sessioBona(s) {
+  if (!esObj(s) || !esDia(s.day)) return false;
+  const comuns = opc(s.minutes, esNum) && opc(s.feeling, (x) => cadena(x, 20)) && opc(s.challenge, (x) => cadena(x, 20)) &&
+    opc(s.dialog, (x) => cadena(x, 40)) && opc(s.dema, cadena) && opc(s.inici, esNum) && opc(s.fi, esNum) &&
+    opc(s.minutsActius, esNum) && opc(s.capitol, capitolBo) && opc(s.temporada, esEnter);
+  if (s.resum) return comuns && ["activitats", "preguntes", "bones", "encerts", "ajudes"].every((k) => opc(s[k], esEnter));
+  return comuns && opc(s.done, (x) => llistaDe(x, fetBo, 200)) && opc(s.rellotge, rellotgeBo);
+}
+const nivell = (v) => opc(v, esEnter);
+function historialBo(h) {
+  return esObj(h) && esEnter(h.n) && cadena(h.tema, 40) && cadena(h.estat, 20) && esDia(h.inici) && esDia(h.fi) &&
+    opc(h.capitols, esEnter) && esEnter(h.fets) && opc(h.talls, esEnter) && opc(h.minuts, esNum) &&
+    nivell(h.nivellInicial) && nivell(h.nivellFinal) && nivell(h.maxim) && opc(h.guany, esNum) &&
+    opc(h.novetats, (x) => llistaDe(x, (y) => cadena(y), 20));
+}
+function temporadaBona(t) {
+  return esObj(t) && esEnter(t.n) && cadena(t.tema, 40) && esDia(t.inici) && opc(t.zero, (z) => esObj(z) && esDia(z.day)) &&
+    opc(t.capitols, esEnter) && nivell(t.nivellInicial) && nivell(t.nivellFinal) && nivell(t.maxim) &&
+    llistaDe(t.fets, (c) => esObj(c) && esDia(c.day) && esNum(c.minuts) && opc(c.talls, esEnter), 100) &&
+    opc(t.represa, esDia) && opc(t.provaFinal, esDia) && opc(t.novetats, (x) => llistaDe(x, (y) => cadena(y), 20));
+}
+function skillBona(s) {
+  return esObj(s) && opc(s.st, (x) => cadena(x, 20)) && opc(s.hyp, (x) => cadena(x, 20)) && opc(s.self, (x) => cadena(x, 20)) &&
+    llistaDe(s.ev, (e) => esObj(e) && esDia(e.day) && cadena(e.r, 20) && opc(e.code, (x) => cadena(x, 60)), 10000) &&
+    esObj(s.errs) && Object.values(s.errs).every(esEnter);
+}
+
+/** Whether a decoded model (already merged over a blank one) has the shape every reader expects. */
+export function modelValid(m) {
+  return esObj(m) && esObj(m.profile) && Object.values(m.profile).every((v) => opc(v, (x) => cadena(x, 20))) &&
+    cadena(m.vocab, 20) && opc(m.temporada, temporadaBona) && llistaDe(m.historial, historialBo, 200) &&
+    esObj(m.goal) && esObj(m.skills) && Object.entries(m.skills).every(([k, s]) => k.length <= 80 && skillBona(s)) &&
+    esObj(m.calib) && esEnter(m.calib.agree) && esEnter(m.calib.total) &&
+    llistaDe(m.sessions, sessioBona, 5000) && esEnter(m.nSessions) && opc(m.dema, cadena) &&
+    opc(m.avui, (a) => esObj(a) && esDia(a.day) && opc(a.done, (x) => llistaDe(x, fetBo, 200)) && opc(a.rellotge, rellotgeBo));
 }
 
 function b64(bytes) {
@@ -111,8 +203,8 @@ export async function descodificaRic(text, nouModel) {
   try {
     const net = String(text).replace(/\s+/g, "");
     if (net.slice(0, PREFIX.length).toUpperCase() !== PREFIX) return { error: "illegible" };
-    const bytes = await passa(deB64(net.slice(PREFIX.length)), new DecompressionStream("deflate"));
-    if (bytes.length > MAX_BYTES) return { error: "illegible" };
+    const bytes = await infla(deB64(net.slice(PREFIX.length)), MAX_BYTES);
+    if (!bytes) return { error: "illegible" };
     dades = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));
   } catch (e) {
     return { error: "illegible" }; // cut short, changed by hand, or not a code at all (the zlib check fails)
@@ -131,6 +223,8 @@ export async function descodificaRic(text, nouModel) {
   // Fields a newer blank model has and this code lacks keep their blank value (a code made before the series, schema
   // 1, comes back as schema 2: profile.itinerari, vocab, temporada and historial blank).
   const buit = nouModel();
-  const model = Object.assign(buit, m, { convo: null, pending: null, schema: buit.schema, profile: { ...buit.profile, ...m.profile } });
+  const model = Object.assign(buit, m, { convo: null, pending: null, schema: buit.schema, profile: { ...buit.profile, ...(esObj(m.profile) ? m.profile : {}) } });
+  // a code written by hand: anything of the wrong type is refused as a whole (audit S1)
+  if (!modelValid(model)) return { error: "illegible" };
   return { model };
 }

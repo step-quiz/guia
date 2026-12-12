@@ -100,7 +100,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   const extra = [dec && dec.to, nm && nm.to, nt && nt.to, pc && pc.to].filter(Boolean);
   const out = (n) =>
     (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(extra)
-    : n.type === "pla" ? (n.results || []).map((r) => r.to).concat(extra, [n.buit])
+    : n.type === "pla" ? (n.results || []).map((r) => r.to).concat(extra, [n.buit], n.buitTandes ? [n.buitTandes] : [])
     : (n.options || []).map((o) => o.to)).filter((t) => t !== "@activitat");
   for (const [id, n] of Object.entries(N)) {
     if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
@@ -113,6 +113,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     if (n.type === "pla") {
       if (!PASSOS.has(n.pas)) fail(`${id}: unknown pas ${n.pas}`);
       if (!N[n.buit]) fail(`${id}: «buit» (where to go when the plan has nothing) must name an existing node`);
+      // «buitTandes» (optional): where to go when only today's sets are used up (P5; audit B1)
+      if ("buitTandes" in n && (!N[n.buitTandes] || N[n.buitTandes].type === "pla")) fail(`${id}: «buitTandes» must name an existing node that is not a pla`);
       if (n.activity || n.options) fail(`${id}: a pla node has results only; the plan chooses the activity`);
       if (!Array.isArray(n.results) || !n.results.length) fail(`${id}: a pla node needs results`);
       (n.results || []).forEach((r, i) => {

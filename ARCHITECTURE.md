@@ -35,8 +35,13 @@ primary-level roots (e.g. dividing by 1000, km↔cm) because deep gaps are real 
   Step Quiz block, no `[skip ci]` in any commit message.
 - Versioning (as in `calc`): `VERSIO` in `js/versio.js`; `index.html` loads `css/guia.css?v=N` and `js/app.js?v=N`
   and its footer says «Versió N» (`tests/ui.js` checks they agree). Any change to a served `.js`/`.css` bumps all
-  of them. The ES modules import each other without `?v=`: `_headers` sends `Cache-Control: no-cache` for every file,
-  so the browser revalidates each one and never mixes old and new files (the siblings' `_headers` does the same).
+  of them, and **every import between modules carries `?v=N` too** (since version 36: a phone that ignored the import
+  map used a stale cached module). `_headers` keeps `/js/*` and `/css/*` for good (`immutable`: a new version is a new
+  address) and sends `no-cache` for the rest (HTML, JSON). No import map since version 38 (it never matched an import
+  any more); `index.html` still lists every module as `modulepreload`.
+- Security headers (version 38, audit S2): `_headers` sends a `Content-Security-Policy` (only the site's own
+  scripts, plus the four inline scripts of `index.html` by their `sha256` hash; no inline handlers), `nosniff` and a
+  referrer policy. `tests/ui.js` checks every inline script's hash and that no HTML has an `on…=` attribute.
 - No request to any other server (no web fonts, no CDN), as in `calc`: the page only loads its own files.
 
 ## 2. Layers
@@ -53,7 +58,7 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
   mastery.js         skill state from evidence [S3]                                       [done]
   conversation.js    walks a dialog over the model; emits intents (§6)                    [done]
   temps.js           active time of a record { visible, pauses } with a scale (§7.3)      [done]
-  planner.js         builds today's session for 15/30/45 min [S1]                         (later)
+  (temporada.js)     planifica: the chapter's plan by level (§4.1); a general planner.js [S1] (later)
   review.js          spaced repetition scheduler [S2]                                     (later)
   epochs.js          decides when to open a "new conversation" (re-check goals) [D1]      (later)
   (js/package.json marks js/ as ES modules for node; the browser ignores it)
@@ -244,14 +249,19 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
     activity: { resource, label, minutes, purpose },   // activity only; resource = id in resources.json, which
                                                         // holds url and returns; label says «uns <minutes> minuts»
     results: [{ when, to, sim, effects? }],               // activity and pla only; first match wins
-    pas, buit } } }                         // pla only (page version 32): the step of the chapter's plan and where to
-                                            // go when it has nothing to offer
+    pas, buit, buitTandes? } } }            // pla only (page version 32): the step of the chapter's plan and where to
+                                            // go when it has nothing to offer; buitTandes (version 38): where to go
+                                            // when only today's sets are used up (P5), instead of buit
 ```
 
 A **`pla`** node (the chapters, `content/dialogs/capitol.json`, page version 32) has no activity of its own: when the
 conversation reaches it, `temporada.planifica(model, pas, escala, R)` chooses one from `content/temes.json` (each level
 names its `practica` and, if any, its `resolucio`; the topic its `consolida`), kept in `model.convo.pla`; with nothing
-to offer, the conversation goes on to `buit` (and on, while those are `pla` too). Its results branch on `answer`
+to offer, the conversation goes on to `buit` (and on, while those are `pla` too), or to `buitTandes` when the only
+thing missing is time for another set today (`temporada.quedenTandes`). «Sí, en faig més» (`pocs`) and «Practiquem-ho»
+(`obert`) reopen the very activity the plan had chosen (`convo.plaActivitat`), never a new plan; a visit that brought
+too few questions is marked `parcial` in `avui.done` and is not a set of its own, and finishing it is not stopped by
+the time guard (audit B1, version 38; `tests/capitols.mjs` walks every path of `capitol.json`). Its results branch on `answer`
 (`resolucio`, `reveure`: «Mira com es resol», no return) or `score` (a set of questions); a set of the plan is evidence
 on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the student only said how it went).
 
@@ -309,7 +319,8 @@ One JSON object, key `guia:v1` in `localStorage`, with `schema` for migrations:
                            self: lastSelfReport, ev: [{ day, r: "ok"|"learn"|"gap", code? }], errs: {code: n},
                            due: "2027-01-03", step: 2 } },          // due/step: with review.js (later)
   calib: { agree: 0, total: 0 },          // self-report vs. accuracy [S3]
-  sessions: [{ day, inici, fi, minutes, feeling, challenge, done: [...], rellotge, dialog, dema }],
+  sessions: [{ day, inici, fi, minutes, feeling, challenge, done: [...], rellotge, dialog, dema, minutsActius?, capitol?, temporada }],
+                                          // temporada: the season number it belongs to, 0 = none (version 38)
                                           // inici/fi: ms; done: what each activity returned (§7.2), raw;
                                           // rellotge: the conversation's own { visible, pauses } (§7.3); (later: compacted)
   nSessions: 0,                           // sessions finished, ever (the code keeps only the last one in detail)
@@ -646,7 +657,11 @@ Since version 12 the page makes only rich codes; short version-1 codes are still
   unfinished `avui`: profile, goal, every skill with all its evidence, calibration, `dema`, and **every session**
   with what each activity returned (questions, the sibling's active time and pauses, Maryam's own clock).
 - **Form:** `TM2.` + base64url(deflate(JSON `{v: 2, m}`)). zlib's Adler-32 catches damage; any change of one
-  character is refused (`tests/codiric.mjs`). Questions travel as arrays `[encert, intents, ajuda, segons, errors,
+  character is refused (`tests/codiric.mjs`). **A code can be written by hand** (it is only deflate + base64 of JSON): since version 38
+  (audit S1, R4) `descodificaRic` inflates with a size cap (8 MB, checked while streaming) and refuses as `illegible`
+  any model whose fields have the wrong type (`modelValid`: numbers where numbers go, `YYYY-MM-DD` days, short
+  strings; not the vocabulary). The analyser escapes every value it prints, numbers included, and its CSV prefixes
+  `'` to cells a spreadsheet would read as a formula. Questions travel as arrays `[encert, intents, ajuda, segons, errors,
   id, codis, nivell]` (nivell: the level test's, 0 = none; codes made before version 27 have 7 elements); `bona` is worked out again on reading (`retorn.bona`), so a change of `INTENTS_BONA` re-reads all history.
 - **Size:** a whole course (179 school days × 3 activities × 10 questions, random data) ≈ 37–43 KB.
 - **On screen:** never shown (A1). The final view and «El meu codi» show «Copia el codi», enabled once the code is
@@ -659,8 +674,9 @@ Since version 12 the page makes only rich codes; short version-1 codes are still
   `sessions`. Regularity counts days, not sessions; active time adds up.
 
 
-**The short code (C3; David, 2026-12-12, page version 35).** The sessions of a closed season (their day within an
-`historial` entry's `inici`–`fi`) travel in short (`codiric.resumSessio`): `{ day, resum: true, activitats, preguntes,
+**The short code (C3; David, 2026-12-12, page version 35).** The sessions of a closed season (since version 38 by
+the season number each session carries, `sessio.temporada`, 0 = none; older sessions by their day within an
+`historial` entry's `inici`–`fi`, which mixed up two seasons on the day one closes and the next starts: audit B4) travel in short (`codiric.resumSessio`): `{ day, resum: true, activitats, preguntes,
 bones, encerts, ajudes, minutes, feeling, challenge, capitol, minutsActius, dialog, inici, fi }`, without `done` (no
 question detail, no clock). The season under way travels whole. The teacher's detailed CSV (step 6) keeps the whole
 detail of the closed ones. Who reads sessions accepts the short form: the analyser (totals, seasons, detail),
@@ -686,7 +702,9 @@ every skill stays inside the prerequisite closure of the dialog's top skills, te
 the turns of `noMatch` and `pocs`, nothing after `score min 0`) and `tests/maqueta.js`
 (the mock's script parses, no identifier named `claude`, the embedded dialog is an exact copy of the file, the map is
 up to date) `tests/io.js` (codes: 400 simulated students over up to 5 sessions, each continuing from its own code; length;
-typos; store: broken JSON, unknown schema, full or missing storage), `tests/retorn.js` (§7: round trip of a
+typos; store: broken JSON, unknown schema, full or missing storage), `tests/capitols.mjs` (version 38: every path of `capitol.json` for 15/30/45 minutes, every starting level, an
+ordinary and a last chapter: no loops, «complet» only with every level mastered, `@activitat` reopens the same
+activity), `tests/retorn.js` (§7: round trip of a
 result, 23 malformed results rejected, the «well done» rule, the mapping of errors.json — every code a dialog
 branches on can come back from its activity's site —, translation, a result from the button to the engine, the
 page's clock) and `tests/engine.js` (engine modules are pure; every path of every dialog — 7 104 for the first
@@ -744,8 +762,9 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
 - **Where it starts.** First visit: the dialog's first turn, with «Ja he parlat amb la Maryam en un altre
   ordinador» (type a code). A conversation left halfway, even on another day: the same turn. An opened activity: the
   waiting view. Today's conversation finished: its end and the code. A finished conversation from another day, or a
-  code just typed: «Hola de nou!», yesterday's plan, «D'acord, comencem» (the first-day dialog again: there is no
-  planner yet) and «No sóc jo: vull començar de zero» (shared computers).
+  code just typed: «Hola de nou!», yesterday's plan, «D'acord, comencem» (`triaDialeg`: a chapter when a season of
+  this school year is under way — then the line «podem tornar a fer la conversa del primer dia» is left out, audit
+  B2 —, else the first-day dialog) and «No sóc jo: vull començar de zero» (shared computers).
 - **Activities.** «Som-hi» is a plain link (new tab) to the resource's address with `guia=<token>`; the click notes
   `pending`. The waiting view: «Quan acabis, prem «Torna a la Maryam» a l'activitat i continuarem.», «Torna a obrir
   l'activitat», and, under «Si ja l'has tancada, digues-me com t'ha anat:», the fallback (A2): «Les he fet totes bé»
@@ -759,9 +778,13 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   measured result, to walk every branch. Not visible without it.
 - **Memory.** The model is saved after every step (`store.js`); without storage, a notice says so and the day still
   works. Codes: shown at the end and under «El meu codi», with «Copia el codi».
-- **Robustness.** If the first view is not drawn within 10 s (a file that did not load, an old browser that fails on
-  the modules), a notice asks to reload; `nomodule` browsers get their own notice; content that cannot be loaded
-  shows «No he pogut carregar la conversa» with the technical reason underneath.
+- **Robustness.** If the first view is not drawn within 6 s (a file that did not load, an old browser that fails on
+  the modules), the page reloads once by itself, then a notice asks to reload (`#vigia`, with the phase reached);
+  `nomodule` browsers get their own notice; content that cannot be loaded shows «No he pogut carregar la conversa»
+  with the technical reason underneath. Since version 38 (audit R1, R2): a saved conversation the engine cannot go on
+  with (e.g. a planned activity renamed in a later `resources.json`) is forgotten — `convo` and `pending` only, as
+  when its turn no longer exists — and «Hola de nou!» is shown; a step the engine refuses redraws the turn as it was,
+  with a notice, instead of a blank screen.
 - **Accessibility.** Real buttons and links, 44 px+ targets, visible focus, focus moved to Maryam's message after each
   step, light and dark themes (`prefers-color-scheme`, or `data-theme` set by a host page), reduced motion respected.
 - **Published** at `guia.step-quiz.net` (Cloudflare Pages, set up by David), not yet announced to students (until

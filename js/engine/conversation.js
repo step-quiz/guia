@@ -29,8 +29,8 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=37";
-import { aturada, comenca, cursEscolarDe, durada, fixaFinal, fixaInicial, minutsSessio, nivellConegut, nivellDeProva, novetats, planifica, recomana, repren, tanca, tancaSessio } from "./temporada.js?v=37";
+import { aplica, copia, skill } from "./model.js?v=38";
+import { aturada, comenca, cursEscolarDe, durada, fixaFinal, fixaInicial, minutsSessio, nivellConegut, nivellDeProva, novetats, planifica, quedenTandes, recomana, repren, tanca, tancaSessio } from "./temporada.js?v=38";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -105,26 +105,32 @@ const node = (D, model) => {
  * Moves the conversation to node `to`; closing the session when it is an end node.
  * Time (§5.2): an activity that no longer fits in the minutes the student chose today is not started; the
  * conversation goes to defaults.noTime (the close) and the plan, if none was set, says so.
+ * `fix`: the activity a "pla" node already chose, to open it again as it was («Sí, en faig més», «Practiquem-ho»):
+ * planning again could choose another one, or none (audit B1).
  */
-function ves(D, model, to, ctx) {
+function ves(D, model, to, ctx, fix) {
   if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
   const m = copia(model);
-  // A "pla" node (the chapters): the plan chooses its activity now; with nothing to offer, on to its «buit».
+  // A "pla" node (the chapters): the plan chooses its activity now; with nothing to offer, on to its «buit» — or to
+  // its «buitTandes» when what is missing is only time for one more set today (P5), never to a «you master it all».
   if (m.convo) delete m.convo.pla;
   for (let k = 0; D.nodes[to] && D.nodes[to].type === "pla"; k++) {
     if (k > 20) throw new Error("conversa: massa torns «pla» seguits sense activitat");
     const escala = ctx && ctx.temes && m.temporada && ctx.temes.get(m.temporada.tema);
-    const p = planifica(m, D.nodes[to].pas, escala, ctx && ctx.R);
+    const p = k === 0 && fix ? copia(fix) : planifica(m, D.nodes[to].pas, escala, ctx && ctx.R);
     if (p) {
       m.convo.pla = p;
       break;
     }
-    to = D.nodes[to].buit;
+    const n = D.nodes[to];
+    to = n.buitTandes && !quedenTandes(m, ctx && ctx.R) ? n.buitTandes : n.buit;
     if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
   }
   const t = D.nodes[to];
   const act = t.type === "activity" ? t.activity : t.type === "pla" ? m.convo.pla : null;
-  if (act && m.avui && m.avui.minutes && (m.avui.usats || 0) + act.minutes > m.avui.minutes) {
+  // finishing a set that brought too few questions («Sí, en faig més») is not a new activity: no time guard (audit B1)
+  const completa = m.convo && m.convo.parcial && m.convo.parcial.node === to;
+  if (act && !completa && m.avui && m.avui.minutes && (m.avui.usats || 0) + act.minutes > m.avui.minutes) {
     const nt = D.defaults.noTime;
     if (!m.dema) m.dema = nt.tomorrow;
     to = nt.to;
@@ -138,6 +144,8 @@ function ves(D, model, to, ctx) {
     const { day, inici, fi, minutes, feeling, challenge, done, rellotge } = m.avui;
     const sessio = { day, inici, fi, minutes, feeling, challenge, done, rellotge, dialog: D.id, dema: m.dema };
     for (const k of Object.keys(sessio)) if (sessio[k] === undefined) delete sessio[k]; // as it will be once saved
+    // the season the session belongs to (0: none), so the short code never takes it for another one (audit B4)
+    sessio.temporada = m.temporada ? m.temporada.n : 0;
     if (m.temporada) sessio.minutsActius = Math.round(minutsSessio(sessio, ctx && ctx.R, ctx && ctx.pausaConversa) * 100) / 100;
     m.sessions.push(sessio);
     m.nSessions = (m.nSessions || 0) + 1;
@@ -209,17 +217,21 @@ export function tria(D, model, i, ctx) {
   if (!o) throw new Error(`conversa: el torn ${model.convo.node} no té l'opció ${i}`);
   let m = aplicaTot(model, o.effects, ctx);
   let to = o.to;
+  let fix = null;
   if (to === "@activitat") {
     to = m.convo.activitat;
     if (!to || !D.nodes[to]) throw new Error("conversa: no hi ha cap activitat per repetir");
     if (m.avui) (m.avui.repetides = m.avui.repetides || []).push(to); // models saved by version 1 lack it
+    // a "pla" node opens again the very activity it had chosen (audit B1)
+    if (m.convo.plaActivitat && D.nodes[to].type === "pla") fix = m.convo.plaActivitat;
   }
+  if (m.convo) delete m.convo.plaActivitat;
   if (n.type === "self") {
     const s = skill(m, n.skill);
     s.self = o.report;
     m.skills[n.skill] = s;
   }
-  return ves(D, m, to, ctx);
+  return ves(D, m, to, ctx, fix);
 }
 
 export function obre(D, R, model, token) {
@@ -315,6 +327,8 @@ export function retorn(D, R, model, res, ctx) {
       if (recurs.minim && !repetida(m, id)) {
         m.convo.parcial = { node: id, preguntes };
         m.convo.activitat = id;
+        if (m.convo.pla) m.convo.plaActivitat = m.convo.pla; // «Sí, en faig més» reopens this one (audit B1)
+        if (m.avui) m.avui.done[m.avui.done.length - 1].parcial = true; // not a set of its own: it joins the next visit
         return ves(D, m, D.defaults.pocs.to, ctx);
       }
       return comAraNo(D, m, ctx);
@@ -345,5 +359,6 @@ export function retorn(D, R, model, res, ctx) {
   if (!m.dema) m.dema = nm.tomorrow;
   if (repetida(m, id)) return ves(D, m, D.defaults.decline.to, ctx);
   m.convo.activitat = id;
+  if (m.convo.pla) m.convo.plaActivitat = m.convo.pla; // «Practiquem-ho» reopens this one (audit B1)
   return ves(D, m, nm.to, ctx);
 }

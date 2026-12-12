@@ -15,23 +15,23 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel } from "./engine/model.js?v=37";
-import * as C from "./engine/conversation.js?v=37";
-import { creaStore } from "./io/store.js?v=37";
-import { catalogue, descodifica } from "./io/codec.js?v=37";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=37";
-import { adreca, token } from "./io/launch.js?v=37";
-import { index, llegeix, tradueix } from "./io/retorn.js?v=37";
-import { creaRellotge, suma } from "./io/rellotge.js?v=37";
-import { vistaHTML } from "./ui/screen.js?v=37";
-import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=37";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=37";
-import { exits } from "./engine/exits.js?v=37";
-import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=37";
-import { festa } from "./ui/festa.js?v=37";
-import { T } from "./voice/templates.ca.js?v=37";
-import { omple } from "./voice/narrator.js?v=37";
-import { BETA, VERSIO } from "./versio.js?v=37";
+import { nouModel } from "./engine/model.js?v=38";
+import * as C from "./engine/conversation.js?v=38";
+import { creaStore } from "./io/store.js?v=38";
+import { catalogue, descodifica } from "./io/codec.js?v=38";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=38";
+import { adreca, token } from "./io/launch.js?v=38";
+import { index, llegeix, tradueix } from "./io/retorn.js?v=38";
+import { creaRellotge, suma } from "./io/rellotge.js?v=38";
+import { vistaHTML } from "./ui/screen.js?v=38";
+import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=38";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=38";
+import { exits } from "./engine/exits.js?v=38";
+import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=38";
+import { festa } from "./ui/festa.js?v=38";
+import { T } from "./voice/templates.ca.js?v=38";
+import { omple } from "./voice/narrator.js?v=38";
+import { BETA, VERSIO } from "./versio.js?v=38";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -265,12 +265,31 @@ function mostraAvis(text) {
   avis.hidden = false;
 }
 
-/** The view that corresponds to the model as it is now. */
-function actual() {
+/** «Hola de nou!»: the next session is a chapter when a season of this school year is under way (audit B2). */
+const benvinguda = () => ({ tipus: "benvinguda", dema: model.dema, capitol: C.triaDialeg(DS, model, avui()) === DS.capitol });
+
+/**
+ * The view that corresponds to the model as it is now. If the engine cannot go on with what was saved (a model from
+ * an older version whose activity or turn no longer exists, audit R1), the conversation halfway is forgotten — as when
+ * its turn is gone — and the rest of what Maryam knows is kept: the page never stays blocked for good.
+ */
+function actual(reintent = false) {
+  try {
+    return vistaDe();
+  } catch (e) {
+    if (reintent) throw e;
+    console.error("Maryam: la conversa desada no es pot continuar", e);
+    model = { ...model, convo: null, pending: null };
+    sinc();
+    desa();
+    return actual(true);
+  }
+}
+function vistaDe() {
   if (model.convo && !(DS[model.convo.dialog] && DS[model.convo.dialog].nodes[model.convo.node])) model.convo = null; // a code from elsewhere
   sinc();
   if (!model.convo) {
-    if (model.nSessions > 0) return { tipus: "benvinguda", dema: model.dema };
+    if (model.nSessions > 0) return benvinguda();
     model = nova(model);
     desa();
   }
@@ -286,7 +305,7 @@ function actual() {
       const ara = cap.estat === "nou" && model.avui.fi && Date.now() - model.avui.fi < 60000 && celebrat !== model.avui.inici;
       return { tipus: "final", text: `${posaVars(T[k], cap)}\n${it.text}`, festa: ara ? model.avui.inici : null };
     }
-    return { tipus: "benvinguda", dema: model.dema };
+    return benvinguda();
   }
   if (it.t === "activity") {
     const r = R.get(it.resource);
@@ -430,8 +449,26 @@ function pinta(v, { focus = true } = {}) {
 function pas(fer) {
   reclama(false);
   anotaTemps(); // so that a session that ends now keeps its time up to now
-  hist.push(model);
-  model = fer(model);
+  const abans = model;
+  try {
+    model = fer(model);
+  } catch (e) {
+    // the engine refused this step (audit R2): the turn has already faded out, so draw it again as it was, with a
+    // notice, instead of leaving the screen blank and the model half-done
+    console.error("Maryam: aquest pas no s'ha pogut fer", e);
+    model = abans;
+    sinc();
+    tk = null;
+    pinta(actual());
+    mostraAvis(`${T.errorCarrega} (${(e && e.message) || e})`);
+    avis.dataset.pas = "1";
+    return;
+  }
+  if (avis.dataset.pas) {
+    avis.hidden = true; // the notice of a step that failed goes once a step works
+    delete avis.dataset.pas;
+  }
+  hist.push(abans);
   sinc();
   tk = null;
   desa();
@@ -788,7 +825,12 @@ async function comenca() {
   reclama(!!ret);
   if (ret && !ret.error) rep(ret);
   anotaTemps();
-  pinta(actual(), { focus: false });
+  try {
+    pinta(actual(), { focus: false });
+  } catch (e) {
+    pinta({ tipus: "error", detall: String((e && e.message) || e) }, { focus: false });
+    return;
+  }
   window.addEventListener("message", missatge);
   setInterval(() => document.visibilityState === "visible" && model && pintaProgres(), 20000); // the time goes on
   document.addEventListener("keydown", (e) => {

@@ -10,13 +10,13 @@
  * never shown as a failure, only the next goal, with its progress. The five kinds, in this order:
  *   forca      days of class in a row (school days of content/calendari.json; weekends and holidays neither break
  *              nor add): { n } now, or { record } if the current run is shorter than the best one
- *   victoria   questions solved at the first attempt without help (retorn.bona): { n }
- *   superacio  an error that came back at least twice and has not come back in the last 5 questions of the same
- *              activity: { codi } (the most recent one)
+ *   victoria   questions well done: at the first or second attempt, without help (retorn.bona): { n }
+ *   superacio  an error that came back at least twice and has not come back since, for at least max(5, twice its
+ *              usual gap) questions of the same activity (superada): { codi } (the most recent one)
  *   esforc     active minutes (temps.js, with each activity's scale): { min } in all and { max } the best day
  *   objectiu   the next run of days to reach: 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179
  */
-import { tempsActiu } from "./temps.js?v=37";
+import { tempsActiu } from "./temps.js?v=38";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
 const FITES = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179];

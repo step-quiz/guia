@@ -75,7 +75,7 @@ n++;
     { day: "2026-10-05", minutes: 30, rellotge: { visible: 600, pauses: [] }, done: [{ resource: "op.equacions.n1", visible: 600, pauses: [], preguntes: [q(true), q(false)] }] },
     { day: "2026-11-25", minutes: 15, feeling: "be", capitol: { estat: "nou", n: 1 }, rellotge: { visible: 300, pauses: [] }, done: [{ resource: "op.equacions.n3", visible: 900, pauses: [], preguntes: [q(true), q(true), q(true)] }] },
   ];
-  const { model: ms } = await descodificaRic(await codificaRic(s), nouModel);
+  const { model: ms } = await descodificaRic(await codificaRic(s), nouModel)
   const f = informe(ms, { cal, R, errors, skills, temes, avui: "2026-11-30" });
   assert.equal(f.temporades.length, 2);
   const [t1, t2] = f.temporades;
@@ -92,6 +92,14 @@ n++;
   const vell = { ...ms, sessions: ms.sessions.slice(0, 1), nSessions: 1 };
   const d = darrerCodi([{ nom: "Anna", codi: "A" }, { nom: "Anna", codi: "B" }, { nom: "Biel", codi: "C" }, { nom: "", codi: "D" }], [ms, vell, vell, ms]);
   assert.deepEqual([d.get("Anna").codi, d.get("Anna").de, d.get("Biel").codi, d.has("")], ["A", 2, "C", false]);
+  n++;
+}
+// A spreadsheet must not read a value from a code as a formula (audit S1); numbers stay numbers
+{
+  const f = informe({ ...nouModel(), sessions: [], historial: [{ n: 1, tema: "=HYPERLINK(\"x\")", estat: "-1+1", inici: "2026-09-08", fi: "2026-10-01", capitols: 6, fets: 1, talls: 0, minuts: 0, nivellInicial: 1, nivellFinal: -1, maxim: 6, guany: null }] }, { avui: "2026-10-02" });
+  const fila = resumCsv([{ nom: "@Anna", inf: f }]).split("\n")[1].split(";");
+  assert.equal(fila[0], "'@Anna");
+  assert.ok(fila.includes(`"'=HYPERLINK(""x"")"`) && fila.includes("'-1+1") && fila.includes("-1"), fila.join(";"));
   n++;
 }
 console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis enganxats de qualsevol manera, els fets d'un alumne, el CSV, les temporades i el darrer codi).`);

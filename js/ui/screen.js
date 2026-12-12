@@ -5,14 +5,16 @@
  *
  * Views: carregant · error {detall} · torn {text, opcions[{text, apart}], enrere, tincCodi}
  *        activitat {text, label, href, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
- *        final {text} · codi {} · exits {exits, estetica, nomError} · entraCodi {error, valor} · benvinguda {dema} · segur
+ *        final {text} · codi {} · exits {exits, estetica, nomError} · entraCodi {error, valor} · segur
+ *        benvinguda {dema, capitol}: capitol = the next session is a chapter (then «we will do the first-day talk again»
+ *        is not true and is left out: audit B2)
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html() (marks, escaping); templates through tx() (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=37";
-import { T } from "../voice/templates.ca.js?v=37";
-import { ESTETIQUES } from "./estetiques.js?v=37";
-import { TIPUS } from "../engine/exits.js?v=37";
+import { esc, html, omple } from "../voice/narrator.js?v=38";
+import { T } from "../voice/templates.ca.js?v=38";
+import { ESTETIQUES } from "./estetiques.js?v=38";
+import { TIPUS } from "../engine/exits.js?v=38";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -135,7 +137,7 @@ export function vistaHTML(v) {
       );
     case "benvinguda":
       return (
-        missatge(tx("holaDeNou") + (v.dema ? "<br>" + tx("quedat", { dema: v.dema }) : "") + "<br>" + tx("aprenent")) +
+        missatge(tx("holaDeNou") + (v.dema ? "<br>" + tx("quedat", { dema: v.dema }) : "") + (v.capitol ? "" : "<br>" + tx("aprenent"))) +
         `<div class="opcions">${boto("comencem", tx("comencem"))}</div>` +
         enllacos(boto("tincCodi", tx("tincCodi"), { cls: "enllac" }), boto("deNou", tx("noSocJo"), { cls: "enllac" }))
       );

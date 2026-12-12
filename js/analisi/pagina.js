@@ -5,10 +5,10 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back (C2).
  */
-import { descodificaRic } from "../io/codiric.js?v=37";
-import { nouModel } from "../engine/model.js?v=37";
-import { NOMS_ESTAT_TEMPORADA, darrerCodi, detallCsv, informe, resumCsv, trobaCodis } from "./informe.js?v=37";
-import { esc } from "../voice/narrator.js?v=37";
+import { descodificaRic } from "../io/codiric.js?v=38";
+import { nouModel } from "../engine/model.js?v=38";
+import { NOMS_ESTAT_TEMPORADA, darrerCodi, detallCsv, informe, resumCsv, trobaCodis } from "./informe.js?v=38";
+import { esc } from "../voice/narrator.js?v=38";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -20,8 +20,10 @@ const avui = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
-const num = (v, suf = "") => (v === null || v === undefined ? "—" : `${v}${suf}`);
-const dataCurta = (d) => (d ? d.slice(8, 10) + "/" + d.slice(5, 7) : "—");
+// Every value printed here comes from a student's code, which anyone can write by hand: numbers are escaped too
+// (audit S1: a crafted code put markup in `capitols` and it ran in the teacher's browser).
+const num = (v, suf = "") => (v === null || v === undefined ? "—" : esc(`${v}${suf}`));
+const dataCurta = (d) => (typeof d === "string" && d.length >= 10 ? esc(d.slice(8, 10) + "/" + d.slice(5, 7)) : "—");
 const NOMS_SENTIMENT = { be: "bé", facil: "fàcil", dificil: "difícil", encallat: "encallat" };
 const NOMS_ESTAT = { unknown: "sense dades", gap: "li falta una base", learning: "aprenent", mastered: "domina" };
 
@@ -81,7 +83,7 @@ const COLS = [
   ["ratxa", "Dies seguits", (f) => f.inf.regularitat.ratxa, true],
   ["minuts", "Minuts", (f) => f.inf.temps.total, true],
   ["preguntes", "Preguntes", (f) => f.inf.preguntes.total, true],
-  ["bones", "Bé a la 1a", (f) => f.inf.preguntes.bones, true],
+  ["bones", "Ben fetes", (f) => f.inf.preguntes.bones, true],
   ["ajuda", "Amb ajuda", (f) => f.inf.preguntes.ajuda, true],
   ["error", "Error més freqüent", (f) => (f.inf.errors[0] ? f.inf.errors[0].nom : ""), false],
   ["temporada", "Temporada", (f) => (f.inf.temporada ? f.inf.temporada.n * 100 + (f.inf.temporada.fets || 0) : null), true],
@@ -112,13 +114,13 @@ function taula() {
       const i = f.inf;
       const t = i.temporada;
       return (
-        `<tr><td><a href="#a-${files.indexOf(f)}">${esc(f.nom)}</a></td><td class="n">${i.sessions}</td>` +
-        `<td class="n ${classe(i.regularitat.pct, 40, 75)}">${num(i.regularitat.pct, "%")}</td><td class="n">${i.regularitat.ratxa}</td>` +
-        `<td class="n">${i.temps.total}</td><td class="n">${i.preguntes.total}</td>` +
+        `<tr><td><a href="#a-${files.indexOf(f)}">${esc(f.nom)}</a></td><td class="n">${num(i.sessions)}</td>` +
+        `<td class="n ${classe(i.regularitat.pct, 40, 75)}">${num(i.regularitat.pct, "%")}</td><td class="n">${num(i.regularitat.ratxa)}</td>` +
+        `<td class="n">${num(i.temps.total)}</td><td class="n">${num(i.preguntes.total)}</td>` +
         `<td class="n ${classe(i.preguntes.bones, 40, 75)}">${num(i.preguntes.bones, "%")}</td><td class="n">${num(i.preguntes.ajuda, "%")}</td>` +
         `<td>${esc(i.errors[0] ? i.errors[0].nom + " (" + i.errors[0].n + ")" : "—")}</td>` +
-        `<td class="n">${t ? `T${t.n} · ${t.fets}/${t.capitols || "—"}${t.estat === "en-marxa" ? "" : " ✓"}` : "—"}</td>` +
-        `<td class="n">${t && Number.isInteger(t.nivellInicial) ? `${t.nivellInicial} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "—"}</td>` +
+        `<td class="n">${t ? `T${num(t.n)} · ${num(t.fets)}/${num(t.capitols || null)}${t.estat === "en-marxa" ? "" : " ✓"}` : "—"}</td>` +
+        `<td class="n">${t && Number.isInteger(t.nivellInicial) ? `${num(t.nivellInicial)} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "—"}</td>` +
         `<td class="n ${t ? classe(t.guany, 20, 50) : ""}">${t ? num(t.guany, "%") : "—"}</td><td>${dataCurta(i.darrer)}</td></tr>`
       );
     })
@@ -140,7 +142,7 @@ function errorsClasse() {
   if (!llista.length) return `<p class="mut">Encara no hi ha errors registrats.</p>`;
   return (
     `<div class="taula-wrap"><table><thead><tr><th>Error</th><th class="n">Alumnes</th><th class="n">Vegades</th><th class="n">Ja superat per</th></tr></thead><tbody>` +
-    llista.map((e) => `<tr><td>${esc(e.nom)}</td><td class="n">${e.alumnes}</td><td class="n">${e.vegades}</td><td class="n">${e.superats}</td></tr>`).join("") +
+    llista.map((e) => `<tr><td>${esc(e.nom)}</td><td class="n">${num(e.alumnes)}</td><td class="n">${num(e.vegades)}</td><td class="n">${num(e.superats)}</td></tr>`).join("") +
     `</tbody></table></div>`
   );
 }
@@ -149,12 +151,12 @@ function fitxa(f, k) {
   const i = f.inf;
   const r = i.regularitat;
   const act = i.activitats.length
-    ? `<div class="taula-wrap"><table><thead><tr><th>Activitat</th><th class="n">Dies</th><th class="n">Preg.</th><th class="n">Bé a la 1a</th><th class="n">1a meitat → 2a</th></tr></thead><tbody>` +
+    ? `<div class="taula-wrap"><table><thead><tr><th>Activitat</th><th class="n">Dies</th><th class="n">Preg.</th><th class="n">Ben fetes</th><th class="n">1a meitat → 2a</th></tr></thead><tbody>` +
       i.activitats
         .map(
           (a) =>
-            `<tr><td>${esc(a.clau)}</td><td class="n">${a.dies}</td><td class="n">${a.preguntes}</td><td class="n">${num(a.bones, "%")}</td>` +
-            `<td class="n">${a.abans === null ? "—" : `${a.abans}% → <span class="${a.despres > a.abans ? "alt" : a.despres < a.abans ? "baix" : ""}">${a.despres}%</span>`}</td></tr>`
+            `<tr><td>${esc(a.clau)}</td><td class="n">${num(a.dies)}</td><td class="n">${num(a.preguntes)}</td><td class="n">${num(a.bones, "%")}</td>` +
+            `<td class="n">${a.abans === null ? "—" : `${num(a.abans, "%")} → <span class="${a.despres > a.abans ? "alt" : a.despres < a.abans ? "baix" : ""}">${num(a.despres, "%")}</span>`}</td></tr>`
         )
         .join("") +
       `</tbody></table></div>`
@@ -163,47 +165,47 @@ function fitxa(f, k) {
     ? `<div class="taula-wrap"><table><thead><tr><th>Error</th><th class="n">Vegades</th><th>Ara</th></tr></thead><tbody>` +
       i.errors
         .slice(0, 10)
-        .map((e) => `<tr><td>${esc(e.nom)}</td><td class="n">${e.n}</td><td>${e.superat ? `<span class="alt">superat</span> <span class="mut">(${e.despres} preguntes sense)</span>` : `<span class="mut">fa ${e.despres} preguntes</span>`}</td></tr>`)
+        .map((e) => `<tr><td>${esc(e.nom)}</td><td class="n">${num(e.n)}</td><td>${e.superat ? `<span class="alt">superat</span> <span class="mut">(${num(e.despres)} preguntes sense)</span>` : `<span class="mut">fa ${num(e.despres)} preguntes</span>`}</td></tr>`)
         .join("") +
       `</tbody></table></div>`
     : `<p class="mut">Cap error registrat.</p>`;
   const dest = i.destreses.length
     ? `<div class="taula-wrap"><table><thead><tr><th>Destresa</th><th>Estat</th><th class="n">Proves (bé)</th></tr></thead><tbody>` +
-      i.destreses.map((d) => `<tr><td>${esc(d.titol)}</td><td>${esc(NOMS_ESTAT[d.estat] || d.estat)}</td><td class="n">${d.proves} (${d.ok})</td></tr>`).join("") +
+      i.destreses.map((d) => `<tr><td>${esc(d.titol)}</td><td>${esc(NOMS_ESTAT[d.estat] || d.estat)}</td><td class="n">${num(d.proves)} (${num(d.ok)})</td></tr>`).join("") +
       `</tbody></table></div>`
     : `<p class="mut">Encara sense dades de destreses.</p>`;
   const temps_ = i.temporades.length
-    ? `<div class="taula-wrap"><table><thead><tr><th>Temporada</th><th>Estat</th><th class="n">Capítols</th><th class="n">Nivell</th><th class="n">Guany</th><th class="n">Minuts</th><th class="n">Preg. (bé a la 1a)</th><th>Dates</th></tr></thead><tbody>` +
+    ? `<div class="taula-wrap"><table><thead><tr><th>Temporada</th><th>Estat</th><th class="n">Capítols</th><th class="n">Nivell</th><th class="n">Guany</th><th class="n">Minuts</th><th class="n">Preg. (ben fetes)</th><th>Dates</th></tr></thead><tbody>` +
       i.temporades
         .map(
           (t) =>
-            `<tr><td>${t.n} · ${esc(t.tema)}</td><td>${esc(NOMS_ESTAT_TEMPORADA[t.estat] || t.estat)}</td>` +
-            `<td class="n">${t.fets} de ${t.capitols || "—"}${t.talls ? ` <span class="mut">(+${t.talls} director's cut)</span>` : ""}</td>` +
-            `<td class="n">${Number.isInteger(t.nivellInicial) ? `${t.nivellInicial} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "capítol 0 pendent"}</td>` +
-            `<td class="n ${classe(t.guany, 20, 50)}">${num(t.guany, "%")}</td><td class="n">${t.minuts}</td><td class="n">${t.preguntes} (${num(t.bones, "%")})</td>` +
+            `<tr><td>${num(t.n)} · ${esc(t.tema)}</td><td>${esc(NOMS_ESTAT_TEMPORADA[t.estat] || t.estat)}</td>` +
+            `<td class="n">${num(t.fets)} de ${num(t.capitols || null)}${t.talls ? ` <span class="mut">(+${num(t.talls)} director's cut)</span>` : ""}</td>` +
+            `<td class="n">${Number.isInteger(t.nivellInicial) ? `${num(t.nivellInicial)} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "capítol 0 pendent"}</td>` +
+            `<td class="n ${classe(t.guany, 20, 50)}">${num(t.guany, "%")}</td><td class="n">${num(t.minuts)}</td><td class="n">${num(t.preguntes)} (${num(t.bones, "%")})</td>` +
             `<td>${dataCurta(t.inici)} – ${t.fi ? dataCurta(t.fi) : "ara"}</td></tr>`
         )
         .join("") +
       `</tbody></table></div>` +
       `<p class="mut">Nivell: el de l'escala del tema (0 = els prerequisits). Guany = (nivell ara − inicial) / (màxim − inicial). L'alumne no veu mai aquestes xifres.</p>`
     : `<p class="mut">Encara no ha començat cap temporada.</p>`;
-  const sent = Object.entries(i.sentiments).map(([s, n]) => `${esc(NOMS_SENTIMENT[s] || s)}: ${n}`).join(" · ") || "—";
+  const sent = Object.entries(i.sentiments).map(([s, n]) => `${esc(NOMS_SENTIMENT[s] || s)}: ${num(n)}`).join(" · ") || "—";
   const ex = i.exits.aconseguits.map((a) => ({ forca: "Força", victoria: "Victòria", superacio: "Superació", esforc: "Esforç" })[a.tipus]).join(" · ") || "cap encara";
   return (
-    `<details class="fitxa" id="a-${k}"><summary>${esc(f.nom)} <span>${i.sessions} sessions · ${i.dies} dies · ${num(i.preguntes.bones, "%")} bé a la primera</span></summary><div class="cos">` +
-    `<div class="bloc"><h3>Regularitat</h3><p>Ha vingut ${r.fets} dels ${r.lectius} dies de classe des del ${dataCurta(i.primer)} (${num(r.pct, "%")}).</p>` +
-    `<p>Dies seguits ara: <b>${r.ratxa}</b> · rècord: ${r.record}</p><p class="mut">Primer dia ${dataCurta(i.primer)} · darrer ${dataCurta(i.darrer)}</p></div>` +
-    `<div class="bloc"><h3>Temps de feina</h3><p><b>${i.temps.total}</b> minuts en total · ${num(i.temps.mitjana)} per sessió</p>` +
-    `<p class="mut">Temps que triava: ${i.temps.triat ? Math.round(i.temps.triat) + " min de mitjana" : "—"} · Com se sentia: ${sent}</p></div>` +
-    `<div class="bloc"><h3>Preguntes</h3><p><b>${i.preguntes.total}</b> preguntes · encertades ${num(i.preguntes.encert, "%")} · bé a la primera ${num(i.preguntes.bones, "%")} · amb ajuda ${num(i.preguntes.ajuda, "%")}</p>` +
-    (i.preguntes.dites ? `<p class="mut">${i.preguntes.dites} activitats sense preguntes (ho va dir l'alumne).</p>` : "") +
-    (i.calibracio ? `<p class="mut">Quan deia que ho sabia fer, l'encertava ${i.calibracio.encerta} de ${i.calibracio.de} vegades.</p>` : "") +
+    `<details class="fitxa" id="a-${k}"><summary>${esc(f.nom)} <span>${num(i.sessions)} sessions · ${num(i.dies)} dies · ${num(i.preguntes.bones, "%")} ben fetes</span></summary><div class="cos">` +
+    `<div class="bloc"><h3>Regularitat</h3><p>Ha vingut ${num(r.fets)} dels ${num(r.lectius)} dies de classe des del ${dataCurta(i.primer)} (${num(r.pct, "%")}).</p>` +
+    `<p>Dies seguits ara: <b>${num(r.ratxa)}</b> · rècord: ${num(r.record)}</p><p class="mut">Primer dia ${dataCurta(i.primer)} · darrer ${dataCurta(i.darrer)}</p></div>` +
+    `<div class="bloc"><h3>Temps de feina</h3><p><b>${num(i.temps.total)}</b> minuts en total · ${num(i.temps.mitjana)} per sessió</p>` +
+    `<p class="mut">Temps que triava: ${i.temps.triat ? num(Math.round(i.temps.triat)) + " min de mitjana" : "—"} · Com se sentia: ${sent}</p></div>` +
+    `<div class="bloc"><h3>Preguntes</h3><p><b>${num(i.preguntes.total)}</b> preguntes · encertades ${num(i.preguntes.encert, "%")} · ben fetes (a la primera o a la segona, sense ajuda) ${num(i.preguntes.bones, "%")} · amb ajuda ${num(i.preguntes.ajuda, "%")}</p>` +
+    (i.preguntes.dites ? `<p class="mut">${num(i.preguntes.dites)} activitats sense preguntes (ho va dir l'alumne).</p>` : "") +
+    (i.calibracio ? `<p class="mut">Quan deia que ho sabia fer, l'encertava ${num(i.calibracio.encerta)} de ${num(i.calibracio.de)} vegades.</p>` : "") +
     `<p class="mut">Èxits: ${esc(ex)} · Pla de la Maryam: ${esc(i.dema || "—")}</p></div>` +
     `<div class="bloc ample"><h3>Temporades</h3>${temps_}</div>` +
     `<div class="bloc ample"><h3>Per activitat</h3>${act}</div>` +
     `<div class="bloc ample"><h3>Errors</h3>${errs}</div>` +
     `<div class="bloc ample"><h3>Destreses</h3>${dest}</div>` +
-    `<div class="bloc ample"><h3>El seu codi</h3><p>${f.de > 1 ? `N'has enganxat ${f.de}; aquest informe és el del més recent. ` : ""}Si l'alumne perd les dades del navegador, dona-li aquest codi i que l'enganxi a «Ja he parlat amb la Maryam en un altre ordinador».</p>` +
+    `<div class="bloc ample"><h3>El seu codi</h3><p>${f.de > 1 ? `N'has enganxat ${num(f.de)}; aquest informe és el del més recent. ` : ""}Si l'alumne perd les dades del navegador, dona-li aquest codi i que l'enganxi a «Ja he parlat amb la Maryam en un altre ordinador».</p>` +
     `<div class="botons"><button type="button" data-copia="${k}">Copia el darrer codi</button><span class="copiat" id="copiat-${k}" role="status"></span></div></div>` +
     `</div></details>`
   );

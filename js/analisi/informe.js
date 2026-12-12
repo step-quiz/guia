@@ -14,11 +14,11 @@
  * start, now (or at the end), the top of the ladder, the normalized gain (B3), the chapters and the effort.
  *
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
- * «bona» = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
+ * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { tempsActiu } from "../engine/temps.js?v=37";
-import { exits, lectiu, ratxes, superada } from "../engine/exits.js?v=37";
-import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=37";
+import { tempsActiu } from "../engine/temps.js?v=38";
+import { exits, lectiu, ratxes, superada } from "../engine/exits.js?v=38";
+import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=38";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -232,8 +232,11 @@ function seguent(d) {
   return `${ny}-${String(nm).padStart(2, "0")}-${String(nd).padStart(2, "0")}`;
 }
 
+// A cell a spreadsheet would read as a formula (= + - @, or a tab/CR first) gets a leading apostrophe: a code can be
+// written by hand, and «=HYPERLINK(…)» in a topic must stay text (audit S1). Numbers are left as they are.
 const csv = (v) => {
-  const t = v === null || v === undefined ? "" : String(v);
+  let t = v === null || v === undefined ? "" : String(v);
+  if (typeof v !== "number" && /^[=+\-@\t\r]/.test(t)) t = "'" + t;
   return /[";\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
 };
 
@@ -241,7 +244,7 @@ export const NOMS_ESTAT_TEMPORADA = { "en-marxa": "en marxa", acabada: "acabada"
 
 /** The class summary as CSV («;» as separator, as a Catalan spreadsheet expects). */
 export function resumCsv(files) {
-  const cap = ["Alumne", "Curs", "Sessions", "Dies", "Regularitat %", "Dies seguits ara", "Rècord", "Minuts de feina", "Preguntes", "Bé a la primera %", "Ajuda %", "Error més freqüent", "Darrer dia",
+  const cap = ["Alumne", "Curs", "Sessions", "Dies", "Regularitat %", "Dies seguits ara", "Rècord", "Minuts de feina", "Preguntes", "Ben fetes %", "Ajuda %", "Error més freqüent", "Darrer dia",
     "Temporada", "Tema", "Estat", "Capítols fets", "Capítols triats", "Nivell inicial", "Nivell ara", "Nivell màxim", "Guany %"];
   const linies = files.map(({ nom, inf }) => {
     const t = inf.temporada || {};
@@ -257,7 +260,7 @@ const NOMS_CAPITOL = { nou: "capítol", tall: "director's cut", no: "no compta" 
 
 /** One line per session of every student: what a spreadsheet keeps for good (C3). */
 export function detallCsv(files) {
-  const cap = ["Alumne", "Dia", "Temporada", "Capítol", "Sessió", "Minuts triats", "Minuts de feina", "Activitats", "Preguntes", "Bé a la primera %", "Com se sentia"];
+  const cap = ["Alumne", "Dia", "Temporada", "Capítol", "Sessió", "Minuts triats", "Minuts de feina", "Activitats", "Preguntes", "Ben fetes %", "Com se sentia"];
   const linies = [];
   for (const { nom, inf } of files)
     for (const d of inf.detall)

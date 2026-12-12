@@ -82,7 +82,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Em dic Maryam" in text(pg), text(pg)[:60])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: «Ja he parlat…»", pg.locator("[data-acc=tincCodi]").count() == 1)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 37")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 38")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem"); tria(pg, "4t d'ESO")
     ok("4t: Matemàtiques A o B", "aplicades" in text(pg), text(pg)[:60])

@@ -1,13 +1,20 @@
 # Cloudflare Pages headers (https://developers.cloudflare.com/pages/configuration/headers/), as in the sibling sites.
-# The browser may keep the files, but must ask the server whether they changed before using them (no-cache): if
-# they did not, the answer is a quick «304»; if they did, it gets the new ones. So after each publication nobody is
-# left with a mix of old and new files (the JavaScript modules import each other without ?v=).
+# Pages and content (HTML, JSON): the browser may keep them, but must ask the server whether they changed before using
+# them (no-cache): a quick «304» if they did not, the new ones if they did.
+# Security (audit S2, page version 38): the Content-Security-Policy allows only this site's own scripts, plus the four
+# inline scripts of index.html by their hash. tests/ui.js checks that every inline script of index.html and
+# analitzador.html is listed here and that no HTML file has an inline handler (onclick=…): if an inline script
+# changes, its hash changes, and the test gives the new value. Inline styles stay allowed (the pages set colours with
+# style="--c:…"); data: images for the favicon. No comment lines inside a block: Cloudflare reads them as headers.
 /*
   Cache-Control: no-cache
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-T6NdInQoJqwOaJqRPnn4nJ5xl4UI5JoOny0zz4azqDc=' 'sha256-V/NbFQ52vn+qnu7rwA4pftd0gAfDd/MqqGTT/E+fmB8=' 'sha256-cvOspQwrOfyP+hqR5x76T7j5T6waDIdlqjkzMUPJcEg=' 'sha256-ZjJre2zQfy2QL2Ttx6VIO0zx/xYjx6mIZzH79KuspmU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
 
-# JavaScript and CSS always go with ?v=<version> (index.html and analitzador.html: import maps, link and script tags;
-# tests/ui.js checks it). A new version is a new address, so these may be kept for good: no question to the server on
-# each visit (David, 2026-12-11: the first screen took 1.7 s on a phone). «!» drops the rule above for them.
+# JavaScript and CSS always go with ?v=<version> (index.html and analitzador.html, and every import between modules
+# since version 36; tests/ui.js checks it). A new version is a new address, so these may be kept for good: no question
+# to the server on each visit (David, 2026-12-11: the first screen took 1.7 s on a phone). «!» drops the rule above.
 /js/*
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
