@@ -658,6 +658,14 @@ Since version 12 the page makes only rich codes; short version-1 codes are still
 - **«Vull fer una mica més»** (final view, David 2026-12-11): `C.inicia` again the same day; each session is kept in
   `sessions`. Regularity counts days, not sessions; active time adds up.
 
+
+**The short code (C3; David, 2026-12-12, page version 35).** The sessions of a closed season (their day within an
+`historial` entry's `inici`–`fi`) travel in short (`codiric.resumSessio`): `{ day, resum: true, activitats, preguntes,
+bones, encerts, ajudes, minutes, feeling, challenge, capitol, minutsActius, dialog, inici, fi }`, without `done` (no
+question detail, no clock). The season under way travels whole. The teacher's detailed CSV (step 6) keeps the whole
+detail of the closed ones. Who reads sessions accepts the short form: the analyser (totals, seasons, detail),
+«Èxits» (minutes per day, «Victòria»), `temporada.minutsSessio`. A whole course with a closed season is less than half
+the size.
 ## 9. Phase 2 hooks (AI) [P4]
 
 - `narrator.js` interface: `render(intent, ctx) → Promise<{text, options}>`. The LLM implementation receives the intent,

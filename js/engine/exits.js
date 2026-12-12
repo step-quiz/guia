@@ -119,6 +119,10 @@ function minutsPerDia(model, R, pausaConversa) {
   const sessions = (model.sessions || []).slice();
   if (model.avui && !model.avui.fi) sessions.push(model.avui);
   for (const s of sessions) {
+    if (s.resum) { // a session of a closed season, in short (the short code, C3)
+      suma(s.day, (s.minutsActius || 0) * 60);
+      continue;
+    }
     suma(s.day, tempsActiu(s.rellotge, pausaConversa || 3));
     for (const d of s.done || []) {
       if (!Number.isInteger(d.visible)) continue;
@@ -165,6 +169,7 @@ export function exits(model, { cal, R, errors, pausaConversa, avui } = {}) {
 
   let bones = 0;
   for (const { d } of activitats(model)) for (const p of d.preguntes || []) if (p.bona) bones++;
+  for (const s of model.sessions || []) if (s.resum) bones += s.bones || 0; // sessions in short (C3)
   if (bones >= 1) aconseguits.push({ tipus: "victoria", n: bones });
 
   const codi = superat(model, errors);

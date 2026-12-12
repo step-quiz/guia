@@ -27,7 +27,7 @@ import { vistaHTML } from "./ui/screen.js";
 import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js";
 import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js";
 import { exits } from "./engine/exits.js";
-import { capitolDe } from "./engine/temporada.js";
+import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js";
 import { festa } from "./ui/festa.js";
 import { T } from "./voice/templates.ca.js";
 import { omple } from "./voice/narrator.js";
@@ -99,6 +99,41 @@ let celebrat = (() => {
 
 /** A template's {variables}, plain (the text then goes through the narrator, which escapes it). */
 const posaVars = (t, vars) => String(t).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+
+/**
+ * The session's progress bar, top right (David, 2026-12-12, version 35): it fills with today's active minutes (Maryam's
+ * page and every activity, each with its pause scale: temporada.minutsSessio) over the minutes the student chose; a
+ * small mark at 15 minutes when the session can be a chapter (past it, the chapter counts, with an activity done);
+ * a dot for each activity finished. Hidden until the minutes are chosen.
+ */
+function pintaProgres() {
+  const p = document.getElementById("progres");
+  if (!p) return;
+  const a = model && model.avui;
+  if (!a || !a.minutes || a.day !== avui() || passiva || !R) {
+    p.hidden = true;
+    return;
+  }
+  if (!a.fi) anotaTemps();
+  const min = minutsSessio(a, R, pausaConversa);
+  const n = Math.round(min);
+  p.querySelector(".progres-ple").style.width = `${Math.min(100, (100 * min) / a.minutes).toFixed(1)}%`;
+  const t = model.temporada;
+  const c = t && capitolDe(t, a.day);
+  const marca = p.querySelector(".progres-marca");
+  marca.hidden = !(c && c.n > 0 && a.minutes > MINUTS_CAPITOL);
+  if (!marca.hidden) marca.style.left = `${((100 * MINUTS_CAPITOL) / a.minutes).toFixed(1)}%`;
+  marca.title = T.progresMarca;
+  const punts = (a.done || []).length;
+  const caixa = p.querySelector(".progres-punts");
+  if (caixa.childElementCount !== punts) caixa.innerHTML = '<span class="pp"></span>'.repeat(punts);
+  p.querySelector(".progres-text").textContent = posaVars(T.progres, { n, de: a.minutes });
+  p.setAttribute("aria-label", T.progresEtiqueta);
+  p.setAttribute("aria-valuemax", String(a.minutes));
+  p.setAttribute("aria-valuenow", String(Math.min(n, a.minutes)));
+  p.setAttribute("aria-valuetext", posaVars(T.progres, { n, de: a.minutes }));
+  p.hidden = false;
+}
 
 /** «Temporada 1 · Equacions · Capítol 4 de 9» above Maryam's words, in the student's vocabulary; none without a season. */
 function pintaCapitol() {
@@ -349,6 +384,7 @@ function pinta(v, { focus = true } = {}) {
   imant();
   if (v.tipus === "final" || v.tipus === "codi") ompleCodi(v);
   pintaCapitol();
+  pintaProgres();
   if (v.festa && celebrat !== v.festa) {
     // the chapter's little animation, over the top of Maryam's column; nothing can be clicked on it
     celebrat = v.festa;
@@ -749,6 +785,7 @@ async function comenca() {
   anotaTemps();
   pinta(actual(), { focus: false });
   window.addEventListener("message", missatge);
+  setInterval(() => document.visibilityState === "visible" && model && pintaProgres(), 20000); // the time goes on
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") plegaMenu();
   });

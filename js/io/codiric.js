@@ -14,6 +14,9 @@
  * ([encert, intents, ajuda, segons, errors, id, codis]): «bona» is not stored but worked out again on reading
  * (retorn.bona), so that a later change of the rule (INTENTS_BONA) applies to the whole history.
  * What does not travel: a conversation halfway through, an opened activity, and a session not yet finished.
+ * The short code (C3, David 2026-12-12, page version 35): the sessions of a CLOSED season travel in short — day,
+ * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
+ * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
 import { bona } from "./retorn.js";
 
@@ -54,13 +57,27 @@ function expandeixPreguntes(done) {
       });
 }
 
+/** A session of a closed season, in short (C3). */
+export function resumSessio(s) {
+  if (s.resum) return s;
+  const ps = (s.done || []).flatMap((d) => d.preguntes || []);
+  const r = { day: s.day, resum: true, activitats: (s.done || []).length, preguntes: ps.length, bones: ps.filter((p) => p.bona).length,
+    encerts: ps.filter((p) => p.encert).length, ajudes: ps.filter((p) => p.ajuda).length };
+  for (const k of ["minutes", "feeling", "challenge", "capitol", "minutsActius", "dialog", "inici", "fi"]) if (s[k] !== undefined && s[k] !== null) r[k] = s[k];
+  return r;
+}
+
+/** Whether a day falls in one of the closed seasons. */
+const tancada = (historial, day) => (historial || []).some((h) => h.inici && h.fi && day >= h.inici && day <= h.fi);
+
 /** The part of the model that travels. */
 export function compacta(model) {
   const m = copia(model);
   delete m.convo;
   delete m.pending;
   if (m.avui && !m.avui.fi) m.avui = null; // a session halfway through does not travel (as with version 1)
-  for (const s of m.sessions || []) compactaPreguntes(s.done);
+  m.sessions = (m.sessions || []).map((s) => (tancada(m.historial, s.day) ? resumSessio(s) : s));
+  for (const s of m.sessions) compactaPreguntes(s.done);
   if (m.avui) compactaPreguntes(m.avui.done);
   return { v: VERSIO_RIC, m };
 }

@@ -44,6 +44,10 @@ export const T = {
   capitolSerieZero: "Temporada {t} · {tema} · Capítol 0",
   capitolSimple: "{tema} · Sessió {n} de {de}",
   capitolSimpleZero: "{tema} · Comencem",
+  // The session's progress bar, top right (David, 2026-12-12, version 35): active minutes of the minutes chosen
+  progres: "{n} de {de} min",
+  progresEtiqueta: "Temps de feina d'avui",
+  progresMarca: "A partir d'aquí, la sessió ja compta com a capítol",
   // At the end of a session with a season under way: what the session was (js/engine/temporada.js tancaSessio)
   fetNouSerie: "Avui has fet el \\bcapítol {n} de {de}\\b.",
   fetNouSimple: "Avui has fet la \\bsessió {n} de {de}\\b.",

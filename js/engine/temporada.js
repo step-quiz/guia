@@ -141,6 +141,7 @@ export function registra(model, sessio, minuts) {
 }
 
 export function minutsSessio(sessio, R, pausaConversa = 3) {
+  if (sessio.resum) return sessio.minutsActius || 0; // a session in short (the short code, C3)
   let seg = tempsActiu(sessio.rellotge, pausaConversa);
   for (const d of sessio.done || []) {
     if (!Number.isInteger(d.visible)) continue;

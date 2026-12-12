@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import { codificaRic, descodificaRic, esRic, compacta, PREFIX } from "../js/io/codiric.js";
 import { nouModel } from "../js/engine/model.js";
 import { bona } from "../js/io/retorn.js";
+import { informe } from "../js/analisi/informe.js";
+import { exits } from "../js/engine/exits.js";
 
 let n = 0;
 const r = (k) => Math.floor(Math.random() * k);
@@ -111,4 +113,25 @@ for (const s of [0, 1, 5, 40]) {
 const any = await codificaRic(curs(179));
 assert.ok(any.length < 50 * 1024, `un curs: ${any.length} caràcters`);
 assert.ok(!JSON.stringify(compacta(curs(1))).includes('"bona"'), "«bona» no viatja");
-console.log(`Codi ric correcte: ${n} comprovacions; un curs sencer (179 dies) fa ${(any.length / 1024).toFixed(0)} KB; un canvi d'un caràcter es detecta.`);
+// 7. The short code (C3): the sessions of a closed season travel in short; the season under way, whole
+{
+  const m = curs(179);
+  for (const s of m.sessions) s.minutsActius = 25;
+  const fi = m.sessions[119].day;
+  m.historial = [{ n: 1, tema: "equacions", inici: m.sessions[0].day, fi, estat: "acabada", capitols: 12, fets: 12, talls: 0, minuts: 300, nivellInicial: 1, nivellFinal: 4, maxim: 6, guany: 0.6 }];
+  m.temporada = { n: 2, tema: "equacions", inici: m.sessions[120].day, zero: { day: m.sessions[120].day }, capitols: 9, nivellInicial: 4, nivellFinal: null, maxim: 6, fets: [] };
+  const codi = await codificaRic(m);
+  const { model: d } = await descodificaRic(codi, nouModel);
+  assert.ok(d.sessions.slice(0, 120).every((s) => s.resum && !s.done && s.preguntes === 30), "la temporada tancada, en resum");
+  assert.ok(d.sessions.slice(120).every((s) => !s.resum && s.done.length === 3), "la temporada en marxa, sencera");
+  const tot = await codificaRic(curs(179));
+  assert.ok(codi.length < tot.length / 2, `més curt: ${codi.length} de ${tot.length}`);
+  // the teacher's figures do not change (the detail of the closed season is in the detailed CSV)
+  const [a, b] = [m, d].map((x) => informe(x, { pausaConversa: 3, avui: "2027-03-31" }));
+  assert.deepEqual([b.preguntes.total, b.preguntes.bones, b.preguntes.encert, b.preguntes.ajuda, b.sessions], [a.preguntes.total, a.preguntes.bones, a.preguntes.encert, a.preguntes.ajuda, a.sessions]);
+  assert.equal(b.detall[0].preguntes, 30);
+  const v = (x) => exits(x, { pausaConversa: 3, avui: "2027-03-31" }).aconseguits.find((e) => e.tipus === "victoria");
+  assert.equal(v(d).n, v(m).n, "«Victòria» compta igual");
+  n++;
+}
+console.log(`Codi ric correcte: ${n} comprovacions; un curs sencer (179 dies) fa ${(any.length / 1024).toFixed(0)} KB (amb una temporada tancada, molt menys); un canvi d'un caràcter es detecta.`);

@@ -83,6 +83,7 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
 
   // Time: Maryam's page and every sibling activity, each with its scale
   const minutsSessio = sessions.map((s) => {
+    if (s.resum) return s.minutsActius || 0; // a session of a closed season, in short (C3)
     let seg = tempsActiu(s.rellotge, pausaConversa);
     for (const d of s.done || [])
       if (Number.isInteger(d.visible)) seg += tempsActiu({ visible: d.visible, pauses: d.pauses }, (R && R.get(d.resource) && R.get(d.resource).pausa) || 3);
@@ -94,6 +95,7 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
   const errs = new Map(); // codi → { n, darrera (index in its activity), act, total of that activity }
   let preguntes = 0, encerts = 0, bones = 0, ajudes = 0;
   let semblaFet = 0; // activities the student reported himself (no questions): «font: alumne»
+  for (const s of sessions) if (s.resum) { preguntes += s.preguntes || 0; bones += s.bones || 0; encerts += s.encerts || 0; ajudes += s.ajudes || 0; }
   for (const s of sessions)
     for (const d of s.done || []) {
       if (!Array.isArray(d.preguntes)) {
@@ -160,6 +162,7 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
     sessions.forEach((s, k) => {
       if (!s.day || s.day < des || (fins && s.day > fins)) return;
       minuts += minutsSessio[k];
+      if (s.resum) { n += s.preguntes || 0; b += s.bones || 0; }
       for (const d of s.done || []) for (const p of d.preguntes || []) { n++; if (p.bona) b++; }
     });
     return { preguntes: n, bones: pct(b, n), minuts: Math.round(minuts) };
@@ -209,9 +212,11 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
     temporada: temporades.length ? temporades[temporades.length - 1] : null, // the last one: under way, or the last closed
     detall: sessions.map((s, k) => {
       const ps = (s.done || []).flatMap((d) => d.preguntes || []);
+      const np = s.resum ? s.preguntes || 0 : ps.length;
+      const nb = s.resum ? s.bones || 0 : ps.filter((p) => p.bona).length;
       return {
-        dia: s.day, triats: s.minutes || null, minuts: Math.round(minutsSessio[k]), activitats: (s.done || []).length,
-        preguntes: ps.length, bones: pct(ps.filter((p) => p.bona).length, ps.length), sentiment: s.feeling || null,
+        dia: s.day, triats: s.minutes || null, minuts: Math.round(minutsSessio[k]), activitats: s.resum ? s.activitats || 0 : (s.done || []).length,
+        preguntes: np, bones: pct(nb, np), sentiment: s.feeling || null,
         capitol: s.capitol || null, temporada: (temporades.find((x) => s.day >= x.inici && (!x.fi || s.day <= x.fi)) || {}).n || null,
       };
     }),
