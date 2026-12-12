@@ -20,7 +20,7 @@
         },
         {
           "n": 1,
-          "nom": "les equacions d'un pas, com \\m3x = 12\\m",
+          "nom": "equacions com aquesta: \\m3x = 12\\m",
           "skills": [
             "alg.eq1.un-pas"
           ],
@@ -29,7 +29,7 @@
         },
         {
           "n": 2,
-          "nom": "les equacions de dos passos, com \\m3x + 5 = 17\\m",
+          "nom": "equacions com aquesta: \\m3x + 5 = 17\\m",
           "skills": [
             "alg.eq1.dos-passos"
           ],
@@ -38,7 +38,7 @@
         },
         {
           "n": 3,
-          "nom": "les equacions amb la x als dos costats",
+          "nom": "equacions de 1r grau completes",
           "skills": [
             "alg.eq1.dos-membres"
           ],
@@ -47,7 +47,7 @@
         },
         {
           "n": 4,
-          "nom": "les equacions amb parèntesis",
+          "nom": "equacions de 1r grau amb parèntesis",
           "skills": [
             "alg.eq1.parentesis"
           ],
@@ -56,7 +56,7 @@
         },
         {
           "n": 5,
-          "nom": "les equacions amb denominadors",
+          "nom": "equacions de 1r grau amb denominadors",
           "skills": [
             "alg.eq1.denominadors"
           ],
@@ -65,7 +65,7 @@
         },
         {
           "n": 6,
-          "nom": "els problemes que es resolen amb una equació",
+          "nom": "problemes perquè saps plantejar una equació a partir d'un enunciat",
           "skills": [
             "alg.eq1.problemes"
           ],

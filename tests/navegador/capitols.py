@@ -108,7 +108,7 @@ with sync_playwright() as p:
     pg.goto(BASE + "#prova"); pg.wait_for_selector("#torn .opcio"); pg.wait_for_timeout(1000)
     pas = lambda sel: (pg.click(sel), pg.wait_for_timeout(2600))
     pas("#torn .opcio")  # «Hola de nou» → continue
-    ok("pla: el capítol comença amb «Continuem…»", "Continuem la teva temporada" in pg.text_content("#missatge"), pg.text_content("#missatge")[:60])
+    ok("pla: el capítol comença amb «Continuem…»", "Continuem la temporada" in pg.text_content("#missatge"), pg.text_content("#missatge")[:60])
     pas("#torn [data-acc=tria][data-i='0']")  # Som-hi
     pas("#torn [data-acc=tria][data-i='1']")  # 30 minuts
     ok("pla: un pas nou comença amb «Mira com es resol»", "Mira com es resol" in pg.text_content("#torn .etiqueta") and "resolucio.html?activitat=equacions&nivell=2" in pg.get_attribute("#torn [data-acc=obre]", "href"), pg.get_attribute("#torn [data-acc=obre]", "href"))
@@ -140,7 +140,7 @@ with sync_playwright() as p:
     pas = lambda sel: (pg.click(sel), pg.wait_for_timeout(2600))
     pas("#torn .opcio"); pas("#torn [data-acc=tria][data-i='0']"); pas("#torn [data-acc=tria][data-i='1']")
     ok("final: el rètol diu l'últim capítol", pg.text_content("#capitol").endswith("Capítol 9 de 9"), pg.text_content("#capitol"))
-    ok("final: la prova final", "prova final" in pg.text_content("#missatge") and "prova=nivell" in pg.get_attribute("#torn [data-acc=obre]", "href"), pg.text_content("#torn .etiqueta"))
+    ok("final: la prova final", "Últim capítol" in pg.text_content("#missatge") and "prova=nivell" in pg.get_attribute("#torn [data-acc=obre]", "href"), pg.text_content("#torn .etiqueta"))
     with ctx.expect_page() as nova:
         pg.click("#torn [data-acc=obre]")
     nova.value.close(); pg.wait_for_timeout(2600)

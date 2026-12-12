@@ -167,7 +167,7 @@ with sync_playwright() as p:
     ok("un altre dia: «Hola de nou!»", text(pg).startswith("Hola de nou!"), text(pg)[:90])
     pg.screenshot(path=SHOTS + "05-hola-de-nou.png")
     opcio(pg, "comencem", "comencem")
-    ok("«D'acord, comencem»: continua la temporada", "Continuem la teva temporada d'equacions" in text(pg), text(pg)[:80])
+    ok("«D'acord, comencem»: continua la temporada", "Continuem la temporada: equacions" in text(pg), text(pg)[:80])
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
 

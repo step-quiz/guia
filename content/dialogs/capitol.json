@@ -30,7 +30,7 @@
   "nodes": {
     "hola": {
       "type": "say",
-      "text": "Continuem la teva temporada d'equacions.",
+      "text": "Continuem la temporada: equacions.",
       "simple": "Continuem amb les equacions.",
       "options": [
         {
@@ -67,8 +67,8 @@
     },
     "reinici": {
       "type": "say",
-      "text": "D'acord! Tanquem aquesta temporada. Quan vulguis, començarem la temporada {temporada} amb el capítol 0: veurem què ja saps fer.",
-      "simple": "D'acord! Quan vulguis, tornarem a començar: primer veurem què ja saps fer.",
+      "text": "D'acord! Tanquem aquesta temporada. Quan vulguis, ja pots començar la temporada {temporada}.",
+      "simple": "D'acord! Quan vulguis, tornarem a començar: en primer lloc m'explicaràs què saps fer.",
       "options": [
         {
           "text": "D'acord",
@@ -78,8 +78,8 @@
     },
     "fiReinici": {
       "type": "end",
-      "text": "Fins aviat! Quan tornis, començarem pel capítol 0.",
-      "simple": "Fins aviat! Quan tornis, tornarem a començar."
+      "text": "Fins aviat!",
+      "simple": "Fins aviat!"
     },
     "temps": {
       "type": "choose",
@@ -111,8 +111,8 @@
     "final": {
       "type": "pla",
       "pas": "final",
-      "text": "Avui és l'últim capítol de la temporada! Comencem amb la \\bprova final\\b: les mateixes equacions del capítol 0. Fes-les amb calma.",
-      "simple": "Avui és l'última sessió d'aquest tema! Comencem amb unes equacions com les del primer dia, per veure tot el que has après. Fes-les amb calma.",
+      "text": "Últim capítol de la temporada! Et poso unes equacions com les del primer dia: endavant!",
+      "simple": "Última sessió d'aquest tema! Et poso unes equacions com les del primer dia: endavant!",
       "buit": "veure",
       "results": [
         {
@@ -160,9 +160,9 @@
     "acabada": {
       "type": "say",
       "text": "\\bTemporada acabada!\\b\\nAra ja resols {novetats}. Has fet una feina molt bona!",
-      "senseNovetats": "\\bTemporada acabada!\\b\\nHas treballat molt i ho tinc tot apuntat. A la propera temporada continuarem millorant.",
+      "senseNovetats": "\\bTemporada acabada!\\b\\nHas treballat molt i ho tinc tot apuntat. A la propera temporada continuaràs millorant.",
       "simple": "\\bHem acabat aquest tema!\\b\\nAra ja resols {novetats}. Has fet una feina molt bona!",
-      "simpleSenseNovetats": "\\bHem acabat aquest tema!\\b\\nHas treballat molt i ho tinc tot apuntat. Continuarem millorant.",
+      "simpleSenseNovetats": "\\bHem acabat aquest tema!\\b\\nHas treballat molt i ho tinc tot apuntat. Continuaràs millorant!",
       "options": [
         {
           "text": "Gràcies!",
@@ -176,7 +176,7 @@
     "veure": {
       "type": "pla",
       "pas": "resolucio",
-      "text": "Avui comencem un pas nou. Primer, mira com es resol: és com si el professor ho fes a la pissarra.",
+      "text": "Avui comencem un pas nou. En primer lloc, et mostrem com es resol.",
       "buit": "practica",
       "results": [
         {
@@ -198,7 +198,7 @@
     "practica": {
       "type": "pla",
       "pas": "practica",
-      "text": "Ara et toca a tu: unes quantes equacions d'aquest pas.\\n\\bRecorda\\b: si no et surten, no passa res, perquè estem aquí per millorar.",
+      "text": "Ara tu resoldràs unes quantes equacions. Si no et surten no passa res, perquè estem aquí per millorar.",
       "buit": "complet",
       "buitTandes": "tancament",
       "results": [
@@ -281,7 +281,7 @@
     "consolida": {
       "type": "pla",
       "pas": "consolida",
-      "text": "Un full de repàs d'equacions: et servirà per no oblidar el que ja saps fer.",
+      "text": "Un full de repàs d'equacions que et serveix per no oblidar el que ja saps fer.",
       "buit": "practica2",
       "results": [
         {
@@ -314,7 +314,7 @@
     },
     "malament": {
       "type": "say",
-      "text": "Aquesta tanda t'ha costat.",
+      "text": "Penso que aquesta tanda t'ha costat, així que et mostro un exemple resolt.",
       "options": [
         {
           "text": "D'acord",
@@ -347,7 +347,7 @@
     "repeteix": {
       "type": "pla",
       "pas": "practica",
-      "text": "Ara torna-ho a provar.",
+      "text": "Ara, torna-ho a provar tu.",
       "buit": "deixem",
       "results": [
         {
@@ -385,8 +385,8 @@
     },
     "complet": {
       "type": "say",
-      "text": "Ja domines tots els passos d'aquesta temporada! Ara toca la prova final.",
-      "simple": "Ja domines tot el que treballàvem en aquest tema! Ara toca la prova final.",
+      "text": "Ja domines tots els passos d'aquesta temporada! Ara hem de fer un tancament.",
+      "simple": "Ja domines tot el que treballàvem en aquest tema! Ara hem de fer un tancament.",
       "options": [
         {
           "text": "Que bé!",

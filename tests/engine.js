@@ -198,11 +198,11 @@ module.exports = (async () => {
     let m = comenca(amb(8), 30);
     let it = C.torn(DC, R, m);
     assert.deepStrictEqual([m.convo.node, it.resource], ["final", "op.equacions.prova"], "el capítol 9 de 9: la prova final");
-    assert.match(it.text, /prova final/);
+    assert.match(it.text, /Últim capítol de la temporada/);
     m = C.retorn(DC, R, C.obre(DC, R, m, "T"), { preguntes: prova(4), visible: 600, pauses: [] }, dia);
     assert.deepStrictEqual([m.convo.node, m.temporada.nivellFinal, m.temporada.novetats.length], ["acabada", 4, 2]);
     it = C.torn(DC, R, m);
-    assert.match(it.text, /Ara ja resols les equacions amb la x als dos costats i les equacions amb parèntesis\./);
+    assert.match(it.text, /Ara ja resols equacions de 1r grau completes i equacions de 1r grau amb parèntesis\./);
     assert.doesNotMatch(it.text, /nivell/, "cap nivell a la vista de l'alumne (B1)");
     assert.match(C.torn(DC, R, { ...m, vocab: "simple" }).text, /^\\bHem acabat aquest tema!/);
     m = C.tria(DC, m, 0, dia); // Gràcies!
