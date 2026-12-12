@@ -124,6 +124,24 @@ module.exports = (async () => {
     assert.strictEqual(L.adreca({ url: "https://llibre.net/2eso.html#ud4", returns: false }, t), "https://llibre.net/2eso.html#ud4");
   });
 
+  // David's phone, 2026-12-12 (version 35): a browser that ignores the import map asked for «/js/engine/exits.js»
+  // without ?v= and used a copy cached for good months before (no «numero»). So every module names the version of
+  // what it imports by itself; the import map stays as a second guard.
+  check("cada import entre mòduls porta la versió d'ara (?v=)", () => {
+    const tots = [];
+    const recorre = (d) => {
+      for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
+        const r = d + "/" + f.name;
+        if (f.isDirectory()) recorre(r); else if (f.name.endsWith(".js")) tots.push(r);
+      }
+    };
+    recorre("js");
+    for (const f of tots) {
+      const src = fs.readFileSync(path.join(ROOT, f), "utf8");
+      for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g))
+        assert.ok(m[1].endsWith(`.js?v=${VERSIO}`), `${f}: ${m[1]} sense ?v=${VERSIO}`);
+    }
+  });
   check("el mapa d'importacions: tots els mòduls, amb la versió d'ara", () => {
     const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
     const m = html.match(/<script type="importmap">([\s\S]*?)<\/script>/);

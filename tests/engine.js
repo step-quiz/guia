@@ -27,7 +27,7 @@ module.exports = (async () => {
     const src = fs.readFileSync(path.join(DIR, f), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
     for (const bad of ["document", "window", "localStorage", "fetch(", "Date", "Math.random", "XMLHttpRequest"])
       if (src.includes(bad)) errors.push(`${f}: an engine module may not use ${bad}`);
-    for (const m of src.matchAll(/from\s+["']([^"']+)["']/g)) if (!/^\.\/[a-z-]+\.js$/.test(m[1])) errors.push(`${f}: imports ${m[1]}`);
+    for (const m of src.matchAll(/from\s+["']([^"']+)["']/g)) if (!/^\.\/[a-z-]+\.js(\?v=\d+)?$/.test(m[1])) errors.push(`${f}: imports ${m[1]}`);
   }
 
   // 2. Every path of the dialog, walked by the engine: it must reach the end, choose the intended result, leave no
@@ -150,6 +150,7 @@ module.exports = (async () => {
     it = C.torn(DC, R, m);
     assert.deepStrictEqual([m.convo.node, it.resource, it.label], ["practica", "op.equacions.n2", "Equacions amb la x als dos costats · 5 equacions · uns 8 minuts"]);
     const be = C.retorn(DC, R, C.obre(DC, R, m, "T"), tandaDe(5, 4), dia);
+    assert.ok(be.avui.done[1].minut >= 8, "quan s'ha acabat, en minuts actius de la sessió (la barra de progrés)");
     assert.deepStrictEqual([be.convo.node, be.skills["alg.eq1.dos-membres"].ev.map((e) => e.r)], ["be", ["ok"]], "4 de 5: evidència ok sobre les destreses del nivell");
     const seg = C.tria(DC, be, 0, dia);
     assert.deepStrictEqual([seg.convo.node, C.torn(DC, R, seg).resource], ["seguent", "op.equacions.n3"], "després, el pas següent");

@@ -39,8 +39,10 @@ reference; the code is ground truth). The site is `index.html` + `css/` + `js/` 
 `python3 -m http.server`); `content/skills.json` is the skill graph (algebraic language → linear equation → linear
 systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `prototip/maqueta.html` is built from it
 (`python3 prototip/construeix.py`).
-- **Versioning:** any change to a served `.js`/`.css` bumps `VERSIO` (`js/versio.js`), every `?v=` in `index.html` and
-  its footer «Versió N». `tests/ui.js` checks it.
+- **Versioning:** any change to a served `.js`/`.css` bumps `VERSIO` (`js/versio.js`), every `?v=` in `index.html`,
+  `analitzador.html` **and every import between modules in `js/`** (`from "./x.js?v=N"`, since version 36: a phone
+  that ignored the import map used a stale cached module), and the footer «Versió N». `tests/ui.js` checks it all.
+  One command: `sed -i 's/?v=OLD/?v=NEW/g; s/Versió OLD/Versió NEW/g' index.html analitzador.html $(grep -rl '?v=' js)`.
 - **Student texts:** the dialog's in `content/dialogs/`, the screen's in `js/voice/templates.ca.js` (and the three
   copies in `index.html` that must show without JavaScript). Every text Claude changes on its own goes to David's
   «Per revisar» list (`HANDOUT.md` §4).

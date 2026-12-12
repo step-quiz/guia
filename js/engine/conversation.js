@@ -29,8 +29,8 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js";
-import { aturada, comenca, cursEscolarDe, durada, fixaFinal, fixaInicial, minutsSessio, nivellConegut, nivellDeProva, novetats, planifica, recomana, repren, tanca, tancaSessio } from "./temporada.js";
+import { aplica, copia, skill } from "./model.js?v=36";
+import { aturada, comenca, cursEscolarDe, durada, fixaFinal, fixaInicial, minutsSessio, nivellConegut, nivellDeProva, novetats, planifica, recomana, repren, tanca, tancaSessio } from "./temporada.js?v=36";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -299,6 +299,8 @@ export function retorn(D, R, model, res, ctx) {
   m.pending = null;
   if (m.avui) {
     m.avui.done.push({ resource: a.resource, ...res });
+    // when in today's session it was done, in active minutes (the progress bar's highlights, version 36)
+    if (ctx && ctx.R) m.avui.done[m.avui.done.length - 1].minut = Math.round(10 * minutsSessio(m.avui, ctx.R, ctx.pausaConversa)) / 10;
     // Today's chosen time (§5.2): what the activity really took when the sibling says so, else what it should take.
     m.avui.usats = (m.avui.usats || 0) + (res.durada ? Math.ceil(res.durada / 60) : a.minutes);
   }

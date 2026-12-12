@@ -15,23 +15,23 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel } from "./engine/model.js";
-import * as C from "./engine/conversation.js";
-import { creaStore } from "./io/store.js";
-import { catalogue, descodifica } from "./io/codec.js";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js";
-import { adreca, token } from "./io/launch.js";
-import { index, llegeix, tradueix } from "./io/retorn.js";
-import { creaRellotge, suma } from "./io/rellotge.js";
-import { vistaHTML } from "./ui/screen.js";
-import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js";
-import { exits } from "./engine/exits.js";
-import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js";
-import { festa } from "./ui/festa.js";
-import { T } from "./voice/templates.ca.js";
-import { omple } from "./voice/narrator.js";
-import { BETA, VERSIO } from "./versio.js";
+import { nouModel } from "./engine/model.js?v=36";
+import * as C from "./engine/conversation.js?v=36";
+import { creaStore } from "./io/store.js?v=36";
+import { catalogue, descodifica } from "./io/codec.js?v=36";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=36";
+import { adreca, token } from "./io/launch.js?v=36";
+import { index, llegeix, tradueix } from "./io/retorn.js?v=36";
+import { creaRellotge, suma } from "./io/rellotge.js?v=36";
+import { vistaHTML } from "./ui/screen.js?v=36";
+import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=36";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=36";
+import { exits } from "./engine/exits.js?v=36";
+import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=36";
+import { festa } from "./ui/festa.js?v=36";
+import { T } from "./voice/templates.ca.js?v=36";
+import { omple } from "./voice/narrator.js?v=36";
+import { BETA, VERSIO } from "./versio.js?v=36";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -104,7 +104,8 @@ const posaVars = (t, vars) => String(t).replace(/\{(\w+)\}/g, (m, k) => (k in va
  * The session's progress bar, top right (David, 2026-12-12, version 35): it fills with today's active minutes (Maryam's
  * page and every activity, each with its pause scale: temporada.minutsSessio) over the minutes the student chose; a
  * small mark at 15 minutes when the session can be a chapter (past it, the chapter counts, with an activity done);
- * a dot for each activity finished. Hidden until the minutes are chosen.
+ * a highlight on the bar where each activity finished (as a video's timeline: `minut` of each done item; version 36),
+ * a stopwatch icon instead of words (David). Hidden until the minutes are chosen.
  */
 function pintaProgres() {
   const p = document.getElementById("progres");
@@ -124,10 +125,14 @@ function pintaProgres() {
   marca.hidden = !(c && c.n > 0 && a.minutes > MINUTS_CAPITOL);
   if (!marca.hidden) marca.style.left = `${((100 * MINUTS_CAPITOL) / a.minutes).toFixed(1)}%`;
   marca.title = T.progresMarca;
-  const punts = (a.done || []).length;
+  // the highlights: where each activity finished (older records without `minut`: spread over what is filled)
+  const done = a.done || [];
   const caixa = p.querySelector(".progres-punts");
-  if (caixa.childElementCount !== punts) caixa.innerHTML = '<span class="pp"></span>'.repeat(punts);
-  p.querySelector(".progres-text").textContent = posaVars(T.progres, { n, de: a.minutes });
+  if (caixa.childElementCount !== done.length) caixa.innerHTML = '<span class="pp"></span>'.repeat(done.length);
+  done.forEach((d, k) => {
+    const on = Number.isFinite(d.minut) ? d.minut : ((k + 1) * min) / (done.length + 1);
+    caixa.children[k].style.left = `${Math.min(100, (100 * on) / a.minutes).toFixed(1)}%`;
+  });
   p.setAttribute("aria-label", T.progresEtiqueta);
   p.setAttribute("aria-valuemax", String(a.minutes));
   p.setAttribute("aria-valuenow", String(Math.min(n, a.minutes)));
