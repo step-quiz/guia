@@ -1,5 +1,5 @@
 {
-  "note": "Topics (seasons) Maryam offers: each one is a ladder of levels over skills of content/skills.json (ARCHITECTURE.md §4.1; David, 2026-12-11, B1). Levels are internal: the teacher sees them, the student only sees relative signs of improvement. Level 0 = the prerequisites. A topic is offered to a course only if every level has activities (D1). 4t uses the 3r ladder until step-quiz.net has 2nd-degree equations. Each level ≥ 1 names its activities for the chapters' plan (page version 32, David 2026-12-12): `practica` (a set of questions that returns) and, if there is one, `resolucio` («Mira com es resol», step-quiz.net/resolucio.html, no return). `consolida`: a review worksheet once level `desDe` is reached, in sessions of `minuts` or more, once a season.",
+  "note": "Topics (seasons) Maryam offers: each one is a ladder of levels over skills of content/skills.json (ARCHITECTURE.md §4.1; David, 2026-12-11, B1). Levels are internal: the teacher sees them, the student only sees relative signs of improvement. Level 0 = the prerequisites. A topic is offered to a course only if every level has activities (D1). 4t uses the 3r ladder until step-quiz.net has 2nd-degree equations. Each level ≥ 1 names its activities for the chapters' plan (page version 32, David 2026-12-12): `practica` (a set of questions that returns) and, if there is one, `resolucio` («Mira com es resol», step-quiz.net/resolucio.html, no return). `consolida`: a review worksheet once level `desDe` is reached, in sessions of `minuts` or more, once a season. Step 5 (page version 33): each level's `nom` is how the student hears it at the end of a season («Ara ja resols …»); the topic's `prova` is its level test, at chapter 0 and in the last chapter.",
   "temes": [
     {
       "id": "equacions",
@@ -20,6 +20,7 @@
         },
         {
           "n": 1,
+          "nom": "les equacions d'un pas, com \\m3x = 12\\m",
           "skills": [
             "alg.eq1.un-pas"
           ],
@@ -28,6 +29,7 @@
         },
         {
           "n": 2,
+          "nom": "les equacions de dos passos, com \\m3x + 5 = 17\\m",
           "skills": [
             "alg.eq1.dos-passos"
           ],
@@ -36,6 +38,7 @@
         },
         {
           "n": 3,
+          "nom": "les equacions amb la x als dos costats",
           "skills": [
             "alg.eq1.dos-membres"
           ],
@@ -44,6 +47,7 @@
         },
         {
           "n": 4,
+          "nom": "les equacions amb parèntesis",
           "skills": [
             "alg.eq1.parentesis"
           ],
@@ -52,6 +56,7 @@
         },
         {
           "n": 5,
+          "nom": "les equacions amb denominadors",
           "skills": [
             "alg.eq1.denominadors"
           ],
@@ -60,6 +65,7 @@
         },
         {
           "n": 6,
+          "nom": "els problemes que es resolen amb una equació",
           "skills": [
             "alg.eq1.problemes"
           ],
@@ -70,7 +76,8 @@
         "recurs": "repas.full5.primer_grau",
         "desDe": 5,
         "minuts": 30
-      }
+      },
+      "prova": "op.equacions.prova"
     }
   ]
 }

@@ -27,6 +27,8 @@
  *   tancaSessio(model, sessio, minuts)     → model   registra, and what it meant in model.avui.capitol:
  *                                                    { estat: "nou" | "tall" | "no", n, de } (null: nothing to say)
  *   capitolDe(temporada, day)              → { n, de } | null   the chapter of a day, for the screen (n 0: chapter 0)
+ *   novetats(temporada, escala)            → [noms]  the levels gained in the season, by their plain names (`nom` in
+ *                                                    content/temes.json): what the student sees at its end (B1, B4)
  *   repren(model, day)                     → model   after a stop (A6) the student goes on: the 14 days count again
  *   nivellActual(model, escala)            → n       the level a chapter works on: the first one not yet known
  *                                                    (above the starting level and every level mastered); > maxim: all
@@ -207,6 +209,8 @@ function tandesAvui(model, R) {
  *   practica   a set of the level (P1)
  *   seguent    a set of the next level (after a set that went well, P4)
  *   consolida  the topic's review worksheet, once a season, from level `desDe` on, in sessions of `minuts` (P8)
+ *   final      the level test of the topic (`prova`) in the season's last chapter, or once every level is mastered:
+ *              the end of the season (step 5)
  * Sets of questions are limited by the minutes chosen today: one per 15 minutes (P5).
  */
 export function planifica(model, pas, escala, R) {
@@ -231,12 +235,25 @@ export function planifica(model, pas, escala, R) {
     const l2 = escala.nivells.find((l) => l.n === n + 1);
     return l2 && l2.practica && tanda() ? pla(l2.practica, n + 1, l2.skills) : null;
   }
+  if (pas === "final") {
+    // the season's last chapter, or every level already mastered (P11): the level test again (B2), once
+    const c = capitolDe(t, (model.avui && model.avui.day) || t.inici);
+    const darrer = t.capitols && c && c.n >= t.capitols && t.fets.length >= t.capitols - 1;
+    if (t.provaFinal || !escala.prova || !(darrer || n > maxim(escala))) return null;
+    return pla(escala.prova, n);
+  }
   if (pas === "consolida") {
     const c = escala.consolida;
     if (!c || n < c.desDe || ((model.avui && model.avui.minutes) || 0) < c.minuts || fet(model, c.recurs) || !tanda()) return null;
     return pla(c.recurs, n);
   }
   throw new Error(`temporada: pas desconegut ${pas}`);
+}
+
+export function novetats(t, escala) {
+  if (!t || !escala || !Number.isInteger(t.nivellFinal)) return [];
+  const des = t.nivellInicial || 0;
+  return escala.nivells.filter((l) => l.n > des && l.n <= t.nivellFinal && l.nom).map((l) => l.nom);
 }
 
 export function repren(model, day) {
@@ -295,6 +312,7 @@ export function tanca(model, estat, day) {
       nivellFinal: t.nivellFinal,
       maxim: t.maxim,
       guany: guany(t.nivellInicial, t.nivellFinal, t.maxim),
+      ...(t.novetats ? { novetats: t.novetats } : {}), // what the student saw at the end (step 5)
     },
   ];
   m.temporada = null;

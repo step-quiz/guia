@@ -415,6 +415,17 @@ the final test is step 5). The aturada turn lives in `capitol.json`; «Prefereix
 and the next session starts the new one at chapter 0 (`primer-dia`, `startSeason`). No error-specific advice in the
 chapters (P9: no).
 
+**The end of the season since page version 33** (step 5). In the season's last chapter (or as soon as every level is
+mastered, P11) the plan starts with the final test (`pla` step `final`: the topic's `prova` in temes.json, the same
+level test as chapter 0, B2); its result `{ temporada: { final: "prova" } }` sets `nivellFinal` = the level reached,
+never below the levels Maryam knows mastered (a test the student only reported measures nothing: `null`, no gain),
+`provaFinal` (the day) and `novetats`: the levels gained above the starting one, by their plain names (`nom` of each
+level in temes.json). The turn `acabada` says «Ara ja resols {novetats}» (with nothing new, its `senseNovetats`: only
+effort, never a failure, B4; no level number ever, B1). When that session ends, its chapter is counted and the season
+goes to the history as `acabada` (with `novetats`; the teacher's figures: levels, gain, chapters, minutes). The next
+session confirms the profile and asks the topic (`primer-dia` `startNoSeason` → `curs`), and season n + 1 starts with
+its chapter 0.
+
 Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`). Steps: 1, the model and the engine (page
 version 25, nothing visible); 2, profile, vocabulary and start of season (topic, chapter 0 with a provisional test);
 3, the level test in step-quiz.net (operacions, guia mode); 4, the chapter conversation (header, planner by level,

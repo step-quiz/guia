@@ -5,6 +5,7 @@
   "startSeason": "temporada",
   "startChapter": "continua",
   "startNewYear": "cursNou",
+  "startNoSeason": "curs",
   "skills": [
     "alg.eq1.parentesis",
     "alg.eq1.problemes",

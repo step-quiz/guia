@@ -30,7 +30,7 @@
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
 import { aplica, copia, skill } from "./model.js";
-import { aturada, comenca, cursEscolarDe, durada, fixaInicial, minutsSessio, nivellDeProva, planifica, recomana, repren, tanca, tancaSessio } from "./temporada.js";
+import { aturada, comenca, cursEscolarDe, durada, fixaFinal, fixaInicial, minutsSessio, nivellConegut, nivellDeProva, novetats, planifica, recomana, repren, tanca, tancaSessio } from "./temporada.js";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -59,14 +59,35 @@ function temporada(m, e, ctx) {
     return fixaInicial(m, e.zero, escala, ctx.day);
   }
   if (e.durada) return durada(m, e.durada);
+  if ("final" in e) {
+    // the end of the season (step 5): the level the final test reached, never below the levels Maryam knows mastered;
+    // a test the student only reported («Com t'ha anat?») measures nothing: no final level (null, no gain)
+    const escala = ctx.temes && ctx.temes.get(m.temporada.tema);
+    if (!escala) throw new Error(`conversa: tema desconegut ${m.temporada.tema}`);
+    const f = fixaFinal(m, Number.isInteger(e.final) ? Math.max(e.final, nivellConegut(m, escala)) : null);
+    f.temporada.provaFinal = ctx.day; // done: the season closes when this session ends
+    f.temporada.novetats = novetats(f.temporada, escala);
+    return f;
+  }
   if (e.repren) return repren(m, ctx.day);
   return m;
 }
 const aplicaTot = (model, effects, ctx) => temporada(aplica(model, effects, ctx), (effects || {}).temporada, ctx);
 
-/** The text the student sees: the plain vocabulary when chosen, and the season's recommended length. */
+/** «a, b i c» */
+const llista = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} i ${xs[xs.length - 1]}`);
+
+/**
+ * The text the student sees: the plain vocabulary when chosen, and the season's recommended length. "{novetats}" (the
+ * end of a season) is the levels gained, by name; with none, the node's `senseNovetats` (never a failure, B4).
+ */
 function diu(model, o) {
-  const t = model.vocab === "simple" && o.simple ? o.simple : o.text;
+  let t = model.vocab === "simple" && o.simple ? o.simple : o.text;
+  if (t.includes("{novetats}")) {
+    const noves = (model.temporada && model.temporada.novetats) || [];
+    const sense = model.vocab === "simple" && o.simpleSenseNovetats ? o.simpleSenseNovetats : o.senseNovetats;
+    t = noves.length ? t.split("{novetats}").join(llista(noves)) : sense || t.split("{novetats}").join("");
+  }
   const tp = model.temporada;
   let s = t;
   if (s.includes("{capitols}")) s = s.split("{capitols}").join(String((tp && recomana(tp.nivellInicial, tp.maxim)) || 6));
@@ -120,7 +141,11 @@ function ves(D, model, to, ctx) {
     if (m.temporada) sessio.minutsActius = Math.round(minutsSessio(sessio, ctx && ctx.R, ctx && ctx.pausaConversa) * 100) / 100;
     m.sessions.push(sessio);
     m.nSessions = (m.nSessions || 0) + 1;
-    if (m.temporada) return tancaSessio(m, sessio, sessio.minutsActius);
+    if (m.temporada) {
+      const fet = tancaSessio(m, sessio, sessio.minutsActius);
+      // the final test done (step 5): after its chapter, the season goes to the history
+      return fet.temporada && fet.temporada.provaFinal ? tanca(fet, "acabada", sessio.day) : fet;
+    }
   }
   return m;
 }
@@ -140,6 +165,8 @@ export function inicia(D, model, ctx) {
     t = null;
     on = D.startNewYear;
   } else if (t && t.capitols && D.startStopped && aturada(t, ctx.day)) on = D.startStopped;
+  // a season just finished (step 5): the next one starts by confirming the profile (A2), then the topic
+  else if (!t && (m.historial || []).length && D.startNoSeason) on = D.startNoSeason;
   if (!on) on = t && t.capitols && D.startChapter ? D.startChapter : t && !t.capitols && D.startSeason ? D.startSeason : D.start;
   m.convo = { dialog: D.id, node: on, path: [on] };
   // usats: minutes of the activities done today; repetides: activities opened again («Practiquem-ho», «En faig més»)
@@ -306,6 +333,8 @@ export function retorn(D, R, model, res, ctx) {
     if (res.font === "alumne") e = comHipotesi(e);
     // chapter 0 (§4.1): { zero: "prova" } takes the level the test reached
     if (e && e.temporada && e.temporada.zero === "prova") e = { ...e, temporada: { zero: Number.isInteger(r.nivell) ? r.nivell : 0 } };
+    // the end of the season (step 5): { final: "prova" } takes the level the final test reached
+    if (e && e.temporada && e.temporada.final === "prova") e = { ...e, temporada: { final: res.font === "alumne" ? null : Number.isInteger(r.nivell) ? r.nivell : 0 } };
     return ves(D, aplicaTot(m, e, ctx), hit.to, ctx);
   }
   // No condition holds: Maryam does not pretend to know what happened. She offers to practise the same activity

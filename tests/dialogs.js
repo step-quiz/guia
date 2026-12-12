@@ -12,7 +12,7 @@ const resources = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", 
 
 const TYPES = new Set(["say", "choose", "self", "activity", "pla", "end"]);
 // a "pla" node (the chapters, page version 32): the plan of js/engine/temporada.js chooses its activity
-const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida"]);
+const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final"]);
 const SENSE_TORNADA = new Set(["resolucio", "reveure"]); // «Mira com es resol»: no return, the student says fet/no
 const PURPOSES = new Set(["check", "practice", "review", "explain"]);
 const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
@@ -77,6 +77,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         else if (ks[0] === "zero") { if (!(Number.isInteger(v.zero) && v.zero >= 0) && v.zero !== "prova") fail(`${where}: zero must be a level, or «prova» (the level test's)`); }
         else if (ks[0] === "durada") { if (![6, 9, 12].includes(v.durada)) fail(`${where}: durada must be 6, 9 or 12`); }
         else if (ks[0] === "repren") { if (v.repren !== true) fail(`${where}: repren must be true`); }
+        else if (ks[0] === "final") { if (v.final !== "prova") fail(`${where}: final must be «prova» (the final test's level)`); }
         else fail(`${where}: unknown temporada effect ${ks[0]}`);
       }
       else if (k === "challenge") { if (v !== "up") fail(`${where}: challenge must be "up"`); }
@@ -105,6 +106,9 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
     text(id, n.text);
     if ("simple" in n) text(id + " simple", n.simple); // the text in the plain vocabulary (§4.1)
+    // the end of a season (step 5): {novetats} = the levels gained; with none, senseNovetats (never a failure, B4)
+    for (const k of ["senseNovetats", "simpleSenseNovetats"]) if (k in n) { text(`${id} ${k}`, n[k]); if (n[k].includes("{novetats}")) fail(`${id} ${k}: no {novetats} there`); }
+    if (/\{novetats\}/.test(n.text) && !("senseNovetats" in n)) fail(`${id}: {novetats} needs «senseNovetats» (the words when there is nothing new)`);
     if (n.type === "end") { if (n.options || n.results) fail(`${id}: an end node has no way out`); continue; }
     if (n.type === "pla") {
       if (!PASSOS.has(n.pas)) fail(`${id}: unknown pas ${n.pas}`);
@@ -114,7 +118,11 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       (n.results || []).forEach((r, i) => {
         const w = r.when || {}, where = `${id} result ${i + 1}`;
         if (SENSE_TORNADA.has(n.pas)) { if (w.answer !== "fet" && w.answer !== "no") fail(`${where}: «Mira com es resol» branches on answer fet/no`); }
-        else {
+        else if (n.pas === "final") {
+          // the season's final test (step 5): the level test's return, or the student's report
+          if (!("nivell" in w) && w.font !== "alumne") fail(`${where}: the final test branches on nivell (or font: alumne)`);
+          if (!(r.effects && r.effects.temporada && r.effects.temporada.final === "prova")) fail(`${where}: the final test sets { temporada: { final: "prova" } }`);
+        } else {
           if ("answer" in w || "code" in w || "nivell" in w) fail(`${where}: a set of the plan branches on score (and font)`);
           if ("score" in w && !(w.score.min >= 0 && w.score.min <= 1)) fail(`${where}: score.min must be in [0, 1]`);
         }
@@ -177,8 +185,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   // Every node is reachable from the start, and from every node some end can be reached.
   // the starts of a returning student (§4.1): a season under way, or its chapter 0 left halfway
   // and (page version 30) a season of an earlier school year, or one stopped for 14 days (A6)
-  for (const k of ["startSeason", "startChapter", "startStopped", "startNewYear"]) if (k in D && !N[D[k]]) fail(`${k} must name an existing node`);
-  const starts = [D.start, D.startSeason, D.startChapter, D.startStopped, D.startNewYear].filter((x) => x && N[x]);
+  for (const k of ["startSeason", "startChapter", "startStopped", "startNewYear", "startNoSeason"]) if (k in D && !N[D[k]]) fail(`${k} must name an existing node`);
+  const starts = [D.start, D.startSeason, D.startChapter, D.startStopped, D.startNewYear, D.startNoSeason].filter((x) => x && N[x]);
   const seen = new Set(starts), st = [...starts];
   while (st.length) for (const t of out(N[st.pop()] || {})) if (N[t] && !seen.has(t)) { seen.add(t); st.push(t); }
   for (const id of Object.keys(N)) if (!seen.has(id)) fail(`${id}: unreachable from ${D.start}`);

@@ -87,23 +87,88 @@
       "options": [
         {
           "text": "15 minuts",
-          "to": "veure",
+          "to": "final",
           "effects": {
             "sessionMinutes": 15
           }
         },
         {
           "text": "30 minuts",
-          "to": "veure",
+          "to": "final",
           "effects": {
             "sessionMinutes": 30
           }
         },
         {
           "text": "45 minuts",
-          "to": "veure",
+          "to": "final",
           "effects": {
             "sessionMinutes": 45
+          }
+        }
+      ]
+    },
+    "final": {
+      "type": "pla",
+      "pas": "final",
+      "text": "Avui és l'últim capítol de la temporada! Comencem amb la \\bprova final\\b: les mateixes equacions del capítol 0. Fes-les amb calma.",
+      "simple": "Avui és l'última sessió d'aquest tema! Comencem amb unes equacions com les del primer dia, per veure tot el que has après. Fes-les amb calma.",
+      "buit": "veure",
+      "results": [
+        {
+          "when": {
+            "font": "alumne"
+          },
+          "to": "acabada",
+          "sim": "No ha tornat: l'alumne diu com li ha anat",
+          "effects": {
+            "temporada": {
+              "final": "prova"
+            }
+          }
+        },
+        {
+          "when": {
+            "nivell": {
+              "min": 5
+            }
+          },
+          "to": "acabada",
+          "sim": "Les 10 equacions bé",
+          "effects": {
+            "temporada": {
+              "final": "prova"
+            }
+          }
+        },
+        {
+          "when": {
+            "nivell": {
+              "min": 0
+            }
+          },
+          "to": "acabada",
+          "sim": "S'ha aturat abans",
+          "effects": {
+            "temporada": {
+              "final": "prova"
+            }
+          }
+        }
+      ]
+    },
+    "acabada": {
+      "type": "say",
+      "text": "\\bTemporada acabada!\\b\\nAra ja resols {novetats}. Has fet una feina molt bona!",
+      "senseNovetats": "\\bTemporada acabada!\\b\\nHas treballat molt i ho tinc tot apuntat. A la propera temporada continuarem millorant.",
+      "simple": "\\bHem acabat aquest tema!\\b\\nAra ja resols {novetats}. Has fet una feina molt bona!",
+      "simpleSenseNovetats": "\\bHem acabat aquest tema!\\b\\nHas treballat molt i ho tinc tot apuntat. Continuarem millorant.",
+      "options": [
+        {
+          "text": "Gràcies!",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "el tema de la teva temporada nova"
           }
         }
       ]
@@ -319,12 +384,12 @@
     },
     "complet": {
       "type": "say",
-      "text": "Ja domines tots els passos d'aquesta temporada! Ben aviat farem la prova final.",
-      "simple": "Ja domines tot el que treballàvem en aquest tema! Ben aviat farem la prova final.",
+      "text": "Ja domines tots els passos d'aquesta temporada! Ara toca la prova final.",
+      "simple": "Ja domines tot el que treballàvem en aquest tema! Ara toca la prova final.",
       "options": [
         {
           "text": "Que bé!",
-          "to": "tancament"
+          "to": "final"
         }
       ]
     },

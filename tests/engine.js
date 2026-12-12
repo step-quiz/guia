@@ -183,7 +183,48 @@ module.exports = (async () => {
     assert.deepStrictEqual([r.convo.node, C.torn(DC, R, r).resource], ["consolida", "repas.full5.primer_grau"]);
     // tots els nivells dominats: la temporada ja està feta (P11)
     const tot = { ...be, temporada: { ...be.temporada, nivellInicial: 6 } };
-    assert.strictEqual(comenca(tot, 30).convo.node, "complet");
+    assert.strictEqual(comenca(tot, 30).convo.node, "final", "tot dominat: la prova final, ja (P11)");
+  });
+  check("el final de la temporada (pas 5): la prova final a l'últim capítol, les coses noves i la temporada a l'historial", () => {
+    const T = { day: "2026-12-10", temes, R, pausaConversa: 3 };
+    const m0 = ambTemporada(T); // nivell inicial 2, 9 capítols
+    const dia = { ...T, day: "2027-01-20" };
+    const fets = (k) => Array.from({ length: k }, (_, i) => ({ day: `2027-01-${String(10 + i).padStart(2, "0")}`, minuts: 20, talls: 0 }));
+    const amb = (k) => ({ ...m0, temporada: { ...m0.temporada, fets: fets(k) } });
+    const comenca = (m, minuts) => C.tria(DC, C.tria(DC, C.inicia(DC, m, dia), 0, dia), [15, 30, 45].indexOf(minuts), dia);
+    assert.strictEqual(comenca(amb(7), 30).convo.node, "veure", "el capítol 8 de 9: encara no");
+    let m = comenca(amb(8), 30);
+    let it = C.torn(DC, R, m);
+    assert.deepStrictEqual([m.convo.node, it.resource], ["final", "op.equacions.prova"], "el capítol 9 de 9: la prova final");
+    assert.match(it.text, /prova final/);
+    m = C.retorn(DC, R, C.obre(DC, R, m, "T"), { preguntes: prova(4), visible: 600, pauses: [] }, dia);
+    assert.deepStrictEqual([m.convo.node, m.temporada.nivellFinal, m.temporada.novetats.length], ["acabada", 4, 2]);
+    it = C.torn(DC, R, m);
+    assert.match(it.text, /Ara ja resols les equacions amb la x als dos costats i les equacions amb parèntesis\./);
+    assert.doesNotMatch(it.text, /nivell/, "cap nivell a la vista de l'alumne (B1)");
+    assert.match(C.torn(DC, R, { ...m, vocab: "simple" }).text, /^\\bHem acabat aquest tema!/);
+    m = C.tria(DC, m, 0, dia); // Gràcies!
+    m.avui.done.push({ resource: "op.equacions.n2", visible: 900, pauses: [] });
+    m = C.tria(DC, m, 0, dia); // tancament → fi
+    assert.strictEqual(m.temporada, null, "la temporada es tanca en acabar la sessió");
+    const h = m.historial[m.historial.length - 1];
+    assert.deepStrictEqual([h.estat, h.fets, h.nivellInicial, h.nivellFinal, h.guany, h.novetats.length], ["acabada", 9, 2, 4, 0.5, 2]);
+    assert.strictEqual(m.avui.capitol.n, 9, "l'últim capítol també compta");
+    assert.match(C.torn(DC, R, m).text, /el tema de la teva temporada nova/);
+    // la sessió següent: el perfil i el tema (primer-dia), i la temporada 2 amb el seu capítol 0
+    const d2 = { ...T, day: "2027-01-21" };
+    assert.strictEqual(C.triaDialeg(DS, m, d2.day).id, "primer-dia");
+    let n2 = C.inicia(D, m, d2);
+    assert.strictEqual(n2.convo.node, "curs");
+    for (const i of [0, 1, 0]) n2 = C.tria(D, n2, i, d2); // 3r, sense calculadora, Equacions
+    assert.deepStrictEqual([n2.convo.node, n2.temporada.n], ["temporada", 2]);
+    // sense res nou (la prova no arriba més amunt): cap fracàs a la vista, només l'esforç (B4)
+    let z = C.retorn(DC, R, C.obre(DC, R, comenca(amb(8), 30), "T"), { preguntes: prova(1) }, dia);
+    assert.deepStrictEqual([z.temporada.nivellFinal, z.temporada.novetats], [1, []], "el professor veu la xifra tal com és; l'alumne, res de nou");
+    assert.match(C.torn(DC, R, z).text, /Has treballat molt/);
+    // si l'alumne només diu com li ha anat: no hi ha mesura
+    z = C.retorn(DC, R, C.obre(DC, R, comenca(amb(8), 30), "T"), { score: 1, font: "alumne" }, dia);
+    assert.deepStrictEqual([z.convo.node, z.temporada.nivellFinal, z.temporada.provaFinal], ["acabada", null, "2027-01-20"], "sense mesura, sense nivell final");
   });
   check("capítols a l'atzar: 200 alumnes, 25 sessions cadascun, sense errors i sempre fins al final", () => {
     let llavor = 7;

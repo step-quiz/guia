@@ -59,7 +59,8 @@
       "minutes": 8,
       "returns": true,
       "pausa": 4,
-      "verified": "js/equacions/prova-nivell.js (2026-12-11): ?prova=nivell, the level test of chapter 0: 5 levels × 2 equations (ax = b; ax + b = c; x on both sides; parentheses; one denominator), stops at the first level not well done; each question returns its `nivell`. The final screen shows no mark."
+      "verified": "js/equacions/prova-nivell.js (2026-12-11): ?prova=nivell, the level test of chapter 0: 5 levels × 2 equations (ax = b; ax + b = c; x on both sides; parentheses; one denominator), stops at the first level not well done; each question returns its `nivell`. The final screen shows no mark.",
+      "label": "Prova de nivell · fins a 10 equacions · uns 8 minuts"
     },
     {
       "id": "op.enters",
