@@ -18,6 +18,7 @@ module.exports = (async () => {
   const rd = (...p) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), "utf8"));
   const D = rd("content", "dialogs", "primer-dia.json");
   const R = new Map(rd("content", "resources.json").resources.map((r) => [r.id, r]));
+  const temes = new Map(rd("content", "temes.json").temes.map((t) => [t.id, t]));
   const cat = K.catalogue(rd("content", "skills.json").skills.map((s) => s.id), Object.keys(rd("content", "errors.json").errors), [D]);
   const errors = [];
   const check = (name, fn) => { try { fn(); } catch (e) { errors.push(`${name}: ${e.message}`); } };
@@ -27,7 +28,7 @@ module.exports = (async () => {
   const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
   const answerFor = (w) => ("answer" in w ? { answer: w.answer } : "score" in w ? { score: w.score.min } : { codes: { [w.code]: 2 } });
   function sessio(model, day) {
-    const ctx = { day };
+    const ctx = { day, temes };
     let m = C.inicia(D, model, ctx);
     for (let k = 0; k < 80; k++) {
       const it = C.torn(D, R, m);
@@ -46,10 +47,11 @@ module.exports = (async () => {
 
   // What a code must carry (the "portable" part of a model), capped as the code caps it.
   const portable = (m) => ({
-    profile: m.profile, calib: { agree: Math.min(63, m.calib.agree), total: Math.min(63, m.calib.total) },
+    profile: { curs: m.profile.curs, calc: m.profile.calc }, calib: { agree: Math.min(63, m.calib.agree), total: Math.min(63, m.calib.total) },
     nSessions: m.nSessions, dema: m.dema,
     last: m.sessions.length ? (({ day, minutes, feeling, challenge }) => ({ day, minutes, feeling, challenge }))(m.sessions[m.sessions.length - 1]) : null,
-    skills: Object.fromEntries(Object.entries(m.skills).filter(([, s]) => s.st !== "unknown" || s.hyp || s.self || s.ev.length).map(([id, s]) => [id, {
+    // the old code (version 1, read-only now) knows only the first SKILLS_V1 skills and the profile of that time
+    skills: Object.fromEntries(Object.entries(m.skills).filter(([id, s]) => cat.skills.includes(id) && (s.st !== "unknown" || s.hyp || s.self || s.ev.length)).map(([id, s]) => [id, {
       st: s.st, hyp: s.hyp, self: s.self,
       errs: Object.fromEntries(Object.entries(s.errs).slice(0, 7).map(([c, n]) => [c, Math.min(7, n)])),
       okDays: [...new Set(s.ev.filter((e) => e.r === "ok").map((e) => e.day))].sort().slice(-2),
