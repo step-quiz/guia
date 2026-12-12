@@ -67,6 +67,17 @@ let errs = {}; // content/errors.json «errors» (names for «Superació»)
 let pausaConversa = 3;
 let temes = new Map(); // content/temes.json: id → topic, for the season's effects (js/engine/temporada.js)
 let D, R, cat, idx, store;
+let DS = {}; // the dialogs by id: primer-dia (first day, chapter 0) and capitol (the chapters, page version 32)
+
+/** D is the dialog of the conversation on screen (model.convo.dialog). */
+function sinc() {
+  if (model && model.convo && DS[model.convo.dialog]) D = DS[model.convo.dialog];
+}
+/** A new session: the dialog that fits it (C.triaDialeg), then its start. */
+const nova = (m) => {
+  D = C.triaDialeg(DS, m, avui());
+  return C.inicia(D, m, ctx());
+};
 let model;
 const PESTANYA = "guia:pestanya"; // which tab is Maryam now: { id, retorn }
 const jo = token(); // this tab
@@ -176,6 +187,7 @@ function rep(ret) {
   const r = R.get(p.resource);
   if (!r || r.app !== ret.app) return false;
   model = C.retorn(D, R, model, tradueix(ret, idx), ctx());
+  sinc();
   desa();
   return true;
 }
@@ -215,9 +227,11 @@ function mostraAvis(text) {
 
 /** The view that corresponds to the model as it is now. */
 function actual() {
+  if (model.convo && !(DS[model.convo.dialog] && DS[model.convo.dialog].nodes[model.convo.node])) model.convo = null; // a code from elsewhere
+  sinc();
   if (!model.convo) {
     if (model.nSessions > 0) return { tipus: "benvinguda", dema: model.dema };
-    model = C.inicia(D, model, ctx());
+    model = nova(model);
     desa();
   }
   const it = C.torn(D, R, model);
@@ -377,6 +391,7 @@ function pas(fer) {
   anotaTemps(); // so that a session that ends now keeps its time up to now
   hist.push(model);
   model = fer(model);
+  sinc();
   tk = null;
   desa();
   pinta(actual());
@@ -399,7 +414,7 @@ const ACCIONS = {
   araNo: () => pas((m) => C.rebutja(D, m, ctx())),
   anat: (i) => {
     const n = D.nodes[model.convo.node];
-    const r = R.get(n.activity.resource);
+    const r = R.get(C.activitat(D, model).resource);
     if (!r.returns) return pas((m) => C.retorn(D, R, m, { answer: n.results[i].when.answer }, ctx()));
     const a = ANAT[i];
     return pas((m) => (a.decline ? C.rebutja(D, m, ctx()) : C.retorn(D, R, m, a.res, ctx())));
@@ -408,6 +423,7 @@ const ACCIONS = {
   enrere: () => {
     if (!hist.length) return;
     model = hist.pop();
+    sinc();
     tk = null;
     desa();
     pinta(actual());
@@ -470,8 +486,8 @@ const ACCIONS = {
     tk = null;
     pinta(actual());
   },
-  comencem: () => pas((m) => C.inicia(D, m, ctx())),
-  unaMes: () => pas((m) => C.inicia(D, m, ctx())), // one more session the same day: a new «avui»
+  comencem: () => pas(nova),
+  unaMes: () => pas(nova), // one more session the same day: a new «avui»
   copia: () => {
     const caixa = document.getElementById("codi");
     const valor = caixa.value;
@@ -692,8 +708,9 @@ async function comenca() {
   });
   document.documentElement.setAttribute("data-fase", "dades");
   try {
-    const [dlg, res, sk, er, tm, calendari] = await Promise.all([
+    const [dlg, dcap, res, sk, er, tm, calendari] = await Promise.all([
       json("content/dialogs/primer-dia.json"),
+      json("content/dialogs/capitol.json"),
       json("content/resources.json"),
       json("content/skills.json"),
       json("content/errors.json"),
@@ -705,8 +722,9 @@ async function comenca() {
     errs = er.errors;
     pausaConversa = res.pausaConversa;
     D = dlg;
+    DS = { [dlg.id]: dlg, [dcap.id]: dcap };
     R = new Map(res.resources.map((r) => [r.id, r]));
-    cat = catalogue(sk.skills.map((s) => s.id), Object.keys(er.errors), [D]);
+    cat = catalogue(sk.skills.map((s) => s.id), Object.keys(er.errors), [dlg, dcap]);
     idx = index(er.errors);
   } catch (e) {
     pinta({ tipus: "error", detall: String((e && e.message) || e) }, { focus: false });
@@ -717,10 +735,11 @@ async function comenca() {
   if (!store.disponible) mostraAvis(T.senseMemoria);
   model = store.carrega() || nouModel();
   // A conversation saved by an older version of the dialog, or of another dialog, cannot be resumed.
-  if (model.convo && (model.convo.dialog !== D.id || !D.nodes[model.convo.node])) {
+  if (model.convo && !(DS[model.convo.dialog] && DS[model.convo.dialog].nodes[model.convo.node])) {
     model.convo = null;
     model.pending = null;
   }
+  sinc();
   // «Torna a la Maryam»: the result is in the address. It is read once; the address loses it at once (a reload, or
   // the back button, must not bring it again). A return that is not valid, or not awaited, is simply ignored.
   const ret = llegeix(location.hash);

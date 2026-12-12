@@ -10,7 +10,10 @@ const codes = new Set(Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, "co
 const temes = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes.map((t) => t.id));
 const resources = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8")).resources.map((r) => [r.id, r]));
 
-const TYPES = new Set(["say", "choose", "self", "activity", "end"]);
+const TYPES = new Set(["say", "choose", "self", "activity", "pla", "end"]);
+// a "pla" node (the chapters, page version 32): the plan of js/engine/temporada.js chooses its activity
+const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida"]);
+const SENSE_TORNADA = new Set(["resolucio", "reveure"]); // «Mira com es resol»: no return, the student says fet/no
 const PURPOSES = new Set(["check", "practice", "review", "explain"]);
 const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
 const FEELINGS = new Set(["be", "encallat", "dificil", "facil"]);
@@ -87,19 +90,39 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   if (!nm || !N[nm.to]) fail("defaults.noMatch.to must name an existing node (where a return that matches no result goes)");
   else text("defaults.noMatch.tomorrow", nm.tomorrow);
   const nt = D.defaults && D.defaults.noTime;
-  if (!nt || !N[nt.to] || N[nt.to].type === "activity") fail("defaults.noTime.to must name an existing node that is not an activity (where an activity that does not fit in the time goes)");
+  if (!nt || !N[nt.to] || ["activity", "pla"].includes(N[nt.to].type)) fail("defaults.noTime.to must name an existing node that is not an activity (where an activity that does not fit in the time goes)");
   else text("defaults.noTime.tomorrow", nt.tomorrow);
   const pc = D.defaults && D.defaults.pocs;
-  if (!pc || !N[pc.to] || N[pc.to].type === "activity") fail("defaults.pocs.to must name an existing node that is not an activity (where a return with too few questions goes)");
+  if (!pc || !N[pc.to] || ["activity", "pla"].includes(N[pc.to].type)) fail("defaults.pocs.to must name an existing node that is not an activity (where a return with too few questions goes)");
   text("defaults.tomorrow", (D.defaults || {}).tomorrow);
   text("defaults.challengeUp", (D.defaults || {}).challengeUp);
   const extra = [dec && dec.to, nm && nm.to, nt && nt.to, pc && pc.to].filter(Boolean);
-  const out = (n) => (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(extra) : (n.options || []).map((o) => o.to)).filter((t) => t !== "@activitat");
+  const out = (n) =>
+    (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(extra)
+    : n.type === "pla" ? (n.results || []).map((r) => r.to).concat(extra, [n.buit])
+    : (n.options || []).map((o) => o.to)).filter((t) => t !== "@activitat");
   for (const [id, n] of Object.entries(N)) {
     if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
     text(id, n.text);
     if ("simple" in n) text(id + " simple", n.simple); // the text in the plain vocabulary (§4.1)
     if (n.type === "end") { if (n.options || n.results) fail(`${id}: an end node has no way out`); continue; }
+    if (n.type === "pla") {
+      if (!PASSOS.has(n.pas)) fail(`${id}: unknown pas ${n.pas}`);
+      if (!N[n.buit]) fail(`${id}: «buit» (where to go when the plan has nothing) must name an existing node`);
+      if (n.activity || n.options) fail(`${id}: a pla node has results only; the plan chooses the activity`);
+      if (!Array.isArray(n.results) || !n.results.length) fail(`${id}: a pla node needs results`);
+      (n.results || []).forEach((r, i) => {
+        const w = r.when || {}, where = `${id} result ${i + 1}`;
+        if (SENSE_TORNADA.has(n.pas)) { if (w.answer !== "fet" && w.answer !== "no") fail(`${where}: «Mira com es resol» branches on answer fet/no`); }
+        else {
+          if ("answer" in w || "code" in w || "nivell" in w) fail(`${where}: a set of the plan branches on score (and font)`);
+          if ("score" in w && !(w.score.min >= 0 && w.score.min <= 1)) fail(`${where}: score.min must be in [0, 1]`);
+        }
+        text(where + " sim", r.sim);
+        effects(where, r.effects);
+      });
+      continue;
+    }
     if (n.type === "activity") {
       const a = n.activity || {};
       const res = resources.get(a.resource) || {};

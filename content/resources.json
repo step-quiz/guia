@@ -41,7 +41,8 @@
       "minutes": 8,
       "returns": true,
       "pausa": 4,
-      "verified": "nivell=2 «La x als dos costats»: 25 % level-1 forms, the rest with x on both sides or several x terms. Levels 3–5: parentheses, one denominator, minus before a fraction."
+      "verified": "nivell=2 «La x als dos costats»: 25 % level-1 forms, the rest with x on both sides or several x terms. Levels 3–5: parentheses, one denominator, minus before a fraction.",
+      "label": "Equacions amb la x als dos costats · 5 equacions · uns 8 minuts"
     },
     {
       "id": "op.equacions.prova",
@@ -101,7 +102,8 @@
       "returns": true,
       "pausa": 4,
       "minim": 3,
-      "verified": "full.html: ?full=1–12; js/hub.js: ?bloc= highlights the block and scrolls to it. Full 5 block primer_grau has 29 items. repas cannot limit the number of questions."
+      "verified": "full.html: ?full=1–12; js/hub.js: ?bloc= highlights the block and scrolls to it. Full 5 block primer_grau has 29 items. repas cannot limit the number of questions.",
+      "label": "Full de repàs: equacions de primer grau · uns 10 minuts"
     },
     {
       "id": "repas.full5.problemes",
@@ -115,7 +117,8 @@
       "returns": true,
       "pausa": 4,
       "minim": 3,
-      "verified": "Full 5 block problemes has 16 items. repas cannot limit the number of questions."
+      "verified": "Full 5 block problemes has 16 items. repas cannot limit the number of questions.",
+      "label": "Full de repàs: problemes amb equacions · uns 12 minuts"
     },
     {
       "id": "llibre.2eso.ud4",
@@ -129,6 +132,115 @@
       "minutes": 10,
       "returns": false,
       "verified": "assets/js/app.js: #udN opens unit N (#udN-M, activity M). 2n ESO unit 4 = «Equacions de 1r grau» (contingut/2eso/course.json)."
+    },
+    {
+      "id": "op.equacions.un-pas",
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=1&formes=un-pas&totaloperations=5&totalsessions=1",
+      "skills": [
+        "alg.eq1.un-pas"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions d'un pas · 5 equacions · uns 8 minuts",
+      "verified": "js/equacions/math-engine.js (2026-12-12): nivell=1 with formes=un-pas (guia mode only) = ax = b and b = ax; without guia= the parameter is ignored (the whole level 1)."
+    },
+    {
+      "id": "op.equacions.dos-passos",
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=1&formes=dos-passos&totaloperations=5&totalsessions=1",
+      "skills": [
+        "alg.eq1.dos-passos"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions de dos passos · 5 equacions · uns 8 minuts",
+      "verified": "js/equacions/math-engine.js (2026-12-12): nivell=1 with formes=dos-passos (guia mode only) = ax + b = c and c = ax + b, one in four of one step (review)."
+    },
+    {
+      "id": "op.equacions.n3",
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=3&totaloperations=5&totalsessions=1",
+      "skills": [
+        "alg.eq1.parentesis"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions amb parèntesis · 5 equacions · uns 8 minuts",
+      "verified": "js/equacions/math-engine.js: nivell=3 «Amb parèntesis»: 40 % parentheses, the rest levels 1–2 (review: David chose the mix, 2026-12-12)."
+    },
+    {
+      "id": "op.equacions.n4",
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=4&totaloperations=5&totalsessions=1",
+      "skills": [
+        "alg.eq1.denominadors"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions amb un denominador · 5 equacions · uns 8 minuts",
+      "verified": "js/equacions/math-engine.js: nivell=4 «Amb un denominador»: 70 % one denominator, 15 % parentheses, 15 % x on both sides."
+    },
+    {
+      "id": "op.resolucio.equacions1",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=1",
+      "skills": [
+        "alg.eq1.un-pas",
+        "alg.eq1.dos-passos"
+      ],
+      "role": "explain",
+      "minutes": 3,
+      "returns": false,
+      "label": "Mira com es resol · uns 3 minuts",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=1 = «La x en un costat»: an equation of that level solved step by step, like the teacher at the board. No return."
+    },
+    {
+      "id": "op.resolucio.equacions2",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=2",
+      "skills": [
+        "alg.eq1.dos-membres"
+      ],
+      "role": "explain",
+      "minutes": 3,
+      "returns": false,
+      "label": "Mira com es resol · uns 3 minuts",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=2 = «La x als dos costats»: an equation of that level solved step by step, like the teacher at the board. No return."
+    },
+    {
+      "id": "op.resolucio.equacions3",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=3",
+      "skills": [
+        "alg.eq1.parentesis"
+      ],
+      "role": "explain",
+      "minutes": 3,
+      "returns": false,
+      "label": "Mira com es resol · uns 3 minuts",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=3 = «Amb parèntesis»: an equation of that level solved step by step, like the teacher at the board. No return."
+    },
+    {
+      "id": "op.resolucio.equacions4",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=4",
+      "skills": [
+        "alg.eq1.denominadors"
+      ],
+      "role": "explain",
+      "minutes": 3,
+      "returns": false,
+      "label": "Mira com es resol · uns 3 minuts",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=4 = «Amb un denominador»: an equation of that level solved step by step, like the teacher at the board. No return."
     }
   ]
 }

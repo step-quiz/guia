@@ -1,0 +1,400 @@
+{
+  "id": "capitol",
+  "title": "Un capítol de la temporada",
+  "start": "hola",
+  "startStopped": "aturada",
+  "skills": [
+    "alg.eq1.parentesis",
+    "alg.eq1.problemes",
+    "alg.eq1.denominadors"
+  ],
+  "defaults": {
+    "decline": {
+      "to": "tancament",
+      "tomorrow": "el que avui no hem pogut fer"
+    },
+    "noMatch": {
+      "to": "obert",
+      "tomorrow": "el que hem treballat avui"
+    },
+    "noTime": {
+      "to": "tancament",
+      "tomorrow": "el que avui no ens ha donat temps de fer"
+    },
+    "pocs": {
+      "to": "pocs"
+    },
+    "tomorrow": "a partir d'on ho hem deixat",
+    "challengeUp": ", amb reptes més difícils"
+  },
+  "nodes": {
+    "hola": {
+      "type": "say",
+      "text": "Continuem la teva temporada d'equacions.",
+      "simple": "Continuem amb les equacions.",
+      "options": [
+        {
+          "text": "Som-hi",
+          "to": "temps"
+        }
+      ]
+    },
+    "aturada": {
+      "type": "choose",
+      "text": "Fa dies que no fem cap capítol de la teva temporada d'equacions. Com ho vols fer?",
+      "simple": "Fa dies que no treballem les equacions. Com ho vols fer?",
+      "options": [
+        {
+          "text": "Continuem aquesta temporada",
+          "simple": "Continuem on ho vam deixar",
+          "to": "temps",
+          "effects": {
+            "temporada": {
+              "repren": true
+            }
+          }
+        },
+        {
+          "text": "Prefereixo tornar a començar",
+          "to": "reinici",
+          "effects": {
+            "temporada": {
+              "comenca": "equacions"
+            }
+          }
+        }
+      ]
+    },
+    "reinici": {
+      "type": "say",
+      "text": "D'acord! Tanquem aquesta temporada. Quan vulguis, començarem la temporada {temporada} amb el capítol 0: veurem què ja saps fer.",
+      "simple": "D'acord! Quan vulguis, tornarem a començar: primer veurem què ja saps fer.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "fiReinici"
+        }
+      ]
+    },
+    "fiReinici": {
+      "type": "end",
+      "text": "Fins aviat! Quan tornis, començarem pel capítol 0.",
+      "simple": "Fins aviat! Quan tornis, tornarem a començar."
+    },
+    "temps": {
+      "type": "choose",
+      "text": "Quanta estona vols dedicar avui a fer Matemàtiques?",
+      "options": [
+        {
+          "text": "15 minuts",
+          "to": "veure",
+          "effects": {
+            "sessionMinutes": 15
+          }
+        },
+        {
+          "text": "30 minuts",
+          "to": "veure",
+          "effects": {
+            "sessionMinutes": 30
+          }
+        },
+        {
+          "text": "45 minuts",
+          "to": "veure",
+          "effects": {
+            "sessionMinutes": 45
+          }
+        }
+      ]
+    },
+    "veure": {
+      "type": "pla",
+      "pas": "resolucio",
+      "text": "Avui comencem un pas nou. Primer, mira com es resol: és com si el professor ho fes a la pissarra.",
+      "buit": "practica",
+      "results": [
+        {
+          "when": {
+            "answer": "fet"
+          },
+          "to": "practica",
+          "sim": "Ja ho he vist"
+        },
+        {
+          "when": {
+            "answer": "no"
+          },
+          "to": "practica",
+          "sim": "No ho he pogut veure"
+        }
+      ]
+    },
+    "practica": {
+      "type": "pla",
+      "pas": "practica",
+      "text": "Ara et toca a tu: unes quantes equacions d'aquest pas.\\n\\bRecorda\\b: si no et surten, no passa res, perquè estem aquí per millorar.",
+      "buit": "complet",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.8
+            }
+          },
+          "to": "be",
+          "sim": "4 de 5 o més, ben fetes"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "malament",
+          "sim": "Menys de 4 de 5"
+        }
+      ]
+    },
+    "be": {
+      "type": "say",
+      "text": "Molt bé! Aquest pas ja et surt.",
+      "options": [
+        {
+          "text": "Gràcies!",
+          "to": "seguent"
+        }
+      ]
+    },
+    "seguent": {
+      "type": "pla",
+      "pas": "seguent",
+      "text": "Provem el pas següent. Si alguna equació no et surt, és normal: encara no l'hem treballat.",
+      "buit": "consolida",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.8
+            }
+          },
+          "to": "beSeguent",
+          "sim": "4 de 5 o més, ben fetes"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "provat",
+          "sim": "Menys de 4 de 5"
+        }
+      ]
+    },
+    "beSeguent": {
+      "type": "say",
+      "text": "Fantàstic! Ja vas un pas per davant.",
+      "options": [
+        {
+          "text": "Gràcies!",
+          "to": "consolida"
+        }
+      ]
+    },
+    "provat": {
+      "type": "say",
+      "text": "Bon intent! Aquest pas el treballarem en un altre capítol.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "consolida"
+        }
+      ]
+    },
+    "consolida": {
+      "type": "pla",
+      "pas": "consolida",
+      "text": "Un full de repàs d'equacions: et servirà per no oblidar el que ja saps fer.",
+      "buit": "practica2",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "practica2",
+          "sim": "Full fet"
+        }
+      ]
+    },
+    "practica2": {
+      "type": "pla",
+      "pas": "practica",
+      "text": "Encara tenim temps: una altra tanda del teu pas.",
+      "buit": "tancament",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "tancament",
+          "sim": "Tanda feta"
+        }
+      ]
+    },
+    "malament": {
+      "type": "say",
+      "text": "Aquesta tanda t'ha costat. Mirem com es resol una equació d'aquest pas.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "reveure"
+        }
+      ]
+    },
+    "reveure": {
+      "type": "pla",
+      "pas": "reveure",
+      "text": "Mira com es resol, amb calma. Fixa't en cada pas.",
+      "buit": "repeteix",
+      "results": [
+        {
+          "when": {
+            "answer": "fet"
+          },
+          "to": "repeteix",
+          "sim": "Ja ho he vist"
+        },
+        {
+          "when": {
+            "answer": "no"
+          },
+          "to": "repeteix",
+          "sim": "No ho he pogut veure"
+        }
+      ]
+    },
+    "repeteix": {
+      "type": "pla",
+      "pas": "practica",
+      "text": "Ara torna-ho a provar.",
+      "buit": "deixem",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.8
+            }
+          },
+          "to": "be",
+          "sim": "4 de 5 o més, ben fetes"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "deixem",
+          "sim": "Menys de 4 de 5"
+        }
+      ]
+    },
+    "deixem": {
+      "type": "say",
+      "text": "Ho deixem per avui. A la propera sessió hi tornarem, i segur que et sortirà millor.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament",
+          "effects": {
+            "tomorrow": "les equacions on t'has encallat avui"
+          }
+        }
+      ]
+    },
+    "complet": {
+      "type": "say",
+      "text": "Ja domines tots els passos d'aquesta temporada! Ben aviat farem la prova final.",
+      "simple": "Ja domines tot el que treballàvem en aquest tema! Ben aviat farem la prova final.",
+      "options": [
+        {
+          "text": "Que bé!",
+          "to": "tancament"
+        }
+      ]
+    },
+    "obert": {
+      "type": "choose",
+      "text": "Ho tinc apuntat. Vols practicar-ho una mica més ara, o ho deixem per a la propera sessió?",
+      "options": [
+        {
+          "text": "Practiquem-ho",
+          "to": "@activitat"
+        },
+        {
+          "text": "Ho deixem aquí",
+          "to": "tancament"
+        }
+      ]
+    },
+    "pocs": {
+      "type": "choose",
+      "text": "No puc saber com t'ha anat perquè has fet pocs exercicis. En pots fer algun més?",
+      "options": [
+        {
+          "text": "Sí, en faig més",
+          "to": "@activitat"
+        },
+        {
+          "text": "No, ho deixem per a la propera sessió",
+          "to": "tancament"
+        }
+      ]
+    },
+    "tancament": {
+      "type": "choose",
+      "text": "Ja has acabat la sessió d'avui. Com creus que t'ha anat?",
+      "options": [
+        {
+          "text": "M'ha anat bé, la veritat",
+          "to": "fi",
+          "effects": {
+            "feeling": "be"
+          }
+        },
+        {
+          "text": "Bastant bé, però m'he bloquejat en algun moment",
+          "to": "fi",
+          "effects": {
+            "feeling": "encallat"
+          }
+        },
+        {
+          "text": "Ho he trobat massa difícil",
+          "to": "fi",
+          "effects": {
+            "feeling": "dificil"
+          }
+        },
+        {
+          "text": "Necessito uns altres reptes, perquè aquests són massa fàcils per a mi",
+          "to": "fi",
+          "apart": true,
+          "effects": {
+            "challenge": "up",
+            "feeling": "facil"
+          }
+        }
+      ]
+    },
+    "fi": {
+      "type": "end",
+      "text": "Gràcies! Ho tinc tot apuntat. La propera sessió treballarem {dema}."
+    }
+  }
+}

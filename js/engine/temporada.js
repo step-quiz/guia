@@ -28,6 +28,11 @@
  *                                                    { estat: "nou" | "tall" | "no", n, de } (null: nothing to say)
  *   capitolDe(temporada, day)              → { n, de } | null   the chapter of a day, for the screen (n 0: chapter 0)
  *   repren(model, day)                     → model   after a stop (A6) the student goes on: the 14 days count again
+ *   nivellActual(model, escala)            → n       the level a chapter works on: the first one not yet known
+ *                                                    (above the starting level and every level mastered); > maxim: all
+ *   planifica(model, pas, escala, R)       → plan | null   the activity of a step of the chapter's plan (page version 32,
+ *                                                    David's review «Pla del capítol»): { resource, nivell, skills,
+ *                                                    label, minutes, returns }; null when that step has nothing to offer
  *   compta(minuts, activitats)             → bool    whether a session is a chapter
  *   aturada(temporada, day)                → bool    ≥ DIES_ATURADA days without a chapter (A6: Maryam asks)
  *   cursEscolarDe(day)                     → "2026-27"
@@ -175,6 +180,63 @@ export function capitolDe(t, day) {
   if (!t.capitols || !t.zero || t.zero.day === day) return { n: 0, de: t.capitols };
   const i = t.fets.findIndex((c) => c.day === day);
   return { n: i >= 0 ? i + 1 : Math.min(t.fets.length + 1, t.capitols), de: t.capitols };
+}
+
+export function nivellActual(model, escala) {
+  const t = model.temporada;
+  return Math.max((t && t.nivellInicial) || 0, nivellConegut(model, escala)) + 1;
+}
+
+/** Whether a resource was done in this season (since its first day), today included. */
+function fet(model, resource) {
+  const des = (model.temporada && model.temporada.inici) || "";
+  const totes = (model.sessions || []).filter((s) => s.day >= des).flatMap((s) => s.done || []);
+  if (model.avui && !model.avui.fi) totes.push(...(model.avui.done || []));
+  return totes.some((d) => d.resource === resource);
+}
+
+/** The sets of questions done today (resources that return): 15 minutes → 1, 30 → 2, 45 → 3 (P5). */
+function tandesAvui(model, R) {
+  return ((model.avui && model.avui.done) || []).filter((d) => R && R.get(d.resource) && R.get(d.resource).returns).length;
+}
+
+/**
+ * The steps of a chapter (content/dialogs/capitol.json, nodes of type "pla"):
+ *   resolucio  «Mira com es resol» of the level, only the first time the level is worked on (P3)
+ *   reveure    «Mira com es resol» of the level, again (after a set that went badly, P4)
+ *   practica   a set of the level (P1)
+ *   seguent    a set of the next level (after a set that went well, P4)
+ *   consolida  the topic's review worksheet, once a season, from level `desDe` on, in sessions of `minuts` (P8)
+ * Sets of questions are limited by the minutes chosen today: one per 15 minutes (P5).
+ */
+export function planifica(model, pas, escala, R) {
+  const t = model.temporada;
+  if (!t || !escala || !R) return null;
+  const n = nivellActual(model, escala);
+  const nivell = escala.nivells.find((l) => l.n === n);
+  const limit = Math.max(1, Math.floor(((model.avui && model.avui.minutes) || 15) / 15));
+  const tanda = () => tandesAvui(model, R) < limit;
+  const pla = (id, nv, skills) => {
+    const r = R.get(id);
+    if (!r) return null;
+    return { resource: id, nivell: nv, skills: skills || r.skills, label: r.label || id, minutes: r.minutes, returns: !!r.returns, purpose: r.returns ? "practice" : "explain" };
+  };
+  if (pas === "resolucio" || pas === "reveure") {
+    if (!nivell || !nivell.resolucio) return null;
+    if (pas === "resolucio" && (fet(model, nivell.resolucio) || nivell.skills.some((s) => model.skills[s] && (model.skills[s].ev || []).length))) return null;
+    return pla(nivell.resolucio, n, nivell.skills);
+  }
+  if (pas === "practica") return nivell && nivell.practica && tanda() ? pla(nivell.practica, n, nivell.skills) : null;
+  if (pas === "seguent") {
+    const l2 = escala.nivells.find((l) => l.n === n + 1);
+    return l2 && l2.practica && tanda() ? pla(l2.practica, n + 1, l2.skills) : null;
+  }
+  if (pas === "consolida") {
+    const c = escala.consolida;
+    if (!c || n < c.desDe || ((model.avui && model.avui.minutes) || 0) < c.minuts || fet(model, c.recurs) || !tanda()) return null;
+    return pla(c.recurs, n);
+  }
+  throw new Error(`temporada: pas desconegut ${pas}`);
 }
 
 export function repren(model, day) {

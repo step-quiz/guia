@@ -37,6 +37,8 @@ for (const r of R) {
   // Fewer questions than «minim» say too little (decision C2); only where the student chooses how many to do.
   if ("minim" in r && !(r.returns && Number.isInteger(r.minim) && r.minim >= 1 && r.minim <= 20)) fail("«minim» must be 1–20, and only on a resource that returns");
   if (typeof r.verified !== "string" || !r.verified.trim()) fail("say in «verified» what was checked in the sibling's code");
+  // the label the chapters' plan shows (page version 32): «uns N minuts» = minutes, as in the dialogs
+  if ("label" in r && !(typeof r.label === "string" && new RegExp(`uns ${r.minutes} minuts`).test(r.label))) fail(`the label must say «uns ${r.minutes} minuts»`);
 }
 
 if (!(Number.isInteger(CAT.pausaConversa) && CAT.pausaConversa >= 1 && CAT.pausaConversa <= 30)) errors.push("pausaConversa (the scale of Maryam's own page) must be 1–30 minutes");

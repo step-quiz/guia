@@ -16,6 +16,16 @@ check("content/temes.json: nivells 0..n seguits, destreses que existeixen", () =
     for (const l of t.nivells) for (const s of l.skills) assert.ok(skills.has(s), `${t.id}: ${s} no és al graf`);
   }
 });
+check("content/temes.json: cada nivell amb les seves activitats (el pla del capítol)", () => {
+  const R = new Map(JSON.parse(fs.readFileSync(new URL("../content/resources.json", import.meta.url), "utf8")).resources.map((r) => [r.id, r]));
+  for (const t of temes) {
+    for (const l of t.nivells.filter((l) => l.n > 0)) {
+      assert.ok(R.has(l.practica) && R.get(l.practica).returns && R.get(l.practica).label, `${t.id} ${l.n}: practica que torna, amb etiqueta`);
+      if (l.resolucio) assert.ok(R.has(l.resolucio) && !R.get(l.resolucio).returns && R.get(l.resolucio).label, `${t.id} ${l.n}: resolucio sense tornada`);
+    }
+    if (t.consolida) assert.ok(R.has(t.consolida.recurs) && R.get(t.consolida.recurs).returns && R.get(t.consolida.recurs).label, `${t.id}: consolida`);
+  }
+});
 const eq = temes.find((t) => t.id === "equacions");
 const domina = (m, ids) => { for (const id of ids) m.skills[id] = { st: "mastered", ev: [], errs: {} }; return m; };
 

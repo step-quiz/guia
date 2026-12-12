@@ -30,7 +30,23 @@
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
 import { aplica, copia, skill } from "./model.js";
-import { aturada, comenca, cursEscolarDe, durada, fixaInicial, minutsSessio, nivellDeProva, recomana, repren, tanca, tancaSessio } from "./temporada.js";
+import { aturada, comenca, cursEscolarDe, durada, fixaInicial, minutsSessio, nivellDeProva, planifica, recomana, repren, tanca, tancaSessio } from "./temporada.js";
+
+/** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
+export function triaDialeg(Ds, model, day) {
+  const t = model.temporada;
+  const cap = Ds.capitol && t && t.capitols && cursEscolarDe(t.inici) === cursEscolarDe(day);
+  return cap ? Ds.capitol : Ds["primer-dia"] || Object.values(Ds)[0];
+}
+
+/** The activity of an activity node, or the one the plan chose for a "pla" node (model.convo.pla); else null. */
+export function activitat(D, model) {
+  const n = D.nodes[model.convo && model.convo.node];
+  if (!n) return null;
+  if (n.type === "activity") return n.activity;
+  if (n.type === "pla") return model.convo.pla || null;
+  return null;
+}
 
 /** effects.temporada (see above), applied after the other effects. */
 function temporada(m, e, ctx) {
@@ -72,11 +88,26 @@ const node = (D, model) => {
 function ves(D, model, to, ctx) {
   if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
   const m = copia(model);
+  // A "pla" node (the chapters): the plan chooses its activity now; with nothing to offer, on to its «buit».
+  if (m.convo) delete m.convo.pla;
+  for (let k = 0; D.nodes[to] && D.nodes[to].type === "pla"; k++) {
+    if (k > 20) throw new Error("conversa: massa torns «pla» seguits sense activitat");
+    const escala = ctx && ctx.temes && m.temporada && ctx.temes.get(m.temporada.tema);
+    const p = planifica(m, D.nodes[to].pas, escala, ctx && ctx.R);
+    if (p) {
+      m.convo.pla = p;
+      break;
+    }
+    to = D.nodes[to].buit;
+    if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
+  }
   const t = D.nodes[to];
-  if (t.type === "activity" && m.avui && m.avui.minutes && (m.avui.usats || 0) + t.activity.minutes > m.avui.minutes) {
+  const act = t.type === "activity" ? t.activity : t.type === "pla" ? m.convo.pla : null;
+  if (act && m.avui && m.avui.minutes && (m.avui.usats || 0) + act.minutes > m.avui.minutes) {
     const nt = D.defaults.noTime;
     if (!m.dema) m.dema = nt.tomorrow;
     to = nt.to;
+    delete m.convo.pla;
   }
   m.convo.node = to;
   m.convo.path.push(to);
@@ -128,10 +159,12 @@ export function torn(D, R, model) {
   const n = node(D, model);
   const id = model.convo.node;
   if (n.type === "end") return { t: "end", node: id, text: textFinal(D, model, diu(model, n)) };
-  if (n.type === "activity") {
-    const r = R.get(n.activity.resource);
-    if (!r) throw new Error(`conversa: recurs desconegut ${n.activity.resource}`);
-    const { label, minutes, purpose, resource } = n.activity;
+  if (n.type === "activity" || n.type === "pla") {
+    const a = activitat(D, model);
+    if (!a) throw new Error(`conversa: el torn ${id} no té cap activitat`);
+    const r = R.get(a.resource);
+    if (!r) throw new Error(`conversa: recurs desconegut ${a.resource}`);
+    const { label, minutes, purpose, resource } = a;
     return { t: "activity", node: id, text: diu(model, n), label, minutes, purpose, resource, url: r.url, returns: r.returns };
   }
   const intent = { t: n.type, node: id, text: diu(model, n), options: n.options.map((o) => ({ text: diu(model, o), apart: !!o.apart })) };
@@ -163,16 +196,15 @@ export function tria(D, model, i, ctx) {
 }
 
 export function obre(D, R, model, token) {
-  const n = node(D, model);
-  if (n.type !== "activity") throw new Error("conversa: aquest torn no és una activitat");
+  const a = activitat(D, model);
+  if (!a) throw new Error("conversa: aquest torn no és una activitat");
   const m = copia(model);
-  m.pending = { token, resource: n.activity.resource, node: model.convo.node };
+  m.pending = { token, resource: a.resource, node: model.convo.node };
   return m;
 }
 
 export function rebutja(D, model, ctx) {
-  const n = node(D, model);
-  if (n.type !== "activity") throw new Error("conversa: aquest torn no és una activitat");
+  if (!activitat(D, model)) throw new Error("conversa: aquest torn no és una activitat");
   const dec = D.defaults.decline;
   const m = copia(model);
   m.pending = null;
@@ -232,15 +264,16 @@ function comAraNo(D, m, ctx) {
 
 export function retorn(D, R, model, res, ctx) {
   const n = node(D, model);
-  if (n.type !== "activity") throw new Error("conversa: aquest torn no és una activitat");
+  const a = activitat(D, model);
+  if (!a) throw new Error("conversa: aquest torn no és una activitat");
   const id = model.convo.node;
-  const recurs = (R && R.get(n.activity.resource)) || {};
+  const recurs = (R && R.get(a.resource)) || {};
   let m = copia(model);
   m.pending = null;
   if (m.avui) {
-    m.avui.done.push({ resource: n.activity.resource, ...res });
+    m.avui.done.push({ resource: a.resource, ...res });
     // Today's chosen time (§5.2): what the activity really took when the sibling says so, else what it should take.
-    m.avui.usats = (m.avui.usats || 0) + (res.durada ? Math.ceil(res.durada / 60) : n.activity.minutes);
+    m.avui.usats = (m.avui.usats || 0) + (res.durada ? Math.ceil(res.durada / 60) : a.minutes);
   }
   let r = res;
   if (Array.isArray(res.preguntes)) {
@@ -262,7 +295,15 @@ export function retorn(D, R, model, res, ctx) {
   }
   const hit = n.results.find((x) => coincideix(x.when, r));
   if (hit) {
-    let e = res.font === "alumne" ? comHipotesi(hit.effects) : hit.effects;
+    let e = hit.effects;
+    // The chapters' plan (a "pla" node): a set of the level's questions is evidence on the level's skills, ok from
+    // 80 % well done (the rule of mastery), gap below; as with every result, a hypothesis if the student said it.
+    if (n.type === "pla" && a.returns && typeof r.score === "number" && (a.skills || []).length) {
+      const ev = { ...((e && e.ev) || {}) };
+      for (const s of a.skills) ev[s] = r.score >= 0.8 ? "ok" : "gap";
+      e = { ...(e || {}), ev };
+    }
+    if (res.font === "alumne") e = comHipotesi(e);
     // chapter 0 (§4.1): { zero: "prova" } takes the level the test reached
     if (e && e.temporada && e.temporada.zero === "prova") e = { ...e, temporada: { zero: Number.isInteger(r.nivell) ? r.nivell : 0 } };
     return ves(D, aplicaTot(m, e, ctx), hit.to, ctx);

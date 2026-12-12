@@ -235,7 +235,7 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
               tomorrow,                                   // plan used when no edge set one
               challengeUp },                              // appended to the plan after effect challenge: "up"
   nodes: { "<id>": {
-    type: "say" | "choose" | "self" | "activity" | "end",
+    type: "say" | "choose" | "self" | "activity" | "pla" | "end",
     text,                                   // Maryam's words; marks \n (line break), \b…\b (bold), \u…\u (underline),
                                             // \m…\m (maths on squared paper, span.quad; version 23);
                                             // in the end node, {dema} = tomorrow's plan
@@ -243,8 +243,17 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
     options: [{ text, to, apart?, report?, effects? }],   // say: 1; choose/self: 2–5; self: report ∈ domino/oblidat/no_entes/mai
     activity: { resource, label, minutes, purpose },   // activity only; resource = id in resources.json, which
                                                         // holds url and returns; label says «uns <minutes> minuts»
-    results: [{ when, to, sim, effects? }] } } }          // activity only; first match wins
+    results: [{ when, to, sim, effects? }],               // activity and pla only; first match wins
+    pas, buit } } }                         // pla only (page version 32): the step of the chapter's plan and where to
+                                            // go when it has nothing to offer
 ```
+
+A **`pla`** node (the chapters, `content/dialogs/capitol.json`, page version 32) has no activity of its own: when the
+conversation reaches it, `temporada.planifica(model, pas, escala, R)` chooses one from `content/temes.json` (each level
+names its `practica` and, if any, its `resolucio`; the topic its `consolida`), kept in `model.convo.pla`; with nothing
+to offer, the conversation goes on to `buit` (and on, while those are `pla` too). Its results branch on `answer`
+(`resolucio`, `reveure`: «Mira com es resol», no return) or `score` (a set of questions); a set of the plan is evidence
+on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the student only said how it went).
 
 - `when`: `{ score: { min } }` (the share of questions well done, §7.2; `{ score: { min: 0 } }` takes every return,
   so it can only be the last result, test), `{ code }` (holds when that code is among the most frequent of the
@@ -391,8 +400,20 @@ closed (`curs-nou`) and the talk starts at `D.startNewYear` (node `cursNou`, the
 with ≥ 14 days without a chapter starts at `D.startStopped` (node `aturada`): «Continuem» (`{ temporada: { repren:
 true } }`: the 14 days count from that day, `temporada.represa`) or «Prefereixo tornar a començar» (`triaTema`: the
 season is closed `no-acabada` and the next one starts, with its number: `{temporada}` in the node `temporada`).
-Still to do in step 4: the planner by level (today's activities chosen from the season's level; the first-day dialog
-still proposes its own).
+**The chapter's plan since page version 32** (David's review artifact «Mates-PRO · Pla del capítol», slug
+`e9118901-8885-4479-ac86-cc85550e11be`: P1–P8, P10, P11 yes, P9 no). A season under way of this school year talks with
+`content/dialogs/capitol.json` (`conversation.triaDialeg`; the first day, chapter 0 and a new school year keep
+`primer-dia`): «Continuem…» → the minutes → the plan. The level of the day is `nivellActual` = the first one above the
+starting level and every mastered level (P1; mastered = 80 % on two days, §5.1). A level never worked on starts with
+«Mira com es resol» (step-quiz.net `resolucio.html`, P3), then a set of the level; well done (≥ 4 of 5) → a set of the
+next level; badly → «Mira com es resol» again and a second set; badly again → the next session (P4). One set per 15
+minutes chosen (P5). Levels → activities (P6): 1 `equacions.html?nivell=1&formes=un-pas`, 2 `&formes=dos-passos`
+(operacions ZIP «OPERACIONS-formes», guia mode only), 3 `nivell=2`, 4 `nivell=3`, 5 `nivell=4`, 6 repàs full 5
+problemes; step-quiz.net's own mix of earlier levels is kept (P7, «barreja»). From level 5, in sessions of 30 minutes
+or more, once a season: the repàs full 5 worksheet (P8). Every level mastered → «Ja domines tots els passos…» (P11;
+the final test is step 5). The aturada turn lives in `capitol.json`; «Prefereixo tornar a començar» closes the season
+and the next session starts the new one at chapter 0 (`primer-dia`, `startSeason`). No error-specific advice in the
+chapters (P9: no).
 
 Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`). Steps: 1, the model and the engine (page
 version 25, nothing visible); 2, profile, vocabulary and start of season (topic, chapter 0 with a provisional test);

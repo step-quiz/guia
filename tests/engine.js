@@ -89,21 +89,31 @@ module.exports = (async () => {
     assert.strictEqual(m.convo.node, D.defaults.decline.to);
     assert.strictEqual(m.dema, D.defaults.decline.tomorrow);
   });
-  check("la sèrie (pas 4): un capítol en acabar, el director's cut, la temporada aturada i el curs nou", () => {
-    const T = { day: "2026-12-10", temes, R, pausaConversa: 3 };
+  const DC = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "dialogs", "capitol.json"), "utf8"));
+  const DS = { "primer-dia": D, capitol: DC };
+  // a season under way: 3r, level test up to level 2, 9 chapters (the first day, primer-dia)
+  const ambTemporada = (T) => {
     let m = C.inicia(D, nouModel(), T);
     for (const i of [0, 0, 1, 0]) m = C.tria(D, m, i, T); // inici, 3r, sense calculadora, Equacions
     assert.match(C.torn(D, R, m).text, /temporada 1/, "{temporada}");
     m = C.tria(D, m, 0, T);
     m = C.retorn(D, R, C.obre(D, R, m, "T"), { preguntes: prova(2) }, T);
-    m = C.tria(D, m, 1, T); // 9 capítols
+    return C.tria(D, m, 1, T); // 9 capítols
+  };
+  const tandaDe = (n, bones) => ({ preguntes: Array.from({ length: n }, (_, i) => ({ bona: i < bones, codis: [] })), visible: 480, pauses: [] });
+  check("la sèrie (pas 4): un capítol en acabar, el director's cut, la temporada aturada i el curs nou", () => {
+    const T = { day: "2026-12-10", temes, R, pausaConversa: 3 };
+    let m = ambTemporada(T);
     const sessio = (dia, minuts) => {
       const ctx2 = { ...T, day: dia };
-      let x = C.inicia(D, m, ctx2);
+      const DD = C.triaDialeg(DS, m, dia);
+      let x = C.inicia(DD, m, ctx2);
       x.avui.done.push({ resource: "op.equacions.n1", visible: minuts * 60, pauses: [] });
-      return C.tria(D, at(x, "tancament"), 0, ctx2);
+      x = { ...x, convo: { dialog: DD.id, node: "tancament", path: ["tancament"] } };
+      return C.tria(DD, x, 0, ctx2);
     };
-    assert.strictEqual(C.inicia(D, m, { ...T, day: "2026-12-11" }).convo.node, "continua");
+    assert.strictEqual(C.triaDialeg(DS, m, "2026-12-11").id, "capitol", "amb la temporada en marxa, el diàleg dels capítols");
+    assert.strictEqual(C.inicia(DC, m, { ...T, day: "2026-12-11" }).convo.node, "hola");
     m = sessio("2026-12-11", 20);
     assert.deepStrictEqual([m.convo.node, m.avui.capitol, m.temporada.fets.length], ["fi", { estat: "nou", n: 1, de: 9 }, 1]);
     assert.ok(m.sessions[m.sessions.length - 1].minutsActius >= 20);
@@ -112,17 +122,92 @@ module.exports = (async () => {
     m = sessio("2026-12-14", 5);
     assert.deepStrictEqual(m.avui.capitol, { estat: "no", n: 2, de: 9 }, "massa curta");
     // 14 dies sense capítol: la Maryam pregunta; «Continuem» torna a comptar els dies
-    const at29 = C.inicia(D, m, { ...T, day: "2026-12-29" });
+    const d29 = { ...T, day: "2026-12-29" };
+    const at29 = C.inicia(DC, m, d29);
     assert.strictEqual(at29.convo.node, "aturada");
-    const segueix = C.tria(D, at29, 0, { ...T, day: "2026-12-29" });
+    const segueix = C.tria(DC, at29, 0, d29);
     assert.deepStrictEqual([segueix.convo.node, segueix.temporada.represa], ["temps", "2026-12-29"]);
-    assert.strictEqual(C.inicia(D, segueix, { ...T, day: "2026-12-30" }).convo.node, "continua");
-    const torna = C.tria(D, C.tria(D, at29, 1, { ...T, day: "2026-12-29" }), 0, { ...T, day: "2026-12-29" });
-    assert.deepStrictEqual([torna.temporada.n, torna.historial[0].estat], [2, "no-acabada"], "tornar a començar: la temporada 2");
-    assert.match(C.torn(D, R, torna).text, /temporada 2/);
+    assert.strictEqual(C.inicia(DC, segueix, { ...T, day: "2026-12-30" }).convo.node, "hola");
+    const torna = C.tria(DC, at29, 1, d29);
+    assert.deepStrictEqual([torna.convo.node, torna.temporada.n, torna.temporada.capitols, torna.historial[0].estat], ["reinici", 2, null, "no-acabada"], "tornar a començar: la temporada 2");
+    assert.match(C.torn(DC, R, torna).text, /temporada 2/);
+    assert.strictEqual(C.triaDialeg(DS, torna, "2026-12-29").id, "primer-dia", "la temporada 2 comença pel capítol 0");
+    assert.strictEqual(C.inicia(D, torna, d29).convo.node, "temporada");
     // un curs nou tanca la temporada
+    assert.strictEqual(C.triaDialeg(DS, m, "2027-09-14").id, "primer-dia");
     const nou = C.inicia(D, m, { ...T, day: "2027-09-14" });
     assert.deepStrictEqual([nou.convo.node, nou.temporada, nou.historial[0].estat], ["cursNou", null, "curs-nou"]);
+  });
+  check("el pla del capítol (pas 4b): el nivell que toca, «Mira com es resol», el pas següent i el temps", () => {
+    const T = { day: "2026-12-10", temes, R, pausaConversa: 3 };
+    const m0 = ambTemporada(T); // nivell inicial 2: toca el 3 (la x als dos costats)
+    const dia = { ...T, day: "2026-12-11" };
+    const comenca = (m, minuts) => C.tria(DC, C.tria(DC, C.inicia(DC, m, dia), 0, dia), [15, 30, 45].indexOf(minuts), dia);
+    let m = comenca(m0, 30);
+    let it = C.torn(DC, R, m);
+    assert.deepStrictEqual([m.convo.node, it.resource, it.returns], ["veure", "op.resolucio.equacions2", false], "un nivell nou: primer, com es resol");
+    m = C.retorn(DC, R, C.obre(DC, R, m, "T"), { answer: "fet" }, dia);
+    it = C.torn(DC, R, m);
+    assert.deepStrictEqual([m.convo.node, it.resource, it.label], ["practica", "op.equacions.n2", "Equacions amb la x als dos costats · 5 equacions · uns 8 minuts"]);
+    const be = C.retorn(DC, R, C.obre(DC, R, m, "T"), tandaDe(5, 4), dia);
+    assert.deepStrictEqual([be.convo.node, be.skills["alg.eq1.dos-membres"].ev.map((e) => e.r)], ["be", ["ok"]], "4 de 5: evidència ok sobre les destreses del nivell");
+    const seg = C.tria(DC, be, 0, dia);
+    assert.deepStrictEqual([seg.convo.node, C.torn(DC, R, seg).resource], ["seguent", "op.equacions.n3"], "després, el pas següent");
+    const fet2 = C.retorn(DC, R, C.obre(DC, R, seg, "T"), tandaDe(5, 2), dia);
+    assert.strictEqual(fet2.convo.node, "provat");
+    assert.strictEqual(C.tria(DC, fet2, 0, dia).convo.node, "tancament", "30 minuts: dues tandes i prou (sense full de repàs: encara no és al nivell 5)");
+    // malament: com es resol una altra vegada, i una segona tanda; si tampoc, ho deixem
+    const mal = C.retorn(DC, R, C.obre(DC, R, m, "T"), tandaDe(5, 2), dia);
+    assert.deepStrictEqual([mal.convo.node, mal.skills["alg.eq1.dos-membres"].ev.map((e) => e.r)], ["malament", ["gap"]]);
+    let x = C.tria(DC, mal, 0, dia);
+    assert.deepStrictEqual([x.convo.node, C.torn(DC, R, x).resource], ["reveure", "op.resolucio.equacions2"]);
+    x = C.retorn(DC, R, C.obre(DC, R, x, "T"), { answer: "fet" }, dia);
+    assert.deepStrictEqual([x.convo.node, C.torn(DC, R, x).resource], ["repeteix", "op.equacions.n2"]);
+    x = C.retorn(DC, R, C.obre(DC, R, x, "T"), tandaDe(5, 1), dia);
+    assert.strictEqual(x.convo.node, "deixem");
+    assert.strictEqual(C.tria(DC, x, 0, dia).dema, "les equacions on t'has encallat avui");
+    // 15 minuts: una sola tanda; el nivell ja vist: sense «Mira com es resol»
+    let q = comenca(be, 15);
+    assert.strictEqual(q.convo.node, "practica", "ja l'ha treballat: directament a practicar");
+    q = C.retorn(DC, R, C.obre(DC, R, q, "T"), tandaDe(5, 5), dia);
+    assert.strictEqual(C.tria(DC, q, 0, dia).convo.node, "tancament", "15 minuts: una tanda");
+    // el nivell 5 dominat a mitges: a partir del 5, el full de repàs en sessions de 30 o més, un cop per temporada
+    const alt = { ...be, temporada: { ...be.temporada, nivellInicial: 4 } };
+    let r = comenca(alt, 45);
+    assert.strictEqual(C.torn(DC, R, r).resource, "op.resolucio.equacions4");
+    r = C.retorn(DC, R, C.obre(DC, R, r, "T"), { answer: "no" }, dia);
+    r = C.retorn(DC, R, C.obre(DC, R, r, "T"), tandaDe(5, 5), dia);
+    r = C.tria(DC, r, 0, dia);
+    assert.deepStrictEqual([r.convo.node, C.torn(DC, R, r).resource], ["seguent", "repas.full5.problemes"], "després del 5, els problemes");
+    r = C.tria(DC, C.retorn(DC, R, C.obre(DC, R, r, "T"), tandaDe(10, 9), dia), 0, dia);
+    assert.deepStrictEqual([r.convo.node, C.torn(DC, R, r).resource], ["consolida", "repas.full5.primer_grau"]);
+    // tots els nivells dominats: la temporada ja està feta (P11)
+    const tot = { ...be, temporada: { ...be.temporada, nivellInicial: 6 } };
+    assert.strictEqual(comenca(tot, 30).convo.node, "complet");
+  });
+  check("capítols a l'atzar: 200 alumnes, 25 sessions cadascun, sense errors i sempre fins al final", () => {
+    let llavor = 7;
+    const atzar = (n) => { llavor = (llavor * 1103515245 + 12345) % 2147483648; return llavor % n; };
+    for (let a = 0; a < 200; a++) {
+      let m = ambTemporada({ day: "2026-12-10", temes, R, pausaConversa: 3 });
+      if (atzar(2)) m = { ...m, temporada: { ...m.temporada, nivellInicial: atzar(6) } };
+      for (let s = 0; s < 25; s++) {
+        const dia = { day: `2027-01-${String(1 + s).padStart(2, "0")}`, temes, R, pausaConversa: 3 };
+        const DD = C.triaDialeg(DS, m, dia.day);
+        m = C.inicia(DD, m, dia);
+        for (let pas = 0; pas < 60; pas++) {
+          const it = C.torn(DD, R, m);
+          if (it.t === "end") break;
+          if (it.t === "activity") {
+            if (atzar(10) === 0) { m = C.rebutja(DD, m, dia); continue; }
+            m = C.obre(DD, R, m, "T");
+            m = C.retorn(DD, R, m, it.returns ? (atzar(8) === 0 ? { score: [1, 0.8, 0.4][atzar(3)], font: "alumne" } : tandaDe(5, atzar(6))) : { answer: atzar(2) ? "fet" : "no" }, dia);
+          } else m = C.tria(DD, m, atzar(it.options.length), dia);
+          if (pas === 59) throw new Error(`alumne ${a}, sessió ${s}: no s'acaba (${m.convo.node})`);
+        }
+        if (!m.temporada) break; // tornar a començar: la propera, el capítol 0 (primer-dia)
+      }
+    }
   });
   check("perfil, temps i calibratge", () => {
     let m = C.inicia(D, nouModel(), ctx);

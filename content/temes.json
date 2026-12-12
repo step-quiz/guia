@@ -1,19 +1,76 @@
 {
-  "note": "Topics (seasons) Maryam offers: each one is a ladder of levels over skills of content/skills.json (ARCHITECTURE.md §4.1; David, 2026-12-11, B1). Levels are internal: the teacher sees them, the student only sees relative signs of improvement. Level 0 = the prerequisites. A topic is offered to a course only if every level has activities (D1). 4t uses the 3r ladder until step-quiz.net has 2nd-degree equations.",
+  "note": "Topics (seasons) Maryam offers: each one is a ladder of levels over skills of content/skills.json (ARCHITECTURE.md §4.1; David, 2026-12-11, B1). Levels are internal: the teacher sees them, the student only sees relative signs of improvement. Level 0 = the prerequisites. A topic is offered to a course only if every level has activities (D1). 4t uses the 3r ladder until step-quiz.net has 2nd-degree equations. Each level ≥ 1 names its activities for the chapters' plan (page version 32, David 2026-12-12): `practica` (a set of questions that returns) and, if there is one, `resolucio` («Mira com es resol», step-quiz.net/resolucio.html, no return). `consolida`: a review worksheet once level `desDe` is reached, in sessions of `minuts` or more, once a season.",
   "temes": [
     {
       "id": "equacions",
       "titol": "Equacions",
-      "cursos": ["3eso", "4eso"],
+      "cursos": [
+        "3eso",
+        "4eso"
+      ],
       "nivells": [
-        { "n": 0, "skills": ["ent.suma-resta", "ent.mult-div", "alg.traduir", "alg.reduir"] },
-        { "n": 1, "skills": ["alg.eq1.un-pas"] },
-        { "n": 2, "skills": ["alg.eq1.dos-passos"] },
-        { "n": 3, "skills": ["alg.eq1.dos-membres"] },
-        { "n": 4, "skills": ["alg.eq1.parentesis"] },
-        { "n": 5, "skills": ["alg.eq1.denominadors"] },
-        { "n": 6, "skills": ["alg.eq1.problemes"] }
-      ]
+        {
+          "n": 0,
+          "skills": [
+            "ent.suma-resta",
+            "ent.mult-div",
+            "alg.traduir",
+            "alg.reduir"
+          ]
+        },
+        {
+          "n": 1,
+          "skills": [
+            "alg.eq1.un-pas"
+          ],
+          "practica": "op.equacions.un-pas",
+          "resolucio": "op.resolucio.equacions1"
+        },
+        {
+          "n": 2,
+          "skills": [
+            "alg.eq1.dos-passos"
+          ],
+          "practica": "op.equacions.dos-passos",
+          "resolucio": "op.resolucio.equacions1"
+        },
+        {
+          "n": 3,
+          "skills": [
+            "alg.eq1.dos-membres"
+          ],
+          "practica": "op.equacions.n2",
+          "resolucio": "op.resolucio.equacions2"
+        },
+        {
+          "n": 4,
+          "skills": [
+            "alg.eq1.parentesis"
+          ],
+          "practica": "op.equacions.n3",
+          "resolucio": "op.resolucio.equacions3"
+        },
+        {
+          "n": 5,
+          "skills": [
+            "alg.eq1.denominadors"
+          ],
+          "practica": "op.equacions.n4",
+          "resolucio": "op.resolucio.equacions4"
+        },
+        {
+          "n": 6,
+          "skills": [
+            "alg.eq1.problemes"
+          ],
+          "practica": "repas.full5.problemes"
+        }
+      ],
+      "consolida": {
+        "recurs": "repas.full5.primer_grau",
+        "desDe": 5,
+        "minuts": 30
+      }
     }
   ]
 }

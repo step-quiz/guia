@@ -37,14 +37,21 @@ export function catalogue(skills, errors, dialogs) {
   if (errors.length > 127) throw new Error("codi: hi caben 127 codis d'error; cal una versió nova del codi");
   const plans = [];
   const add = (t) => { if (t && !plans.includes(t)) plans.push(t); };
-  for (const D of dialogs) {
+  const plansDe = (D) => {
     const d = D.defaults || {};
     add(d.decline && d.decline.tomorrow); add(d.noMatch && d.noMatch.tomorrow); add(d.tomorrow);
     for (const n of Object.values(D.nodes))
       for (const e of (n.options || []).concat(n.results || [])) add(e.effects && e.effects.tomorrow);
+  };
+  // Plans added after codes were already in students' hands go last, so that old codes keep their plan: the first
+  // dialog's, then its noTime plan (added later), then every other dialog's (capitol.json, page version 32).
+  const [primer, ...altres] = dialogs;
+  if (primer) plansDe(primer);
+  if (primer) add(primer.defaults && primer.defaults.noTime && primer.defaults.noTime.tomorrow);
+  for (const D of altres) {
+    plansDe(D);
+    add(D.defaults && D.defaults.noTime && D.defaults.noTime.tomorrow);
   }
-  // Plans added after codes were already in students' hands go last, so that old codes keep their plan.
-  for (const D of dialogs) add(D.defaults && D.defaults.noTime && D.defaults.noTime.tomorrow);
   if (plans.length > 255) throw new Error("codi: hi caben 255 plans; cal una versió nova del codi");
   return { skills: skills.slice(0, SKILLS_V1), errors, plans };
 }

@@ -4,7 +4,6 @@
   "start": "inici",
   "startSeason": "temporada",
   "startChapter": "continua",
-  "startStopped": "aturada",
   "startNewYear": "cursNou",
   "skills": [
     "alg.eq1.parentesis",
@@ -396,27 +395,6 @@
         {
           "text": "Som-hi",
           "to": "temps"
-        }
-      ]
-    },
-    "aturada": {
-      "type": "choose",
-      "text": "Fa dies que no fem cap capítol de la teva temporada d'equacions. Com ho vols fer?",
-      "simple": "Fa dies que no treballem les equacions. Com ho vols fer?",
-      "options": [
-        {
-          "text": "Continuem aquesta temporada",
-          "simple": "Continuem on ho vam deixar",
-          "to": "temps",
-          "effects": {
-            "temporada": {
-              "repren": true
-            }
-          }
-        },
-        {
-          "text": "Prefereixo tornar a començar",
-          "to": "triaTema"
         }
       ]
     },
