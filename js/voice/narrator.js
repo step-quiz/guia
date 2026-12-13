@@ -35,5 +35,5 @@ export const pla = (text) => String(text ?? "").replace(/\\[bum]/g, "").replace(
 
 /** A template with its {variables} filled in; the values are escaped, the template is trusted. */
 export function omple(plantilla, vars = {}) {
-  return String(plantilla).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? esc(vars[k]) : m));
+  return String(plantilla).replace(/\{(\w+)\}/g, (m, k) => (Object.hasOwn(vars, k) ? esc(vars[k]) : m));
 }

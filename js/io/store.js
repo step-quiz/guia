@@ -5,10 +5,33 @@
  *
  *   const st = creaStore(localStorage)   // the storage is passed in, so tests can use a fake one
  *   st.carrega()  → model | null          (null: nothing saved, unreadable, or from an unknown schema)
+ *   st.problema   → null | "trencat" | "nou"   after carrega: why it gave null although something was saved
  *   st.desa(model) → true | false         (false: the browser would not keep it; today still works)
  *   st.esborra()                          («Començar de nou»)
+ *
+ * What was saved and cannot be read is never lost by the next save (audit v39 B6): «trencat» (broken JSON, or a
+ * model whose frame is wrong: `usable`) is copied to "guia:v1:bak" before anything is written (once: an older copy
+ * is kept); «nou» (a schema newer than this page, e.g. after a
+ * deploy is rolled back) is not written over at all: `desa` refuses until the page knows that schema.
  */
+import { SCHEMA, nouModel } from "../engine/model.js?v=44";
+
 export const CLAU = "guia:v1";
+export const COPIA = CLAU + ":bak";
+
+/**
+ * Whether a saved model, over a blank one, has the frame every part of the page relies on (a model with
+ * `skills: null` made every load fall into the error view). Lenient on purpose, unlike the rich code's `modelValid`:
+ * work saved by older versions of this page must never be taken for broken, so only the containers are checked,
+ * not each question or activity inside them.
+ */
+const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+export function usable(m) {
+  return obj(m) && obj(m.profile) && typeof m.vocab === "string" && obj(m.goal) && obj(m.calib) &&
+    obj(m.skills) && Object.values(m.skills).every((s) => obj(s) && Array.isArray(s.ev) && obj(s.errs)) &&
+    Array.isArray(m.sessions) && m.sessions.every(obj) && Number.isInteger(m.nSessions) && Array.isArray(m.historial) &&
+    (m.temporada === null || obj(m.temporada)) && (m.avui === null || (obj(m.avui) && Array.isArray(m.avui.done || [])));
+}
 
 /** Older saved models are brought up to the current schema here. 1 → 2: the series (js/engine/temporada.js). */
 const MIGRACIONS = {
@@ -22,7 +45,7 @@ const MIGRACIONS = {
   }),
 };
 
-export function creaStore(storage, schema = 2) {
+export function creaStore(storage, schema = SCHEMA) {
   const fiable = (() => {
     try {
       const k = CLAU + ":prova";
@@ -33,24 +56,34 @@ export function creaStore(storage, schema = 2) {
       return false;
     }
   })();
-  return {
+  const st = {
     disponible: fiable,
+    problema: null,
     carrega() {
+      st.problema = null;
       if (!fiable) return null;
+      let raw;
       let m;
       try {
-        const raw = storage.getItem(CLAU);
+        raw = storage.getItem(CLAU);
         if (!raw) return null;
         m = JSON.parse(raw);
       } catch (e) {
+        return trencat(raw);
+      }
+      if (!m || typeof m !== "object" || Array.isArray(m)) return trencat(raw);
+      if (Number.isInteger(m.schema) && m.schema > schema) {
+        st.problema = "nou";
         return null;
       }
-      if (!m || typeof m !== "object") return null;
       while (m.schema !== schema && MIGRACIONS[m.schema]) m = MIGRACIONS[m.schema](m);
-      return m.schema === schema ? m : null;
+      if (m.schema !== schema) return trencat(raw);
+      // the shape every reader expects (a model with `skills: null` used to make every load fall into the error view)
+      if (!usable({ ...nouModel(), ...m })) return trencat(raw);
+      return m;
     },
     desa(model) {
-      if (!fiable) return false;
+      if (!fiable || st.problema === "nou") return false;
       try {
         storage.setItem(CLAU, JSON.stringify(model));
         return true;
@@ -59,6 +92,7 @@ export function creaStore(storage, schema = 2) {
       }
     },
     esborra() {
+      st.problema = null; // «Començar de nou» is the student's own choice: from now on this page writes again
       try {
         storage.removeItem(CLAU);
       } catch (e) {
@@ -66,4 +100,14 @@ export function creaStore(storage, schema = 2) {
       }
     },
   };
+  function trencat(raw) {
+    st.problema = "trencat";
+    try {
+      if (raw && storage.getItem(COPIA) === null) storage.setItem(COPIA, raw);
+    } catch (e) {
+      /* no room for the copy either: nothing more can be done */
+    }
+    return null;
+  }
+  return st;
 }

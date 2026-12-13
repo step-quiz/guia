@@ -58,7 +58,7 @@ module.exports = (async () => {
     { tipus: "exits", estetica: "esports", curs: "2026-27", nomError: "passar a l'altre costat <b>", exits: { aconseguits: [{ tipus: "forca", n: 3 }, { tipus: "victoria", n: 9 }, { tipus: "superacio", codi: "X" }, { tipus: "esforc", min: 37, max: 12 }], objectiu: { tipus: "objectiu", fet: 3, total: 5 } } },
     { tipus: "exits", estetica: "videojocs", exits: { aconseguits: [], objectiu: { tipus: "objectiu", fet: 0, total: 3 } } },
     { tipus: "entraCodi" },
-    ...["curt", "lletres", "versio", "illegible", "equivocat"].map((error) => ({ tipus: "entraCodi", error, valor: "abc\"<" })),
+    ...["versio", "illegible"].map((error) => ({ tipus: "entraCodi", error, valor: "abc\"<" })),
     { tipus: "benvinguda", dema: "les equacions <amb> parèntesis" },
     { tipus: "benvinguda", dema: null },
     { tipus: "segur" },
@@ -67,6 +67,11 @@ module.exports = (async () => {
     { tipus: "altra", retorn: true },
     { tipus: "altra", retorn: false },
   ];
+  check("rel de l'enllaç a l'activitat: opener només si torna un resultat (auditoria v39 D5)", () => {
+    const fes = (returns) => vistaHTML({ tipus: "activitat", text: "x", label: "Llibre", href: "https://llibre.step-quiz.net/", returns, enrere: false });
+    assert.ok(fes(false).includes('rel="noopener"') && !fes(false).includes('rel="opener"'), "un recurs que no torna res");
+    assert.ok(fes(true).includes('rel="opener"'), "un recurs que torna un resultat");
+  });
   check("vistes", () => {
     for (const v of VISTES) {
       const h = vistaHTML(v);
@@ -88,7 +93,7 @@ module.exports = (async () => {
   check("plantilles", () => {
     const fonts = ["js/ui/screen.js", "js/app.js"].map((f) => read(f)).join("\n");
     const usades = new Set([...fonts.matchAll(/tx\("(\w+)"\s*[,)]/g), ...fonts.matchAll(/\bT\.(\w+)/g)].map((m) => m[1]));
-    for (const e of ["curt", "lletres", "versio", "illegible", "equivocat"]) usades.add("codi_" + e); // tx("codi_" + error)
+    for (const e of ["versio", "illegible"]) usades.add("codi_" + e); // tx("codi_" + error)
     for (const [id] of COLORS) usades.add("color_" + id); // T["color_" + id] (js/app.js, the swatches)
     for (const t of ["forca", "victoria", "superacio", "esforc", "objectiu"]) usades.add("ex_" + t); // T["ex_" + tipus]
     for (const id of ["escenari", "cinema", "magia", "esports", "manga", "videojocs"]) { usades.add("est_" + id); if (id !== "manga") usades.add("sub_" + id); } // manga has no subtitle
@@ -147,18 +152,20 @@ module.exports = (async () => {
   });
   // Version 38 (audit C4): no import map any more (every import names its version itself, so the map never matched
   // anything); every module of the page is still preloaded at once (no waterfall of requests).
+  // The modules of the page = what js/app.js imports, and what those import, and so on (page version 44: not every
+  // file under js/, since the upload workflow never deletes a file, so one no longer used may stay a while).
   check("cap mapa d'importacions; modulepreload: tots els mòduls de la pàgina, amb la versió d'ara", () => {
     const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
     const an = fs.readFileSync(path.join(ROOT, "analitzador.html"), "utf8");
     assert.ok(!/type="importmap"/.test(html) && !/type="importmap"/.test(an), "sobra un mapa d'importacions");
     const tots = [];
-    const recorre = (d) => {
-      for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
-        const r = d + "/" + f.name;
-        if (f.isDirectory()) { if (r !== "js/analisi") recorre(r); } else if (f.name.endsWith(".js")) tots.push(r);
-      }
+    const segueix = (f) => {
+      if (tots.includes(f)) return;
+      tots.push(f);
+      const src = fs.readFileSync(path.join(ROOT, f), "utf8");
+      for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"'?]+)/g)) segueix(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
     };
-    recorre("js");
+    segueix("js/app.js");
     const pre = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
     assert.deepEqual(pre.slice().sort(), tots.map((f) => `/${f}?v=${VERSIO}`).sort(), "modulepreload ≠ els mòduls de js/");
     assert.ok(an.includes(`js/analisi/pagina.js?v=${VERSIO}"`) && an.includes(`css/analitzador.css?v=${VERSIO}"`), "analitzador: ?v=");

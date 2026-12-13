@@ -18,7 +18,7 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=43";
+import { bona } from "./retorn.js?v=44";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -223,8 +223,12 @@ export async function descodificaRic(text, nouModel) {
   }
   // Fields a newer blank model has and this code lacks keep their blank value (a code made before the series, schema
   // 1, comes back as schema 2: profile.itinerari, vocab, temporada and historial blank).
+  // Only the fields a model has are taken (audit v39 B7): a code made by hand could set the model's prototype
+  // («__proto__», an own key after JSON.parse, which Object.assign would pass to the setter) or smuggle in any other
+  // key, kept and copied into every code after it.
   const buit = nouModel();
-  const model = Object.assign(buit, m, { convo: null, pending: null, schema: buit.schema, profile: { ...buit.profile, ...(esObj(m.profile) ? m.profile : {}) } });
+  const propis = Object.fromEntries(Object.keys(buit).filter((k) => Object.hasOwn(m, k)).map((k) => [k, m[k]]));
+  const model = Object.assign(buit, propis, { convo: null, pending: null, schema: buit.schema, profile: { ...buit.profile, ...(esObj(m.profile) ? m.profile : {}) } });
   // a code written by hand: anything of the wrong type is refused as a whole (audit S1)
   if (!modelValid(model)) return { error: "illegible" };
   return { model };

@@ -65,7 +65,6 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
 
 js/io/                                                     ← side effects, thin
   store.js           localStorage, versioned key, try/catch, quota handling                [done]
-  codec.js           continuation code, version 1 (short; still read) [A4] (pure)          [done]
   codiric.js         the rich code, version 2: everything, copy-paste only (§8.2)           [done]
   (engine) exits.js  «La meva evolució»: Força, Victòria, Superació, Esforç, Objectiu (pure)  [done]
   (ui) estetiques.js the six looks of the achievements, chosen next to «Color»; css/exits.css [done]
@@ -125,7 +124,6 @@ checks its imports). `app.js` wires them.
   sentit, titol); `tests/run-all.js` checks both directions. 4t: a skill shared by Matemàtiques A and B points to both
   sabers (`4eso-apl-…` and `4eso-aca-…`); logarithms, trigonometry, variance, variations and Newton's binomial are B
   only. Only the first 20 skills have resources and dialogs so far; the rest are the map Maryam will grow into.
-  The old code (version 1) reads only the first 20 (`SKILLS_V1` in `js/io/codec.js`): one bit per skill.
 - `domain`: coarse entry areas used by the first conversation ("aritmètica", "àlgebra", "mesura", "geometria",
   "estadística"…). The first diagnostic only chooses a domain and a starting node, never the whole map [D1].
 - Edges point to prerequisites. The graph is a DAG (test). Roots may be primary-level skills.
@@ -306,7 +304,12 @@ same edges; the graph structure stays.
 
 ## 4. Learner model (the memory)
 
-One JSON object, key `guia:v1` in `localStorage`, with `schema` for migrations:
+One JSON object, key `guia:v1` in `localStorage`, with `schema` for migrations. What cannot be read is never written
+over (page version 44, audit v39 B6): broken JSON or a wrong frame (`store.usable`, lenient: containers only, so that
+work saved by older versions is never taken for broken) is copied once to `guia:v1:bak` and the page starts afresh
+with `T.memoriaTrencada`; a newer `schema` (a deploy rolled back) is not written over at all (`T.memoriaNova`).
+A browser without `CompressionStream` (Safari < 16.4, Firefox < 113) cannot make a code: `T.senseCodi` at start-up
+(B8; no uncompressed fallback, David). Fields of a code outside a model's own are dropped (`codiric`, B7).
 
 ```js
 { schema: 2,                             // 2 (2026-12-11): the series, §4.1; js/io/store.js migrates 1 → 2
@@ -634,27 +637,12 @@ section first, then the three repos.
 
 ## 8. Continuation code [A4]
 
-Implemented in `js/io/codec.js` (pure): `codifica(model, cat)` and `descodifica(text, cat, nouModel)`, with
-`cat = catalogue(skillIds, errorCodes, dialogs)`. A code that cannot be read gives an error key (`curt`,
-`lletres`, `versio`, `illegible`, `equivocat`); the sentence for the student is `T.codi_<key>` (`templates.ca.js`).
-Limits: 127 error codes, 255 plans, days 2026-01-01 + 0…65535; a value that does not fit is refused, never cut. Bit fields (no deflate: the packing is already small), a version
-byte first and a CRC-16/CCITT last, written in base32 Crockford in groups of 4 («0640-001G-2NW8-…»). Reading forgives
-lower case, spaces, O for 0 and I/L for 1; every one-character change is detected (test: all 31 alternatives at
-every position). Decoding re-encodes the bytes and refuses any input that is not the canonical spelling (a change in
-the last character's padding bits used to pass the CRC).
-
-What travels: profile, calibration (≤ 63), number of sessions and the last one (day, minutes, feeling, challenge),
-tomorrow's plan, and per skill known: state, hypothesis, self-report, up to 7 error codes with counts ≤ 7, the last
-two "ok" days and the last evidence. What does not: a conversation halfway through, an opened activity, older
-sessions. A decoded model gives every skill the same state (`mastery.estat`) and re-encodes to the same code (test).
-Length: ≤ 122 characters over 1 149 simulated codes (target ≤ 200). Text only, no QR [A4].
-
-Positions, so append-only: skill ids in `skills.json` order, error codes in `errors.json` key order (same discipline
-as `repas/tools/codi-ordre.json`), and plans in the order the dialogs' `tomorrow` phrases first appear, with phrases added later
-appended at the end (version 2 appended `noTime.tomorrow`: the 18 plans of version 1 keep their positions, checked
-against the version-1 codec). Editing a phrase is fine; removing or reordering one changes old codes' plan, which
-then falls back to none. The same code
-will later feed the teacher analyser [P2].
+**The short code of version 1 (`js/io/codec.js`, base32 groups «0640-001G-…») was removed in page version 44**
+(audit v39 B10): the page has made only rich codes (§8.2) since version 12 and nobody holds a version-1 code, and its
+catalogue (built at start-up, limited to 127 error codes and 255 plans) could have stopped the page for every student
+after a content edit. A pasted text that is not `TM2.…` now gives `T.codi_illegible`. With it went the **append-only
+rule** for `skills.json`, `errors.json` and the dialogs' plans: the rich code names skills, errors and plans by their
+ids, not by their positions. (The history of that format: `CHANGELOG.md`, versions 3–43.)
 
 ### 8.2 The rich code (version 2, `js/io/codiric.js`; David's decision A1 of 2026-12-11)
 
@@ -674,7 +662,7 @@ Since version 12 the page makes only rich codes; short version-1 codes are still
 - **On screen:** never shown (A1). The final view and «El meu codi» show «Copia el codi», enabled once the code is
   made (async `CompressionStream`); the code is shown, selected, only if the browser refuses to copy.
 - **Pasting:** `envia` sends `TM2.…` to `descodificaRic` (spaces, line breaks and a lower-case prefix forgiven), any
-  other text to version 1's `descodifica`. A code from a newer Maryam → `T.codi_versio`. **Before replacing this
+  any other text is `illegible` (version 1's short codes are no longer read: version 44). A code from a newer Maryam → `T.codi_versio`. **Before replacing this
   browser's work** (`model.queFerAmbCodi`, page version 42, audit v39 B4; tests in `tests/codiric.mjs`): compared by
   session start times (`inici`), not by counts. Everything done here is in the code (or nothing to lose) → it simply
   replaces it; the code lacks work done here → it asks first: `T.codiAntic` (the code is older: its sessions are part

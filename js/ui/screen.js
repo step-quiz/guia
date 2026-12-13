@@ -4,7 +4,7 @@
  * Clickable elements carry data-acc (the action) and data-i (which option); js/app.js listens to them.
  *
  * Views: carregant · error {detall} · torn {text, opcions[{text, apart}], enrere, tincCodi}
- *        activitat {text, label, href, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
+ *        activitat {text, label, href, returns, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
  *        final {text} · codi {} · exits {exits, estetica, nomError} · entraCodi {error, valor} · segur
  *        codiAntic {codi, local, diferent}: the last day of the code typed and of this computer's work, when the code
  *        lacks work done here (diferent: it also has work this computer lacks: another computer's)
@@ -13,10 +13,10 @@
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html() (marks, escaping); templates through tx() (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=43";
-import { T } from "../voice/templates.ca.js?v=43";
-import { ESTETIQUES } from "./estetiques.js?v=43";
-import { TIPUS } from "../engine/exits.js?v=43";
+import { esc, html, omple } from "../voice/narrator.js?v=44";
+import { T } from "../voice/templates.ca.js?v=44";
+import { ESTETIQUES } from "./estetiques.js?v=44";
+import { TIPUS } from "../engine/exits.js?v=44";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -45,9 +45,11 @@ const enllacos = (...items) => {
 };
 const enrere = (v) => (v.enrere ? boto("enrere", tx("enrere"), { cls: "enllac" }) : "");
 
-// rel="opener": the activity's tab must be able to hand its result back to this tab (postMessage, TODO C).
-const obre = (acc, href, text) =>
-  `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}" target="_blank" rel="opener">` +
+// rel="opener": the activity's tab must be able to hand its result back to this tab (postMessage, TODO C). Only
+// those that return something get it: the book, the calculator… never post, so they get no handle on this tab
+// (rel="noopener"; audit v39 D5).
+const obre = (acc, href, text, returns) =>
+  `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}" target="_blank" rel="${returns === false ? "noopener" : "opener"}">` +
   `${text} <span aria-hidden="true">↗</span><span class="sr"> ${tx("pestanyaNova")}</span></a>`;
 
 // The code (version 2, js/io/codiric.js) is long and never shown (decision A1): only «Copia el codi». It is made
@@ -108,13 +110,13 @@ export function vistaHTML(v) {
       return (
         missatge(html(v.text)) +
         `<div class="activitat"><p class="etiqueta">${esc(v.label)}</p>` +
-        `<div class="fila">${obre("obre", v.href, tx("somHi"))}${boto("araNo", tx("araNo"))}</div></div>` +
+        `<div class="fila">${obre("obre", v.href, tx("somHi"), v.returns)}${boto("araNo", tx("araNo"))}</div></div>` +
         enllacos(enrere(v))
       );
     case "espera":
       return (
         missatge(v.returns ? tx("espera") : `${tx("esperaLlibre")}<br>${tx("hoHasFet")}`) +
-        `<div class="activitat"><p class="etiqueta">${esc(v.label)}</p>${obre("reobre", v.href, tx("obreDeNou"))}</div>` +
+        `<div class="activitat"><p class="etiqueta">${esc(v.label)}</p>${obre("reobre", v.href, tx("obreDeNou"), v.returns)}</div>` +
         (v.returns ? `<p class="nota">${tx("siTancada")}</p>` : "") +
         opcions(v.opcions, "anat") +
         (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "") +

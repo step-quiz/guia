@@ -1,0 +1,9 @@
+# Files that never belong in the repository (audit v39 P7)
+.DS_Store
+__MACOSX/
+Thumbs.db
+node_modules/
+__pycache__/
+*.pyc
+*.log
+.env

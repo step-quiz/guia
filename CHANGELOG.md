@@ -3,6 +3,33 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 44 (2026-12-13) — robustness and cleanup (`AUDIT-MERGED-v39.md` B6–B10, D5, P7)
+
+- **B6** (js/io/store.js): saved work that cannot be read is no longer lost at the next save. Broken JSON, or a
+  model whose frame is wrong (`store.usable`: `skills: null` used to send every load to the error view), is copied
+  once to `guia:v1:bak` and the page starts afresh with a notice (`T.memoriaTrencada`); a newer schema is not
+  written over at all (`T.memoriaNova`). The check is lenient on purpose: the audit's idea of reusing the rich
+  code's strict `modelValid` would have taken work saved by older versions (questions with only `{bona, codis}`)
+  for broken: `capitols.py` showed it.
+- **B7** (js/io/codiric.js): a decoded code keeps only the fields a model has: a hand-made `__proto__` no longer
+  becomes the model's prototype, and unknown keys no longer travel on into every later code.
+- **B8**: without `CompressionStream`/`DecompressionStream` a notice says the code cannot be made (`T.senseCodi`).
+- **B9**: `rep` (a sibling's result) is guarded like `pas` (a failure is a notice, not a page that stops at
+  start-up); `ACCIONS.anat` reads everything inside its step; a finished session's clock no longer grows
+  (`anotaTemps`); `pausa: 0` is no longer read as 3 (`?? 3`, three places); `posaVars`/`omple` use `Object.hasOwn`;
+  `json()` keeps its 10 s timer over the body too; `FESTES` (unused) removed; `nivellDeProva` loop written out.
+  Not done: the emoji of `ui/estetiques.js` (visible: to ask David); `cursEscolarDe("2099-12-01")` = «2099-00» is
+  right («2099-2100»).
+- **B10**: the short code of version 1 is gone (`js/io/codec.js`; David: nobody has one). A pasted non-`TM2.` text
+  → `T.codi_illegible`; `T.codi_curt`, `codi_lletres`, `codi_equivocat` removed; `content/skills.json` is no longer
+  loaded by the student page; the append-only rule for skills, errors and plans no longer holds. `tests/io.js`: the
+  400 simulated students now travel by rich code (1 165 round trips), and every engine state passes `modelValid`.
+  **The file must be deleted by hand in GitHub** (the upload workflow never deletes): `tests/ui.js` now checks the
+  modules *imported* by the page, so a stale `codec.js` does no harm meanwhile.
+- **D5** (js/ui/screen.js): resources that return nothing (book, calculator…) open with `rel="noopener"`.
+- **P7**: `LICENSE` (content CC BY-NC-SA 4.0, code MIT, as the footer says) and `.gitignore`.
+- New student texts, for David's review: `T.memoriaTrencada`, `T.memoriaNova`, `T.senseCodi`.
+
 ## Version 43 (2026-12-13) — the calendar holds several courses (`AUDIT-MERGED-v39.md` B3, parts 1–2)
 
 - `content/calendari.json` is now `{ cursos: [...] }`, one entry per school year (only 2026-2027 yet: David will

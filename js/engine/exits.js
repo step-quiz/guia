@@ -16,7 +16,7 @@
  *   esforc     active minutes (temps.js, with each activity's scale): { min } in all and { max } the best day
  *   objectiu   the next run of days to reach: 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179
  */
-import { tempsActiu } from "./temps.js?v=43";
+import { tempsActiu } from "./temps.js?v=44";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
 const FITES = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179];
@@ -171,7 +171,7 @@ function minutsPerDia(model, R, pausaConversa) {
     for (const d of s.done || []) {
       if (!Number.isInteger(d.visible)) continue;
       const r = R && R.get(d.resource);
-      suma(s.day, tempsActiu({ visible: d.visible, pauses: d.pauses }, (r && r.pausa) || 3));
+      suma(s.day, tempsActiu({ visible: d.visible, pauses: d.pauses }, (r && r.pausa) ?? 3));
     }
   }
   return per;

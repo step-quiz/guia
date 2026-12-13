@@ -2,7 +2,7 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-13, page version 42 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-13, page version 44 (written for a brand-new session)
 
 The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
 §4.1 (the series) and §12 (the screen). The code is ground truth.
@@ -31,8 +31,10 @@ en clar», https://claude.ai/artifact/6Sxby1d2Q5PqDmtNEoMS87, slug `2c1d8dd4-c80
 `respostes/<id>` {decisio, comentari} by David, `replica/<id>` {text} by Claude). Its §7 is the order of work; done so
 far: P1, P1i, B3 part 3, P2 + P6a (the workflow, edited by David in GitHub's web UI together with version 40); B1 +
 B2 (version 41); B4 (version 42); B3 parts 1–2, code only (version 43: the 2027-2028 course is still to be added
-when David has its dates). Next: §7 step 4 (B6, B7, B8, B9 in one robustness version; then B5 + D3).
-New texts to review with David: `T.codiDiferent` (student, v42); the analyser's two notices in `#estat` (teacher, v41). This conversation's Claude session is
+when David has its dates); B6–B10, D5, P7 (version 44). Next: B5 + D3 (the return from the activities), then §7
+step 6 (C2 → C1 → C3 → C4, with P3).
+New texts to review with David: `T.codiDiferent` (student, v42); `T.memoriaTrencada`, `T.memoriaNova`, `T.senseCodi`
+(student, v44); the analyser's two notices in `#estat` (teacher, v41). Also to ask: the emoji of `ui/estetiques.js`. This conversation's Claude session is
 the lead for changes and commits of this repository (David, 2026-12-13).
 
 **Code audit (version 38).** `AUDIT-v37.md` (21 points) and its review artifact «Mates-PRO · Auditoria del codi
@@ -118,7 +120,7 @@ proposes one thing at a time, routing the student to activities in the sibling s
 |---|---|
 | `ARCHITECTURE.md` | Design reference; the code is ground truth and the document follows it. §12: the screen. |
 | `index.html`, `css/guia.css`, `js/app.js`, `js/ui/`, `js/voice/`, `js/versio.js`, `_headers` | The site: the first day works end to end (step 3 part 3). Needs a web server (`python3 -m http.server`). `ARCHITECTURE.md` §12. |
-| `content/skills.json` | 20 skills, 65 internal `checks`. `title` (shown to students) was reviewed by David. Ids are append-only: the codec depends on their order. |
+| `content/skills.json` | 20 skills, 65 internal `checks`. `title` (shown to students) was reviewed by David. Ids may be reordered (since version 44 no code depends on their order), but an id once used should stay: codes and saved models name skills by id. |
 | `content/errors.json` | 38 error codes, each mapped to repas tax tags, operacions tags (`"<page>:<TAG>"`) and cb codes; `missatge` is student-facing (draft, being reviewed: §4b). |
 | `content/resources.json` | 8 sibling activities used by the dialog, URL parameters verified in each sibling's code (field `verified`); `pausa` (the scale of active time, draft) and `minim` (repas). |
 | `content/dialogs/primer-dia.json` | The first-day conversation, 41 turns, validated by David on the mock. **Source of truth for every text and edge.** Schema: `ARCHITECTURE.md` §3.5. |
@@ -126,7 +128,7 @@ proposes one thing at a time, routing the student to activities in the sibling s
 | `prototip/construeix.py`, `prototip/mapa.py` | Build the mock: run `python3 prototip/construeix.py` after every change to the dialog (needs Graphviz `dot`). |
 | `prototip/aplica-textos.py` | Applies David's text edits (`{key: new text}`) to the dialog JSON, verbatim. |
 | `js/engine/` (`model.js`, `mastery.js`, `conversation.js`, `temps.js`) | Pure engine, step 3 part 1; results from the siblings and active time, step 4. API in `ARCHITECTURE.md` §6. |
-| `js/io/` (`store.js`, `codec.js`, `launch.js`, `retorn.js`, `rellotge.js`) | Browser memory (`localStorage` «guia:v1») and the continuation code, step 3 part 2 (`ARCHITECTURE.md` §8); the return from the siblings and the page's clock, step 4 (§7). **`skills.json` and `errors.json` are append-only**: codes refer to their order. |
+| `js/io/` (`store.js`, `codiric.js`, `launch.js`, `retorn.js`, `rellotge.js`) | Browser memory (`localStorage` «guia:v1») and the continuation code, step 3 part 2 (`ARCHITECTURE.md` §8); the return from the siblings and the page's clock, step 4 (§7). Ids of skills and errors are kept once used (codes and saved models name them); their order is free since version 44 (the short code of version 1 is gone). |
 | `tests/run-all.js` (+ `resources.js`, `dialogs.js`, `maqueta.js`, `engine.js`, `io.js`, `retorn.js`, `ui.js`) | Run with `node tests/run-all.js`; exit code 0. Eight lines: «Tot correcte…», «Recursos correctes…», «Converses correctes…», «Maqueta correcta…», «Motor correcte…», «Retorns correctes…», «Pantalla correcta…», «Memòria i codi correctes…» (the last four come from async tests, in any order). |
 | `.github/workflows/unzip-upload.yml`, `_uploads/` | The ZIP upload workflow, as in the siblings. |
 

@@ -15,23 +15,22 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=43";
-import * as C from "./engine/conversation.js?v=43";
-import { creaStore } from "./io/store.js?v=43";
-import { catalogue, descodifica } from "./io/codec.js?v=43";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=43";
-import { adreca, token } from "./io/launch.js?v=43";
-import { index, llegeix, tradueix } from "./io/retorn.js?v=43";
-import { creaRellotge, suma } from "./io/rellotge.js?v=43";
-import { vistaHTML } from "./ui/screen.js?v=43";
-import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=43";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=43";
-import { exits } from "./engine/exits.js?v=43";
-import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=43";
-import { festa } from "./ui/festa.js?v=43";
-import { T } from "./voice/templates.ca.js?v=43";
-import { omple } from "./voice/narrator.js?v=43";
-import { BETA, VERSIO } from "./versio.js?v=43";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=44";
+import * as C from "./engine/conversation.js?v=44";
+import { creaStore } from "./io/store.js?v=44";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=44";
+import { adreca, token } from "./io/launch.js?v=44";
+import { index, llegeix, tradueix } from "./io/retorn.js?v=44";
+import { creaRellotge, suma } from "./io/rellotge.js?v=44";
+import { vistaHTML } from "./ui/screen.js?v=44";
+import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=44";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=44";
+import { exits } from "./engine/exits.js?v=44";
+import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=44";
+import { festa } from "./ui/festa.js?v=44";
+import { T } from "./voice/templates.ca.js?v=44";
+import { omple } from "./voice/narrator.js?v=44";
+import { BETA, VERSIO } from "./versio.js?v=44";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -68,7 +67,7 @@ let cal = null; // content/calendari.json (js/engine/exits.js)
 let errs = {}; // content/errors.json «errors» (names for «Superació»)
 let pausaConversa = 3;
 let temes = new Map(); // content/temes.json: id → topic, for the season's effects (js/engine/temporada.js)
-let D, R, cat, idx, store;
+let D, R, idx, store;
 let DS = {}; // the dialogs by id: primer-dia (first day, chapter 0) and capitol (the chapters, page version 32)
 
 /** D is the dialog of the conversation on screen (model.convo.dialog). */
@@ -100,7 +99,7 @@ let celebrat = (() => {
 })();
 
 /** A template's {variables}, plain (the text then goes through the narrator, which escapes it). */
-const posaVars = (t, vars) => String(t).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+const posaVars = (t, vars) => String(t).replace(/\{(\w+)\}/g, (m, k) => (Object.hasOwn(vars, k) ? String(vars[k]) : m));
 
 /**
  * The session's progress bar, top right (David, 2026-12-12, version 35): it fills with today's active minutes (Maryam's
@@ -168,15 +167,15 @@ async function json(nom) {
   let r;
   try {
     r = await fetch(nom, { cache: "no-cache", signal: ctl ? ctl.signal : undefined });
+    if (!r.ok) throw new Error(`${nom}: ${r.status}`);
+    const d = Date.parse(r.headers.get("Date") || "");
+    if (Number.isFinite(d)) desfase = d - Date.now();
+    return await r.json(); // the body too within the 10 s (audit v39 B9)
   } catch (e) {
     throw new Error(`${nom}: ${ctl && ctl.signal.aborted ? "no ha arribat" : e.message}`);
   } finally {
     clearTimeout(t);
   }
-  if (!r.ok) throw new Error(`${nom}: ${r.status}`);
-  const d = Date.parse(r.headers.get("Date") || "");
-  if (Number.isFinite(d)) desfase = d - Date.now();
-  return r.json();
 }
 
 /** The school year, «2026-27»: from September it is the new one. */
@@ -198,7 +197,7 @@ function memoria() {
  *  tab's clock since it took this session up. */
 function anotaTemps() {
   const a = model && model.avui;
-  if (!a) return;
+  if (!a || a.fi) return; // a session that has ended keeps the time it had (audit v39 B9)
   const ara = Date.now();
   if (!rel || rel.inici !== a.inici) rel = { inici: a.inici, base: a.rellotge || null, r: creaRellotge(ara, document.visibilityState === "visible") };
   a.rellotge = suma(rel.base, rel.r.foto(ara));
@@ -207,7 +206,7 @@ function anotaTemps() {
 function desa() {
   if (passiva) return; // another tab is Maryam now: this one must not write over what it saves
   anotaTemps();
-  if (!store.desa(model) && store.disponible) mostraAvis(T.senseMemoria);
+  if (!store.desa(model) && store.disponible && store.problema !== "nou") mostraAvis(T.senseMemoria);
 }
 
 /** This tab is Maryam from now on; any other tab sees it (the storage event) and steps aside. */
@@ -228,7 +227,15 @@ function rep(ret) {
   if (!p || p.token !== ret.tk || !model.convo || model.convo.node !== p.node) return false;
   const r = R.get(p.resource);
   if (!r || r.app !== ret.app) return false;
-  model = C.retorn(D, R, model, tradueix(ret, idx), ctx());
+  // as in `pas`: a result the engine refuses must not stop the page (it ran before the first view, and the address
+  // had already lost the result) nor half-change the model; the notice says so (audit v39 B9)
+  try {
+    model = C.retorn(D, R, model, tradueix(ret, idx), ctx());
+  } catch (e) {
+    console.error("Maryam: aquest resultat no s'ha pogut fer servir", e);
+    mostraAvis(`${T.errorCarrega} (${(e && e.message) || e})`);
+    return false;
+  }
   sinc();
   desa();
   return true;
@@ -326,7 +333,7 @@ function vistaDe() {
       };
     }
     if (!tk) tk = token();
-    return { tipus: "activitat", text: it.text, label: it.label, href: adreca(r, tk), enrere };
+    return { tipus: "activitat", text: it.text, label: it.label, href: adreca(r, tk), returns: r.returns, enrere };
   }
   const primer = model.nSessions === 0 && !enrere && model.convo.path.length === 1;
   return { tipus: "torn", text: it.text, opcions: it.options, enrere, tincCodi: primer };
@@ -507,13 +514,14 @@ const ACCIONS = {
   },
   reobre: () => "deixa",
   araNo: () => pas((m) => C.rebutja(D, m, ctx())),
-  anat: (i) => {
-    const n = D.nodes[model.convo.node];
-    const r = R.get(C.activitat(D, model).resource);
-    if (!r.returns) return pas((m) => C.retorn(D, R, m, { answer: n.results[i].when.answer }, ctx()));
-    const a = ANAT[i];
-    return pas((m) => (a.decline ? C.rebutja(D, m, ctx()) : C.retorn(D, R, m, a.res, ctx())));
-  },
+  // everything read inside the step, so that a failure there is `pas`'s notice, not a blank screen (audit v39 B9)
+  anat: (i) =>
+    pas((m) => {
+      const r = R.get(C.activitat(D, m).resource);
+      if (!r.returns) return C.retorn(D, R, m, { answer: D.nodes[m.convo.node].results[i].when.answer }, ctx());
+      const a = ANAT[i];
+      return a.decline ? C.rebutja(D, m, ctx()) : C.retorn(D, R, m, a.res, ctx());
+    }),
   prova: (i) => pas((m) => C.retorn(D, R, m, simula(D.nodes[m.convo.node].results[i].when), ctx())),
   enrere: () => {
     if (!hist.length) return;
@@ -615,8 +623,9 @@ const ACCIONS = {
 async function envia(form) {
   if (passiva) return;
   const valor = form.elements.codi.value;
-  // a rich code (TM2.…, version 2) or a short one of version 1, which still works
-  const r = esRic(valor) ? await descodificaRic(valor, nouModel) : descodifica(valor, cat, nouModel);
+  // a rich code (TM2.…); the short codes of version 1 are no longer read (page version 44, audit v39 B10: nobody
+  // has one; the page has made only rich codes since version 12)
+  const r = esRic(valor) ? await descodificaRic(valor, nouModel) : { error: "illegible" };
   if (passiva) return;
   if (r.error) return pinta({ tipus: "entraCodi", error: r.error, valor: esRic(valor) ? "" : valor });
   // the code lacks work this computer keeps (older, or from another computer): ask first, replacing it would lose
@@ -823,11 +832,10 @@ async function comenca() {
   });
   document.documentElement.setAttribute("data-fase", "dades");
   try {
-    const [dlg, dcap, res, sk, er, tm, calendari] = await Promise.all([
+    const [dlg, dcap, res, er, tm, calendari] = await Promise.all([
       json("content/dialogs/primer-dia.json"),
       json("content/dialogs/capitol.json"),
       json("content/resources.json"),
-      json("content/skills.json"),
       json("content/errors.json"),
       json("content/temes.json"),
       json("content/calendari.json").catch(() => null), // without it, Monday to Friday («Força»)
@@ -839,7 +847,6 @@ async function comenca() {
     D = dlg;
     DS = { [dlg.id]: dlg, [dcap.id]: dcap };
     R = new Map(res.resources.map((r) => [r.id, r]));
-    cat = catalogue(sk.skills.map((s) => s.id), Object.keys(er.errors), [dlg, dcap]);
     idx = index(er.errors);
   } catch (e) {
     pinta({ tipus: "error", detall: String((e && e.message) || e) }, { focus: false });
@@ -847,8 +854,14 @@ async function comenca() {
   }
   document.documentElement.setAttribute("data-fase", "memoria");
   store = memoria();
-  if (!store.disponible) mostraAvis(T.senseMemoria);
   model = store.carrega() || nouModel();
+  // what the student should know from the start, all in the one notice (audit v39 B6, B8)
+  const avisos = [];
+  if (!store.disponible) avisos.push(T.senseMemoria);
+  if (store.problema === "trencat") avisos.push(T.memoriaTrencada);
+  if (store.problema === "nou") avisos.push(T.memoriaNova);
+  if (typeof CompressionStream !== "function" || typeof DecompressionStream !== "function") avisos.push(T.senseCodi);
+  if (avisos.length) mostraAvis(avisos.join(" "));
   // A conversation saved by an older version of the dialog, or of another dialog, cannot be resumed.
   if (model.convo && !(DS[model.convo.dialog] && DS[model.convo.dialog].nodes[model.convo.node])) {
     model.convo = null;

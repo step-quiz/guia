@@ -194,7 +194,6 @@ const JOCS = {
   },
 };
 
-export const FESTES = Object.keys(JOCS);
 
 export function festa(capa, estetica) {
   if (!capa || typeof capa.animate !== "function") return false;

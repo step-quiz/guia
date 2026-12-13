@@ -9,7 +9,8 @@ https://claude.ai/artifact/6Sxby1d2Q5PqDmtNEoMS87, slug `2c1d8dd4-c801-4321-9580
 **Status log** (keep updated): version 40 (2026-12-13) did P1, P1i, B3 part 3, P2 and P6a; version 41 did B1 and
 B2 (the identity predicate is `inicis` / `mateixAlumne` in `js/engine/model.js`); version 42 did B4
 (`model.queFerAmbCodi`); version 43 did B3 parts 1–2 (code only: the 2027-28 dates are still to be added; David,
-2026-12-13). Everything else open. Talk to David in Catalan;
+2026-12-13); version 44 did B6, B7, B8, B9 (but the B5 part), B10, D5, P7. B6 note: the check of saved models is
+`store.usable` (lenient), not `modelValid`, which rejects work saved by older versions. Everything else open. Talk to David in Catalan;
 this file stays in English. `AUDIT-v37.md` is an earlier audit and is cited only where still relevant.
 
 **Rules of engagement**
@@ -407,8 +408,8 @@ for David each time (needed first for B10's `js/io/codec.js`).
 1. ~~**P1** and **P2**~~ — done in version 40 (with P1i, B3 part 3, P6a).
 2. ~~**B1 + B2**~~ (done in version 41), ~~**B4**~~ (done in version 42).
 3. ~~**B3**~~ (done in versions 40 and 43; still to add: the 2027-2028 course when David has its dates).
-4. **B6, B7, B8, B9** — one robustness version; **B5 + D3** together (design choice described in B5).
-5. **B10** (delete `codec.js`), **P7**, **D5**.
+4. ~~**B6, B7, B8, B9**~~ (version 44); **B5 + D3** together (design choice described in B5).
+5. ~~**B10** (delete `codec.js`), **P7**, **D5**~~ (version 44; `js/io/codec.js` deleted by hand in GitHub).
 6. **C2** → **C1** → **C3** → **C4**, as separate behaviour-neutral versions (browser suites green each time).
 7. **D1, D2** (behaviour changes; update spec docs in the same commit).
 8. **C5** docs, continuously (at least the v39/v40 CHANGELOG and the new known-limitation text for D4).

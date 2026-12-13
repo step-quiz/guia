@@ -47,9 +47,9 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David, B1 and B4). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=43";
-import { numero } from "./exits.js?v=43";
-import { tempsActiu } from "./temps.js?v=43";
+import { copia } from "./model.js?v=44";
+import { numero } from "./exits.js?v=44";
+import { tempsActiu } from "./temps.js?v=44";
 
 export const MINUTS_CAPITOL = 15; // David, A4: «com a mínim 15 minuts»
 export const DIES_ATURADA = 14;
@@ -97,7 +97,11 @@ export function fixaInicial(model, nivell, escala, day) {
 
 export function nivellDeProva(preguntes) {
   const per = new Map();
-  for (const p of preguntes || []) if (Number.isInteger(p.nivell)) (per.get(p.nivell) || per.set(p.nivell, []).get(p.nivell)).push(p);
+  for (const p of preguntes || []) {
+    if (!Number.isInteger(p.nivell)) continue;
+    if (!per.has(p.nivell)) per.set(p.nivell, []);
+    per.get(p.nivell).push(p);
+  }
   let n = 0;
   // a level passes with its (≈ 2) questions all well done; one question alone says too little (audit v38 B3)
   for (let l = 1; per.has(l); l++) {
@@ -153,7 +157,7 @@ export function minutsSessio(sessio, R, pausaConversa = 3) {
   for (const d of sessio.done || []) {
     if (!Number.isInteger(d.visible)) continue;
     const r = R && R.get && R.get(d.resource);
-    seg += tempsActiu({ visible: d.visible, pauses: d.pauses }, (r && r.pausa) || 3);
+    seg += tempsActiu({ visible: d.visible, pauses: d.pauses }, (r && r.pausa) ?? 3);
   }
   return seg / 60;
 }

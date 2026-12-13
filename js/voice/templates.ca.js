@@ -17,6 +17,10 @@ export const T = {
   antic: "Aquest navegador és massa antic per parlar amb la Maryam. Prova-ho amb un altre navegador actualitzat.",
   senseJs: "Per parlar amb la Maryam cal que el navegador tingui el JavaScript activat.",
   errorCarrega: "No he pogut carregar la conversa. Torna-ho a provar d'aquí a una estona.",
+  // the notices of page version 44 (audit v39 B6, B8): to review with David
+  memoriaTrencada: "No he pogut llegir la feina que tenia guardada en aquest navegador. N'he fet una còpia i comencem de nou; si tens el codi, el pots fer servir per continuar.",
+  memoriaNova: "Aquest navegador té la feina guardada per una versió més nova de la Maryam. Torna a carregar la pàgina; mentrestant, el que facis avui no es guardarà.",
+  senseCodi: "Aquest navegador és massa antic per fer el codi per continuar en un altre ordinador. La feina es guarda aquí igualment; per tenir el codi, actualitza'l o fes servir un altre navegador.",
   senseMemoria: "Aquest navegador no em deixa guardar res: quan tanquis la pàgina, ho oblidaré. Apunta't el codi que et donaré al final.",
   enrere: "← Enrere",
   elMeuCodi: "El meu codi",
@@ -117,11 +121,8 @@ export const T = {
   entraTitol: "Enganxa el codi que et va donar la Maryam",
   entraAjuda: "És un text llarg que comença per «TM2…». Enganxa'l sencer",
   continua: "Continua",
-  codi_curt: "Aquest codi és massa curt. Copia'l sencer.",
-  codi_lletres: "Aquest codi té lletres que no hi poden ser. Revisa'l.",
   codi_versio: "Aquest codi és d'una altra versió de la Maryam.",
   codi_illegible: "Aquest codi no es pot llegir. Revisa'l.",
-  codi_equivocat: "Aquest codi té algun caràcter equivocat. Revisa'l lletra per lletra.",
 
   // Coming back
   holaDeNou: "Hola de nou!",

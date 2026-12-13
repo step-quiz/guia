@@ -180,6 +180,18 @@ assert.ok(!JSON.stringify(compacta(curs(1))).includes('"bona"'), "«bona» no vi
     assert.equal((await descodificaRic(await fes({ v: 2, m }), nouModel)).error, "illegible", `codi fet a mà ${k}`);
     n++;
   }
+  // only the fields a model has (audit v39 B7): «__proto__» does not become the model's prototype, an unknown key
+  // does not travel on into every later code
+  {
+    const raw = JSON.stringify(base()).replace(/^\{/, '{"__proto__":{"polluted":"yes"},"intrus":"x".repeat(1),');
+    const r = await descodificaRic(await fes({ v: 2, m: JSON.parse(raw.replace('"x".repeat(1)', '"x"')) }), nouModel);
+    assert.ok(!r.error, r.error);
+    assert.equal(r.model.polluted, undefined, "__proto__");
+    assert.equal(Object.getPrototypeOf(r.model), Object.prototype, "el prototip no canvia");
+    assert.ok(!("intrus" in r.model), "una clau desconeguda no es queda");
+    assert.equal(({}).polluted, undefined);
+    n++;
+  }
   // a tiny code that inflates to more than 8 MB is refused while inflating, without holding it all
   const bomba = await fes({ v: 2, m: { ...base(), dema: "a".repeat(9 * 1024 * 1024) } });
   assert.ok(bomba.length < 40000, "la bomba és petita");
