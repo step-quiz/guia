@@ -12,7 +12,7 @@ const resources = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", 
 
 const TYPES = new Set(["say", "choose", "self", "activity", "pla", "end"]);
 // a "pla" node (the chapters, page version 32): the plan of js/engine/temporada.js chooses its activity
-const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final"]);
+const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas"]);
 const SENSE_TORNADA = new Set(["resolucio", "reveure"]); // «Mira com es resol»: no return, the student says fet/no
 const PURPOSES = new Set(["check", "practice", "review", "explain"]);
 const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
@@ -78,6 +78,9 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         else if (ks[0] === "durada") { if (![6, 9, 12].includes(v.durada)) fail(`${where}: durada must be 6, 9 or 12`); }
         else if (ks[0] === "repren") { if (v.repren !== true) fail(`${where}: repren must be true`); }
         else if (ks[0] === "final") { if (v.final !== "prova") fail(`${where}: final must be «prova» (the final test's level)`); }
+        // page version 48: the set of the level below a stalled one, or of its prerequisite, came back
+        else if (ks[0] === "baixa") { if (typeof v.baixa !== "boolean") fail(`${where}: baixa must be true or false`); }
+        else if (ks[0] === "comprova") { if (!["desvia", "be"].includes(v.comprova)) fail(`${where}: comprova must be «desvia» or «be»`); }
         else fail(`${where}: unknown temporada effect ${ks[0]}`);
       }
       else if (k === "challenge") { if (v !== "up") fail(`${where}: challenge must be "up"`); }
@@ -90,14 +93,19 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   const nm = D.defaults && D.defaults.noMatch;
   if (!nm || !N[nm.to]) fail("defaults.noMatch.to must name an existing node (where a return that matches no result goes)");
   else text("defaults.noMatch.tomorrow", nm.tomorrow);
+  // the spaced review (pas "repas", page version 48) may stand where the close is: the time does not limit it, so it
+  // never sends the talk back to a plan, provided its own «buit» is no plan either
+  const final = (to) => N[to] && N[to].type === "pla" && N[to].pas === "repas" && N[N[to].buit] && N[N[to].buit].type !== "pla";
   const nt = D.defaults && D.defaults.noTime;
-  if (!nt || !N[nt.to] || ["activity", "pla"].includes(N[nt.to].type)) fail("defaults.noTime.to must name an existing node that is not an activity (where an activity that does not fit in the time goes)");
+  if (!nt || !N[nt.to] || N[nt.to].type === "activity" || (N[nt.to].type === "pla" && !final(nt.to))) fail("defaults.noTime.to must name an existing node that is not an activity (where an activity that does not fit in the time goes)");
   else text("defaults.noTime.tomorrow", nt.tomorrow);
   const pc = D.defaults && D.defaults.pocs;
   if (!pc || !N[pc.to] || ["activity", "pla"].includes(N[pc.to].type)) fail("defaults.pocs.to must name an existing node that is not an activity (where a return with too few questions goes)");
   text("defaults.tomorrow", (D.defaults || {}).tomorrow);
   text("defaults.challengeUp", (D.defaults || {}).challengeUp);
-  const extra = [dec && dec.to, nm && nm.to, nt && nt.to, pc && pc.to].filter(Boolean);
+  const ra0 = D.defaults && D.defaults.rapida; // where a set answered at random goes (page version 48)
+  if (ra0 && (!N[ra0.to] || ["activity", "pla"].includes(N[ra0.to].type))) fail("defaults.rapida.to must name an existing node that is not an activity");
+  const extra = [dec && dec.to, nm && nm.to, nt && nt.to, pc && pc.to, ra0 && ra0.to].filter(Boolean);
   const out = (n) =>
     (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(extra)
     : n.type === "pla" ? (n.results || []).map((r) => r.to).concat(extra, [n.buit], n.buitTandes ? [n.buitTandes] : [])
@@ -114,7 +122,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       if (!PASSOS.has(n.pas)) fail(`${id}: unknown pas ${n.pas}`);
       if (!N[n.buit]) fail(`${id}: «buit» (where to go when the plan has nothing) must name an existing node`);
       // «buitTandes» (optional): where to go when only today's sets are used up (P5; audit B1)
-      if ("buitTandes" in n && (!N[n.buitTandes] || N[n.buitTandes].type === "pla")) fail(`${id}: «buitTandes» must name an existing node that is not a pla`);
+      if ("buitTandes" in n && (!N[n.buitTandes] || (N[n.buitTandes].type === "pla" && !final(n.buitTandes)))) fail(`${id}: «buitTandes» must name an existing node that is not a pla (or the spaced review)`);
       if (n.activity || n.options) fail(`${id}: a pla node has results only; the plan chooses the activity`);
       if (!Array.isArray(n.results) || !n.results.length) fail(`${id}: a pla node needs results`);
       (n.results || []).forEach((r, i) => {
@@ -178,8 +186,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         if ("simple" in x) text(`${id} option ${i + 1} simple`, x.simple);
         effects(`${id} option ${i + 1}`, x.effects);
       });
-      if (o.some((x) => x.to === "@activitat") && !((nm && nm.to === id) || (pc && pc.to === id)))
-        fail(`${id}: «@activitat» (back to the activity just returned) only fits in defaults.noMatch.to or defaults.pocs.to`);
+      if (o.some((x) => x.to === "@activitat") && !((nm && nm.to === id) || (pc && pc.to === id) || (ra0 && ra0.to === id)))
+        fail(`${id}: «@activitat» (back to the activity just returned) only fits in defaults.noMatch.to, defaults.pocs.to or defaults.rapida.to`);
     }
     for (const t of out(n)) if (!N[t]) fail(`${id} → ${t}: no such node`);
   }

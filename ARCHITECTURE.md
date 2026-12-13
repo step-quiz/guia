@@ -256,7 +256,9 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
     results: [{ when, to, sim, effects? }],               // activity and pla only; first match wins
     pas, buit, buitTandes? } } }            // pla only (page version 32): the step of the chapter's plan and where to
                                             // go when it has nothing to offer; buitTandes (version 38): where to go
-                                            // when only today's sets are used up (P5), instead of buit
+                                            // when only today's sets are used up (P5), instead of buit; pas ∈
+                                            // resolucio, reveure, practica, seguent, consolida, final, desvia, baixa,
+                                            // comprova, repas (the last four: page version 48)
 ```
 
 A **`pla`** node (the chapters, `content/dialogs/capitol.json`, page version 32) has no activity of its own: when the
@@ -276,7 +278,8 @@ on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the
   that do not return (`llibre`, `calc`: «Ho has fet?»).
   `sim` is the outcome as the mock (and the screen's `#prova` box) shows it. For a resource that does not return,
   `sim` is also what the student answers to «Ho has fet?», so it is student-facing there.
-- `effects`: `hyp` `{skill: "suspect" | "claims"}`; `ev` `{skill: "ok" | "learn" | "gap:<CODE>"}` (calibration is
+- `effects`: `hyp` `{skill: "suspect" | "claims"}`; `ev` `{skill: "ok" | "learn" | "gap:<CODE>"}` (the engine also writes
+  "hold" for a spaced review of 2 of 3, never a dialog; calibration is
   not an effect: the engine works it out, §5.1); `tomorrow` (a noun phrase that fits «La propera sessió treballarem …»);
   `sessionMinutes` (15/30/45); `profile` `{curs}` (`calc` is still in the model but no longer asked on the first day:
   it will be asked before the first calculator activity); `feeling` (be/encallat/dificil/facil); `challenge: "up"`.
@@ -335,8 +338,9 @@ false and only a notice is shown (the code still works). A cheaper mitigation, i
   historial: [{ n, tema, inici, fi, estat, capitols, fets, talls, minuts, nivellInicial, nivellFinal, maxim, guany }],  // [D3]; calc not asked on the first day; unitat (null | "llibre:3eso-ud3" | free text): later
   goal: { kind: "obert" },                // [D2]; { kind: "examen", skills: [...], date } comes with the planner
   skills: { "<skillId>": { st: "unknown"|"gap"|"learning"|"mastered", hyp: "suspect"|"claims"|null,
-                           self: lastSelfReport, ev: [{ day, r: "ok"|"learn"|"gap", code? }], errs: {code: n},
-                           due: "2027-01-03", step: 2 } },          // due/step: with review.js (later)
+                           self: lastSelfReport, ev: [{ day, r: "ok"|"learn"|"hold"|"gap", code? }], errs: {code: n} } },
+                                          // "hold": a spaced review of 2 of 3 (page version 48, §5.2); the review's
+                                          // schedule is derived from ev (temporada.repasDe), no due/step fields
   calib: { agree: 0, total: 0 },          // self-report vs. accuracy [S3]
   sessions: [{ day, inici, fi, minutes, feeling, challenge, done: [...], rellotge, dialog, dema, minutsActius?, capitol?, temporada }],
                                           // temporada: the season number it belongs to, 0 = none (version 38)
@@ -374,7 +378,9 @@ David's metaphor of a streaming series is the structure of the whole product:
   finished (A4: David asked for 15), **or today's plan done** (since page version 47, David 2026-12-13:
   `temporada.planFet`: ≥ 1 set of questions finished with its `minim` questions, not answered at random — `aLAtzar`:
   median < 10 s a question and ≤ 2 of 5 well done — and the plan not left by the student: `model.avui.plantat`, set by
-  «Ara no», by leaving at `obert`/`pocs`, or by a set back with too few questions twice). With 15 minutes chosen the
+  «Ara no», by leaving at `obert`/`pocs`/`rapida`, or by a set back with too few questions, or at random, twice; never
+  at the spaced review, which comes after the plan: there «Ara no» only skips it, B1). A spaced review is not the
+  plan (`planFet` skips `repas` resources). With 15 minutes chosen the
   plan is one set, so the minutes alone asked ≈ 3 minutes a question. One per day; another session the same day is **«the director's cut»** of that
   chapter: its minutes add to the chapter's effort, it is not a new chapter (A5, David's words).
 - **Vocabulary** (`model.vocab`, David's general comment): the student chooses between the series words («Temporada 1
@@ -407,8 +413,10 @@ option's `simple` (its text in the plain vocabulary); `"{capitols}"` (the recomm
 `effects.temporada`: `{ comenca: topic }` (a season already under way is closed as `no-acabada` first),
 `{ zero: level }`, `{ durada: 6 | 9 | 12 }` (ctx.temes carries content/temes.json). **Chapter 0 is measured since
 version 27**: the activity `actZero` opens step-quiz.net's level test (`op.equacions.prova`,
-`equacions.html?prova=nivell&totaloperations=10&totalsessions=1`: 5 levels × 2 equations, it stops at the first level
-not well done; operacions `js/equacions/prova-nivell.js`), each returned question carries `nivell` (§7.2), and
+`equacions.html?prova=nivell&totaloperations=15&totalsessions=1` since page version 48: 5 levels × 3 equations (2
+before), it stops at the first equation not well done and a level passes with its three well done; operacions
+`js/equacions/prova-nivell.js`, `OPERACIONS_pedagogy.ZIP`; `nivellDeProva` reads both tests; why 3: «Fair placement»
+below), each returned question carries `nivell` (§7.2), and
 `nivellDeProva` (temporada.js) gives the level reached. Its results use two conditions of their own: `{ nivell:
 { min } }` (the level reached) and `{ font: "alumne" }` (no return, the student said how it went); the effect
 `{ temporada: { zero: "prova" } }` takes the test's level. All five levels → `z6` (the word problem, level 6, which
@@ -453,6 +461,59 @@ the final test is step 5). The aturada turn lives in `capitol.json`; «Prefereix
 and the next session starts the new one at chapter 0 (`primer-dia`, `startSeason`). No error-specific advice in the
 chapters (P9: no).
 
+**The rest of the pedagogy track since page version 48** (`PEDAGOGY-TRACK.md` steps 2–5, written by another session
+on version 39 and ported by hand, with David's decisions of 2026-12-13 in the review artifact «Mates-PRO · Agents A i
+B»). The order of the steps at the start of a chapter is `final` → `desvia` → `baixa` → `comprova` → `veure`, and every
+end of the day's plan (`practica`'s `buitTandes`, `practica2`, `deixem`, `desvia2`, and `defaults.noTime`) goes to the
+spaced review `repas` before the close `tancament`.
+
+*Down to the prerequisites* (step 2). The sets of the equations at step-quiz.net only tag `EQ_TRANSPOSICIO_SIGNE` and
+`EQ_SIGNE_COEFICIENT` (`content/errors.json`), never an integer error, so no error code can say that the trouble is
+below the level: the signal is **the level stalling**, `temporada.fluixes` ≥ `TANDES_FLUIXES` = 3 (its last sets all
+below 80 %: `gap` at the end of its skills' evidence). A level may name a `prerequisit` in `content/temes.json` (levels
+1–3 `op.enters`, 4 `op.expressions.distributiva`, 6 `op.llenguatge-algebraic`; level 5 none yet: fractions and the
+l.c.m. have no verified activity), and the topic its words for the student (`prerequisits`, `{prerequisit}`).
+`comprova` offers one set of it, once a level a season (`temporada.comprovats`), unless its last set went well already:
+≥ 80 % → `comprovaBe` and the level as before; below → `comprovaMal` («Això també costa una mica. Uns quants dies
+practicarem {prerequisit}, i després tornarem a les equacions.», B4), `{ temporada: { comprova: "desvia" } }` starts a
+detour (`temporada.desviacio` = `{ nivell, recurs, skills, nom, des }`) and `desvia2` gives a second set if today's
+minutes allow. While `temporada.desviacio(model)` is under way, each chapter starts at `desvia` («Uns quants dies
+practicarem {prerequisit}, i després tornarem a les equacions.»; a set ≥ 80 % → `desviaBe` «Aquesta tanda t'ha sortit
+bé.», B4: no praise beyond the evidence); it ends when the prerequisite is mastered or after `DIES_DESVIACIO` = 3 days
+of practice after the day it started (days, not chapters), and the stalled level comes back.
+
+*Fair placement* (step 3, with B3). With 2 equations a level all well done, 6,000 simulated students were placed right
+53 %, below 17 %, above 30 %; the errors do not cost the same, since a student placed too low climbs back by sets
+while Maryam never went below the start by herself. 3 a level all well done, stopping at the first one not well done,
+gives 60 % / 23 % / 18 %: operacions' test now (`totaloperations=15`). *Going down:* pas `baixa`: when the level of the
+day stalls and the level just below is ≤ the start (`temporada.nivellPartida`) and was never shown by a set, Maryam
+first gives a set of that level, once a level a season (`temporada.baixats`): ≥ 80 % → `baixaBe`, the placement holds
+and the prerequisite check follows; below → `baixaMal`, `{ temporada: { baixa: true } }` (`temporada.baixat`) and its
+«Mira com es resol». **B3:** the corrected start is kept apart, `temporada.corregit`; `nivellInicial` stays the test's
+figure. `nivellPartida(t)` = `corregit` if set, else `nivellInicial`: it is what `nivellActual`, the final level's
+floor, `novetats` and the spaced review use. The teacher sees both («prova 3, corregit 2» in the analyser; the summary
+CSV's «Nivell corregit») and **the gain is measured from the test**, never from the corrected start (with the corrected
+one it grew: simulated, +0.1 to +0.2 for an affected student). The history keeps `corregit` too. It may go down again,
+one level each time.
+
+*The spaced review at the end of the chapter* (step 4 with B1, B2, C3, C4, I5; §5.2 has the rule). Pas `repas`
+(`planifica`: `repasPendent`, at most one a session) stands after the day's plan, so the session ends with something
+the student already knows (I5: «Acabem amb un repàs ràpid d'una cosa que ja domines, perquè no se t'oblidi.»), and
+**whenever one is due**: neither the day's sets nor the minutes chosen stop it (David, 2026-12-13: «sempre que toqui»;
+`conversation.noHiCap` skips it, and `defaults.noTime` goes to `repas`). Not after «Ara no», «Ho deixem aquí» or the
+final test (those go straight to `tancament`). «Ara no» at the review only skips it: no `plantat`, the chapter still
+counts, and the review stays due (B1; before, at the start of the chapter, it ended the whole session). Outcomes:
+`repasBe` (3 of 3: «Encara te'n recordes. Molt bé!»), `repasMig` (2 of 3: «Gairebé tot bé. D'aquí a uns dies ho
+repassarem una altra vegada.»), `repasMal` (≤ 1: «Això s'ha refredat una mica. La propera sessió hi tornarem.»): the
+level is no longer mastered and is the level of the day from the next session.
+
+*Sets answered at random* (step 5). In a chapter's set (pla node, not the final test) `conversation.ajuntaPreguntes`
+checks `aLAtzar`: such a set is marked `atzar` in `avui.done`, records no evidence, is not one of the day's sets
+(`tandesAvui`) nor the plan, and goes to `defaults.rapida` (node `rapida`: «Aquesta tanda ha anat molt de pressa, i
+així no sé com et surt. La tornes a fer amb calma?» → «Sí, amb calma» `@activitat` / «Ara no»); a second one at the
+same node is «Ara no» (`comAraNo`). So random sets no longer feed a stall, a detour, going down or a review. The
+teacher's detailed CSV has «Tandes a l'atzar» (the short code keeps the count, `atzar`).
+
 **The end of the season since page version 33** (step 5). In the season's last chapter (or as soon as every level is
 mastered, P11) the plan starts with the final test (`pla` step `final`: the topic's `prova` in temes.json, the same
 level test as chapter 0, B2); its result `{ temporada: { final: "prova" } }` sets `nivellFinal` = the level reached,
@@ -470,9 +531,10 @@ its chapter 0.
 (`temporades`: the closed ones from `historial`, the one under way with its level now = max(starting level, levels
 mastered)), in absolute figures for the teacher only (B1): chapters done of the chosen ones, director's cuts, the
 level at the start → now (or at the end) / the top of the ladder, the normalized gain in % (B3), active minutes and
-questions of its days. The class table shows the last season (Temporada «T1 · 6/9», Nivell «2 → 3 / 6», Guany); the
-summary CSV adds its columns; «Descarrega el detall per sessió (CSV)» gives one line per session (day, season, chapter
-and what the session was, minutes chosen and worked, activities, questions, well done %, feeling): the spreadsheet
+questions of its days; since page version 48 a start corrected by «baixa» shows as «prova 3, corregit 2 → 4 / 6» and the
+gain stays measured from the test (B3). The class table shows the last season (Temporada «T1 · 6/9», Nivell «2 → 3 / 6», Guany); the
+summary CSV adds its columns (with «Nivell corregit»); «Descarrega el detall per sessió (CSV)» gives one line per session (day, season, chapter
+and what the session was, minutes chosen and worked, activities, questions, well done %, feeling, sets answered at random): the spreadsheet
 that keeps the whole detail (C3). Several codes of the same student: the most recent work counts, and each report
 offers «Copia el darrer codi» to give it back to a student who lost it (C2). Since page version 41 (audit v39 B1, B2):
 **a student is recognised by their history, not their label** (`agrupaAlumnes`, `model.mateixAlumne`: two codes share
@@ -510,6 +572,20 @@ signs); 6, the analyser (seasons, gain, effort, «Copia el darrer codi», detail
 Mastered skills return at +2, +7, +21, +60 days (`step` 0..3). A review is one short sibling activity (≈ 5 min, few items). A failed review
 puts the skill back to `learning` with the error code recorded.
 
+**Implemented for the ladder's levels 1–5 since page version 48** (pedagogy step 4 with David's B2, C3, C4 and I5,
+2026-12-13). No `due`/`step` fields: the schedule is derived from the evidence (`temporada.repasDe`). After the last
+`gap`, k = the distinct «ok» days minus the two that made the skill mastered picks `INTERVALS_REPAS` = [2, 7, 21, 60]
+calendar days after the last «ok» or «hold» day; from k = 3 on it stays at 60 days: **the review never closes** (C4).
+`repasPendent(model, escala, day)` gives the most overdue level above the start (`nivellPartida`) whose skills are all
+due. A review is the level's `repas` activity (`content/temes.json`; `op.equacions.*.repas`: the level's set with
+`totaloperations=3`, `minim` 3, 4 minutes, `"repas": true`), at the end of the chapter (§4.1). **Only a first attempt
+counts** (C3: a question well done at the second attempt is still «ben feta» in the sets, not in a review), and it has
+**three outcomes** (B2): 3 of 3 → «ok» (the next interval); 2 of 3 → «hold» (`mastery.estat` treats it as no new «ok»
+day and no gap: still mastered, the same interval again from today); ≤ 1 → `gap` (no longer mastered: the level of the
+day again from the next session). With 2 of 3 to pass (step 4 as first written), a student who gets half the equations
+right passed half the reviews; with these outcomes such a student advances 12 % of the time, one at 90 % 73 %. Not
+reviewed: levels only assumed from the start, level 6 (a repàs worksheet of 12 minutes) and a detour's prerequisites.
+
 ### 5.3 Session planner [S1]
 
 Input: minutes ∈ {15, 30, 45}, learner model, goal, today's date. Output: an ordered list of intents.
@@ -520,7 +596,8 @@ Input: minutes ∈ {15, 30, 45}, learner model, goal, today's date. Output: an o
   ("frontier").
 - **Detour rule:** if a result reveals a gap two or more levels below (e.g. a scale problem fails with
   `MES_conversio_unitats`), the planner may replace the rest of the session with that root skill, and Maryam says why
-  in one sentence. Detours are recorded so that the original skill is resumed afterwards.
+  in one sentence. Detours are recorded so that the original skill is resumed afterwards. In the chapters since page
+  version 48, triggered by the level stalling rather than by an error code (§4.1, «Down to the prerequisites»).
 - Resource minutes come from `resources.json`; the planner never exceeds the chosen time.
 
 ### 5.4 New conversation [D1]

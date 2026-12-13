@@ -5,7 +5,11 @@
 > repository's: `GUIA_pedagogy.ZIP` cannot be uploaded (23 of its 28 files changed meanwhile) and is ported by hand.
 > Version 47 ported step 1 (the chapter rule, with `aLAtzar` as the floor) and step 3's faults A and B, plus the
 > review worksheet's `learn`; the rest comes next, with David's changes (HANDOUT §0, review artifact «Mates-PRO ·
-> Agents A i B»). Figures corrected: repas has 56 blocks, not 59.
+> Agents A i B»). Figures corrected: repas has 56 blocks, not 59. **Version 48 ported the rest** (steps 2–5) with
+> David's changes: the review comes at the end of the chapter whenever it is due, «Ara no» only skips it, only a first
+> attempt counts, three outcomes (3/3 ok, 2/3 «hold», ≤ 1 gap), never closed (every 60 days after the fourth); «baixa»
+> keeps the test's level and the corrected one apart (`corregit`) and the gain is measured from the test; three texts
+> of step 2 rewritten (B4). Where this file and `ARCHITECTURE.md` §4.1, §5.2 disagree, those and the code win.
 
 Written 2026-12-13 at the end of one long working conversation between David (the owner: maths teacher, ESO and
 Batxillerat, Catalonia) and Claude. It records **what was studied, what was found, what David decided, what was

@@ -144,8 +144,8 @@
       "text": "Et proposo unes equacions a step-quiz.net: cada vegada una mica més difícils. Fes-les tan bé com puguis i sense ajuda; quan una no et surti, la prova s'acabarà.",
       "activity": {
         "resource": "op.equacions.prova",
-        "label": "Prova de nivell · fins a 10 equacions · uns 8 minuts",
-        "minutes": 8,
+        "label": "Prova de nivell · fins a 15 equacions · uns 10 minuts",
+        "minutes": 10,
         "purpose": "check"
       },
       "results": [
@@ -163,7 +163,7 @@
             }
           },
           "to": "z6",
-          "sim": "Les 10 equacions bé (nivell 5): falta el problema",
+          "sim": "Les 15 equacions bé (nivell 5): falta el problema",
           "effects": {
             "temporada": {
               "zero": "prova"

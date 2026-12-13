@@ -18,7 +18,7 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=47";
+import { bona } from "./retorn.js?v=48";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -70,6 +70,8 @@ export function resumSessio(s) {
     encerts: ps.filter((p) => p.encert).length,
     ajudes: ps.filter((p) => p.ajuda).length,
   };
+  const atzar = (s.done || []).filter((d) => d.atzar).length; // sets answered at random (page version 48)
+  if (atzar) r.atzar = atzar;
   for (const k of ["minutes", "feeling", "challenge", "capitol", "minutsActius", "dialog", "inici", "fi", "temporada"])
     if (s[k] !== undefined && s[k] !== null) r[k] = s[k];
   return r;
@@ -166,7 +168,9 @@ function fetBo(d) {
     opc(d.nivell, esEnter) &&
     opc(d.pauses, (x) => llistaDe(x, esNum, 5000)) &&
     opc(d.codes, (x) => esObj(x) && Object.values(x).every(esNum)) &&
-    opc(d.preguntes, (x) => llistaDe(x, preguntaBona, 1000))
+    opc(d.preguntes, (x) => llistaDe(x, preguntaBona, 1000)) &&
+    opc(d.atzar, (x) => x === true) && // a set answered at random (page version 48)
+    opc(d.parcial, (x) => x === true)
   );
 }
 const rellotgeBo = (r) => esObj(r) && esNum(r.visible) && llistaDe(r.pauses, esNum, 5000);
@@ -185,7 +189,9 @@ function sessioBona(s) {
     opc(s.capitol, capitolBo) &&
     opc(s.temporada, esEnter);
   if (s.resum)
-    return comuns && ["activitats", "preguntes", "bones", "encerts", "ajudes"].every((k) => opc(s[k], esEnter));
+    return (
+      comuns && ["activitats", "preguntes", "bones", "encerts", "ajudes", "atzar"].every((k) => opc(s[k], esEnter))
+    );
   return comuns && opc(s.done, (x) => llistaDe(x, fetBo, 200)) && opc(s.rellotge, rellotgeBo);
 }
 const nivell = (v) => opc(v, esEnter);
@@ -202,6 +208,7 @@ function historialBo(h) {
     opc(h.talls, esEnter) &&
     opc(h.minuts, esNum) &&
     nivell(h.nivellInicial) &&
+    nivell(h.corregit) &&
     nivell(h.nivellFinal) &&
     nivell(h.maxim) &&
     opc(h.guany, esNum) &&
@@ -222,7 +229,22 @@ function temporadaBona(t) {
     llistaDe(t.fets, (c) => esObj(c) && esDia(c.day) && esNum(c.minuts) && opc(c.talls, esEnter), 100) &&
     opc(t.represa, esDia) &&
     opc(t.provaFinal, esDia) &&
-    opc(t.novetats, (x) => llistaDe(x, (y) => cadena(y), 20))
+    opc(t.novetats, (x) => llistaDe(x, (y) => cadena(y), 20)) &&
+    // page version 48: the start corrected by «baixa», the levels whose prerequisite or level below was checked, the
+    // detour to a prerequisite under way
+    nivell(t.corregit) &&
+    opc(t.comprovats, (x) => llistaDe(x, esEnter, 20)) &&
+    opc(t.baixats, (x) => llistaDe(x, esEnter, 20)) &&
+    opc(
+      t.desviacio,
+      (d) =>
+        esObj(d) &&
+        esEnter(d.nivell) &&
+        cadena(d.recurs, 80) &&
+        llistaDe(d.skills, (y) => cadena(y, 80), 20) &&
+        cadena(d.nom, 200) &&
+        esDia(d.des)
+    )
   );
 }
 function skillBona(s) {

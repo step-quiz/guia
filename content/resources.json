@@ -16,7 +16,8 @@
       "minutes": 10,
       "returns": true,
       "pausa": 3,
-      "verified": "js/config.js: totaloperations 1–10 (default 10 here), totalsessions 1–5. The page has no levels."
+      "verified": "js/config.js: totaloperations 1–10 (default 10 here), totalsessions 1–5. The page has no levels.",
+      "label": "Llenguatge algebraic · 5 exercicis · uns 10 minuts"
     },
     {
       "id": "op.equacions.n1",
@@ -51,9 +52,26 @@
       "label": "Equacions amb la x als dos costats · 5 equacions · uns 8 minuts"
     },
     {
+      "id": "op.equacions.n2.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=2&totaloperations=3&totalsessions=1",
+      "skills": [
+        "alg.eq1.dos-membres"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions amb la x als dos costats · 3 equacions · uns 4 minuts",
+      "verified": "as op.equacions.n2 with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
+    },
+    {
       "id": "op.equacions.prova",
       "app": "operacions",
-      "url": "https://step-quiz.net/equacions.html?prova=nivell&totaloperations=10&totalsessions=1",
+      "url": "https://step-quiz.net/equacions.html?prova=nivell&totaloperations=15&totalsessions=1",
       "act": "equacions",
       "skills": [
         "alg.eq1.un-pas",
@@ -63,11 +81,11 @@
         "alg.eq1.denominadors"
       ],
       "role": "measure",
-      "minutes": 8,
+      "minutes": 10,
       "returns": true,
       "pausa": 4,
-      "verified": "js/equacions/prova-nivell.js (2026-12-11): ?prova=nivell, the level test of chapter 0: 5 levels × 2 equations (ax = b; ax + b = c; x on both sides; parentheses; one denominator), stops at the first level not well done; each question returns its `nivell`. The final screen shows no mark.",
-      "label": "Prova de nivell · fins a 10 equacions · uns 8 minuts"
+      "verified": "js/equacions/prova-nivell.js (2026-12-11; 3 per level since 2026-12-13, OPERACIONS_pedagogy.ZIP): ?prova=nivell, the level test of chapter 0: 5 levels × 3 equations (ax = b; ax + b = c; x on both sides; parentheses; one denominator), stops at the first equation not well done (a level passes with its three well done), at most 15 (totaloperations=15); each question returns its `nivell`. The final screen shows no mark.",
+      "label": "Prova de nivell · fins a 15 equacions · uns 10 minuts"
     },
     {
       "id": "op.enters",
@@ -83,7 +101,8 @@
       "minutes": 10,
       "returns": true,
       "pausa": 3,
-      "verified": "js/enters/math-engine.js: no ?nivell=, difficulty grows with the question: 1st a ± b, 2nd a product or a division, 3rd–5th a product or division ± a number. ?esvaiment= is only supported by prioritat.html (js/esvaiment.js). Each question has «Mira com es resol»."
+      "verified": "js/enters/math-engine.js: no ?nivell=, difficulty grows with the question: 1st a ± b, 2nd a product or a division, 3rd–5th a product or division ± a number. ?esvaiment= is only supported by prioritat.html (js/esvaiment.js). Each question has «Mira com es resol».",
+      "label": "Nombres enters · 5 operacions · uns 10 minuts"
     },
     {
       "id": "op.expressions.distributiva",
@@ -98,7 +117,8 @@
       "minutes": 8,
       "returns": true,
       "pausa": 3,
-      "verified": "js/expressions-algebraiques: ?tipus=distributiva only parentheses; nivell=2 «Un menys o un monomi davant» (the resolution's level 4). Without ?tipus= the page mixes reducing, monomials, parentheses and binomials."
+      "verified": "js/expressions-algebraiques: ?tipus=distributiva only parentheses; nivell=2 «Un menys o un monomi davant» (the resolution's level 4). Without ?tipus= the page mixes reducing, monomials, parentheses and binomials.",
+      "label": "Expressions algebraiques · 5 exercicis · uns 8 minuts"
     },
     {
       "id": "repas.full5.primer_grau",
@@ -164,6 +184,23 @@
       "verified": "js/equacions/math-engine.js (2026-12-12): nivell=1 with formes=un-pas (guia mode only) = ax = b and b = ax; without guia= the parameter is ignored (the whole level 1)."
     },
     {
+      "id": "op.equacions.un-pas.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=1&formes=un-pas&totaloperations=3&totalsessions=1",
+      "skills": [
+        "alg.eq1.un-pas"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions d'un pas · 3 equacions · uns 4 minuts",
+      "verified": "as op.equacions.un-pas with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
+    },
+    {
       "id": "op.equacions.dos-passos",
       "minim": 3,
       "app": "operacions",
@@ -178,6 +215,23 @@
       "pausa": 4,
       "label": "Equacions de dos passos · 5 equacions · uns 8 minuts",
       "verified": "js/equacions/math-engine.js (2026-12-12): nivell=1 with formes=dos-passos (guia mode only) = ax + b = c and c = ax + b, one in four of one step (review)."
+    },
+    {
+      "id": "op.equacions.dos-passos.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=1&formes=dos-passos&totaloperations=3&totalsessions=1",
+      "skills": [
+        "alg.eq1.dos-passos"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions de dos passos · 3 equacions · uns 4 minuts",
+      "verified": "as op.equacions.dos-passos with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
     },
     {
       "id": "op.equacions.n3",
@@ -196,6 +250,23 @@
       "verified": "js/equacions/math-engine.js: nivell=3 «Amb parèntesis»: 40 % parentheses, the rest levels 1–2 (review: David chose the mix, 2026-12-12)."
     },
     {
+      "id": "op.equacions.n3.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=3&totaloperations=3&totalsessions=1",
+      "skills": [
+        "alg.eq1.parentesis"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions amb parèntesis · 3 equacions · uns 4 minuts",
+      "verified": "as op.equacions.n3 with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
+    },
+    {
       "id": "op.equacions.n4",
       "minim": 3,
       "app": "operacions",
@@ -210,6 +281,23 @@
       "pausa": 4,
       "label": "Equacions amb un denominador · 5 equacions · uns 8 minuts",
       "verified": "js/equacions/math-engine.js: nivell=4 «Amb un denominador»: 70 % one denominator, 15 % parentheses, 15 % x on both sides."
+    },
+    {
+      "id": "op.equacions.n4.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=4&totaloperations=3&totalsessions=1",
+      "skills": [
+        "alg.eq1.denominadors"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions amb un denominador · 3 equacions · uns 4 minuts",
+      "verified": "as op.equacions.n4 with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
     },
     {
       "id": "op.resolucio.equacions1",

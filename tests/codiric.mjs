@@ -89,12 +89,16 @@ for (const s of [0, 1, 5, 40]) {
 // 4. Damage is detected: any one character changed, cut short, or not a code at all
 {
   const c = await codificaRic(curs(10));
+  const original = (await descodificaRic(c, nouModel)).model;
   for (let k = 0; k < 60; k++) {
     const i = PREFIX.length + r(c.length - PREFIX.length);
     const nou = c[i] === "A" ? "B" : "A";
     const r2 = await descodificaRic(c.slice(0, i) + nou + c.slice(i + 1), nouModel);
-    // a change can only be invisible if it touches the last character's unused bits
-    if (!r2.error) assert.equal(i, c.length - 1, "un canvi no detectat");
+    // a change can only be invisible if it touches bits nobody reads: the last base64 character's unused bits, or the
+    // padding bits of deflate's last byte (before the Adler-32 check); then the model read is exactly the same. Before
+    // page version 48 this asserted i === c.length − 1 only, and failed about once in 60 runs on the deflate padding
+    // (PEDAGOGY-TRACK.md §6).
+    if (!r2.error) assert.deepEqual(r2.model, original, `un canvi no detectat que altera les dades (posició ${i - c.length} des del final)`);
     n++;
   }
   for (const t of [c.slice(0, -10), c.slice(0, 40), "TM2.", "hola", "0640-001G-2NW8", ""])
@@ -225,5 +229,25 @@ assert.ok(!JSON.stringify(compacta(curs(1))).includes('"bona"'), "«bona» no vi
     assert.equal(queFerAmbCodi(local, codi), esperat, que);
     n++;
   }
+}
+// Page version 48: the detour to a prerequisite, the levels checked and the corrected start travel in the code; a
+// malformed detour is refused
+{
+  const m = nouModel();
+  m.temporada = {
+    n: 1, tema: "equacions", inici: "2027-01-11", zero: { day: "2027-01-11" }, capitols: 9, nivellInicial: 3, corregit: 2,
+    nivellFinal: null, maxim: 6, fets: [], comprovats: [2], baixats: [3],
+    desviacio: { nivell: 2, recurs: "op.enters", skills: ["ent.suma-resta", "ent.mult-div"], nom: "les operacions amb nombres negatius", des: "2027-02-15" },
+  };
+  m.historial = [{ n: 0, tema: "equacions", estat: "acabada", inici: "2026-10-01", fi: "2026-12-01", capitols: 6, fets: 6, talls: 0, minuts: 90, nivellInicial: 2, corregit: 1, nivellFinal: 4, maxim: 6, guany: 0.5 }];
+  const { model, error } = await descodificaRic(await codificaRic(m), nouModel);
+  assert.equal(error, undefined);
+  assert.deepEqual([model.temporada.desviacio, model.temporada.comprovats, model.temporada.baixats, model.temporada.corregit, model.historial[0].corregit], [m.temporada.desviacio, [2], [3], 2, 1], "la desviació i el nivell corregit fan anada i tornada");
+  for (const espatlla of [(t) => { t.desviacio.skills = "ent.suma-resta"; }, (t) => { t.corregit = "2"; }, (t) => { t.baixats = [1.5]; }]) {
+    const mal = JSON.parse(JSON.stringify(m));
+    espatlla(mal.temporada);
+    assert.ok((await descodificaRic(await codificaRic(mal), nouModel)).error, "una temporada mal feta no s'accepta");
+  }
+  n++;
 }
 console.log(`Codi ric correcte: ${n} comprovacions; un curs sencer (179 dies) fa ${(any.length / 1024).toFixed(0)} KB (amb una temporada tancada, molt menys); un canvi d'un caràcter es detecta.`);

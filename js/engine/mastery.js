@@ -2,7 +2,7 @@
  * js/engine/mastery.js — the state of a skill from its evidence (ARCHITECTURE.md §5.1). Pure.
  *
  * Evidence (skill.ev) comes from activity results: "ok" (≥ 80 %), "learn" (better, not yet there), "gap" (an error
- * code). States: unknown (no evidence) → gap (the last evidence is a gap) / learning / mastered.
+ * code), "hold" (a spaced review of 2 of 3: still there, not one more "ok" day; page version 48, temporada.repasDe). States: unknown (no evidence) → gap (the last evidence is a gap) / learning / mastered.
  * mastered = "ok" on two different days since the last gap; or "ok" on one day since the last gap when the student
  * said «domino» and their self-reports have proved reliable (≥ 5 cases, ≥ 80 % agreement). Only what came after the
  * last gap counts (David's decision): «ok, gap, gap, gap, ok» is still learning, not mastered.

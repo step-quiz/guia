@@ -104,10 +104,27 @@ n++;
   assert.equal(f.temporada.n, 2);
   assert.deepEqual(f.detall.map((d) => [d.dia, d.temporada, d.capitol && d.capitol.estat]), [["2026-10-05", 1, null], ["2026-11-25", 2, "nou"]]);
   const res = resumCsv([{ nom: "Anna", inf: f }]).split("\n");
-  assert.ok(res[0].endsWith("Nivell inicial;Nivell ara;Nivell màxim;Guany %") && res[1].endsWith(";2;Equacions;en marxa;1;6;4;5;6;50"), res[1]);
+  assert.ok(res[0].endsWith("Nivell inicial;Nivell corregit;Nivell ara;Nivell màxim;Guany %") && res[1].endsWith(";2;Equacions;en marxa;1;6;4;;5;6;50"), res[1]);
   const det = detallCsv([{ nom: "Anna", inf: f }]).split("\n");
   assert.equal(det.length, 3);
   assert.ok(det[2].startsWith("Anna;2026-11-25;2;1;capítol;15;20;1;3;100;be"), det[2]);
+  // page version 48: the sets answered at random, last column (in full sessions and in short ones)
+  assert.ok(det[0].endsWith(";Tandes a l'atzar") && det[2].endsWith(";0"), det[0]);
+  const ambAtzar = JSON.parse(JSON.stringify(ms));
+  ambAtzar.sessions.at(-1).done.forEach((x) => { x.atzar = true; });
+  const fa = informe(ambAtzar, { cal, R, errors, skills, temes, avui: "2026-11-30" });
+  assert.equal(fa.detall.at(-1).atzar, ambAtzar.sessions.at(-1).done.length);
+  assert.equal(informe({ ...ms, sessions: [{ day: "2026-10-05", resum: true, activitats: 2, preguntes: 4, bones: 1, atzar: 1 }] }, { cal, R, errors, skills, temes, avui: "2026-11-30" }).detall[0].atzar, 1);
+  // B3 (page version 48): «baixa» corrected the start from 4 to 3; the teacher sees both, the gain stays from the test,
+  // and «ara» counts from the corrected start (level 4 is no longer assumed: with 4 and 5 mastered, it is 5)
+  const corr = JSON.parse(JSON.stringify(ms));
+  corr.temporada.corregit = 3;
+  const fc = informe(corr, { cal, R, errors, skills, temes, avui: "2026-11-30" });
+  assert.deepEqual([fc.temporada.nivellInicial, fc.temporada.corregit, fc.temporada.nivell, fc.temporada.guany], [4, 3, 5, 50]);
+  delete corr.skills["alg.eq1.parentesis"];
+  const fc2 = informe(corr, { cal, R, errors, skills, temes, avui: "2026-11-30" });
+  assert.deepEqual([fc2.temporada.nivell, fc2.temporada.guany], [3, -50], "el 4 no dominat: ara 3, guany des de la prova");
+  assert.ok(resumCsv([{ nom: "Anna", inf: fc }]).split("\n")[1].endsWith(";4;3;5;6;50"));
   // several codes of the same student: the most recent work counts
   const vell = { ...ms, sessions: ms.sessions.slice(0, 1), nSessions: 1 };
   const nomsDe = (g) => g.alumnes.map((a) => [a.nom, a.index, a.de]);

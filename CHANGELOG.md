@@ -3,6 +3,48 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 48 (2026-12-13) — the rest of the pedagogy track, with David's changes (`PEDAGOGY-TRACK.md` steps 2–5)
+
+Ported by hand from `GUIA_pedagogy.ZIP` (built on version 39) with David's decisions in the review artifact «Mates-PRO ·
+Agents A i B» (B1–B5, C3, C4, I5) and two questions of 2026-12-13 (the review «sempre que toqui», its four texts).
+- **Down to the prerequisites** (step 2; ARCHITECTURE §4.1): a level that stalls (3 sets below 80 % in a row) gets one
+  set of its prerequisite (`comprova`; `prerequisit`, `prerequisits` in `content/temes.json`); below 80 % a detour of up
+  to 3 days of practice (`desvia`, `desvia2`; `temporada.fluixes`, `desviacio`, `comprovat`). Texts of B4:
+  `desvia` «Uns quants dies practicarem {prerequisit}, i després tornarem a les equacions.», `desviaBe` «Aquesta tanda
+  t'ha sortit bé.», `comprovaMal` «Això també costa una mica. Uns quants dies practicarem {prerequisit}, i després
+  tornarem a les equacions.»; the rest as approved in the track.
+- **The level test of 3 a level** (step 3): `op.equacions.prova` opens step-quiz.net's test with `totaloperations=15`
+  (label and `actZero` «fins a 15 equacions · uns 10 minuts»; mock sims «Les 15 equacions bé», B5). **Now David can
+  upload `OPERACIONS_pedagogy.ZIP`** (never before this version).
+- **Going down a level, with B3** (step 3): pas `baixa`; a start that was too high is corrected in
+  `temporada.corregit`, apart from `nivellInicial` (the test's figure): `temporada.nivellPartida` is what the chapters
+  work from; the analyser shows «prova 3, corregit 2», the summary CSV has «Nivell corregit», and the gain is measured
+  from the test.
+- **The spaced review at the end of the chapter** (step 4 with B1, B2, C3, C4, I5; ARCHITECTURE §5.2): pas `repas`
+  after the day's plan, whenever one is due (the minutes do not stop it); «Ara no» there only skips it; only a first
+  attempt counts; 3 of 3 advances (+2, +7, +21, +60 days, then every 60 days: never closed), 2 of 3 «hold» (same
+  interval again), ≤ 1 `gap` (the level of the day from the next session). New evidence kind `hold`
+  (`js/engine/mastery.js` doc). New texts approved by David: `repas` «Acabem amb un repàs ràpid d'una cosa que ja domines,
+  perquè no se t'oblidi.», `repasBe` «Encara te'n recordes. Molt bé!», `repasMig` «Gairebé tot bé. D'aquí a uns dies ho
+  repassarem una altra vegada.», `repasMal` «Això s'ha refredat una mica. La propera sessió hi tornarem.». Five
+  resources `op.equacions.*.repas`.
+- **Sets answered at random** (step 5): no evidence, not one of the day's sets; node `rapida` offers to redo it calmly
+  (`defaults.rapida`); analyser's detailed CSV «Tandes a l'atzar»; the short code keeps the count.
+- Rich code: `corregit`, `comprovats`, `baixats`, `desviacio`, `atzar` validated (`codiric`); `tests/codiric.mjs` §4 no
+  longer fails about once in 60 runs on deflate's padding bits (the track's fix).
+- Tests: `tests/capitols.mjs` walks every path also with a stalled level, a detour under way and a review due, and a
+  set at random (139,696 paths, 224 cases), plus scenarios for steps 2–5 with David's changes (each of B1, B2, B3, C3,
+  C4 and I5 reverted makes them fail); `tests/dialogs.js` (new steps and effects; the review may stand where the close
+  is), `tests/resources.js` (labels, reviews, prerequisites' words), `tests/informe.mjs`, `tests/codiric.mjs`. Browser:
+  `escenaris.py` 90/90, `capitols.py` 59/59, `paraules.py` 9/9, `menu.py` OK; a one-off check of the new turns on the
+  real page (`repas`, `comprova`, `desvia`, `baixa`, `rapida`, `repasMig`).
+- Simulated (30 students a type, a school term; version 47 → 48): levels Maryam takes as mastered at the end that are
+  weak for the student (latent < 0.7): T2 6 % → 0–2 %, T3 0 % → 0 %; T1 masters almost nothing either way (0.4–0.7
+  levels, nearly all weak, → 0.03–0.27). Reviews a student in the term: T2 4–6, T3 3.5–4 (≈ 60 % 3 of 3, ≈ 30 % 2 of 3,
+  ≈ 5–10 % ≤ 1). T1 is checked on the integers in 29–30 of 30 cases and goes on a detour in 20–24. Final levels are a
+  little lower (T2 30 min 4.4 → 4.1, T3 30 min 5.7 → 5.5): the stricter test and reviews that no longer pass with 2 of
+  3. All student parameters are invented: structure and comparisons only.
+
 ## Version 47 (2026-12-13) — four corrections from the pedagogy track (`PEDAGOGY-TRACK.md`, steps 1 and 3)
 
 Found by simulating students over a school term against the real engine (another session's work on version 39,

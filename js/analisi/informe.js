@@ -19,11 +19,11 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=47";
-import { desplaca } from "../engine/dies.js?v=47";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=47";
-import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=47";
-import { mateixAlumne } from "../engine/model.js?v=47";
+import { minutsSessio } from "../engine/temps.js?v=48";
+import { desplaca } from "../engine/dies.js?v=48";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=48";
+import { guany, maxim, nivellConegut, nivellPartida } from "../engine/temporada.js?v=48";
+import { mateixAlumne } from "../engine/model.js?v=48";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -235,6 +235,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
     fets: h.fets,
     talls: h.talls,
     nivellInicial: h.nivellInicial,
+    corregit: Number.isInteger(h.corregit) ? h.corregit : null, // «baixa» corrected the start (B3, page version 48)
     nivell: h.nivellFinal,
     maxim: h.maxim,
     guany: h.guany === null || h.guany === undefined ? null : Math.round(100 * h.guany),
@@ -246,11 +247,11 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
     const escala = temes && temes.get && temes.get(t.tema);
     const ara =
       escala && Number.isInteger(t.nivellInicial)
-        ? // the starting level and the levels above it mastered one after another, as nivellActual
-          Math.max(nivellConegut(model, escala), nivellConegut(model, escala, t.nivellInicial))
+        ? // the start Maryam works from and the levels above it mastered one after another, as nivellActual
+          Math.max(nivellConegut(model, escala), nivellConegut(model, escala, nivellPartida(t)))
         : t.nivellInicial;
     const max = t.maxim || (escala ? maxim(escala) : null);
-    const g = guany(t.nivellInicial, ara, max);
+    const g = guany(t.nivellInicial, ara, max); // from the test's figure, never from the corrected start (B3)
     temporades.push({
       n: t.n,
       tema: titolTema(t.tema),
@@ -261,6 +262,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
       fets: t.fets.length,
       talls: t.fets.reduce((s, c) => s + (c.talls || 0), 0),
       nivellInicial: t.nivellInicial,
+      corregit: Number.isInteger(t.corregit) ? t.corregit : null,
       nivell: ara,
       maxim: max,
       guany: g === null ? null : Math.round(100 * g),
@@ -347,6 +349,7 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
         sentiment: s.feeling || null,
         capitol: s.capitol || null,
         temporada: temporadaDe(s),
+        atzar: s.resum ? s.atzar || 0 : (s.done || []).filter((d) => d.atzar).length, // sets answered at random
       };
     }),
     exits: exits(model, { cal, R, errors, pausaConversa, avui }),
@@ -390,6 +393,7 @@ export function resumCsv(files) {
     "Capítols fets",
     "Capítols triats",
     "Nivell inicial",
+    "Nivell corregit",
     "Nivell ara",
     "Nivell màxim",
     "Guany %",
@@ -416,6 +420,7 @@ export function resumCsv(files) {
       t.fets,
       t.capitols,
       t.nivellInicial,
+      t.corregit,
       t.nivell,
       t.maxim,
       t.guany,
@@ -442,6 +447,7 @@ export function detallCsv(files) {
     "Preguntes",
     "Ben fetes %",
     "Com se sentia",
+    "Tandes a l'atzar",
   ];
   const linies = [];
   for (const { nom, inf } of files)
@@ -459,6 +465,7 @@ export function detallCsv(files) {
           d.preguntes,
           d.bones,
           d.sentiment,
+          d.atzar,
         ]
           .map(csv)
           .join(";")

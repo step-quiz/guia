@@ -2,7 +2,7 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-13, page version 47 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-13, page version 48 (written for a brand-new session)
 
 The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
 §4.1 (the series) and §12 (the screen). The code is ground truth.
@@ -22,15 +22,12 @@ https://claude.ai/artifact/W7raVwdHFYu4ZzmyEKL3NB, slug `ebce097a-47dd-40fa-a7dd
 the doc «Com pot funcionar bé la Maryam», https://claude.ai/artifact/M9AX3mj9mWc8BTK6BuoC6G.
 - **Done, version 47** (U3: corrections first): the level of the day for a student who started at level ≥ 1, the final
   test as no set of the levels, the review worksheet's `learn`, a chapter = plan done or 15 minutes (CHANGELOG).
-- **Next, version 48** (port the rest of the track, with David's changes): level test of 3 a level
-  (`totaloperations=15`; then David uploads `OPERACIONS_pedagogy.ZIP`, never before), `baixa` (keep the test's level
-  apart: the analyser shows «prova N, corregit M» and the gain from the test, B3), prerequisites' detour, spaced review
-  **at the end of the chapter** (I5), three outcomes (3/3 advances, 2/3 repeats the interval, ≤ 1 gap: B2), first
-  attempt only in a review (C3), never closed: after the fourth, every 60 days (C4), «Ara no» on a review only skips
-  it (B1), sets at random (node `rapida`, CSV column), texts `desviaBe` «Aquesta tanda t'ha sortit bé.», `desvia`
-  «Uns quants dies practicarem {prerequisit}, i després tornarem a les equacions.», `comprovaMal` «Això també costa una
-  mica. Uns quants dies practicarem {prerequisit}, i després tornarem a les equacions.» (B4).
-- **Then (step 6 and after), all decided yes:** the close crossed with the day's score (false confidence to the
+- **Done, version 48**: the rest of the track with David's changes (CHANGELOG): the level test of 3 a level
+  (`totaloperations=15`), the prerequisites' detour (B4's texts), going down with the start corrected apart
+  (`temporada.corregit`, B3), the spaced review at the end of the chapter whenever it is due (I5, «sempre que toqui»;
+  B1, B2 «hold», C3, C4), sets at random (`rapida`). **Next for David: upload `OPERACIONS_pedagogy.ZIP`** to
+  `step-quiz/operacions` (`_uploads/`), only once version 48 is live; then check a level test on the phone.
+- **Then (version 49 on: step 6 and after), all decided yes:** the close crossed with the day's score (false confidence to the
   teacher, data to an under-confident student: I1); «Necessito uns altres reptes» with ≥ 80 % → next level without the
   second day, or level 6 (I2); the analyser marks each level's origin (test / sets / review) and days without evidence
   over 30 (I3); class table of error codes, last two weeks (I4); the AI rules into §0 axiom 2 of ARCHITECTURE (I8);

@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back (C2).
  */
-import { diaDe } from "../io/rellotge.js?v=47";
-import { descodificaRic } from "../io/codiric.js?v=47";
-import { nouModel } from "../engine/model.js?v=47";
+import { diaDe } from "../io/rellotge.js?v=48";
+import { descodificaRic } from "../io/codiric.js?v=48";
+import { nouModel } from "../engine/model.js?v=48";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -16,8 +16,8 @@ import {
   resolCodis,
   resumCsv,
   trobaCodis,
-} from "./informe.js?v=47";
-import { esc } from "../voice/narrator.js?v=47";
+} from "./informe.js?v=48";
+import { esc } from "../voice/narrator.js?v=48";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -29,6 +29,9 @@ const avui = () => diaDe(Date.now());
 // Every value printed here comes from a student's code, which anyone can write by hand: numbers are escaped too
 // (a crafted code put markup in `capitols` and it ran in the teacher's browser).
 const num = (v, suf = "") => (v === null || v === undefined ? "—" : esc(`${v}${suf}`));
+/** A season's start: the level test's figure, and the corrected one when «baixa» corrected it (B3, page version 48). */
+const inici = (t) =>
+  Number.isInteger(t.corregit) ? `prova ${num(t.nivellInicial)}, corregit ${num(t.corregit)}` : num(t.nivellInicial);
 const dataCurta = (d) => (typeof d === "string" && d.length >= 10 ? esc(d.slice(8, 10) + "/" + d.slice(5, 7)) : "—");
 const NOMS_SENTIMENT = { be: "bé", facil: "fàcil", dificil: "difícil", encallat: "encallat" };
 const NOMS_ESTAT = { unknown: "sense dades", gap: "li falta una base", learning: "aprenent", mastered: "domina" };
@@ -175,7 +178,7 @@ function taula() {
         `<td class="n ${classe(i.preguntes.bones, 40, 75)}">${num(i.preguntes.bones, "%")}</td><td class="n">${num(i.preguntes.ajuda, "%")}</td>` +
         `<td>${esc(i.errors[0] ? i.errors[0].nom + " (" + i.errors[0].n + ")" : "—")}</td>` +
         `<td class="n">${t ? `T${num(t.n)} · ${num(t.fets)}/${num(t.capitols || null)}${t.estat === "en-marxa" ? "" : " ✓"}` : "—"}</td>` +
-        `<td class="n">${t && Number.isInteger(t.nivellInicial) ? `${num(t.nivellInicial)} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "—"}</td>` +
+        `<td class="n">${t && Number.isInteger(t.nivellInicial) ? `${inici(t)} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "—"}</td>` +
         `<td class="n ${t ? classe(t.guany, 20, 50) : ""}">${t ? num(t.guany, "%") : "—"}</td><td>${dataCurta(i.darrer)}</td></tr>`
       );
     })
@@ -249,7 +252,7 @@ function fitxa(f, k) {
           (t) =>
             `<tr><td>${num(t.n)} · ${esc(t.tema)}</td><td>${esc(NOMS_ESTAT_TEMPORADA[t.estat] || t.estat)}</td>` +
             `<td class="n">${num(t.fets)} de ${num(t.capitols || null)}${t.talls ? ` <span class="mut">(+${num(t.talls)} director's cut)</span>` : ""}</td>` +
-            `<td class="n">${Number.isInteger(t.nivellInicial) ? `${num(t.nivellInicial)} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "capítol 0 pendent"}</td>` +
+            `<td class="n">${Number.isInteger(t.nivellInicial) ? `${inici(t)} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "capítol 0 pendent"}</td>` +
             `<td class="n ${classe(t.guany, 20, 50)}">${num(t.guany, "%")}</td><td class="n">${num(t.minuts)}</td><td class="n">${num(t.preguntes)} (${num(t.bones, "%")})</td>` +
             `<td>${dataCurta(t.inici)} – ${t.fi ? dataCurta(t.fi) : "ara"}</td></tr>`
         )

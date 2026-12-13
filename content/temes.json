@@ -1,5 +1,5 @@
 {
-  "note": "Topics (seasons) Maryam offers: each one is a ladder of levels over skills of content/skills.json (ARCHITECTURE.md §4.1; David, 2026-12-11, B1). Levels are internal: the teacher sees them, the student only sees relative signs of improvement. Level 0 = the prerequisites. A topic is offered to a course only if every level has activities (D1). 4t uses the 3r ladder until step-quiz.net has 2nd-degree equations. Each level ≥ 1 names its activities for the chapters' plan (page version 32, David 2026-12-12): `practica` (a set of questions that returns) and, if there is one, `resolucio` («Mira com es resol», step-quiz.net/resolucio.html, no return). `consolida`: a review worksheet once level `desDe` is reached, in sessions of `minuts` or more, once a season. Step 5 (page version 33): each level's `nom` is how the student hears it at the end of a season («Ara ja resols …»); the topic's `prova` is its level test, at chapter 0 and in the last chapter.",
+  "note": "Topics (seasons) Maryam offers: each one is a ladder of levels over skills of content/skills.json (ARCHITECTURE.md §4.1; David, 2026-12-11, B1). Levels are internal: the teacher sees them, the student only sees relative signs of improvement. Level 0 = the prerequisites. A topic is offered to a course only if every level has activities (D1). 4t uses the 3r ladder until step-quiz.net has 2nd-degree equations. Each level ≥ 1 names its activities for the chapters' plan (page version 32, David 2026-12-12): `practica` (a set of questions that returns) and, if there is one, `resolucio` («Mira com es resol», step-quiz.net/resolucio.html, no return). `consolida`: a review worksheet once level `desDe` is reached, in sessions of `minuts` or more, once a season. Step 5 (page version 33): each level's `nom` is how the student hears it at the end of a season («Ara ja resols …»); the topic's `prova` is its level test, at chapter 0 and in the last chapter. Pedagogy track, page version 48 (David 2026-12-13; PEDAGOGY-TRACK.md step 2): a level's `prerequisit` is the activity of a skill below it (content/skills.json) that Maryam checks when the level stalls (TANDES_FLUIXES sets below 80 % in a row) and practises for a few days if it goes badly (js/engine/temporada.js); `prerequisits` gives each of those activities the words the student hears ({prerequisit} in content/dialogs/capitol.json). Level 5 has none yet: fractions and the l.c.m. have no verified activity. Same version (step 4): a level's `repas` is a short set of it (3 equations) for the spaced review of a mastered level at the end of a chapter (ARCHITECTURE §5.2); level 6 (a repas worksheet) has none yet.",
   "temes": [
     {
       "id": "equacions",
@@ -25,7 +25,9 @@
             "alg.eq1.un-pas"
           ],
           "practica": "op.equacions.un-pas",
-          "resolucio": "op.resolucio.equacions1"
+          "resolucio": "op.resolucio.equacions1",
+          "prerequisit": "op.enters",
+          "repas": "op.equacions.un-pas.repas"
         },
         {
           "n": 2,
@@ -34,7 +36,9 @@
             "alg.eq1.dos-passos"
           ],
           "practica": "op.equacions.dos-passos",
-          "resolucio": "op.resolucio.equacions1"
+          "resolucio": "op.resolucio.equacions1",
+          "prerequisit": "op.enters",
+          "repas": "op.equacions.dos-passos.repas"
         },
         {
           "n": 3,
@@ -43,7 +47,9 @@
             "alg.eq1.dos-membres"
           ],
           "practica": "op.equacions.n2",
-          "resolucio": "op.resolucio.equacions2"
+          "resolucio": "op.resolucio.equacions2",
+          "prerequisit": "op.enters",
+          "repas": "op.equacions.n2.repas"
         },
         {
           "n": 4,
@@ -52,7 +58,9 @@
             "alg.eq1.parentesis"
           ],
           "practica": "op.equacions.n3",
-          "resolucio": "op.resolucio.equacions3"
+          "resolucio": "op.resolucio.equacions3",
+          "prerequisit": "op.expressions.distributiva",
+          "repas": "op.equacions.n3.repas"
         },
         {
           "n": 5,
@@ -61,7 +69,8 @@
             "alg.eq1.denominadors"
           ],
           "practica": "op.equacions.n4",
-          "resolucio": "op.resolucio.equacions4"
+          "resolucio": "op.resolucio.equacions4",
+          "repas": "op.equacions.n4.repas"
         },
         {
           "n": 6,
@@ -69,7 +78,8 @@
           "skills": [
             "alg.eq1.problemes"
           ],
-          "practica": "repas.full5.problemes"
+          "practica": "repas.full5.problemes",
+          "prerequisit": "op.llenguatge-algebraic"
         }
       ],
       "consolida": {
@@ -77,7 +87,12 @@
         "desDe": 5,
         "minuts": 30
       },
-      "prova": "op.equacions.prova"
+      "prova": "op.equacions.prova",
+      "prerequisits": {
+        "op.enters": "les operacions amb nombres negatius",
+        "op.expressions.distributiva": "com es treuen els parèntesis",
+        "op.llenguatge-algebraic": "com es passa una frase a l'àlgebra"
+      }
     }
   ]
 }

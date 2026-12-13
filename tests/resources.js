@@ -50,6 +50,28 @@ for (const r of R) {
 
 if (!(Number.isInteger(CAT.pausaConversa) && CAT.pausaConversa >= 1 && CAT.pausaConversa <= 30)) errors.push("pausaConversa (the scale of Maryam's own page) must be 1–30 minutes");
 
+// Every activity the chapters' plan can choose (content/temes.json) is shown with its label: without one the student
+// would see its id (found on screen by the pedagogy track: «op.enters»). The prerequisites need their words too, and
+// a level's spaced review is a short set of that level, marked `repas` so it is not one of the day's sets (page
+// version 48).
+const perId = new Map(R.map((r) => [r.id, r]));
+for (const t of JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes) {
+  const usats = [t.prova, t.consolida && t.consolida.recurs, ...t.nivells.flatMap((l) => [l.practica, l.resolucio, l.prerequisit, l.repas])].filter(Boolean);
+  for (const l of t.nivells.filter((l) => l.repas)) {
+    const r = perId.get(l.repas);
+    if (!r || !r.returns || r.repas !== true) errors.push(`temes.json ${t.id} level ${l.n}: «repas» must be an activity that returns, with "repas": true`);
+    else if (JSON.stringify(r.skills) !== JSON.stringify(l.skills)) errors.push(`${r.id}: a review must have its level's skills`);
+  }
+  for (const id of usats) {
+    if (!perId.has(id)) errors.push(`temes.json ${t.id}: unknown resource ${id}`);
+    else if (typeof perId.get(id).label !== "string") errors.push(`${id}: the chapters' plan can choose it, so it needs a «label»`);
+  }
+  for (const l of t.nivells.filter((l) => l.prerequisit)) {
+    if (!perId.has(l.prerequisit) || !perId.get(l.prerequisit).returns) errors.push(`temes.json ${t.id} level ${l.n}: a prerequisite must be an activity that returns`);
+    if (!(t.prerequisits && typeof t.prerequisits[l.prerequisit] === "string" && t.prerequisits[l.prerequisit].trim())) errors.push(`temes.json ${t.id}: «prerequisits» has no words for ${l.prerequisit}`);
+  }
+}
+
 if (errors.length) {
   console.error(errors.map((e) => "✗ " + e).join("\n"));
   process.exit(1);

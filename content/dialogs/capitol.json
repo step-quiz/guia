@@ -18,14 +18,17 @@
       "tomorrow": "el que hem treballat avui"
     },
     "noTime": {
-      "to": "tancament",
+      "to": "repas",
       "tomorrow": "el que avui no ens ha donat temps de fer"
     },
     "pocs": {
       "to": "pocs"
     },
     "tomorrow": "a partir d'on ho hem deixat",
-    "challengeUp": ", amb reptes més difícils"
+    "challengeUp": ", amb reptes més difícils",
+    "rapida": {
+      "to": "rapida"
+    }
   },
   "nodes": {
     "hola": {
@@ -113,7 +116,7 @@
       "pas": "final",
       "text": "Últim capítol de la temporada! Et poso unes equacions com les del primer dia: endavant!",
       "simple": "Última sessió d'aquest tema! Et poso unes equacions com les del primer dia: endavant!",
-      "buit": "veure",
+      "buit": "desvia",
       "results": [
         {
           "when": {
@@ -134,7 +137,7 @@
             }
           },
           "to": "acabada",
-          "sim": "Les 10 equacions bé",
+          "sim": "Les 15 equacions bé",
           "effects": {
             "temporada": {
               "final": "prova"
@@ -154,6 +157,183 @@
               "final": "prova"
             }
           }
+        }
+      ]
+    },
+    "desvia": {
+      "type": "pla",
+      "pas": "desvia",
+      "text": "Uns quants dies practicarem {prerequisit}, i després tornarem a les equacions.",
+      "buit": "baixa",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.8
+            }
+          },
+          "to": "desviaBe",
+          "sim": "4 de 5 o més, ben fetes"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "desviaMal",
+          "sim": "Menys de 4 de 5"
+        }
+      ]
+    },
+    "desviaBe": {
+      "type": "say",
+      "text": "Aquesta tanda t'ha sortit bé.",
+      "options": [
+        {
+          "text": "Gràcies!",
+          "to": "desvia2"
+        }
+      ]
+    },
+    "desviaMal": {
+      "type": "say",
+      "text": "Encara costa una mica, i és normal: per això ho practiquem.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "desvia2"
+        }
+      ]
+    },
+    "desvia2": {
+      "type": "pla",
+      "pas": "desvia",
+      "text": "Fem-ne una altra tanda.",
+      "buit": "veure",
+      "buitTandes": "repas",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "repas",
+          "sim": "Tanda feta"
+        }
+      ]
+    },
+    "baixa": {
+      "type": "pla",
+      "pas": "baixa",
+      "text": "Abans de continuar, tornem un moment al pas d'abans, per assegurar-lo.",
+      "buit": "comprova",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.8
+            }
+          },
+          "to": "baixaBe",
+          "sim": "4 de 5 o més, ben fetes",
+          "effects": {
+            "temporada": {
+              "baixa": false
+            }
+          }
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "baixaMal",
+          "sim": "Menys de 4 de 5",
+          "effects": {
+            "temporada": {
+              "baixa": true
+            }
+          }
+        }
+      ]
+    },
+    "baixaBe": {
+      "type": "say",
+      "text": "Aquest pas et surt bé. Tornem al d'ara.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "comprova"
+        }
+      ]
+    },
+    "baixaMal": {
+      "type": "say",
+      "text": "D'acord: ens quedarem uns quants capítols en aquest pas, abans de tornar al següent.",
+      "simple": "D'acord: ens quedarem unes quantes sessions en aquest pas, abans de tornar al següent.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "reveure"
+        }
+      ]
+    },
+    "comprova": {
+      "type": "pla",
+      "pas": "comprova",
+      "text": "Abans de continuar amb les equacions, mirem una cosa que fan servir a cada pas: {prerequisit}.",
+      "buit": "veure",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.8
+            }
+          },
+          "to": "comprovaBe",
+          "sim": "4 de 5 o més, ben fetes",
+          "effects": {
+            "temporada": {
+              "comprova": "be"
+            }
+          }
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "comprovaMal",
+          "sim": "Menys de 4 de 5",
+          "effects": {
+            "temporada": {
+              "comprova": "desvia"
+            }
+          }
+        }
+      ]
+    },
+    "comprovaBe": {
+      "type": "say",
+      "text": "Això et surt bé. Tornem a les equacions.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "veure"
+        }
+      ]
+    },
+    "comprovaMal": {
+      "type": "say",
+      "text": "Això també costa una mica. Uns quants dies practicarem {prerequisit}, i després tornarem a les equacions.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "desvia2"
         }
       ]
     },
@@ -200,7 +380,7 @@
       "pas": "practica",
       "text": "Ara tu resoldràs unes quantes equacions. Si no et surten no passa res, perquè estem aquí per millorar.",
       "buit": "complet",
-      "buitTandes": "tancament",
+      "buitTandes": "repas",
       "results": [
         {
           "when": {
@@ -299,7 +479,7 @@
       "type": "pla",
       "pas": "practica",
       "text": "Encara tenim temps: una altra tanda del teu pas.",
-      "buit": "tancament",
+      "buit": "repas",
       "results": [
         {
           "when": {
@@ -307,7 +487,7 @@
               "min": 0
             }
           },
-          "to": "tancament",
+          "to": "repas",
           "sim": "Tanda feta"
         }
       ]
@@ -376,7 +556,7 @@
       "options": [
         {
           "text": "D'acord",
-          "to": "tancament",
+          "to": "repas",
           "effects": {
             "tomorrow": "les equacions on t'has encallat avui"
           }
@@ -418,6 +598,85 @@
         },
         {
           "text": "No, ho deixem per a la propera sessió",
+          "to": "tancament"
+        }
+      ]
+    },
+    "repas": {
+      "type": "pla",
+      "pas": "repas",
+      "text": "Acabem amb un repàs ràpid d'una cosa que ja domines, perquè no se t'oblidi.",
+      "buit": "tancament",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 1
+            }
+          },
+          "to": "repasBe",
+          "sim": "3 de 3 a la primera"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0.66
+            }
+          },
+          "to": "repasMig",
+          "sim": "2 de 3 a la primera"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "repasMal",
+          "sim": "Menys de 2 de 3 a la primera"
+        }
+      ]
+    },
+    "repasBe": {
+      "type": "say",
+      "text": "Encara te'n recordes. Molt bé!",
+      "options": [
+        {
+          "text": "Gràcies!",
+          "to": "tancament"
+        }
+      ]
+    },
+    "repasMig": {
+      "type": "say",
+      "text": "Gairebé tot bé. D'aquí a uns dies ho repassarem una altra vegada.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament"
+        }
+      ]
+    },
+    "repasMal": {
+      "type": "say",
+      "text": "Això s'ha refredat una mica. La propera sessió hi tornarem.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament"
+        }
+      ]
+    },
+    "rapida": {
+      "type": "choose",
+      "text": "Aquesta tanda ha anat molt de pressa, i així no sé com et surt. La tornes a fer amb calma?",
+      "options": [
+        {
+          "text": "Sí, amb calma",
+          "to": "@activitat"
+        },
+        {
+          "text": "Ara no",
           "to": "tancament"
         }
       ]
