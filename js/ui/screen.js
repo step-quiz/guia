@@ -6,16 +6,17 @@
  * Views: carregant · error {detall} · torn {text, opcions[{text, apart}], enrere, tincCodi}
  *        activitat {text, label, href, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
  *        final {text} · codi {} · exits {exits, estetica, nomError} · entraCodi {error, valor} · segur
- *        codiAntic {codi, local}: the last day of the code typed and of this computer's work, when the code is older
+ *        codiAntic {codi, local, diferent}: the last day of the code typed and of this computer's work, when the code
+ *        lacks work done here (diferent: it also has work this computer lacks: another computer's)
  *        benvinguda {dema, capitol}: capitol = the next session is a chapter (then «we will do the first-day talk again»
  *        is not true and is left out: audit B2)
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html() (marks, escaping); templates through tx() (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=41";
-import { T } from "../voice/templates.ca.js?v=41";
-import { ESTETIQUES } from "./estetiques.js?v=41";
-import { TIPUS } from "../engine/exits.js?v=41";
+import { esc, html, omple } from "../voice/narrator.js?v=42";
+import { T } from "../voice/templates.ca.js?v=42";
+import { ESTETIQUES } from "./estetiques.js?v=42";
+import { TIPUS } from "../engine/exits.js?v=42";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -148,7 +149,8 @@ export function vistaHTML(v) {
       return missatge(tx("segur")) + `<div class="opcions">${boto("confirma", tx("siDeNou"))}${boto("torna", tx("no"))}</div>`;
     case "codiAntic": {
       const dia = (d) => (typeof d === "string" && d.length === 10 ? `${+d.slice(8, 10)}/${+d.slice(5, 7)}/${d.slice(0, 4)}` : "—");
-      return missatge(tx("codiAntic", { codi: dia(v.codi), local: dia(v.local) })) + `<div class="opcions">${boto("usaCodi", tx("usaCodi"))}${boto("torna", tx("no"))}</div>`;
+      const dies = { codi: dia(v.codi), local: dia(v.local) };
+      return missatge(v.diferent ? tx("codiDiferent", dies) : tx("codiAntic", dies)) + `<div class="opcions">${boto("usaCodi", tx("usaCodi"))}${boto("torna", tx("no"))}</div>`;
     }
     default:
       throw new Error(`pantalla: vista desconeguda ${v.tipus}`);

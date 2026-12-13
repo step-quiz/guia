@@ -63,6 +63,7 @@ module.exports = (async () => {
     { tipus: "benvinguda", dema: null },
     { tipus: "segur" },
     { tipus: "codiAntic", codi: "2026-11-09", local: "2026-12-01" },
+    { tipus: "codiAntic", diferent: true, codi: "2026-12-02", local: "2026-12-01" },
     { tipus: "altra", retorn: true },
     { tipus: "altra", retorn: false },
   ];

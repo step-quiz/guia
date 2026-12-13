@@ -3,7 +3,7 @@
  * Pure: no DOM, no storage, no clock. Every function returns a new model and never changes the one it gets.
  * The day of the session always comes from outside (ctx.day, "YYYY-MM-DD").
  */
-import { estat } from "./mastery.js?v=41";
+import { estat } from "./mastery.js?v=42";
 
 export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial), 2026-12-11
 
@@ -45,6 +45,34 @@ export function inicis(m) {
   for (const x of (m && m.sessions) || []) if (x && Number.isFinite(x.inici)) s.add(x.inici);
   if (m && m.avui && Number.isFinite(m.avui.inici)) s.add(m.avui.inici);
   return s;
+}
+
+/**
+ * A code typed in, against the work this browser keeps (audit v39 B4): may it simply replace it?
+ *   "usa"      — yes: everything done here is in the code too (or there is nothing here to lose)
+ *   "antic"    — the code is older: this browser has work done after it (the code's history is part of this one's)
+ *   "diferent" — both have work the other lacks (two computers, or two students): replacing loses this one's
+ * Compared by session start times (`inici`), not by counts: with the same number of sessions on two computers the
+ * code used to replace the local work silently. Work here = finished sessions, and today's if an activity is done in
+ * it (a session just begun, with nothing done, is nothing to lose; a code never carries a session under way, so
+ * today's unfinished work here is always work the code lacks). Models with no start times (sessions from before they existed): by the last day worked,
+ * then the number of sessions, as before.
+ */
+export function queFerAmbCodi(local, codi) {
+  const ara = local && local.avui;
+  const avuiCompta = !!ara && Number.isFinite(ara.inici) && ((ara.done || []).length > 0 || !!ara.fi);
+  const aqui = new Set(((local && local.sessions) || []).map((s) => s && s.inici).filter(Number.isFinite));
+  if (avuiCompta) aqui.add(ara.inici);
+  const feines = (local && local.sessions && local.sessions.length) || (local && local.nSessions) || avuiCompta;
+  if (!feines) return "usa";
+  const alla = inicis(codi);
+  if (!aqui.size || !alla.size) {
+    const darrer = (m, avui) => [(avui && avui.day) || ((m.sessions || []).at(-1) || {}).day || "", m.nSessions || 0];
+    const [a, b] = [darrer(local, avuiCompta && ara), darrer(codi, codi.avui)];
+    return a[0] > b[0] || (a[0] === b[0] && a[1] > b[1]) ? "antic" : "usa";
+  }
+  if ([...aqui].every((t) => alla.has(t))) return "usa";
+  return [...alla].some((t) => !aqui.has(t)) ? "diferent" : "antic";
 }
 
 /** true: the same student (a start time in common); false: two students; null: cannot tell (no start times). */

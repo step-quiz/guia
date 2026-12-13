@@ -3,6 +3,18 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 42 (2026-12-13) — a pasted code no longer replaces another computer's work silently (`AUDIT-MERGED-v39.md` B4)
+
+- **B4**: whether a code may replace this browser's work was decided by `nSessions` alone: with the same count on two
+  computers (or a larger count of a different history) the code replaced the local work without asking. Now
+  `model.queFerAmbCodi(local, codi)` compares the sessions themselves (start times `inici`, as B2): `usa` (nothing
+  done here is lost: no question), `antic` (the code is older: `T.codiAntic`, as before) or `diferent` (both have
+  work the other lacks: new `T.codiDiferent`). Today's session counts only once an activity is done in it. Models
+  without start times: last day, then number of sessions. Tests: 14 cases in `tests/codiric.mjs`; browser:
+  `capitols.py` 12–13 (56 checks).
+- New student text, for David's review: `T.codiDiferent` «Aquest codi no té tota la feina que has fet en aquest
+  ordinador: aquí n'hi ha fins al {local}. Si el fas servir, perdràs la que el codi no té.»
+
 ## Version 41 (2026-12-13) — the analyser finds and tells students apart (`AUDIT-MERGED-v39.md` B1, B2)
 
 - **B1**: a one-word name on its own line after a code («Anna⏎TM2.…⏎Biel⏎TM2.…», no blank lines) was glued to the

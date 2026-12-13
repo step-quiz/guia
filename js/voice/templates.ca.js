@@ -137,5 +137,7 @@ export const T = {
 
   // A code older than what this computer keeps (page version 39, audit v38): replacing would lose the newer work
   codiAntic: "Aquest codi és d'abans: arriba fins al {codi}, i aquí tinc el que has fet fins al {local}. Si el fas servir, perdràs el que vas fer després.",
+  // the code has work this computer lacks and lacks some of this computer's (version 42, audit v39 B4): to review
+  codiDiferent: "Aquest codi no té tota la feina que has fet en aquest ordinador: aquí n'hi ha fins al {local}. Si el fas servir, perdràs la que el codi no té.",
   usaCodi: "Sí, fes servir el codi",
 };

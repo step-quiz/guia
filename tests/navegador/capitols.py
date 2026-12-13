@@ -196,5 +196,29 @@ with sync_playwright() as p:
     ok("codi més antic, «Sí»: el fa servir", json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["nSessions"] == 2)
     ok("codi més antic: cap error", not errs, "; ".join(errs))
     ctx.close()
+    # 12–13. By the sessions themselves, not their number (version 42, audit v39 B4). This computer: one session that
+    # began at 111. A code with one session that began at 222 (another computer): it asks, with its own words. A code
+    # with the session 111 and one more: it simply replaces this computer's work (nothing is lost).
+    m = model(); m["convo"] = None; m["avui"] = None; m["sessions"][0]["inici"] = 111; m["nSessions"] = 1
+    for nom, inicis, pregunta in (("un altre ordinador", [222], True), ("el codi continua aquesta feina", [111, 333], False)):
+        ctx = b.new_context()
+        ctx.add_init_script(f"if (!sessionStorage.getItem('x')) {{ sessionStorage.setItem('x','1'); localStorage.setItem('guia:v1', {json.dumps(json.dumps(m))}); }}")
+        pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+        pg.goto(BASE); pg.wait_for_selector("#torn [data-acc=tincCodi]"); pg.wait_for_timeout(2000)
+        codi = pg.evaluate("""async (inicis) => { const v = document.querySelector('script[src*="app.js"]').src.split('?')[1];
+          const C = await import('/js/io/codiric.js?' + v); const M = await import('/js/engine/model.js?' + v);
+          const m = M.nouModel(); m.nSessions = inicis.length; m.sessions = inicis.map((inici) => ({ day: '2026-11-09', inici, minutes: 15, done: [] }));
+          return C.codificaRic(m); }""", inicis)
+        pg.click("#torn [data-acc=tincCodi]"); pg.wait_for_selector("#entrada"); pg.fill("#entrada", codi); pg.click("form.entra button[type=submit]")
+        pg.wait_for_timeout(1500)
+        desat = lambda: [s.get("inici") for s in json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["sessions"]]
+        if pregunta:
+            ok(f"{nom}: pregunta abans", "no té tota la feina" in pg.text_content("#missatge") and desat() == [111], pg.text_content("#missatge")[:140])
+            pg.click("[data-acc=usaCodi]"); pg.wait_for_timeout(1200)
+            ok(f"{nom}, «Sí»: el fa servir", desat() == [222], str(desat()))
+        else:
+            ok(f"{nom}: sense preguntar", pg.locator("[data-acc=usaCodi]").count() == 0 and desat() == [111, 333], str(desat()))
+        ok(f"{nom}: cap error", not errs, "; ".join(errs))
+        ctx.close()
     b.close()
 print(f"\n{sum(res)} de {len(res)} correctes")

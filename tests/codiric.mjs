@@ -186,4 +186,32 @@ assert.ok(!JSON.stringify(compacta(curs(1))).includes('"bona"'), "«bona» no vi
   assert.equal((await descodificaRic(bomba, nouModel)).error, "illegible", "bomba de deflate");
   n++;
 }
+// A code typed in against this browser's work (audit v39 B4): replace it only when nothing done here is lost
+{
+  const { queFerAmbCodi } = await import("../js/engine/model.js");
+  const ses = (inici, day = "2026-12-01") => ({ day, inici, minutes: 15, done: [] });
+  const mod = (inicis, extra = {}) => ({ ...nouModel(), sessions: inicis.map((t, k) => ses(t, `2026-12-0${k + 1}`)), nSessions: inicis.length, ...extra });
+  const avui = (done, fi) => ({ day: "2026-12-09", inici: 99, minutes: 30, done: Array(done).fill({}), ...(fi ? { fi } : {}) });
+  const casos = [
+    ["res aquí", nouModel(), mod([1, 2]), "usa"],
+    ["el mateix codi", mod([1, 2]), mod([1, 2]), "usa"],
+    ["el codi continua aquesta feina", mod([1, 2]), mod([1, 2, 3]), "usa"],
+    ["el codi és d'abans", mod([1, 2, 3]), mod([1, 2]), "antic"],
+    ["dos ordinadors, mateix nombre de sessions", mod([1, 2, 3]), mod([1, 2, 4]), "diferent"],
+    ["dos ordinadors, el codi en té més", mod([1, 2, 3]), mod([1, 2, 4, 5]), "diferent"],
+    ["un altre alumne", mod([1]), mod([7, 8, 9]), "diferent"],
+    ["avui començada, sense res fet", mod([1, 2], { avui: avui(0) }), mod([1, 2]), "usa"],
+    ["avui, una activitat feta que el codi no té", mod([1, 2], { avui: avui(1) }), mod([1, 2, 3]), "diferent"],
+    ["avui, una activitat feta; el codi és d'abans", mod([1, 2], { avui: avui(1) }), mod([1, 2]), "antic"],
+    ["avui acabada i al codi", mod([1, 2], { avui: avui(2, 5) }), mod([1, 2], { avui: avui(2, 5) }), "usa"],
+    // no start times (sessions from before they existed): by the last day, then the number of sessions
+    ["sense hores: el codi és d'abans", mod([null, null, null]), mod([null, null]), "antic"],
+    ["sense hores: el codi és més nou", mod([null, null]), mod([null, null, null]), "usa"],
+    ["sense hores: començada avui sense res", mod([null], { avui: avui(0) }), mod([null, null]), "usa"],
+  ];
+  for (const [que, local, codi, esperat] of casos) {
+    assert.equal(queFerAmbCodi(local, codi), esperat, que);
+    n++;
+  }
+}
 console.log(`Codi ric correcte: ${n} comprovacions; un curs sencer (179 dies) fa ${(any.length / 1024).toFixed(0)} KB (amb una temporada tancada, molt menys); un canvi d'un caràcter es detecta.`);

@@ -47,9 +47,9 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David, B1 and B4). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=41";
-import { numero } from "./exits.js?v=41";
-import { tempsActiu } from "./temps.js?v=41";
+import { copia } from "./model.js?v=42";
+import { numero } from "./exits.js?v=42";
+import { tempsActiu } from "./temps.js?v=42";
 
 export const MINUTS_CAPITOL = 15; // David, A4: «com a mínim 15 minuts»
 export const DIES_ATURADA = 14;

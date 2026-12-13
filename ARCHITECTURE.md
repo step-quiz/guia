@@ -674,7 +674,12 @@ Since version 12 the page makes only rich codes; short version-1 codes are still
 - **On screen:** never shown (A1). The final view and «El meu codi» show «Copia el codi», enabled once the code is
   made (async `CompressionStream`); the code is shown, selected, only if the browser refuses to copy.
 - **Pasting:** `envia` sends `TM2.…` to `descodificaRic` (spaces, line breaks and a lower-case prefix forgiven), any
-  other text to version 1's `descodifica`. A code from a newer Maryam → `T.codi_versio`.
+  other text to version 1's `descodifica`. A code from a newer Maryam → `T.codi_versio`. **Before replacing this
+  browser's work** (`model.queFerAmbCodi`, page version 42, audit v39 B4; tests in `tests/codiric.mjs`): compared by
+  session start times (`inici`), not by counts. Everything done here is in the code (or nothing to lose) → it simply
+  replaces it; the code lacks work done here → it asks first: `T.codiAntic` (the code is older: its sessions are part
+  of these) or `T.codiDiferent` (both have work the other lacks: another computer, or another student). Work here =
+  finished sessions, and today's if an activity is done in it. Without start times: last day, then `nSessions`.
 - **Readers:** this page, the teacher's analyser and «Èxits» (next steps). The school calendar for the regularity
   measures is `content/calendari.json` (2026-2027, confirmed by David: 179 school days).
 - **«Vull fer una mica més»** (final view, David 2026-12-11): `C.inicia` again the same day; each session is kept in
