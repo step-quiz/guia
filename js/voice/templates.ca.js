@@ -63,9 +63,9 @@ export const T = {
   fetTallSerie: "Aquesta sessió és el \\bdirector's cut\\b del capítol {n}: els minuts se sumen al capítol d'avui.",
   fetTallSimple: "Aquests minuts se sumen a la sessió d'avui.",
   fetNoSerie:
-    "Avui no compta com a capítol: calen 15 minuts i una activitat acabada. Tot el que has fet queda apuntat.",
+    "Avui no compta com a capítol: cal acabar el que t'he proposat, o fer 15 minuts de feina. Tot el que has fet queda apuntat.",
   fetNoSimple:
-    "Avui no compta com a sessió: calen 15 minuts i una activitat acabada. Tot el que has fet queda apuntat.",
+    "Avui no compta com a sessió: cal acabar el que t'he proposat, o fer 15 minuts de feina. Tot el que has fet queda apuntat.",
   exTitol: "La meva evolució",
   exMissatge: "Aquí tens tot el que ja has aconseguit",
   ex_forca: "Força",

@@ -19,11 +19,11 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=46";
-import { desplaca } from "../engine/dies.js?v=46";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=46";
-import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=46";
-import { mateixAlumne } from "../engine/model.js?v=46";
+import { minutsSessio } from "../engine/temps.js?v=47";
+import { desplaca } from "../engine/dies.js?v=47";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=47";
+import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=47";
+import { mateixAlumne } from "../engine/model.js?v=47";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -246,7 +246,8 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
     const escala = temes && temes.get && temes.get(t.tema);
     const ara =
       escala && Number.isInteger(t.nivellInicial)
-        ? Math.max(t.nivellInicial, nivellConegut(model, escala))
+        ? // the starting level and the levels above it mastered one after another, as nivellActual
+          Math.max(nivellConegut(model, escala), nivellConegut(model, escala, t.nivellInicial))
         : t.nivellInicial;
     const max = t.maxim || (escala ? maxim(escala) : null);
     const g = guany(t.nivellInicial, ara, max);

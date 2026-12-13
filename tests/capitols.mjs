@@ -130,4 +130,77 @@ for (const minuts of [15, 30, 45]) {
   assert.equal((T.planifica(m, "resolucio", eq, R) || {}).resource, res2, "«Mira com es resol» no vist: el torna a oferir");
   casos++;
 }
-console.log(`Capítols correctes: ${camins} camins del diàleg dels capítols (${casos} casos: 15/30/45 minuts, cada nivell inicial, capítol normal i darrer), sense bucles; «complet» només amb tot dominat; «@activitat» reobre la mateixa activitat.`);
+// Page version 47 (David, 2026-12-13): the four corrections found by simulating students (PEDAGOGY-TRACK, steps 1 and 3)
+const dominat = () => ({ st: "mastered", hyp: null, self: null, ev: [{ day: "2027-01-12", r: "ok" }, { day: "2027-01-13", r: "ok" }], errs: {} });
+const fins = (m) => {
+  for (let k = 0; k < 12 && C.torn(DC, R, m).t !== "end"; k++) m = C.tria(DC, m, 0, ctx);
+  return m;
+};
+// 1. A student who started at level ≥ 1 goes past the level above the start once it is mastered (nivellActual)
+{
+  const m = temporada(2);
+  assert.equal(T.nivellActual(m, eq), 3, "comença al 2: el nivell del dia és el 3");
+  for (const s of eq.nivells.find((l) => l.n === 3).skills) m.skills[s] = dominat();
+  assert.equal(T.nivellActual(m, eq), 4, "el 3 dominat: el nivell del dia és el 4 (abans quedava al 3 per sempre)");
+  assert.equal(T.nivellConegut(m, eq), 0, "sense desDe, els nivells 1 i 2 (suposats) no compten");
+  assert.equal(T.nivellConegut(m, eq, 2), 3);
+  casos++;
+}
+// 2. The final test carries no skills: its score does not wipe the levels mastered by sets, nor the final level
+{
+  let m = temporada(2, { darrer: true });
+  for (const l of eq.nivells.filter((l) => l.n === 3 || l.n === 4)) for (const s of l.skills) m.skills[s] = dominat();
+  m = C.inicia(DC, m, ctx);
+  m = C.tria(DC, C.tria(DC, m, 0, ctx), 0, ctx);
+  const it = C.torn(DC, R, m);
+  assert.equal(it.resource, eq.prova);
+  assert.deepEqual(m.convo.pla.skills, [], "la prova final no és una tanda dels nivells");
+  m = fins(C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), prova(1), ctx));
+  const h = m.historial.at(-1);
+  assert.equal(h.nivellFinal, 4, "una prova final fluixa (nivell 1) no esborra els nivells 3 i 4 dominats");
+  for (const s of eq.nivells.find((l) => l.n === 4).skills) assert.equal(m.skills[s].st, "mastered");
+  casos++;
+}
+// 3. The review worksheet (consolida) below 80 % says "learn": the levels mastered stay mastered
+{
+  let m = temporada(0);
+  for (const l of eq.nivells.filter((l) => l.n >= 1 && l.n <= 4)) for (const s of l.skills) m.skills[s] = dominat();
+  m = C.inicia(DC, m, ctx);
+  m = C.tria(DC, C.tria(DC, m, 0, ctx), 1, ctx); // 30 minutes
+  m.convo.node = "consolida";
+  m.convo.pla = T.planifica(m, "consolida", eq, R);
+  assert.equal(m.convo.pla.resource, eq.consolida.recurs);
+  m = C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), tanda(5, 3), ctx);
+  const sk = R.get(eq.consolida.recurs).skills;
+  for (const s of sk) assert.equal(m.skills[s].ev.at(-1).r, "learn", `${s}: «learn», no «gap»`);
+  assert.equal(T.nivellActual(m, eq), 5, "un full de repàs de 3/5 no fa baixar el nivell del dia");
+  casos++;
+}
+// 4. A chapter: today's plan done (a set finished, not at random, the plan not left) or 15 active minutes
+{
+  const seg = (n, bones, segons) => ({ resource: "op.equacions.n2", preguntes: Array.from({ length: n }, (_, i) => ({ ...q(i < bones), segons })), durada: n * segons });
+  assert.equal(T.planFet({ done: [seg(5, 4, 40)] }, R), true, "una tanda acabada");
+  assert.equal(T.planFet({ done: [seg(5, 4, 40)], plantat: true }, R), false, "el pla deixat per l'alumne");
+  assert.equal(T.planFet({ done: [seg(5, 1, 5)] }, R), false, "una tanda a l'atzar (5 s i 1 de 5)");
+  assert.equal(T.planFet({ done: [seg(5, 5, 5)] }, R), true, "molt de pressa però bé: compta");
+  assert.equal(T.planFet({ done: [{ resource: eq.nivells.find((l) => l.n === 3).resolucio, answer: "fet" }] }, R), false, "«Mira com es resol» sol no és una tanda");
+  assert.equal(T.aLAtzar([{ bona: false }, { bona: false }], 0), false, "sense temps, la Maryam no jutja");
+  const sessio = (plantat) => {
+    let m = C.inicia(DC, temporada(2), ctx);
+    m = C.tria(DC, C.tria(DC, m, 0, ctx), 0, ctx); // 15 minutes
+    assert.equal(C.torn(DC, R, m).node, "veure");
+    m = C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), { answer: "fet" }, ctx);
+    if (plantat) m = C.rebutja(DC, C.obre(DC, R, m, "EFGH2345"), ctx);
+    else m = C.retorn(DC, R, C.obre(DC, R, m, "EFGH2345"), { ...tanda(5, 5), preguntes: tanda(5, 5).preguntes.map((x) => ({ ...x, segons: 30 })) }, ctx);
+    m = fins(m);
+    return m.sessions.at(-1);
+  };
+  const feta = sessio(false);
+  assert.ok(feta.minutsActius < 15, "menys de 15 minuts actius");
+  assert.equal(feta.capitol.estat, "nou", "el pla del dia fet: compta com a capítol");
+  const deixada = sessio(true);
+  assert.equal(deixada.plantat, true);
+  assert.equal(deixada.capitol.estat, "no", "«Ara no» a la tanda: només compten els minuts");
+  casos++;
+}
+console.log(`Capítols correctes: ${camins} camins del diàleg dels capítols (${casos} casos: 15/30/45 minuts, cada nivell inicial, capítol normal i darrer, i les quatre correccions de la versió 47), sense bucles; «complet» només amb tot dominat; «@activitat» reobre la mateixa activitat.`);

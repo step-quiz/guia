@@ -3,6 +3,34 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 47 (2026-12-13) — four corrections from the pedagogy track (`PEDAGOGY-TRACK.md`, steps 1 and 3)
+
+Found by simulating students over a school term against the real engine (another session's work on version 39,
+delivered as `GUIA_pedagogy.ZIP`, which could not be uploaded over version 46: 23 of its 28 files had changed since).
+David's review artifact «Mates-PRO · Agents A i B» (points U1, U3): port the corrections first, the rest of that track
+in a later version. Measured with the same simulator on version 46: 24 of 30 good students (30 minutes a day) who
+started at level 1–4 spent the whole term (56–73 sessions) on the same two levels, with no chapter counted; on
+version 47 the same 24 finish their season in 6–13 sessions.
+- **The level of the day** (`temporada.nivellConegut(model, escala, desDe)`, `nivellActual`; also the final level in
+  `conversation` and the analyser's «ara»): the levels up to the start count as known. Before, a student who started
+  at level ≥ 1 never got past the level just above the start.
+- **The final test is no set of the levels** (`planifica` step `final` → `pla(escala.prova, n, [])`): its score no
+  longer becomes ok/gap on all five levels, which wiped the mastery of the levels mastered by sets just before the
+  final level was set.
+- **The review worksheet** (`consolida`) below 80 % says `learn`, not `gap` (`conversation.efectesDe`): with D2
+  (version 46) each level it took away needed two new days.
+- **A chapter = today's plan done, or 15 active minutes** (`temporada.planFet`, `aLAtzar`, `registra(…, pla)`,
+  `tancaSessio(…, R)`; `model.avui.plantat` set by «Ara no», by leaving at `obert`/`pocs`, by too few questions
+  twice). A set answered at random (median < 10 s a question and ≤ 2 of 5 well done) does not make the plan done.
+  New text `T.fetNoSerie` / `T.fetNoSimple` («…cal acabar el que t'he proposat, o fer 15 minuts de feina…»), approved
+  by David on 2026-12-13 in the pedagogy track.
+- Tests: `tests/capitols.mjs` four new cases (each fails on version 46); all suites green; browser `escenaris.py`
+  90/90, `capitols.py` 59/59, `paraules.py` 9/9, `menu.py` OK.
+- Not in this version (next, with the changes David decided): the level test of 3 a level (`OPERACIONS_pedagogy.ZIP`:
+  upload it only after the guia version that opens the test with `totaloperations=15`; this one still asks for 10,
+  which would stop the new test at level 3), going down a level, the prerequisites' detour, spaced review, the «a l'atzar»
+  dialog turn.
+
 ## Version 46 (2026-12-13) — the rest of the merged audit (`AUDIT-MERGED-v39.md` C1–C5, P3, D1, D2)
 
 Behaviour-neutral (proved: 300 simulated students give identical models and reports before and after; comments-only

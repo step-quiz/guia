@@ -371,7 +371,11 @@ David's metaphor of a streaming series is the structure of the whole product:
   3–4 → 9, ≥ 5 → 12) and the student chooses. Its last chapter ends with the same level test (B2). ≥ 14 days without
   a chapter: Maryam asks whether to go on or start another (A6); a new school year closes it (`curs-nou`).
 - **A chapter** = a day's session with ≥ 15 active minutes (`temps.js` with the pause scale) and ≥ 1 activity
-  finished (A4: David asked for 15). One per day; another session the same day is **«the director's cut»** of that
+  finished (A4: David asked for 15), **or today's plan done** (since page version 47, David 2026-12-13:
+  `temporada.planFet`: ≥ 1 set of questions finished with its `minim` questions, not answered at random — `aLAtzar`:
+  median < 10 s a question and ≤ 2 of 5 well done — and the plan not left by the student: `model.avui.plantat`, set by
+  «Ara no», by leaving at `obert`/`pocs`, or by a set back with too few questions twice). With 15 minutes chosen the
+  plan is one set, so the minutes alone asked ≈ 3 minutes a question. One per day; another session the same day is **«the director's cut»** of that
   chapter: its minutes add to the chapter's effort, it is not a new chapter (A5, David's words).
 - **Vocabulary** (`model.vocab`, David's general comment): the student chooses between the series words («Temporada 1
   · Equacions · Capítol 4 de 9») and plain ones (objectiu, tema, sessió), in the menu's «Aparença» group; series
@@ -417,7 +421,7 @@ node) with a season under way, its active minutes are worked out (`minutsSessio`
 `pausaConversa`, every activity with its `pausa`; ctx carries `R` and `pausaConversa`) and kept in the session record
 (`minutsActius`), and `tancaSessio` decides what it was, left in `model.avui.capitol` = `{ estat, n, de }`:
 `"nou"` (a new chapter: ≥ 15 active minutes and ≥ 1 activity, counting every session of that day together, so 10 + 10
-minutes make a chapter), `"tall"` (the day already has its chapter: the director's cut, its minutes add to it) or
+minutes make a chapter; or this session's plan done, `planFet`), `"tall"` (the day already has its chapter: the director's cut, its minutes add to it) or
 `"no"` (not a chapter yet); nothing on the day of chapter 0 (that day is chapter 0, never one of the 6/9/12, A7) nor
 once all the chapters are done (the end of the season is step 5). The end screen says it first
 (templates `fetNou…`, `fetTall…`, `fetNo…`, in either vocabulary) and, for a new chapter only, plays the avatar's
@@ -434,13 +438,17 @@ season is closed `no-acabada` and the next one starts, with its number: `{tempor
 `e9118901-8885-4479-ac86-cc85550e11be`: P1–P8, P10, P11 yes, P9 no). A season under way of this school year talks with
 `content/dialogs/capitol.json` (`conversation.triaDialeg`; the first day, chapter 0 and a new school year keep
 `primer-dia`): «Continuem…» → the minutes → the plan. The level of the day is `nivellActual` = the first one above the
-starting level and every mastered level (P1; mastered = 80 % on two days, §5.1). A level never worked on starts with
+starting level and every mastered level (P1; mastered = 80 % on two days, §5.1): `nivellConegut(model, escala,
+nivellInicial)`, which takes the levels up to the start as known (they are never practised). Until page version 46 it
+counted from level 1, so a student who started at level ≥ 1 never got past the level just above the start. A level never worked on starts with
 «Mira com es resol» (step-quiz.net `resolucio.html`, P3), then a set of the level; well done (≥ 4 of 5) → a set of the
 next level; badly → «Mira com es resol» again and a second set; badly again → the next session (P4). One set per 15
 minutes chosen (P5). Levels → activities (P6): 1 `equacions.html?nivell=1&formes=un-pas`, 2 `&formes=dos-passos`
 (operacions ZIP «OPERACIONS-formes», guia mode only), 3 `nivell=2`, 4 `nivell=3`, 5 `nivell=4`, 6 repàs full 5
 problemes; step-quiz.net's own mix of earlier levels is kept (P7, «barreja»). From level 5, in sessions of 30 minutes
-or more, once a season: the repàs full 5 worksheet (P8). Every level mastered → «Ja domines tots els passos…» (P11;
+or more, once a season: the repàs full 5 worksheet (P8); below 80 % it is evidence `learn` on its skills, never
+`gap` (page version 47: it mixes levels the student mostly mastered, and one weak sheet took the known level from 5
+to 1). Every level mastered → «Ja domines tots els passos…» (P11;
 the final test is step 5). The aturada turn lives in `capitol.json`; «Prefereixo tornar a començar» closes the season
 and the next session starts the new one at chapter 0 (`primer-dia`, `startSeason`). No error-specific advice in the
 chapters (P9: no).
@@ -448,7 +456,9 @@ chapters (P9: no).
 **The end of the season since page version 33** (step 5). In the season's last chapter (or as soon as every level is
 mastered, P11) the plan starts with the final test (`pla` step `final`: the topic's `prova` in temes.json, the same
 level test as chapter 0, B2); its result `{ temporada: { final: "prova" } }` sets `nivellFinal` = the level reached,
-never below the levels Maryam knows mastered (a test the student only reported measures nothing: `null`, no gain),
+never below the levels Maryam knows mastered — from level 1, or above the starting level; the start itself is no floor
+(a test the student only reported measures nothing: `null`, no gain); the test's plan carries no skills, so its score
+is no evidence on the levels (until page version 46 a weak final test wiped the mastery of all five),
 `provaFinal` (the day) and `novetats`: the levels gained above the starting one, by their plain names (`nom` of each
 level in temes.json). The turn `acabada` says «Ara ja resols {novetats}» (with nothing new, its `senseNovetats`: only
 effort, never a failure, B4; no level number ever, B1). When that session ends, its chapter is counted and the season

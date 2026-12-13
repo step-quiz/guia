@@ -2,9 +2,9 @@
  * js/ui/menu.js — the footer menu: «Color», «Estil», «Paraules».
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
-import { T } from "../voice/templates.ca.js?v=46";
-import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=46";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=46";
+import { T } from "../voice/templates.ca.js?v=47";
+import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=47";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=47";
 
 let vocab = () => null;
 export const connecta = (f) => {

@@ -2,7 +2,7 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-13, page version 46 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-13, page version 47 (written for a brand-new session)
 
 The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
 §4.1 (the series) and §12 (the screen). The code is ground truth.
@@ -10,6 +10,35 @@ The sections after this one are the long history (oldest first); read §0, then 
 **Product.** «Mates-PRO» (was «TOP-Mates»): Maryam, a no-AI tutor at `guia.step-quiz.net`, routes 3r–4t ESO students
 to activities of the sibling sites (`step-quiz/operacions` = step-quiz.net, `step-quiz/repas`), one thing at a time.
 Not yet announced to students (`BETA = true` in `js/versio.js`; set false for the final version).
+
+**Current track: Maryam's pedagogy (David, 2026-12-13: «the key point of the project»).** Another session worked on
+version 39 with a student simulator (four types: T1 many difficulties, T2 steady improvement, T3 already good, T4
+answers at random) and delivered `GUIA_pedagogy.ZIP` + `OPERACIONS_pedagogy.ZIP`; its full account is
+`PEDAGOGY-TRACK.md` (its «versions 40–44» are that track's own numbers, not this repository's). The ZIP could not be
+uploaded over version 46 (23 of its 28 files had changed; the upload gate fails at «èxits: abans del curs»), so it is
+being ported by hand. David's decisions on every point: review artifact «Mates-PRO · Agents A i B»,
+https://claude.ai/artifact/W7raVwdHFYu4ZzmyEKL3NB, slug `ebce097a-47dd-40fa-a7dd-e9b88c7a154c`, db `respostes/<id>`
+{decisio, comentari} by David, `replica/<id>` {text} by Claude. A plain-language account for humans, in Catalan:
+the doc «Com pot funcionar bé la Maryam», https://claude.ai/artifact/M9AX3mj9mWc8BTK6BuoC6G.
+- **Done, version 47** (U3: corrections first): the level of the day for a student who started at level ≥ 1, the final
+  test as no set of the levels, the review worksheet's `learn`, a chapter = plan done or 15 minutes (CHANGELOG).
+- **Next, version 48** (port the rest of the track, with David's changes): level test of 3 a level
+  (`totaloperations=15`; then David uploads `OPERACIONS_pedagogy.ZIP`, never before), `baixa` (keep the test's level
+  apart: the analyser shows «prova N, corregit M» and the gain from the test, B3), prerequisites' detour, spaced review
+  **at the end of the chapter** (I5), three outcomes (3/3 advances, 2/3 repeats the interval, ≤ 1 gap: B2), first
+  attempt only in a review (C3), never closed: after the fourth, every 60 days (C4), «Ara no» on a review only skips
+  it (B1), sets at random (node `rapida`, CSV column), texts `desviaBe` «Aquesta tanda t'ha sortit bé.», `desvia`
+  «Uns quants dies practicarem {prerequisit}, i després tornarem a les equacions.», `comprovaMal` «Això també costa una
+  mica. Uns quants dies practicarem {prerequisit}, i després tornarem a les equacions.» (B4).
+- **Then (step 6 and after), all decided yes:** the close crossed with the day's score (false confidence to the
+  teacher, data to an under-confident student: I1); «Necessito uns altres reptes» with ≥ 80 % → next level without the
+  second day, or level 6 (I2); the analyser marks each level's origin (test / sets / review) and days without evidence
+  over 30 (I3); class table of error codes, last two weeks (I4); the AI rules into §0 axiom 2 of ARCHITECTURE (I8);
+  Maryam always «jo», says «el teu professor/la teva professora» — **she asks in the first questions whether the
+  student has «un professor» or «una professora»** (C7, David's comment) — and says once «Sóc un programa, no una
+  persona»; now and then one real choice: «Un repàs?», «Un pas nou?», «M'és igual» — after «M'és igual», wait longer
+  before offering it again (C8, David's comment). Kept: no maths questions of her own (C1), P9 (C2), levels + gain with
+  their origin (C5), the stall rule (C6). Declined: an exam date (I6), `?sol=0` in llibre (I7).
 
 **The series (David's metaphor, ARCHITECTURE §4.1) — steps 1–6 all done (versions 25–35).**
 - Season = one topic (only «Equacions» now, `content/temes.json`: ladder of levels 0–6, each with `nom`, `practica`,

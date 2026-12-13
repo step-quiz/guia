@@ -7,12 +7,14 @@
  *   A season     = one topic (content/temes.json) of 6, 9 or 12 chapters. Only one at a time (A3). It starts with
  *                  chapter 0 (the level test, «el capítol promo»: it is not one of the 6/9/12, A7) and ends with the
  *                  level test again inside its last chapter (B2).
- *   A chapter    = a day's session that counts: ≥ MINUTS_CAPITOL active minutes and ≥ 1 activity finished (A4). Only
+ *   A chapter    = a day's session that counts: ≥ MINUTS_CAPITOL active minutes and ≥ 1 activity finished (A4), or
+ *                  today's plan done (planFet: a set finished, the plan not left; David 2026-12-13). Only
  *                  one per day; another session the same day is «the director's cut» of that chapter: its minutes
  *                  count as effort, not as a new chapter (A5).
  *
  *   comenca(model, tema, day)              → model   new season, chapter 0 pending
- *   nivellConegut(model, escala)           → n       the highest level whose skills (and those below) are mastered
+ *   nivellConegut(model, escala, desDe?)   → n       the highest level whose skills (and those below) are mastered;
+ *                                                    with desDe, the levels up to it count as known (the start)
  *   fixaInicial(model, nivell, escala)     → model   chapter 0 done: the starting level, never below what Maryam
  *                                                    already knew (B5)
  *   nivellDeProva(preguntes)              → n       the level reached in step-quiz.net's level test (chapter 0, B2):
@@ -24,7 +26,10 @@
  *                                                    (the day of chapter 0 is chapter 0, never one of the 6/9/12, A7)
  *   minutsSessio(sessio, R, pausaConversa) → number  the active minutes of a session: Maryam's page and every
  *                                                    activity, each with its pause scale (temps.js)
- *   tancaSessio(model, sessio, minuts)     → model   registra, and what it meant in model.avui.capitol:
+ *   planFet(sessio, R)                     → bool    today's plan done: ≥ 1 set of questions finished, not answered
+ *                                                    at random (aLAtzar), and the plan not left by the student
+ *   aLAtzar(preguntes, durada)             → bool    a set answered at random: quick (SEGONS_MIN), ≤ BONES_ATZAR well done
+ *   tancaSessio(model, sessio, minuts, R)  → model   registra, and what it meant in model.avui.capitol:
  *                                                    { estat: "nou" | "tall" | "no", n, de } (null: nothing to say)
  *   capitolDe(temporada, day)              → { n, de } | null   the chapter of a day, for the screen (n 0: chapter 0)
  *   novetats(temporada, escala)            → [noms]  the levels gained in the season, by their plain names (`nom` in
@@ -36,7 +41,7 @@
  *                                                    review «Pla del capítol»): { resource, nivell, skills,
  *                                                    label, minutes, returns }; null when that step has nothing to offer
  *   quedenTandes(model, R)                 → bool    whether today's minutes allow another set (P5)
- *   compta(minuts, activitats)             → bool    whether a session is a chapter
+ *   compta(minuts, activitats)             → bool    a chapter by its minutes (the other way: planFet)
  *   aturada(temporada, day)                → bool    ≥ DIES_ATURADA days without a chapter (A6: Maryam asks)
  *   cursEscolarDe(day)                     → "2026-27"
  *   fixaFinal(model, nivell)               → model
@@ -47,21 +52,27 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David, B1 and B4). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=46";
-import { entre } from "./dies.js?v=46";
+import { copia } from "./model.js?v=47";
+import { entre } from "./dies.js?v=47";
 // re-exported: the engine and the page took them from here before js/engine/dies.js and temps.js held them (C2)
-export { cursEscolarDe } from "./dies.js?v=46";
-export { minutsSessio } from "./temps.js?v=46";
+export { cursEscolarDe } from "./dies.js?v=47";
+export { minutsSessio } from "./temps.js?v=47";
 
 export const MINUTS_CAPITOL = 15; // David, A4: «com a mínim 15 minuts»
 export const DIES_ATURADA = 14;
 export const DURADES = [6, 9, 12];
 
-/** The highest level n such that every skill of levels 1..n is mastered (0: none). */
-export function nivellConegut(model, escala) {
-  let n = 0;
+/**
+ * The highest level n such that every skill of levels 1..n is mastered (0: none). With `desDe`, the levels up to it
+ * count as known (the season's starting level: the level test placed the student there, and those levels are never
+ * practised), so the result is `desDe` plus the levels above it mastered one after another. Without it, a student who
+ * started at level ≥ 1 never got past the level just above the start (levels 1..start are never mastered; found by
+ * simulation, 2026-12-13; P1 says «the first level above the starting level and every mastered level»).
+ */
+export function nivellConegut(model, escala, desDe = 0) {
+  let n = desDe;
   for (const nivell of escala.nivells) {
-    if (nivell.n === 0) continue;
+    if (nivell.n <= desDe) continue;
     const totes = nivell.skills.every((id) => model.skills[id] && model.skills[id].st === "mastered");
     if (!totes) break;
     n = nivell.n;
@@ -132,10 +143,54 @@ export const compta = (minuts, activitats) => minuts >= MINUTS_CAPITOL && activi
 const feta = (d) => d && d.answer !== "no";
 
 /**
- * A finished session of the season (after chapter 0 and the choice of length). The session's chapter is the one of
- * its day if there is one already (director's cut: more minutes, one more cut); otherwise a new chapter if it counts.
+ * A set answered at random (David, 2026-12-13): a median under SEGONS_MIN seconds a question (`segons`; without them,
+ * the set's clock time per question) AND at most BONES_ATZAR of it well done. Time alone also caught a good, very quick
+ * student (simulated: 41 % of the sets of a student at ≈ 10 s an equation); with the score, nobody else (≤ 4 %).
+ * Such a set does not make today's plan done (planFet). The 10 s rest on simulated times: to check with real data.
  */
-export function registra(model, sessio, minuts, provaFeta = false) {
+export const SEGONS_MIN = 10;
+export const BONES_ATZAR = 0.4;
+export function aLAtzar(preguntes, durTanda) {
+  if (!Array.isArray(preguntes) || !preguntes.length) return false;
+  const segons = preguntes
+    .map((p) => p.segons)
+    .filter(Number.isInteger)
+    .sort((x, y) => x - y);
+  if (!segons.length && !(durTanda > 0)) return false; // no time at all: Maryam does not judge
+  const mediana = segons.length ? segons[Math.floor(segons.length / 2)] : durTanda / preguntes.length;
+  return mediana < SEGONS_MIN && preguntes.filter((p) => p.bona).length / preguntes.length <= BONES_ATZAR;
+}
+
+/**
+ * Today's plan done (David, 2026-12-13): the student finished at least one set of questions (a resource that returns,
+ * with at least its `minim` questions, counting those of a first visit with too few just before it) not answered at
+ * random, and did not leave the plan by their own choice (`plantat`: «Ara no», «Ho deixem aquí»…). The day's sets are
+ * already limited by the minutes chosen (one per 15, P5), so a quick student who does what Maryam proposed makes a
+ * chapter without 15 active minutes; a slow one still makes it by the minutes (compta). Before page version 47 only
+ * the minutes counted: with 15 minutes chosen (one set) a chapter needed ≈ 3 minutes a question.
+ */
+export function planFet(sessio, R) {
+  if (!sessio || sessio.plantat || !R || !R.get) return false;
+  let abans = 0;
+  return (sessio.done || []).some((d) => {
+    const r = R.get(d.resource);
+    const n = Array.isArray(d.preguntes) ? d.preguntes.length : 0;
+    if (d.parcial) {
+      abans = n;
+      return false;
+    }
+    const total = n + abans;
+    abans = 0;
+    return n > 0 && r && r.returns && total >= (r.minim || 1) && !aLAtzar(d.preguntes, d.durada);
+  });
+}
+
+/**
+ * A finished session of the season (after chapter 0 and the choice of length). The session's chapter is the one of
+ * its day if there is one already (director's cut: more minutes, one more cut); otherwise a new chapter if it counts:
+ * by its minutes (compta), or because today's plan was done (`pla`, planFet).
+ */
+export function registra(model, sessio, minuts, provaFeta = false, pla = false) {
   const t = model.temporada;
   if (!t || !t.capitols || (t.zero && t.zero.day === sessio.day)) return model;
   const m = copia(model);
@@ -145,7 +200,7 @@ export function registra(model, sessio, minuts, provaFeta = false) {
   if (ja) {
     ja.minuts += minuts;
     ja.talls = (ja.talls || 0) + 1;
-  } else if (fets.length < t.capitols && (provaFeta || compta(minuts, activitats))) {
+  } else if (fets.length < t.capitols && (provaFeta || pla || compta(minuts, activitats))) {
     // provaFeta: the season's final test done this session makes the chapter count, whatever its minutes (David,
     // 2026-12-12: the test alone is ~8 minutes, and the last chapter used to be lost)
     fets.push({ day: sessio.day, minuts, talls: 0 });
@@ -155,10 +210,11 @@ export function registra(model, sessio, minuts, provaFeta = false) {
 
 /**
  * A session has just finished (model.sessions ends with it). Its chapter: the day's, if there is one already (the
- * director's cut); otherwise every session of that day together, so 10 + 10 minutes the same day make a chapter.
- * What happened is left in model.avui.capitol, for the end screen.
+ * director's cut); otherwise every session of that day together, so 10 + 10 minutes the same day make a chapter, or
+ * this session's plan done (planFet; R is the resource catalog). What happened is left in model.avui.capitol, for
+ * the end screen.
  */
-export function tancaSessio(model, sessio, minuts) {
+export function tancaSessio(model, sessio, minuts, R) {
   const t = model.temporada;
   if (!t || !t.capitols || (t.zero && t.zero.day === sessio.day)) return model;
   const ja = t.fets.findIndex((c) => c.day === sessio.day);
@@ -169,7 +225,7 @@ export function tancaSessio(model, sessio, minuts) {
     const abans = model.sessions.slice(0, -1).filter((s) => s.day === sessio.day);
     const done = abans.flatMap((s) => s.done || []).concat(sessio.done || []);
     const previs = abans.reduce((s, x) => s + (x.minutsActius || 0), 0);
-    m = registra(model, { day: sessio.day, done }, minuts + previs, t.provaFinal === sessio.day);
+    m = registra(model, { day: sessio.day, done }, minuts + previs, t.provaFinal === sessio.day, planFet(sessio, R));
   }
   const fets = m.temporada.fets;
   const i = fets.findIndex((c) => c.day === sessio.day);
@@ -197,7 +253,7 @@ export function capitolDe(t, day) {
 
 export function nivellActual(model, escala) {
   const t = model.temporada;
-  return Math.max((t && t.nivellInicial) || 0, nivellConegut(model, escala)) + 1;
+  return Math.max(nivellConegut(model, escala), nivellConegut(model, escala, (t && t.nivellInicial) || 0)) + 1;
 }
 
 /** Whether a resource was done in this season (since its first day), today included. */
@@ -256,7 +312,10 @@ const PASSOS = {
     const c = capitolDe(t, (model.avui && model.avui.day) || t.inici);
     const darrer = t.capitols && c && c.n >= t.capitols && t.fets.length >= t.capitols - 1;
     if (t.provaFinal || !escala.prova || !(darrer || n > maxim(escala))) return null;
-    return pla(escala.prova, n);
+    // no skills: the test measures the level (nivellFinal), as in chapter 0, and is no set of the levels. Before page
+    // version 47 its overall score became ok/gap on all five levels' skills (conversation.efectesDe), so a test of 3/4
+    // (level 1 passed, level 2 failed) wiped the mastery of levels 3 and 4 just before the final level was set.
+    return pla(escala.prova, n, []);
   },
   consolida: ({ model, escala, n, tanda, pla }) => {
     const c = escala.consolida;

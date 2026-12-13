@@ -22,14 +22,16 @@
  * student goes on with the season). A node or option may carry `simple`, its text in the plain vocabulary
  * (model.vocab "simple": tema, sessió); "{capitols}" is the recommended length and "{temporada}" the season's number.
  * A session that ends with a season under way may be a chapter (temporada.js tancaSessio: ctx.R and
- * ctx.pausaConversa give its active minutes); model.avui.capitol says what it was, for the end screen.
+ * ctx.pausaConversa give its active minutes and its sets); model.avui.capitol says what it was, for the end screen.
+ * model.avui.plantat: the student left today's plan by their own choice («Ara no», «Ho deixem aquí»…): the session is
+ * then a chapter only by its minutes (temporada.js planFet).
  *
  * Intents (§6): { t: "say" | "choose" | "self", node, text, options: [{ text, apart }], skill? }
  *               { t: "activity", node, text, label, minutes, purpose, resource, url, returns }
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=46";
+import { aplica, copia, skill } from "./model.js?v=47";
 import {
   aturada,
   comenca,
@@ -47,7 +49,7 @@ import {
   repren,
   tanca,
   tancaSessio,
-} from "./temporada.js?v=46";
+} from "./temporada.js?v=47";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -81,7 +83,12 @@ function temporada(m, e, ctx) {
     // a test the student only reported («Com t'ha anat?») measures nothing: no final level (null, no gain)
     const escala = ctx.temes && ctx.temes.get(m.temporada.tema);
     if (!escala) throw new Error(`conversa: tema desconegut ${m.temporada.tema}`);
-    const f = fixaFinal(m, Number.isInteger(e.final) ? Math.max(e.final, nivellConegut(m, escala)) : null);
+    // never below what the sets showed: the levels mastered from level 1, or above the starting level (page version
+    // 47); the starting level itself is no floor: the teacher sees the test's figure as it is
+    const inici = m.temporada.nivellInicial || 0;
+    const dalt = nivellConegut(m, escala, inici);
+    const sabut = Math.max(nivellConegut(m, escala), dalt > inici ? dalt : 0);
+    const f = fixaFinal(m, Number.isInteger(e.final) ? Math.max(e.final, sabut) : null);
     f.temporada.provaFinal = ctx.day; // done: the season closes when this session ends
     f.temporada.novetats = novetats(f.temporada, escala);
     return f;
@@ -164,8 +171,20 @@ function ves(D, model, to, ctx, fix) {
 function acabaSessio(D, m, ctx) {
   if (ctx && ctx.ara) m.avui.fi = ctx.ara;
   // rellotge: the conversation's own record of visible time and pauses (js/io/rellotge.js), kept by js/app.js
-  const { day, inici, fi, minutes, feeling, challenge, done, rellotge } = m.avui;
-  const sessio = { day, inici, fi, minutes, feeling, challenge, done, rellotge, dialog: D.id, dema: m.dema };
+  const { day, inici, fi, minutes, feeling, challenge, done, rellotge, plantat } = m.avui;
+  const sessio = {
+    day,
+    inici,
+    fi,
+    minutes,
+    feeling,
+    challenge,
+    done,
+    rellotge,
+    dialog: D.id,
+    dema: m.dema,
+    plantat: plantat || undefined,
+  };
   for (const k of Object.keys(sessio)) if (sessio[k] === undefined) delete sessio[k]; // as it will be once saved
   // the season the session belongs to (0: none), so the short code never takes it for another one
   sessio.temporada = m.temporada ? m.temporada.n : 0;
@@ -174,7 +193,7 @@ function acabaSessio(D, m, ctx) {
   m.sessions.push(sessio);
   m.nSessions = (m.nSessions || 0) + 1;
   if (m.temporada) {
-    const fet = tancaSessio(m, sessio, sessio.minutsActius);
+    const fet = tancaSessio(m, sessio, sessio.minutsActius, ctx && ctx.R);
     // the final test done (step 5): after its chapter, the season goes to the history
     return fet.temporada && fet.temporada.provaFinal ? tanca(fet, "acabada", sessio.day) : fet;
   }
@@ -304,6 +323,12 @@ export function tria(D, model, i, ctx) {
     if (m.convo.plaActivitat && D.nodes[to].type === "pla") fix = m.convo.plaActivitat;
   }
   if (m.convo) delete m.convo.plaActivitat;
+  // The student leaves today's plan by their own choice («Ho deixem aquí», «No, ho deixem per a la propera sessió»):
+  // the session is a chapter only by its minutes then (temporada.js planFet, David 2026-12-13)
+  const sortida = [D.defaults.noMatch && D.defaults.noMatch.to, D.defaults.pocs && D.defaults.pocs.to].includes(
+    model.convo && model.convo.node
+  );
+  if (sortida && o.to !== "@activitat" && m.avui) m.avui.plantat = true;
   if (n.type === "self") {
     const s = skill(m, n.skill);
     s.self = o.report;
@@ -325,6 +350,7 @@ export function rebutja(D, model, ctx) {
   const dec = D.defaults.decline;
   const m = copia(model);
   m.pending = null;
+  if (m.avui) m.avui.plantat = true; // «Ara no»: the student leaves today's plan (temporada.js planFet)
   if (!m.dema) m.dema = dec.tomorrow;
   return ves(D, m, dec.to, ctx);
 }
@@ -375,6 +401,7 @@ const repetida = (m, id) => !!(m.avui && (m.avui.repetides || []).includes(id));
 /** The session goes on as after «Ara no»: to defaults.decline, with its plan if none was set. */
 function comAraNo(D, m, ctx) {
   const dec = D.defaults.decline;
+  if (m.avui) m.avui.plantat = true; // the set came back with too few questions, twice: as «Ara no»
   if (!m.dema) m.dema = dec.tomorrow;
   return ves(D, m, dec.to, ctx);
 }
@@ -435,9 +462,13 @@ function efectesDe(hit, n, a, r, res) {
   let e = hit.effects;
   // The chapters' plan (a "pla" node): a set of the level's questions is evidence on the level's skills, ok from
   // 80 % well done (the rule of mastery), gap below; as with every result, a hypothesis if the student said it.
+  // The review worksheet (pas "consolida") mixes the skills of several levels, most of them already mastered: below
+  // 80 % it says "learn", never "gap", so one weak sheet does not take away levels the student mastered (David,
+  // 2026-12-13; with "gap", one 3/5 took the known level from 5 to 1, and each level then needed two new days).
   if (n.type === "pla" && a.returns && typeof r.score === "number" && (a.skills || []).length) {
     const ev = { ...((e && e.ev) || {}) };
-    for (const s of a.skills) ev[s] = r.score >= 0.8 ? "ok" : "gap";
+    const fluix = n.pas === "consolida" ? "learn" : "gap";
+    for (const s of a.skills) ev[s] = r.score >= 0.8 ? "ok" : fluix;
     e = { ...(e || {}), ev };
   }
   if (res.font === "alumne") e = comHipotesi(e);
