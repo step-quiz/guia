@@ -18,7 +18,7 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=44";
+import { bona } from "./retorn.js?v=45";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -81,6 +81,7 @@ export function compacta(model) {
   const m = copia(model);
   delete m.convo;
   delete m.pending;
+  delete m.ofertes; // the links drawn on this computer (js/io/retorn.js, accepta): they do not travel
   if (m.avui && !m.avui.fi) m.avui = null; // a session halfway through does not travel (as with version 1)
   m.sessions = (m.sessions || []).map((s) => (tancada(m.historial, s) ? resumSessio(s) : s));
   for (const s of m.sessions) compactaPreguntes(s.done);

@@ -15,8 +15,37 @@
  *                         has its own catalogue)
  *   tradueix(ret, idx)  → the engine's `res`: { font: "web", app, act, durada, visible, pauses,
  *                                               preguntes: [{ …, bona, codis }] }
+ *   accepta(model, actual, R, ret) → { ok: true, obre } | { motiu }   whether Maryam takes this result (below)
  */
 export const APPS = ["operacions", "repas"];
+
+/**
+ * Whether a result counts (page version 45, audit v39 B5 + D3). `actual`: { node, resource } of the activity the
+ * conversation is on now, or null. It counts for that activity only, once, and only from its own site and page:
+ *   · the token Maryam noted when the student pressed «Som-hi» (model.pending), or
+ *   · one of the tokens of the links she has drawn for that activity (model.ofertes, the last OFERTES_MAX): the
+ *     student opened the link without «Som-hi» (long press → «obre en una pestanya nova», the context menu) or
+ *     went «← Enrere» after it. `obre: true`: note the opening first, as the click would have.
+ *   · ret.app = the resource's app, and ret.act = the resource's `act` (content/resources.json: the sibling's page,
+ *     «equacions»; repas: «full5.primer_grau»), so a result of another page or block is not taken for this one.
+ * motiu: "cap" (no activity on now), "token", "app", "act". The token is in the activity's address (anyone with the
+ * link has it) and a code is not a signature: results are evidence for the student, never marks (audit v37 Q2).
+ */
+export const OFERTES_MAX = 5;
+export function accepta(model, actual, R, ret) {
+  if (!actual || !ret) return { motiu: "cap" };
+  const p = model.pending;
+  let obre = false;
+  if (p) {
+    if (p.token !== ret.tk || p.node !== actual.node) return { motiu: "token" };
+  } else if ((model.ofertes || []).some((o) => o && o.token === ret.tk && o.node === actual.node && o.resource === actual.resource)) {
+    obre = true;
+  } else return { motiu: "token" };
+  const r = R.get(p ? p.resource : actual.resource);
+  if (!r || r.app !== ret.app) return { motiu: "app" };
+  if (r.act && r.act !== ret.act) return { motiu: "act" };
+  return { ok: true, obre };
+}
 const PREFIX = "#r1.";
 
 /**

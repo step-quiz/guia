@@ -18,6 +18,8 @@ export const T = {
   senseJs: "Per parlar amb la Maryam cal que el navegador tingui el JavaScript activat.",
   errorCarrega: "No he pogut carregar la conversa. Torna-ho a provar d'aquí a una estona.",
   // the notices of page version 44 (audit v39 B6, B8): to review with David
+  // a result that came back and does not count (page version 45, audit v39 B5): to review with David
+  retornIgnorat: "Aquest resultat no l'he pogut apuntar: ja el tenia, o és d'una altra activitat. Si no és a la conversa, torna a fer l'activitat des d'aquí.",
   memoriaTrencada: "No he pogut llegir la feina que tenia guardada en aquest navegador. N'he fet una còpia i comencem de nou; si tens el codi, el pots fer servir per continuar.",
   memoriaNova: "Aquest navegador té la feina guardada per una versió més nova de la Maryam. Torna a carregar la pàgina; mentrestant, el que facis avui no es guardarà.",
   senseCodi: "Aquest navegador és massa antic per fer el codi per continuar en un altre ordinador. La feina es guarda aquí igualment; per tenir el codi, actualitza'l o fes servir un altre navegador.",

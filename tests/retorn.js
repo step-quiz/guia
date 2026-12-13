@@ -174,6 +174,31 @@ module.exports = (async () => {
     assert.deepStrictEqual(suma({ visible: 10, pauses: [70] }, { visible: 5, pauses: [60] }), { visible: 15, pauses: [70, 60] });
   });
 
+  // Which results count (audit v39 B5 + D3): T.accepta(model, actual, R, ret)
+  check("quins resultats compten", () => {
+    const res = "op.equacions.n2";
+    const actual = { node: "n", resource: res };
+    const ret = { tk: "TOKEN234", app: "operacions", act: "equacions" };
+    const amb = (extra) => ({ ...nouModel(), convo: { dialog: "d", node: "n", path: ["n"] }, ...extra });
+    const fa = (m, x = {}, a = actual) => T.accepta(m, a, R, { ...ret, ...x });
+    // «Som-hi» noted the token: as before
+    assert.deepStrictEqual(fa(amb({ pending: { token: "TOKEN234", resource: res, node: "n" } })), { ok: true, obre: false });
+    // opened without «Som-hi» (long press, a new tab) or after «← Enrere»: the link drawn for this activity counts
+    const ofert = amb({ ofertes: [{ token: "ALTRE234", resource: res, node: "n" }, { token: "TOKEN234", resource: res, node: "n" }] });
+    assert.deepStrictEqual(fa(ofert), { ok: true, obre: true });
+    // not a token drawn here, or drawn for another activity or another turn
+    assert.strictEqual(fa(amb({ ofertes: [{ token: "ALTRE234", resource: res, node: "n" }] })).motiu, "token");
+    assert.strictEqual(fa(amb({ ofertes: [{ token: "TOKEN234", resource: "op.enters", node: "n" }] })).motiu, "token");
+    assert.strictEqual(fa(amb({ ofertes: [{ token: "TOKEN234", resource: res, node: "altre" }] })).motiu, "token");
+    // «Som-hi» with another token: the other links no longer count
+    assert.strictEqual(fa(amb({ pending: { token: "ALTRE234", resource: res, node: "n" }, ofertes: ofert.ofertes })).motiu, "token");
+    // the right site and the right page (D3)
+    assert.strictEqual(fa(ofert, { app: "repas" }).motiu, "app");
+    assert.strictEqual(fa(ofert, { act: "enters" }).motiu, "act");
+    // no activity on now
+    assert.strictEqual(fa(ofert, {}, null).motiu, "cap");
+  });
+
   if (errors.length) {
     console.error(errors.map((e) => "✗ " + e).join("\n"));
     process.exitCode = 1;

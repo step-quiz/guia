@@ -3,6 +3,21 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 45 (2026-12-13) — the return from the activities (`AUDIT-MERGED-v39.md` B5 + D3)
+
+- **B5**: a result was counted only if the student had pressed «Som-hi»: a link opened with a long press («obre en
+  una pestanya nova»), from the context menu, or after «← Enrere», brought back a result that was ignored in
+  silence. Design (a) of the audit: the token of each link is saved when the link is drawn (`model.ofertes`, the
+  last 5; `ofereix` in js/app.js), and `retorn.accepta` takes a result with one of them for the activity the
+  conversation is on, noting the opening first. All the existing checks stay (origins, size, strict `llegeix`,
+  once: `ofertes` is emptied when a result counts). A result that does not count now says so (`T.retornIgnorat`).
+- **D3**: `content/resources.json` declares each returning resource's `act` (the sibling's page / repas block;
+  `tests/resources.js` checks it against the address), and a result of another page is refused. Limit: the level
+  (`nivell=`) is not sent by operacions, so editing it is still not caught (ARCHITECTURE §7).
+- Tests: `tests/retorn.js` (which results count), `escenaris.py` 90 (opened without «Som-hi»; «Som-hi» then
+  «← Enrere»; the same result twice). `prototip/maqueta.html` rebuilt (resources.json changed).
+- New student text, for David's review: `T.retornIgnorat`.
+
 ## Version 44 (2026-12-13) — robustness and cleanup (`AUDIT-MERGED-v39.md` B6–B10, D5, P7)
 
 - **B6** (js/io/store.js): saved work that cannot be read is no longer lost at the next save. Broken JSON, or a

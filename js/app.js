@@ -15,22 +15,22 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=44";
-import * as C from "./engine/conversation.js?v=44";
-import { creaStore } from "./io/store.js?v=44";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=44";
-import { adreca, token } from "./io/launch.js?v=44";
-import { index, llegeix, tradueix } from "./io/retorn.js?v=44";
-import { creaRellotge, suma } from "./io/rellotge.js?v=44";
-import { vistaHTML } from "./ui/screen.js?v=44";
-import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=44";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=44";
-import { exits } from "./engine/exits.js?v=44";
-import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=44";
-import { festa } from "./ui/festa.js?v=44";
-import { T } from "./voice/templates.ca.js?v=44";
-import { omple } from "./voice/narrator.js?v=44";
-import { BETA, VERSIO } from "./versio.js?v=44";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=45";
+import * as C from "./engine/conversation.js?v=45";
+import { creaStore } from "./io/store.js?v=45";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=45";
+import { adreca, token } from "./io/launch.js?v=45";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=45";
+import { creaRellotge, suma } from "./io/rellotge.js?v=45";
+import { vistaHTML } from "./ui/screen.js?v=45";
+import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=45";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=45";
+import { exits } from "./engine/exits.js?v=45";
+import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=45";
+import { festa } from "./ui/festa.js?v=45";
+import { T } from "./voice/templates.ca.js?v=45";
+import { omple } from "./voice/narrator.js?v=45";
+import { BETA, VERSIO } from "./versio.js?v=45";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -223,14 +223,17 @@ function reclama(retorn) {
  * waiting for (so never twice, nor from another student's link), and only if it comes from that activity's site.
  */
 function rep(ret) {
-  const p = model.pending;
-  if (!p || p.token !== ret.tk || !model.convo || model.convo.node !== p.node) return false;
-  const r = R.get(p.resource);
-  if (!r || r.app !== ret.app) return false;
+  const a = model.convo ? C.activitat(D, model) : null;
+  // which results count: js/io/retorn.js, accepta (since version 45 also a link opened without «Som-hi»: B5)
+  const v = accepta(model, a && { node: model.convo.node, resource: a.resource }, R, ret);
+  if (!v.ok) return false;
   // as in `pas`: a result the engine refuses must not stop the page (it ran before the first view, and the address
   // had already lost the result) nor half-change the model; the notice says so (audit v39 B9)
   try {
-    model = C.retorn(D, R, model, tradueix(ret, idx), ctx());
+    const obert = v.obre ? C.obre(D, R, model, ret.tk) : model; // what «Som-hi» would have noted
+    const m = C.retorn(D, R, obert, tradueix(ret, idx), ctx());
+    m.ofertes = []; // this activity is done: none of its links counts any more (once per activity)
+    model = m;
   } catch (e) {
     console.error("Maryam: aquest resultat no s'ha pogut fer servir", e);
     mostraAvis(`${T.errorCarrega} (${(e && e.message) || e})`);
@@ -333,6 +336,7 @@ function vistaDe() {
       };
     }
     if (!tk) tk = token();
+    ofereix(tk, it);
     return { tipus: "activitat", text: it.text, label: it.label, href: adreca(r, tk), returns: r.returns, enrere };
   }
   const primer = model.nSessions === 0 && !enrere && model.convo.path.length === 1;
@@ -638,6 +642,18 @@ async function envia(form) {
   usa(r.model);
 }
 
+/**
+ * The link of an activity is drawn: its token is kept (model.ofertes, the last OFERTES_MAX) and saved at once, so that
+ * a result comes back even if the student opened the link without «Som-hi» (long press, «obre en una pestanya
+ * nova»), or went «← Enrere» after it, and the result comes to a new tab (audit v39 B5).
+ */
+function ofereix(t, it) {
+  const o = Array.isArray(model.ofertes) ? model.ofertes : [];
+  if (o.some((x) => x && x.token === t)) return;
+  model.ofertes = [...o, { token: t, resource: it.resource, node: it.node }].slice(-OFERTES_MAX);
+  desa();
+}
+
 /** The last day with work in a model: its last session, or today's if it is under way. */
 const darrerDia = (m) => (m.avui && m.avui.day) || ((m.sessions || []).at(-1) || {}).day || null;
 let codiPendent = null; // the older code waiting for «Sí, fes servir el codi»
@@ -873,7 +889,8 @@ async function comenca() {
   const ret = llegeix(location.hash);
   if (ret) history.replaceState(null, "", location.pathname + location.search);
   reclama(!!ret);
-  if (ret && !ret.error) rep(ret);
+  // a result that does not count is no longer ignored in silence (audit v39 B5): already noted, another activity's…
+  if (ret && !ret.error && !rep(ret)) mostraAvis(T.retornIgnorat);
   anotaTemps();
   try {
     pinta(actual(), { focus: false });

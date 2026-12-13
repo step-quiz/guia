@@ -8,6 +8,7 @@
       "minim": 3,
       "app": "operacions",
       "url": "https://step-quiz.net/llenguatge-algebraic.html?totaloperations=5&totalsessions=1",
+      "act": "llenguatge-algebraic",
       "skills": [
         "alg.traduir"
       ],
@@ -22,6 +23,7 @@
       "minim": 3,
       "app": "operacions",
       "url": "https://step-quiz.net/equacions.html?nivell=1&totaloperations=5&totalsessions=1",
+      "act": "equacions",
       "skills": [
         "alg.eq1.un-pas",
         "alg.eq1.dos-passos"
@@ -37,6 +39,7 @@
       "minim": 3,
       "app": "operacions",
       "url": "https://step-quiz.net/equacions.html?nivell=2&totaloperations=5&totalsessions=1",
+      "act": "equacions",
       "skills": [
         "alg.eq1.dos-membres"
       ],
@@ -51,6 +54,7 @@
       "id": "op.equacions.prova",
       "app": "operacions",
       "url": "https://step-quiz.net/equacions.html?prova=nivell&totaloperations=10&totalsessions=1",
+      "act": "equacions",
       "skills": [
         "alg.eq1.un-pas",
         "alg.eq1.dos-passos",
@@ -70,6 +74,7 @@
       "minim": 3,
       "app": "operacions",
       "url": "https://step-quiz.net/enters.html?totaloperations=5&totalsessions=1",
+      "act": "enters",
       "skills": [
         "ent.suma-resta",
         "ent.mult-div"
@@ -85,6 +90,7 @@
       "minim": 3,
       "app": "operacions",
       "url": "https://step-quiz.net/expressions-algebraiques.html?tipus=distributiva&nivell=2&totaloperations=5&totalsessions=1",
+      "act": "expressions-algebraiques",
       "skills": [
         "alg.parentesis"
       ],
@@ -98,6 +104,7 @@
       "id": "repas.full5.primer_grau",
       "app": "repas",
       "url": "https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau",
+      "act": "full5.primer_grau",
       "skills": [
         "alg.eq1.dos-passos",
         "alg.eq1.dos-membres",
@@ -115,6 +122,7 @@
       "id": "repas.full5.problemes",
       "app": "repas",
       "url": "https://repas.step-quiz.net/full.html?full=5&bloc=problemes",
+      "act": "full5.problemes",
       "skills": [
         "alg.eq1.problemes"
       ],
@@ -144,6 +152,7 @@
       "minim": 3,
       "app": "operacions",
       "url": "https://step-quiz.net/equacions.html?nivell=1&formes=un-pas&totaloperations=5&totalsessions=1",
+      "act": "equacions",
       "skills": [
         "alg.eq1.un-pas"
       ],
@@ -159,6 +168,7 @@
       "minim": 3,
       "app": "operacions",
       "url": "https://step-quiz.net/equacions.html?nivell=1&formes=dos-passos&totaloperations=5&totalsessions=1",
+      "act": "equacions",
       "skills": [
         "alg.eq1.dos-passos"
       ],
@@ -174,6 +184,7 @@
       "minim": 3,
       "app": "operacions",
       "url": "https://step-quiz.net/equacions.html?nivell=3&totaloperations=5&totalsessions=1",
+      "act": "equacions",
       "skills": [
         "alg.eq1.parentesis"
       ],
@@ -189,6 +200,7 @@
       "minim": 3,
       "app": "operacions",
       "url": "https://step-quiz.net/equacions.html?nivell=4&totaloperations=5&totalsessions=1",
+      "act": "equacions",
       "skills": [
         "alg.eq1.denominadors"
       ],

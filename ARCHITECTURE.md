@@ -595,9 +595,16 @@ section first, then the three repos.
   reference encoder; in a sibling: `btoa` over the UTF-8 bytes of `JSON.stringify(dades)`, then `+` → `-`, `/` → `_`,
   no `=`.
 - Maryam (`js/app.js`): a `#r1.` address is read once and removed at once (`history.replaceState`: a reload or the
-  back button must not bring it again). It counts only if `model.pending` has that token, the conversation is on
-  that activity and the resource is on that app: so never twice, never from another student's link. Anything else
-  is ignored, silently.
+  back button must not bring it again). Which results count: `retorn.accepta` (page version 45, audit v39 B5 + D3):
+  for the activity the conversation is on, once, from its app and its page (`act` of `content/resources.json`:
+  operacions' page, repas' «full<N>.<bloc>»), with the token of «Som-hi» (`model.pending`) **or** one of the tokens
+  of the links drawn for that activity (`model.ofertes`, the last 5, saved when the link is drawn; `ofereix` in
+  js/app.js): so a link opened without «Som-hi» (long press, «obre en una pestanya nova») or after «← Enrere» still
+  brings its result (the opening is noted first, as the click would have). After a result counts, `ofertes` is
+  emptied. A result that does not count shows `T.retornIgnorat` (it used to be ignored in silence). `ofertes` never
+  travels in a code. **Known limit (D3):** operacions sends only the page as `act` («equacions»), not its level, so
+  a student who edits `nivell=` in the activity's address while keeping `guia=` is still credited; closing that
+  needs the siblings to send the level (a change in their repositories). Results are evidence, never marks.
 - Translation (`tradueix`): each question gets `bona` and `codis` (Maryam's codes for its tags, errors.json §3.4).
   **Well done (`bona`) = solved at the first or second attempt and without help** (David, 2026-12-11, review
   artifact «pauses i ben feta»; it was first attempt only: `INTENTS_BONA = 2` in `js/io/retorn.js`). `bona` is not

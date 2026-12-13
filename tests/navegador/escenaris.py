@@ -82,7 +82,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Em dic Maryam" in text(pg), text(pg)[:60])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: «Ja he parlat…»", pg.locator("[data-acc=tincCodi]").count() == 1)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 44")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 45")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem"); tria(pg, "4t d'ESO")
     ok("4t: Matemàtiques A o B", "aplicades" in text(pg), text(pg)[:60])
@@ -337,6 +337,36 @@ with sync_playwright() as p:
     ok("un resultat mal fet: ni compta ni dona error", p3.evaluate("location.hash") == "")
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
+
+    # Page version 45 (audit v39 B5): the result comes back although the link was opened without «Som-hi» (long
+    # press → «obre en una pestanya nova»), or after «← Enrere»; a result that does not count says so.
+    desat = lambda pg: json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
+    def resultat(tk):
+        preg = [{"encert": True, "intents": 1, "ajuda": False, "segons": 20, "errors": [], "nivell": i // 2 + 1} for i in range(4)]
+        return BASE + "#r1.operacions." + base64.urlsafe_b64encode(json.dumps({"tk": tk, "act": "equacions", "durada": 120, "visible": 110, "pauses": [], "preguntes": preg}).encode()).decode().rstrip("=")
+    for cas in ("sense «Som-hi»", "«Som-hi» i «← Enrere»"):
+        ctx, pg, errs = nova(b)
+        pg.goto(BASE); pg.wait_for_selector("#torn button")
+        for f in INICI[:5]:
+            tria(pg, f)
+        pg.wait_for_selector("a[data-acc=obre]")
+        tk = pg.get_attribute("a[data-acc=obre]", "href").split("guia=")[1][:8]
+        if cas != "sense «Som-hi»":
+            with ctx.expect_page() as np_:
+                pg.click("a[data-acc=obre]")
+            np_.value.close(); pg.wait_for_timeout(200)
+            pg.click("[data-acc=enrere]"); pg.wait_for_selector("a[data-acc=obre]"); pg.wait_for_timeout(200)
+            ok(f"retorn {cas}: «← Enrere» torna a l'enllaç", desat(pg).get("pending") is None)
+        act = ctx.new_page(); act.on("pageerror", lambda e: errs.append("activitat: " + str(e)))
+        act.goto(resultat(tk)); act.wait_for_selector("#missatge"); act.wait_for_timeout(300)
+        m = desat(act)
+        fets = [d.get("resource") for d in (m.get("avui") or {}).get("done", [])]
+        ok(f"retorn {cas}: compta", fets == ["op.equacions.prova"] and m.get("pending") is None and not m.get("ofertes"), str(fets))
+        ok(f"retorn {cas}: la conversa continua", act.locator("#torn button", has_text="capítols").count() > 0, text(act)[:80])
+        act.goto("about:blank"); act.goto(resultat(tk)); act.wait_for_selector("#missatge"); act.wait_for_timeout(300)
+        ok(f"retorn {cas}: el mateix resultat, un altre cop: no compta i ho diu", len(desat(act)["avui"]["done"]) == 1 and "no l'he pogut apuntar" in (act.text_content("#avis") or ""), (act.text_content("#avis") or "")[:80])
+        ok(f"retorn {cas}: cap error", not errs, "; ".join(errs[:3]))
+        ctx.close()
 
     b.close()
 

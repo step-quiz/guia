@@ -2,7 +2,7 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-13, page version 44 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-13, page version 45 (written for a brand-new session)
 
 The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
 §4.1 (the series) and §12 (the screen). The code is ground truth.
@@ -31,10 +31,10 @@ en clar», https://claude.ai/artifact/6Sxby1d2Q5PqDmtNEoMS87, slug `2c1d8dd4-c80
 `respostes/<id>` {decisio, comentari} by David, `replica/<id>` {text} by Claude). Its §7 is the order of work; done so
 far: P1, P1i, B3 part 3, P2 + P6a (the workflow, edited by David in GitHub's web UI together with version 40); B1 +
 B2 (version 41); B4 (version 42); B3 parts 1–2, code only (version 43: the 2027-2028 course is still to be added
-when David has its dates); B6–B10, D5, P7 (version 44). Next: B5 + D3 (the return from the activities), then §7
-step 6 (C2 → C1 → C3 → C4, with P3).
+when David has its dates); B6–B10, D5, P7 (version 44); B5 + D3 (version 45). Next: §7 step 6 (C2 → C1 → C3 → C4, with P3),
+then D1, D2. `js/io/codec.js` is to be deleted by hand in GitHub (David) if still there.
 New texts to review with David: `T.codiDiferent` (student, v42); `T.memoriaTrencada`, `T.memoriaNova`, `T.senseCodi`
-(student, v44); the analyser's two notices in `#estat` (teacher, v41). Also to ask: the emoji of `ui/estetiques.js`. This conversation's Claude session is
+(student, v44); `T.retornIgnorat` (student, v45); the analyser's two notices in `#estat` (teacher, v41). Also to ask: the emoji of `ui/estetiques.js`. This conversation's Claude session is
 the lead for changes and commits of this repository (David, 2026-12-13).
 
 **Code audit (version 38).** `AUDIT-v37.md` (21 points) and its review artifact «Mates-PRO · Auditoria del codi
@@ -77,7 +77,7 @@ BETA = false at the end.
 - Tests: `node tests/run-all.js` (all must pass; it includes `tests/capitols.mjs`); browser (Python Playwright, serve the repo with
   `python3 tests/navegador/servidor.py . 8765 &` — it applies `_headers`, CSP included — in the SAME shell command,
   it does not survive between calls):
-  `tests/navegador/escenaris.py` (81), `capitols.py` (56), `paraules.py` (9), `menu.py`.
+  `tests/navegador/escenaris.py` (90), `capitols.py` (56), `paraules.py` (9), `menu.py`.
   After a dialog change: `python3 prototip/construeix.py` (needs Graphviz `dot`).
 - Upload gate (version 40, audit v39 P2): `unzip-upload.yml` runs `node tests/run-all.js` on the unzipped files; if
   it fails, nothing is kept, the ZIP is removed from `_uploads/` and the run ends red. So every ZIP must pass the tests.

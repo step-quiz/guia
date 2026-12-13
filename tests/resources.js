@@ -39,6 +39,13 @@ for (const r of R) {
   if (typeof r.verified !== "string" || !r.verified.trim()) fail("say in «verified» what was checked in the sibling's code");
   // the label the chapters' plan shows (page version 32): «uns N minuts» = minutes, as in the dialogs
   if ("label" in r && !(typeof r.label === "string" && new RegExp(`uns ${r.minutes} minuts`).test(r.label))) fail(`the label must say «uns ${r.minutes} minuts»`);
+  // what its result must say it is (`act`, audit v39 D3; js/io/retorn.js, accepta): the page of operacions, the
+  // «full<N>.<bloc>» of repas, as each sibling sends it (ARCHITECTURE §7)
+  if (r.returns) {
+    const u = new URL(r.url);
+    const esperat = r.app === "repas" ? `full${u.searchParams.get("full")}.${u.searchParams.get("bloc")}` : u.pathname.split("/").pop().replace(/\.html$/, "");
+    if (r.act !== esperat) fail(`act must be «${esperat}» (what the sibling sends for this address)`);
+  } else if ("act" in r) fail("a resource that does not return has no act");
 }
 
 if (!(Number.isInteger(CAT.pausaConversa) && CAT.pausaConversa >= 1 && CAT.pausaConversa <= 30)) errors.push("pausaConversa (the scale of Maryam's own page) must be 1–30 minutes");
