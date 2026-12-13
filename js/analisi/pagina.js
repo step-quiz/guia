@@ -5,10 +5,10 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back (C2).
  */
-import { descodificaRic } from "../io/codiric.js?v=40";
-import { nouModel } from "../engine/model.js?v=40";
-import { NOMS_ESTAT_TEMPORADA, darrerCodi, detallCsv, informe, resumCsv, trobaCodis } from "./informe.js?v=40";
-import { esc } from "../voice/narrator.js?v=40";
+import { descodificaRic } from "../io/codiric.js?v=41";
+import { nouModel } from "../engine/model.js?v=41";
+import { NOMS_ESTAT_TEMPORADA, agrupaAlumnes, detallCsv, informe, resolCodis, resumCsv, trobaCodis } from "./informe.js?v=41";
+import { esc } from "../voice/narrator.js?v=41";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -72,29 +72,26 @@ async function llegeixCodis() {
   const dia = avui();
   const dolents = [];
   const noves = [];
-  const models = [];
-  for (const [k, t] of trobats.entries()) {
-    const r = await descodificaRic(t.codi, nouModel);
-    models.push(r.error ? null : r.model);
-    if (r.error) dolents.push({ nom: t.nom || `Alumne ${k + 1}`, error: r.error });
-  }
-  // the same name more than once (a code per chapter): only the most recent work counts
-  const darrers = darrerCodi(trobats, models);
-  trobats.forEach((t, k) => {
-    if (!models[k]) return;
-    const d = t.nom && darrers.get(t.nom);
-    if (d && d.index !== k) return;
-    const nom = t.nom || `Alumne ${k + 1}`;
+  // how much of the text after each code is the code, and which name goes with it (audit v39 B1)
+  const llegits = await resolCodis(trobats, (codi) => descodificaRic(codi, nouModel));
+  const models = llegits.map((t) => (t.r.error ? null : t.r.model));
+  llegits.forEach((t, k) => {
+    if (t.r.error) dolents.push({ nom: t.nom || `Alumne ${k + 1}`, error: t.r.error });
+  });
+  // the codes of each student, by their history and not by their label; the most recent work counts (B2)
+  const { alumnes, avisos } = agrupaAlumnes(llegits, models);
+  for (const a of alumnes) {
     // one code the report cannot take is that student's problem, never the whole class's (audit v38 B10)
     try {
-      noves.push({ nom, codi: t.codi, de: d ? d.de : 1, inf: informe(models[k], { ...c, avui: dia }) });
+      noves.push({ nom: a.nom, codi: llegits[a.index].codi, de: a.de, inf: informe(models[a.index], { ...c, avui: dia }) });
     } catch (e) {
-      console.error("Analitzador:", nom, e);
-      dolents.push({ nom, error: "illegible" });
+      console.error("Analitzador:", a.nom, e);
+      dolents.push({ nom: a.nom, error: "illegible" });
     }
-  });
+  }
   files = noves;
-  $("estat").textContent = `${files.length} ${files.length === 1 ? "alumne" : "alumnes"}` + (dolents.length ? ` · ${dolents.length} codi(s) que no es poden llegir` : "") + ".";
+  $("estat").textContent =
+    `${files.length} ${files.length === 1 ? "alumne" : "alumnes"}` + (dolents.length ? ` · ${dolents.length} codi(s) que no es poden llegir` : "") + "." + avisos.map((a) => " " + a).join("");
   pinta(dolents);
 }
 

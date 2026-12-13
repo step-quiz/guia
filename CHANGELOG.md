@@ -3,6 +3,20 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 41 (2026-12-13) — the analyser finds and tells students apart (`AUDIT-MERGED-v39.md` B1, B2)
+
+- **B1**: a one-word name on its own line after a code («Anna⏎TM2.…⏎Biel⏎TM2.…», no blank lines) was glued to the
+  end of that code: the code became unreadable and the names shifted. Now `trobaCodis` only collects the lines after a
+  code as *candidates* and `resolCodis` lets zlib's check decide (a code reads with exactly its own pieces): the
+  longest readable join wins, and a piece left over right before the next code is that code's name. Also: «Anna: <codi>
+  gràcies», «<codi>.», a signature after the code and mail quotes («> ») now read. Tests: `tests/informe.mjs` §1b.
+- **B2**: codes were grouped by their label, so two «Marc» (or two e-mails beginning «Aquí tens el meu codi:») made
+  one report. Now `agrupaAlumnes` groups by history: `model.inicis` / `model.mateixAlumne` (js/engine/model.js; B4 will
+  use them too): two codes are the same student if their sessions share a start time. Same label, two students: two
+  reports («Marc (2)» when the labels coincide) and a notice in `#estat`; codes with no start times fall back to the
+  label, with a notice. `darrerCodi` is gone (replaced by `agrupaAlumnes`). ARCHITECTURE.md §4.1 «The analyser».
+- New teacher-facing texts (the two notices in `#estat`): for David's review.
+
 ## Version 40 (2026-12-13) — first fixes of the merged audit (`AUDIT-MERGED-v39.md`)
 
 - **P1**: `tests/navegador/capitols.py` failed 50/51 on «codi més antic, «Sí»: el fa servir». Not an app bug: the test

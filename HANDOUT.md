@@ -2,7 +2,7 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-13, page version 40 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-13, page version 41 (written for a brand-new session)
 
 The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
 §4.1 (the series) and §12 (the screen). The code is ground truth.
@@ -29,7 +29,8 @@ Not yet announced to students (`BETA = true` in `js/versio.js`; set false for th
 version 39 and records **David's decision on every point** (all decided; review artifact «Mates-PRO · L'auditoria v39
 en clar», https://claude.ai/artifact/6Sxby1d2Q5PqDmtNEoMS87, slug `2c1d8dd4-c801-4321-9580-799838dc3600`, db
 `respostes/<id>` {decisio, comentari} by David, `replica/<id>` {text} by Claude). Its §7 is the order of work; done so
-far: P1, P1i, B3 part 3, P2 + P6a (the workflow, edited by David in GitHub's web UI together with version 40). Next: B1 + B2, then B4. This conversation's Claude session is
+far: P1, P1i, B3 part 3, P2 + P6a (the workflow, edited by David in GitHub's web UI together with version 40); B1 +
+B2 (version 41). Next: B4 (use `model.mateixAlumne`). This conversation's Claude session is
 the lead for changes and commits of this repository (David, 2026-12-13).
 
 **Code audit (version 38).** `AUDIT-v37.md` (21 points) and its review artifact «Mates-PRO · Auditoria del codi

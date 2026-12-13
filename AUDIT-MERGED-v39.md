@@ -6,7 +6,8 @@ and **records David's decisions** on every point (taken in a review artifact on 
 open sub-questions were settled on 2026-12-13 in a second review artifact, «Mates-PRO · L'auditoria v39 en clar»,
 https://claude.ai/artifact/6Sxby1d2Q5PqDmtNEoMS87, slug `2c1d8dd4-c801-4321-9580-799838dc3600`, db `respostes/<id>`).
 
-**Status log** (keep updated): version 40 (2026-12-13) did P1, P1i, B3 part 3, P2 and P6a. Everything else open. Talk to David in Catalan;
+**Status log** (keep updated): version 40 (2026-12-13) did P1, P1i, B3 part 3, P2 and P6a; version 41 did B1 and
+B2 (the identity predicate is `inicis` / `mateixAlumne` in `js/engine/model.js`, for B4). Everything else open. Talk to David in Catalan;
 this file stays in English. `AUDIT-v37.md` is an earlier audit and is cited only where still relevant.
 
 **Rules of engagement**
@@ -402,7 +403,7 @@ for David each time (needed first for B10's `js/io/codec.js`).
 ## 7. Suggested order of work
 
 1. ~~**P1** and **P2**~~ — done in version 40 (with P1i, B3 part 3, P6a).
-2. **B1 + B2** (+ tests), then **B4** (same identity predicate).
+2. ~~**B1 + B2**~~ (done in version 41), then **B4** (same identity predicate: `model.mateixAlumne`).
 3. **B3** (before June 2027; the expiry warning can ship immediately).
 4. **B6, B7, B8, B9** — one robustness version; **B5 + D3** together (design choice described in B5).
 5. **B10** (delete `codec.js`), **P7**, **D5**.

@@ -3,12 +3,15 @@
  * The teacher pastes the students' rich codes (js/io/codiric.js) in any layout; this module finds them and turns
  * each decoded model into the facts of a report. Pure: no DOM, no storage, no clock (the day comes from outside).
  *
- *   trobaCodis(text)                    → [{ nom, codi }]   one per «TM2.…» found (name: what comes before it)
+ *   trobaCodis(text)                    → [{ nom, codi, trossos, toca }]  one per «TM2.…» found (name: what comes
+ *                                         before it; trossos: the lines after it that may be the rest of the code)
+ *   resolCodis(trobats, descodifica)    → Promise<[{ nom, codi, r }]>  each code with as many of its trossos as make
+ *                                         it readable (r: what descodifica gave); trossos left over may name the next
  *   informe(model, { cal, R, errors, skills, temes, pausaConversa, avui }) → the facts of one student (below)
  *   resumCsv(files)                     → the class summary as CSV text (for a spreadsheet)
  *   detallCsv(files)                    → one line per session of every student (the detailed CSV, step 6)
- *   darrerCodi(trobats, models)         → for each name, the code with the most recent work (when a teacher pastes
- *                                         several codes of the same student: «Copia el darrer codi», C2)
+ *   agrupaAlumnes(trobats, models)      → { alumnes: [{ nom, index, de }], avisos }  the codes of each student (by
+ *                                         their history, not their name: B2), each with its most recent code
  *
  * The series (ARCHITECTURE §4.1, step 6): the teacher sees the seasons in absolute figures (B1): the level at the
  * start, now (or at the end), the top of the ladder, the normalized gain (B3), the chapters and the effort.
@@ -16,42 +19,79 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { tempsActiu } from "../engine/temps.js?v=40";
-import { exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=40";
-import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=40";
+import { tempsActiu } from "../engine/temps.js?v=41";
+import { exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=41";
+import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=41";
+import { mateixAlumne } from "../engine/model.js?v=41";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
 /**
- * Codes in any layout: «Nom: TM2.…», «Nom<tab>TM2.…», a name alone on the line before, or no name at all; a code
- * broken across lines (an e-mail does that) is joined again: the lines after it made only of code characters.
+ * Codes in any layout: «Nom: TM2.…», «Nom<tab>TM2.…», a name alone on the line before, or no name at all; mail
+ * quotes («> ») are dropped. An e-mail breaks a long code across lines, and a short name on its own line looks just
+ * like a piece of code (audit v39 B1: «Anna⏎TM2.…⏎Biel⏎TM2.…» glued «Biel» to Anna's code). So this only collects,
+ * for each code, the lines after it made of code characters (`trossos`, in order; also the words after it on its own
+ * line); `resolCodis` decides how many of them belong to it. `toca`: the pieces run up to the next code's line.
  */
 export function trobaCodis(text) {
   const trobats = [];
   let nomPendent = "";
   let actual = null;
   for (const brut of String(text).split(/\r?\n/)) {
-    const linia = brut.trim();
+    const linia = brut.replace(/^[\s>]+/, "").trim();
     if (!linia) {
       actual = null;
       continue;
     }
     const i = linia.toUpperCase().indexOf("TM2.");
     if (i >= 0) {
-      const davant = linia.slice(0, i).replace(/[\s:;,|=\-–—]+$/, "").trim();
-      const resta = linia.slice(i).replace(/\s+/g, "");
-      const final = resta.search(/[^A-Za-z0-9_.-]/);
-      actual = { nom: davant || nomPendent, codi: final >= 0 ? resta.slice(0, final) : resta };
+      if (actual) actual.toca = true;
+      const davant = netejaNom(linia.slice(0, i));
+      const [primer, ...resta] = linia.slice(i).split(/\s+/);
+      const codi = primer.match(/^TM2\.[A-Za-z0-9_-]*/i)[0];
+      actual = { nom: davant || nomPendent, codi, trossos: [], toca: false };
       trobats.push(actual);
       nomPendent = "";
-    } else if (actual && B64.test(linia)) {
-      actual.codi += linia;
+      // punctuation right after it («…AAA.», «…AAA,») or words that are not code: the code ends on this line
+      if (codi.length < primer.length || !resta.every((w) => B64.test(w))) actual = null;
+      else actual.trossos.push(...resta);
+    } else if (actual && linia.split(/\s+/).every((w) => B64.test(w))) {
+      actual.trossos.push(...linia.split(/\s+/));
     } else {
       actual = null;
-      nomPendent = linia.replace(/[\s:;,|=\-–—]+$/, "");
+      nomPendent = netejaNom(linia);
     }
   }
   return trobats;
+}
+const netejaNom = (t) => t.replace(/[\s:;,|=\-–—]+$/, "").trim();
+
+/**
+ * How much of what follows a code is the code. zlib is self-delimiting and checksummed: the code reads with exactly
+ * the right pieces and with no other number of them (one piece short or one too many fails its check). So the
+ * longest readable join wins (from the longest down: e-mail signatures and names come at the end), at most
+ * PROVES_MAX tries a code. Pieces left over after a code whose pieces run up to the next code: the last one is the
+ * next code's name, if it has none. descodifica(codi) → Promise<{ error } | { model }> (js/io/codiric.js).
+ */
+const PROVES_MAX = 300;
+export async function resolCodis(trobats, descodifica) {
+  const res = trobats.map((t) => ({ nom: t.nom, codi: t.codi, r: null }));
+  for (const [k, t] of trobats.entries()) {
+    const n = t.trossos.length;
+    let sobren = [];
+    for (let usats = n; usats >= Math.max(0, n - PROVES_MAX + 1); usats--) {
+      const codi = t.codi + t.trossos.slice(0, usats).join("");
+      const r = await descodifica(codi);
+      if (!res[k].r || !r.error) Object.assign(res[k], { codi, r });
+      if (!r.error) {
+        sobren = t.trossos.slice(usats);
+        break;
+      }
+    }
+    if (res[k].r && res[k].r.error && n) res[k].codi = t.codi + t.trossos.join(""); // unreadable: shown whole
+    if (t.toca && sobren.length && res[k + 1] && !res[k + 1].nom) res[k + 1].nom = sobren[sobren.length - 1];
+  }
+  return res;
 }
 
 const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
@@ -279,20 +319,61 @@ export function detallCsv(files) {
 }
 
 /**
- * Several codes of the same student (the teacher keeps every chapter's code, C2): the one with the most recent work,
- * by its last session's day, then by the number of sessions. trobats: [{ nom, codi }]; models: the decoded models
- * in the same order (null for a code that cannot be read). → Map nom → { codi, index, de } (de: codes of that name)
+ * Which codes are the same student (audit v39 B2). The teacher keeps every chapter's code, so one student may come
+ * several times; and two students may come under the same label (two «Marc», or two e-mails that both begin «Aquí
+ * tens el meu codi:»). So codes are grouped by their history (model.mateixAlumne: a session start time in common),
+ * whatever their labels; only codes with no start times at all (sessions without `inici`, or none yet)
+ * fall back to the label, with a notice. Each student's report uses the code with the most recent work: its last
+ * session's day, then its number of sessions, and that code's label. Two reports with the same label: the second is
+ * «Marc (2)»; a label that came with two different students is said in `avisos`.
+ * trobats: [{ nom, codi }]; models: decoded models in the same order (null: a code that cannot be read).
+ * → { alumnes: [{ nom, index, de }] (index of the code to use, de = how many codes of this student), avisos: [text] }
  */
-export function darrerCodi(trobats, models) {
-  const per = new Map();
-  trobats.forEach((t, k) => {
-    const m = models[k];
-    if (!m || !t.nom) return;
-    const ss = m.sessions || [];
-    const clau = [(ss[ss.length - 1] || {}).day || "", m.nSessions || 0];
-    const ja = per.get(t.nom);
-    const millor = !ja || clau[0] > ja.clau[0] || (clau[0] === ja.clau[0] && clau[1] >= ja.clau[1]);
-    per.set(t.nom, { ...(millor ? { codi: t.codi, index: k, clau } : ja), de: ((ja && ja.de) || 0) + 1 });
-  });
-  return per;
+export function agrupaAlumnes(trobats, models) {
+  const pare = models.map((_, k) => k);
+  const arrel = (k) => (pare[k] === k ? k : (pare[k] = arrel(pare[k])));
+  const llegits = models.map((_, k) => k).filter((k) => models[k]);
+  let perNom = 0;
+  for (const [x, a] of llegits.entries())
+    for (const b of llegits.slice(x + 1)) {
+      const mateix = mateixAlumne(models[a], models[b]);
+      const perEtiqueta = mateix === null && trobats[a].nom && trobats[a].nom === trobats[b].nom;
+      if ((mateix || perEtiqueta) && arrel(a) !== arrel(b)) {
+        pare[arrel(b)] = arrel(a);
+        if (perEtiqueta) perNom++;
+      }
+    }
+  const clau = (k) => {
+    const ss = models[k].sessions || [];
+    return [(ss[ss.length - 1] || {}).day || "", models[k].nSessions || 0];
+  };
+  const grups = new Map();
+  for (const k of llegits) {
+    const g = grups.get(arrel(k)) || { index: k, de: 0, etiquetes: [] };
+    if (trobats[k].nom) g.etiquetes.push(trobats[k].nom);
+    const [a, b] = [clau(k), clau(g.index)];
+    if (a[0] > b[0] || (a[0] === b[0] && a[1] >= b[1])) g.index = k;
+    g.de++;
+    grups.set(arrel(k), g);
+  }
+  const alumnes = [...grups.values()].sort((a, b) => a.index - b.index);
+  // a label that came with codes of two different students: say so (the reports are told apart by their history)
+  const perEtiqueta = new Map();
+  for (const k of llegits) if (trobats[k].nom) perEtiqueta.set(trobats[k].nom, (perEtiqueta.get(trobats[k].nom) || new Set()).add(arrel(k)));
+  const avisos = [...perEtiqueta]
+    .filter(([, gs]) => gs.size > 1)
+    .map(([nom, gs]) => `L'etiqueta «${nom}» és de ${gs.size} alumnes diferents (ho diu el seu historial): comprova de qui és cada informe.`);
+  const vistos = new Map();
+  for (const g of alumnes) {
+    // the label of the code used; if it has none, the label of another code of the same student
+    const base = trobats[g.index].nom || g.etiquetes[0] || "";
+    delete g.etiquetes;
+    g.nom = base || `Alumne ${g.index + 1}`;
+    if (!base) continue;
+    const n = (vistos.get(base) || 0) + 1;
+    vistos.set(base, n);
+    if (n > 1) g.nom = `${base} (${n})`;
+  }
+  if (perNom) avisos.push("Alguns codis sense historial s'han ajuntat només pel nom: no he pogut comprovar que siguin del mateix alumne.");
+  return { alumnes, avisos };
 }

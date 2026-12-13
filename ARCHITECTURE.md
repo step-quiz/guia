@@ -444,8 +444,15 @@ level at the start → now (or at the end) / the top of the ladder, the normaliz
 questions of its days. The class table shows the last season (Temporada «T1 · 6/9», Nivell «2 → 3 / 6», Guany); the
 summary CSV adds its columns; «Descarrega el detall per sessió (CSV)» gives one line per session (day, season, chapter
 and what the session was, minutes chosen and worked, activities, questions, well done %, feeling): the spreadsheet
-that keeps the whole detail (C3). Codes pasted more than once under the same name: the most recent work counts
-(`darrerCodi`), and each report offers «Copia el darrer codi» to give it back to a student who lost it (C2).
+that keeps the whole detail (C3). Several codes of the same student: the most recent work counts, and each report
+offers «Copia el darrer codi» to give it back to a student who lost it (C2). Since page version 41 (audit v39 B1, B2):
+**a student is recognised by their history, not their label** (`agrupaAlumnes`, `model.mateixAlumne`: two codes share
+a session start time `inici` only if one grew out of the other), so two «Marc» stay two reports («Marc (2)», with a
+notice) and one student under two labels is one; codes with no start times fall back to the label, with a notice.
+**Finding codes** (`trobaCodis` + `resolCodis`): after each «TM2.» the lines made of code characters are only
+*candidates* (an e-mail wraps a code, but a one-word name on its own line looks the same); zlib's own check decides:
+a code reads with exactly the right pieces and fails with one piece more or less, so the longest readable join wins,
+and a piece left over just before the next code is that code's name. Mail quotes («> ») are dropped.
 
 Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`). Steps: 1, the model and the engine (page
 version 25, nothing visible); 2, profile, vocabulary and start of season (topic, chapter 0 with a provisional test);

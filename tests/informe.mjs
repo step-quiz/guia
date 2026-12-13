@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { trobaCodis, informe, resumCsv, detallCsv, darrerCodi } from "../js/analisi/informe.js";
+import { trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv } from "../js/analisi/informe.js";
 import * as Tp from "../js/engine/temporada.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
 import { nouModel } from "../js/engine/model.js";
@@ -15,6 +15,7 @@ const R = new Map(llegeix("resources.json").resources.map((r) => [r.id, r]));
 const errors = llegeix("errors.json").errors;
 const skills = llegeix("skills.json").skills;
 const temes = new Map(llegeix("temes.json").temes.map((t) => [t.id, t]));
+const troba = (text) => resolCodis(trobaCodis(text), (c) => descodificaRic(c, nouModel));
 let n = 0;
 
 // 1. Finding codes, in every layout a teacher may paste
@@ -22,10 +23,29 @@ let n = 0;
   const c1 = await codificaRic(nouModel());
   const tall = (c) => c.slice(0, 20) + "\n" + c.slice(20, 30) + "\n" + c.slice(30);
   const text = `Anna: ${c1}\n\nBiel\n${c1}\n${c1}\nCarla\t${tall(c1)}\n\nDavid — ${c1} (enviat dilluns)`;
-  const t = trobaCodis(text);
+  const t = await troba(text);
   assert.deepEqual(t.map((x) => x.nom), ["Anna", "Biel", "", "Carla", "David"]);
   for (const x of t) assert.equal(x.codi, c1, x.nom);
   assert.deepEqual(trobaCodis("res d'interessant"), []);
+  n++;
+}
+// 1b. A name on its own line right after a code is not the end of that code (audit v39 B1)
+{
+  const alumne = (inici) => codificaRic({ ...nouModel(), sessions: [{ day: "2026-12-01", inici, minutes: 15, done: [] }], nSessions: 1 });
+  const [ca, cb, cc] = await Promise.all([alumne(1), alumne(2), alumne(3)]);
+  const tall = (c) => c.match(/.{1,60}/g).join("\n"); // as an e-mail wraps it
+  const comprova = async (text, noms, que) => {
+    const t = await troba(text);
+    assert.deepEqual(t.map((x) => x.nom), noms, que);
+    assert.deepEqual(t.map((x) => x.codi), [ca, cb, cc].slice(0, noms.length), que);
+    for (const x of t) assert.ok(!x.r.error, que + ": " + x.nom);
+  };
+  await comprova(`Anna\n${ca}\nBiel\n${cb}\nCarla\n${cc}`, ["Anna", "Biel", "Carla"], "tres alumnes sense línies en blanc");
+  await comprova(`Anna\n${tall(ca)}\nBiel\n${tall(cb)}\nCarla\n${tall(cc)}`, ["Anna", "Biel", "Carla"], "codis tallats pel correu");
+  await comprova(`Anna: ${ca} gràcies\nBiel: ${cb}.\nCarla: ${cc} moltes gracies`, ["Anna", "Biel", "Carla"], "text o punt al darrere");
+  await comprova(`Anna\n${tall(ca)}\nSalutacions\n\nBiel\n${cb}\nDavid Arso\nINS Miquel Tarradell`, ["Anna", "Biel"], "signatura al darrere");
+  await comprova(`> Anna\n> ${tall(ca).replace(/\n/g, "\n> ")}\n> Biel\n> ${cb}`, ["Anna", "Biel"], "correu citat amb >");
+  await comprova(`${ca}\n${cb}`, ["", ""], "sense noms");
   n++;
 }
 // 2. The facts of a student
@@ -90,8 +110,23 @@ n++;
   assert.ok(det[2].startsWith("Anna;2026-11-25;2;1;capítol;15;20;1;3;100;be"), det[2]);
   // several codes of the same student: the most recent work counts
   const vell = { ...ms, sessions: ms.sessions.slice(0, 1), nSessions: 1 };
-  const d = darrerCodi([{ nom: "Anna", codi: "A" }, { nom: "Anna", codi: "B" }, { nom: "Biel", codi: "C" }, { nom: "", codi: "D" }], [ms, vell, vell, ms]);
-  assert.deepEqual([d.get("Anna").codi, d.get("Anna").de, d.get("Biel").codi, d.has("")], ["A", 2, "C", false]);
+  const nomsDe = (g) => g.alumnes.map((a) => [a.nom, a.index, a.de]);
+  // without start times, codes of the same label are one student (with a notice); different labels are not
+  let g = agrupaAlumnes([{ nom: "Anna" }, { nom: "Anna" }, { nom: "Biel" }, { nom: "" }], [ms, vell, vell, null]);
+  assert.deepEqual(nomsDe(g), [["Anna", 0, 2], ["Biel", 2, 1]]);
+  assert.equal(g.avisos.length, 1);
+  // by history (audit v39 B2): two «Marc» with different histories stay two; one student under two labels is one
+  const amb = (inicis, dia = "2026-12-01") => ({ ...nouModel(), sessions: inicis.map((inici) => ({ day: dia, inici, minutes: 15, done: [] })), nSessions: inicis.length });
+  const marc1 = amb([10, 11]);
+  const marc1nou = amb([10, 11, 12], "2026-12-05");
+  const marc2 = amb([20]);
+  g = agrupaAlumnes([{ nom: "Marc" }, { nom: "Marc" }, { nom: "Marc P." }, { nom: "" }], [marc1, marc2, marc1nou, amb([20, 21], "2026-12-06")]);
+  assert.deepEqual(nomsDe(g), [["Marc P.", 2, 2], ["Marc", 3, 2]]); // each report takes its latest code's label
+  assert.equal(g.avisos.length, 1);
+  assert.ok(g.avisos[0].includes("«Marc»"), g.avisos[0]);
+  g = agrupaAlumnes([{ nom: "Aquí tens el meu codi" }, { nom: "Aquí tens el meu codi" }], [marc1, marc2]);
+  assert.deepEqual(nomsDe(g), [["Aquí tens el meu codi", 0, 1], ["Aquí tens el meu codi (2)", 1, 1]]);
+  assert.equal(g.avisos.length, 1);
   n++;
 }
 // A spreadsheet must not read a value from a code as a formula (audit S1); numbers stay numbers

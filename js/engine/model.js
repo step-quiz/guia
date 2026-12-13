@@ -3,7 +3,7 @@
  * Pure: no DOM, no storage, no clock. Every function returns a new model and never changes the one it gets.
  * The day of the session always comes from outside (ctx.day, "YYYY-MM-DD").
  */
-import { estat } from "./mastery.js?v=40";
+import { estat } from "./mastery.js?v=41";
 
 export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial), 2026-12-11
 
@@ -34,6 +34,27 @@ export function nouModel() {
 }
 
 export const copia = (o) => JSON.parse(JSON.stringify(o));
+
+/**
+ * A student's fingerprint: the start times (`inici`, ms) of their sessions, finished ones and today's. Two models
+ * share one only if one grew out of the other (codes are copies of the same history), so start times tell students
+ * apart where names cannot (two «Marc»; audit v39 B2) and tell whether a code continues this browser's work (B4).
+ */
+export function inicis(m) {
+  const s = new Set();
+  for (const x of (m && m.sessions) || []) if (x && Number.isFinite(x.inici)) s.add(x.inici);
+  if (m && m.avui && Number.isFinite(m.avui.inici)) s.add(m.avui.inici);
+  return s;
+}
+
+/** true: the same student (a start time in common); false: two students; null: cannot tell (no start times). */
+export function mateixAlumne(a, b) {
+  const x = inicis(a);
+  const y = inicis(b);
+  if (!x.size || !y.size) return null;
+  for (const t of x) if (y.has(t)) return true;
+  return false;
+}
 
 /** The record of one skill (a blank one if Maryam knows nothing about it yet). */
 export function skill(m, id) {

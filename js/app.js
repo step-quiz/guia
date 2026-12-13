@@ -15,23 +15,23 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel } from "./engine/model.js?v=40";
-import * as C from "./engine/conversation.js?v=40";
-import { creaStore } from "./io/store.js?v=40";
-import { catalogue, descodifica } from "./io/codec.js?v=40";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=40";
-import { adreca, token } from "./io/launch.js?v=40";
-import { index, llegeix, tradueix } from "./io/retorn.js?v=40";
-import { creaRellotge, suma } from "./io/rellotge.js?v=40";
-import { vistaHTML } from "./ui/screen.js?v=40";
-import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=40";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=40";
-import { exits } from "./engine/exits.js?v=40";
-import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=40";
-import { festa } from "./ui/festa.js?v=40";
-import { T } from "./voice/templates.ca.js?v=40";
-import { omple } from "./voice/narrator.js?v=40";
-import { BETA, VERSIO } from "./versio.js?v=40";
+import { nouModel } from "./engine/model.js?v=41";
+import * as C from "./engine/conversation.js?v=41";
+import { creaStore } from "./io/store.js?v=41";
+import { catalogue, descodifica } from "./io/codec.js?v=41";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=41";
+import { adreca, token } from "./io/launch.js?v=41";
+import { index, llegeix, tradueix } from "./io/retorn.js?v=41";
+import { creaRellotge, suma } from "./io/rellotge.js?v=41";
+import { vistaHTML } from "./ui/screen.js?v=41";
+import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=41";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=41";
+import { exits } from "./engine/exits.js?v=41";
+import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=41";
+import { festa } from "./ui/festa.js?v=41";
+import { T } from "./voice/templates.ca.js?v=41";
+import { omple } from "./voice/narrator.js?v=41";
+import { BETA, VERSIO } from "./versio.js?v=41";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
