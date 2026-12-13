@@ -49,4 +49,16 @@ export function creaRellotge(ara, visible) {
 }
 
 /** Two records of the same session one after the other (an earlier tab or visit, then this one). */
-export const suma = (a, b) => ({ visible: (a ? a.visible : 0) + b.visible, pauses: (a ? a.pauses : []).concat(b.pauses) });
+export const suma = (a, b) => ({
+  visible: (a ? a.visible : 0) + b.visible,
+  pauses: (a ? a.pauses : []).concat(b.pauses),
+});
+
+/**
+ * The day «YYYY-MM-DD» of a moment (ms) in this computer's time zone. The page uses this computer's clock for
+ * everything: the day of a session as the school year of «Esports» (one clock).
+ */
+export function diaDe(ms) {
+  const d = new Date(ms);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}

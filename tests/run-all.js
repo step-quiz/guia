@@ -89,11 +89,20 @@ require("./dialogs.js");
 require("./maqueta.js");
 require("./engine.js");
 require("./io.js");
+require("./versions.js");
 require("./retorn.js");
 require("./ui.js");
 // the rich code (version 2) is an ES module with async compression: imported, and a failure stops the run
 import("./informe.mjs").catch((e) => {
   console.error("✗ analitzador: " + (e && e.message));
+  process.exit(1);
+});
+import("./dies.mjs").catch((e) => {
+  console.error("✗ dies: " + (e && e.message));
+  process.exit(1);
+});
+import("./conversa-ahir.mjs").catch((e) => {
+  console.error("✗ conversa d'un altre dia: " + (e && e.message));
   process.exit(1);
 });
 import("./exits.mjs").catch((e) => {

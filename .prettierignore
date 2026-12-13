@@ -1,0 +1,9 @@
+vendor/
+prototip/
+content/
+*.md
+*.html
+_headers
+tests/
+css/
+.github/

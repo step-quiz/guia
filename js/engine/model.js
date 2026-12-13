@@ -3,7 +3,7 @@
  * Pure: no DOM, no storage, no clock. Every function returns a new model and never changes the one it gets.
  * The day of the session always comes from outside (ctx.day, "YYYY-MM-DD").
  */
-import { estat } from "./mastery.js?v=45";
+import { estat } from "./mastery.js?v=46";
 
 export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial), 2026-12-11
 
@@ -38,7 +38,7 @@ export const copia = (o) => JSON.parse(JSON.stringify(o));
 /**
  * A student's fingerprint: the start times (`inici`, ms) of their sessions, finished ones and today's. Two models
  * share one only if one grew out of the other (codes are copies of the same history), so start times tell students
- * apart where names cannot (two «Marc»; audit v39 B2) and tell whether a code continues this browser's work (B4).
+ * apart where names cannot (two «Marc») and tell whether a code continues this browser's work.
  */
 export function inicis(m) {
   const s = new Set();
@@ -48,7 +48,7 @@ export function inicis(m) {
 }
 
 /**
- * A code typed in, against the work this browser keeps (audit v39 B4): may it simply replace it?
+ * A code typed in, against the work this browser keeps: may it simply replace it?
  *   "usa"      — yes: everything done here is in the code too (or there is nothing here to lose)
  *   "antic"    — the code is older: this browser has work done after it (the code's history is part of this one's)
  *   "diferent" — both have work the other lacks (two computers, or two students): replacing loses this one's

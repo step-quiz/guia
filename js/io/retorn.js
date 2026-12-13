@@ -20,7 +20,7 @@
 export const APPS = ["operacions", "repas"];
 
 /**
- * Whether a result counts (page version 45, audit v39 B5 + D3). `actual`: { node, resource } of the activity the
+ * Whether a result counts. `actual`: { node, resource } of the activity the
  * conversation is on now, or null. It counts for that activity only, once, and only from its own site and page:
  *   · the token Maryam noted when the student pressed «Som-hi» (model.pending), or
  *   · one of the tokens of the links she has drawn for that activity (model.ofertes, the last OFERTES_MAX): the
@@ -29,7 +29,7 @@ export const APPS = ["operacions", "repas"];
  *   · ret.app = the resource's app, and ret.act = the resource's `act` (content/resources.json: the sibling's page,
  *     «equacions»; repas: «full5.primer_grau»), so a result of another page or block is not taken for this one.
  * motiu: "cap" (no activity on now), "token", "app", "act". The token is in the activity's address (anyone with the
- * link has it) and a code is not a signature: results are evidence for the student, never marks (audit v37 Q2).
+ * link has it) and a code is not a signature: results are evidence for the student, never marks.
  */
 export const OFERTES_MAX = 5;
 export function accepta(model, actual, R, ret) {
@@ -38,7 +38,11 @@ export function accepta(model, actual, R, ret) {
   let obre = false;
   if (p) {
     if (p.token !== ret.tk || p.node !== actual.node) return { motiu: "token" };
-  } else if ((model.ofertes || []).some((o) => o && o.token === ret.tk && o.node === actual.node && o.resource === actual.resource)) {
+  } else if (
+    (model.ofertes || []).some(
+      (o) => o && o.token === ret.tk && o.node === actual.node && o.resource === actual.resource
+    )
+  ) {
     obre = true;
   } else return { motiu: "token" };
   const r = R.get(p ? p.resource : actual.resource);
@@ -89,7 +93,15 @@ function falla(d) {
     if (p.segons !== undefined && !enter(p.segons, 0, DIA)) return "preguntes";
     if (p.id !== undefined && (typeof p.id !== "string" || !ID.test(p.id))) return "preguntes";
     if (p.nivell !== undefined && !enter(p.nivell, 1, 9)) return "preguntes";
-    if (p.errors !== undefined && !(Array.isArray(p.errors) && p.errors.length <= 20 && p.errors.every((t) => typeof t === "string" && ETIQUETA.test(t)))) return "preguntes";
+    if (
+      p.errors !== undefined &&
+      !(
+        Array.isArray(p.errors) &&
+        p.errors.length <= 20 &&
+        p.errors.every((t) => typeof t === "string" && ETIQUETA.test(t))
+      )
+    )
+      return "preguntes";
   }
   return null;
 }
@@ -104,7 +116,7 @@ export function llegeix(hash) {
   let d;
   try {
     d = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytesDe(resta.slice(i + 1))));
-  } catch (e) {
+  } catch {
     return { error: "illegible" };
   }
   const error = falla(d);
@@ -154,6 +166,10 @@ export function tradueix(ret, idx) {
     durada: ret.durada,
     visible: ret.visible,
     pauses: ret.pauses,
-    preguntes: ret.preguntes.map((p) => ({ ...p, bona: bona(p), codis: p.errors.flatMap((t) => taula[clau(t)] || []) })),
+    preguntes: ret.preguntes.map((p) => ({
+      ...p,
+      bona: bona(p),
+      codis: p.errors.flatMap((t) => taula[clau(t)] || []),
+    })),
   };
 }

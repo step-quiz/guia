@@ -22,7 +22,7 @@ for (const r of R) {
   seen.add(r.id);
   if (!HOST[r.app]) { fail(`unknown app ${r.app}`); continue; }
   let u;
-  try { u = new URL(r.url); } catch (e) { fail("url is not a valid address"); continue; }
+  try { u = new URL(r.url); } catch { fail("url is not a valid address"); continue; }
   if (u.protocol !== "https:" || u.hostname !== HOST[r.app]) fail(`url must be on https://${HOST[r.app]}`);
   for (const k of ["guia", "tutor"]) if (u.searchParams.has(k)) fail(`the url must not carry ${k}= (launch adds guia=)`);
   if (!Array.isArray(r.skills) || !r.skills.length) fail("needs at least one skill");

@@ -4,17 +4,17 @@
  * (private mode), full, or hold something broken, and the tutor must still work for today.
  *
  *   const st = creaStore(localStorage)   // the storage is passed in, so tests can use a fake one
- *   st.carrega()  → model | null          (null: nothing saved, unreadable, or from an unknown schema)
+ *   st.carrega  → model | null          (null: nothing saved, unreadable, or from an unknown schema)
  *   st.problema   → null | "trencat" | "nou"   after carrega: why it gave null although something was saved
  *   st.desa(model) → true | false         (false: the browser would not keep it; today still works)
- *   st.esborra()                          («Començar de nou»)
+ *   st.esborra                          («Començar de nou»)
  *
- * What was saved and cannot be read is never lost by the next save (audit v39 B6): «trencat» (broken JSON, or a
+ * What was saved and cannot be read is never lost by the next save: «trencat» (broken JSON, or a
  * model whose frame is wrong: `usable`) is copied to "guia:v1:bak" before anything is written (once: an older copy
  * is kept); «nou» (a schema newer than this page, e.g. after a
  * deploy is rolled back) is not written over at all: `desa` refuses until the page knows that schema.
  */
-import { SCHEMA, nouModel } from "../engine/model.js?v=45";
+import { SCHEMA, nouModel } from "../engine/model.js?v=46";
 
 export const CLAU = "guia:v1";
 export const COPIA = CLAU + ":bak";
@@ -27,10 +27,21 @@ export const COPIA = CLAU + ":bak";
  */
 const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 export function usable(m) {
-  return obj(m) && obj(m.profile) && typeof m.vocab === "string" && obj(m.goal) && obj(m.calib) &&
-    obj(m.skills) && Object.values(m.skills).every((s) => obj(s) && Array.isArray(s.ev) && obj(s.errs)) &&
-    Array.isArray(m.sessions) && m.sessions.every(obj) && Number.isInteger(m.nSessions) && Array.isArray(m.historial) &&
-    (m.temporada === null || obj(m.temporada)) && (m.avui === null || (obj(m.avui) && Array.isArray(m.avui.done || [])));
+  return (
+    obj(m) &&
+    obj(m.profile) &&
+    typeof m.vocab === "string" &&
+    obj(m.goal) &&
+    obj(m.calib) &&
+    obj(m.skills) &&
+    Object.values(m.skills).every((s) => obj(s) && Array.isArray(s.ev) && obj(s.errs)) &&
+    Array.isArray(m.sessions) &&
+    m.sessions.every(obj) &&
+    Number.isInteger(m.nSessions) &&
+    Array.isArray(m.historial) &&
+    (m.temporada === null || obj(m.temporada)) &&
+    (m.avui === null || (obj(m.avui) && Array.isArray(m.avui.done || [])))
+  );
 }
 
 /** Older saved models are brought up to the current schema here. 1 → 2: the series (js/engine/temporada.js). */
@@ -52,7 +63,7 @@ export function creaStore(storage, schema = SCHEMA) {
       storage.setItem(k, "1");
       storage.removeItem(k);
       return true;
-    } catch (e) {
+    } catch {
       return false;
     }
   })();
@@ -68,7 +79,7 @@ export function creaStore(storage, schema = SCHEMA) {
         raw = storage.getItem(CLAU);
         if (!raw) return null;
         m = JSON.parse(raw);
-      } catch (e) {
+      } catch {
         return trencat(raw);
       }
       if (!m || typeof m !== "object" || Array.isArray(m)) return trencat(raw);
@@ -87,7 +98,7 @@ export function creaStore(storage, schema = SCHEMA) {
       try {
         storage.setItem(CLAU, JSON.stringify(model));
         return true;
-      } catch (e) {
+      } catch {
         return false; // quota full or storage refused: the model stays in memory for today
       }
     },
@@ -95,7 +106,7 @@ export function creaStore(storage, schema = SCHEMA) {
       st.problema = null; // «Començar de nou» is the student's own choice: from now on this page writes again
       try {
         storage.removeItem(CLAU);
-      } catch (e) {
+      } catch {
         /* nothing to do */
       }
     },
@@ -104,7 +115,7 @@ export function creaStore(storage, schema = SCHEMA) {
     st.problema = "trencat";
     try {
       if (raw && storage.getItem(COPIA) === null) storage.setItem(COPIA, raw);
-    } catch (e) {
+    } catch {
       /* no room for the copy either: nothing more can be done */
     }
     return null;

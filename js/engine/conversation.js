@@ -29,8 +29,25 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=45";
-import { aturada, comenca, cursEscolarDe, durada, fixaFinal, fixaInicial, minutsSessio, nivellConegut, nivellDeProva, novetats, planifica, quedenTandes, recomana, repren, tanca, tancaSessio } from "./temporada.js?v=45";
+import { aplica, copia, skill } from "./model.js?v=46";
+import {
+  aturada,
+  comenca,
+  cursEscolarDe,
+  durada,
+  fixaFinal,
+  fixaInicial,
+  minutsSessio,
+  nivellConegut,
+  nivellDeProva,
+  novetats,
+  planifica,
+  quedenTandes,
+  recomana,
+  repren,
+  tanca,
+  tancaSessio,
+} from "./temporada.js?v=46";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -90,7 +107,8 @@ function diu(model, o) {
   }
   const tp = model.temporada;
   let s = t;
-  if (s.includes("{capitols}")) s = s.split("{capitols}").join(String((tp && recomana(tp.nivellInicial, tp.maxim)) || 6));
+  if (s.includes("{capitols}"))
+    s = s.split("{capitols}").join(String((tp && recomana(tp.nivellInicial, tp.maxim)) || 6));
   if (s.includes("{temporada}")) s = s.split("{temporada}").join(String((tp && tp.n) || 1));
   return s;
 }
@@ -106,7 +124,7 @@ const node = (D, model) => {
  * Time (§5.2): an activity that no longer fits in the minutes the student chose today is not started; the
  * conversation goes to defaults.noTime (the close) and the plan, if none was set, says so.
  * `fix`: the activity a "pla" node already chose, to open it again as it was («Sí, en faig més», «Practiquem-ho»):
- * planning again could choose another one, or none (audit B1).
+ * planning again could choose another one, or none.
  */
 function ves(D, model, to, ctx, fix) {
   if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
@@ -128,7 +146,7 @@ function ves(D, model, to, ctx, fix) {
   }
   const t = D.nodes[to];
   const act = t.type === "activity" ? t.activity : t.type === "pla" ? m.convo.pla : null;
-  // finishing a set that brought too few questions («Sí, en faig més») is not a new activity: no time guard (audit B1)
+  // finishing a set that brought too few questions («Sí, en faig més») is not a new activity: no time guard
   const completa = m.convo && m.convo.parcial && m.convo.parcial.node === to;
   if (act && !completa && m.avui && m.avui.minutes && (m.avui.usats || 0) + act.minutes > m.avui.minutes) {
     const nt = D.defaults.noTime;
@@ -138,22 +156,27 @@ function ves(D, model, to, ctx, fix) {
   }
   m.convo.node = to;
   m.convo.path.push(to);
-  if (D.nodes[to].type === "end" && m.avui) {
-    if (ctx && ctx.ara) m.avui.fi = ctx.ara;
-    // rellotge: the conversation's own record of visible time and pauses (js/io/rellotge.js), kept by js/app.js
-    const { day, inici, fi, minutes, feeling, challenge, done, rellotge } = m.avui;
-    const sessio = { day, inici, fi, minutes, feeling, challenge, done, rellotge, dialog: D.id, dema: m.dema };
-    for (const k of Object.keys(sessio)) if (sessio[k] === undefined) delete sessio[k]; // as it will be once saved
-    // the season the session belongs to (0: none), so the short code never takes it for another one (audit B4)
-    sessio.temporada = m.temporada ? m.temporada.n : 0;
-    if (m.temporada) sessio.minutsActius = Math.round(minutsSessio(sessio, ctx && ctx.R, ctx && ctx.pausaConversa) * 100) / 100;
-    m.sessions.push(sessio);
-    m.nSessions = (m.nSessions || 0) + 1;
-    if (m.temporada) {
-      const fet = tancaSessio(m, sessio, sessio.minutsActius);
-      // the final test done (step 5): after its chapter, the season goes to the history
-      return fet.temporada && fet.temporada.provaFinal ? tanca(fet, "acabada", sessio.day) : fet;
-    }
+  if (D.nodes[to].type === "end" && m.avui) return acabaSessio(D, m, ctx);
+  return m;
+}
+
+/** The conversation reached its end: today's session is closed and kept (and, with a season, it may be a chapter). */
+function acabaSessio(D, m, ctx) {
+  if (ctx && ctx.ara) m.avui.fi = ctx.ara;
+  // rellotge: the conversation's own record of visible time and pauses (js/io/rellotge.js), kept by js/app.js
+  const { day, inici, fi, minutes, feeling, challenge, done, rellotge } = m.avui;
+  const sessio = { day, inici, fi, minutes, feeling, challenge, done, rellotge, dialog: D.id, dema: m.dema };
+  for (const k of Object.keys(sessio)) if (sessio[k] === undefined) delete sessio[k]; // as it will be once saved
+  // the season the session belongs to (0: none), so the short code never takes it for another one
+  sessio.temporada = m.temporada ? m.temporada.n : 0;
+  if (m.temporada)
+    sessio.minutsActius = Math.round(minutsSessio(sessio, ctx && ctx.R, ctx && ctx.pausaConversa) * 100) / 100;
+  m.sessions.push(sessio);
+  m.nSessions = (m.nSessions || 0) + 1;
+  if (m.temporada) {
+    const fet = tancaSessio(m, sessio, sessio.minutsActius);
+    // the final test done (step 5): after its chapter, the season goes to the history
+    return fet.temporada && fet.temporada.provaFinal ? tanca(fet, "acabada", sessio.day) : fet;
   }
   return m;
 }
@@ -164,6 +187,34 @@ function ves(D, model, to, ctx, fix) {
  * A season of an earlier school year is closed («curs-nou») and the talk starts at D.startNewYear; a season under way
  * with 14 days or more without a chapter (A6) starts at D.startStopped (Maryam asks whether to go on).
  */
+/**
+ * A conversation begun on an earlier day and left halfway (audit v39 D1): it no longer goes on as if it were today
+ * (the minutes of two days added up, the chapter credited to the wrong day, the school year and the 14-day stop
+ * skipped). With an activity open (`pending`) nothing changes: its result may still come. Otherwise the old session
+ * is closed on its own day, as if its conversation had reached its end (its chapter, minutes and day count), and the
+ * next view starts the new day as usual; if nothing was done in it, it is only dropped (an empty page left open at
+ * night is not a day of work). A session that crosses midnight while the student works (begun at 23:50, finished
+ * at 00:10) goes on, and ends with its own end screen: only one whose clock stopped HORES_CONTINUA hours ago or more
+ * is closed. `Ds`: the dialogs by id. → the model, the same one if there is nothing to close.
+ */
+export const HORES_CONTINUA = 4;
+export function tancaDiaAnterior(Ds, model, ctx) {
+  const a = model.avui;
+  if (!model.convo || !a || a.fi || !a.day || a.day >= ctx.day || model.pending) return model;
+  const fi = Number.isFinite(a.inici) ? a.inici + 1000 * ((a.rellotge && a.rellotge.visible) || 0) : null;
+  if (fi !== null && Number.isFinite(ctx.ara) && ctx.ara - fi < HORES_CONTINUA * 3600e3) return model;
+  const m = copia(model);
+  m.convo = null;
+  if (!(a.done || []).length) {
+    m.avui = null;
+    return m;
+  }
+  const D = Ds[model.convo.dialog];
+  if (!D) return m;
+  // its end: the moment the conversation's own clock last counted (visible time since it began), never today
+  return acabaSessio(D, m, { ...ctx, day: a.day, ara: fi ?? ctx.ara });
+}
+
 export function inicia(D, model, ctx) {
   let m = copia(model);
   let t = m.temporada;
@@ -175,10 +226,21 @@ export function inicia(D, model, ctx) {
   } else if (t && t.capitols && D.startStopped && aturada(t, ctx.day)) on = D.startStopped;
   // a season just finished (step 5): the next one starts by confirming the profile (A2), then the topic
   else if (!t && (m.historial || []).length && D.startNoSeason) on = D.startNoSeason;
-  if (!on) on = t && t.capitols && D.startChapter ? D.startChapter : t && !t.capitols && D.startSeason ? D.startSeason : D.start;
+  if (!on)
+    on =
+      t && t.capitols && D.startChapter ? D.startChapter : t && !t.capitols && D.startSeason ? D.startSeason : D.start;
   m.convo = { dialog: D.id, node: on, path: [on] };
   // usats: minutes of the activities done today; repetides: activities opened again («Practiquem-ho», «En faig més»)
-  m.avui = { day: ctx.day, inici: ctx.ara || null, minutes: null, feeling: null, challenge: null, done: [], usats: 0, repetides: [] };
+  m.avui = {
+    day: ctx.day,
+    inici: ctx.ara || null,
+    minutes: null,
+    feeling: null,
+    challenge: null,
+    done: [],
+    usats: 0,
+    repetides: [],
+  };
   m.pending = null;
   m.dema = null; // today's conversation sets the next plan (the previous one is kept in sessions)
   return m;
@@ -186,7 +248,8 @@ export function inicia(D, model, ctx) {
 
 /** The end text: {dema} becomes tomorrow's plan (+ the challenge suffix if the student asked for harder work). */
 function textFinal(D, model, text) {
-  const pla = (model.dema || D.defaults.tomorrow) + (model.avui && model.avui.challenge === "up" ? D.defaults.challengeUp : "");
+  const pla =
+    (model.dema || D.defaults.tomorrow) + (model.avui && model.avui.challenge === "up" ? D.defaults.challengeUp : "");
   return text.split("{dema}").join(pla);
 }
 
@@ -200,9 +263,24 @@ export function torn(D, R, model) {
     const r = R.get(a.resource);
     if (!r) throw new Error(`conversa: recurs desconegut ${a.resource}`);
     const { label, minutes, purpose, resource } = a;
-    return { t: "activity", node: id, text: diu(model, n), label, minutes, purpose, resource, url: r.url, returns: r.returns };
+    return {
+      t: "activity",
+      node: id,
+      text: diu(model, n),
+      label,
+      minutes,
+      purpose,
+      resource,
+      url: r.url,
+      returns: r.returns,
+    };
   }
-  const intent = { t: n.type, node: id, text: diu(model, n), options: n.options.map((o) => ({ text: diu(model, o), apart: !!o.apart })) };
+  const intent = {
+    t: n.type,
+    node: id,
+    text: diu(model, n),
+    options: n.options.map((o) => ({ text: diu(model, o), apart: !!o.apart })),
+  };
   if (n.type === "self") intent.skill = n.skill;
   return intent;
 }
@@ -215,14 +293,14 @@ export function tria(D, model, i, ctx) {
   const n = node(D, model);
   const o = (n.options || [])[i];
   if (!o) throw new Error(`conversa: el torn ${model.convo.node} no té l'opció ${i}`);
-  let m = aplicaTot(model, o.effects, ctx);
+  const m = aplicaTot(model, o.effects, ctx);
   let to = o.to;
   let fix = null;
   if (to === "@activitat") {
     to = m.convo.activitat;
     if (!to || !D.nodes[to]) throw new Error("conversa: no hi ha cap activitat per repetir");
     if (m.avui) (m.avui.repetides = m.avui.repetides || []).push(to); // models saved by version 1 lack it
-    // a "pla" node opens again the very activity it had chosen (audit B1)
+    // a "pla" node opens again the very activity it had chosen
     if (m.convo.plaActivitat && D.nodes[to].type === "pla") fix = m.convo.plaActivitat;
   }
   if (m.convo) delete m.convo.plaActivitat;
@@ -307,58 +385,80 @@ export function retorn(D, R, model, res, ctx) {
   if (!a) throw new Error("conversa: aquest torn no és una activitat");
   const id = model.convo.node;
   const recurs = (R && R.get(a.resource)) || {};
-  let m = copia(model);
+  const m = copia(model);
   m.pending = null;
   if (m.avui) {
     m.avui.done.push({ resource: a.resource, ...res });
-    // when in today's session it was done, in active minutes (the progress bar's highlights, version 36)
-    if (ctx && ctx.R) m.avui.done[m.avui.done.length - 1].minut = Math.round(10 * minutsSessio(m.avui, ctx.R, ctx.pausaConversa)) / 10;
+    // when in today's session it was done, in active minutes (the progress bar's highlights)
+    if (ctx && ctx.R)
+      m.avui.done[m.avui.done.length - 1].minut = Math.round(10 * minutsSessio(m.avui, ctx.R, ctx.pausaConversa)) / 10;
     // Today's chosen time (§5.2): what the activity really took when the sibling says so, else what it should take.
     m.avui.usats = (m.avui.usats || 0) + (res.durada ? Math.ceil(res.durada / 60) : a.minutes);
   }
   let r = res;
   if (Array.isArray(res.preguntes)) {
-    // After «Amb tan pocs exercicis…» (defaults.pocs) and «Sí, en faig més», the second visit adds to the first.
-    const abans = m.convo.parcial && m.convo.parcial.node === id ? m.convo.parcial.preguntes : [];
-    delete m.convo.parcial;
-    const preguntes = abans.concat(res.preguntes);
-    if ((recurs.minim && preguntes.length < recurs.minim) || !preguntes.length) {
-      // Too few questions to say how it went (decision C2): once, Maryam asks for some more; then, as «Ara no».
-      if (recurs.minim && !repetida(m, id)) {
-        m.convo.parcial = { node: id, preguntes };
-        m.convo.activitat = id;
-        if (m.convo.pla) m.convo.plaActivitat = m.convo.pla; // «Sí, en faig més» reopens this one (audit B1)
-        if (m.avui) m.avui.done[m.avui.done.length - 1].parcial = true; // not a set of its own: it joins the next visit
-        return ves(D, m, D.defaults.pocs.to, ctx);
-      }
-      return comAraNo(D, m, ctx);
-    }
-    r = { ...res, ...resum(preguntes) };
-    if (preguntes.some((p) => Number.isInteger(p.nivell))) r.nivell = nivellDeProva(preguntes);
+    const q = ajuntaPreguntes(D, m, id, recurs, res, ctx);
+    if (q.fet) return q.fet;
+    r = q.r;
   }
   const hit = n.results.find((x) => coincideix(x.when, r));
-  if (hit) {
-    let e = hit.effects;
-    // The chapters' plan (a "pla" node): a set of the level's questions is evidence on the level's skills, ok from
-    // 80 % well done (the rule of mastery), gap below; as with every result, a hypothesis if the student said it.
-    if (n.type === "pla" && a.returns && typeof r.score === "number" && (a.skills || []).length) {
-      const ev = { ...((e && e.ev) || {}) };
-      for (const s of a.skills) ev[s] = r.score >= 0.8 ? "ok" : "gap";
-      e = { ...(e || {}), ev };
+  if (hit) return ves(D, aplicaTot(m, efectesDe(hit, n, a, r, res), ctx), hit.to, ctx);
+  return senseCoincidencia(D, m, id, ctx);
+}
+
+/**
+ * The questions of a result, with those of a first visit too short to count («Sí, en faig més»: the second visit
+ * adds to the first). → { r } (the result with its score, codes and level), or { fet } (the next model: too few
+ * questions to say how it went — decision C2: once, Maryam asks for some more; then, as «Ara no»).
+ */
+function ajuntaPreguntes(D, m, id, recurs, res, ctx) {
+  const abans = m.convo.parcial && m.convo.parcial.node === id ? m.convo.parcial.preguntes : [];
+  delete m.convo.parcial;
+  const preguntes = abans.concat(res.preguntes);
+  if ((recurs.minim && preguntes.length < recurs.minim) || !preguntes.length) {
+    if (recurs.minim && !repetida(m, id)) {
+      m.convo.parcial = { node: id, preguntes };
+      m.convo.activitat = id;
+      if (m.convo.pla) m.convo.plaActivitat = m.convo.pla; // «Sí, en faig més» reopens this one
+      if (m.avui) m.avui.done[m.avui.done.length - 1].parcial = true; // not a set of its own: it joins the next visit
+      return { fet: ves(D, m, D.defaults.pocs.to, ctx) };
     }
-    if (res.font === "alumne") e = comHipotesi(e);
-    // chapter 0 (§4.1): { zero: "prova" } takes the level the test reached
-    if (e && e.temporada && e.temporada.zero === "prova") e = { ...e, temporada: { zero: Number.isInteger(r.nivell) ? r.nivell : 0 } };
-    // the end of the season (step 5): { final: "prova" } takes the level the final test reached
-    if (e && e.temporada && e.temporada.final === "prova") e = { ...e, temporada: { final: res.font === "alumne" ? null : Number.isInteger(r.nivell) ? r.nivell : 0 } };
-    return ves(D, aplicaTot(m, e, ctx), hit.to, ctx);
+    return { fet: comAraNo(D, m, ctx) };
   }
-  // No condition holds: Maryam does not pretend to know what happened. She offers to practise the same activity
-  // once more (defaults.noMatch.to, «Ho tinc apuntat…»); a second unmatched return on it closes as «Ara no» does.
+  const r = { ...res, ...resum(preguntes) };
+  if (preguntes.some((p) => Number.isInteger(p.nivell))) r.nivell = nivellDeProva(preguntes);
+  return { r };
+}
+
+/** The effects of the result that holds, completed with what only the result itself can say. */
+function efectesDe(hit, n, a, r, res) {
+  let e = hit.effects;
+  // The chapters' plan (a "pla" node): a set of the level's questions is evidence on the level's skills, ok from
+  // 80 % well done (the rule of mastery), gap below; as with every result, a hypothesis if the student said it.
+  if (n.type === "pla" && a.returns && typeof r.score === "number" && (a.skills || []).length) {
+    const ev = { ...((e && e.ev) || {}) };
+    for (const s of a.skills) ev[s] = r.score >= 0.8 ? "ok" : "gap";
+    e = { ...(e || {}), ev };
+  }
+  if (res.font === "alumne") e = comHipotesi(e);
+  // chapter 0 (§4.1): { zero: "prova" } takes the level the test reached
+  if (e && e.temporada && e.temporada.zero === "prova")
+    e = { ...e, temporada: { zero: Number.isInteger(r.nivell) ? r.nivell : 0 } };
+  // the end of the season (step 5): { final: "prova" } takes the level the final test reached
+  if (e && e.temporada && e.temporada.final === "prova")
+    e = { ...e, temporada: { final: res.font === "alumne" ? null : Number.isInteger(r.nivell) ? r.nivell : 0 } };
+  return e;
+}
+
+/**
+ * No condition holds: Maryam does not pretend to know what happened. She offers to practise the same activity once
+ * more (defaults.noMatch.to, «Ho tinc apuntat…»); a second unmatched return on it closes as «Ara no» does.
+ */
+function senseCoincidencia(D, m, id, ctx) {
   const nm = D.defaults.noMatch;
   if (!m.dema) m.dema = nm.tomorrow;
   if (repetida(m, id)) return ves(D, m, D.defaults.decline.to, ctx);
   m.convo.activitat = id;
-  if (m.convo.pla) m.convo.plaActivitat = m.convo.pla; // «Practiquem-ho» reopens this one (audit B1)
+  if (m.convo.pla) m.convo.plaActivitat = m.convo.pla; // «Practiquem-ho» reopens this one
   return ves(D, m, nm.to, ctx);
 }

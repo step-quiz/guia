@@ -11,9 +11,10 @@ UX work requested by David (2026-12-11). **A and B: done in version 4** (with th
 5. Then the selected option fades out: **0.3 s** (starts after step 4 ends). A turn with a single option («D'acord»): it fades out in **0.3 s**, nothing before.
 
 Notes:
-- Ignore clicks during the animations (no double submit). Keyboard choice `(1)`, `(2)`… follows the same sequence.
+- Ignore clicks during the animations (no double submit); the options are `inert` meanwhile (no keyboard either).
+  (Number keys `(1)`, `(2)`… to choose were planned but do not exist.)
 - `prefers-reduced-motion: reduce` → no animation (instant), same order.
-- The Playwright scenarios (`/home/claude/proves/ui/escenaris.py`) must wait for the options or disable animations.
+- The Playwright scenarios (`tests/navegador/escenaris.py`) must wait for the options or disable animations.
 
 ## B — Student-chosen accent colour — DONE v4 (`js/ui/colors.js`; light ground = accent 9% on white via color-mix)
 

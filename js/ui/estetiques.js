@@ -5,7 +5,7 @@
  * logo or brand typeface. The choice lives in this browser only (localStorage "guia:estetica").
  *
  * Each look: [id, css class, icons by kind (forca, victoria, superacio, esforc, objectiu)]. Its name and subtitle are
- * T["est_" + id] and T["sub_" + id] (templates.ca.js). Sports icons are only for sports (David).
+ * T["est_" + id] and T["sub_" + id] (templates.ca.js). Sports icons are only for sports.
  */
 export const CLAU = "guia:estetica";
 export const ESTETIQUES = [
@@ -22,7 +22,7 @@ export function llegeixEstetica(ls) {
   let id = null;
   try {
     id = ls.getItem(CLAU);
-  } catch (e) {
+  } catch {
     return PER_DEFECTE;
   }
   return ESTETIQUES.some(([e]) => e === id) ? id : PER_DEFECTE;
@@ -32,7 +32,7 @@ export function desaEstetica(id, ls) {
   if (!ESTETIQUES.some(([e]) => e === id)) id = PER_DEFECTE;
   try {
     ls.setItem(CLAU, id);
-  } catch (e) {
+  } catch {
     /* no storage: the look lasts until the page closes */
   }
   return id;

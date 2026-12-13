@@ -408,7 +408,7 @@ module.exports = (async () => {
   });
   check("problemes: la Maryam pregunta què ha costat (C3)", () => {
     const m0 = C.obre(D, R, at(C.inicia(D, nouModel(), ctx), "actProb"), "T");
-    let m = C.retorn(D, R, m0, web([P(true), P(false), P(true), P(true), P(false)], { app: "repas", act: "full5.problemes" }), ctx);
+    const m = C.retorn(D, R, m0, web([P(true), P(false), P(true), P(true), P(false)], { app: "repas", act: "full5.problemes" }), ctx);
     assert.strictEqual(m.convo.node, "probQue");
     assert.strictEqual(C.tria(D, m, 0, ctx).convo.node, "probPlant");
     assert.strictEqual(C.tria(D, m, 0, ctx).skills["alg.eq1.problemes"].hyp, "suspect");
@@ -452,6 +452,15 @@ module.exports = (async () => {
     assert.strictEqual(estat(s([{ day: "d1", r: "ok" }, { day: "d2", r: "ok" }]), cal0), "mastered");
     assert.strictEqual(estat(s([{ day: "d1", r: "ok" }, { day: "d2", r: "gap" }]), cal0), "gap");
     assert.strictEqual(estat(s([{ day: "d1", r: "ok" }], "domino"), cal5), "mastered");
+    // only what came after the last gap counts (audit v39 D2, David's decision)
+    const ev = (...xs) => s(xs.map(([day, r]) => ({ day, r })));
+    assert.strictEqual(estat(ev(["d1", "ok"], ["d2", "gap"], ["d3", "gap"], ["d4", "gap"], ["d5", "ok"]), cal0), "learning", "ok, gap, gap, gap, ok");
+    assert.strictEqual(estat(ev(["d1", "ok"], ["d2", "gap"], ["d3", "ok"], ["d4", "ok"]), cal0), "mastered", "dos dies ok després del gap");
+    assert.strictEqual(estat(ev(["d1", "ok"], ["d2", "gap"], ["d2", "ok"], ["d3", "learn"]), cal0), "learning", "un sol dia ok després del gap");
+    assert.strictEqual(estat(ev(["d1", "ok"], ["d2", "ok"], ["d3", "gap"], ["d4", "ok"]), cal0), "learning", "els ok d'abans del gap no compten");
+    const dom = (xs) => ({ ...ev(...xs), self: "domino" });
+    assert.strictEqual(estat(dom([["d1", "ok"], ["d2", "gap"], ["d3", "ok"]]), cal5), "mastered", "domino: un dia ok després del gap");
+    assert.strictEqual(estat(dom([["d1", "ok"], ["d2", "gap"], ["d3", "learn"]]), cal5), "learning", "domino: cap ok després del gap");
     assert.ok(!fiable({ agree: 4, total: 4 }) && fiable({ agree: 4, total: 5 }));
   });
   check("aplica no modifica l'original", () => {

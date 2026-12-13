@@ -3,6 +3,32 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 46 (2026-12-13) — the rest of the merged audit (`AUDIT-MERGED-v39.md` C1–C5, P3, D1, D2)
+
+Behaviour-neutral (proved: 300 simulated students give identical models and reports before and after; comments-only
+changes give identical code under terser; all suites green after each step):
+- **C2**: one day module, `js/engine/dies.js` (`numero`, `dia`, `desplaca`, `entre`, `diaSetmana`, `cursEscolarDe`;
+  checked against Date for every day 1900–2100, `tests/dies.mjs`), and `diaDe(ms)` in `js/io/rellotge.js`; one count
+  of a session's active minutes, `temps.minutsSessio` (there were three). **One clock:** the school year of «Esports»
+  now comes from this computer's clock, as the day of every session (it came from the server's `Date` header).
+- **C1**: `js/app.js` 894 → ~740 lines: `js/ui/menu.js`, `progres.js`, `imant.js` (`grups`, now tested),
+  `coreografia.js`; the page starts from `js/main.js` → `arrenca()` (nothing runs while modules load). Long
+  functions cut: `informe()` 160 → 60 lines (`regularitat`, `preguntesIErrors`, `temporadesDe`), `retorn`
+  (`ajuntaPreguntes`, `efectesDe`, `senseCoincidencia`), `ves` (`acabaSessio`), `planifica` (a table, `PASSOS`).
+- **C3**: `package.json` (no dependencies: `npm test`, `npm run lint`, `npm run format` through npx, so Cloudflare
+  never installs anything), `eslint.config.mjs` (0 errors, 29 warnings), Prettier (`js/` formatted; tests, CSS and
+  HTML left as they are); unused `catch` bindings dropped.
+- **C4**: project history out of code comments (audit ids, page versions, dates); the why and David's decisions stay.
+- **P3**: `node scripts/bump.mjs` makes a new version in one command; `tests/versions.json` holds the fingerprint of
+  every served `.js`/`.css`, and `tests/versions.js` fails if one changed while `VERSIO` did not.
+Behaviour changes:
+- **D1**: a conversation left halfway on an earlier day (no activity open, its clock stopped ≥ 4 hours ago) is
+  closed on its own day and today starts as usual; with nothing done in it, it is dropped. Crossing midnight while
+  working still ends with its own end screen. `conversation.tancaDiaAnterior`; `vistaDe` no longer changes the model
+  in place.
+- **D2** (David's decision; changes ARCHITECTURE §5.1): mastery counts only the «ok» days after the last gap.
+- **C5**: docs up to date (README, TODO, ARCHITECTURE: modules, mastery, D1, **known limitation D4**; HANDOUT §0, §3).
+
 ## Version 45 (2026-12-13) — the return from the activities (`AUDIT-MERGED-v39.md` B5 + D3)
 
 - **B5**: a result was counted only if the student had pressed «Som-hi»: a link opened with a long press («obre en

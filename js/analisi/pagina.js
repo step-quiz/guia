@@ -5,10 +5,19 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back (C2).
  */
-import { descodificaRic } from "../io/codiric.js?v=45";
-import { nouModel } from "../engine/model.js?v=45";
-import { NOMS_ESTAT_TEMPORADA, agrupaAlumnes, detallCsv, informe, resolCodis, resumCsv, trobaCodis } from "./informe.js?v=45";
-import { esc } from "../voice/narrator.js?v=45";
+import { diaDe } from "../io/rellotge.js?v=46";
+import { descodificaRic } from "../io/codiric.js?v=46";
+import { nouModel } from "../engine/model.js?v=46";
+import {
+  NOMS_ESTAT_TEMPORADA,
+  agrupaAlumnes,
+  detallCsv,
+  informe,
+  resolCodis,
+  resumCsv,
+  trobaCodis,
+} from "./informe.js?v=46";
+import { esc } from "../voice/narrator.js?v=46";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -16,12 +25,9 @@ let ctx = null; // { cal, R, errors, skills, pausaConversa }
 let files = []; // [{ nom, inf, codi, de }]
 let ordre = { camp: "nom", amunt: true };
 
-const avui = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-};
+const avui = () => diaDe(Date.now());
 // Every value printed here comes from a student's code, which anyone can write by hand: numbers are escaped too
-// (audit S1: a crafted code put markup in `capitols` and it ran in the teacher's browser).
+// (a crafted code put markup in `capitols` and it ran in the teacher's browser).
 const num = (v, suf = "") => (v === null || v === undefined ? "—" : esc(`${v}${suf}`));
 const dataCurta = (d) => (typeof d === "string" && d.length >= 10 ? esc(d.slice(8, 10) + "/" + d.slice(5, 7)) : "—");
 const NOMS_SENTIMENT = { be: "bé", facil: "fàcil", dificil: "difícil", encallat: "encallat" };
@@ -36,13 +42,20 @@ async function carregaContext() {
     json("content/calendari.json").catch(() => null),
     json("content/temes.json"),
   ]);
-  ctx = { R: new Map(res.resources.map((r) => [r.id, r])), errors: er.errors, skills: sk.skills, cal, pausaConversa: res.pausaConversa, temes: new Map(tm.temes.map((t) => [t.id, t])) };
+  ctx = {
+    R: new Map(res.resources.map((r) => [r.id, r])),
+    errors: er.errors,
+    skills: sk.skills,
+    cal,
+    pausaConversa: res.pausaConversa,
+    temes: new Map(tm.temes.map((t) => [t.id, t])),
+  };
   return ctx;
 }
 
 let enMarxa = false;
 async function analitza() {
-  // one reading at a time: a double click used to fill the table twice (audit v38 B11)
+  // one reading at a time: a double click used to fill the table twice
   if (enMarxa) return;
   enMarxa = true;
   $("analitza").disabled = true;
@@ -72,7 +85,7 @@ async function llegeixCodis() {
   const dia = avui();
   const dolents = [];
   const noves = [];
-  // how much of the text after each code is the code, and which name goes with it (audit v39 B1)
+  // how much of the text after each code is the code, and which name goes with it
   const llegits = await resolCodis(trobats, (codi) => descodificaRic(codi, nouModel));
   const models = llegits.map((t) => (t.r.error ? null : t.r.model));
   llegits.forEach((t, k) => {
@@ -81,9 +94,14 @@ async function llegeixCodis() {
   // the codes of each student, by their history and not by their label; the most recent work counts (B2)
   const { alumnes, avisos } = agrupaAlumnes(llegits, models);
   for (const a of alumnes) {
-    // one code the report cannot take is that student's problem, never the whole class's (audit v38 B10)
+    // one code the report cannot take is that student's problem, never the whole class's
     try {
-      noves.push({ nom: a.nom, codi: llegits[a.index].codi, de: a.de, inf: informe(models[a.index], { ...c, avui: dia }) });
+      noves.push({
+        nom: a.nom,
+        codi: llegits[a.index].codi,
+        de: a.de,
+        inf: informe(models[a.index], { ...c, avui: dia }),
+      });
     } catch (e) {
       console.error("Analitzador:", a.nom, e);
       dolents.push({ nom: a.nom, error: "illegible" });
@@ -91,7 +109,10 @@ async function llegeixCodis() {
   }
   files = noves;
   $("estat").textContent =
-    `${files.length} ${files.length === 1 ? "alumne" : "alumnes"}` + (dolents.length ? ` · ${dolents.length} codi(s) que no es poden llegir` : "") + "." + avisos.map((a) => " " + a).join("");
+    `${files.length} ${files.length === 1 ? "alumne" : "alumnes"}` +
+    (dolents.length ? ` · ${dolents.length} codi(s) que no es poden llegir` : "") +
+    "." +
+    avisos.map((a) => " " + a).join("");
   pinta(dolents);
 }
 
@@ -105,7 +126,12 @@ const COLS = [
   ["bones", "Ben fetes", (f) => f.inf.preguntes.bones, true],
   ["ajuda", "Amb ajuda", (f) => f.inf.preguntes.ajuda, true],
   ["error", "Error més freqüent", (f) => (f.inf.errors[0] ? f.inf.errors[0].nom : ""), false],
-  ["temporada", "Temporada", (f) => (f.inf.temporada ? f.inf.temporada.n * 100 + (f.inf.temporada.fets || 0) : null), true],
+  [
+    "temporada",
+    "Temporada",
+    (f) => (f.inf.temporada ? f.inf.temporada.n * 100 + (f.inf.temporada.fets || 0) : null),
+    true,
+  ],
   ["nivell", "Nivell", (f) => (f.inf.temporada ? f.inf.temporada.nivell : null), true],
   ["guany", "Guany", (f) => (f.inf.temporada ? f.inf.temporada.guany : null), true],
   ["darrer", "Darrer dia", (f) => f.inf.darrer || "", false],
@@ -115,8 +141,18 @@ function ordena() {
   const col = COLS.find((x) => x[0] === ordre.camp);
   const v = col[2];
   return files.slice().sort((a, b) => {
-    const x = v(a), y = v(b);
-    const r = x === y ? 0 : x === null || x === undefined ? 1 : y === null || y === undefined ? -1 : typeof x === "string" ? x.localeCompare(y, "ca") : x - y;
+    const x = v(a),
+      y = v(b);
+    const r =
+      x === y
+        ? 0
+        : x === null || x === undefined
+          ? 1
+          : y === null || y === undefined
+            ? -1
+            : typeof x === "string"
+              ? x.localeCompare(y, "ca")
+              : x - y;
     return ordre.amunt ? r : -r;
   });
 }
@@ -161,7 +197,12 @@ function errorsClasse() {
   if (!llista.length) return `<p class="mut">Encara no hi ha errors registrats.</p>`;
   return (
     `<div class="taula-wrap"><table><thead><tr><th>Error</th><th class="n">Alumnes</th><th class="n">Vegades</th><th class="n">Ja superat per</th></tr></thead><tbody>` +
-    llista.map((e) => `<tr><td>${esc(e.nom)}</td><td class="n">${num(e.alumnes)}</td><td class="n">${num(e.vegades)}</td><td class="n">${num(e.superats)}</td></tr>`).join("") +
+    llista
+      .map(
+        (e) =>
+          `<tr><td>${esc(e.nom)}</td><td class="n">${num(e.alumnes)}</td><td class="n">${num(e.vegades)}</td><td class="n">${num(e.superats)}</td></tr>`
+      )
+      .join("") +
     `</tbody></table></div>`
   );
 }
@@ -184,13 +225,21 @@ function fitxa(f, k) {
     ? `<div class="taula-wrap"><table><thead><tr><th>Error</th><th class="n">Vegades</th><th>Ara</th></tr></thead><tbody>` +
       i.errors
         .slice(0, 10)
-        .map((e) => `<tr><td>${esc(e.nom)}</td><td class="n">${num(e.n)}</td><td>${e.superat ? `<span class="alt">superat</span> <span class="mut">(${num(e.despres)} preguntes sense)</span>` : `<span class="mut">fa ${num(e.despres)} preguntes</span>`}</td></tr>`)
+        .map(
+          (e) =>
+            `<tr><td>${esc(e.nom)}</td><td class="n">${num(e.n)}</td><td>${e.superat ? `<span class="alt">superat</span> <span class="mut">(${num(e.despres)} preguntes sense)</span>` : `<span class="mut">fa ${num(e.despres)} preguntes</span>`}</td></tr>`
+        )
         .join("") +
       `</tbody></table></div>`
     : `<p class="mut">Cap error registrat.</p>`;
   const dest = i.destreses.length
     ? `<div class="taula-wrap"><table><thead><tr><th>Destresa</th><th>Estat</th><th class="n">Proves (bé)</th></tr></thead><tbody>` +
-      i.destreses.map((d) => `<tr><td>${esc(d.titol)}</td><td>${esc(NOMS_ESTAT[d.estat] || d.estat)}</td><td class="n">${num(d.proves)} (${num(d.ok)})</td></tr>`).join("") +
+      i.destreses
+        .map(
+          (d) =>
+            `<tr><td>${esc(d.titol)}</td><td>${esc(NOMS_ESTAT[d.estat] || d.estat)}</td><td class="n">${num(d.proves)} (${num(d.ok)})</td></tr>`
+        )
+        .join("") +
       `</tbody></table></div>`
     : `<p class="mut">Encara sense dades de destreses.</p>`;
   const temps_ = i.temporades.length
@@ -208,8 +257,14 @@ function fitxa(f, k) {
       `</tbody></table></div>` +
       `<p class="mut">Nivell: el de l'escala del tema (0 = els prerequisits). Guany = (nivell ara − inicial) / (màxim − inicial). L'alumne no veu mai aquestes xifres.</p>`
     : `<p class="mut">Encara no ha començat cap temporada.</p>`;
-  const sent = Object.entries(i.sentiments).map(([s, n]) => `${esc(NOMS_SENTIMENT[s] || s)}: ${num(n)}`).join(" · ") || "—";
-  const ex = i.exits.aconseguits.map((a) => ({ forca: "Força", victoria: "Victòria", superacio: "Superació", esforc: "Esforç" })[a.tipus]).join(" · ") || "cap encara";
+  const sent =
+    Object.entries(i.sentiments)
+      .map(([s, n]) => `${esc(NOMS_SENTIMENT[s] || s)}: ${num(n)}`)
+      .join(" · ") || "—";
+  const ex =
+    i.exits.aconseguits
+      .map((a) => ({ forca: "Força", victoria: "Victòria", superacio: "Superació", esforc: "Esforç" })[a.tipus])
+      .join(" · ") || "cap encara";
   return (
     `<details class="fitxa" id="a-${k}"><summary>${esc(f.nom)} <span>${num(i.sessions)} sessions · ${num(i.dies)} dies · ${num(i.preguntes.bones, "%")} ben fetes</span></summary><div class="cos">` +
     `<div class="bloc"><h3>Regularitat</h3><p>Ha vingut ${num(r.fets)} dels ${num(r.lectius)} dies de classe des del ${dataCurta(i.primer)} (${num(r.pct, "%")}).</p>` +
@@ -217,8 +272,12 @@ function fitxa(f, k) {
     `<div class="bloc"><h3>Temps de feina</h3><p><b>${num(i.temps.total)}</b> minuts en total · ${num(i.temps.mitjana)} per sessió</p>` +
     `<p class="mut">Temps que triava: ${i.temps.triat ? num(Math.round(i.temps.triat)) + " min de mitjana" : "—"} · Com se sentia: ${sent}</p></div>` +
     `<div class="bloc"><h3>Preguntes</h3><p><b>${num(i.preguntes.total)}</b> preguntes · encertades ${num(i.preguntes.encert, "%")} · ben fetes (a la primera o a la segona, sense ajuda) ${num(i.preguntes.bones, "%")} · amb ajuda ${num(i.preguntes.ajuda, "%")}</p>` +
-    (i.preguntes.dites ? `<p class="mut">${num(i.preguntes.dites)} activitats sense preguntes (ho va dir l'alumne).</p>` : "") +
-    (i.calibracio ? `<p class="mut">Quan deia que ho sabia fer, l'encertava ${num(i.calibracio.encerta)} de ${num(i.calibracio.de)} vegades.</p>` : "") +
+    (i.preguntes.dites
+      ? `<p class="mut">${num(i.preguntes.dites)} activitats sense preguntes (ho va dir l'alumne).</p>`
+      : "") +
+    (i.calibracio
+      ? `<p class="mut">Quan deia que ho sabia fer, l'encertava ${num(i.calibracio.encerta)} de ${num(i.calibracio.de)} vegades.</p>`
+      : "") +
     `<p class="mut">Èxits: ${esc(ex)} · Pla de la Maryam: ${esc(i.dema || "—")}</p></div>` +
     `<div class="bloc ample"><h3>Temporades</h3>${temps_}</div>` +
     `<div class="bloc ample"><h3>Per activitat</h3>${act}</div>` +
@@ -235,7 +294,9 @@ function pinta(dolents) {
   res.hidden = false;
   res.innerHTML =
     `<h2>La classe</h2>${files.length ? taula() : `<p class="mut">Cap codi llegible.</p>`}` +
-    (files.length ? `<div class="botons"><button type="button" id="csv">Descarrega el resum (CSV)</button><button type="button" id="csv-detall">Descarrega el detall per sessió (CSV)</button><button type="button" id="obre">Obre totes les fitxes</button></div>` : "") +
+    (files.length
+      ? `<div class="botons"><button type="button" id="csv">Descarrega el resum (CSV)</button><button type="button" id="csv-detall">Descarrega el detall per sessió (CSV)</button><button type="button" id="obre">Obre totes les fitxes</button></div>`
+      : "") +
     (dolents.length
       ? `<p class="illegibles">No es poden llegir: ${dolents.map((d) => esc(d.nom) + (d.error === "versio" ? " (d'una versió més nova de la Maryam)" : " (tallat o modificat)")).join(", ")}.</p>`
       : "") +
@@ -273,10 +334,16 @@ $("resultat").addEventListener("click", (e) => {
   const cp = e.target.closest("[data-copia]");
   if (cp) {
     const k = Number(cp.dataset.copia);
-    const diu = (t) => { const s = $("copiat-" + k); if (s) s.textContent = t; };
+    const diu = (t) => {
+      const s = $("copiat-" + k);
+      if (s) s.textContent = t;
+    };
     try {
-      navigator.clipboard.writeText(files[k].codi).then(() => diu("Copiat"), () => diu("No s'ha pogut copiar"));
-    } catch (x) {
+      navigator.clipboard.writeText(files[k].codi).then(
+        () => diu("Copiat"),
+        () => diu("No s'ha pogut copiar")
+      );
+    } catch {
       diu("No s'ha pogut copiar");
     }
   }

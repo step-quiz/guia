@@ -39,11 +39,21 @@ reference; the code is ground truth). The site is `index.html` + `css/` + `js/` 
 `python3 -m http.server`); `content/skills.json` is the skill graph (algebraic language → linear equation → linear
 systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `prototip/maqueta.html` is built from it
 (`python3 prototip/construeix.py`).
-- **Versioning:** any change to a served `.js`/`.css` bumps `VERSIO` (`js/versio.js`), every `?v=` in `index.html`,
-  `analitzador.html` **and every import between modules in `js/`** (`from "./x.js?v=N"`, since version 36: a phone
-  that ignored the import map used a stale cached module), and the footer «Versió N». `tests/ui.js` checks it all.
-  One command: `sed -i 's/?v=OLD/?v=NEW/g; s/Versió OLD/Versió NEW/g' index.html analitzador.html $(grep -rl '?v=' js)`.
-  A changed inline `<script>` in an HTML file needs its new `sha256` in the CSP of `_headers` (`tests/ui.js` gives it).
+- **Versioning:** any change to a served `.js`/`.css` needs a new `VERSIO`: `_headers` serves them as immutable for a
+  year, keyed by `?v=`. **One command: `node scripts/bump.mjs`** (every `?v=` in `index.html`, `analitzador.html` and
+  every import between modules in `js/`, the footer «Versió N», `js/versio.js`, `tests/navegador/escenaris.py`, and
+  the fingerprints of `tests/versions.json`). Files changed again after the bump, before that version is uploaded:
+  `node scripts/bump.mjs --empremtes`. `tests/versions.js` fails if a served file changed while `VERSIO` did not;
+  `tests/ui.js` checks every `?v=`. A changed inline `<script>` in an HTML file needs its new `sha256` in the CSP of
+  `_headers` (`tests/ui.js` gives it).
+- **Code conventions:** identifiers are Catalan, comments English. Comments say *why* and the invariants, never the
+  project's history (no audit ids, page versions or dates: that is `CHANGELOG.md`'s and git's); a rule that is a
+  decision of David's may say so («David's decision»), so that nobody changes it without asking. Lint and format
+  (dev-only, nothing installed): `npm run lint` (ESLint 9, `eslint.config.mjs`: 0 errors expected), `npm run format`
+  (Prettier on `js/`; tests, CSS and HTML are left as they are). `npm test` = `node tests/run-all.js`.
+- **Entry point:** `index.html` → `js/main.js` → `arrenca()` of `js/app.js` (the wiring: state, views, actions);
+  `js/ui/` holds the screen (`screen.js`), menu, progress bar, answers' widths and choreography; dates are in
+  `js/engine/dies.js` only, active minutes in `js/engine/temps.js` only.
 - **Student texts:** the dialog's in `content/dialogs/`, the screen's in `js/voice/templates.ca.js` (and the three
   copies in `index.html` that must show without JavaScript). Every text Claude changes on its own goes to David's
   «Per revisar» list (`HANDOUT.md` §4).

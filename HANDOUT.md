@@ -2,7 +2,7 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-13, page version 45 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-13, page version 46 (written for a brand-new session)
 
 The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
 §4.1 (the series) and §12 (the screen). The code is ground truth.
@@ -31,8 +31,13 @@ en clar», https://claude.ai/artifact/6Sxby1d2Q5PqDmtNEoMS87, slug `2c1d8dd4-c80
 `respostes/<id>` {decisio, comentari} by David, `replica/<id>` {text} by Claude). Its §7 is the order of work; done so
 far: P1, P1i, B3 part 3, P2 + P6a (the workflow, edited by David in GitHub's web UI together with version 40); B1 +
 B2 (version 41); B4 (version 42); B3 parts 1–2, code only (version 43: the 2027-2028 course is still to be added
-when David has its dates); B6–B10, D5, P7 (version 44); B5 + D3 (version 45). Next: §7 step 6 (C2 → C1 → C3 → C4, with P3),
-then D1, D2. `js/io/codec.js` is to be deleted by hand in GitHub (David) if still there.
+when David has its dates); B6–B10, D5, P7 (version 44); B5 + D3 (version 45); C2, C1, C3, C4, P3, D1, D2, C5 (version 46). **The merged audit
+is done.** Still open: P5 (browser suites in automation: later, David), the 2027-28 calendar (David's dates, summer
+2027), D3's level (operacions should send its `nivell`: a sibling-side change), 29 ESLint warnings (use-before-define
+in js/app.js, shadows, two complex functions), the emoji of `ui/estetiques.js` (ask David), the texts to review.
+Two choices of the lead session to confirm with David: one clock (this computer's) for the day and for the school
+year of «Esports» (it took the server's before, David's decision of 2026-12-11), and D1's 4 hours (`HORES_CONTINUA`).
+**Known limitation D4** (not to be fixed: David): ARCHITECTURE.md §4, «Known limitation».
 New texts to review with David: `T.codiDiferent` (student, v42); `T.memoriaTrencada`, `T.memoriaNova`, `T.senseCodi`
 (student, v44); `T.retornIgnorat` (student, v45); the analyser's two notices in `#estat` (teacher, v41). Also to ask: the emoji of `ui/estetiques.js`. This conversation's Claude session is
 the lead for changes and commits of this repository (David, 2026-12-13).
@@ -77,7 +82,7 @@ BETA = false at the end.
 - Tests: `node tests/run-all.js` (all must pass; it includes `tests/capitols.mjs`); browser (Python Playwright, serve the repo with
   `python3 tests/navegador/servidor.py . 8765 &` — it applies `_headers`, CSP included — in the SAME shell command,
   it does not survive between calls):
-  `tests/navegador/escenaris.py` (90), `capitols.py` (56), `paraules.py` (9), `menu.py`.
+  `tests/navegador/escenaris.py` (90), `capitols.py` (59), `paraules.py` (9), `menu.py`.
   After a dialog change: `python3 prototip/construeix.py` (needs Graphviz `dot`).
 - Upload gate (version 40, audit v39 P2): `unzip-upload.yml` runs `node tests/run-all.js` on the unzipped files; if
   it fails, nothing is kept, the ZIP is removed from `_uploads/` and the run ends red. So every ZIP must pass the tests.
@@ -120,10 +125,10 @@ proposes one thing at a time, routing the student to activities in the sibling s
 |---|---|
 | `ARCHITECTURE.md` | Design reference; the code is ground truth and the document follows it. §12: the screen. |
 | `index.html`, `css/guia.css`, `js/app.js`, `js/ui/`, `js/voice/`, `js/versio.js`, `_headers` | The site: the first day works end to end (step 3 part 3). Needs a web server (`python3 -m http.server`). `ARCHITECTURE.md` §12. |
-| `content/skills.json` | 20 skills, 65 internal `checks`. `title` (shown to students) was reviewed by David. Ids may be reordered (since version 44 no code depends on their order), but an id once used should stay: codes and saved models name skills by id. |
+| `content/skills.json` | 128 skills, 65 internal `checks`. `title` (shown to students) was reviewed by David. Ids may be reordered (since version 44 no code depends on their order), but an id once used should stay: codes and saved models name skills by id. |
 | `content/errors.json` | 38 error codes, each mapped to repas tax tags, operacions tags (`"<page>:<TAG>"`) and cb codes; `missatge` is student-facing (draft, being reviewed: §4b). |
 | `content/resources.json` | 8 sibling activities used by the dialog, URL parameters verified in each sibling's code (field `verified`); `pausa` (the scale of active time, draft) and `minim` (repas). |
-| `content/dialogs/primer-dia.json` | The first-day conversation, 41 turns, validated by David on the mock. **Source of truth for every text and edge.** Schema: `ARCHITECTURE.md` §3.5. |
+| `content/dialogs/primer-dia.json` | The first-day conversation, 55 turns, validated by David on the mock. **Source of truth for every text and edge.** Schema: `ARCHITECTURE.md` §3.5. |
 | `prototip/maqueta.html` | Clickable mock, **built** from the dialog by `prototip/construeix.py` (embeds the JSON and the SVG map). Validation tool, not production code. Never edit its embedded data by hand. |
 | `prototip/construeix.py`, `prototip/mapa.py` | Build the mock: run `python3 prototip/construeix.py` after every change to the dialog (needs Graphviz `dot`). |
 | `prototip/aplica-textos.py` | Applies David's text edits (`{key: new text}`) to the dialog JSON, verbatim. |

@@ -19,6 +19,7 @@ module.exports = (async () => {
   const { VERSIO } = await load("versio.js");
   const L = await load("io/launch.js");
   const { COLORS, PER_DEFECTE, llegeixColor, aplicaColor } = await load("ui/colors.js");
+  const { grups } = await load("ui/imant.js");
   const D = JSON.parse(read("content", "dialogs", "primer-dia.json"));
   const errors = [];
   const check = (name, fn) => { try { fn(); } catch (e) { errors.push(`${name}: ${e.message}`); } };
@@ -67,6 +68,13 @@ module.exports = (async () => {
     { tipus: "altra", retorn: true },
     { tipus: "altra", retorn: false },
   ];
+  // The answers' widths (js/ui/imant.js; it had no test while it lived in js/app.js: audit v39 C1)
+  check("amplades de les respostes: les semblants s'igualen a la més ampla", () => {
+    assert.deepStrictEqual(grups([100, 90, 40, 35]), [100, 100, 40, 40], "dos grups");
+    assert.deepStrictEqual(grups([100, 60]), [100, 60], "massa diferents");
+    assert.deepStrictEqual(grups([50]), [50]);
+    assert.deepStrictEqual(grups([100, 79, 77]), [100, 100, 77], "el llindar és 0,78 de la més ampla");
+  });
   check("rel de l'enllaç a l'activitat: opener només si torna un resultat (auditoria v39 D5)", () => {
     const fes = (returns) => vistaHTML({ tipus: "activitat", text: "x", label: "Llibre", href: "https://llibre.step-quiz.net/", returns, enrere: false });
     assert.ok(fes(false).includes('rel="noopener"') && !fes(false).includes('rel="opener"'), "un recurs que no torna res");
@@ -91,7 +99,7 @@ module.exports = (async () => {
   });
 
   check("plantilles", () => {
-    const fonts = ["js/ui/screen.js", "js/app.js"].map((f) => read(f)).join("\n");
+    const fonts = ["js/ui/screen.js", "js/app.js", "js/ui/menu.js", "js/ui/progres.js"].map((f) => read(f)).join("\n");
     const usades = new Set([...fonts.matchAll(/tx\("(\w+)"\s*[,)]/g), ...fonts.matchAll(/\bT\.(\w+)/g)].map((m) => m[1]));
     for (const e of ["versio", "illegible"]) usades.add("codi_" + e); // tx("codi_" + error)
     for (const [id] of COLORS) usades.add("color_" + id); // T["color_" + id] (js/app.js, the swatches)
@@ -132,9 +140,8 @@ module.exports = (async () => {
     assert.strictEqual(L.adreca({ url: "https://llibre.net/2eso.html#ud4", returns: false }, t), "https://llibre.net/2eso.html#ud4");
   });
 
-  // David's phone, 2026-12-12 (version 35): a browser that ignores the import map asked for «/js/engine/exits.js»
-  // without ?v= and used a copy cached for good months before (no «numero»). So every module names the version of
-  // what it imports by itself; the import map stays as a second guard.
+  // A browser once asked for «/js/engine/exits.js» without ?v= and used a copy cached for months: so every module
+  // names the version of what it imports by itself (there is no import map).
   check("cada import entre mòduls porta la versió d'ara (?v=)", () => {
     const tots = [];
     const recorre = (d) => {
@@ -150,9 +157,9 @@ module.exports = (async () => {
         assert.ok(m[1].endsWith(`.js?v=${VERSIO}`), `${f}: ${m[1]} sense ?v=${VERSIO}`);
     }
   });
-  // Version 38 (audit C4): no import map any more (every import names its version itself, so the map never matched
+  // No import map (every import names its version itself, so a map would never match
   // anything); every module of the page is still preloaded at once (no waterfall of requests).
-  // The modules of the page = what js/app.js imports, and what those import, and so on (page version 44: not every
+  // The modules of the page = what js/main.js imports, and what those import, and so on (page version 44: not every
   // file under js/, since the upload workflow never deletes a file, so one no longer used may stay a while).
   check("cap mapa d'importacions; modulepreload: tots els mòduls de la pàgina, amb la versió d'ara", () => {
     const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
@@ -165,7 +172,7 @@ module.exports = (async () => {
       const src = fs.readFileSync(path.join(ROOT, f), "utf8");
       for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"'?]+)/g)) segueix(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
     };
-    segueix("js/app.js");
+    segueix("js/main.js");
     const pre = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
     assert.deepEqual(pre.slice().sort(), tots.map((f) => `/${f}?v=${VERSIO}`).sort(), "modulepreload ≠ els mòduls de js/");
     assert.ok(an.includes(`js/analisi/pagina.js?v=${VERSIO}"`) && an.includes(`css/analitzador.css?v=${VERSIO}"`), "analitzador: ?v=");

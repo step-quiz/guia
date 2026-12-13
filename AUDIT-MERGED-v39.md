@@ -12,7 +12,9 @@ B2 (the identity predicate is `inicis` / `mateixAlumne` in `js/engine/model.js`)
 2026-12-13); version 44 did B6, B7, B8, B9 (but the B5 part), B10, D5, P7. B6 note: the check of saved models is
 `store.usable` (lenient), not `modelValid`, which rejects work saved by older versions. Version 45 did B5 (design
 (a): tokens saved when the link is drawn, `model.ofertes`) and D3 (`act` in resources.json; limit: operacions does
-not send the level, so `nivell=` edits are still not caught — a sibling-side change). Everything else open. Talk to David in Catalan;
+not send the level, so `nivell=` edits are still not caught — a sibling-side change). Version 46 did C1, C2, C3,
+C4, P3, D1 (with a 4-hour rule so that a session crossing midnight still ends normally, as the v38 B1 test
+requires), D2 and C5 (D4 documented as a known limitation). **All decided items are done**; P5 stays «later». Talk to David in Catalan;
 this file stays in English. `AUDIT-v37.md` is an earlier audit and is cited only where still relevant.
 
 **Rules of engagement**
@@ -412,8 +414,8 @@ for David each time (needed first for B10's `js/io/codec.js`).
 3. ~~**B3**~~ (done in versions 40 and 43; still to add: the 2027-2028 course when David has its dates).
 4. ~~**B6, B7, B8, B9**~~ (version 44); ~~**B5 + D3**~~ (version 45).
 5. ~~**B10** (delete `codec.js`), **P7**, **D5**~~ (version 44; `js/io/codec.js` deleted by hand in GitHub).
-6. **C2** → **C1** → **C3** → **C4**, as separate behaviour-neutral versions (browser suites green each time).
-7. **D1, D2** (behaviour changes; update spec docs in the same commit).
+6. ~~**C2** → **C1** → **C3** → **C4**~~ (version 46, one upload; suites green after each step).
+7. ~~**D1, D2**~~ (version 46).
 8. **C5** docs, continuously (at least the v39/v40 CHANGELOG and the new known-limitation text for D4).
 9. **P3–P6** only after a plain-language session with David.
 

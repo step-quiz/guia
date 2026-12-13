@@ -16,7 +16,8 @@
  *   esforc     active minutes (temps.js, with each activity's scale): { min } in all and { max } the best day
  *   objectiu   the next run of days to reach: 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179
  */
-import { tempsActiu } from "./temps.js?v=45";
+import { desplaca, diaSetmana } from "./dies.js?v=46";
+import { minutsSessio } from "./temps.js?v=46";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
 const FITES = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179];
@@ -34,7 +35,7 @@ export function superada(vegades, despres, finsDarrera) {
 
 /**
  * The rule applied to the questions of ONE activity, in order: whether error `codi` is overcome there, and how many
- * questions since it last came. Both the student's «Superació» and the analyser use this (audit v38 B8: the analyser
+ * questions since it last came. Both the student's «Superació» and the analyser use this (the analyser
  * counted the error's times across activities with the position in the last one, and the two could disagree).
  */
 export function superadaEn(preguntes, codi) {
@@ -52,37 +53,8 @@ export function superadaEn(preguntes, codi) {
   return { superada: superada(vegades, despres, darrera + 1), despres };
 }
 
-// Day arithmetic without Date (the engine never reads a clock): «YYYY-MM-DD» ↔ days since 1970-01-01, by the civil
-// calendar (H. Hinnant's days_from_civil / civil_from_days).
-export function numero(s) {
-  let y = +s.slice(0, 4);
-  const m = +s.slice(5, 7);
-  const d = +s.slice(8, 10);
-  y -= m <= 2 ? 1 : 0;
-  const era = Math.floor(y / 400);
-  const yoe = y - era * 400;
-  const doy = Math.floor((153 * (m + (m > 2 ? -3 : 9)) + 2) / 5) + d - 1;
-  const doe = yoe * 365 + Math.floor(yoe / 4) - Math.floor(yoe / 100) + doy;
-  return era * 146097 + doe - 719468;
-}
-function text(z) {
-  z += 719468;
-  const era = Math.floor(z / 146097);
-  const doe = z - era * 146097;
-  const yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365);
-  const doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100));
-  const mp = Math.floor((5 * doy + 2) / 153);
-  const d = doy - Math.floor((153 * mp + 2) / 5) + 1;
-  const m = mp + (mp < 10 ? 3 : -9);
-  const y = yoe + era * 400 + (m <= 2 ? 1 : 0);
-  return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-}
-const diaMes = (d, n) => text(numero(d) + n);
-/** 0 = Sunday … 6 = Saturday (1970-01-01 was a Thursday). */
-export const diaSetmana = (d) => (((numero(d) + 4) % 7) + 7) % 7;
-
 /**
- * The courses of content/calendari.json, oldest first: `{ cursos: [...] }` (since page version 43, audit v39 B3), or
+ * The courses of content/calendari.json, oldest first: `{ cursos: [...] }` or
  * one course alone (the format before it, which a browser may still have cached).
  */
 export function cursos(cal) {
@@ -94,7 +66,7 @@ export function cursos(cal) {
 /**
  * Whether a day is a school day: Monday to Friday inside a course, not on its holidays; between two courses (the
  * summer) or before the first one, no. After the last course known, Monday to Friday from the day of the year its
- * course began (a calendar not yet renewed must not turn a whole new course into «no school days»: audit v39 B3).
+ * course began (a calendar not yet renewed must not turn a whole new course into «no school days»).
  * Without a calendar: Monday to Friday.
  */
 export function lectiu(cal, d) {
@@ -131,18 +103,19 @@ export function ratxes(model, cal, avui) {
   let record = 0;
   let run = 0;
   const fins = avui && avui > ordenats[ordenats.length - 1] ? avui : ordenats[ordenats.length - 1];
-  for (let d = ordenats[0], i = 0; d <= fins && i < DIES_MAX; d = diaMes(d, 1), i++) {
+  for (let d = ordenats[0], i = 0; d <= fins && i < DIES_MAX; d = desplaca(d, 1), i++) {
     if (!lectiu(cal, d)) continue;
     if (dies.has(d)) record = Math.max(record, ++run);
     else if (d !== avui) run = 0;
   }
   // the current run: back from today
   let ara = 0;
-  for (let d = fins, i = 0; i < DIES_MAX; d = diaMes(d, -1), i++) {
+  for (let d = fins, i = 0; i < DIES_MAX; d = desplaca(d, -1), i++) {
     if (d < ordenats[0]) break;
     if (!lectiu(cal, d)) continue;
     if (dies.has(d)) ara++;
-    else if (d === avui) continue; // today is not over
+    else if (d === avui)
+      continue; // today is not over
     else break;
   }
   return { ara, record: Math.max(record, ara) };
@@ -159,21 +132,9 @@ function activitats(model) {
 /** Active minutes per day: Maryam's own page and every sibling activity, each with its scale. */
 function minutsPerDia(model, R, pausaConversa) {
   const per = new Map();
-  const suma = (dia, s) => per.set(dia, (per.get(dia) || 0) + s);
   const sessions = (model.sessions || []).slice();
   if (model.avui && !model.avui.fi) sessions.push(model.avui);
-  for (const s of sessions) {
-    if (s.resum) { // a session of a closed season, in short (the short code, C3)
-      suma(s.day, (s.minutsActius || 0) * 60);
-      continue;
-    }
-    suma(s.day, tempsActiu(s.rellotge, pausaConversa || 3));
-    for (const d of s.done || []) {
-      if (!Number.isInteger(d.visible)) continue;
-      const r = R && R.get(d.resource);
-      suma(s.day, tempsActiu({ visible: d.visible, pauses: d.pauses }, (r && r.pausa) ?? 3));
-    }
-  }
+  for (const s of sessions) per.set(s.day, (per.get(s.day) || 0) + minutsSessio(s, R, pausaConversa) * 60);
   return per;
 }
 

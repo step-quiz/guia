@@ -58,10 +58,17 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
   mastery.js         skill state from evidence [S3]                                       [done]
   conversation.js    walks a dialog over the model; emits intents (§6)                    [done]
   temps.js           active time of a record { visible, pauses } with a scale (§7.3)      [done]
-  (temporada.js)     planifica: the chapter's plan by level (§4.1); a general planner.js [S1] (later)
+  (temporada.js)     planifica: the chapter's plan by level (§4.1), a table of steps (PASSOS)       [done]
+  dies.js            every day computation («YYYY-MM-DD»: numero, desplaca, entre, cursEscolarDe) [done]
+  temps.js           also minutsSessio: the only count of a session's active minutes        [done]
   review.js          spaced repetition scheduler [S2]                                     (later)
   epochs.js          decides when to open a "new conversation" (re-check goals) [D1]      (later)
   (js/package.json marks js/ as ES modules for node; the browser ignores it)
+
+js/main.js           the page's entry point: imports js/app.js and calls arrenca() (page version 46)
+js/app.js            the wiring: state, views (vistaDe), actions, start-up (arrenca)
+js/ui/               screen.js (views → HTML), menu.js (footer menu), progres.js (progress bar, chapter line),
+                     imant.js (answers' widths), coreografia.js (timings), colors.js, estetiques.js, festa.js
 
 js/io/                                                     ← side effects, thin
   store.js           localStorage, versioned key, try/catch, quota handling                [done]
@@ -310,6 +317,15 @@ work saved by older versions is never taken for broken) is copied once to `guia:
 with `T.memoriaTrencada`; a newer `schema` (a deploy rolled back) is not written over at all (`T.memoriaNova`).
 A browser without `CompressionStream` (Safari < 16.4, Firefox < 113) cannot make a code: `T.senseCodi` at start-up
 (B8; no uncompressed fallback, David). Fields of a code outside a model's own are dropped (`codiric`, B7).
+**A conversation left halfway on an earlier day** (`conversation.tancaDiaAnterior`, page version 46, audit v39 D1):
+with no activity open and its clock stopped at least `HORES_CONTINUA` (4) hours ago, the old session is closed on its
+own day (its chapter, minutes and day count) and today starts as usual (school year rollover, 14-day stop); with
+nothing done in it, it is dropped. A session that crosses midnight while the student works goes on to its end screen.
+**Known limitation (audit v39 D4, David: not to be changed for now):** `localStorage` keeps every session in full
+(the rich code sends closed seasons in short, the browser does not). A whole school year is ~541 KB; one `copia` of
+it ~9 ms in Node (more on a phone), 5–8 copies and a `JSON.stringify` per step; `hist` (for «Enrere», memory only)
+is uncapped. A student who keeps one browser for four ESO years nears the ~5 MB quota: `store.desa` then returns
+false and only a notice is shown (the code still works). A cheaper mitigation, if ever wanted: one `copia` per step.
 
 ```js
 { schema: 2,                             // 2 (2026-12-11): the series, §4.1; js/io/store.js migrates 1 → 2
@@ -467,7 +483,9 @@ signs); 6, the analyser (seasons, gain, effort, «Copia el darrer codi», detail
 
 ### 5.1 Mastery and calibration [S3]
 
-- `mastered` = ≥ 80 % on two different days (an "ok" evidence on each). "Without having opened the worked solution"
+- `mastered` = ≥ 80 % on two different days **since the last gap** (an "ok" evidence on each; David's decision,
+  page version 46: «ok, gap, gap, gap, ok» is learning, not mastered). The «domino» branch (one ok day and reliable
+  self-reports) uses the same window. "Without having opened the worked solution"
   needs the return protocol's `sol` field (§7): not checked yet. `st` is worked out when evidence arrives.
 - Calibration (implemented in `model.aplica`): when evidence arrives on a skill the student claimed to master (`hyp`
   "claims", set by «Jo sé resoldre aquesta equació» or a `domino` self-report), `calib.total` grows, `calib.agree`

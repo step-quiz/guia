@@ -9,16 +9,28 @@
  * Everything else is escaped: a text can never inject markup.
  */
 export const esc = (s) =>
-  String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+  );
 
 /** Maryam's text with its marks, as safe HTML. */
 export function html(text) {
-  let b = false, u = false, m = false, out = "";
+  let b = false,
+    u = false,
+    m = false,
+    out = "";
   for (const p of String(text ?? "").split(/(\\[nbum]\n?|\n)/)) {
-    if (p === "\\b" || p === "\\b\n") { b = !b; if (p.length > 2) out += "<br>"; }
-    else if (p === "\\u" || p === "\\u\n") { u = !u; if (p.length > 2) out += "<br>"; }
-    else if (p === "\\m" || p === "\\m\n") { m = !m; if (p.length > 2) out += "<br>"; }
-    else if (p === "\\n" || p === "\\n\n" || p === "\n") out += "<br>";
+    if (p === "\\b" || p === "\\b\n") {
+      b = !b;
+      if (p.length > 2) out += "<br>";
+    } else if (p === "\\u" || p === "\\u\n") {
+      u = !u;
+      if (p.length > 2) out += "<br>";
+    } else if (p === "\\m" || p === "\\m\n") {
+      m = !m;
+      if (p.length > 2) out += "<br>";
+    } else if (p === "\\n" || p === "\\n\n" || p === "\n") out += "<br>";
     else if (p) {
       let t = esc(p);
       if (u) t = `<u>${t}</u>`;
@@ -31,9 +43,18 @@ export function html(text) {
 }
 
 /** The same text without marks (for a page title or a label). */
-export const pla = (text) => String(text ?? "").replace(/\\[bum]/g, "").replace(/\\n\n?|\n/g, " ").replace(/\s+/g, " ").trim();
+export const pla = (text) =>
+  String(text ?? "")
+    .replace(/\\[bum]/g, "")
+    .replace(/\\n\n?|\n/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 
 /** A template with its {variables} filled in; the values are escaped, the template is trusted. */
 export function omple(plantilla, vars = {}) {
   return String(plantilla).replace(/\{(\w+)\}/g, (m, k) => (Object.hasOwn(vars, k) ? esc(vars[k]) : m));
 }
+
+/** {name} filled in from vars, as plain text (for textContent: nothing is escaped; `omple` escapes). */
+export const posaVars = (t, vars) =>
+  String(t).replace(/\{(\w+)\}/g, (m, k) => (Object.hasOwn(vars, k) ? String(vars[k]) : m));

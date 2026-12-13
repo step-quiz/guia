@@ -32,8 +32,8 @@
  *   repren(model, day)                     → model   after a stop (A6) the student goes on: the 14 days count again
  *   nivellActual(model, escala)            → n       the level a chapter works on: the first one not yet known
  *                                                    (above the starting level and every level mastered); > maxim: all
- *   planifica(model, pas, escala, R)       → plan | null   the activity of a step of the chapter's plan (page version 32,
- *                                                    David's review «Pla del capítol»): { resource, nivell, skills,
+ *   planifica(model, pas, escala, R)       → plan | null   the activity of a step of the chapter's plan (David's
+ *                                                    review «Pla del capítol»): { resource, nivell, skills,
  *                                                    label, minutes, returns }; null when that step has nothing to offer
  *   quedenTandes(model, R)                 → bool    whether today's minutes allow another set (P5)
  *   compta(minuts, activitats)             → bool    whether a session is a chapter
@@ -47,9 +47,11 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David, B1 and B4). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=45";
-import { numero } from "./exits.js?v=45";
-import { tempsActiu } from "./temps.js?v=45";
+import { copia } from "./model.js?v=46";
+import { entre } from "./dies.js?v=46";
+// re-exported: the engine and the page took them from here before js/engine/dies.js and temps.js held them (C2)
+export { cursEscolarDe } from "./dies.js?v=46";
+export { minutsSessio } from "./temps.js?v=46";
 
 export const MINUTS_CAPITOL = 15; // David, A4: «com a mínim 15 minuts»
 export const DIES_ATURADA = 14;
@@ -103,7 +105,7 @@ export function nivellDeProva(preguntes) {
     per.get(p.nivell).push(p);
   }
   let n = 0;
-  // a level passes with its (≈ 2) questions all well done; one question alone says too little (audit v38 B3)
+  // a level passes with its (≈ 2) questions all well done; one question alone says too little
   for (let l = 1; per.has(l); l++) {
     if (per.get(l).length < 2 || !per.get(l).every((p) => p.bona)) break;
     n = l;
@@ -126,7 +128,7 @@ export function durada(model, n) {
 
 export const compta = (minuts, activitats) => minuts >= MINUTS_CAPITOL && activitats >= 1;
 
-/** An activity really done: «No ho he pogut veure» (answer "no") is not one (audit v38 B12). */
+/** An activity really done: «No ho he pogut veure» (answer "no") is not one. */
 const feta = (d) => d && d.answer !== "no";
 
 /**
@@ -145,21 +147,10 @@ export function registra(model, sessio, minuts, provaFeta = false) {
     ja.talls = (ja.talls || 0) + 1;
   } else if (fets.length < t.capitols && (provaFeta || compta(minuts, activitats))) {
     // provaFeta: the season's final test done this session makes the chapter count, whatever its minutes (David,
-    // 2026-12-12, audit v38 B2: the test alone is ~8 minutes, and the last chapter used to be lost)
+    // 2026-12-12: the test alone is ~8 minutes, and the last chapter used to be lost)
     fets.push({ day: sessio.day, minuts, talls: 0 });
   }
   return m;
-}
-
-export function minutsSessio(sessio, R, pausaConversa = 3) {
-  if (sessio.resum) return sessio.minutsActius || 0; // a session in short (the short code, C3)
-  let seg = tempsActiu(sessio.rellotge, pausaConversa);
-  for (const d of sessio.done || []) {
-    if (!Number.isInteger(d.visible)) continue;
-    const r = R && R.get && R.get(d.resource);
-    seg += tempsActiu({ visible: d.visible, pauses: d.pauses }, (r && r.pausa) ?? 3);
-  }
-  return seg / 60;
 }
 
 /**
@@ -182,7 +173,12 @@ export function tancaSessio(model, sessio, minuts) {
   }
   const fets = m.temporada.fets;
   const i = fets.findIndex((c) => c.day === sessio.day);
-  const capitol = ja >= 0 ? { estat: "tall", n: ja + 1, de: t.capitols } : i >= 0 ? { estat: "nou", n: i + 1, de: t.capitols } : { estat: "no", n: fets.length + 1, de: t.capitols };
+  const capitol =
+    ja >= 0
+      ? { estat: "tall", n: ja + 1, de: t.capitols }
+      : i >= 0
+        ? { estat: "nou", n: i + 1, de: t.capitols }
+        : { estat: "no", n: fets.length + 1, de: t.capitols };
   if (m === model) m = copia(model);
   if (m.avui) m.avui.capitol = capitol;
   // the session's record keeps it too (the analyser's detailed CSV, step 6)
@@ -209,17 +205,19 @@ function fet(model, resource) {
   const des = (model.temporada && model.temporada.inici) || "";
   const totes = (model.sessions || []).filter((s) => s.day >= des).flatMap((s) => s.done || []);
   if (model.avui && !model.avui.fi) totes.push(...(model.avui.done || []));
-  // «No ho he pogut veure» does not count as seen (audit v38 B12)
+  // «No ho he pogut veure» does not count as seen
   for (let i = totes.length - 1; i >= 0; i--) if (!feta(totes[i])) totes.splice(i, 1);
   return totes.some((d) => d.resource === resource);
 }
 
 /**
  * The sets of questions done today (resources that return): 15 minutes → 1, 30 → 2, 45 → 3 (P5). A visit that brought
- * too few questions (`parcial`: «Amb tan pocs exercicis…») is not a set: its questions join the next visit (audit B1).
+ * too few questions (`parcial`: «Amb tan pocs exercicis…») is not a set: its questions join the next visit.
  */
 function tandesAvui(model, R) {
-  return ((model.avui && model.avui.done) || []).filter((d) => !d.parcial && R && R.get(d.resource) && R.get(d.resource).returns).length;
+  return ((model.avui && model.avui.done) || []).filter(
+    (d) => !d.parcial && R && R.get(d.resource) && R.get(d.resource).returns
+  ).length;
 }
 const limitTandes = (model) => Math.max(1, Math.floor(((model.avui && model.avui.minutes) || 15) / 15));
 
@@ -237,40 +235,64 @@ export const quedenTandes = (model, R) => tandesAvui(model, R) < limitTandes(mod
  *              the end of the season (step 5)
  * Sets of questions are limited by the minutes chosen today: one per 15 minutes (P5).
  */
-export function planifica(model, pas, escala, R) {
-  const t = model.temporada;
-  if (!t || !escala || !R) return null;
-  const n = nivellActual(model, escala);
-  const nivell = escala.nivells.find((l) => l.n === n);
-  const tanda = () => quedenTandes(model, R);
-  const pla = (id, nv, skills) => {
-    const r = R.get(id);
-    if (!r) return null;
-    return { resource: id, nivell: nv, skills: skills || r.skills, label: r.label || id, minutes: r.minutes, returns: !!r.returns, purpose: r.returns ? "practice" : "explain" };
-  };
-  if (pas === "resolucio" || pas === "reveure") {
+// What each step of the chapters' plan offers (a table, one function per step). Each gets
+// { model, t, escala, n, nivell, tanda, pla } and gives a plan, or null (nothing to offer at this step).
+const PASSOS = {
+  resolucio: ({ model, n, nivell, pla }) => {
     if (!nivell || !nivell.resolucio) return null;
-    if (pas === "resolucio" && (fet(model, nivell.resolucio) || nivell.skills.some((s) => model.skills[s] && (model.skills[s].ev || []).length))) return null;
+    if (fet(model, nivell.resolucio) || nivell.skills.some((s) => model.skills[s] && (model.skills[s].ev || []).length))
+      return null;
     return pla(nivell.resolucio, n, nivell.skills);
-  }
-  if (pas === "practica") return nivell && nivell.practica && tanda() ? pla(nivell.practica, n, nivell.skills) : null;
-  if (pas === "seguent") {
+  },
+  reveure: ({ n, nivell, pla }) => (nivell && nivell.resolucio ? pla(nivell.resolucio, n, nivell.skills) : null),
+  practica: ({ n, nivell, tanda, pla }) =>
+    nivell && nivell.practica && tanda() ? pla(nivell.practica, n, nivell.skills) : null,
+  seguent: ({ escala, n, tanda, pla }) => {
     const l2 = escala.nivells.find((l) => l.n === n + 1);
     return l2 && l2.practica && tanda() ? pla(l2.practica, n + 1, l2.skills) : null;
-  }
-  if (pas === "final") {
-    // the season's last chapter, or every level already mastered (P11): the level test again (B2), once
+  },
+  // the season's last chapter, or every level already mastered (P11): the level test again (B2), once
+  final: ({ model, t, escala, n, pla }) => {
     const c = capitolDe(t, (model.avui && model.avui.day) || t.inici);
     const darrer = t.capitols && c && c.n >= t.capitols && t.fets.length >= t.capitols - 1;
     if (t.provaFinal || !escala.prova || !(darrer || n > maxim(escala))) return null;
     return pla(escala.prova, n);
-  }
-  if (pas === "consolida") {
+  },
+  consolida: ({ model, escala, n, tanda, pla }) => {
     const c = escala.consolida;
-    if (!c || n < c.desDe || ((model.avui && model.avui.minutes) || 0) < c.minuts || fet(model, c.recurs) || !tanda()) return null;
+    if (!c || n < c.desDe || ((model.avui && model.avui.minutes) || 0) < c.minuts || fet(model, c.recurs) || !tanda())
+      return null;
     return pla(c.recurs, n);
-  }
-  throw new Error(`temporada: pas desconegut ${pas}`);
+  },
+};
+
+export function planifica(model, pas, escala, R) {
+  const t = model.temporada;
+  if (!t || !escala || !R) return null;
+  if (!Object.hasOwn(PASSOS, pas)) throw new Error(`temporada: pas desconegut ${pas}`);
+  const n = nivellActual(model, escala);
+  const pla = (id, nv, skills) => {
+    const r = R.get(id);
+    if (!r) return null;
+    return {
+      resource: id,
+      nivell: nv,
+      skills: skills || r.skills,
+      label: r.label || id,
+      minutes: r.minutes,
+      returns: !!r.returns,
+      purpose: r.returns ? "practice" : "explain",
+    };
+  };
+  return PASSOS[pas]({
+    model,
+    t,
+    escala,
+    n,
+    nivell: escala.nivells.find((l) => l.n === n),
+    tanda: () => quedenTandes(model, R),
+    pla,
+  });
 }
 
 export function novetats(t, escala) {
@@ -287,20 +309,13 @@ export function repren(model, day) {
 }
 
 // Days between two "YYYY-MM-DD", by the civil calendar of exits.js (the engine never uses the clock's objects).
-const dies = (a, b) => numero(b) - numero(a);
+const dies = entre;
 
 export function aturada(t, day) {
   if (!t) return false;
   let darrer = t.fets.length ? t.fets[t.fets.length - 1].day : (t.zero && t.zero.day) || t.inici;
   if (t.represa && t.represa > darrer) darrer = t.represa; // «Continuem» after a stop: the days count from then
   return dies(darrer, day) >= DIES_ATURADA;
-}
-
-/** The school year of a day: from September on, the new one. */
-export function cursEscolarDe(day) {
-  const y = +day.slice(0, 4);
-  const a = +day.slice(5, 7) >= 9 ? y : y - 1;
-  return `${a}-${String((a + 1) % 100).padStart(2, "0")}`;
 }
 
 export function fixaFinal(model, nivell) {

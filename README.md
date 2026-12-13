@@ -4,8 +4,8 @@ A guide for students to all the Step Quiz resources for practising Mathematics (
 
 **Status:** the first day works end to end on [`index.html`](index.html), published at
 [guia.step-quiz.net](https://guia.step-quiz.net) (not yet announced to students).
-The sibling sites will send their results back with «Torna a la Maryam» (Maryam's side is ready; theirs comes
-next); until then, the student says how each activity went. The design is in
+The sibling sites (step-quiz.net, repas) send their results back with «Torna a la Maryam»; for the others (the
+book, the calculator) the student says how each activity went. The design is in
 [`ARCHITECTURE.md`](ARCHITECTURE.md); the skill graph in [`content/skills.json`](content/skills.json); the first-day
 conversation in [`content/dialogs/primer-dia.json`](content/dialogs/primer-dia.json); a clickable mock for reviewing
 it in [`prototip/maqueta.html`](prototip/maqueta.html) (rebuild it with `python3 prototip/construeix.py`, which needs
@@ -38,5 +38,8 @@ catalog, the screen (texts, views, versions), the resource catalog `content/reso
 `content/dialogs/` (schema, every turn reachable, every path ends, skills and error
 codes exist, the conversation never leaves the prerequisites of its top skills) and the mock (its embedded copy of
 the conversation and its map are up to date) and the engine in `js/engine/` (pure; every path of the conversation
-walked to the end) and `js/io/` (the continuation code survives a round trip for 400 simulated students and
-catches every one-character typo; the browser memory never fails).
+walked to the end), `js/io/` (the continuation code survives a round trip for 400 simulated students; the browser
+memory never loses what it cannot read; which returns count), the analyser, the achievements, the seasons and
+chapters, the days, and that no served file changed without a new version (`tests/versions.js`). The browser suites
+(Playwright, by hand: `tests/navegador/`) walk the page itself; see `HANDOUT.md`. Lint and format: `npm run lint`,
+`npm run format` (dev-only, through npx). A new version: `node scripts/bump.mjs`.

@@ -42,7 +42,9 @@ const fi = (d, ms) => setTimeout(() => d.remove(), ms);
 
 const JOCS = {
   escenari(capa, W, H) {
-    const n = R(2, 5), dir = Math.random() < 0.5 ? 1 : -1, col = ["#FF7AB8", "#A78BFA", "#FFD23F", "#56C7F2", "#7CF5D3"];
+    const n = R(2, 5),
+      dir = Math.random() < 0.5 ? 1 : -1,
+      col = ["#FF7AB8", "#A78BFA", "#FFD23F", "#56C7F2", "#7CF5D3"];
     for (let i = 0; i < n; i++) {
       const d = posa(capa, SVG.nota(col[i % 5]), W * (0.45 + 0.4 * Math.random()), H);
       d.animate(
@@ -59,11 +61,21 @@ const JOCS = {
   },
   cinema(capa, W, H) {
     const pot = posa(capa, SVG.pot, W - 230, H - 70);
-    pot.animate([{ opacity: 0, transform: "translateY(20px)" }, { opacity: 1, transform: "none", offset: 0.12 }, { opacity: 1, offset: 0.85 }, { opacity: 0 }], { duration: 2600, fill: "both" });
+    pot.animate(
+      [
+        { opacity: 0, transform: "translateY(20px)" },
+        { opacity: 1, transform: "none", offset: 0.12 },
+        { opacity: 1, offset: 0.85 },
+        { opacity: 0 },
+      ],
+      { duration: 2600, fill: "both" }
+    );
     fi(pot, 2700);
     const k = R(3, 5);
     for (let i = 0; i < k; i++) {
-      const c = posa(capa, SVG.crispeta, W - 210 + R(-6, 14), H - 74), dx = R(-70, 60), up = R(60, 110);
+      const c = posa(capa, SVG.crispeta, W - 210 + R(-6, 14), H - 74),
+        dx = R(-70, 60),
+        up = R(60, 110);
       c.animate(
         [
           { transform: "translate(0,0) rotate(0)", opacity: 0 },
@@ -79,8 +91,14 @@ const JOCS = {
   magia(capa, W, H) {
     const n = R(4, 7);
     for (let i = 0; i < n; i++) {
-      const t = i / (n - 1), s = i === Math.floor(n / 2) ? 30 : 22;
-      const d = posa(capa, SVG.guspira(i % 2 ? "#FFD23F" : "#A78BFA", s), W * (0.45 + 0.45 * t), H * 0.55 - Math.sin(t * Math.PI) * H * 0.35);
+      const t = i / (n - 1),
+        s = i === Math.floor(n / 2) ? 30 : 22;
+      const d = posa(
+        capa,
+        SVG.guspira(i % 2 ? "#FFD23F" : "#A78BFA", s),
+        W * (0.45 + 0.45 * t),
+        H * 0.55 - Math.sin(t * Math.PI) * H * 0.35
+      );
       d.animate(
         [
           { transform: "scale(0) rotate(0)", opacity: 0 },
@@ -108,7 +126,8 @@ const JOCS = {
   },
   esports(capa, W) {
     // hangs from the top edge, swings like a pendulum that slows down, then a little shine
-    const eio = "ease-in-out", x = Math.max(10, W - 190);
+    const eio = "ease-in-out",
+      x = Math.max(10, W - 190);
     const m = posa(capa, SVG.medalla, x, 0);
     m.style.transformOrigin = "30px 0";
     m.animate(
@@ -139,17 +158,28 @@ const JOCS = {
     fi(g, 3100);
   },
   manga(capa, W, H) {
-    const mot = Math.random() < 0.5 ? "SUGOI!" : "YATTA!", cx = Math.max(150, W - 240), cy = H / 2;
+    const mot = Math.random() < 0.5 ? "SUGOI!" : "YATTA!",
+      cx = Math.max(150, W - 240),
+      cy = H / 2;
     let rays = "";
     for (let r = 0; r < 28; r++) {
-      const a = (r / 28) * Math.PI * 2 + Math.random() * 0.08, a2 = a + 0.035, r1 = 46 + Math.random() * 14, r2 = 170;
+      const a = (r / 28) * Math.PI * 2 + Math.random() * 0.08,
+        a2 = a + 0.035,
+        r1 = 46 + Math.random() * 14,
+        r2 = 170;
       const p = (ang, rad) => `${(170 + Math.cos(ang) * rad).toFixed(1)} ${(100 + Math.sin(ang) * rad).toFixed(1)}`;
       rays += `<path d="M${p(a, r1)}L${p(a, r2)}L${p(a2, r2)}z"/>`;
     }
-    const lin = posa(capa, `<svg width="340" height="200" viewBox="0 0 340 200" aria-hidden="true"><g fill="#111" opacity=".85">${rays}</g></svg>`, cx - 170, cy - 100);
+    const lin = posa(
+      capa,
+      `<svg width="340" height="200" viewBox="0 0 340 200" aria-hidden="true"><g fill="#111" opacity=".85">${rays}</g></svg>`,
+      cx - 170,
+      cy - 100
+    );
     let est = "";
     for (let q = 0; q < 20; q++) {
-      const a = (q / 20) * Math.PI * 2, rr = q % 2 ? 44 : 58;
+      const a = (q / 20) * Math.PI * 2,
+        rr = q % 2 ? 44 : 58;
       est += `${q ? "L" : "M"}${(80 + Math.cos(a) * rr * 1.35).toFixed(1)} ${(60 + Math.sin(a) * rr * 0.85).toFixed(1)}`;
     }
     const glob = posa(
@@ -158,7 +188,15 @@ const JOCS = {
       cx - 80,
       cy - 60
     );
-    lin.animate([{ transform: "scale(.7)", opacity: 0 }, { transform: "scale(1)", opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.75 }, { transform: "scale(1.08)", opacity: 0 }], { duration: 2300, easing: "ease-out", fill: "both" });
+    lin.animate(
+      [
+        { transform: "scale(.7)", opacity: 0 },
+        { transform: "scale(1)", opacity: 1, offset: 0.15 },
+        { opacity: 1, offset: 0.75 },
+        { transform: "scale(1.08)", opacity: 0 },
+      ],
+      { duration: 2300, easing: "ease-out", fill: "both" }
+    );
     glob.animate(
       [
         { transform: "scale(0) rotate(-12deg)", opacity: 0 },
@@ -188,12 +226,20 @@ const JOCS = {
         ],
         { duration: 1800, delay: i * 260, easing: "ease-out", fill: "both" }
       );
-      d.querySelector("svg").animate([{ transform: "scaleX(1)" }, { transform: "scaleX(.15)" }, { transform: "scaleX(1)" }, { transform: "scaleX(.15)" }, { transform: "scaleX(1)" }], { duration: 1000, delay: i * 260, iterations: 2 });
+      d.querySelector("svg").animate(
+        [
+          { transform: "scaleX(1)" },
+          { transform: "scaleX(.15)" },
+          { transform: "scaleX(1)" },
+          { transform: "scaleX(.15)" },
+          { transform: "scaleX(1)" },
+        ],
+        { duration: 1000, delay: i * 260, iterations: 2 }
+      );
       fi(d, 1900 + n * 260);
     }
   },
 };
-
 
 export function festa(capa, estetica) {
   if (!capa || typeof capa.animate !== "function") return false;

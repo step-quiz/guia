@@ -167,7 +167,7 @@ with sync_playwright() as p:
         ok("barra: cap error", not errs, "; ".join(errs))
         ctx.close()
     # 10. A session begun yesterday and finished today (version 39, audit v38 B1): the end screen, with the code
-    m = model(); m["avui"]["day"] = dia(-1)
+    m = model(); m["avui"]["day"] = dia(-1); m["avui"]["inici"] = int(datetime.datetime.now().timestamp() * 1000) - 20 * 60000  # across midnight, working
     ctx, pg, errs = obre(b, m)
     acaba(pg)
     ok("sessió d'ahir acabada avui: pantalla final amb el codi", pg.is_visible("#copia") and "Hola de nou" not in pg.text_content("#missatge"), pg.text_content("#missatge")[:80])
@@ -179,7 +179,7 @@ with sync_playwright() as p:
     ctx.add_init_script(f"if (!sessionStorage.getItem('x')) {{ sessionStorage.setItem('x','1'); localStorage.setItem('guia:v1', {json.dumps(json.dumps(m))}); }}")
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(BASE); pg.wait_for_selector("#torn [data-acc=tincCodi]"); pg.wait_for_timeout(2000)
-    vell = pg.evaluate("""async () => { const v = document.querySelector('script[src*="app.js"]').src.split('?')[1];
+    vell = pg.evaluate("""async () => { const v = document.querySelector('script[src*="main.js"]').src.split('?')[1];
       const C = await import('/js/io/codiric.js?' + v); const M = await import('/js/engine/model.js?' + v);
       const m = M.nouModel(); m.nSessions = 2; m.sessions = [{ day: '2026-11-09', minutes: 15, done: [] }];
       return C.codificaRic(m); }""")
@@ -196,6 +196,15 @@ with sync_playwright() as p:
     ok("codi més antic, «Sí»: el fa servir", json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["nSessions"] == 2)
     ok("codi més antic: cap error", not errs, "; ".join(errs))
     ctx.close()
+    # A conversation left halfway yesterday (audit v39 D1): closed on its own day; today starts with «Hola de nou!»
+    m = model(); m["avui"]["day"] = dia(-1); m["avui"]["inici"] = 1000; m["avui"]["rellotge"] = {"visible": 900, "pauses": []}
+    ctx, pg, errs = obre(b, m)
+    desat = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
+    ok("conversa d'ahir a mitges: es tanca al seu dia", desat.get("convo") is None and desat["nSessions"] == 2 and desat["sessions"][-1]["day"] == dia(-1)
+       and desat["sessions"][-1]["fi"] == 1000 + 900000, json.dumps(desat["sessions"][-1])[:120])
+    ok("conversa d'ahir a mitges: avui, «Hola de nou!»", "Hola de nou" in pg.text_content("#missatge"), pg.text_content("#missatge")[:80])
+    ok("conversa d'ahir a mitges: cap error", not errs, "; ".join(errs))
+    ctx.close()
     # 12–13. By the sessions themselves, not their number (version 42, audit v39 B4). This computer: one session that
     # began at 111. A code with one session that began at 222 (another computer): it asks, with its own words. A code
     # with the session 111 and one more: it simply replaces this computer's work (nothing is lost).
@@ -205,7 +214,7 @@ with sync_playwright() as p:
         ctx.add_init_script(f"if (!sessionStorage.getItem('x')) {{ sessionStorage.setItem('x','1'); localStorage.setItem('guia:v1', {json.dumps(json.dumps(m))}); }}")
         pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         pg.goto(BASE); pg.wait_for_selector("#torn [data-acc=tincCodi]"); pg.wait_for_timeout(2000)
-        codi = pg.evaluate("""async (inicis) => { const v = document.querySelector('script[src*="app.js"]').src.split('?')[1];
+        codi = pg.evaluate("""async (inicis) => { const v = document.querySelector('script[src*="main.js"]').src.split('?')[1];
           const C = await import('/js/io/codiric.js?' + v); const M = await import('/js/engine/model.js?' + v);
           const m = M.nouModel(); m.nSessions = inicis.length; m.sessions = inicis.map((inici) => ({ day: '2026-11-09', inici, minutes: 15, done: [] }));
           return C.codificaRic(m); }""", inicis)

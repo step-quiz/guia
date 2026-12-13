@@ -9,14 +9,14 @@
  *        codiAntic {codi, local, diferent}: the last day of the code typed and of this computer's work, when the code
  *        lacks work done here (diferent: it also has work this computer lacks: another computer's)
  *        benvinguda {dema, capitol}: capitol = the next session is a chapter (then «we will do the first-day talk again»
- *        is not true and is left out: audit B2)
+ *        is not true and is left out)
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
- * Texts of the dialog go through html() (marks, escaping); templates through tx() (escaped, {vars} filled).
+ * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=45";
-import { T } from "../voice/templates.ca.js?v=45";
-import { ESTETIQUES } from "./estetiques.js?v=45";
-import { TIPUS } from "../engine/exits.js?v=45";
+import { esc, html, omple } from "../voice/narrator.js?v=46";
+import { T } from "../voice/templates.ca.js?v=46";
+import { ESTETIQUES } from "./estetiques.js?v=46";
+import { TIPUS } from "../engine/exits.js?v=46";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -47,12 +47,12 @@ const enrere = (v) => (v.enrere ? boto("enrere", tx("enrere"), { cls: "enllac" }
 
 // rel="opener": the activity's tab must be able to hand its result back to this tab (postMessage, TODO C). Only
 // those that return something get it: the book, the calculator… never post, so they get no handle on this tab
-// (rel="noopener"; audit v39 D5).
+// (rel="noopener").
 const obre = (acc, href, text, returns) =>
   `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}" target="_blank" rel="${returns === false ? "noopener" : "opener"}">` +
   `${text} <span aria-hidden="true">↗</span><span class="sr"> ${tx("pestanyaNova")}</span></a>`;
 
-// The code (version 2, js/io/codiric.js) is long and never shown (decision A1): only «Copia el codi». It is made
+// The code is long and never shown (decision A1): only «Copia el codi». It is made
 // after the view is drawn (it takes a few ms); js/app.js fills #codi and enables the button. #codi becomes visible
 // only if the browser refuses to copy, so that the student can select it and copy it by hand.
 const codi = () =>
@@ -67,8 +67,9 @@ function evolucio(v) {
   const [id, cls, icones] = ESTETIQUES.find(([e]) => e === v.estetica) || ESTETIQUES[0];
   const { aconseguits, objectiu } = v.exits;
   const icona = (tipus) => icones[TIPUS.indexOf(tipus)];
-  const ic = (tipus) => `<span class="ic" aria-hidden="true">${id === "manga" ? `<span class="b">${icona(tipus)}</span>` : icona(tipus)}</span>`;
-  // tx(): the template escaped, then its {vars} filled (omple escapes them): already HTML, not escaped again
+  const ic = (tipus) =>
+    `<span class="ic" aria-hidden="true">${id === "manga" ? `<span class="b">${icona(tipus)}</span>` : icona(tipus)}</span>`;
+  // tx: the template escaped, then its {vars} filled (omple escapes them): already HTML, not escaped again
   const det = (a) => {
     if (a.tipus === "forca") return a.n ? tx("exForcaAra", { n: a.n }) : tx("exForcaRecord", { n: a.record });
     if (a.tipus === "victoria") return tx("exVictoria", { n: a.n });
@@ -76,14 +77,16 @@ function evolucio(v) {
     if (a.tipus === "esforc") return tx("exEsforc", { min: a.min, max: a.max });
     return "";
   };
-  const item = (a) => `<li>${ic(a.tipus)}<div><p class="nom">${esc(T["ex_" + a.tipus])}</p><p class="det">${det(a)}</p></div></li>`;
+  const item = (a) =>
+    `<li>${ic(a.tipus)}<div><p class="nom">${esc(T["ex_" + a.tipus])}</p><p class="det">${det(a)}</p></div></li>`;
   const pct = Math.round((100 * objectiu.fet) / objectiu.total);
   const cami =
     `<li class="cami">${ic("objectiu")}<div><p class="nom">${esc(T.ex_objectiu)}</p>` +
     `<p class="det">${tx("exObjectiu", { t: objectiu.total })}</p>` +
     `<p class="det prog">${tx("exProgres", { fet: objectiu.fet, t: objectiu.total })}</p>` +
     `<div class="barra" role="img" aria-label="${pct}%"><i style="--fet:${pct}%"></i></div></div></li>`;
-  const titol = id === "videojocs" ? "&gt; " + esc(T.exTitol) : id === "manga" ? esc(T.exTitol.toUpperCase()) : esc(T.exTitol);
+  const titol =
+    id === "videojocs" ? "&gt; " + esc(T.exTitol) : id === "manga" ? esc(T.exTitol.toUpperCase()) : esc(T.exTitol);
   const sub = T["sub_" + id] ? tx("sub_" + id, { n: aconseguits.length, curs: v.curs || "" }) : "";
   return (
     `<section class="ex ${cls}" aria-labelledby="ex-titol"><header><h2 class="tt" id="ex-titol">${titol}</h2>` +
@@ -123,8 +126,12 @@ export function vistaHTML(v) {
         enllacos(enrere(v))
       );
     case "final":
-      // the end of the session: the code, then «see your achievements» first (David, 2026-12-11) and «another session»
-      return missatge(html(v.text)) + codi() + `<div class="opcions">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>`;
+      // the end of the session: the code, then «see your achievements» first and «another session»
+      return (
+        missatge(html(v.text)) +
+        codi() +
+        `<div class="opcions">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>`
+      );
     case "codi":
       return codi() + `<div class="opcions">${boto("torna", tx("torna"))}</div>`;
     case "exits":
@@ -141,18 +148,32 @@ export function vistaHTML(v) {
       );
     case "benvinguda":
       return (
-        missatge(tx("holaDeNou") + (v.dema ? "<br>" + tx("quedat", { dema: v.dema }) : "") + (v.capitol ? "" : "<br>" + tx("aprenent"))) +
+        missatge(
+          tx("holaDeNou") +
+            (v.dema ? "<br>" + tx("quedat", { dema: v.dema }) : "") +
+            (v.capitol ? "" : "<br>" + tx("aprenent"))
+        ) +
         `<div class="opcions">${boto("comencem", tx("comencem"))}</div>` +
         enllacos(boto("tincCodi", tx("tincCodi"), { cls: "enllac" }), boto("deNou", tx("noSocJo"), { cls: "enllac" }))
       );
     case "altra":
-      return missatge(v.retorn ? tx("altraRetorn") : tx("altra")) + `<div class="opcions">${boto("continuaAqui", tx("continuaAqui"))}</div>`;
+      return (
+        missatge(v.retorn ? tx("altraRetorn") : tx("altra")) +
+        `<div class="opcions">${boto("continuaAqui", tx("continuaAqui"))}</div>`
+      );
     case "segur":
-      return missatge(tx("segur")) + `<div class="opcions">${boto("confirma", tx("siDeNou"))}${boto("torna", tx("no"))}</div>`;
+      return (
+        missatge(tx("segur")) +
+        `<div class="opcions">${boto("confirma", tx("siDeNou"))}${boto("torna", tx("no"))}</div>`
+      );
     case "codiAntic": {
-      const dia = (d) => (typeof d === "string" && d.length === 10 ? `${+d.slice(8, 10)}/${+d.slice(5, 7)}/${d.slice(0, 4)}` : "—");
+      const dia = (d) =>
+        typeof d === "string" && d.length === 10 ? `${+d.slice(8, 10)}/${+d.slice(5, 7)}/${d.slice(0, 4)}` : "—";
       const dies = { codi: dia(v.codi), local: dia(v.local) };
-      return missatge(v.diferent ? tx("codiDiferent", dies) : tx("codiAntic", dies)) + `<div class="opcions">${boto("usaCodi", tx("usaCodi"))}${boto("torna", tx("no"))}</div>`;
+      return (
+        missatge(v.diferent ? tx("codiDiferent", dies) : tx("codiAntic", dies)) +
+        `<div class="opcions">${boto("usaCodi", tx("usaCodi"))}${boto("torna", tx("no"))}</div>`
+      );
     }
     default:
       throw new Error(`pantalla: vista desconeguda ${v.tipus}`);

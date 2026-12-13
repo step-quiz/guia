@@ -17,13 +17,16 @@ export const T = {
   antic: "Aquest navegador és massa antic per parlar amb la Maryam. Prova-ho amb un altre navegador actualitzat.",
   senseJs: "Per parlar amb la Maryam cal que el navegador tingui el JavaScript activat.",
   errorCarrega: "No he pogut carregar la conversa. Torna-ho a provar d'aquí a una estona.",
-  // the notices of page version 44 (audit v39 B6, B8): to review with David
-  // a result that came back and does not count (page version 45, audit v39 B5): to review with David
-  retornIgnorat: "Aquest resultat no l'he pogut apuntar: ja el tenia, o és d'una altra activitat. Si no és a la conversa, torna a fer l'activitat des d'aquí.",
-  memoriaTrencada: "No he pogut llegir la feina que tenia guardada en aquest navegador. N'he fet una còpia i comencem de nou; si tens el codi, el pots fer servir per continuar.",
-  memoriaNova: "Aquest navegador té la feina guardada per una versió més nova de la Maryam. Torna a carregar la pàgina; mentrestant, el que facis avui no es guardarà.",
-  senseCodi: "Aquest navegador és massa antic per fer el codi per continuar en un altre ordinador. La feina es guarda aquí igualment; per tenir el codi, actualitza'l o fes servir un altre navegador.",
-  senseMemoria: "Aquest navegador no em deixa guardar res: quan tanquis la pàgina, ho oblidaré. Apunta't el codi que et donaré al final.",
+  retornIgnorat:
+    "Aquest resultat no l'he pogut apuntar: ja el tenia, o és d'una altra activitat. Si no és a la conversa, torna a fer l'activitat des d'aquí.",
+  memoriaTrencada:
+    "No he pogut llegir la feina que tenia guardada en aquest navegador. N'he fet una còpia i comencem de nou; si tens el codi, el pots fer servir per continuar.",
+  memoriaNova:
+    "Aquest navegador té la feina guardada per una versió més nova de la Maryam. Torna a carregar la pàgina; mentrestant, el que facis avui no es guardarà.",
+  senseCodi:
+    "Aquest navegador és massa antic per fer el codi per continuar en un altre ordinador. La feina es guarda aquí igualment; per tenir el codi, actualitza'l o fes servir un altre navegador.",
+  senseMemoria:
+    "Aquest navegador no em deixa guardar res: quan tanquis la pàgina, ho oblidaré. Apunta't el codi que et donaré al final.",
   enrere: "← Enrere",
   elMeuCodi: "El meu codi",
   deNou: "Començar de nou",
@@ -35,7 +38,7 @@ export const T = {
   triaColor: "Tria el color de la pàgina",
   // «La meva evolució», the achievements (js/engine/exits.js; the look: js/ui/estetiques.js). David, 2026-12-11.
   elsMeusExits: "Els meus èxits",
-  // the footer menu (David, 2026-12-11): ☰, two groups
+  // the footer menu: ☰, two groups
   menu: "Menú",
   grupFeina: "La meva feina",
   grupAparenca: "Aparença",
@@ -45,12 +48,12 @@ export const T = {
   triaParaules: "Tria amb quines paraules en parlem",
   paraules_serie: "Sèrie: temporada i capítol",
   paraules_simple: "Senzilles: tema i sessió",
-  // The season and its chapter, above Maryam's words (page version 30), in either vocabulary
+  // The season and its chapter, above Maryam's words, in either vocabulary
   capitolSerie: "Temporada {t} · {tema} · Capítol {n} de {de}",
   capitolSerieZero: "Temporada {t} · {tema} · Capítol 0",
   capitolSimple: "{tema} · Sessió {n} de {de}",
   capitolSimpleZero: "{tema} · Comencem",
-  // The session's progress bar, top right (David, 2026-12-12, version 35): active minutes of the minutes chosen
+  // The session's progress bar, top right: active minutes of the minutes chosen
   progres: "{n} de {de} min",
   progresEtiqueta: "Temps de feina d'avui",
   progresMarca: "A partir d'aquí, la sessió ja compta com a capítol",
@@ -59,8 +62,10 @@ export const T = {
   fetNouSimple: "Avui has fet la \\bsessió {n} de {de}\\b.",
   fetTallSerie: "Aquesta sessió és el \\bdirector's cut\\b del capítol {n}: els minuts se sumen al capítol d'avui.",
   fetTallSimple: "Aquests minuts se sumen a la sessió d'avui.",
-  fetNoSerie: "Avui no compta com a capítol: calen 15 minuts i una activitat acabada. Tot el que has fet queda apuntat.",
-  fetNoSimple: "Avui no compta com a sessió: calen 15 minuts i una activitat acabada. Tot el que has fet queda apuntat.",
+  fetNoSerie:
+    "Avui no compta com a capítol: calen 15 minuts i una activitat acabada. Tot el que has fet queda apuntat.",
+  fetNoSimple:
+    "Avui no compta com a sessió: calen 15 minuts i una activitat acabada. Tot el que has fet queda apuntat.",
   exTitol: "La meva evolució",
   exMissatge: "Aquí tens tot el que ja has aconseguit",
   ex_forca: "Força",
@@ -76,18 +81,34 @@ export const T = {
   exObjectiu: "Aconseguir {t} dies seguits",
   exProgres: "{fet} de {t}",
   exBuit: "Aquí veuràs tot el que has aconseguit",
-  est_escenari: "Escenari", est_cinema: "Cinema èpic", est_magia: "Escola de màgia",
-  est_esports: "Esports", est_manga: "Manga", est_videojocs: "Videojocs",
+  est_escenari: "Escenari",
+  est_cinema: "Cinema èpic",
+  est_magia: "Escola de màgia",
+  est_esports: "Esports",
+  est_manga: "Manga",
+  est_videojocs: "Videojocs",
   sub_escenari: "Mates en directe · Els hits",
   sub_cinema: "La teva història èpica · Capítols",
   sub_magia: "Poders · habilitats",
-  sub_esports: "CURS · · · {curs}", // «TEMPORADA» is the season of the series now (David, 2026-12-11, A1)
+  sub_esports: "CURS · · · {curs}", // «TEMPORADA» is the season of the series now
   // (manga has no subtitle: David left it empty)
   sub_videojocs: "NIVELL {n}",
-  color_violeta: "Violeta", color_lila: "Lila", color_fucsia: "Fúcsia", color_rosa: "Rosa",
-  color_vermell: "Vermell", color_granat: "Granat", color_taronja: "Taronja", color_marro: "Marró",
-  color_mostassa: "Mostassa", color_oliva: "Oliva", color_verd: "Verd", color_maragda: "Maragda",
-  color_turquesa: "Turquesa", color_cian: "Cian", color_indi: "Indi", color_pissarra: "Pissarra",
+  color_violeta: "Violeta",
+  color_lila: "Lila",
+  color_fucsia: "Fúcsia",
+  color_rosa: "Rosa",
+  color_vermell: "Vermell",
+  color_granat: "Granat",
+  color_taronja: "Taronja",
+  color_marro: "Marró",
+  color_mostassa: "Mostassa",
+  color_oliva: "Oliva",
+  color_verd: "Verd",
+  color_maragda: "Maragda",
+  color_turquesa: "Turquesa",
+  color_cian: "Cian",
+  color_indi: "Indi",
+  color_pissarra: "Pissarra",
 
   // A sibling activity
   somHi: "Som-hi",
@@ -115,7 +136,7 @@ export const T = {
   copia: "Copia el codi",
   copiat: "Codi copiat",
   noCopiat: "No l'he pogut copiar: selecciona'l i copia'l tu.",
-  // The final screen: one more short session the same day (David, 2026-12-11)
+  // The final screen: one more short session the same day
   unaMicaMes: "Vull fer una altra sessió",
   veureExits: "Mira els teus èxits",
   torna: "Torna",
@@ -129,18 +150,22 @@ export const T = {
   // Coming back
   holaDeNou: "Hola de nou!",
   quedat: "L'últim dia vam quedar que la propera sessió treballaríem {dema}.",
-  aprenent: "Encara estic aprenent a preparar les sessions següents. De moment, podem tornar a fer la conversa del primer dia.",
+  aprenent:
+    "Encara estic aprenent a preparar les sessions següents. De moment, podem tornar a fer la conversa del primer dia.",
   comencem: "D'acord, comencem",
   noSocJo: "No sóc jo: vull començar de zero",
 
   // Starting again
-  segur: "Segur que vols començar de nou? S'esborrarà el que la Maryam sap de tu en aquest ordinador. Si tens el teu codi, ho podràs recuperar.",
+  segur:
+    "Segur que vols començar de nou? S'esborrarà el que la Maryam sap de tu en aquest ordinador. Si tens el teu codi, ho podràs recuperar.",
   siDeNou: "Sí, comença de nou",
   no: "No",
 
-  // A code older than what this computer keeps (page version 39, audit v38): replacing would lose the newer work
-  codiAntic: "Aquest codi és d'abans: arriba fins al {codi}, i aquí tinc el que has fet fins al {local}. Si el fas servir, perdràs el que vas fer després.",
-  // the code has work this computer lacks and lacks some of this computer's (version 42, audit v39 B4): to review
-  codiDiferent: "Aquest codi no té tota la feina que has fet en aquest ordinador: aquí n'hi ha fins al {local}. Si el fas servir, perdràs la que el codi no té.",
+  // A code older than what this computer keeps: replacing would lose the newer work
+  codiAntic:
+    "Aquest codi és d'abans: arriba fins al {codi}, i aquí tinc el que has fet fins al {local}. Si el fas servir, perdràs el que vas fer després.",
+  // the code has work this computer lacks and lacks some of this computer's: to review
+  codiDiferent:
+    "Aquest codi no té tota la feina que has fet en aquest ordinador: aquí n'hi ha fins al {local}. Si el fas servir, perdràs la que el codi no té.",
   usaCodi: "Sí, fes servir el codi",
 };

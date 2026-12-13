@@ -1,0 +1,12 @@
+{
+  "name": "guia",
+  "private": true,
+  "description": "Mates-PRO (Maryam): a no-build static site. No runtime dependencies; the tools below are dev-only and run through npx, so nothing is ever installed for the site itself.",
+  "scripts": {
+    "test": "node tests/run-all.js",
+    "lint": "npx --yes eslint@9 .",
+    "format": "npx --yes prettier@3 --write .",
+    "format:check": "npx --yes prettier@3 --check .",
+    "bump": "node scripts/bump.mjs"
+  }
+}
