@@ -69,6 +69,21 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(`Tot correcte: ${skills.length} destreses, graf sense cicles, els ${recu.filter((b) => b.sentit !== "lectora").length} sabers de recu coberts; ${Object.keys(errs).length} codis d'error.`);
+// The school calendar (content/calendari.json) must be renewed every summer: past its last «fi», no day counts as a
+// school day (audit v39 B3). A loud warning from 60 days before; never a failure: the upload workflow discards a ZIP
+// whose tests fail, so a failure here would block every upload until the calendar is renewed (David, 2026-12-13).
+{
+  const cal = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "content", "calendari.json"), "utf8"));
+  const fins = (Array.isArray(cal) ? cal : cal.cursos || [cal]).map((c) => c.fi).filter(Boolean).sort();
+  const fi = fins[fins.length - 1];
+  const dies = fi ? Math.floor((Date.parse(fi + "T23:59:59Z") - Date.now()) / 86400000) : -1;
+  if (dies < 60)
+    console.warn(
+      "\n⚠⚠⚠ AVÍS: el calendari escolar (content/calendari.json) " +
+        (dies < 0 ? `es va acabar el ${fi}` : `s'acaba el ${fi} (d'aquí a ${dies} dies)`) +
+        ": cal afegir-hi el curs següent (HANDOUT.md, llista de cada estiu). ⚠⚠⚠\n"
+    );
+}
 require("./resources.js");
 require("./dialogs.js");
 require("./maqueta.js");

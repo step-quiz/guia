@@ -15,23 +15,23 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel } from "./engine/model.js?v=39";
-import * as C from "./engine/conversation.js?v=39";
-import { creaStore } from "./io/store.js?v=39";
-import { catalogue, descodifica } from "./io/codec.js?v=39";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=39";
-import { adreca, token } from "./io/launch.js?v=39";
-import { index, llegeix, tradueix } from "./io/retorn.js?v=39";
-import { creaRellotge, suma } from "./io/rellotge.js?v=39";
-import { vistaHTML } from "./ui/screen.js?v=39";
-import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=39";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=39";
-import { exits } from "./engine/exits.js?v=39";
-import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=39";
-import { festa } from "./ui/festa.js?v=39";
-import { T } from "./voice/templates.ca.js?v=39";
-import { omple } from "./voice/narrator.js?v=39";
-import { BETA, VERSIO } from "./versio.js?v=39";
+import { nouModel } from "./engine/model.js?v=40";
+import * as C from "./engine/conversation.js?v=40";
+import { creaStore } from "./io/store.js?v=40";
+import { catalogue, descodifica } from "./io/codec.js?v=40";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=40";
+import { adreca, token } from "./io/launch.js?v=40";
+import { index, llegeix, tradueix } from "./io/retorn.js?v=40";
+import { creaRellotge, suma } from "./io/rellotge.js?v=40";
+import { vistaHTML } from "./ui/screen.js?v=40";
+import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=40";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=40";
+import { exits } from "./engine/exits.js?v=40";
+import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=40";
+import { festa } from "./ui/festa.js?v=40";
+import { T } from "./voice/templates.ca.js?v=40";
+import { omple } from "./voice/narrator.js?v=40";
+import { BETA, VERSIO } from "./versio.js?v=40";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -406,6 +406,16 @@ function pinta(v, { focus = true } = {}) {
   arrel.toggleAttribute("data-mateixa", !!(quiVell && quiNou));
   arrel.classList.remove("marxa");
   arrel.replaceChildren(...nou.childNodes);
+  // While the options fade in, `clic` ignores them (`quiet`); a keyboard or screen-reader user could still reach and
+  // «press» them with no effect. So the controls are inert for that time too (audit v39 P1): not focusable, not
+  // clickable, not in the accessibility tree. Same set as the guard in `clic`: every [data-acc] of the turn but forms.
+  if (mou) {
+    const controls = [...arrel.querySelectorAll("[data-acc]:not(form)")];
+    for (const c of controls) c.inert = true;
+    setTimeout(() => {
+      for (const c of controls) c.inert = false;
+    }, ENTRA_OPCIONS);
+  }
   // An answer that appears under a still mouse is not «chosen»: no hover until the mouse moves (proposal of 2026-12-11)
   arrel.classList.add("quiet-hover");
   arrel.addEventListener("pointermove", () => arrel.classList.remove("quiet-hover"), { once: true });

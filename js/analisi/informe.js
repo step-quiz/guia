@@ -16,9 +16,9 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { tempsActiu } from "../engine/temps.js?v=39";
-import { exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=39";
-import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=39";
+import { tempsActiu } from "../engine/temps.js?v=40";
+import { exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=40";
+import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=40";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 

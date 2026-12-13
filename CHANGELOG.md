@@ -3,6 +3,33 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 40 (2026-12-13) — first fixes of the merged audit (`AUDIT-MERGED-v39.md`)
+
+- **P1**: `tests/navegador/capitols.py` failed 50/51 on «codi més antic, «Sí»: el fa servir». Not an app bug: the test
+  clicked 0.5 s after the turn was drawn, while `clic` still ignores the options (`ENTRA_OPCIONS` = 0.9 s); the «No»
+  check before it passed vacuously. Now 51/51, and «No» must also make the question go away.
+- **P1 (accessibility, David: yes)**: during those 0.9 s every control of the turn (`[data-acc]` but forms) is
+  `inert` (`pinta` in js/app.js): a keyboard or screen-reader user can no longer «press» an option with no effect.
+  Not with reduced motion (no wait there). Nothing visible changes. Playwright's clicks now wait for it by themselves.
+- **B3, part 3**: `node tests/run-all.js` prints a loud warning from 60 days before the last `fi` of
+  `content/calendari.json` (a warning, never a failure: David, 2026-12-13, because of the upload gate). Parts 1–2
+  (several courses, Monday–Friday fallback) come later. Yearly checklist in `HANDOUT.md` §0.
+- **P2 + P6a** (in `.github/workflows/unzip-upload.yml`, edited by David in GitHub's web UI): the tests run on every
+  uploaded ZIP; if they fail, nothing is kept and the run ends red, as for a broken ZIP; `actions/checkout` pinned by
+  commit SHA (v7.0.1).
+- Docs: this file gains version 39; `HANDOUT.md` §0 (state, the merged audit and its decisions, upload gate, summer
+  checklist); `TODO-v39.md` items 1–2 done; `AUDIT-MERGED-v39.md` added, with every decision recorded.
+
+## Version 39 (2026-12-12) — fixes from the second code audit (`AUDIT-v38.md`)
+
+- Fixes AUDIT-v38 points B1 (session resumed on a later day), B2 (last chapter), B3 (partial returns), B5 (level 6
+  without `resolucio`), B6 (watchdog vs. slow load), B7 (season attribution in the analyser), B8 (`superada` inputs),
+  B10 (analyser robustness), B11 (re-entrancy) and B12 (`answer: "no"`). Not done: B4 (calendar) and B9 (unreadable
+  saved model), now B3 and B6 of `AUDIT-MERGED-v39.md`.
+- An older continuation code no longer replaces newer local progress without asking (`T.codiAntic`, `T.usaCodi`).
+- New student texts to review: `malament`, `reveure` (content/dialogs/capitol.json), `T.codiAntic`, `T.usaCodi`.
+- Written up on 2026-12-13 from `TODO-v39.md`: no CHANGELOG entry had been made with the version.
+
 ## Version 38 (2026-12-12) — fixes from the code audit (`AUDIT-v37.md`)
 
 - **B1** (severe): in a 15-minute chapter, «Sí, en faig més» after a repàs worksheet with too few questions said «Ja

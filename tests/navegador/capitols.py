@@ -186,11 +186,13 @@ with sync_playwright() as p:
     pg.click("#torn [data-acc=tincCodi]"); pg.wait_for_selector("#entrada"); pg.fill("#entrada", vell); pg.click("form.entra button[type=submit]")
     pg.wait_for_selector("[data-acc=usaCodi]"); pg.wait_for_timeout(500)
     ok("codi més antic: pregunta abans", "9/11/2026" in pg.text_content("#missatge") and "perdràs" in pg.text_content("#missatge"), pg.text_content("#missatge")[:140])
+    # The options are inert while they fade in (0.9 s, audit v39 P1): Playwright's click waits for them by itself.
     pg.click("#torn [data-acc=torna]"); pg.wait_for_timeout(2000)
-    ok("codi més antic, «No»: no canvia res", json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["nSessions"] == 5)
+    ok("codi més antic, «No»: no canvia res", json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["nSessions"] == 5
+       and pg.locator("[data-acc=usaCodi]").count() == 0)
     pg.reload(); pg.wait_for_selector("#torn [data-acc=tincCodi]"); pg.wait_for_timeout(2000)
     pg.click("#torn [data-acc=tincCodi]"); pg.wait_for_selector("#entrada"); pg.fill("#entrada", vell); pg.click("form.entra button[type=submit]")
-    pg.wait_for_selector("[data-acc=usaCodi]"); pg.wait_for_timeout(500); pg.click("[data-acc=usaCodi]"); pg.wait_for_timeout(1200)
+    pg.wait_for_selector("[data-acc=usaCodi]"); pg.click("[data-acc=usaCodi]"); pg.wait_for_timeout(1200)
     ok("codi més antic, «Sí»: el fa servir", json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["nSessions"] == 2)
     ok("codi més antic: cap error", not errs, "; ".join(errs))
     ctx.close()
