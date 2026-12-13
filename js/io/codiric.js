@@ -18,7 +18,7 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=48";
+import { bona } from "./retorn.js?v=49";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -235,6 +235,7 @@ function temporadaBona(t) {
     nivell(t.corregit) &&
     opc(t.comprovats, (x) => llistaDe(x, esEnter, 20)) &&
     opc(t.baixats, (x) => llistaDe(x, esEnter, 20)) &&
+    opc(t.tria, (x) => esObj(x) && esDia(x.day) && ["repas", "nou", "igual"].includes(x.r)) && // C8, page version 49
     opc(
       t.desviacio,
       (d) =>
@@ -255,7 +256,8 @@ function skillBona(s) {
     opc(s.self, (x) => cadena(x, 20)) &&
     llistaDe(s.ev, (e) => esObj(e) && esDia(e.day) && cadena(e.r, 20) && opc(e.code, (x) => cadena(x, 60)), 10000) &&
     esObj(s.errs) &&
-    Object.values(s.errs).every(esEnter)
+    Object.values(s.errs).every(esEnter) &&
+    opc(s.repte, esDia) // the day of «Necessito uns altres reptes» that made it mastered (page version 49)
   );
 }
 

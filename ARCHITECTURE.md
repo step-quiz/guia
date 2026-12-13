@@ -19,6 +19,12 @@ Design axioms (non-negotiable):
 2. **Deterministic core, replaceable voice.** The engine decides *what* happens; a narrator decides *how it is said*.
    Phase 1: template narrator. Phase 2: LLM narrator through a Cloudflare Worker, swapped in without touching the
    engine (pattern taken from `step-quiz2/tutor-div`: Python decides the control flow, the model only talks). [P4]
+   **Rules for any AI voice** (David, 2026-12-13, review «Mates-PRO · Versió 49», I8 with D1), binding before phase 2
+   starts: (1) the AI only puts words to the engine's facts and decisions, and takes none; (2) it never gives the
+   answer to an exercise nor solves it, only hints the sibling site already has; (3) it is off by default, the teacher
+   switches it on for each group and can switch it off; (4) no free chat: the student only chooses among options;
+   (5) everything it says can be read afterwards in the student's code. Why: in Bastani et al. (2024), free access to a
+   chat improved practice but worsened results once it was taken away; a version that gave hints avoided most of that.
 3. **No backend, no personal data.** State in `localStorage`; portable by a continuation code. No names. [A4]
 4. **Not knowing everything is fine.** The diagnostic only needs *a place to start*, refined as sessions go. [D1]
 5. **The engine is pure.** No DOM, no `fetch`, no `Date.now()` inside engine modules: inputs in, decisions out. All of
@@ -258,7 +264,12 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
                                             // go when it has nothing to offer; buitTandes (version 38): where to go
                                             // when only today's sets are used up (P5), instead of buit; pas ∈
                                             // resolucio, reveure, practica, seguent, consolida, final, desvia, baixa,
-                                            // comprova, repas (the last four: page version 48)
+                                            // comprova, repas (the last four: page version 48), repasAra (49);
+                                            // araNo? (49): where «Ara no» goes instead of defaults.decline
+// page version 49: a choose node may carry `cal` ("tria") and `sino`: it is shown only when the condition holds,
+// else the talk goes on at `sino`; an option may carry `siBe: { to, min, preguntes }` (go to `to` first when today's
+// questions are ≥ min well done, at least `preguntes`); D.startDocent: the turn a season's student who was never
+// asked who teaches them starts at, once
 ```
 
 A **`pla`** node (the chapters, `content/dialogs/capitol.json`, page version 32) has no activity of its own: when the
@@ -332,7 +343,8 @@ false and only a notice is shown (the code still works). A cheaper mitigation, i
 
 ```js
 { schema: 2,                             // 2 (2026-12-11): the series, §4.1; js/io/store.js migrates 1 → 2
-  profile: { curs: "3eso" | "4eso", calc: "si" | "cap" | null, itinerari: null | "A" | "B" },  // itinerari: 4t only
+  profile: { curs: "3eso" | "4eso", calc: "si" | "cap" | null, itinerari: null | "A" | "B",   // itinerari: 4t only
+             docent: null | "professor" | "professora" },   // C7, page version 49: who teaches the student
   vocab: "serie" | "simple",              // the words the student sees (§4.1)
   temporada: null | { n, tema, inici, zero, capitols, nivellInicial, nivellFinal, maxim, fets: [{ day, minuts, talls }] },
   historial: [{ n, tema, inici, fi, estat, capitols, fets, talls, minuts, nivellInicial, nivellFinal, maxim, guany }],  // [D3]; calc not asked on the first day; unitat (null | "llibre:3eso-ud3" | free text): later
@@ -514,6 +526,33 @@ així no sé com et surt. La tornes a fer amb calma?» → «Sí, amb calma» `@
 same node is «Ara no» (`comAraNo`). So random sets no longer feed a stall, a detour, going down or a review. The
 teacher's detailed CSV has «Tandes a l'atzar» (the short code keeps the count, `atzar`).
 
+**Voice, the close, challenges and the day's choice since page version 49** (David's review «Mates-PRO · Versió 49»,
+slug `4dda1508-9ffb-4c8b-a62d-3577f8d7e9af`; ideas C7, C8, I1, I2 of the review «Agents A i B»).
+- *Voice* (C7): Maryam always speaks as «jo» (no «creiem», «ja ho veiem», «t'explicarem»: what a sibling page
+  explains, she says the page explains); she says once, in the first greeting, that she is a program («Hola! Sóc un
+  programa informàtic i m'han posat com a nom Maryam.», David's words). The first day asks «I a classe de
+  Matemàtiques, tens un professor o una professora?» right after the course (`docent`, `docent4` → `profile.docent`);
+  a season's student who began before is asked once at the next chapter (`D.startDocent` = `docentAra`, then «hola»).
+  `{docent}` in a text, and `conversation.docent(model)`: «el teu professor», «la teva professora», or both while
+  unknown (the load-failure notice says both: it shows when no script ran).
+- *The close against the day* (I1): `fetAvui(model, escala)` = today's questions (not a set at random, not the level
+  test). «Ho he trobat massa difícil» with ≥ 80 % of at least 5 → `dades` («Avui n'has fet bé {bones} de {total}: et
+  surt millor del que et sembla.», option `siBe`) before the end. The teacher sees «Falsa seguretat» (two sessions in a
+  row «M'ha anat bé» with < 60 %; sessions without questions neither break nor lengthen a run) and «Es valora per
+  sota» (§4.1 analyser, `informe.calibratge`).
+- *Challenges* (I2 with R1–R3): «Necessito uns altres reptes» when every skill of the level of the day had a set ≥ 80 %
+  today (its last evidence) → `temporada.repte`: `skill.repte` = the day and the level counts as mastered from that
+  one day (`mastery.estat`); the next session goes on to the next level (one level each time, never straight to the
+  problems); its spaced review at +2 days is the second day (3 or 2 of 3 confirm it, ≤ 1 opens it again). Only then
+  does the end text add `challengeUp` («, amb un pas més difícil»; before, it was added whatever the score).
+- *The day's choice* (C8 with T1, T2): node `triaDia` (`cal: "tria"`, `sino: "veure"`, after `comprova`), «Avui tries
+  tu: comencem amb un repàs o amb un pas nou?» only when it is real (`temporada.triaToca`: the level of the day has no
+  evidence yet and some mastered level above the start can be reviewed), at most once every `TRIA_CADA` = 3 chapters,
+  `TRIA_IGUAL` = 6 after «M'és igual», once a day (`temporada.tria` = `{ day, r }`). «Un repàs» → pas `repasAra`: a
+  review now, the closest to due even if not due (`repasPendent(…, true)`), first attempt only, three outcomes as the
+  end review (nodes `repasAraBe`/`Mig`/`Mal`, «…Avui hi tornarem.»), «Ara no» only skips it (`araNo: "veure"`), then
+  the new step; «Un pas nou» → the new step and no review at the end today; «M'és igual» → Maryam's own plan.
+
 **The end of the season since page version 33** (step 5). In the season's last chapter (or as soon as every level is
 mastered, P11) the plan starts with the final test (`pla` step `final`: the topic's `prova` in temes.json, the same
 level test as chapter 0, B2); its result `{ temporada: { final: "prova" } }` sets `nivellFinal` = the level reached,
@@ -533,7 +572,7 @@ mastered)), in absolute figures for the teacher only (B1): chapters done of the 
 level at the start → now (or at the end) / the top of the ladder, the normalized gain in % (B3), active minutes and
 questions of its days; since page version 48 a start corrected by «baixa» shows as «prova 3, corregit 2 → 4 / 6» and the
 gain stays measured from the test (B3). The class table shows the last season (Temporada «T1 · 6/9», Nivell «2 → 3 / 6», Guany); the
-summary CSV adds its columns (with «Nivell corregit»); «Descarrega el detall per sessió (CSV)» gives one line per session (day, season, chapter
+summary CSV adds its columns (with «Nivell corregit», and since version 49 «Falsa seguretat» and «Es valora per sota»); «Descarrega el detall per sessió (CSV)» gives one line per session (day, season, chapter
 and what the session was, minutes chosen and worked, activities, questions, well done %, feeling, sets answered at random): the spreadsheet
 that keeps the whole detail (C3). Several codes of the same student: the most recent work counts, and each report
 offers «Copia el darrer codi» to give it back to a student who lost it (C2). Since page version 41 (audit v39 B1, B2):
@@ -544,6 +583,11 @@ notice) and one student under two labels is one; codes with no start times fall 
 *candidates* (an e-mail wraps a code, but a one-word name on its own line looks the same); zlib's own check decides:
 a code reads with exactly the right pieces and fails with one piece more or less, so the longest readable join wins,
 and a piece left over just before the next code is that code's name. Mail quotes («> ») are dropped.
+**Since page version 49** (I3, I4 with A1, A2): each report shows the levels of the season under way and where each
+comes from (`informe.nivells`: «suposat per la prova», «dominat amb tandes», «confirmat en un repàs», «via ràpida
+(repte)», «encara no»), with «fa N dies» when more than `DIES_SENSE_EVIDENCIA` = 30 days passed without evidence; and
+the class page's error table counts, for each code (by its name in `errors.json`), the students who had it in the 14
+days before the newest session of all the codes pasted, with their names (`informe.errorsDeClasse`).
 
 Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`). Steps: 1, the model and the engine (page
 version 25, nothing visible); 2, profile, vocabulary and start of season (topic, chapter 0 with a provisional test);
@@ -555,6 +599,8 @@ signs); 6, the analyser (seasons, gain, effort, «Copia el darrer codi», detail
 
 ### 5.1 Mastery and calibration [S3]
 
+- Since page version 49 also mastered on one «ok» day when that day's «Necessito uns altres reptes» found it ≥ 80 %
+  (`skill.repte`, §4.1); the spaced review two days later is its second day.
 - `mastered` = ≥ 80 % on two different days **since the last gap** (an "ok" evidence on each; David's decision,
   page version 46: «ok, gap, gap, gap, ok» is learning, not mastered). The «domino» branch (one ok day and reliable
   self-reports) uses the same window. "Without having opened the worked solution"

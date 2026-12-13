@@ -3,7 +3,7 @@
  * Pure: no DOM, no storage, no clock. Every function returns a new model and never changes the one it gets.
  * The day of the session always comes from outside (ctx.day, "YYYY-MM-DD").
  */
-import { estat } from "./mastery.js?v=48";
+import { estat } from "./mastery.js?v=49";
 
 export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial), 2026-12-11
 
@@ -11,7 +11,8 @@ export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, 
 export function nouModel() {
   return {
     schema: SCHEMA,
-    profile: { curs: null, calc: null, itinerari: null }, // itinerari: "A" (aplicades) | "B" (acadèmiques), 4t only
+    // itinerari: "A" (aplicades) | "B" (acadèmiques), 4t only; docent: "professor" | "professora" (C7, page version 49)
+    profile: { curs: null, calc: null, itinerari: null, docent: null },
     // The series (js/engine/temporada.js, ARCHITECTURE.md §4.1): the words the student sees ("serie": sèrie, temporada,
     // capítol; "simple": objectiu, tema, sessió), the season under way and the closed ones, in short.
     vocab: "serie",

@@ -34,13 +34,14 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=48";
+import { aplica, copia, skill } from "./model.js?v=49";
 import {
   aLAtzar,
   aturada,
   baixat,
   comenca,
   comprovat,
+  fetAvui,
   cursEscolarDe,
   durada,
   fixaFinal,
@@ -54,9 +55,12 @@ import {
   quedenTandes,
   recomana,
   repren,
+  repte,
   tanca,
   tancaSessio,
-} from "./temporada.js?v=48";
+  triaToca,
+  triat,
+} from "./temporada.js?v=49";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -106,6 +110,8 @@ function temporada(m, e, ctx) {
     if (!m.convo || !m.convo.pla) throw new Error("conversa: «comprova» sense cap pla");
     return comprovat(m, m.convo.pla, e.comprova === "desvia", ctx.day);
   }
+  // the day's choice (C8, page version 49): «Un repàs», «Un pas nou», «M'és igual»
+  if (e.tria) return triat(m, e.tria, ctx.day);
   // the set of the level below a stalled one came back (true: below 80 %, the start Maryam works from goes down)
   if ("baixa" in e) {
     if (!m.convo || !m.convo.pla) throw new Error("conversa: «baixa» sense cap pla");
@@ -119,7 +125,22 @@ const aplicaTot = (model, effects, ctx) => temporada(aplica(model, effects, ctx)
 const llista = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} i ${xs[xs.length - 1]}`);
 
 /** Whether a node is the spaced review (pas "repas"): it comes after the day's plan, so leaving it leaves nothing. */
-const esRepas = (D, id) => !!(id && D.nodes[id] && D.nodes[id].pas === "repas");
+// the spaced review at the end of a chapter, and the one the student chose at its start («Un repàs», C8, version 49)
+const PASSOS_REPAS = new Set(["repas", "repasAra"]);
+const esRepas = (D, id) => !!(id && D.nodes[id] && PASSOS_REPAS.has(D.nodes[id].pas));
+
+/**
+ * Who teaches the student, as Maryam says it (C7, page version 49): «el teu professor», «la teva professora», or both
+ * while she does not know (the first day asks it: profile.docent).
+ */
+export function docent(model) {
+  const d = model && model.profile && model.profile.docent;
+  return d === "professor"
+    ? "el teu professor"
+    : d === "professora"
+      ? "la teva professora"
+      : "el teu professor o la teva professora";
+}
 
 /**
  * The text the student sees: the plain vocabulary when chosen, and the season's recommended length. "{novetats}" (the
@@ -137,6 +158,10 @@ function diu(model, o) {
   if (s.includes("{capitols}"))
     s = s.split("{capitols}").join(String((tp && recomana(tp.nivellInicial, tp.maxim)) || 6));
   if (s.includes("{temporada}")) s = s.split("{temporada}").join(String((tp && tp.n) || 1));
+  if (s.includes("{docent}")) s = s.split("{docent}").join(docent(model));
+  // today's questions well done, of all of them (I1, page version 49: «Avui n'has fet bé {bones} de {total}»)
+  const dades = (model.convo && model.convo.dades) || {};
+  for (const k of ["bones", "total"]) if (s.includes(`{${k}}`)) s = s.split(`{${k}}`).join(String(dades[k] ?? ""));
   // the prerequisite in the student's words: the plan's, or the detour's under way
   if (s.includes("{prerequisit}")) {
     const nom =
@@ -166,9 +191,16 @@ function ves(D, model, to, ctx, fix) {
   // A "pla" node (the chapters): the plan chooses its activity now; with nothing to offer, on to its «buit» — or to
   // its «buitTandes» when what is missing is only time for one more set today (P5), never to a «you master it all».
   if (m.convo) delete m.convo.pla;
-  for (let k = 0; D.nodes[to] && D.nodes[to].type === "pla"; k++) {
+  for (let k = 0; D.nodes[to] && (D.nodes[to].type === "pla" || D.nodes[to].cal); k++) {
     if (k > 20) throw new Error("conversa: massa torns «pla» seguits sense activitat");
     const escala = ctx && ctx.temes && m.temporada && ctx.temes.get(m.temporada.tema);
+    // a turn with a condition (`cal`, page version 49: the day's choice, C8): there only when it holds, else `sino`
+    if (D.nodes[to].cal) {
+      if (condicio(D.nodes[to].cal, m, escala, ctx)) break;
+      to = D.nodes[to].sino;
+      if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
+      continue;
+    }
     const p = k === 0 && fix ? copia(fix) : planifica(m, D.nodes[to].pas, escala, ctx && ctx.R);
     if (p) {
       m.convo.pla = p;
@@ -189,6 +221,12 @@ function ves(D, model, to, ctx, fix) {
   m.convo.path.push(to);
   if (D.nodes[to].type === "end" && m.avui) return acabaSessio(D, m, ctx);
   return m;
+}
+
+/** The conditions a turn may ask for (`cal`): "tria", the day's choice (temporada.triaToca). */
+function condicio(nom, m, escala, ctx) {
+  if (nom === "tria") return triaToca(m, escala, ctx && ctx.R);
+  throw new Error(`conversa: condició desconeguda ${nom}`);
 }
 
 /**
@@ -284,6 +322,9 @@ export function inicia(D, model, ctx) {
   if (!on)
     on =
       t && t.capitols && D.startChapter ? D.startChapter : t && !t.capitols && D.startSeason ? D.startSeason : D.start;
+  // a student who began before page version 49 was never asked who teaches them (C7, V3): once, before «Continuem»
+  if (D.startDocent && (on === D.start || on === D.startChapter) && !(m.profile && m.profile.docent))
+    on = D.startDocent;
   m.convo = { dialog: D.id, node: on, path: [on] };
   // usats: minutes of the activities done today; repetides: activities opened again («Practiquem-ho», «En faig més»)
   m.avui = {
@@ -301,10 +342,11 @@ export function inicia(D, model, ctx) {
   return m;
 }
 
-/** The end text: {dema} becomes tomorrow's plan (+ the challenge suffix if the student asked for harder work). */
+/** The end text: {dema} becomes tomorrow's plan (+ the challenge suffix when the student's challenge was granted). */
 function textFinal(D, model, text) {
   const pla =
-    (model.dema || D.defaults.tomorrow) + (model.avui && model.avui.challenge === "up" ? D.defaults.challengeUp : "");
+    // the harder step only when there is one (R3, page version 49): «Necessito uns altres reptes» with ≥ 80 % today
+    (model.dema || D.defaults.tomorrow) + (model.avui && model.avui.repte ? D.defaults.challengeUp : "");
   return text.split("{dema}").join(pla);
 }
 
@@ -344,12 +386,34 @@ export function torn(D, R, model) {
  * The student picked option i. An option whose target is "@activitat" goes back to the activity whose return
  * matched no result (defaults.noMatch → «Practiquem-ho»); each activity is repeated so at most once a session.
  */
+/**
+ * What the close's answers do besides their effects (page version 49). «Necessito uns altres reptes» (I2): with a set
+ * ≥ 80 % today on the level of the day, the next session starts at the next level (temporada.repte). `siBe` (I1): an
+ * answer that today's questions contradict goes to `siBe.to` first, with the data («Ho he trobat massa difícil» with
+ * ≥ 80 % well done: «Avui n'has fet bé 4 de 5…»). → { m, to }
+ */
+function alTancar(o, model, ctx) {
+  let m = model;
+  let to = o.to;
+  const escala = ctx && ctx.temes && m.temporada && ctx.temes.get(m.temporada.tema);
+  if (o.effects && o.effects.challenge === "up" && ctx) m = repte(m, escala, ctx.day);
+  if (o.siBe && m.avui) {
+    const f = fetAvui(m, escala);
+    if (f.total >= o.siBe.preguntes && f.bones / f.total >= o.siBe.min) {
+      to = o.siBe.to;
+      if (m.convo) m.convo.dades = f;
+    }
+  }
+  return { m, to };
+}
+
 export function tria(D, model, i, ctx) {
   const n = node(D, model);
   const o = (n.options || [])[i];
   if (!o) throw new Error(`conversa: el torn ${model.convo.node} no té l'opció ${i}`);
-  const m = aplicaTot(model, o.effects, ctx);
-  let to = o.to;
+  const tancat = alTancar(o, aplicaTot(model, o.effects, ctx), ctx);
+  const m = tancat.m;
+  let to = tancat.to;
   let fix = null;
   if (to === "@activitat") {
     to = m.convo.activitat;
@@ -390,6 +454,9 @@ export function rebutja(D, model, ctx) {
   m.pending = null;
   // «Ara no»: the student leaves today's plan (temporada.js planFet); at a spaced review, it only skips it (B1)
   if (m.avui && !esRepas(D, model.convo.node)) m.avui.plantat = true;
+  // a turn may say where «Ara no» goes instead (`araNo`: the review chosen at the start goes on to the day's plan)
+  const n = D.nodes[model.convo.node];
+  if (n.araNo) return ves(D, m, n.araNo, ctx);
   if (!m.dema) m.dema = dec.tomorrow;
   return ves(D, m, dec.to, ctx);
 }
@@ -442,6 +509,8 @@ function comAraNo(D, m, ctx) {
   const dec = D.defaults.decline;
   // the set came back with too few questions (or at random), twice: as «Ara no»
   if (m.avui && !esRepas(D, m.convo && m.convo.node)) m.avui.plantat = true;
+  const n = m.convo && D.nodes[m.convo.node];
+  if (n && n.araNo) return ves(D, m, n.araNo, ctx);
   if (!m.dema) m.dema = dec.tomorrow;
   return ves(D, m, dec.to, ctx);
 }
@@ -508,7 +577,7 @@ function ajuntaPreguntes(D, m, id, recurs, res, ctx) {
   }
   const r = { ...res, ...resum(preguntes) };
   // the spaced review (pas "repas", C3): only a first attempt counts, since it keeps a level mastered for weeks
-  if (n.type === "pla" && n.pas === "repas")
+  if (n.type === "pla" && PASSOS_REPAS.has(n.pas))
     r.score = preguntes.filter((p) => p.bona && p.intents === 1).length / preguntes.length;
   if (preguntes.some((p) => Number.isInteger(p.nivell))) r.nivell = nivellDeProva(preguntes);
   return { r };
@@ -528,7 +597,7 @@ function efectesDe(hit, n, a, r, res) {
     // the spaced review (pas "repas", B2, page version 48): 3 of 3 "ok" (the next interval), 2 of 3 "hold" (still
     // mastered, the same interval again), ≤ 1 "gap" (the level of the day again)
     const repas = r.score >= 1 - 1e-9 ? "ok" : r.score >= 2 / 3 - 1e-9 ? "hold" : "gap";
-    for (const s of a.skills) ev[s] = n.pas === "repas" ? repas : r.score >= 0.8 ? "ok" : fluix;
+    for (const s of a.skills) ev[s] = PASSOS_REPAS.has(n.pas) ? repas : r.score >= 0.8 ? "ok" : fluix;
     e = { ...(e || {}), ev };
   }
   if (res.font === "alumne") e = comHipotesi(e);

@@ -60,11 +60,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David, B1 and B4). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=48";
-import { entre } from "./dies.js?v=48";
+import { copia } from "./model.js?v=49";
+import { estat as estatDe } from "./mastery.js?v=49";
+import { entre } from "./dies.js?v=49";
 // re-exported: the engine and the page took them from here before js/engine/dies.js and temps.js held them (C2)
-export { cursEscolarDe } from "./dies.js?v=48";
-export { minutsSessio } from "./temps.js?v=48";
+export { cursEscolarDe } from "./dies.js?v=49";
+export { minutsSessio } from "./temps.js?v=49";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -378,8 +379,16 @@ const PASSOS = {
     return pla(c.recurs, n);
   },
   repas: ({ model, t, escala, pla, R }) => {
+    const dia = (model.avui && model.avui.day) || t.inici;
     if (((model.avui && model.avui.done) || []).some((d) => R.get(d.resource) && R.get(d.resource).repas)) return null;
-    const r = repasPendent(model, escala, (model.avui && model.avui.day) || t.inici);
+    if (t.tria && t.tria.day === dia && t.tria.r === "nou") return null; // «Un pas nou» (C8): no review today
+    const r = repasPendent(model, escala, dia);
+    return r ? pla(r.recurs, r.nivell, r.skills) : null;
+  },
+  // «Un repàs» at the day's choice (C8, page version 49): a review now, at the start, even if none is due yet
+  repasAra: ({ model, t, escala, pla, R }) => {
+    if (((model.avui && model.avui.done) || []).some((d) => R.get(d.resource) && R.get(d.resource).repas)) return null;
+    const r = repasPendent(model, escala, (model.avui && model.avui.day) || t.inici, true);
     return r ? pla(r.recurs, r.nivell, r.skills) : null;
   },
   baixa: ({ model, t, escala, n, nivell, tanda, pla }) => {
@@ -521,7 +530,7 @@ export function repasDe(s) {
  * The level due for review on `day`: { nivell, recurs, skills, retard } (the most overdue; the lowest level on a tie),
  * among the levels above the start that have a `repas` activity (content/temes.json).
  */
-export function repasPendent(model, escala, day) {
+export function repasPendent(model, escala, day, totsElsDominats = false) {
   let millor = null;
   const des = nivellPartida(model.temporada);
   for (const l of escala.nivells) {
@@ -529,10 +538,76 @@ export function repasPendent(model, escala, day) {
     const rs = l.skills.map((s) => repasDe(model.skills[s]));
     if (rs.some((r) => r === null)) continue;
     const retard = Math.max(...rs.map((r) => dies(r.darrer, day) - r.interval));
-    if (retard >= 0 && (!millor || retard > millor.retard))
+    // totsElsDominats (C8, «Un repàs»): any mastered level, due or not, the one closest to its review
+    if ((retard >= 0 || totsElsDominats) && (!millor || retard > millor.retard))
       millor = { nivell: l.n, recurs: l.repas, skills: l.skills, retard };
   }
   return millor;
+}
+
+/**
+ * The questions of today's sets (page version 49, I1): every question that came back today, but not those of a set
+ * answered at random, nor the level test's (they measure, they are not practice). → { bones, total }
+ */
+export function fetAvui(model, escala) {
+  const prova = escala && escala.prova;
+  const ps = ((model.avui && model.avui.done) || [])
+    .filter((d) => Array.isArray(d.preguntes) && !d.atzar && d.resource !== prova)
+    .flatMap((d) => d.preguntes);
+  return { bones: ps.filter((p) => p.bona).length, total: ps.length };
+}
+
+/**
+ * «Necessito uns altres reptes» (I2 with R1, David 2026-12-13, page version 49): when the student asks for it and every
+ * skill of the level of the day had a set ≥ 80 % today (an "ok" today, the last evidence), the level counts as mastered
+ * from this one day (`skill.repte` = the day; mastery.estat): the next session starts at the next level. Its first
+ * spaced review, at +2 days, is the second day: 3 or 2 of 3 confirm it, ≤ 1 opens it again. One level each time (R2).
+ * model.avui.repte says it happened (the end text says so, R3).
+ */
+export function repte(model, escala, day) {
+  const t = model.temporada;
+  if (!t || !t.capitols || !escala) return model;
+  const nivell = escala.nivells.find((l) => l.n === nivellActual(model, escala));
+  if (!nivell || !nivell.skills.length) return model;
+  const avui = (s) => {
+    const ev = (model.skills[s] && model.skills[s].ev) || [];
+    return ev.length && ev[ev.length - 1].r === "ok" && ev[ev.length - 1].day === day;
+  };
+  if (!nivell.skills.every(avui)) return model;
+  const m = copia(model);
+  for (const s of nivell.skills) {
+    m.skills[s].repte = day;
+    m.skills[s].st = estatDe(m.skills[s], m.calib);
+  }
+  if (m.avui) m.avui.repte = nivell.n;
+  return m;
+}
+
+/**
+ * The day's choice (C8 with T1, David 2026-12-13, page version 49): «Avui tries tu: comencem amb un repàs o amb un pas
+ * nou?». Only when it is a real choice: the level of the day is new (nothing done on it yet) and some mastered level
+ * can be reviewed; at most once every TRIA_CADA chapters, or TRIA_IGUAL after «M'és igual»; once a day.
+ */
+export const TRIA_CADA = 3;
+export const TRIA_IGUAL = 6;
+export function triaToca(model, escala, R) {
+  const t = model.temporada;
+  if (!t || !t.capitols || !escala || !R) return false;
+  const dia = (model.avui && model.avui.day) || t.inici;
+  if (t.tria) {
+    if (t.tria.day === dia) return false;
+    const despres = t.fets.filter((c) => c.day > t.tria.day).length;
+    if (despres < (t.tria.r === "igual" ? TRIA_IGUAL : TRIA_CADA)) return false;
+  }
+  const nivell = escala.nivells.find((l) => l.n === nivellActual(model, escala));
+  if (!nivell || nivell.skills.some((s) => ((model.skills[s] && model.skills[s].ev) || []).length)) return false;
+  return !!repasPendent(model, escala, dia, true);
+}
+/** The student answered the day's choice: "repas" | "nou" | "igual". */
+export function triat(model, r, day) {
+  const m = copia(model);
+  m.temporada.tria = { day, r };
+  return m;
 }
 
 export function novetats(t, escala) {

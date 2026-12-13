@@ -13,7 +13,8 @@ export const T = {
   maryam: "Maryam",
   carregant: "Un moment…",
   // These three also appear, the same, in index.html: they must show even when the JavaScript does not run.
-  vigia: "La pàgina no s'ha pogut carregar bé. Torna-la a carregar; si continua igual, avisa el teu professor.",
+  vigia:
+    "La pàgina no s'ha pogut carregar bé. Torna-la a carregar; si continua igual, avisa el teu professor o la teva professora.",
   antic: "Aquest navegador és massa antic per parlar amb la Maryam. Prova-ho amb un altre navegador actualitzat.",
   senseJs: "Per parlar amb la Maryam cal que el navegador tingui el JavaScript activat.",
   errorCarrega: "No he pogut carregar la conversa. Torna-ho a provar d'aquí a una estona.",

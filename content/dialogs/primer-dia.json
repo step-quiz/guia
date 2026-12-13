@@ -28,12 +28,12 @@
       "to": "pocs"
     },
     "tomorrow": "a partir d'on ho hem deixat",
-    "challengeUp": ", amb reptes més difícils"
+    "challengeUp": ", amb un pas més difícil"
   },
   "nodes": {
     "inici": {
       "type": "say",
-      "text": "Hola! Em dic Maryam.\\nJo t'ajudaré a \\b millorar\\b  el teu nivell de Matemàtiques, i sempre m'adaptaré al teu ritme.\\n\\bComencem?\\b",
+      "text": "Hola! Sóc un programa informàtic i m'han posat com a nom Maryam.\\nT'ajudaré a \\bmillorar\\b el teu nivell de Matemàtiques, i sempre m'adaptaré al teu ritme.\\n\\bComencem?\\b",
       "options": [
         {
           "text": "Sí, comencem",
@@ -47,7 +47,7 @@
       "options": [
         {
           "text": "3r d'ESO",
-          "to": "calc",
+          "to": "docent",
           "effects": {
             "profile": {
               "curs": "3eso"
@@ -56,10 +56,58 @@
         },
         {
           "text": "4t d'ESO",
-          "to": "itinerari",
+          "to": "docent4",
           "effects": {
             "profile": {
               "curs": "4eso"
+            }
+          }
+        }
+      ]
+    },
+    "docent": {
+      "type": "choose",
+      "text": "I a classe de Matemàtiques, tens un professor o una professora?",
+      "options": [
+        {
+          "text": "Un professor",
+          "to": "calc",
+          "effects": {
+            "profile": {
+              "docent": "professor"
+            }
+          }
+        },
+        {
+          "text": "Una professora",
+          "to": "calc",
+          "effects": {
+            "profile": {
+              "docent": "professora"
+            }
+          }
+        }
+      ]
+    },
+    "docent4": {
+      "type": "choose",
+      "text": "I a classe de Matemàtiques, tens un professor o una professora?",
+      "options": [
+        {
+          "text": "Un professor",
+          "to": "itinerari",
+          "effects": {
+            "profile": {
+              "docent": "professor"
+            }
+          }
+        },
+        {
+          "text": "Una professora",
+          "to": "itinerari",
+          "effects": {
+            "profile": {
+              "docent": "professora"
             }
           }
         }
@@ -593,7 +641,7 @@
     },
     "actEq": {
       "type": "activity",
-      "text": "Magnífic, doncs ara resoldràs unes equacions.\\n\\bRecorda\\b: si no et surten, no et preocupis, perquè estem aquí per millorar.",
+      "text": "Magnífic, doncs ara resoldràs unes equacions.\\n\\bRecorda\\b: si no et surten, no et preocupis: practicant és com s'aprèn.",
       "activity": {
         "resource": "op.equacions.n2",
         "label": "Equacions de 1r grau · 5 equacions · uns 8 minuts",
@@ -817,7 +865,7 @@
     },
     "parBe": {
       "type": "say",
-      "text": "Quan has de resoldre una equació, saps treure bé els parèntesis.\\nCreiem que et costa agrupar-ho tot: la propera sessió ho treballarem, pas a pas.",
+      "text": "Quan has de resoldre una equació, saps treure bé els parèntesis.\\nCrec que et costa agrupar-ho tot: la propera sessió ho treballarem, pas a pas.",
       "options": [
         {
           "text": "D'acord",
@@ -830,7 +878,7 @@
     },
     "parMal": {
       "type": "say",
-      "text": "Ja ho tenim: quan hi ha un menys davant del parèntesi, canvies només el signe del primer terme, i s'han de canviar tots. La propera sessió començarem per aquí.",
+      "text": "Ja ho veig: quan hi ha un menys davant del parèntesi, canvies només el signe del primer terme, i s'han de canviar tots. La propera sessió començarem per aquí.",
       "options": [
         {
           "text": "D'acord",
@@ -843,7 +891,7 @@
     },
     "actRepas": {
       "type": "activity",
-      "text": "Doncs ho mirem junts. Et proposo unes quantes equacions: fes-ne 5. Si t'equivoques, t'explicarem per què està malament.",
+      "text": "Doncs ho mirem junts. Et proposo unes quantes equacions: fes-ne 5. Si t'equivoques, la pàgina t'explicarà per què està malament.",
       "activity": {
         "resource": "repas.full5.primer_grau",
         "label": "Repàs · equacions de primer grau · 5 exercicis · uns 10 minuts",
@@ -917,7 +965,7 @@
     },
     "diagT": {
       "type": "choose",
-      "text": "Ja ho veiem: l'embolic és en passar termes d'un costat a l'altre. Vols que ho practiquem 10 minuts?",
+      "text": "Ja ho veig: l'embolic és en passar termes d'un costat a l'altre. Vols que ho practiquem 10 minuts?",
       "options": [
         {
           "text": "D'acord",
@@ -934,7 +982,7 @@
     },
     "diagS": {
       "type": "choose",
-      "text": "Ja ho veiem: l'embolic no és amb les equacions, sinó amb els signes dels nombres negatius. Vols que ho practiquem 10 minuts?",
+      "text": "Ja ho veig: l'embolic no és amb les equacions, sinó amb els signes dels nombres negatius. Vols que ho practiquem 10 minuts?",
       "options": [
         {
           "text": "D'acord",
@@ -951,7 +999,7 @@
     },
     "diagP": {
       "type": "choose",
-      "text": "Ja ho veiem: l'embolic és en treure els parèntesis. Vols que ho practiquem 10 minuts?",
+      "text": "Ja ho veig: l'embolic és en treure els parèntesis. Vols que ho practiquem 10 minuts?",
       "options": [
         {
           "text": "D'acord",
@@ -1002,7 +1050,7 @@
     },
     "actProb": {
       "type": "activity",
-      "text": "Et proposaré uns quants problemes. Si t'equivoques, no et preocupis: t'explicarem què ha passat.",
+      "text": "Et proposaré uns quants problemes. Si t'equivoques, no et preocupis: la pàgina t'explicarà què ha passat.",
       "activity": {
         "resource": "repas.full5.problemes",
         "label": "Repàs · problemes d'equacions · 5 problemes · uns 12 minuts",
@@ -1084,7 +1132,7 @@
     },
     "probPlant": {
       "type": "choose",
-      "text": "Creiem que el que costa és passar d'un enunciat a escriure l'equació.\\nVols que ho practiquem?",
+      "text": "Crec que el que costa és passar d'un enunciat a escriure l'equació.\\nVols que ho practiquem?",
       "options": [
         {
           "text": "D'acord",
@@ -1101,7 +1149,7 @@
     },
     "probRes": {
       "type": "choose",
-      "text": "Creiem que el que costa més és resoldre l'equació.\\nVols practicar-ho una mica més?",
+      "text": "Crec que el que costa més és resoldre l'equació.\\nVols practicar-ho una mica més?",
       "options": [
         {
           "text": "D'acord",
@@ -1232,7 +1280,7 @@
     },
     "actUnPasEx": {
       "type": "activity",
-      "text": "Ara resoldràs unes quantes equacions.\\nSi tens dificultats, pots prémer «Mira com es resol» i et mostrarem com es resol una equació semblant.",
+      "text": "Ara resoldràs unes quantes equacions.\\nSi tens dificultats, pots prémer «Mira com es resol» i veuràs com es resol una equació semblant.",
       "activity": {
         "resource": "op.equacions.n1",
         "label": "Equacions de 1r grau · 5 equacions · uns 10 minuts",
@@ -1317,6 +1365,11 @@
           "to": "fi",
           "effects": {
             "feeling": "dificil"
+          },
+          "siBe": {
+            "to": "dades",
+            "min": 0.8,
+            "preguntes": 5
           }
         },
         {
@@ -1327,6 +1380,16 @@
             "challenge": "up",
             "feeling": "facil"
           }
+        }
+      ]
+    },
+    "dades": {
+      "type": "say",
+      "text": "Avui n'has fet bé {bones} de {total}: et surt millor del que et sembla.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "fi"
         }
       ]
     },

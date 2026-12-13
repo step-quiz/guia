@@ -15,7 +15,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(); ctx = b.new_context(viewport={"width": 1100, "height": 760}); pg = ctx.new_page(); errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)))
     pg.goto(BASE); pg.wait_for_selector("#missatge")
-    for f in ["Sí, comencem", "3r d'ESO", "No en tinc", "Equacions", "D'acord"]: tria(pg, f)
+    for f in ["Sí, comencem", "3r d'ESO", "Un professor", "No en tinc", "Equacions", "D'acord"]: tria(pg, f)
     sys.argv = ["x"]; src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "escenaris.py")).read(); exec(src[src.index("def fes_prova"):src.index("def tria")])
     BASE = "http://127.0.0.1:8765/"
     fes_prova(pg, 1)

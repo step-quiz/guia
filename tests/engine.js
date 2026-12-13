@@ -94,7 +94,7 @@ module.exports = (async () => {
   // a season under way: 3r, level test up to level 2, 9 chapters (the first day, primer-dia)
   const ambTemporada = (T) => {
     let m = C.inicia(D, nouModel(), T);
-    for (const i of [0, 0, 1, 0]) m = C.tria(D, m, i, T); // inici, 3r, sense calculadora, Equacions
+    for (const i of [0, 0, 0, 1, 0]) m = C.tria(D, m, i, T); // inici, 3r, un professor, sense calculadora, Equacions
     assert.match(C.torn(D, R, m).text, /temporada 1/, "{temporada}");
     m = C.tria(D, m, 0, T);
     m = C.retorn(D, R, C.obre(D, R, m, "T"), { preguntes: prova(2) }, T);
@@ -218,7 +218,7 @@ module.exports = (async () => {
     assert.strictEqual(C.triaDialeg(DS, m, d2.day).id, "primer-dia");
     let n2 = C.inicia(D, m, d2);
     assert.strictEqual(n2.convo.node, "curs");
-    for (const i of [0, 1, 0]) n2 = C.tria(D, n2, i, d2); // 3r, sense calculadora, Equacions
+    for (const i of [0, 0, 1, 0]) n2 = C.tria(D, n2, i, d2); // 3r, un professor, sense calculadora, Equacions
     assert.deepStrictEqual([n2.convo.node, n2.temporada.n], ["temporada", 2]);
     // sense res nou (la prova no arriba més amunt): cap fracàs a la vista, només l'esforç (B4)
     let z = C.retorn(DC, R, C.obre(DC, R, comenca(amb(8), 30), "T"), { preguntes: prova(1) }, dia);
@@ -257,6 +257,9 @@ module.exports = (async () => {
     m = C.tria(D, m, 0, ctx); // inici → curs
     assert.strictEqual(m.convo.node, "curs");
     m = C.tria(D, m, 1, ctx); // 4t d'ESO
+    assert.strictEqual(m.convo.node, "docent4", "un professor o una professora (C7, versió 49)");
+    m = C.tria(D, m, 1, ctx); // una professora
+    assert.strictEqual(m.profile.docent, "professora");
     assert.strictEqual(m.convo.node, "itinerari", "a 4t, A o B");
     m = C.tria(D, m, 1, ctx); // Matemàtiques B
     m = C.tria(D, m, 1, ctx); // no tinc calculadora
@@ -283,7 +286,7 @@ module.exports = (async () => {
     m = C.tria(D, m, 1, ctx); // 9 capítols
     assert.strictEqual(m.temporada.capitols, 9);
     m = C.tria(D, m, 2, ctx); // 45 minuts
-    assert.deepStrictEqual(m.profile, { curs: "4eso", calc: "cap", itinerari: "B" });
+    assert.deepStrictEqual(m.profile, { curs: "4eso", calc: "cap", itinerari: "B", docent: "professora" });
     assert.strictEqual(m.avui.minutes, 45);
     m = at(m, "eq");
     m = C.tria(D, m, 0, ctx); // «Jo sé resoldre aquesta equació» → actEq, a claim on dos-membres
@@ -329,7 +332,7 @@ module.exports = (async () => {
   // Del principi fins a «temps»: 3r, calculadora, Equacions, la prova de nivell (nivell 0), 6 capítols
   const finsTemps = () => {
     let m = C.inicia(D, nouModel(), ctx);
-    for (const i of [0, 0, 0, 0, 0]) m = C.tria(D, m, i, ctx);
+    for (const i of [0, 0, 0, 0, 0, 0]) m = C.tria(D, m, i, ctx);
     m = C.retorn(D, R, C.obre(D, R, m, "T"), { preguntes: prova(0) }, ctx);
     return C.tria(D, m, 0, ctx);
   };
@@ -440,8 +443,11 @@ module.exports = (async () => {
     m = C.tria(D, m, 3, ctx);
     const it = C.torn(D, R, m);
     assert.strictEqual(it.t, "end");
-    assert.ok(it.text.includes("les equacions amb parèntesis" + D.defaults.challengeUp), it.text);
+    // page version 49 (R3): the harder step is promised only when it is granted (a season, ≥ 80 % that day:
+    // tests/capitols.mjs); the first day has no season, so the end says nothing more
+    assert.ok(it.text.endsWith("les equacions amb parèntesis."), it.text);
     assert.strictEqual(m.sessions[0].feeling, "facil");
+    assert.strictEqual(m.sessions[0].challenge, "up");
   });
   check("domini (§5.1)", () => {
     const cal0 = { agree: 0, total: 0 }, cal5 = { agree: 5, total: 5 };

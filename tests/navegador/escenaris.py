@@ -37,8 +37,8 @@ def text(pg):
     return pg.text_content("#missatge") or ""
 
 
-INICI = ["Sí, comencem", "3r d'ESO", "Sí, en tinc", "Equacions", "D'acord", "@prova0", "6 capítols"]
-INICI4 = ["Sí, comencem", "4t d'ESO", "Matemàtiques A", "No en tinc", "Equacions", "D'acord", "@prova0", "6 capítols"]
+INICI = ["Sí, comencem", "3r d'ESO", "Una professora", "Sí, en tinc", "Equacions", "D'acord", "@prova0", "6 capítols"]
+INICI4 = ["Sí, comencem", "4t d'ESO", "Un professor", "Matemàtiques A", "No en tinc", "Equacions", "D'acord", "@prova0", "6 capítols"]
 
 def fes_prova(pg, nivell):
     """Chapter 0: open the level test (step-quiz.net) and come back with a result that reaches `nivell`."""
@@ -79,12 +79,14 @@ with sync_playwright() as p:
     ctx, pg, errs = nova(b, viewport={"width": 1100, "height": 900})
     pg.goto(BASE)
     pg.wait_for_selector("#missatge")
-    ok("primera visita: salutació", "Em dic Maryam" in text(pg), text(pg)[:60])
+    ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: «Ja he parlat…»", pg.locator("[data-acc=tincCodi]").count() == 1)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 48")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 49")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem"); tria(pg, "4t d'ESO")
+    ok("professor o professora (versió 49)", "un professor o una professora" in text(pg), text(pg)[:80])
+    tria(pg, "Una professora")
     ok("4t: Matemàtiques A o B", "aplicades" in text(pg), text(pg)[:60])
     tria(pg, "Matemàtiques B")
     ok("calculadora", "calculadora" in text(pg), text(pg)[:60])
@@ -184,7 +186,7 @@ with sync_playwright() as p:
     ok("codi bo: el final d'avui, amb el pla", "el que hem treballat avui" in text(pg), text(pg)[:120])
     abans_no = text(pg)
     m2 = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
-    ok("codi bo: perfil recuperat", m2["profile"] == {"curs": "4eso", "calc": "si", "itinerari": "B"}, str(m2["profile"]))
+    ok("codi bo: perfil recuperat", m2["profile"] == {"curs": "4eso", "calc": "si", "itinerari": "B", "docent": "professora"}, str(m2["profile"]))
     # «Començar de nou» from the footer, then «No» and «Sí»
     peu(pg, "deNou"); pg.wait_for_timeout(60)
     ok("començar de nou: pregunta", "Segur" in text(pg))
@@ -192,11 +194,11 @@ with sync_playwright() as p:
     ok("«No»: torna on era", text(pg) == abans_no, text(pg)[:60])
     peu(pg, "deNou"); pg.wait_for_timeout(60)
     opcio(pg, "confirma", "Sí, comença de nou")
-    ok("«Sí»: de zero", "Em dic Maryam" in text(pg) and pg.locator("[data-acc=tincCodi]").count() == 1)
+    ok("«Sí»: de zero", "m'han posat com a nom Maryam" in text(pg) and pg.locator("[data-acc=tincCodi]").count() == 1)
     peu(pg, "elMeuCodi"); pg.wait_for_timeout(60)
     ok("«El meu codi»", pg.locator("#codi").count() == 1)
     opcio(pg, "torna", "Torna")
-    ok("«Torna» des del codi", "Em dic Maryam" in text(pg))
+    ok("«Torna» des del codi", "m'han posat com a nom Maryam" in text(pg))
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
 
@@ -347,7 +349,7 @@ with sync_playwright() as p:
     for cas in ("sense «Som-hi»", "«Som-hi» i «← Enrere»"):
         ctx, pg, errs = nova(b)
         pg.goto(BASE); pg.wait_for_selector("#torn button")
-        for f in INICI[:5]:
+        for f in INICI[:6]:
             tria(pg, f)
         pg.wait_for_selector("a[data-acc=obre]")
         tk = pg.get_attribute("a[data-acc=obre]", "href").split("guia=")[1][:8]

@@ -12,6 +12,8 @@
  *   detallCsv(files)                    → one line per session of every student (the detailed CSV, step 6)
  *   agrupaAlumnes(trobats, models)      → { alumnes: [{ nom, index, de }], avisos }  the codes of each student (by
  *                                         their history, not their name: B2), each with its most recent code
+ *   errorsDeClasse(files, dies = 14)    → [{ codi, nom, alumnes: [noms] }]  each error code of the class in the last
+ *                                         `dies` days before the newest session of any code (I4, page version 49)
  *
  * The series (ARCHITECTURE §4.1, step 6): the teacher sees the seasons in absolute figures (B1): the level at the
  * start, now (or at the end), the top of the ladder, the normalized gain (B3), the chapters and the effort.
@@ -19,11 +21,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=48";
-import { desplaca } from "../engine/dies.js?v=48";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=48";
-import { guany, maxim, nivellConegut, nivellPartida } from "../engine/temporada.js?v=48";
-import { mateixAlumne } from "../engine/model.js?v=48";
+import { minutsSessio } from "../engine/temps.js?v=49";
+import { desplaca } from "../engine/dies.js?v=49";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=49";
+import { guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=49";
+import { entre } from "../engine/dies.js?v=49";
+import { mateixAlumne } from "../engine/model.js?v=49";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -192,6 +195,95 @@ function preguntesIErrors(sessions, errors) {
 }
 
 /**
+ * What the student said at the close against what they did that day (I1 with F1, page version 49). The day's
+ * questions: those of its sets, not of a set answered at random nor of the level test; a short session keeps only its
+ * totals. Sessions without questions neither break nor lengthen a run.
+ *   falsa: the days that closed a run of two sessions «M'ha anat bé» with less than 60 % well done
+ *   perSota: the days of «Ho he trobat massa difícil» with 80 % or more well done (at least 5 questions)
+ */
+function calibratge(sessions, temes) {
+  const proves = new Set([...((temes && temes.values && temes.values()) || [])].map((t) => t.prova).filter(Boolean));
+  const falsa = [],
+    perSota = [];
+  let abans = false;
+  for (const s of sessions) {
+    let total, bones;
+    if (s.resum) [total, bones] = [s.preguntes || 0, s.bones || 0];
+    else {
+      const ps = (s.done || []).filter((d) => !d.atzar && !proves.has(d.resource)).flatMap((d) => d.preguntes || []);
+      [total, bones] = [ps.length, ps.filter((p) => p.bona).length];
+    }
+    if (!total) continue;
+    const confiat = s.feeling === "be" && bones / total < 0.6;
+    if (confiat && abans) falsa.push(s.day);
+    abans = confiat;
+    if (s.feeling === "dificil" && total >= 5 && bones / total >= 0.8) perSota.push(s.day);
+  }
+  return { falsa, perSota };
+}
+
+/**
+ * Where each level of the season under way comes from (I3 with A1, page version 49): «prova» (assumed from the
+ * start, never shown), «tandes» (mastered by sets), «repas» (its last confirmation was a spaced review), «repte»
+ * (mastered in one day with «Necessito uns altres reptes», not confirmed yet) or «no» (not yet); and the days since
+ * the last evidence on it, when more than 30.
+ */
+export const DIES_SENSE_EVIDENCIA = 30;
+function nivellsAra(model, temes, R, sessions, avui) {
+  const t = model.temporada;
+  const escala = t && temes && temes.get && temes.get(t.tema);
+  if (!escala || !Number.isInteger(t.nivellInicial)) return [];
+  const partida = nivellPartida(t);
+  const repassos = new Map(); // day → resources of that day
+  for (const s of sessions)
+    for (const d of s.done || []) (repassos.get(s.day) || repassos.set(s.day, new Set()).get(s.day)).add(d.resource);
+  return escala.nivells
+    .filter((l) => l.n >= 1)
+    .map((l) => {
+      const sk = l.skills.map((id) => model.skills[id] || { ev: [] });
+      const evs = sk.flatMap((s) => s.ev || []);
+      const darrer =
+        evs
+          .map((e) => e.day)
+          .sort()
+          .at(-1) || null;
+      const dies = darrer && avui ? entre(darrer, avui) : null;
+      let origen = "no";
+      if (sk.every((s) => s.st === "mastered")) {
+        const confirmat = sk
+          .map((s) => (repasDe(s) || {}).darrer)
+          .sort()
+          .at(-1);
+        const okDies = new Set(evs.filter((e) => e.r === "ok").map((e) => e.day));
+        if (sk.some((s) => s.repte) && okDies.size < 2 && !evs.some((e) => e.r === "hold")) origen = "repte";
+        else if (confirmat && l.repas && (repassos.get(confirmat) || new Set()).has(l.repas)) origen = "repas";
+        else origen = "tandes";
+      } else if (l.n <= partida) origen = "prova";
+      return { n: l.n, nom: l.nom || "", origen, dies: dies !== null && dies > DIES_SENSE_EVIDENCIA ? dies : null };
+    });
+}
+
+/**
+ * The class's error codes in the last `dies` days before the newest session of any student (I4 with A2): each code
+ * by its name, with the students who had it. Codes nobody had are left out.
+ */
+export function errorsDeClasse(files, errors, dies = 14) {
+  const darrer = files
+    .map((f) => f.inf.darrer)
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+  if (!darrer) return [];
+  const per = new Map();
+  for (const f of files)
+    for (const [codi, dia] of Object.entries(f.inf.codisDies || {}))
+      if (entre(dia, darrer) < dies) (per.get(codi) || per.set(codi, []).get(codi)).push(f.nom);
+  return [...per.entries()]
+    .map(([codi, alumnes]) => ({ codi, nom: (errors && errors[codi] && errors[codi].nom) || codi, alumnes }))
+    .sort((a, b) => b.alumnes.length - a.alumnes.length || a.nom.localeCompare(b.nom));
+}
+
+/**
  * The seasons: the closed ones (model.historial) and the one under way, each with the questions and minutes of its
  * days; and which season a session belongs to.
  */
@@ -308,6 +400,13 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
   const sentiments = {};
   for (const s of sessions) if (s.feeling) sentiments[s.feeling] = (sentiments[s.feeling] || 0) + 1;
 
+  // the last day each error code came (the class table of the last two weeks: I4, page version 49)
+  const codisDies = {};
+  for (const s of sessions)
+    for (const d of s.done || [])
+      for (const p of d.preguntes || [])
+        for (const c of p.codis || []) if (!codisDies[c] || codisDies[c] < s.day) codisDies[c] = s.day;
+
   return {
     curs: (model.profile && model.profile.curs) || null,
     sessions: sessions.length,
@@ -332,6 +431,9 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
     destreses,
     calibracio: model.calib && model.calib.total ? { encerta: model.calib.agree, de: model.calib.total } : null,
     sentiments,
+    calibratge: calibratge(sessions, temes),
+    nivells: nivellsAra(model, temes, R, sessions, avui),
+    codisDies,
     dema: model.dema || null,
     temporades,
     temporada: temporades.length ? temporades[temporades.length - 1] : null, // the last one: under way, or the last closed
@@ -397,6 +499,8 @@ export function resumCsv(files) {
     "Nivell ara",
     "Nivell màxim",
     "Guany %",
+    "Falsa seguretat",
+    "Es valora per sota",
   ];
   const linies = files.map(({ nom, inf }) => {
     const t = inf.temporada || {};
@@ -424,6 +528,8 @@ export function resumCsv(files) {
       t.nivell,
       t.maxim,
       t.guany,
+      (inf.calibratge || { falsa: [] }).falsa.length,
+      (inf.calibratge || { perSota: [] }).perSota.length,
     ]
       .map(csv)
       .join(";");

@@ -12,7 +12,7 @@ const resources = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", 
 
 const TYPES = new Set(["say", "choose", "self", "activity", "pla", "end"]);
 // a "pla" node (the chapters, page version 32): the plan of js/engine/temporada.js chooses its activity
-const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas"]);
+const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra"]);
 const SENSE_TORNADA = new Set(["resolucio", "reveure"]); // «Mira com es resol»: no return, the student says fet/no
 const PURPOSES = new Set(["check", "practice", "review", "explain"]);
 const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
@@ -68,7 +68,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       }
       else if (k === "tomorrow") text(where + " tomorrow", v);
       else if (k === "sessionMinutes") { if (![15, 30, 45].includes(v)) fail(`${where}: sessionMinutes must be 15, 30 or 45`); }
-      else if (k === "profile") { for (const p of Object.keys(v)) if (!["curs", "calc", "itinerari"].includes(p)) fail(`${where}: unknown profile field ${p}`); }
+      else if (k === "profile") { for (const p of Object.keys(v)) if (!["curs", "calc", "itinerari", "docent"].includes(p)) fail(`${where}: unknown profile field ${p}`); }
       else if (k === "temporada") {
         // the series (ARCHITECTURE §4.1): one of { comenca: topic }, { zero: level }, { durada: 6 | 9 | 12 }, { repren: true }
         const ks = Object.keys(v);
@@ -79,6 +79,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         else if (ks[0] === "repren") { if (v.repren !== true) fail(`${where}: repren must be true`); }
         else if (ks[0] === "final") { if (v.final !== "prova") fail(`${where}: final must be «prova» (the final test's level)`); }
         // page version 48: the set of the level below a stalled one, or of its prerequisite, came back
+        else if (ks[0] === "tria") { if (!["repas", "nou", "igual"].includes(v.tria)) fail(`${where}: tria must be repas, nou or igual (C8)`); }
         else if (ks[0] === "baixa") { if (typeof v.baixa !== "boolean") fail(`${where}: baixa must be true or false`); }
         else if (ks[0] === "comprova") { if (!["desvia", "be"].includes(v.comprova)) fail(`${where}: comprova must be «desvia» or «be»`); }
         else fail(`${where}: unknown temporada effect ${ks[0]}`);
@@ -109,7 +110,9 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   const out = (n) =>
     (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(extra)
     : n.type === "pla" ? (n.results || []).map((r) => r.to).concat(extra, [n.buit], n.buitTandes ? [n.buitTandes] : [])
-    : (n.options || []).map((o) => o.to)).filter((t) => t !== "@activitat");
+    : (n.options || []).flatMap((o) => (o.siBe ? [o.to, o.siBe.to] : [o.to])))
+    .concat(n.cal ? [n.sino] : [], n.araNo ? [n.araNo] : [])
+    .filter((t) => t !== "@activitat");
   for (const [id, n] of Object.entries(N)) {
     if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
     text(id, n.text);
@@ -181,7 +184,11 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         skill(id, n.skill);
         if (o.some((x) => !REPORTS.has(x.report))) fail(`${id}: every self-report option needs report domino/oblidat/no_entes/mai`);
       }
+      // page version 49: a turn shown only when a condition holds (`cal`, else `sino`: the day's choice, C8), and an
+      // answer that today's questions contradict (`siBe`: { to, min, preguntes }, I1)
+      if ("cal" in n && (n.cal !== "tria" || n.type !== "choose" || !N[n.sino])) fail(`${id}: «cal» is "tria", on a choose node, with «sino» naming a node`);
       o.forEach((x, i) => {
+        if (x.siBe && (!N[x.siBe.to] || !(x.siBe.min > 0 && x.siBe.min <= 1) || !Number.isInteger(x.siBe.preguntes))) fail(`${id} option ${i + 1}: «siBe» needs to, min (0–1] and preguntes`);
         text(`${id} option ${i + 1}`, x.text);
         if ("simple" in x) text(`${id} option ${i + 1} simple`, x.simple);
         effects(`${id} option ${i + 1}`, x.effects);
@@ -195,8 +202,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   // Every node is reachable from the start, and from every node some end can be reached.
   // the starts of a returning student (§4.1): a season under way, or its chapter 0 left halfway
   // and (page version 30) a season of an earlier school year, or one stopped for 14 days (A6)
-  for (const k of ["startSeason", "startChapter", "startStopped", "startNewYear", "startNoSeason"]) if (k in D && !N[D[k]]) fail(`${k} must name an existing node`);
-  const starts = [D.start, D.startSeason, D.startChapter, D.startStopped, D.startNewYear, D.startNoSeason].filter((x) => x && N[x]);
+  for (const k of ["startSeason", "startChapter", "startStopped", "startNewYear", "startNoSeason", "startDocent"]) if (k in D && !N[D[k]]) fail(`${k} must name an existing node`);
+  const starts = [D.start, D.startSeason, D.startChapter, D.startStopped, D.startNewYear, D.startNoSeason, D.startDocent].filter((x) => x && N[x]);
   const seen = new Set(starts), st = [...starts];
   while (st.length) for (const t of out(N[st.pop()] || {})) if (N[t] && !seen.has(t)) { seen.add(t); st.push(t); }
   for (const id of Object.keys(N)) if (!seen.has(id)) fail(`${id}: unreachable from ${D.start}`);

@@ -2,7 +2,7 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-13, page version 48 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-13, page version 49 (written for a brand-new session)
 
 The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
 §4.1 (the series) and §12 (the screen). The code is ground truth.
@@ -27,14 +27,15 @@ the doc «Com pot funcionar bé la Maryam», https://claude.ai/artifact/M9AX3mj9
   (`temporada.corregit`, B3), the spaced review at the end of the chapter whenever it is due (I5, «sempre que toqui»;
   B1, B2 «hold», C3, C4), sets at random (`rapida`). **Next for David: upload `OPERACIONS_pedagogy.ZIP`** to
   `step-quiz/operacions` (`_uploads/`), only once version 48 is live; then check a level test on the phone.
-- **Then (version 49 on: step 6 and after), all decided yes:** the close crossed with the day's score (false confidence to the
-  teacher, data to an under-confident student: I1); «Necessito uns altres reptes» with ≥ 80 % → next level without the
-  second day, or level 6 (I2); the analyser marks each level's origin (test / sets / review) and days without evidence
-  over 30 (I3); class table of error codes, last two weeks (I4); the AI rules into §0 axiom 2 of ARCHITECTURE (I8);
-  Maryam always «jo», says «el teu professor/la teva professora» — **she asks in the first questions whether the
-  student has «un professor» or «una professora»** (C7, David's comment) — and says once «Sóc un programa, no una
-  persona»; now and then one real choice: «Un repàs?», «Un pas nou?», «M'és igual» — after «M'és igual», wait longer
-  before offering it again (C8, David's comment). Kept: no maths questions of her own (C1), P9 (C2), levels + gain with
+- **Done, version 49** (review «Mates-PRO · Versió 49», https://claude.ai/artifact/AcaknuLbymZ2zm8f3rcsgA, slug
+  `4dda1508-9ffb-4c8b-a62d-3577f8d7e9af`, same db shape): I1, I2, I3, I4, I8, C7, C8 (CHANGELOG). To confirm with David:
+  the text of `repasAra` («Doncs comencem amb un repàs ràpid d'una cosa que ja domines.»).
+- **Next, version 50: the GitHub mirrors** (David, 2026-12-13): when Cloudflare is blocked (the Spanish football
+  league's dispute), David serves the sites from GitHub Pages: `https://step-quiz.github.io/guia/`, `/operacions/`,
+  `/repas/`, `/llibre/`. A guia served there must open the siblings there, and accept their returns; operacions and repas
+  return to the guia of their own domain (David's choice: by their own domain, no parameter). Three ZIPs.
+- **Then, version 51**: the topic's words out of the chapter texts (nothing new); then a second topic, «Percentatges».
+- Kept: no maths questions of her own (C1), P9 (C2), levels + gain with
   their origin (C5), the stall rule (C6). Declined: an exam date (I6), `?sol=0` in llibre (I7).
 
 **The series (David's metaphor, ARCHITECTURE §4.1) — steps 1–6 all done (versions 25–35).**

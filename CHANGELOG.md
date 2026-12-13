@@ -3,6 +3,34 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 49 (2026-12-13) — voice, the close, challenges, the day's choice, the analyser (review «Mates-PRO · Versió 49»)
+
+David answered all 15 points «Sí» except V1, where he wrote the greeting himself. ARCHITECTURE §4.1 («Voice, the close,
+challenges and the day's choice»), §5.1, the analyser paragraph, and axiom 2.
+- **Voice (C7: V1–V5)**: the greeting «Hola! Sóc un programa informàtic i m'han posat com a nom Maryam. T'ajudaré a
+  millorar…» (David's text); 13 sentences from «nosaltres» to «jo» (Crec, Ja ho veig, «la pàgina t'explicarà», «mira
+  com es resol», «veuràs com es resol», «practicant és com s'aprèn»); the first day asks «I a classe de Matemàtiques,
+  tens un professor o una professora?» after the course (`profile.docent`); students who began before are asked once
+  (`startDocent`); `{docent}`; the load-failure notice says «el teu professor o la teva professora».
+- **The close (I1: F1, F2)**: «Ho he trobat massa difícil» with ≥ 80 % of ≥ 5 questions → «Avui n'has fet bé {bones} de
+  {total}: et surt millor del que et sembla.»; the analyser marks «Falsa seguretat» and «Es valora per sota» (report
+  and summary CSV).
+- **Challenges (I2: R1–R3)**: «Necessito uns altres reptes» with ≥ 80 % on the level of the day → mastered from that day
+  (`skill.repte`), the next level next session, the review at +2 days as its second day; the end text promises «un pas
+  més difícil» only then.
+- **The day's choice (C8: T1, T2)**: «Avui tries tu: comencem amb un repàs o amb un pas nou?» («Un repàs», «Un pas nou»,
+  «M'és igual») when a new level starts and a mastered level can be reviewed, every 3 chapters (6 after «M'és igual»).
+  New text for the review chosen: «Doncs comencem amb un repàs ràpid d'una cosa que ja domines.» (not in the review:
+  to confirm with David); its «Això s'ha refredat una mica. Avui hi tornarem.» is the track's approved text.
+- **Analyser (I3, I4: A1, A2)**: levels of the season with their origin and days without evidence; the class's errors of
+  the last 14 days with the students' names. **AI rules (I8: D1)** in ARCHITECTURE axiom 2.
+- Dialog features: `cal`/`sino` (a turn only when a condition holds), `siBe`, `araNo`, `startDocent`; evidence for a
+  review chosen at the start as for the end review.
+- Tests: `tests/capitols.mjs` (304,528 paths, 228 cases; new scenarios for V3, F2, R1–R3, T1, T2: each rule reverted
+  makes them fail), `tests/informe.mjs` (calibration, origins, class errors), `tests/engine.js` (928,848 first-day
+  paths), `tests/dialogs.js`; browser `escenaris.py` 91/91, `capitols.py` 59/59, `paraules.py` 9/9, `menu.py` OK, and
+  the new turns on the real page.
+
 ## Version 48 (2026-12-13) — the rest of the pedagogy track, with David's changes (`PEDAGOGY-TRACK.md` steps 2–5)
 
 Ported by hand from `GUIA_pedagogy.ZIP` (built on version 39) with David's decisions in the review artifact «Mates-PRO ·

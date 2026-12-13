@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv } from "../js/analisi/informe.js";
+import { trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv, errorsDeClasse } from "../js/analisi/informe.js";
 import * as Tp from "../js/engine/temporada.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
 import { nouModel } from "../js/engine/model.js";
@@ -104,7 +104,7 @@ n++;
   assert.equal(f.temporada.n, 2);
   assert.deepEqual(f.detall.map((d) => [d.dia, d.temporada, d.capitol && d.capitol.estat]), [["2026-10-05", 1, null], ["2026-11-25", 2, "nou"]]);
   const res = resumCsv([{ nom: "Anna", inf: f }]).split("\n");
-  assert.ok(res[0].endsWith("Nivell inicial;Nivell corregit;Nivell ara;Nivell màxim;Guany %") && res[1].endsWith(";2;Equacions;en marxa;1;6;4;;5;6;50"), res[1]);
+  assert.ok(res[0].endsWith("Nivell inicial;Nivell corregit;Nivell ara;Nivell màxim;Guany %;Falsa seguretat;Es valora per sota") && res[1].endsWith(";2;Equacions;en marxa;1;6;4;;5;6;50;0;0"), res[1]);
   const det = detallCsv([{ nom: "Anna", inf: f }]).split("\n");
   assert.equal(det.length, 3);
   assert.ok(det[2].startsWith("Anna;2026-11-25;2;1;capítol;15;20;1;3;100;be"), det[2]);
@@ -124,7 +124,7 @@ n++;
   delete corr.skills["alg.eq1.parentesis"];
   const fc2 = informe(corr, { cal, R, errors, skills, temes, avui: "2026-11-30" });
   assert.deepEqual([fc2.temporada.nivell, fc2.temporada.guany], [3, -50], "el 4 no dominat: ara 3, guany des de la prova");
-  assert.ok(resumCsv([{ nom: "Anna", inf: fc }]).split("\n")[1].endsWith(";4;3;5;6;50"));
+  assert.ok(resumCsv([{ nom: "Anna", inf: fc }]).split("\n")[1].endsWith(";4;3;5;6;50;0;0"));
   // several codes of the same student: the most recent work counts
   const vell = { ...ms, sessions: ms.sessions.slice(0, 1), nSessions: 1 };
   const nomsDe = (g) => g.alumnes.map((a) => [a.nom, a.index, a.de]);
@@ -178,6 +178,42 @@ n++;
   m.sessions[0].done[1].preguntes.splice(1, 0, q(false, [E]));
   const g = informe(m, { avui: "2027-02-02" });
   assert.equal(g.errors.find((e) => e.codi === E).superat, true, "dues vegades a «b» i després 12 sense: superat");
+  n++;
+}
+// Page version 49: what the student said against what they did (I1), where each level comes from (I3), the class's
+// errors of the last two weeks (I4)
+{
+  const pq = (b, codis = []) => ({ encert: b, intents: 1, ajuda: false, bona: b, codis, errors: [] });
+  const ses = (day, feeling, bones, n = 5, codis = []) => ({ day, feeling, done: [{ resource: "op.equacions.n1", preguntes: Array.from({ length: n }, (_, k) => pq(k < bones, k === 0 ? codis : [])) }] });
+  const m = nouModel();
+  m.sessions = [
+    ses("2027-02-01", "be", 2),
+    { day: "2027-02-02", feeling: "be", done: [{ resource: "op.resolucio.equacions1", answer: "fet" }] }, // no questions: neither breaks nor counts
+    ses("2027-02-03", "be", 1),
+    ses("2027-02-04", "dificil", 4),
+    ses("2027-02-05", "dificil", 4, 4),
+    { day: "2027-02-06", feeling: "be", done: [{ resource: "op.equacions.n1", atzar: true, preguntes: [pq(false), pq(false), pq(false)] }, { resource: "op.equacions.n1", preguntes: [pq(true), pq(true)] }] },
+  ];
+  const f = informe(m, { cal, R, errors, skills, temes, avui: "2027-02-10" });
+  assert.deepEqual(f.calibratge, { falsa: ["2027-02-03"], perSota: ["2027-02-04"] }, "la tanda a l'atzar no compta; 4 preguntes no són prou");
+  assert.ok(resumCsv([{ nom: "Anna", inf: f }]).split("\n")[0].endsWith(";Falsa seguretat;Es valora per sota"));
+  // the levels of the season under way: test 1 (level 1 assumed), 2 by sets, 3 by a review, 4 by a challenge, 5 not yet
+  const eq = temes.get("equacions");
+  let s = Tp.durada(Tp.fixaInicial(Tp.comenca(nouModel(), "equacions", "2026-10-01"), 1, eq, "2026-10-01"), 9);
+  const sk = (ev, extra = {}) => ({ st: "mastered", hyp: null, self: null, ev, errs: {}, ...extra });
+  const okd = (d, r = "ok") => ({ day: d, r });
+  s.skills["alg.eq1.dos-passos"] = sk([okd("2026-10-05"), okd("2026-10-06")]);
+  s.skills["alg.eq1.dos-membres"] = sk([okd("2026-10-07"), okd("2026-10-08"), okd("2026-10-10")]);
+  s.skills["alg.eq1.parentesis"] = sk([okd("2026-11-20")], { repte: "2026-11-20" });
+  s.sessions = [{ day: "2026-10-10", done: [{ resource: "op.equacions.n2.repas", preguntes: [pq(true), pq(true), pq(true)] }] }];
+  const nv = informe(s, { cal, R, errors, skills, temes, avui: "2026-11-25" }).nivells;
+  assert.deepEqual(nv.map((l) => [l.n, l.origen, l.dies]), [[1, "prova", null], [2, "tandes", 50], [3, "repas", 46], [4, "repte", null], [5, "no", null], [6, "no", null]]);
+  // the class's errors: within the 14 days before the newest session of all the codes
+  const E = Object.keys(errors)[0];
+  const a = informe({ ...nouModel(), sessions: [ses("2027-03-01", null, 3, 5, [E])] }, { cal, R, errors, skills, temes, avui: "2027-03-20" });
+  const b = informe({ ...nouModel(), sessions: [ses("2027-03-16", null, 3, 5, [E])] }, { cal, R, errors, skills, temes, avui: "2027-03-20" });
+  const c = informe({ ...nouModel(), sessions: [ses("2027-03-10", null, 5)] }, { cal, R, errors, skills, temes, avui: "2027-03-20" });
+  assert.deepEqual(errorsDeClasse([{ nom: "Anna", inf: a }, { nom: "Biel", inf: b }, { nom: "Cesc", inf: c }], errors), [{ codi: E, nom: errors[E].nom, alumnes: ["Biel"] }], "l'1 de març és fora dels 14 dies");
   n++;
 }
 console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis enganxats de qualsevol manera, els fets d'un alumne, el CSV, les temporades i el darrer codi).`);

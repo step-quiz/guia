@@ -3,6 +3,7 @@
   "title": "Un capítol de la temporada",
   "start": "hola",
   "startStopped": "aturada",
+  "startDocent": "docentAra",
   "skills": [
     "alg.eq1.parentesis",
     "alg.eq1.problemes",
@@ -25,12 +26,36 @@
       "to": "pocs"
     },
     "tomorrow": "a partir d'on ho hem deixat",
-    "challengeUp": ", amb reptes més difícils",
+    "challengeUp": ", amb un pas més difícil",
     "rapida": {
       "to": "rapida"
     }
   },
   "nodes": {
+    "docentAra": {
+      "type": "choose",
+      "text": "I a classe de Matemàtiques, tens un professor o una professora?",
+      "options": [
+        {
+          "text": "Un professor",
+          "to": "hola",
+          "effects": {
+            "profile": {
+              "docent": "professor"
+            }
+          }
+        },
+        {
+          "text": "Una professora",
+          "to": "hola",
+          "effects": {
+            "profile": {
+              "docent": "professora"
+            }
+          }
+        }
+      ]
+    },
     "hola": {
       "type": "say",
       "text": "Continuem la temporada: equacions.",
@@ -285,7 +310,7 @@
       "type": "pla",
       "pas": "comprova",
       "text": "Abans de continuar amb les equacions, mirem una cosa que fan servir a cada pas: {prerequisit}.",
-      "buit": "veure",
+      "buit": "triaDia",
       "results": [
         {
           "when": {
@@ -353,10 +378,111 @@
         }
       ]
     },
+    "triaDia": {
+      "type": "choose",
+      "cal": "tria",
+      "sino": "veure",
+      "text": "Avui tries tu: comencem amb un repàs o amb un pas nou?",
+      "options": [
+        {
+          "text": "Un repàs",
+          "to": "repasAra",
+          "effects": {
+            "temporada": {
+              "tria": "repas"
+            }
+          }
+        },
+        {
+          "text": "Un pas nou",
+          "to": "veure",
+          "effects": {
+            "temporada": {
+              "tria": "nou"
+            }
+          }
+        },
+        {
+          "text": "M'és igual",
+          "to": "veure",
+          "effects": {
+            "temporada": {
+              "tria": "igual"
+            }
+          }
+        }
+      ]
+    },
+    "repasAra": {
+      "type": "pla",
+      "pas": "repasAra",
+      "text": "Doncs comencem amb un repàs ràpid d'una cosa que ja domines.",
+      "buit": "veure",
+      "araNo": "veure",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 1
+            }
+          },
+          "to": "repasAraBe",
+          "sim": "3 de 3 a la primera"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0.66
+            }
+          },
+          "to": "repasAraMig",
+          "sim": "2 de 3 a la primera"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "repasAraMal",
+          "sim": "Menys de 2 de 3 a la primera"
+        }
+      ]
+    },
+    "repasAraBe": {
+      "type": "say",
+      "text": "Encara te'n recordes. Molt bé!",
+      "options": [
+        {
+          "text": "Gràcies!",
+          "to": "veure"
+        }
+      ]
+    },
+    "repasAraMig": {
+      "type": "say",
+      "text": "Gairebé tot bé. D'aquí a uns dies ho repassarem una altra vegada.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "veure"
+        }
+      ]
+    },
+    "repasAraMal": {
+      "type": "say",
+      "text": "Això s'ha refredat una mica. Avui hi tornarem.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "veure"
+        }
+      ]
+    },
     "veure": {
       "type": "pla",
       "pas": "resolucio",
-      "text": "Avui comencem un pas nou. En primer lloc, et mostrem com es resol.",
+      "text": "Avui comencem un pas nou. En primer lloc, mira com es resol.",
       "buit": "practica",
       "results": [
         {
@@ -378,7 +504,7 @@
     "practica": {
       "type": "pla",
       "pas": "practica",
-      "text": "Ara tu resoldràs unes quantes equacions. Si no et surten no passa res, perquè estem aquí per millorar.",
+      "text": "Ara tu resoldràs unes quantes equacions. Si no et surten no passa res: practicant és com s'aprèn.",
       "buit": "complet",
       "buitTandes": "repas",
       "results": [
@@ -704,6 +830,11 @@
           "to": "fi",
           "effects": {
             "feeling": "dificil"
+          },
+          "siBe": {
+            "to": "dades",
+            "min": 0.8,
+            "preguntes": 5
           }
         },
         {
@@ -714,6 +845,16 @@
             "challenge": "up",
             "feeling": "facil"
           }
+        }
+      ]
+    },
+    "dades": {
+      "type": "say",
+      "text": "Avui n'has fet bé {bones} de {total}: et surt millor del que et sembla.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "fi"
         }
       ]
     },

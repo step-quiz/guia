@@ -14,7 +14,7 @@ const r = (k) => Math.floor(Math.random() * k);
 
 function curs(sessions, preguntesPerAct = 10) {
   const m = nouModel();
-  m.profile = { curs: "4t", calc: "be", itinerari: "B" };
+  m.profile = { curs: "4t", calc: "be", itinerari: "B", docent: "professora" };
   m.nSessions = sessions;
   m.dema = "les equacions amb parèntesis";
   for (let s = 0; s < sessions; s++) {
@@ -68,7 +68,7 @@ for (const s of [0, 1, 5, 40]) {
   vell.schema = 1;
   vell.profile = { curs: "3eso", calc: "si" };
   const { model } = await descodificaRic(await codificaRic(vell), nouModel);
-  assert.deepEqual([model.schema, model.vocab, model.temporada, model.historial, model.profile], [2, "serie", null, [], { curs: "3eso", calc: "si", itinerari: null }]);
+  assert.deepEqual([model.schema, model.vocab, model.temporada, model.historial, model.profile], [2, "serie", null, [], { curs: "3eso", calc: "si", itinerari: null, docent: null }]);
   n++;
 }
 // 2c. The level test's questions keep their level (chapter 0 of a season, version 27)

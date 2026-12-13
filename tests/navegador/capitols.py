@@ -17,7 +17,7 @@ def ok(nom, cond, detall=""):
 def model(fets=3, ultim=-1, minuts=20, avui_cap=None, vocab="serie", node="tancament"):
     t = {"n": 1, "tema": "equacions", "inici": dia(-20), "zero": {"day": dia(-20)}, "capitols": 9, "nivellInicial": 2,
          "nivellFinal": None, "maxim": 6, "fets": [{"day": dia(ultim - i), "minuts": 20, "talls": 0} for i in range(fets)][::-1]}
-    m = {"schema": 2, "profile": {"curs": "3eso", "calc": "si", "itinerari": None}, "vocab": vocab, "temporada": t, "historial": [],
+    m = {"schema": 2, "profile": {"curs": "3eso", "calc": "si", "itinerari": None, "docent": "professor"}, "vocab": vocab, "temporada": t, "historial": [],
          "goal": {"kind": "obert"}, "skills": {}, "calib": {"agree": 0, "total": 0},
          "sessions": [{"day": dia(-1), "minutes": 30, "done": [], "dialog": "primer-dia"}], "nSessions": 1,
          "avui": {"day": dia(0), "inici": 1, "minutes": 30, "feeling": None, "challenge": None, "usats": 10, "repetides": [],

@@ -5,19 +5,20 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back (C2).
  */
-import { diaDe } from "../io/rellotge.js?v=48";
-import { descodificaRic } from "../io/codiric.js?v=48";
-import { nouModel } from "../engine/model.js?v=48";
+import { diaDe } from "../io/rellotge.js?v=49";
+import { descodificaRic } from "../io/codiric.js?v=49";
+import { nouModel } from "../engine/model.js?v=49";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
   detallCsv,
+  errorsDeClasse,
   informe,
   resolCodis,
   resumCsv,
   trobaCodis,
-} from "./informe.js?v=48";
-import { esc } from "../voice/narrator.js?v=48";
+} from "./informe.js?v=49";
+import { esc } from "../voice/narrator.js?v=49";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -186,24 +187,39 @@ function taula() {
   return `<div class="taula-wrap"><table><thead><tr>${cap}</tr></thead><tbody>${files_}</tbody></table></div>`;
 }
 
+// The class's errors in the last two weeks (I4, page version 49): each code by its name, with the students who had it
 function errorsClasse() {
-  const tots = new Map();
-  for (const f of files)
-    for (const e of f.inf.errors) {
-      const t = tots.get(e.codi) || { nom: e.nom, alumnes: 0, vegades: 0, superats: 0 };
-      t.alumnes++;
-      t.vegades += e.n;
-      if (e.superat) t.superats++;
-      tots.set(e.codi, t);
-    }
-  const llista = [...tots.values()].sort((a, b) => b.alumnes - a.alumnes || b.vegades - a.vegades).slice(0, 12);
-  if (!llista.length) return `<p class="mut">Encara no hi ha errors registrats.</p>`;
+  const llista = errorsDeClasse(files, ctx && ctx.errors);
+  if (!llista.length) return `<p class="mut">Cap error registrat en els darrers 14 dies.</p>`;
   return (
-    `<div class="taula-wrap"><table><thead><tr><th>Error</th><th class="n">Alumnes</th><th class="n">Vegades</th><th class="n">Ja superat per</th></tr></thead><tbody>` +
+    `<div class="taula-wrap"><table><thead><tr><th>Error</th><th class="n">Alumnes</th><th>Qui</th></tr></thead><tbody>` +
     llista
       .map(
         (e) =>
-          `<tr><td>${esc(e.nom)}</td><td class="n">${num(e.alumnes)}</td><td class="n">${num(e.vegades)}</td><td class="n">${num(e.superats)}</td></tr>`
+          `<tr><td>${esc(e.nom)}</td><td class="n">${num(e.alumnes.length)}</td><td>${esc(e.alumnes.join(", "))}</td></tr>`
+      )
+      .join("") +
+    `</tbody></table></div>` +
+    `<p class="mut">Els 14 dies abans de la sessió més recent de tots els codis enganxats. Ara les equacions només envien dos tipus d'error.</p>`
+  );
+}
+
+const NOMS_ORIGEN = {
+  prova: "suposat per la prova",
+  tandes: "dominat amb tandes",
+  repas: "confirmat en un repàs",
+  repte: "via ràpida (repte)",
+  no: "encara no",
+};
+
+/** Where each level of the season under way comes from, and how long without evidence (I3, page version 49). */
+function nivells(i) {
+  return (
+    `<div class="taula-wrap"><table><thead><tr><th class="n">Nivell</th><th>Què és</th><th>D'on surt</th><th>Sense evidència</th></tr></thead><tbody>` +
+    i.nivells
+      .map(
+        (l) =>
+          `<tr><td class="n">${num(l.n)}</td><td>${esc(l.nom)}</td><td>${esc(NOMS_ORIGEN[l.origen] || l.origen)}</td><td>${l.dies ? `fa ${num(l.dies)} dies` : "—"}</td></tr>`
       )
       .join("") +
     `</tbody></table></div>`
@@ -281,8 +297,18 @@ function fitxa(f, k) {
     (i.calibracio
       ? `<p class="mut">Quan deia que ho sabia fer, l'encertava ${num(i.calibracio.encerta)} de ${num(i.calibracio.de)} vegades.</p>`
       : "") +
+    // what the student said at the close against what they did (I1, page version 49)
+    (i.calibratge && i.calibratge.falsa.length
+      ? `<p class="baix">Falsa seguretat: deia «M'ha anat bé» amb menys del 60 % ben fet, dues sessions seguides (${esc(i.calibratge.falsa.map(dataCurta).join(", "))}).</p>`
+      : "") +
+    (i.calibratge && i.calibratge.perSota.length
+      ? `<p>Es valora per sota: deia «Massa difícil» amb un 80 % o més ben fet (${esc(i.calibratge.perSota.map(dataCurta).join(", "))}).</p>`
+      : "") +
     `<p class="mut">Èxits: ${esc(ex)} · Pla de la Maryam: ${esc(i.dema || "—")}</p></div>` +
     `<div class="bloc ample"><h3>Temporades</h3>${temps_}</div>` +
+    (i.nivells && i.nivells.length
+      ? `<div class="bloc ample"><h3>Nivells de la temporada en marxa</h3>${nivells(i)}</div>`
+      : "") +
     `<div class="bloc ample"><h3>Per activitat</h3>${act}</div>` +
     `<div class="bloc ample"><h3>Errors</h3>${errs}</div>` +
     `<div class="bloc ample"><h3>Destreses</h3>${dest}</div>` +
