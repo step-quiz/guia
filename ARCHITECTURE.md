@@ -681,7 +681,12 @@ Since version 12 the page makes only rich codes; short version-1 codes are still
   of these) or `T.codiDiferent` (both have work the other lacks: another computer, or another student). Work here =
   finished sessions, and today's if an activity is done in it. Without start times: last day, then `nSessions`.
 - **Readers:** this page, the teacher's analyser and «Èxits» (next steps). The school calendar for the regularity
-  measures is `content/calendari.json` (2026-2027, confirmed by David: 179 school days).
+  measures is `content/calendari.json` (2026-2027, confirmed by David: 179 school days). Since page version 43
+  (audit v39 B3) it is a list, `{ cursos: [{ curs, inici, fi, vacances, festius, lliureEleccio }] }`, one entry per
+  school year (`exits.cursos` also reads the older single-course form). `exits.lectiu`: a school day is Monday to
+  Friday inside a course and not on its holidays; summers between known courses are not; **after the last known
+  course, Monday to Friday** from the day of the year its course began, so a calendar not yet renewed degrades to
+  Mon–Fri instead of «no school days». Walks over days are bounded by `DIES_MAX` (12 years), not 800 days.
 - **«Vull fer una mica més»** (final view, David 2026-12-11): `C.inicia` again the same day; each session is kept in
   `sessions`. Regularity counts days, not sessions; active time adds up.
 

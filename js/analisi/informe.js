@@ -19,10 +19,10 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { tempsActiu } from "../engine/temps.js?v=42";
-import { exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=42";
-import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=42";
-import { mateixAlumne } from "../engine/model.js?v=42";
+import { tempsActiu } from "../engine/temps.js?v=43";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=43";
+import { guany, maxim, nivellConegut } from "../engine/temporada.js?v=43";
+import { mateixAlumne } from "../engine/model.js?v=43";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -111,7 +111,7 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
   if (primer) {
     const fins = avui && avui > darrer ? avui : darrer;
     const fets = new Set(dies);
-    for (let d = primer, k = 0; d <= fins && k < 800; k++) {
+    for (let d = primer, k = 0; d <= fins && k < DIES_MAX; k++) {
       if (lectiu(cal, d)) {
         lectius++;
         if (fets.has(d)) lectiusFets++;

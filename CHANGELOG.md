@@ -3,6 +3,16 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 43 (2026-12-13) — the calendar holds several courses (`AUDIT-MERGED-v39.md` B3, parts 1–2)
+
+- `content/calendari.json` is now `{ cursos: [...] }`, one entry per school year (only 2026-2027 yet: David will
+  give the 2027-2028 dates). `exits.cursos` reads both forms (a browser may have the old one cached).
+- `exits.lectiu`: after the last known course, Monday to Friday (from the day of the year that course began); the
+  summer between two known courses and the one after the last do not count. Before, every day after 2027-06-21
+  was «not a school day»: three days in a row in September 2027 gave `{ ara: 0, record: 0 }` and no «Força»; now 3/3.
+- The walks over days (`ratxes`, the analyser's regularity) had a cap of 800 days (~2.2 years): now `DIES_MAX`
+  (12 years). Tests: `tests/exits.mjs` (several courses, summers, the old form, four years of history).
+
 ## Version 42 (2026-12-13) — a pasted code no longer replaces another computer's work silently (`AUDIT-MERGED-v39.md` B4)
 
 - **B4**: whether a code may replace this browser's work was decided by `nSessions` alone: with the same count on two

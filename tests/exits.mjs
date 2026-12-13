@@ -26,6 +26,35 @@ assert.equal(lectiu(cal, "2026-12-23"), false, "Nadal");
 assert.equal(lectiu(cal, "2027-05-14"), true, "el 14 de maig és lectiu al seu institut");
 n++;
 
+// Several courses, and after the last one known (audit v39 B3)
+{
+  const [c1] = cal.cursos;
+  assert.equal(lectiu(c1, "2026-09-08"), true, "el format d'abans (un curs sol) encara es llegeix");
+  assert.equal(lectiu(cal, "2027-06-22"), false, "l'estiu després del darrer curs");
+  assert.equal(lectiu(cal, "2027-09-07"), false, "abans del dia d'inici del curs següent");
+  assert.equal(lectiu(cal, "2027-09-08"), true, "calendari no renovat: de dilluns a divendres");
+  assert.equal(lectiu(cal, "2027-09-11"), false, "dissabte, també sense calendari");
+  // the audit's case: three days in a row in September 2027 with this year's calendar
+  const set27 = amb(["2027-09-13", "2027-09-14", "2027-09-15"]);
+  assert.deepEqual(ratxes(set27, cal, "2027-09-15"), { ara: 3, record: 3 }, "setembre de 2027");
+  assert.deepEqual(ratxes(amb(["2027-06-17", "2027-06-18", "2027-06-21", "2027-09-08", "2027-09-09"]), cal, "2027-09-09"), { ara: 5, record: 5 }, "l'estiu no trenca");
+  // two courses: the second one's holidays count, the summer between them does not
+  const c2 = { curs: "2027-2028", inici: "2027-09-13", fi: "2028-06-20", vacances: [], festius: ["2027-09-14"], lliureEleccio: [] };
+  const dos = { cursos: [c2, c1] }; // in any order
+  assert.equal(lectiu(dos, "2027-09-08"), false, "entre dos cursos coneguts");
+  assert.equal(lectiu(dos, "2027-09-14"), false, "festiu del segon curs");
+  assert.equal(lectiu(dos, "2027-09-15"), true, "segon curs");
+  assert.deepEqual(ratxes(amb(["2027-06-21", "2027-09-13", "2027-09-15"]), dos, "2027-09-15"), { ara: 3, record: 3 }, "estiu i festiu no trenquen");
+  // a long history: four years of Mondays to Fridays (the walk had a cap of 800 days)
+  const dies = [];
+  for (let t = Date.UTC(2026, 8, 7); t <= Date.UTC(2030, 5, 21); t += 86400000) {
+    const d = new Date(t);
+    if (d.getUTCDay() % 6) dies.push(d.toISOString().slice(0, 10));
+  }
+  assert.deepEqual(ratxes(amb(dies), null, "2030-06-21"), { ara: dies.length, record: dies.length }, "quatre anys");
+}
+n++;
+
 // Força: weekends and holidays neither break nor add; today does not break before the student comes
 assert.deepEqual(ratxes(amb(["2026-12-10", "2026-12-11", "2026-12-14"]), cal, "2026-12-14"), { ara: 3, record: 3 }, "dj, dv, dl");
 assert.deepEqual(ratxes(amb(["2026-12-10", "2026-12-11"]), cal, "2026-12-14"), { ara: 2, record: 2 }, "avui (dl) encara no ha vingut");

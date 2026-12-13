@@ -15,23 +15,23 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=42";
-import * as C from "./engine/conversation.js?v=42";
-import { creaStore } from "./io/store.js?v=42";
-import { catalogue, descodifica } from "./io/codec.js?v=42";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=42";
-import { adreca, token } from "./io/launch.js?v=42";
-import { index, llegeix, tradueix } from "./io/retorn.js?v=42";
-import { creaRellotge, suma } from "./io/rellotge.js?v=42";
-import { vistaHTML } from "./ui/screen.js?v=42";
-import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=42";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=42";
-import { exits } from "./engine/exits.js?v=42";
-import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=42";
-import { festa } from "./ui/festa.js?v=42";
-import { T } from "./voice/templates.ca.js?v=42";
-import { omple } from "./voice/narrator.js?v=42";
-import { BETA, VERSIO } from "./versio.js?v=42";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=43";
+import * as C from "./engine/conversation.js?v=43";
+import { creaStore } from "./io/store.js?v=43";
+import { catalogue, descodifica } from "./io/codec.js?v=43";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=43";
+import { adreca, token } from "./io/launch.js?v=43";
+import { index, llegeix, tradueix } from "./io/retorn.js?v=43";
+import { creaRellotge, suma } from "./io/rellotge.js?v=43";
+import { vistaHTML } from "./ui/screen.js?v=43";
+import { COLORS, aplicaColor, llegeixColor } from "./ui/colors.js?v=43";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=43";
+import { exits } from "./engine/exits.js?v=43";
+import { capitolDe, minutsSessio, MINUTS_CAPITOL } from "./engine/temporada.js?v=43";
+import { festa } from "./ui/festa.js?v=43";
+import { T } from "./voice/templates.ca.js?v=43";
+import { omple } from "./voice/narrator.js?v=43";
+import { BETA, VERSIO } from "./versio.js?v=43";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");

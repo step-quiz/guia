@@ -30,7 +30,8 @@ version 39 and records **David's decision on every point** (all decided; review 
 en clar», https://claude.ai/artifact/6Sxby1d2Q5PqDmtNEoMS87, slug `2c1d8dd4-c801-4321-9580-799838dc3600`, db
 `respostes/<id>` {decisio, comentari} by David, `replica/<id>` {text} by Claude). Its §7 is the order of work; done so
 far: P1, P1i, B3 part 3, P2 + P6a (the workflow, edited by David in GitHub's web UI together with version 40); B1 +
-B2 (version 41); B4 (version 42). Next: B3 parts 1–2 (calendar: several courses, Monday–Friday fallback).
+B2 (version 41); B4 (version 42); B3 parts 1–2, code only (version 43: the 2027-2028 course is still to be added
+when David has its dates). Next: §7 step 4 (B6, B7, B8, B9 in one robustness version; then B5 + D3).
 New texts to review with David: `T.codiDiferent` (student, v42); the analyser's two notices in `#estat` (teacher, v41). This conversation's Claude session is
 the lead for changes and commits of this repository (David, 2026-12-13).
 
@@ -80,8 +81,9 @@ BETA = false at the end.
   it fails, nothing is kept, the ZIP is removed from `_uploads/` and the run ends red. So every ZIP must pass the tests.
   The workflow never deletes files: a file removed from the code must be deleted by hand in GitHub's web UI (give
   David the steps; audit v39 P6b).
-- **Every summer** (before the course starts): add the next school year to `content/calendari.json` (David gives the
-  dates and the Generalitat's poster). From 60 days before the last `fi`, `node tests/run-all.js` prints a loud
+- **Every summer** (before the course starts): add the next school year as a new entry of `cursos` in
+  `content/calendari.json` (David gives the dates and the Generalitat's poster; keep the old entries). Until then,
+  the days after the last course count Monday to Friday (version 43). From 60 days before the last `fi`, `node tests/run-all.js` prints a loud
   warning (never a failure: the upload gate would then block every ZIP).
 - Every new student-facing text goes to a sentence-by-sentence review artifact (template: any of the two text
   artifacts above; its page reads `window["claude"]`, never an identifier named `claude`).

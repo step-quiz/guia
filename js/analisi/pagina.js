@@ -5,10 +5,10 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back (C2).
  */
-import { descodificaRic } from "../io/codiric.js?v=42";
-import { nouModel } from "../engine/model.js?v=42";
-import { NOMS_ESTAT_TEMPORADA, agrupaAlumnes, detallCsv, informe, resolCodis, resumCsv, trobaCodis } from "./informe.js?v=42";
-import { esc } from "../voice/narrator.js?v=42";
+import { descodificaRic } from "../io/codiric.js?v=43";
+import { nouModel } from "../engine/model.js?v=43";
+import { NOMS_ESTAT_TEMPORADA, agrupaAlumnes, detallCsv, informe, resolCodis, resumCsv, trobaCodis } from "./informe.js?v=43";
+import { esc } from "../voice/narrator.js?v=43";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));

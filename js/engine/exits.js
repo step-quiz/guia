@@ -16,7 +16,7 @@
  *   esforc     active minutes (temps.js, with each activity's scale): { min } in all and { max } the best day
  *   objectiu   the next run of days to reach: 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179
  */
-import { tempsActiu } from "./temps.js?v=42";
+import { tempsActiu } from "./temps.js?v=43";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
 const FITES = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179];
@@ -81,15 +81,39 @@ const diaMes = (d, n) => text(numero(d) + n);
 /** 0 = Sunday … 6 = Saturday (1970-01-01 was a Thursday). */
 export const diaSetmana = (d) => (((numero(d) + 4) % 7) + 7) % 7;
 
-/** Whether a day is a school day: Monday to Friday inside the course, not on holidays. Without a calendar: Mon–Fri. */
+/**
+ * The courses of content/calendari.json, oldest first: `{ cursos: [...] }` (since page version 43, audit v39 B3), or
+ * one course alone (the format before it, which a browser may still have cached).
+ */
+export function cursos(cal) {
+  if (!cal) return [];
+  const llista = Array.isArray(cal) ? cal : Array.isArray(cal.cursos) ? cal.cursos : [cal];
+  return llista.filter((c) => c && c.inici && c.fi).sort((a, b) => (a.inici < b.inici ? -1 : 1));
+}
+
+/**
+ * Whether a day is a school day: Monday to Friday inside a course, not on its holidays; between two courses (the
+ * summer) or before the first one, no. After the last course known, Monday to Friday from the day of the year its
+ * course began (a calendar not yet renewed must not turn a whole new course into «no school days»: audit v39 B3).
+ * Without a calendar: Monday to Friday.
+ */
 export function lectiu(cal, d) {
   const w = diaSetmana(d);
   if (w === 0 || w === 6) return false;
-  if (!cal) return true;
-  if (d < cal.inici || d > cal.fi) return false;
-  if ((cal.vacances || []).some((v) => d >= v.des && d <= v.fins)) return false;
-  return !(cal.festius || []).includes(d) && !(cal.lliureEleccio || []).includes(d);
+  const cs = cursos(cal);
+  if (!cs.length) return true;
+  const c = cs.find((x) => d >= x.inici && d <= x.fi);
+  if (!c) {
+    const darrer = cs[cs.length - 1];
+    if (d <= darrer.fi) return false; // before the first course, or a summer between two
+    return d >= String(+darrer.fi.slice(0, 4)) + darrer.inici.slice(4); // the summer after it, then Mon–Fri
+  }
+  if ((c.vacances || []).some((v) => d >= v.des && d <= v.fins)) return false;
+  return !(c.festius || []).includes(d) && !(c.lliureEleccio || []).includes(d);
 }
+
+/** A bound for walks over days, against a hand-made code with a day far back (12 years: all of ESO and more). */
+export const DIES_MAX = 12 * 366;
 
 /** The days the student worked (finished sessions, and today's if it has ended). */
 function diesFets(model) {
@@ -107,14 +131,14 @@ export function ratxes(model, cal, avui) {
   let record = 0;
   let run = 0;
   const fins = avui && avui > ordenats[ordenats.length - 1] ? avui : ordenats[ordenats.length - 1];
-  for (let d = ordenats[0], i = 0; d <= fins && i < 800; d = diaMes(d, 1), i++) {
+  for (let d = ordenats[0], i = 0; d <= fins && i < DIES_MAX; d = diaMes(d, 1), i++) {
     if (!lectiu(cal, d)) continue;
     if (dies.has(d)) record = Math.max(record, ++run);
     else if (d !== avui) run = 0;
   }
   // the current run: back from today
   let ara = 0;
-  for (let d = fins, i = 0; i < 800; d = diaMes(d, -1), i++) {
+  for (let d = fins, i = 0; i < DIES_MAX; d = diaMes(d, -1), i++) {
     if (d < ordenats[0]) break;
     if (!lectiu(cal, d)) continue;
     if (dies.has(d)) ara++;
