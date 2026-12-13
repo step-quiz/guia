@@ -1,5 +1,5 @@
-# Descomprimeix els ZIP que es pugen a _uploads/ i en desa el contingut a la
-# mateixa branca.
+# Descomprimeix els ZIP que es pugen a _uploads/, passa les proves i, si
+# passen, en desa el contingut a la mateixa branca.
 #
 # Com ha de ser el ZIP: amb l'estructura de carpetes de l'arrel del
 # repositori (per exemple, assets/js/app.js), sense cap carpeta que ho
@@ -16,10 +16,18 @@
 #  · Un ZIP trencat es treu de _uploads/ (perquè no bloquegi els següents),
 #    no se'n desa res i l'execució acaba en vermell amb el seu nom: cal tornar
 #    a generar-lo i pujar-lo.
+#  · Porter de proves (versió 40, auditoria v39 P2): després de descomprimir
+#    s'executa «node tests/run-all.js». Si les proves fallen, no es desa res
+#    del ZIP (el web es queda com estava), el ZIP es treu de _uploads/ i
+#    l'execució acaba en vermell: el pas «Executa les proves» diu què falla.
+#  · Aquest workflow mai no esborra fitxers del repositori: un fitxer que ja
+#    no calgui s'esborra a mà des de la web de GitHub.
+#  · actions/checkout fixat per l'empremta exacta (SHA) de la v7.0.1, no pel
+#    nom «v7», que es podria moure (auditoria v39 P6).
 #  · El missatge del commit no porta cap etiqueta per saltar la CI:
 #    Cloudflare Pages no el publicaria.
 #  · També es pot llançar a mà: Actions → «Extract and commit zip uploads» →
-#    Run workflow (processa els ZIP que hi hagi a _uploads/).
+#    Run workflow (processa els ZIP que hi hagi a _uploads/ i passa les proves).
 #
 name: Extract and commit zip uploads
 
@@ -42,7 +50,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # El que hi hagi hagut de nou mentre aquesta execució esperava el torn.
       - name: Posa la branca al dia
@@ -58,6 +66,7 @@ jobs:
           fi
           for z in "${zips[@]}"; do
             echo "::group::$z"
+            echo "$z" >> "$RUNNER_TEMP/zips.txt"
             if unzip -Z1 "$z" 2>/dev/null | grep -q '^\.github/'; then
               echo "::warning::$z porta fitxers de .github/: s'ignoren (els workflows es canvien des de la web de GitHub)."
             fi
@@ -72,6 +81,26 @@ jobs:
             echo "::endgroup::"
           done
 
+      - name: Executa les proves
+        id: proves
+        continue-on-error: true
+        run: |
+          node --version
+          node tests/run-all.js
+
+      - name: Si les proves han fallat, no es desa res del ZIP
+        if: steps.proves.outcome == 'failure'
+        run: |
+          echo "::error::Les proves han fallat: no es desa res del ZIP i el web es queda com estava. Mira el pas «Executa les proves» per veure què falla."
+          # Torna els fitxers a com eren abans del ZIP i treu els que el ZIP havia afegit.
+          git reset -q --hard HEAD
+          git clean -fdq
+          # Només es treuen els ZIP de _uploads/, com amb un ZIP trencat, perquè no bloquegin els següents.
+          if [ -s "$RUNNER_TEMP/zips.txt" ]; then
+            while IFS= read -r z; do git rm -q --ignore-unmatch -- "$z"; done < "$RUNNER_TEMP/zips.txt"
+          fi
+          echo "proves" > "$RUNNER_TEMP/proves-fallades.txt"
+
       - name: Desa els canvis
         run: |
           git config user.name "github-actions[bot]"
@@ -81,14 +110,24 @@ jobs:
             echo "No hi ha res a desar."
             exit 0
           fi
-          git commit -q -m "Auto-extract uploaded zip"
+          if [ -s "$RUNNER_TEMP/proves-fallades.txt" ]; then
+            git commit -q -m "Treu el ZIP pujat: les proves han fallat"
+          else
+            git commit -q -m "Auto-extract uploaded zip"
+          fi
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
           git diff --name-only HEAD~1 HEAD | sed 's/^/  /'
 
-      - name: Comprova que cap ZIP no estigués trencat
+      - name: Comprova que cap ZIP no estigués trencat i que les proves passessin
         run: |
+          rc=0
           if [ -s "$RUNNER_TEMP/zips-trencats.txt" ]; then
             echo "::error::Aquests ZIP estaven trencats i no s'han aplicat: $(tr '\n' ' ' < "$RUNNER_TEMP/zips-trencats.txt")"
-            exit 1
+            rc=1
           fi
+          if [ -s "$RUNNER_TEMP/proves-fallades.txt" ]; then
+            echo "::error::Les proves han fallat amb el ZIP pujat: no se n'ha desat res. Mira el pas «Executa les proves»."
+            rc=1
+          fi
+          exit $rc
