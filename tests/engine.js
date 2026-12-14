@@ -160,7 +160,10 @@ module.exports = (async () => {
     assert.deepStrictEqual([seg.convo.node, C.torn(DC, R, seg).resource], ["seguent", "op.equacions.n3"], "després, el pas següent");
     const fet2 = C.retorn(DC, R, C.obre(DC, R, seg, "T"), tandaDe(5, 2), dia);
     assert.strictEqual(fet2.convo.node, "provat");
-    assert.strictEqual(C.tria(DC, fet2, 0, dia).convo.node, "tancament", "30 minuts: dues tandes i prou (sense full de repàs: encara no és al nivell 5)");
+    // since page version 57 by the minutes used (18 of 30): one more set of the level fits (David's bug:
+    // a set done in 2 minutes ended a 15-minute session); before, «30 minuts: dues tandes i prou»
+    const tercera = C.tria(DC, fet2, 0, dia);
+    assert.deepStrictEqual([tercera.convo.node, tercera.avui.usats], ["practica2", 18], "30 minuts, 18 usats: encara una tanda");
     // malament: com es resol una altra vegada (directament, «Aquesta tanda t'ha costat. Mira com es resol…»: version
     // 39, audit v38 B5), i una segona tanda; si tampoc, ho deixem
     const mal = C.retorn(DC, R, C.obre(DC, R, m, "T"), tandaDe(5, 2), dia);
@@ -218,7 +221,8 @@ module.exports = (async () => {
     const h = m.historial[m.historial.length - 1];
     assert.deepStrictEqual([h.estat, h.fets, h.nivellInicial, h.nivellFinal, h.guany, h.novetats.length], ["acabada", 9, 2, 4, 0.5, 2]);
     assert.strictEqual(m.avui.capitol.n, 9, "l'últim capítol també compta");
-    assert.match(C.torn(DC, R, m).text, /el tema de la teva temporada nova/);
+    // (since page version 57 the end text is only «La sessió d'avui s'ha acabat…»: tomorrow's plan is kept for «Hola de nou!»)
+    assert.match(m.dema, /el tema de la teva temporada nova/);
     // la sessió següent: el perfil i el tema (primer-dia), i la temporada 2 amb el seu capítol 0
     const d2 = { ...T, day: "2027-01-21" };
     assert.strictEqual(C.triaDialeg(DS, m, d2.day).id, "primer-dia");

@@ -469,6 +469,11 @@ operacions shows the test opened by Maryam with only the equation and «Intents�
 **Version 55**: no «Continuem ara?»: `seguim` keeps only «Sí, continuem» and has `saltaSiUna`, so the level test's
 result goes straight on to chapter 1 («Quanta estona…»); «Ho deixem per avui» is gone (David).
 
+**Version 57**: the first day is chapter 1 when its session counts (the zero day is no longer skipped by
+`registra`, `tancaSessio`, `capitolDe`); the end screen says «La sessió d'avui s'ha acabat, moltes gràcies!» and
+«Portes fetes n de m sessions» (`compteSimple`/`compteSerie` «episodis»); a further set depends on the minutes left
+(`quedenTandes`), not on a number of sets per minutes chosen.
+
 **What goes with the topic (D2, version 52).** A topic may give `acompanya`: a skill practised beside its ladder
 (Equacions: the algebraic language, `alg.traduir`, `op.llenguatge-algebraic`, its review `…repas`). At the start of
 chapter 2, and then every `PRIORITAT_CADA` = 4 chapters while it is not mastered, the chapter asks «Aquests dies, què

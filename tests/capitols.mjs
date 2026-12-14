@@ -372,7 +372,9 @@ const ok = (d) => ({ day: d, r: "ok" });
   // +2 days: the day's plan first, the review last (I5), with 15 minutes and a plan of «Mira com es resol» and a set
   v = [];
   let m = unDia(base(), 15, respon(3), {}, dia("2027-02-04"), v);
-  assert.deepEqual(acts(v), ["op.resolucio.equacions1", "op.equacions.dos-passos", "op.equacions.un-pas.repas"], "el repàs, al final");
+  // (since page version 57 the day goes on while minutes are left: a set of 3–4 real minutes leaves room for the
+  // algebraic language, D2)
+  assert.deepEqual(acts(v), ["op.resolucio.equacions1", "op.equacions.dos-passos", "op.llenguatge-algebraic", "op.equacions.un-pas.repas"], "el repàs, al final");
   assert.equal(v.find((it) => it.node === "repas").text, "Acabem amb un repàs ràpid d'una cosa que ja domines, perquè no se t'oblidi.");
   assert.equal(v.find((it) => it.node === "repasBe").text, "Encara te'n recordes. Molt bé!");
   assert.deepEqual([T.repasDe(un(m)), estat(m)], [{ darrer: "2027-02-04", interval: 7 }, "nou"], "3 de 3: el següent, d'aquí a 7 dies");
@@ -475,7 +477,8 @@ const ok = (d) => ({ day: d, r: "ok" });
 {
   const fins = (bones, n = 5) => {
     const v = [];
-    const m = unDia(temporada(1), 15, (it) => (it.returns ? tandaSeg(bones, 40, n) : vistRes), { tancament: 2 }, dia("2027-02-15"), v);
+    // (a set that fills the 15 minutes: since page version 57 the day goes on while minutes are left)
+    const m = unDia(temporada(1), 15, (it) => (it.returns ? tandaSeg(bones, 150, n) : vistRes), { tancament: 2 }, dia("2027-02-15"), v);
     return { m, v };
   };
   let { m, v } = fins(4);
@@ -495,7 +498,8 @@ const ok = (d) => ({ day: d, r: "ok" });
   let m = unDia(temporada(1), 15, (it) => (it.returns ? tandaSeg(5, 40) : vistRes), reptes, dia("2027-02-15"), v);
   const sk = m.skills["alg.eq1.dos-passos"];
   assert.deepEqual([sk.st, sk.repte, T.nivellActual(m, eq)], ["mastered", "2027-02-15", 3], "el 2 dominat amb un dia: l'endemà, el 3");
-  assert.match(v.at(-1).text, /, amb un pas més difícil\.$/, "el final ho diu (R3)");
+  // (until page version 56 the end said «…, amb un pas més difícil.»; since 57 it says only that the session is over)
+  assert.deepEqual([v.at(-1).text, !!m.avui.repte], ["La sessió d'avui s'ha acabat, moltes gràcies!", true], "el final (versió 57)");
   v = [];
   m = unDia(m, 15, (it) => (!it.returns ? vistRes : it.resource.endsWith(".repas") ? tandaSeg(3, 40, 3) : tandaSeg(2, 40)), {}, dia("2027-02-17"), v);
   assert.equal(acts(v).at(-1), "op.equacions.dos-passos.repas", "als 2 dies, el repàs del 2");
@@ -538,7 +542,8 @@ const ok = (d) => ({ day: d, r: "ok" });
   // «Ara no» at the review chosen: only skips it, the plan goes on
   v = [];
   m = unDia(base(), 15, (it) => (it.resource.endsWith(".repas") ? "araNo" : respon(it)), { triaDia: 0 }, dia("2027-02-03"), v);
-  assert.deepEqual([acts(v).at(-1), estat(m), m.sessions.at(-1).plantat], ["op.equacions.dos-passos", "nou", undefined]);
+  // (and since page version 57, with minutes left, the algebraic language after it: D2)
+  assert.deepEqual([acts(v).slice(-2), estat(m), m.sessions.at(-1).plantat], [["op.equacions.dos-passos", "op.llenguatge-algebraic"], "nou", undefined]);
   // not when the level of the day is under way, nor without a mastered level
   const encurs = base();
   encurs.skills["alg.eq1.dos-passos"] = { st: "gap", hyp: null, self: null, ev: [{ day: "2027-02-02", r: "gap" }], errs: {} };
@@ -614,8 +619,12 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.equal(acts(v).at(-1), LA);
   assert.equal(v.find((it) => it.node === "acompanyaDespres").text, "Encara tenim temps: ara una mica de llenguatge algebraic.");
   v = [];
+  // (since page version 57 by the minutes really used: 15 minutes and a set of 12 leave no room; one of 3 does)
+  unDia(amb(1), 15, (it) => (!it.returns ? vistRes : tandaSeg(5, 140)), { prioritat: 0 }, dia("2027-01-20"), v);
+  assert.ok(!acts(v).includes(LA), "amb 15 minuts i una tanda de 12, cap més");
+  v = [];
   unDia(amb(1), 15, respon, { prioritat: 0 }, dia("2027-01-20"), v);
-  assert.ok(!acts(v).includes(LA), "amb 15 minuts, una sola tanda");
+  assert.equal(acts(v).at(-1), LA, "amb 15 minuts i una tanda de 3, encara hi cap (el bug del David, versió 57)");
   // asked again after 4 chapters; not before; not once mastered
   const despres = (fets) => {
     const x = amb(fets, { prioritat: { r: "tema", day: "2027-01-11" } });

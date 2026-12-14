@@ -51,7 +51,7 @@ with sync_playwright() as p:
     ok("cap rètol de resum (versió 52)", pg.locator("#capitol").is_hidden())
     acaba(pg)
     pg.wait_for_timeout(700)
-    ok("capítol nou: el text final", "Avui has fet el capítol 4 de 9." in pg.text_content("#missatge"), pg.text_content("#missatge")[:90])
+    ok("capítol nou: el text final (versió 57)", pg.text_content("#missatge") == "La sessió d'avui s'ha acabat, moltes gràcies!Portes fets 4 de 9 episodis.", pg.text_content("#missatge")[:90])
     ok("capítol nou: l'animació", pg.locator(".festa .an").count() > 0, str(pg.locator(".festa .an").count()))
     pg.screenshot(path=OUT + "c1-capitol-nou.png")
     m = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
@@ -66,18 +66,18 @@ with sync_playwright() as p:
     m2 = model(fets=4, ultim=0)
     ctx, pg, errs = obre(b, m2)
     acaba(pg); pg.wait_for_timeout(700)
-    ok("director's cut: el text", "director's cut del capítol 4" in pg.text_content("#missatge"), pg.text_content("#missatge")[:110])
+    ok("director's cut: el mateix recompte", "Portes fets 4 de 9 episodis." in pg.text_content("#missatge"), pg.text_content("#missatge")[:110])
     ok("director's cut: sense animació", pg.locator(".festa").count() == 0)
     ctx.close()
     # 3. Too short
     ctx, pg, errs = obre(b, model(minuts=5, vocab="simple"))
     acaba(pg); pg.wait_for_timeout(700)
-    ok("massa curta: no compta", "no compta com a sessió" in pg.text_content("#missatge") and pg.locator(".festa").count() == 0, pg.text_content("#missatge")[:80])
+    ok("massa curta: no compta", "Portes fetes 3 de 9 sessions." in pg.text_content("#missatge") and pg.locator(".festa").count() == 0, pg.text_content("#missatge")[:80])
     ctx.close()
     # 4. Reduced motion: no animation
     ctx, pg, errs = obre(b, model(), reduce=True)
     acaba(pg); pg.wait_for_timeout(500)
-    ok("menys moviment: sense animació", pg.locator(".festa").count() == 0 and "capítol 4 de 9" in pg.text_content("#missatge"))
+    ok("menys moviment: sense animació", pg.locator(".festa").count() == 0 and "4 de 9 episodis" in pg.text_content("#missatge"))
     ctx.close()
     # 5. Every avatar, desktop and phone
     for est, t in [("escenari", 900), ("cinema", 1000), ("magia", 700), ("esports", 1400), ("manga", 600), ("videojocs", 800)]:

@@ -13,10 +13,10 @@
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=56";
-import { T } from "../voice/templates.ca.js?v=56";
-import { ESTETIQUES } from "./estetiques.js?v=56";
-import { TIPUS } from "../engine/exits.js?v=56";
+import { esc, html, omple } from "../voice/narrator.js?v=57";
+import { T } from "../voice/templates.ca.js?v=57";
+import { ESTETIQUES } from "./estetiques.js?v=57";
+import { TIPUS } from "../engine/exits.js?v=57";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -60,10 +60,13 @@ const obre = (acc, href, text, returns) =>
 // The code is long and never shown (decision A1): only «Copia el codi». It is made
 // after the view is drawn (it takes a few ms); js/app.js fills #codi and enables the button. #codi becomes visible
 // only if the browser refuses to copy, so that the student can select it and copy it by hand.
-const codi = () =>
-  `<section class="codi" aria-labelledby="codi-titol"><h2 id="codi-titol">${tx("codiTitol")}</h2>` +
-  `<p>${tx("codiExplica")}</p><textarea class="valor" id="codi" readonly hidden aria-label="${tx("codiTitol")}"></textarea>` +
-  `<button type="button" class="opcio" data-acc="copia" id="copia" disabled>${tx("copia")}</button>` +
+// `nu` (the end of a session, page version 57, David): no card, no title, no note, only the button, among the others
+const codi = (nu = false) =>
+  (nu
+    ? `<section class="codi nu" aria-label="${tx("codiTitol")}">`
+    : `<section class="codi" aria-labelledby="codi-titol"><h2 id="codi-titol">${tx("codiTitol")}</h2><p>${tx("codiExplica")}</p>`) +
+  `<textarea class="valor" id="codi" readonly hidden aria-label="${tx("codiTitol")}"></textarea>` +
+  `<button type="button" class="opcio" data-acc="copia" id="copia" disabled>${tx(nu ? "copiaCanvi" : "copia")}</button>` +
   `<p class="estat" id="copiat" role="status"></p></section>`;
 
 // «La meva evolució» (v.exits from js/engine/exits.js, v.estetica an id of js/ui/estetiques.js, v.nomError for
@@ -130,11 +133,12 @@ export function vistaHTML(v) {
         (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "")
       );
     case "final":
-      // the end of the session: the code, then «see your achievements» first and «another session»
+      // the end of the session (page version 57, David): three buttons alike, no arrows: copy the code, the
+      // achievements, the next session today
       return (
         missatge(html(v.text)) +
-        codi() +
-        `<div class="opcions">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>`
+        codi(true) +
+        `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>`
       );
     case "codi":
       return codi() + `<div class="opcions">${boto("torna", tx("torna"))}</div>`;

@@ -60,12 +60,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David, B1 and B4). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=56";
-import { estat as estatDe } from "./mastery.js?v=56";
-import { entre } from "./dies.js?v=56";
+import { copia } from "./model.js?v=57";
+import { estat as estatDe } from "./mastery.js?v=57";
+import { entre } from "./dies.js?v=57";
 // re-exported: the engine and the page took them from here before js/engine/dies.js and temps.js held them (C2)
-export { cursEscolarDe } from "./dies.js?v=56";
-export { minutsSessio } from "./temps.js?v=56";
+export { cursEscolarDe } from "./dies.js?v=57";
+export { minutsSessio } from "./temps.js?v=57";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -207,7 +207,8 @@ export function planFet(sessio, R) {
  */
 export function registra(model, sessio, minuts, provaFeta = false, pla = false) {
   const t = model.temporada;
-  if (!t || !t.capitols || (t.zero && t.zero.day === sessio.day)) return model;
+  // (since page version 57 the first day counts too: the level test and, at once, chapter 1's plan; David)
+  if (!t || !t.capitols || !t.zero) return model;
   const m = copia(model);
   const fets = m.temporada.fets;
   const ja = fets.find((c) => c.day === sessio.day);
@@ -231,7 +232,7 @@ export function registra(model, sessio, minuts, provaFeta = false, pla = false) 
  */
 export function tancaSessio(model, sessio, minuts, R) {
   const t = model.temporada;
-  if (!t || !t.capitols || (t.zero && t.zero.day === sessio.day)) return model;
+  if (!t || !t.capitols || !t.zero) return model;
   const ja = t.fets.findIndex((c) => c.day === sessio.day);
   let m;
   if (ja >= 0) m = registra(model, sessio, minuts);
@@ -258,10 +259,11 @@ export function tancaSessio(model, sessio, minuts, R) {
   return m;
 }
 
-/** The chapter of a day: the day's own if it counted, else the next one; 0 on the day of chapter 0 or before. */
+/** The chapter of a day: the day's own if it counted, else the next one; 0 before the level test (since page version
+ * 57 the first day is chapter 1 when its session counts). */
 export function capitolDe(t, day) {
   if (!t) return null;
-  if (!t.capitols || !t.zero || t.zero.day === day) return { n: 0, de: t.capitols };
+  if (!t.capitols || !t.zero) return { n: 0, de: t.capitols };
   const i = t.fets.findIndex((c) => c.day === day);
   return { n: i >= 0 ? i + 1 : Math.min(t.fets.length + 1, t.capitols), de: t.capitols };
 }
@@ -303,10 +305,18 @@ function tandesAvui(model, R) {
     (d) => !d.parcial && !d.atzar && R && R.get(d.resource) && R.get(d.resource).returns && !R.get(d.resource).repas
   ).length;
 }
-const limitTandes = (model) => Math.max(1, Math.floor(((model.avui && model.avui.minutes) || 15) / 15));
+/** The minutes still free today: the ones the student chose, less the ones really used (usats). */
+const resten = (model) => ((model.avui && model.avui.minutes) || 15) - ((model.avui && model.avui.usats) || 0);
+/** About a set's minutes (the labels say «uns 8 minuts»): the day keeps one for what goes with the topic (D2). */
+const MINUTS_TANDA = 8;
 
-/** Whether today's minutes still allow another set of questions (P5). */
-export const quedenTandes = (model, R) => tandesAvui(model, R) < limitTandes(model);
+/**
+ * Whether today's minutes still allow another set of questions (P5). Since page version 57 by the minutes really used,
+ * not by a number of sets per minutes chosen (David: 15 minutes, a set announced as 8 done in 2, and the session
+ * ended): while there are minutes left the plan goes on, and an activity that does not fit is not started (§5.2,
+ * conversation.js noFits).
+ */
+export const quedenTandes = (model) => resten(model) > 0;
 
 /**
  * Pedagogy step 2 (David, 2026-12-13; page version 48): when a level stalls, Maryam goes down to the skill below it.
@@ -662,8 +672,8 @@ function reserva(model, t, escala, pas, R, nivell) {
   if (t.prioritat && t.prioritat.r === "acompanya") return false;
   if (a.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered")) return false;
   if (feta(a.practica)) return false;
-  const fetes = tandesAvui(model, R);
-  return fetes >= 1 && fetes + 1 >= limitTandes(model);
+  // the last set that fits today (by the minutes left, page version 57) is kept for it
+  return tandesAvui(model, R) >= 1 && resten(model) < 2 * MINUTS_TANDA;
 }
 
 /**

@@ -108,7 +108,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 56")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 57")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem"); tria(pg, "4t d'ESO")
     ok("professor o professora (versió 49)", "un professor o una professora" in text(pg), text(pg)[:80])
@@ -169,18 +169,21 @@ with sync_playwright() as p:
     ok("el segon cop: tancament", "Com creus que t'ha anat" in text(pg), text(pg)[:60])
     ok("tancament: la 4a separada", pg.locator("#torn hr.apart").count() == 1)
     tria(pg, "Ho he trobat massa difícil")
-    ok("final: el pla", "La propera sessió treballarem" in text(pg), text(pg))
-    ok("el final del primer dia diu què és la sèrie (versió 53)", text(pg).startswith("Ho farem com en una sèrie: avui ha començat la teva temporada 1, de 6 capítols."), text(pg)[:160])
+    # (version 57, David: the end says only that, and the sessions done; the first day is session 1)
+    ok("final: «La sessió d'avui s'ha acabat» i el recompte", text(pg) == "La sessió d'avui s'ha acabat, moltes gràcies!Portes fets 1 de 6 episodis.", text(pg))
+    ok("final: tres botons iguals, sense «›» ni el quadre del codi", pg.locator("#torn .codi h2").count() == 0 and pg.text_content("#copia").strip() == "Vull copiar el codi per canviar de PC"
+       and pg.locator("#torn .opcions.final .opcio").all_text_contents() == ["Vull veure els objectius aconseguits", "Vull fer la següent sessió, avui"]
+       and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final .opcio'), '::after').content") == "none")
     pg.wait_for_selector("#copia:not([disabled])")
     codi = pg.input_value("#codi")
     ok("final: codi ric, que no es veu", bool(re.fullmatch(r"TM2\.[A-Za-z0-9_-]+", codi)) and pg.locator("#codi").is_hidden(), codi[:30])
     ok("final: «Vull fer una mica més»", pg.locator("#torn [data-acc=unaMes]").count() == 1)
     ok("final: «Mira els teus èxits», el primer", pg.locator("#torn .opcions .opcio").first.get_attribute("data-acc") == "exits")
-    opcio(pg, "exits", "Mira els teus èxits"); pg.wait_for_timeout(80)
+    opcio(pg, "exits", "Vull veure els objectius aconseguits"); pg.wait_for_timeout(80)
     ok("«Mira els teus èxits»: la finestra d'èxits", pg.locator("#torn .ex").count() == 1)
     opcio(pg, "torna", "Torna"); pg.wait_for_timeout(80)
     pg.wait_for_selector("#copia:not([disabled])")
-    ok("«Torna»: de nou al final, amb el codi", "La propera sessió treballarem" in text(pg) and pg.input_value("#codi") == codi)
+    ok("«Torna»: de nou al final, amb el codi", "Portes fets 1 de 6" in text(pg) and pg.input_value("#codi") == codi)
     pg.screenshot(path=SHOTS + "04-final.png", full_page=True)
     model = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
     fets = [d["resource"] for d in model["sessions"][0]["done"]]
@@ -191,7 +194,7 @@ with sync_playwright() as p:
     ok("recarregar el mateix dia: el final i el codi", pg.input_value("#codi") == codi)
     # «Vull fer una mica més»: a second session the same day, the first one kept
     final = text(pg)
-    opcio(pg, "unaMes", "Vull fer una altra sessió"); pg.wait_for_timeout(80)
+    opcio(pg, "unaMes", "Vull fer la següent sessió, avui"); pg.wait_for_timeout(80)
     m3 = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
     ok("«Una mica més»: una sessió nova el mateix dia", text(pg) != final and m3["avui"]["day"] == model["avui"]["day"]
        and "fi" not in m3["avui"] and len(m3["sessions"]) == 1 and m3["convo"] is not None, text(pg)[:60])

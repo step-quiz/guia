@@ -15,16 +15,16 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=56";
-import * as C from "./engine/conversation.js?v=56";
-import { creaStore } from "./io/store.js?v=56";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=56";
-import { adreca, token } from "./io/launch.js?v=56";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=56";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=56";
-import { vistaHTML } from "./ui/screen.js?v=56";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=56";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=56";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=57";
+import * as C from "./engine/conversation.js?v=57";
+import { creaStore } from "./io/store.js?v=57";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=57";
+import { adreca, token } from "./io/launch.js?v=57";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=57";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=57";
+import { vistaHTML } from "./ui/screen.js?v=57";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=57";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=57";
 import {
   LS,
   VOCABS,
@@ -36,17 +36,17 @@ import {
   pintaSessions,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=56";
-import { pintaProgres } from "./ui/progres.js?v=56"; // pintaCapitol: out since page version 52
-import { imant, vigila } from "./ui/imant.js?v=56";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=56";
-import { exits } from "./engine/exits.js?v=56";
-import { cursEscolarDe } from "./engine/dies.js?v=56";
-import { DURADES, durada } from "./engine/temporada.js?v=56";
-import { festa } from "./ui/festa.js?v=56";
-import { T } from "./voice/templates.ca.js?v=56";
-import { omple, posaVars } from "./voice/narrator.js?v=56";
-import { BETA, VERSIO } from "./versio.js?v=56";
+} from "./ui/menu.js?v=57";
+import { pintaProgres } from "./ui/progres.js?v=57"; // pintaCapitol: out since page version 52
+import { imant, vigila } from "./ui/imant.js?v=57";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=57";
+import { exits } from "./engine/exits.js?v=57";
+import { cursEscolarDe } from "./engine/dies.js?v=57";
+import { DURADES, durada } from "./engine/temporada.js?v=57";
+import { festa } from "./ui/festa.js?v=57";
+import { T } from "./voice/templates.ca.js?v=57";
+import { omple, posaVars } from "./voice/narrator.js?v=57";
+import { BETA, VERSIO } from "./versio.js?v=57";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -293,21 +293,23 @@ function vistaDe() {
     // the end screen (with the code) on the day the session ENDED: one begun yesterday and finished today, or across
     // midnight, used to go to «Hola de nou!» without the code
     if (model.avui && (model.avui.fi ? diaDe(model.avui.fi) : model.avui.day) === avui()) {
-      // What the session was in the season: a new chapter (and its little animation, once, right
-      // after it ends: not after a reload later on), the director's cut of today's chapter, or not a chapter yet.
+      // «La sessió d'avui s'ha acabat, moltes gràcies!» and, in a season, «Portes fetes 2 de 6 sessions» (page
+      // version 57, David; «episodis» with «Sèries»): the sessions done, today's included if it counted. A new
+      // chapter still has its little animation, once, right after it ends (not after a reload later on).
       const cap = model.avui.capitol;
-      // the end of a season's first day (chapter 0, page version 53): the series is said here, not before the test
       const t = model.temporada;
-      if (!cap && t && t.capitols && t.zero && t.zero.day === model.avui.day) {
-        const s = posaVars(T[model.vocab === "simple" ? "serieSimple" : "serieSerie"], { n: t.n, de: t.capitols });
-        return { tipus: "final", text: `${s}\n${it.text}` };
-      }
-      if (!cap) return { tipus: "final", text: it.text };
-      const k =
-        { nou: "fetNou", tall: "fetTall", no: "fetNo" }[cap.estat] + (model.vocab === "simple" ? "Simple" : "Serie");
+      const compte =
+        t && t.capitols && it.node === "fi"
+          ? "\n" +
+            posaVars(T[model.vocab === "simple" ? "compteSimple" : "compteSerie"], { n: t.fets.length, de: t.capitols })
+          : "";
       const ara =
-        cap.estat === "nou" && model.avui.fi && Date.now() - model.avui.fi < 60000 && celebrat !== model.avui.inici;
-      return { tipus: "final", text: `${posaVars(T[k], cap)}\n${it.text}`, festa: ara ? model.avui.inici : null };
+        cap &&
+        cap.estat === "nou" &&
+        model.avui.fi &&
+        Date.now() - model.avui.fi < 60000 &&
+        celebrat !== model.avui.inici;
+      return { tipus: "final", text: it.text + compte, festa: ara ? model.avui.inici : null };
     }
     return benvinguda();
   }

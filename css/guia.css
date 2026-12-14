@@ -238,6 +238,11 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 }
 .codi .opcio { justify-content: center; text-align: center; }
 .codi > .opcio { display: inline-flex; }
+/* the end of a session (page version 57): the code's button alone, the first of three buttons alike, none with «›» */
+.codi.nu { margin: 28px 0 0; padding: 0; background: none; border: 0; border-radius: 0; }
+.codi.nu > .opcio, .opcions.final > .opcio { justify-content: flex-start; text-align: left; width: 100%; max-width: 390px; }
+.opcions.final { margin-top: 12px; }
+.opcions.final > .opcio::after { content: none; }
 .codi > .opcio.copiat, .codi > .opcio.copiat:hover { background: #1F7A4D; border-color: #11402A; color: #FFFFFF; }
 .codi textarea.valor { display: block; width: 100%; min-height: 7em; margin: 0 0 12px; border: 0; resize: vertical; font-size: var(--f-menu); font-weight: 400; letter-spacing: 0; }
 .codi textarea.valor[hidden] { display: none; }

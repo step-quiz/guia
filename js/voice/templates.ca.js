@@ -57,23 +57,14 @@ export const T = {
   progresEtiqueta: "Temps de feina d'avui",
   progresMarca: "A partir d'aquí, la sessió ja compta com a capítol",
   // At the end of a session with a season under way: what the session was (js/engine/temporada.js tancaSessio)
-  // the end of a season's first day (page version 53): what the series is, said after the level test, not before it
   // the menu's row of the season's length (page version 53, David): with «Sèries» on or off, with the topic or not yet
   sessionsSerie: "Nombre d'episodis de la temporada «{tema}»",
   sessionsSimple: "Nombre de sessions per millorar «{tema}»",
   sessionsSerieSense: "Nombre d'episodis per temporada",
   sessionsSimpleSense: "Nombre de sessions",
-  serieSerie:
-    "Ho farem com en una sèrie: avui ha començat la teva \\btemporada {n}\\b, de {de} capítols. Cada sessió serà un capítol.",
-  serieSimple: "Ho treballarem durant \\b{de} sessions\\b.",
-  fetNouSerie: "Avui has fet el \\bcapítol {n} de {de}\\b.",
-  fetNouSimple: "Avui has fet la \\bsessió {n} de {de}\\b.",
-  fetTallSerie: "Aquesta sessió és el \\bdirector's cut\\b del capítol {n}: els minuts se sumen al capítol d'avui.",
-  fetTallSimple: "Aquests minuts se sumen a la sessió d'avui.",
-  fetNoSerie:
-    "Avui no compta com a capítol: cal acabar el que t'he proposat, o fer 15 minuts de feina. Tot el que has fet queda apuntat.",
-  fetNoSimple:
-    "Avui no compta com a sessió: cal acabar el que t'he proposat, o fer 15 minuts de feina. Tot el que has fet queda apuntat.",
+  // the end of a session (page version 57, David): how many of the season's sessions are done, today's included
+  compteSerie: "Portes fets {n} de {de} episodis.",
+  compteSimple: "Portes fetes {n} de {de} sessions.",
   exTitol: "La meva evolució",
   exMissatge: "Aquí tens tot el que ja has aconseguit",
   ex_forca: "Força",
@@ -141,11 +132,12 @@ export const T = {
   codiTitol: "El teu codi",
   codiExplica: "Copia el codi i desa'l en local, per si vols canviar de PC o tablet",
   copia: "Copia el codi",
+  copiaCanvi: "Vull copiar el codi per canviar de PC", // the end of a session (page version 57)
   copiat: "Codi copiat",
   noCopiat: "No l'he pogut copiar: selecciona'l i copia'l tu.",
   // The final screen: one more short session the same day
-  unaMicaMes: "Vull fer una altra sessió",
-  veureExits: "Mira els teus èxits",
+  unaMicaMes: "Vull fer la següent sessió, avui", // page version 57 (was «Vull fer una altra sessió»)
+  veureExits: "Vull veure els objectius aconseguits", // page version 57 (was «Mira els teus èxits»)
   torna: "Torna",
   // in the menu, beside «Començar de nou» (page version 50); before, «Ja he parlat amb la Maryam en un altre ordinador»
   // under the first question and the greeting of a known student

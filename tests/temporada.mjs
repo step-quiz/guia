@@ -116,21 +116,22 @@ check("en acabar una sessió: capítol nou, director's cut o no compta (avui.cap
   const ses = (day, n) => ({ day, done: Array(n).fill({}) });
   const acaba = (m, sessio, minuts) => { m = { ...m, sessions: [...m.sessions, sessio], avui: { day: sessio.day, fi: 1 } }; return T.tancaSessio(m, sessio, minuts); };
   let m = iniciada();
+  // since page version 57 the first day (the level test, then chapter 1's plan at once) is chapter 1 (David)
   m = acaba(m, ses("2027-01-11", 2), 30);
-  assert.deepStrictEqual([m.temporada.fets.length, m.avui.capitol], [0, undefined], "el dia del capítol 0 no és cap capítol (A7)");
+  assert.deepStrictEqual([m.temporada.fets.length, m.avui.capitol], [1, { estat: "nou", n: 1, de: 6 }], "el primer dia és el capítol 1 (versió 57)");
   m = acaba(m, ses("2027-01-12", 1), 20);
-  assert.deepStrictEqual(m.avui.capitol, { estat: "nou", n: 1, de: 6 });
+  assert.deepStrictEqual(m.avui.capitol, { estat: "nou", n: 2, de: 6 });
   m = acaba(m, ses("2027-01-12", 1), 8);
-  assert.deepStrictEqual([m.avui.capitol, m.temporada.fets[0].minuts, m.temporada.fets[0].talls], [{ estat: "tall", n: 1, de: 6 }, 28, 1]);
+  assert.deepStrictEqual([m.avui.capitol, m.temporada.fets[1].minuts, m.temporada.fets[1].talls], [{ estat: "tall", n: 2, de: 6 }, 28, 1]);
   m = acaba(m, ses("2027-01-13", 1), 9);
-  assert.deepStrictEqual(m.avui.capitol, { estat: "no", n: 2, de: 6 }, "9 minuts no són un capítol");
+  assert.deepStrictEqual(m.avui.capitol, { estat: "no", n: 3, de: 6 }, "9 minuts no són un capítol");
   m.sessions[m.sessions.length - 1].minutsActius = 9;
   m = acaba(m, ses("2027-01-13", 0), 7);
-  assert.deepStrictEqual([m.avui.capitol, m.temporada.fets[1]], [{ estat: "nou", n: 2, de: 6 }, { day: "2027-01-13", minuts: 16, talls: 0 }], "9 + 7 minuts del mateix dia, amb una activitat: sí");
+  assert.deepStrictEqual([m.avui.capitol, m.temporada.fets[2]], [{ estat: "nou", n: 3, de: 6 }, { day: "2027-01-13", minuts: 16, talls: 0 }], "9 + 7 minuts del mateix dia, amb una activitat: sí");
 });
 check("el capítol d'un dia, per a la pantalla", () => {
   let m = iniciada();
-  assert.deepStrictEqual(T.capitolDe(m.temporada, "2027-01-11"), { n: 0, de: 6 }, "el dia del capítol 0");
+  assert.deepStrictEqual(T.capitolDe(m.temporada, "2027-01-11"), { n: 1, de: 6 }, "el primer dia, el capítol 1 (versió 57)");
   assert.deepStrictEqual(T.capitolDe(m.temporada, "2027-01-12"), { n: 1, de: 6 });
   m = T.registra(m, { day: "2027-01-12", done: [{}] }, 20);
   assert.deepStrictEqual([T.capitolDe(m.temporada, "2027-01-12"), T.capitolDe(m.temporada, "2027-01-14")], [{ n: 1, de: 6 }, { n: 2, de: 6 }]);

@@ -3,6 +3,25 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 57 (2026-12-14) — the end of a session; the day goes on while minutes are left
+
+- **The end screen** (David): «La sessió d'avui s'ha acabat, moltes gràcies!» and «Portes fetes n de m sessions»
+  («Portes fets n de m episodis» with «Sèries»; n = the season's sessions done, today's included if it counted). Gone:
+  tomorrow's plan in the end text (still kept for «Hola de nou!»), the chapter / director's cut / «no compta»
+  sentences (`fetNou*`, `fetTall*`, `fetNo*`), the first day's series sentence (`serie*`), and the «…, amb un pas més
+  difícil» of R3 at the end (the harder step still comes next day). Three buttons alike, no «›»: «Vull copiar el codi
+  per canviar de PC» (the code's card without title or note: `screen.codi(true)`), «Vull veure els objectius
+  aconseguits», «Vull fer la següent sessió, avui».
+- **The first day counts** (David: «Portes fetes 1 de 6 sessions»): since version 55 it always goes on into chapter
+  1's plan, so its session is chapter 1 when it counts (`registra`, `tancaSessio` and `capitolDe` no longer skip the
+  zero day); a season of 6 ends a day earlier.
+- **Bug** (David: 15 minutes, a set announced as 8 done in 2, and the session ended): a further set depended on a
+  number of sets per minutes chosen (15 → 1); now on the minutes really used (`quedenTandes`: minutes left; an
+  activity that does not fit is still not started, §5.2). What goes with the topic (D2) keeps the last set that fits
+  (`reserva`: fewer than 2 × 8 minutes left).
+- Tests: `tests/temporada.mjs`, `tests/engine.js`, `tests/capitols.mjs`, `tests/ui.js`; browser `escenaris.py` 99/99,
+  `capitols.py` 57/57, `paraules.py` 7/7, `menu.py` 27/27.
+
 ## Version 56 (2026-12-14) — the equation sets with 2 attempts
 
 - Every `equacions.html` set Maryam opens carries `maxintents=2` (David: «el nombre d'intents ha de ser 2»; «bé» is
