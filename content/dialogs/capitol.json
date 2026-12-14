@@ -801,7 +801,7 @@
       "type": "pla",
       "pas": "acompanyaDespres",
       "text": "Encara tenim temps: ara una mica de {acompanyaNom}.",
-      "buit": "repas",
+      "buit": "calc",
       "results": [
         {
           "when": {
@@ -809,8 +809,30 @@
               "min": 0
             }
           },
-          "to": "repas",
+          "to": "calc",
           "sim": "Qualsevol resultat"
+        }
+      ]
+    },
+    "calc": {
+      "type": "pla",
+      "pas": "calc",
+      "text": "Ja que domines aquest pas, prova'l amb la calculadora: és un problema d'examen. Quan l'acabis, torna aquí.",
+      "buit": "repas",
+      "results": [
+        {
+          "when": {
+            "answer": "fet"
+          },
+          "to": "repas",
+          "sim": "Sí, ja l'he fet"
+        },
+        {
+          "when": {
+            "answer": "no"
+          },
+          "to": "repas",
+          "sim": "Encara no"
         }
       ]
     },

@@ -29,6 +29,23 @@ check("content/temes.json: cada nivell amb les seves activitats (el pla del capÃ
     if (t.consolida) assert.ok(R.has(t.consolida.recurs) && R.get(t.consolida.recurs).returns && R.get(t.consolida.recurs).label, `${t.id}: consolida`);
   }
 });
+check("content/temes.json: cada activitat que un tema nomena existeix (qualsevol tema)", () => {
+  const R = new Map(JSON.parse(fs.readFileSync(new URL("../content/resources.json", import.meta.url), "utf8")).resources.map((r) => [r.id, r]));
+  const cursos = ["1eso", "2eso", "3eso", "4eso", "1bat", "2bat"];
+  for (const t of temes) {
+    for (const l of t.nivells.filter((l) => l.n > 0)) {
+      for (const k of ["prerequisit", "repas"]) if (l[k]) assert.ok(R.has(l[k]) && R.get(l[k]).returns, `${t.id} ${l.n}: ${k} ${l[k]}`);
+      if (l.calc) assert.ok(R.has(l.calc) && R.get(l.calc).role === "calc" && !R.get(l.calc).returns, `${t.id} ${l.n}: calc ${l.calc}`);
+      if (l.prerequisit) assert.ok(t.prerequisits && t.prerequisits[l.prerequisit], `${t.id}: les paraules de ${l.prerequisit}`);
+    }
+    if (t.provaEscala) for (const n of t.provaEscala.passos) assert.ok(t.nivells.some((l) => l.n === n && n > 0), `${t.id}: provaEscala ${n}`);
+    if (t.centesimes) {
+      const r = R.get(t.centesimes.recurs);
+      assert.ok(r && r.returns && t.prerequisits[t.centesimes.recurs] && t.centesimes.minim >= 1, `${t.id}: centesimes`);
+    }
+    for (const c of t.cursos || []) assert.ok(cursos.includes(c), `${t.id}: curs ${c}`);
+  }
+});
 const eq = temes.find((t) => t.id === "equacions");
 const domina = (m, ids) => { for (const id of ids) m.skills[id] = { st: "mastered", ev: [], errs: {} }; return m; };
 

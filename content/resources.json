@@ -375,6 +375,401 @@
       "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=4 = «Amb un denominador»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
       "tornada": true,
       "act": "resolucio"
+    },
+    {
+      "id": "op.fdp.b2",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccio-decimal-percentatge",
+      "url": "https://step-quiz.net/fraccio-decimal-percentatge.html?modalitat=b&nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.concepte"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Fracció, decimal i percentatge · 5 nombres · uns 8 minuts",
+      "verified": "js/fraccio-decimal-percentatge/math-engine.js: modalitat=b = write the other three forms (fraction, decimal, percentage; paint the drawing when the denominator is ≤ 12); nivell=2 = any exact decimal, also above 100 % and below 1 % (generaNombreFD). Step 1 of the Percentatges ladder (David, A1, C3). Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
+    },
+    {
+      "id": "op.fdp.b2.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccio-decimal-percentatge",
+      "url": "https://step-quiz.net/fraccio-decimal-percentatge.html?modalitat=b&nivell=2&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.concepte"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: fracció, decimal i percentatge · 3 nombres · uns 4 minuts",
+      "verified": "as op.fdp.b2 with totaloperations=3 (the session's length, js/config.js): the spaced review of a mastered step; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.fdp.b1",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccio-decimal-percentatge",
+      "url": "https://step-quiz.net/fraccio-decimal-percentatge.html?modalitat=b&nivell=1&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.concepte"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Fraccions i percentatges · 5 nombres · uns 8 minuts",
+      "verified": "js/fraccio-decimal-percentatge/math-engine.js: modalitat=b, nivell=1 = the reference fractions (1/2, 1/4, 3/4, 1/5 … 9/10) in their four forms: the prerequisite of step 4 (a part of a total as a percentage; David, E2). Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
+    },
+    {
+      "id": "op.pct.calcul2",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=calcul&nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.calcul"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Calcular percentatges · 5 problemes · uns 8 minuts",
+      "verified": "js/percentatges/math-engine.js (TIPUS_PE, generaPreguntaPE): tipus=calcul, nivell=2: the p % of a quantity, p 1–95 (two steps: p % as a decimal, then the product). With guia=, question 2 of the set has a one-digit percentage (David, C3; percentatges.js, unaXifra). Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
+    },
+    {
+      "id": "op.pct.calcul2.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=calcul&nivell=2&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.calcul"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: calcular percentatges · 3 problemes · uns 4 minuts",
+      "verified": "as op.pct.calcul2 with totaloperations=3 (the session's length, js/config.js): the spaced review of a mastered step; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.pct.variacio2",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=variacio&nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.augments"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Augments i rebaixes · 5 problemes · uns 8 minuts",
+      "verified": "js/percentatges/math-engine.js (TIPUS_PE, generaPreguntaPE): tipus=variacio, nivell=2: an increase or a decrease of 2–60 % with the index of variation (× 1,21, × 0,7). With guia=, question 2 of the set has a one-digit percentage (David, C3). Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
+    },
+    {
+      "id": "op.pct.variacio2.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=variacio&nivell=2&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.augments"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: augments i rebaixes · 3 problemes · uns 4 minuts",
+      "verified": "as op.pct.variacio2 with totaloperations=3 (the session's length, js/config.js): the spaced review of a mastered step; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.pct.part",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=part&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.part"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Quin percentatge és · 5 problemes · uns 8 minuts",
+      "verified": "js/percentatges/math-engine.js (TIPUS_PE, generaPreguntaPE): tipus=part = inversPart: what percentage a part of a total is (part : total, then × 100). No level parameter matters. Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
+    },
+    {
+      "id": "op.pct.part.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=part&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.part"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: quin percentatge és · 3 problemes · uns 4 minuts",
+      "verified": "as op.pct.part with totaloperations=3 (the session's length, js/config.js): the spaced review of a mastered step; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.pct.preu",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=preu&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.invers"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "El preu d'abans · 5 problemes · uns 8 minuts",
+      "verified": "js/percentatges/math-engine.js (TIPUS_PE, generaPreguntaPE): tipus=preu = inversPreu: the quantity before an increase or a decrease (the index, then a division by it). Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
+    },
+    {
+      "id": "op.pct.preu.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=preu&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.invers"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: el preu d'abans · 3 problemes · uns 4 minuts",
+      "verified": "as op.pct.preu with totaloperations=3 (the session's length, js/config.js): the spaced review of a mastered step; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.pct.encadenats",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=encadenats&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.encadenats"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Percentatges encadenats · 5 problemes · uns 8 minuts",
+      "verified": "js/percentatges/math-engine.js (TIPUS_PE, generaPreguntaPE): tipus=encadenats: two changes in a row (two indices, their product, the total variation). Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
+    },
+    {
+      "id": "op.pct.encadenats.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=encadenats&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.encadenats"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: percentatges encadenats · 3 problemes · uns 4 minuts",
+      "verified": "as op.pct.encadenats with totaloperations=3 (the session's length, js/config.js): the spaced review of a mastered step; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.pct.decimal",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=decimal&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.centesimes"
+      ],
+      "role": "practice",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 4,
+      "label": "Les centèsimes · 5 preguntes · uns 5 minuts",
+      "verified": "js/percentatges/math-engine.js (TIPUS_PE, generaPreguntaPE): tipus=decimal (decimalPE, Maryam-only, not offered by index.html): one-step questions on hundredths: p % as a decimal, the index of +p % or −p %, the percentage an index means; percentages mostly of one digit. The ÷100 error is DECIMAL_5 (0,4 for 4 %, × 1,4 for +4 %). David, D1: the reinforcement of steps 1, 2, 3 and 6. Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
+    },
+    {
+      "id": "op.pct.prova",
+      "app": "operacions",
+      "url": "https://step-quiz.net/percentatges.html?prova=nivell&totaloperations=4&maxintents=2&totalsessions=1",
+      "act": "percentatges",
+      "skills": [
+        "pct.calcul",
+        "pct.augments",
+        "pct.invers",
+        "pct.encadenats"
+      ],
+      "role": "measure",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/percentatges/prova-nivell.js: ?prova=nivell, the level test of chapter 0 (David, B1): one problem each of steps 2, 3, 5, 6 (calcul, variacio, inversPreu, encadenats; level 2), «Aquest no el sé», stops at the first question not well done (1st or 2nd attempt, no «Mira com es resol», which the test does not show). Each question returns its step as `nivell`. No points and no session in guia mode; the final screen shows no mark."
+    },
+    {
+      "id": "op.resolucio.pct1",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=1",
+      "skills": [
+        "pct.calcul"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=1 = «Calcular un percentatge»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "op.resolucio.pct2",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=2",
+      "skills": [
+        "pct.augments"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=2 = «Augments i rebaixes»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "op.resolucio.pct3",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=3",
+      "skills": [
+        "pct.invers"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=3 = «El preu d'abans»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "op.resolucio.pct4",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=4",
+      "skills": [
+        "pct.part"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=4 = «Quin percentatge és»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "op.resolucio.pct5",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=5",
+      "skills": [
+        "pct.encadenats"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=5 = «Percentatges encadenats»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "repas.full6.aplicacions",
+      "app": "repas",
+      "url": "https://repas.step-quiz.net/full.html?full=6&bloc=aplicacions_percentatge",
+      "act": "full6.aplicacions_percentatge",
+      "skills": [
+        "pct.iva-interes"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "minim": 3,
+      "verified": "full.html: ?full=1–12; js/hub.js: ?bloc= highlights the block and scrolls to it. Full 6 block aplicacions_percentatge (data/full6-aplicacions_percentatge.js): problems of percentages in context (VAT, interest, discounts). repas cannot limit the number of questions. Step 7 of the Percentatges ladder.",
+      "label": "Full de repàs: problemes de percentatges · uns 12 minuts"
+    },
+    {
+      "id": "repas.full6.factor",
+      "app": "repas",
+      "url": "https://repas.step-quiz.net/full.html?full=6&bloc=factor_multiplicador",
+      "act": "full6.factor_multiplicador",
+      "skills": [
+        "pct.augments",
+        "pct.invers",
+        "pct.encadenats"
+      ],
+      "role": "measure",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "minim": 3,
+      "verified": "Full 6 block factor_multiplicador (data/full6-factor_multiplicador.js): the index of variation in every direction (increase, decrease, the quantity before, chained). The review worksheet of the Percentatges season from step 5 (David, D3). repas cannot limit the number of questions.",
+      "label": "Full de repàs: el factor multiplicador · uns 10 minuts"
+    },
+    {
+      "id": "calc.pct.fotos",
+      "app": "calc",
+      "url": "https://calc.step-quiz.net/fitxa.html?id=cb4-23-q23",
+      "skills": [
+        "pct.augments"
+      ],
+      "role": "calc",
+      "minutes": 10,
+      "returns": false,
+      "label": "La calculadora: un descompte · uns 10 minuts",
+      "verified": "calc js/nucli/motor.js: fitxa.html?id=<id> opens one worksheet (the calculator model the student chose, or the default). calc returns nothing: Maryam asks «Ho has fet?» (David, C4). exercicis/eso/percentatges.js cb4-23-q23 «Les fotos amb descompte» (CB 4ESO 2023, q. 23): 40 · 0,30 · 0,75, the price after a 25 % discount. After step 3."
+    },
+    {
+      "id": "calc.pct.iva",
+      "app": "calc",
+      "url": "https://calc.step-quiz.net/fitxa.html?id=ll4-2-25",
+      "skills": [
+        "pct.invers"
+      ],
+      "role": "calc",
+      "minutes": 10,
+      "returns": false,
+      "label": "La calculadora: l'IVA inclòs · uns 10 minuts",
+      "verified": "calc js/nucli/motor.js: fitxa.html?id=<id> opens one worksheet (the calculator model the student chose, or the default). calc returns nothing: Maryam asks «Ho has fet?» (David, C4). exercicis/eso/percentatges.js ll4-2-25 «La declaració de l'IVA»: 18.150 : 1,21, the amount without the 21 % VAT, and the VAT. After step 5."
+    },
+    {
+      "id": "calc.pct.abric",
+      "app": "calc",
+      "url": "https://calc.step-quiz.net/fitxa.html?id=ll4a-2-17",
+      "skills": [
+        "pct.encadenats"
+      ],
+      "role": "calc",
+      "minutes": 10,
+      "returns": false,
+      "label": "La calculadora: dues rebaixes seguides · uns 10 minuts",
+      "verified": "calc js/nucli/motor.js: fitxa.html?id=<id> opens one worksheet (the calculator model the student chose, or the default). calc returns nothing: Maryam asks «Ho has fet?» (David, C4). exercicis/eso/percentatges.js ll4a-2-17 «L'abric rebaixat»: −40 % and then −10 % are not −50 %. After step 6."
     }
   ]
 }

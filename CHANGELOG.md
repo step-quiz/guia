@@ -3,6 +3,26 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 61 (2026-12-14) — «Percentatges», block A: engine, content and tests (the topic is not offered yet)
+
+Review artifact «Maryam · Pla de Percentatges a la guia» (18 points, all approved by David);
+`docs/percentatges/GUIA-percentatges-plan.md`. Goes with `OPERACIONS-percentatges.zip` (level test
+`percentatges.html?prova=nivell`, micro-activity `tipus=decimal`, one-digit percentages with Maryam). No change for a
+student of Equacions.
+- **Content:** topic `percentatges` in `content/temes.json` (cursos 3r–4t, steps 0–7, `prova`, `provaEscala`,
+  `repeteixDarrer`, `centesimes`, `consolida`, `calc` on steps 3, 5, 6, `pregunta` on step 7, `paraules`,
+  `prerequisits`); skills `pct.part`, `pct.invers`, `pct.encadenats`, `pct.centesimes` (and the checks of `pct.calcul`
+  and `pct.augments` rewritten); 25 resources (operacions sets and their reviews, the level test, the micro-activity,
+  «Mira com es resol» 1–5 of percentages, repas full 6, three calc worksheets); 10 error codes (`PCT_*`, `FDP_*`).
+- **Engine** (ARCHITECTURE §4.1, «A topic's own rules»): `nivellDeProva(preguntes, provaEscala)`; `temporada.repetit`
+  (`repeteixDarrer`); `temporada.centesimes` (the ÷100 detour, from `conversation.retorn`); pla step `calc` and node
+  `calc` of `capitol.json` (`CALC_VEGADES` = 2).
+- **Tests:** new `tests/percentatges.mjs` (the test's placement with «no el sé» after 0–3 problems, the repeated
+  step, the ÷100 detour, calc once and twice, step 7's question, a seeded walk of whole seasons from every step);
+  `tests/temporada.mjs` checks every topic's named activities; `tests/dialogs.js` knows the `calc` step.
+- Not yet: the topic in «Quin tema vols millorar?», its chapter 0 turns and «Canvia de tema» (block B, after David
+  reviews the texts); step 1's «Mira com es resol» (David's board).
+
 ## Version 60 (2026-12-14) — technical audit of version 57, third block: one list of the sites, storage, the nightly check
 
 Review artifact «Mates-PRO · Auditoria tècnica v56»; all approved by David. No change for the student.

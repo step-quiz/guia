@@ -2,7 +2,7 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-14, page version 60 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-14, page version 61 (written for a brand-new session)
 
 Read §0, then `CLAUDE.md`, then `ARCHITECTURE.md` §2 (layers and modules), §4.1 (the series) and §12 (the screen).
 The code is ground truth. The sections after this one are the long history (oldest first); §7 keeps the former §0
@@ -11,7 +11,7 @@ entries of versions 47–58 word for word. Finished audits and tracks are in `do
 **Product.** «Mates-PRO»: Maryam, a no-AI tutor at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`), routes
 3r–4t ESO students to activities of the sibling sites (`step-quiz/operacions` = step-quiz.net, `step-quiz/repas`), one
 thing at a time. Not yet announced to students (`BETA = true` in `js/versio.js`; set false for the final version).
-One topic so far, «Equacions» (`content/temes.json`); the series (season = topic, chapter = a day's session that
+One topic offered so far, «Equacions»; «Percentatges» is in `content/temes.json` but not offered yet (below); the series (season = topic, chapter = a day's session that
 counts) is ARCHITECTURE §4.1; each version's changes are in `CHANGELOG.md`.
 
 **Technical audit of version 57** — 23 points, review artifact «Mates-PRO · Auditoria tècnica v56»,
@@ -37,12 +37,31 @@ https://claude.ai/artifact/CdGRfhY1RWwaHvAmwDZy2b, slug `5e24cea1-d521-41e3-99d2
   examples in `resolucio.html`) and repas; P2 (a level test for percentatges in operacions) is that agent's work, then
   to be discussed.
 
-**Next topic: «Percentatges»** (David proposes it; another agent builds its operacions side first). Already there:
-skills `pct.concepte`, `pct.calcul`, `pct.augments`, `pct.iva-interes`; step-quiz.net `percentatges.html`
-(`?nivell=1-3`, `tipus` calcul, variacio, invers, encadenats). To do in guia: its ladder and `paraules` in temes.json,
-resources, a chapter 0 for it, tests per topic (audit P1, P3–P6).
+**Topic «Percentatges» — under way.** Plan: `docs/percentatges/GUIA-percentatges-plan.md` (and, for operacions,
+`docs/percentatges/OPERACIONS-percentatges.md`); review artifact «Maryam · Pla de Percentatges a la guia»,
+https://claude.ai/artifact/WnETv2JvCcGq8fm9j86XEy, slug `f129c9cd-e076-4433-8539-2574755d9bda` (18 points, all «Sí»;
+replies in `replica/<id>`). Order approved by David (R1):
+1. `OPERACIONS-percentatges.zip` (level test `?prova=nivell`, «Aquest no el sé», `tipus=decimal`, one-digit
+   percentages with Maryam) — delivered with version 61.
+2. **Version 61 (done): block A** — content, engine and tests, topic not offered (CHANGELOG; ARCHITECTURE §4.1
+   «A topic's own rules»).
+3. Next: a sentence-by-sentence review artifact of every new student text (operacions strings, temes `nom`,
+   `paraules`, `pregunta`, `prerequisits`, skill titles, error `alumne` names, calc labels, node `calc`, and the
+   chapter 0 turns of percentatges still to write).
+4. Then block B: «Percentatges» in `triaTema` for 3r/4t (its own `actZero`-like turn with `op.pct.prova` and, when the
+   test does not come back, up to 4 step-by-step questions: they would be unreachable before the option exists, so they
+   come with it), «Canvia de tema» (menu, confirmation, the season closes and the topic choice follows).
+5. Step 1's «Mira com es resol» (`op.resolucio.pct…` for step 1) once David publishes his board (Part A of the
+   operacions MD).
+Facts to remember: the ÷100 code needed nothing new in operacions (`DECIMAL_5` already gives × 1,4 for +4 %); no calc
+worksheet fits step 4; calc worksheets come lowest step first.
 
 **Open, to confirm with David** (gathered from the former §0, §7):
+- Texts not yet approved, Percentatges (version 61; they go into the review artifact of step 3 above): node `calc` of
+  capitol.json («Ja que domines aquest pas, prova'l amb la calculadora: és un problema d'examen. Quan l'acabis, torna
+  aquí.», «Sí, ja l'he fet», «Encara no»); the topic's `nom`s, `paraules`, `pregunta` and `prerequisits` in
+  temes.json; the titles and checks of the new skills; the `alumne` names of the `PCT_*`/`FDP_*` codes; the labels of
+  the new resources; operacions' new strings (`OPERACIONS-percentatges.md` Part B).
 - Texts not yet approved: `repasAra` («Doncs comencem amb un repàs ràpid d'una cosa que ja domines.»); «Avui
   comencem amb una mica de {acompanyaNom}.», «Encara tenim temps: ara una mica de {acompanyaNom}.», tomorrow's «el
   primer capítol de la teva temporada»; «Ho farem com en una sèrie: avui ha començat la teva temporada {n}, de {de}

@@ -261,6 +261,76 @@
       "missatge": "El camí és bo: repassa les operacions una a una.",
       "repas": ["ARITMETICA_PAS_INTERMEDI"], "operacions": [], "cb": ["CALCUL"]
     },
+    "PCT_CENTESIMES": {
+      "nom": "Les centèsimes (÷100)",
+      "alumne": "passar un percentatge a decimal",
+      "desc": "No divideix per 100, o ho fa malament: 4 % = 0,4, «puja un 4 %» = × 1,4, o la coma desplaçada (David, D1, D4).",
+      "missatge": "Un percentatge són centèsimes: 4 % = 4/100 = 0,04, i pujar un 4 % és multiplicar per 1,04.",
+      "repas": [], "operacions": ["percentatges:SENSE_100", "percentatges:DECIMAL_5", "percentatges:PER_100", "percentatges:COMA", "fraccio-decimal-percentatge:PER_100", "fraccio-decimal-percentatge:COMA"], "cb": []
+    },
+    "PCT_FRACCIO": {
+      "nom": "Percentatge i fracció",
+      "alumne": "passar un percentatge a fracció",
+      "desc": "Confon el percentatge o les xifres decimals amb el denominador: 25 % = 1/25, 0,4 = 1/4.",
+      "missatge": "Un percentatge és una fracció de denominador 100: 25 % = 25/100 = 1/4.",
+      "repas": [], "operacions": ["percentatges:PERCENT_DEN", "fraccio-decimal-percentatge:PERCENT_DEN", "fraccio-decimal-percentatge:DEN_PERCENT", "fraccio-decimal-percentatge:DECIMAL_DEN", "fraccio-decimal-percentatge:FRACCIO_COMA", "fraccio-decimal-percentatge:INVERSA"], "cb": []
+    },
+    "PCT_SUMA_RESTA": {
+      "nom": "Sumar o restar el tant per cent",
+      "alumne": "calcular un tant per cent",
+      "desc": "Suma o resta el nombre del tant per cent a la quantitat: el 30 % de 40 = 40 − 30.",
+      "missatge": "El tant per cent es multiplica: el 30 % de 40 és 0,3 · 40 = 12.",
+      "repas": [], "operacions": ["percentatges:RESTA_PERCENT", "percentatges:SUMA_PERCENT"], "cb": []
+    },
+    "PCT_ALTRA_QUANTITAT": {
+      "nom": "Una altra quantitat del problema",
+      "alumne": "respondre el que es pregunta",
+      "desc": "Respon el que queda en lloc del tant per cent, o només el que varia en lloc del preu final.",
+      "missatge": "Mira què es pregunta: el descompte, el que es paga o el preu nou.",
+      "repas": [], "operacions": ["percentatges:COMPLEMENT", "percentatges:NOMES_VARIACIO"], "cb": []
+    },
+    "PCT_INDEX": {
+      "nom": "L'índex de variació",
+      "alumne": "l'índex de variació",
+      "desc": "Escriu l'índex sense l'1 (× 0,3 per −30 %), amb el signe girat, o llegeix l'índex com a percentatge (× 1,08 = 108 %).",
+      "missatge": "Rebaixar un 30 % és pagar el 70 % (× 0,7), i pujar un 21 % és pagar el 121 % (× 1,21).",
+      "repas": [], "operacions": ["percentatges:INDEX_SENSE_1", "percentatges:INDEX_SIGNE", "percentatges:INDEX_COM_PERCENT"], "cb": []
+    },
+    "PCT_DESFER": {
+      "nom": "Desfer un canvi",
+      "alumne": "trobar el preu d'abans",
+      "desc": "Per tornar a la quantitat d'abans, multiplica per l'índex o aplica el percentatge contrari.",
+      "missatge": "Per tornar a la quantitat d'abans, es divideix per l'índex: 68 : 0,85 = 80.",
+      "repas": [], "operacions": ["percentatges:MULTIPLICA", "percentatges:DESFER_PERCENT"], "cb": []
+    },
+    "PCT_PART_TOTAL": {
+      "nom": "La part entre el total",
+      "alumne": "quin percentatge és una part",
+      "desc": "Divideix el total entre la part.",
+      "missatge": "El percentatge d'una part és la part entre el total, per 100: 12 : 40 = 0,3 = 30 %.",
+      "repas": [], "operacions": ["percentatges:DIVIDEIX_INVERS"], "cb": []
+    },
+    "PCT_ENCADENATS": {
+      "nom": "Percentatges encadenats",
+      "alumne": "encadenar percentatges",
+      "desc": "Suma els percentatges o els índexs de dos canvis seguits.",
+      "missatge": "Dos canvis seguits es multipliquen: 1,20 · 0,90 = 1,08, puja un 8 %.",
+      "repas": [], "operacions": ["percentatges:SUMA_INDEXS", "percentatges:SUMA_PERCENTATGES"], "cb": []
+    },
+    "FDP_DIBUIX": {
+      "nom": "El dibuix d'una fracció",
+      "alumne": "dibuixar una fracció",
+      "desc": "Pinta les parts que no són, o divideix la figura en un altre nombre de parts.",
+      "missatge": "El denominador diu en quantes parts es divideix la figura, i el numerador, quantes se'n pinten.",
+      "repas": [], "operacions": ["fraccio-decimal-percentatge:COMPLEMENT", "fraccio-decimal-percentatge:PARTS"], "cb": []
+    },
+    "FDP_PERIODE": {
+      "nom": "El període",
+      "alumne": "els decimals periòdics",
+      "desc": "Talla o escriu malament el període d'un decimal periòdic.",
+      "missatge": "Un decimal periòdic repeteix el període sense fi: 1/3 = 0,333…",
+      "repas": [], "operacions": ["fraccio-decimal-percentatge:PERIODE"], "cb": []
+    },
     "GEN_ALTRE": {
       "nom": "Altre",
       "desc": "Error no catalogat.",

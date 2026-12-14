@@ -12,8 +12,8 @@ const resources = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", 
 
 const TYPES = new Set(["say", "choose", "self", "activity", "pla", "end"]);
 // a "pla" node (the chapters, page version 32): the plan of js/engine/temporada.js chooses its activity
-const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra", "acompanyaAbans", "acompanyaDespres"]);
-const SENSE_TORNADA = new Set(["resolucio", "reveure"]); // «Mira com es resol»: no return, the student says fet/no
+const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra", "acompanyaAbans", "acompanyaDespres", "calc"]);
+const SENSE_TORNADA = new Set(["resolucio", "reveure", "calc"]); // «Mira com es resol» and calc: no return, the student says fet/no
 const PURPOSES = new Set(["check", "practice", "review", "explain"]);
 const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
 const FEELINGS = new Set(["be", "encallat", "dificil", "facil"]);
@@ -99,9 +99,9 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   else text("defaults.noMatch.tomorrow", nm.tomorrow);
   // the spaced review (pas "repas", page version 48) may stand where the close is: the time does not limit it, so it
   // never sends the talk back to a plan, provided its own «buit» is no plan either
-  // (page version 52: also what goes with the ladder after the plan, `acompanyaDespres`, whose «buit» is the review)
+  // (page version 52: also what goes with the ladder after the plan, `acompanyaDespres`, and the calc worksheet after it, whose «buit» leads to the review)
   const final = (to, k = 0) =>
-    k < 3 && N[to] && N[to].type === "pla" && ["repas", "acompanyaDespres"].includes(N[to].pas) && N[N[to].buit] &&
+    k < 3 && N[to] && N[to].type === "pla" && ["repas", "acompanyaDespres", "calc"].includes(N[to].pas) && N[N[to].buit] &&
     (N[N[to].buit].type !== "pla" || final(N[to].buit, k + 1));
   const nt = D.defaults && D.defaults.noTime;
   if (!nt || !N[nt.to] || N[nt.to].type === "activity" || (N[nt.to].type === "pla" && !final(nt.to))) fail("defaults.noTime.to must name an existing node that is not an activity (where an activity that does not fit in the time goes)");

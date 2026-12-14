@@ -169,7 +169,7 @@ es resol» (the guia's plan already allows a step without one).
 
 ---
 
-## Part B — what the guia session will change in `operacions` (one ZIP, independent of Part A)
+## Part B — what the guia session changed in `operacions` (one ZIP, independent of Part A; built 2026-12-14)
 
 For coordination only: **David's session does not do this**. The guia session (Claude in `step-quiz/guia`) will
 deliver it as an `operacions` ZIP **after the other agent's branch is on `main`**, and after showing David the plan.
@@ -191,7 +191,7 @@ registry, where both only add lines.
    × ?` (→ `0,96`), and back (`× 1,07` → `+7 %`). Distractors are the ÷100 errors (`0,4`, `1,4`, `0,6`).
 3. **«Almenys un % d'una xifra»** (decision C3): in guia mode, every set of `calcul` and `variacio` at `nivell=2`
    contains at least one percentage of one digit (`4 %`, `8 %`).
-4. **The ÷100 error code** (decision D4): a distractor-diagnosed `errorType` for the factor written without the
-   hundredths (`× 1,4` for +4 %, `× 0,6` for −4 %), next to the existing `DECIMAL_5` (`5 % = 0,5`), so the guia can
-   map both onto one ÷100 code. `anotaError` (`js/guia.js`) already sends every `errorType` back.
+4. **The ÷100 error code** (decision D4): no new code. `DECIMAL_5` already marks both `5 % = 0,5` and the index written
+   without the hundredths (`× 1,4` for +4 %, `pasIndexPE` in `math-engine.js`), and `anotaError` already sends it back.
+   The guia maps it onto its own ÷100 code.
 5. Tests for each point, the contract file untouched, `run-all`, ESLint, Prettier.

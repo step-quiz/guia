@@ -1,9 +1,13 @@
 # guia: the topic «Percentatges» — implementation plan
 
 **Audience:** a cold-start Claude in `step-quiz/guia`. Read `HANDOUT.md`, then `ARCHITECTURE.md` (§3–§5, §7), then
-this file. Talk to David in Catalan; this file is English. **Status: plan, not implemented.** Nothing here is built
-until David approves it point by point in the review artifact. The code is ground truth: where this plan and the
-code disagree, re-check the code and tell David.
+this file. Talk to David in Catalan; this file is English. **Status: approved by David (all 18 points of the review
+artifact). Block A (content, engine, tests; topic not offered) is built in page version 61** (CHANGELOG); the first-day
+turns of the topic, its option in `triaTema` and «Canvia de tema» are block B, after the texts' review (HANDOUT §0).
+Differences from this plan, as built: the calc worksheets come lowest step first; the ÷100 detour's micro-activity has
+its own skill `pct.centesimes` (with `pct.concepte` it would end at once for a student who masters step 1); the repeated
+step holds for the whole of chapter 1's day. The code is ground truth: where this plan and the code disagree, re-check
+the code and tell David.
 
 Sources of the decisions:
 - David's artifact «Maryam · Estratègia de Percentatges». He could not export it, so its conclusions are the ids
@@ -102,8 +106,8 @@ Notes on the ladder:
      them against `scripts/recu.mjs`: recu has 78 sabers) and `curs`;
    - re-word the checks of `pct.calcul` and `pct.augments`, which today hold «quin percentatge» and «encadenar».
 2. **`errors.json`** (D4, D5): map the codes of `percentatges:*` and `fraccio-decimal-percentatge:*` onto about
-   10 guia codes, plus `PCT_CENTESIMES` (the ÷100 code). That code takes `percentatges:DECIMAL_5`, the new factor
-   code of the operacions ZIP, and `fraccio-decimal-percentatge:PER_100`/`COMA` if David agrees. There is no
+   10 guia codes, plus `PCT_CENTESIMES` (the ÷100 code). That code takes `percentatges:DECIMAL_5` (it already
+   covers `× 1,4` for +4 %) and `fraccio-decimal-percentatge:PER_100` and `COMA` (David, C2). There is no
    `missatge` per error (D5); `alumne` names are student texts for review.
 3. **`resources.json`**: every resource of §2, plus the micro-activity and the level test.
    - The micro-activity is `percentatges.html?tipus=decimal`.
