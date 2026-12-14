@@ -3,6 +3,18 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 51 (2026-12-14) — the chapters' texts without the topic (nothing new for the student)
+
+- `content/temes.json`: each topic's `paraules` (8 words and phrases); `content/dialogs/capitol.json`: 16 texts say
+  `{tema}`, `{elTema}`, `{aElTema}`, `{deTema}`, `{unesQuantes}`, `{unesComPrimerDia}`, `{alguna}`, `{provaTotes}`
+  instead of «equacions»; «Prefereixo tornar a començar» → `{ comenca: "@tema" }`. With Equacions all 318 texts read
+  exactly as in version 50.
+- Engine: `conversation.paraulesTema`, `PARAULES_TEMA`; `torn(D, R, model, temes)`; tomorrow's plan stored filled.
+  `js/app.js`: the turns and the mock buttons with the topic's words.
+- Tests: `tests/dialogs.js` (no topic named in the chapters, known placeholders, every topic gives every word);
+  `tests/capitols.mjs` (no placeholder left unfilled on any of the 304,528 paths; a made-up second topic gets its own
+  words, its restart keeps its topic; 229 cases).
+
 ## Version 50 (2026-12-14) — the GitHub Pages copies, and the menu (David, 2026-12-13)
 
 - **GitHub Pages copies** (ARCHITECTURE §1): when step-quiz.net is not served by Cloudflare, `https://step-quiz.github.io/guia/`

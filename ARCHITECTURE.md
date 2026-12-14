@@ -413,6 +413,17 @@ David's metaphor of a streaming series is the structure of the whole product:
   prerequisites). Three generic conversations (start of season, chapter, end of season) will replace the single
   first-day dialog; a topic is offered only when every level has activities. Only «Equacions» now; 4t uses the 3r
   ladder until step-quiz.net has 2nd-degree equations.
+  **Since page version 51 the chapters name no topic** (David, 2026-12-13: the step before a second topic,
+  «Percentatges»): each topic gives its `paraules` (`tema` «equacions», `elTema` «les equacions», `aElTema` «a les
+  equacions», `deTema` «d'equacions», `unesQuantes` «unes quantes equacions», `unesComPrimerDia` «unes equacions com
+  les del primer dia», `alguna` «alguna equació», `provaTotes` «Les 15 equacions bé»), and `content/dialogs/capitol.json`
+  says `{tema}`, `{elTema}`… (`conversation.paraulesTema`; `torn(D, R, model, temes)` fills them from the season's
+  topic; tomorrow's plan is stored already filled; the mock buttons too, `js/app.js` `sim`). «Prefereixo tornar a
+  començar» restarts the season's own topic (`{ comenca: "@tema" }`). With Equacions every one of the 318 texts reads
+  exactly as in version 50 (checked once by rendering them). `tests/dialogs.js` refuses a chapter text that names a
+  topic or an unknown placeholder, and a topic without all its words. Still tied to Equacions: the first-day dialog
+  (`primer-dia.json`, its chapter 0 and the old diagnosis) and the level test (only step-quiz.net's equations send each
+  question's level).
 - **Measuring progress** (B1–B5): the level test is a ladder (≈ 2 questions per level, from low up, stops at the first
   level not passed) run inside step-quiz.net in one trip, with fresh but equivalent items (the seed). The starting
   level is never below what Maryam already knew (`nivellConegut`: the defence against a test done badly on purpose,

@@ -13,10 +13,10 @@
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=50";
-import { T } from "../voice/templates.ca.js?v=50";
-import { ESTETIQUES } from "./estetiques.js?v=50";
-import { TIPUS } from "../engine/exits.js?v=50";
+import { esc, html, omple } from "../voice/narrator.js?v=51";
+import { T } from "../voice/templates.ca.js?v=51";
+import { ESTETIQUES } from "./estetiques.js?v=51";
+import { TIPUS } from "../engine/exits.js?v=51";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);

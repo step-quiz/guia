@@ -73,7 +73,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         // the series (ARCHITECTURE §4.1): one of { comenca: topic }, { zero: level }, { durada: 6 | 9 | 12 }, { repren: true }
         const ks = Object.keys(v);
         if (ks.length !== 1) fail(`${where}: a temporada effect does one thing`);
-        else if (ks[0] === "comenca") { if (!temes.has(v.comenca)) fail(`${where}: unknown topic ${v.comenca} (content/temes.json)`); }
+        // "@tema" (page version 51): the season's own topic again
+        else if (ks[0] === "comenca") { if (v.comenca !== "@tema" && !temes.has(v.comenca)) fail(`${where}: unknown topic ${v.comenca} (content/temes.json)`); }
         else if (ks[0] === "zero") { if (!(Number.isInteger(v.zero) && v.zero >= 0) && v.zero !== "prova") fail(`${where}: zero must be a level, or «prova» (the level test's)`); }
         else if (ks[0] === "durada") { if (![6, 9, 12].includes(v.durada)) fail(`${where}: durada must be 6, 9 or 12`); }
         else if (ks[0] === "repren") { if (v.repren !== true) fail(`${where}: repren must be true`); }
@@ -212,6 +213,21 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   while (grew) { grew = false; for (const [id, n] of Object.entries(N)) if (!ends.has(id) && out(n).some((t) => ends.has(t))) { ends.add(id); grew = true; } }
   for (const id of Object.keys(N)) if (!ends.has(id)) fail(`${id}: no path to an end`);
   summary.push(`${D.id} (${Object.keys(N).length} torns)`);
+}
+
+// Page version 51: the chapters say no topic by name. Every {placeholder} in content/dialogs/capitol.json is one the
+// engine fills, and every topic gives every word of the topic's (conversation.PARAULES_TEMA, temes.json `paraules`)
+{
+  const PARAULES = ["tema", "elTema", "aElTema", "deTema", "unesQuantes", "unesComPrimerDia", "alguna", "provaTotes"];
+  const ALTRES = ["capitols", "temporada", "docent", "bones", "total", "prerequisit", "novetats", "dema"];
+  const cru = fs.readFileSync(path.join(ROOT, "content", "dialogs", "capitol.json"), "utf8");
+  for (const [, k] of cru.matchAll(/\{(\w+)\}/g)) if (!PARAULES.includes(k) && !ALTRES.includes(k)) errors.push(`capitol: unknown placeholder {${k}}`);
+  for (const t of JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes)
+    for (const k of PARAULES)
+      if (!(t.paraules && typeof t.paraules[k] === "string" && t.paraules[k].trim())) errors.push(`temes.json ${t.id}: «paraules» has no ${k}`);
+  // the chapters never name a topic (a word of a topic's own, in a text the student sees)
+  const noms = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes.flatMap((t) => [t.paraules && t.paraules.tema].filter(Boolean));
+  for (const nom of noms) if (cru.toLowerCase().includes(nom.toLowerCase())) errors.push(`capitol: names the topic «${nom}»; use the topic's words ({tema}, {elTema}…)`);
 }
 
 if (errors.length) {

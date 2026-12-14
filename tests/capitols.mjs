@@ -22,6 +22,13 @@ const temes = new Map(llegeix("content/temes.json").temes.map((t) => [t.id, t]))
 const eq = temes.get("equacions");
 const DIA = "2027-02-15";
 const ctx = { day: DIA, ara: 1, temes, R, pausaConversa: RJ.pausaConversa };
+// the turns with the season's topic, for its words in the texts (page version 51); none may be left unfilled
+const torn = (D, Rr, m) => {
+  const it = C.torn(D, Rr, m, temes);
+  const resta = [it.text, ...(it.options || []).map((o) => o.text)].join(" ").match(/\{(tema|elTema|aElTema|deTema|unesQuantes|unesComPrimerDia|alguna|provaTotes|dema)\}/);
+  if (resta) throw new Error(`${it.node}: «${resta[0]}» sense omplir`);
+  return it;
+};
 
 const q = (bona, nivell) => ({ encert: bona, intents: 1, ajuda: false, errors: [], codis: [], bona, ...(nivell ? { nivell } : {}) });
 const tanda = (n, bones) => ({ font: "web", preguntes: Array.from({ length: n }, (_, i) => q(i < bones)), durada: 300, visible: 290, pauses: [] });
@@ -48,7 +55,7 @@ let ambAtzar = true; // the walk's ordinary cases try a set at random too; the o
 const MAX = 60;
 function camina(m, pas, vist) {
   assert.ok(pas < MAX, `massa passos: ${vist.join(" → ")}`);
-  const it = C.torn(DC, R, m);
+  const it = torn(DC, R, m);
   const node = m.convo.node;
   if (node === "complet") assert.ok(T.nivellActual(m, eq) > T.maxim(eq), `«complet» sense dominar-ho tot: ${vist.join(" → ")}`);
   if (it.t === "end") return void camins++;
@@ -114,11 +121,11 @@ for (const minuts of [15, 30, 45])
 {
   let m = C.inicia(DC, temporada(5), ctx);
   m = C.tria(DC, C.tria(DC, m, 0, ctx), 0, ctx);
-  assert.equal(C.torn(DC, R, m).resource, "repas.full5.problemes");
+  assert.equal(torn(DC, R, m).resource, "repas.full5.problemes");
   m = C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), tanda(2, 2), ctx);
   assert.equal(m.convo.node, "pocs");
   m = C.tria(DC, m, 0, ctx);
-  assert.deepEqual([m.convo.node, C.torn(DC, R, m).resource], ["practica", "repas.full5.problemes"], "«Sí, en faig més» reobre el full");
+  assert.deepEqual([m.convo.node, torn(DC, R, m).resource], ["practica", "repas.full5.problemes"], "«Sí, en faig més» reobre el full");
   m = C.retorn(DC, R, C.obre(DC, R, m, "EFGH2345"), tanda(2, 2), ctx);
   assert.equal(m.convo.node, "be", "les 2 + 2 preguntes compten juntes");
   casos++;
@@ -127,10 +134,10 @@ for (const minuts of [15, 30, 45])
 for (const minuts of [15, 30, 45]) {
   let m = C.inicia(DC, temporada(2, { darrer: true }), ctx);
   m = C.tria(DC, C.tria(DC, m, 0, ctx), [15, 30, 45].indexOf(minuts), ctx);
-  assert.equal(C.torn(DC, R, m).resource, eq.prova, "el darrer capítol comença per la prova");
+  assert.equal(torn(DC, R, m).resource, eq.prova, "el darrer capítol comença per la prova");
   m = C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), { ...prova(3), durada: 480, visible: 470 }, ctx);
-  for (let k = 0; k < 8 && C.torn(DC, R, m).t !== "end"; k++) m = C.tria(DC, m, 0, ctx);
-  assert.equal(C.torn(DC, R, m).t, "end");
+  for (let k = 0; k < 8 && torn(DC, R, m).t !== "end"; k++) m = C.tria(DC, m, 0, ctx);
+  assert.equal(torn(DC, R, m).t, "end");
   const h = m.historial.at(-1);
   assert.deepEqual([m.sessions.at(-1).capitol.estat, h.estat, h.fets, h.capitols], ["nou", "acabada", 6, 6], `${minuts}': la temporada acaba amb 6 de 6`);
   casos++;
@@ -159,7 +166,7 @@ for (const minuts of [15, 30, 45]) {
 // Page version 47 (David, 2026-12-13): the four corrections found by simulating students (PEDAGOGY-TRACK, steps 1 and 3)
 const dominat = () => ({ st: "mastered", hyp: null, self: null, ev: [{ day: "2027-01-12", r: "ok" }, { day: "2027-01-13", r: "ok" }], errs: {} });
 const fins = (m) => {
-  for (let k = 0; k < 12 && C.torn(DC, R, m).t !== "end"; k++) m = C.tria(DC, m, 0, ctx);
+  for (let k = 0; k < 12 && torn(DC, R, m).t !== "end"; k++) m = C.tria(DC, m, 0, ctx);
   return m;
 };
 // 1. A student who started at level ≥ 1 goes past the level above the start once it is mastered (nivellActual)
@@ -178,7 +185,7 @@ const fins = (m) => {
   for (const l of eq.nivells.filter((l) => l.n === 3 || l.n === 4)) for (const s of l.skills) m.skills[s] = dominat();
   m = C.inicia(DC, m, ctx);
   m = C.tria(DC, C.tria(DC, m, 0, ctx), 0, ctx);
-  const it = C.torn(DC, R, m);
+  const it = torn(DC, R, m);
   assert.equal(it.resource, eq.prova);
   assert.deepEqual(m.convo.pla.skills, [], "la prova final no és una tanda dels nivells");
   m = fins(C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), prova(1), ctx));
@@ -214,7 +221,7 @@ const fins = (m) => {
   const sessio = (plantat) => {
     let m = C.inicia(DC, temporada(2), ctx);
     m = C.tria(DC, C.tria(DC, m, 0, ctx), 0, ctx); // 15 minutes
-    assert.equal(C.torn(DC, R, m).node, "veure");
+    assert.equal(torn(DC, R, m).node, "veure");
     m = C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), { answer: "fet" }, ctx);
     if (plantat) m = C.rebutja(DC, C.obre(DC, R, m, "EFGH2345"), ctx);
     else m = C.retorn(DC, R, C.obre(DC, R, m, "EFGH2345"), { ...tanda(5, 5), preguntes: tanda(5, 5).preguntes.map((x) => ({ ...x, segons: 30 })) }, ctx);
@@ -236,7 +243,7 @@ function unDia(m, minuts, respon, tria = {}, c = ctx, vist = []) {
   m = C.inicia(DC, m, c);
   m = C.tria(DC, C.tria(DC, m, 0, c), [15, 30, 45].indexOf(minuts), c);
   for (let k = 0; k < 25; k++) {
-    const it = C.torn(DC, R, m);
+    const it = torn(DC, R, m);
     vist.push(it);
     if (it.t === "end") return m;
     if (it.t === "activity") {
@@ -450,12 +457,12 @@ const ok = (d) => ({ day: d, r: "ok" });
   const sense = temporada(1);
   delete sense.profile.docent;
   let m = C.inicia(DC, sense, dia("2027-01-20")); // within 14 days of the start: no «aturada»
-  const it = C.torn(DC, R, m);
+  const it = torn(DC, R, m);
   assert.deepEqual([it.node, it.text, it.options.map((o) => o.text)], ["docentAra", "I a classe de Matemàtiques, tens un professor o una professora?", ["Un professor", "Una professora"]]);
   assert.equal(C.docent(m), "el teu professor o la teva professora", "mentre no ho sap, totes dues formes");
   m = C.tria(DC, m, 1, dia("2027-01-20"));
   assert.deepEqual([m.profile.docent, m.convo.node, C.docent(m)], ["professora", "hola", "la teva professora"]);
-  assert.equal(C.torn(DC, R, C.inicia(DC, m, dia("2027-01-21"))).node, "hola", "només un cop");
+  assert.equal(torn(DC, R, C.inicia(DC, m, dia("2027-01-21"))).node, "hola", "només un cop");
   assert.equal(C.docent({ profile: { docent: "professor" } }), "el teu professor");
   casos++;
 }
@@ -546,4 +553,32 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.deepEqual([espaiat("repas", 2), espaiat("repas", 3), espaiat("igual", 5), espaiat("igual", 6)], [false, true, false, true]);
   casos++;
 }
-console.log(`Capítols correctes: ${camins} camins del diàleg dels capítols (${casos} casos: 15/30/45 minuts, cada nivell inicial, capítol normal i darrer, nivell encallat, desviació en curs i repàs pendent; les quatre correccions de la versió 47, la línia de pedagogia de la 48 i el tracte, els reptes i la tria de la 49), sense bucles; «complet» només amb tot dominat; «@activitat» reobre la mateixa activitat.`);
+// Page version 51: the chapters name no topic; the season's topic gives the words. With Equacions every text reads as
+// before; another topic (a made-up one here) gets its own words everywhere, tomorrow's plan included
+{
+  let v = [];
+  let m = unDia(temporada(1), 30, (it) => (it.returns ? tandaSeg(1, 40) : vistRes), {}, dia("2027-02-15"), v);
+  assert.equal(v.find((it) => it.node === "practica").text.split(".")[0], "Ara tu resoldràs unes quantes equacions");
+  assert.equal(m.dema, "les equacions on t'has encallat avui", "el pla de demà es desa ja amb les paraules del tema");
+  const pc = { ...eq, id: "percentatges", titol: "Percentatges", paraules: { tema: "percentatges", elTema: "els percentatges", aElTema: "als percentatges", deTema: "de percentatges", unesQuantes: "uns quants exercicis de percentatges", unesComPrimerDia: "uns exercicis com els del primer dia", alguna: "algun exercici", provaTotes: "Tots els exercicis bé" } };
+  const temes2 = new Map([...temes, ["percentatges", pc]]);
+  const s = temporada(1);
+  s.temporada.tema = "percentatges";
+  m = C.inicia(DC, s, dia("2027-01-20"));
+  assert.equal(C.torn(DC, R, m, temes2).text, "Continuem la temporada: percentatges.");
+  assert.equal(C.torn(DC, R, { ...m, vocab: "simple" }, temes2).text, "Continuem amb els percentatges.");
+  m.convo.node = "comprovaBe";
+  assert.equal(C.torn(DC, R, m, temes2).text, "Això et surt bé. Tornem als percentatges.");
+  m.convo.node = "seguent";
+  m.convo.pla = { resource: "op.equacions.n2", nivell: 3, skills: [], label: "x", minutes: 8, returns: true, purpose: "practice" };
+  assert.match(C.torn(DC, R, m, temes2).text, /Si algun exercici no et surt/);
+  // «Prefereixo tornar a començar»: the season's own topic again
+  const at = temporada(1);
+  at.temporada.tema = "percentatges";
+  let r = C.inicia(DC, at, dia("2027-02-15"));
+  assert.equal(r.convo.node, "aturada");
+  r = C.tria(DC, r, 1, { ...dia("2027-02-15"), temes: temes2 });
+  assert.deepEqual([r.temporada.tema, r.temporada.n, r.historial.at(-1).tema], ["percentatges", 2, "percentatges"]);
+  casos++;
+}
+console.log(`Capítols correctes: ${camins} camins del diàleg dels capítols (${casos} casos: 15/30/45 minuts, cada nivell inicial, capítol normal i darrer, nivell encallat, desviació en curs i repàs pendent; les quatre correccions de la versió 47, la línia de pedagogia de la 48 i el tracte, els reptes i la tria de la 49; els textos sense tema de la 51), sense bucles; «complet» només amb tot dominat; «@activitat» reobre la mateixa activitat.`);

@@ -58,8 +58,8 @@
     },
     "hola": {
       "type": "say",
-      "text": "Continuem la temporada: equacions.",
-      "simple": "Continuem amb les equacions.",
+      "text": "Continuem la temporada: {tema}.",
+      "simple": "Continuem amb {elTema}.",
       "options": [
         {
           "text": "Som-hi",
@@ -69,8 +69,8 @@
     },
     "aturada": {
       "type": "choose",
-      "text": "Fa dies que no fem cap capítol de la teva temporada d'equacions. Com ho vols fer?",
-      "simple": "Fa dies que no treballem les equacions. Com ho vols fer?",
+      "text": "Fa dies que no fem cap capítol de la teva temporada {deTema}. Com ho vols fer?",
+      "simple": "Fa dies que no treballem {elTema}. Com ho vols fer?",
       "options": [
         {
           "text": "Continuem aquesta temporada",
@@ -87,7 +87,7 @@
           "to": "reinici",
           "effects": {
             "temporada": {
-              "comenca": "equacions"
+              "comenca": "@tema"
             }
           }
         }
@@ -139,8 +139,8 @@
     "final": {
       "type": "pla",
       "pas": "final",
-      "text": "Últim capítol de la temporada! Et poso unes equacions com les del primer dia: endavant!",
-      "simple": "Última sessió d'aquest tema! Et poso unes equacions com les del primer dia: endavant!",
+      "text": "Últim capítol de la temporada! Et poso {unesComPrimerDia}: endavant!",
+      "simple": "Última sessió d'aquest tema! Et poso {unesComPrimerDia}: endavant!",
       "buit": "desvia",
       "results": [
         {
@@ -162,7 +162,7 @@
             }
           },
           "to": "acabada",
-          "sim": "Les 15 equacions bé",
+          "sim": "{provaTotes}",
           "effects": {
             "temporada": {
               "final": "prova"
@@ -188,7 +188,7 @@
     "desvia": {
       "type": "pla",
       "pas": "desvia",
-      "text": "Uns quants dies practicarem {prerequisit}, i després tornarem a les equacions.",
+      "text": "Uns quants dies practicarem {prerequisit}, i després tornarem {aElTema}.",
       "buit": "baixa",
       "results": [
         {
@@ -309,7 +309,7 @@
     "comprova": {
       "type": "pla",
       "pas": "comprova",
-      "text": "Abans de continuar amb les equacions, mirem una cosa que fan servir a cada pas: {prerequisit}.",
+      "text": "Abans de continuar amb {elTema}, mirem una cosa que fan servir a cada pas: {prerequisit}.",
       "buit": "triaDia",
       "results": [
         {
@@ -344,7 +344,7 @@
     },
     "comprovaBe": {
       "type": "say",
-      "text": "Això et surt bé. Tornem a les equacions.",
+      "text": "Això et surt bé. Tornem {aElTema}.",
       "options": [
         {
           "text": "D'acord",
@@ -354,7 +354,7 @@
     },
     "comprovaMal": {
       "type": "say",
-      "text": "Això també costa una mica. Uns quants dies practicarem {prerequisit}, i després tornarem a les equacions.",
+      "text": "Això també costa una mica. Uns quants dies practicarem {prerequisit}, i després tornarem {aElTema}.",
       "options": [
         {
           "text": "D'acord",
@@ -504,7 +504,7 @@
     "practica": {
       "type": "pla",
       "pas": "practica",
-      "text": "Ara tu resoldràs unes quantes equacions. Si no et surten no passa res: practicant és com s'aprèn.",
+      "text": "Ara tu resoldràs {unesQuantes}. Si no et surten no passa res: practicant és com s'aprèn.",
       "buit": "complet",
       "buitTandes": "repas",
       "results": [
@@ -541,7 +541,7 @@
     "seguent": {
       "type": "pla",
       "pas": "seguent",
-      "text": "Provem el pas següent. Si alguna equació no et surt, és normal: encara no l'hem treballat.",
+      "text": "Provem el pas següent. Si {alguna} no et surt, és normal: encara no l'hem treballat.",
       "buit": "consolida",
       "results": [
         {
@@ -587,7 +587,7 @@
     "consolida": {
       "type": "pla",
       "pas": "consolida",
-      "text": "Un full de repàs d'equacions que et serveix per no oblidar el que ja saps fer.",
+      "text": "Un full de repàs {deTema} que et serveix per no oblidar el que ja saps fer.",
       "buit": "practica2",
       "results": [
         {
@@ -684,7 +684,7 @@
           "text": "D'acord",
           "to": "repas",
           "effects": {
-            "tomorrow": "les equacions on t'has encallat avui"
+            "tomorrow": "{elTema} on t'has encallat avui"
           }
         }
       ]

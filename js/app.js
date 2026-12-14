@@ -15,16 +15,16 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=50";
-import * as C from "./engine/conversation.js?v=50";
-import { creaStore } from "./io/store.js?v=50";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=50";
-import { adreca, token } from "./io/launch.js?v=50";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=50";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=50";
-import { vistaHTML } from "./ui/screen.js?v=50";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=50";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=50";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=51";
+import * as C from "./engine/conversation.js?v=51";
+import { creaStore } from "./io/store.js?v=51";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=51";
+import { adreca, token } from "./io/launch.js?v=51";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=51";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=51";
+import { vistaHTML } from "./ui/screen.js?v=51";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=51";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=51";
 import {
   LS,
   VOCABS,
@@ -35,16 +35,16 @@ import {
   pintaSeries,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=50";
-import { pintaCapitol, pintaProgres } from "./ui/progres.js?v=50";
-import { imant, vigila } from "./ui/imant.js?v=50";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=50";
-import { exits } from "./engine/exits.js?v=50";
-import { cursEscolarDe } from "./engine/dies.js?v=50";
-import { festa } from "./ui/festa.js?v=50";
-import { T } from "./voice/templates.ca.js?v=50";
-import { omple, posaVars } from "./voice/narrator.js?v=50";
-import { BETA, VERSIO } from "./versio.js?v=50";
+} from "./ui/menu.js?v=51";
+import { pintaCapitol, pintaProgres } from "./ui/progres.js?v=51";
+import { imant, vigila } from "./ui/imant.js?v=51";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=51";
+import { exits } from "./engine/exits.js?v=51";
+import { cursEscolarDe } from "./engine/dies.js?v=51";
+import { festa } from "./ui/festa.js?v=51";
+import { T } from "./voice/templates.ca.js?v=51";
+import { omple, posaVars } from "./voice/narrator.js?v=51";
+import { BETA, VERSIO } from "./versio.js?v=51";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -248,6 +248,9 @@ const benvinguda = () => ({
  * an older version whose activity or turn no longer exists), the conversation halfway is forgotten — as when
  * its turn is gone — and the rest of what Maryam knows is kept: the page never stays blocked for good.
  */
+// a result's label for the mock buttons, with the topic's words (page version 51: «{provaTotes}»)
+const sim = (x) => C.paraulesTema(x.sim, model.temporada && temes.get(model.temporada.tema));
+
 function actual(reintent = false) {
   try {
     return vistaDe();
@@ -278,7 +281,7 @@ function vistaDe() {
     model = nova(model);
     desa();
   }
-  const it = C.torn(D, R, model);
+  const it = C.torn(D, R, model, temes);
   const enrere = hist.length > 0;
   if (it.t === "end") {
     // the end screen (with the code) on the day the session ENDED: one begun yesterday and finished today, or across
@@ -305,8 +308,8 @@ function vistaDe() {
         label: it.label,
         href: adreca(r, model.pending.token, location.hostname),
         returns: r.returns,
-        opcions: r.returns ? ANAT.map((a) => ({ text: a.text })) : results.map((x) => ({ text: x.sim })),
-        prova: PROVA && r.returns ? results.map((x) => ({ text: x.sim })) : null,
+        opcions: r.returns ? ANAT.map((a) => ({ text: a.text })) : results.map((x) => ({ text: sim(x) })),
+        prova: PROVA && r.returns ? results.map((x) => ({ text: sim(x) })) : null,
         enrere,
       };
     }

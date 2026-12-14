@@ -2,7 +2,7 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-14, page version 50 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-14, page version 51 (written for a brand-new session)
 
 The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
 §4.1 (the series) and §12 (the screen). The code is ground truth.
@@ -34,7 +34,12 @@ the doc «Com pot funcionar bé la Maryam», https://claude.ai/artifact/M9AX3mj9
   league's dispute), David serves the sites from GitHub Pages: `https://step-quiz.github.io/guia/`, `/operacions/`,
   `/repas/`, `/llibre/`. A guia served there must open the siblings there, and accept their returns; operacions and repas
   return to the guia of their own domain (David's choice: by their own domain, no parameter). Three ZIPs.
-- **Then, version 51**: the topic's words out of the chapter texts (nothing new); then a second topic, «Percentatges».
+- **Done, version 51**: the topic's words out of the chapter texts (CHANGELOG; ARCHITECTURE «Topics as data»).
+- **Next: a second topic, «Percentatges»** (David will propose it). Already there: skills `pct.concepte`,
+  `pct.calcul`, `pct.augments`, `pct.iva-interes`; step-quiz.net `percentatges.html` (`?nivell=1-3`, `tipus` calcul,
+  variacio, invers, encadenats; guia mode returns its questions through game-core; its own «Mira com es resol»). To do:
+  its ladder and `paraules` in temes.json, resources, a chapter 0 for it (a level test in operacions like
+  `js/equacions/prova-nivell.js`, or a start without one), optionally its error codes in guia mode, tests per topic.
 - Kept: no maths questions of her own (C1), P9 (C2), levels + gain with
   their origin (C5), the stall rule (C6). Declined: an exam date (I6), `?sol=0` in llibre (I7).
 

@@ -34,7 +34,7 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=50";
+import { aplica, copia, skill } from "./model.js?v=51";
 import {
   aLAtzar,
   aturada,
@@ -60,7 +60,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=50";
+} from "./temporada.js?v=51";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -81,7 +81,12 @@ export function activitat(D, model) {
 /** effects.temporada (see above), applied after the other effects. */
 function temporada(m, e, ctx) {
   if (!e) return m;
-  if (e.comenca) return comenca(m.temporada ? tanca(m, "no-acabada", ctx.day) : m, e.comenca, ctx.day); // one at a time (A3)
+  if (e.comenca) {
+    // "@tema": the season's own topic again («Prefereixo tornar a començar», page version 51)
+    const tema = e.comenca === "@tema" ? m.temporada && m.temporada.tema : e.comenca;
+    if (!tema) throw new Error("conversa: «@tema» sense cap temporada");
+    return comenca(m.temporada ? tanca(m, "no-acabada", ctx.day) : m, tema, ctx.day); // one at a time (A3)
+  }
   if (!m.temporada) throw new Error("conversa: no hi ha cap temporada");
   if (Number.isInteger(e.zero)) {
     const escala = ctx.temes && ctx.temes.get(m.temporada.tema);
@@ -119,7 +124,13 @@ function temporada(m, e, ctx) {
   }
   return m;
 }
-const aplicaTot = (model, effects, ctx) => temporada(aplica(model, effects, ctx), (effects || {}).temporada, ctx);
+const aplicaTot = (model, effects, ctx) => {
+  const m = temporada(aplica(model, effects, ctx), (effects || {}).temporada, ctx);
+  // tomorrow's plan in the topic's words, once (page version 51): «Hola de nou» and the teacher read it as it is
+  if (effects && effects.tomorrow && m.dema && m.dema.includes("{") && ctx && ctx.temes && m.temporada)
+    m.dema = paraulesTema(m.dema, ctx.temes.get(m.temporada.tema));
+  return m;
+};
 
 /** «a, b i c» */
 const llista = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} i ${xs[xs.length - 1]}`);
@@ -146,7 +157,30 @@ export function docent(model) {
  * The text the student sees: the plain vocabulary when chosen, and the season's recommended length. "{novetats}" (the
  * end of a season) is the levels gained, by name; with none, the node's `senseNovetats` (never a failure, B4).
  */
-function diu(model, o) {
+/**
+ * The topic's words in the chapters' texts (page version 51): {tema}, {elTema}, {aElTema}, {deTema}, {unesQuantes},
+ * {unesComPrimerDia}, {alguna}, {provaTotes} become the season's topic's `paraules` (content/temes.json), so the
+ * same dialog serves every topic. Without a topic (no season, or no `temes` given), the text is left as it is.
+ */
+export const PARAULES_TEMA = [
+  "tema",
+  "elTema",
+  "aElTema",
+  "deTema",
+  "unesQuantes",
+  "unesComPrimerDia",
+  "alguna",
+  "provaTotes",
+];
+export function paraulesTema(text, escala) {
+  const p = escala && escala.paraules;
+  if (!p || typeof text !== "string" || !text.includes("{")) return text;
+  let s = text;
+  for (const k of PARAULES_TEMA) if (s.includes(`{${k}}`)) s = s.split(`{${k}}`).join(p[k]);
+  return s;
+}
+
+function diu(model, o, escala) {
   let t = model.vocab === "simple" && o.simple ? o.simple : o.text;
   if (t.includes("{novetats}")) {
     const noves = (model.temporada && model.temporada.novetats) || [];
@@ -168,7 +202,7 @@ function diu(model, o) {
       (model.convo && model.convo.pla && model.convo.pla.nom) || (tp && tp.desviacio && tp.desviacio.nom) || "";
     s = s.split("{prerequisit}").join(nom);
   }
-  return s;
+  return paraulesTema(s, escala);
 }
 
 const node = (D, model) => {
@@ -343,17 +377,20 @@ export function inicia(D, model, ctx) {
 }
 
 /** The end text: {dema} becomes tomorrow's plan (+ the challenge suffix when the student's challenge was granted). */
-function textFinal(D, model, text) {
+function textFinal(D, model, text, escala) {
   const pla =
     // the harder step only when there is one (R3, page version 49): «Necessito uns altres reptes» with ≥ 80 % today
-    (model.dema || D.defaults.tomorrow) + (model.avui && model.avui.repte ? D.defaults.challengeUp : "");
+    paraulesTema(model.dema || D.defaults.tomorrow, escala) +
+    (model.avui && model.avui.repte ? D.defaults.challengeUp : "");
   return text.split("{dema}").join(pla);
 }
 
-export function torn(D, R, model) {
+export function torn(D, R, model, temes) {
   const n = node(D, model);
   const id = model.convo.node;
-  if (n.type === "end") return { t: "end", node: id, text: textFinal(D, model, diu(model, n)) };
+  // the season's topic, for its words in the texts (page version 51: paraulesTema)
+  const escala = temes && model.temporada && temes.get(model.temporada.tema);
+  if (n.type === "end") return { t: "end", node: id, text: textFinal(D, model, diu(model, n, escala), escala) };
   if (n.type === "activity" || n.type === "pla") {
     const a = activitat(D, model);
     if (!a) throw new Error(`conversa: el torn ${id} no té cap activitat`);
@@ -363,7 +400,7 @@ export function torn(D, R, model) {
     return {
       t: "activity",
       node: id,
-      text: diu(model, n),
+      text: diu(model, n, escala),
       label,
       minutes,
       purpose,
@@ -375,8 +412,8 @@ export function torn(D, R, model) {
   const intent = {
     t: n.type,
     node: id,
-    text: diu(model, n),
-    options: n.options.map((o) => ({ text: diu(model, o), apart: !!o.apart })),
+    text: diu(model, n, escala),
+    options: n.options.map((o) => ({ text: diu(model, o, escala), apart: !!o.apart })),
   };
   if (n.type === "self") intent.skill = n.skill;
   return intent;
