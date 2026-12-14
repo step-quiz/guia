@@ -17,7 +17,11 @@
  *                                               preguntes: [{ …, bona, codis }] }
  *   accepta(model, actual, R, ret) → { ok: true, obre } | { motiu }   whether Maryam takes this result (below)
  */
-export const APPS = ["operacions", "repas"];
+import { PAUSES_MAX } from "./rellotge.js?v=60";
+import { WEBS } from "../webs.js?v=60";
+
+/** The apps that send results back (js/webs.js). */
+export const APPS = WEBS.filter((w) => w.retorna).map((w) => w.app);
 
 /**
  * Whether a result counts. `actual`: { node, resource } of the activity the
@@ -53,9 +57,9 @@ export function accepta(model, actual, R, ret) {
 const PREFIX = "#r1.";
 
 /**
- * When a question counts as well done (bona). David, 2026-12-11 (review artifact «pauses i ben feta»): «a la primera
- * o a la segona, sense ajuda» (INTENTS_BONA = 2; it was 1, first attempt only). Help is «Mira com es resol» opened
- * (step-quiz.net) or a hint (repas): such a question is being learnt, not yet known (decision B5).
+ * When a question counts as well done (bona). David's decision: «a la primera o a la segona, sense ajuda»
+ * (INTENTS_BONA = 2: not the first attempt only). Help is «Mira com es resol» opened (step-quiz.net) or a hint
+ * (repas): such a question is being learnt, not yet known.
  */
 export const INTENTS_BONA = 2;
 export const bona = (p) => p.encert && p.intents <= INTENTS_BONA && !p.ajuda;
@@ -85,7 +89,8 @@ function falla(d) {
   if (typeof d.tk !== "string" || !TOKEN.test(d.tk)) return "token";
   if (typeof d.act !== "string" || !ID.test(d.act)) return "act";
   if (!enter(d.durada, 0, DIA) || !enter(d.visible, 0, DIA)) return "temps";
-  if (!Array.isArray(d.pauses) || d.pauses.length > 1000 || !d.pauses.every((p) => enter(p, 0, DIA))) return "temps";
+  if (!Array.isArray(d.pauses) || d.pauses.length > PAUSES_MAX || !d.pauses.every((p) => enter(p, 0, DIA)))
+    return "temps";
   if (!Array.isArray(d.preguntes) || d.preguntes.length > 100) return "preguntes";
   for (const p of d.preguntes) {
     if (!p || typeof p !== "object" || typeof p.encert !== "boolean" || !enter(p.intents, 1, 20)) return "preguntes";

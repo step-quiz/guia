@@ -6,7 +6,8 @@
  *   const st = creaStore(localStorage)   // the storage is passed in, so tests can use a fake one
  *   st.carrega  → model | null          (null: nothing saved, unreadable, or from an unknown schema)
  *   st.problema   → null | "trencat" | "nou"   after carrega: why it gave null although something was saved
- *   st.desa(model) → true | false         (false: the browser would not keep it; today still works)
+ *   st.desa(model) → true | false         (false: the browser would not keep it; today still works); the sessions
+ *                                         of closed seasons are kept in short (js/io/codiric.js escurca)
  *   st.esborra                          («Començar de nou»)
  *
  * What was saved and cannot be read is never lost by the next save: «trencat» (broken JSON, or a
@@ -14,14 +15,15 @@
  * is kept); «nou» (a schema newer than this page, e.g. after a
  * deploy is rolled back) is not written over at all: `desa` refuses until the page knows that schema.
  */
-import { SCHEMA, nouModel } from "../engine/model.js?v=57";
+import { SCHEMA, nouModel } from "../engine/model.js?v=60";
+import { escurca } from "./codiric.js?v=60";
 
 export const CLAU = "guia:v1";
 export const COPIA = CLAU + ":bak";
 
 /**
  * Whether a saved model, over a blank one, has the frame every part of the page relies on (a model with
- * `skills: null` made every load fall into the error view). Lenient on purpose, unlike the rich code's `modelValid`:
+ * `skills: null` would make every load fall into the error view). Lenient on purpose, unlike the rich code's `modelValid`:
  * work saved by older versions of this page must never be taken for broken, so only the containers are checked,
  * not each question or activity inside them.
  */
@@ -89,14 +91,16 @@ export function creaStore(storage, schema = SCHEMA) {
       }
       while (m.schema !== schema && MIGRACIONS[m.schema]) m = MIGRACIONS[m.schema](m);
       if (m.schema !== schema) return trencat(raw);
-      // the shape every reader expects (a model with `skills: null` used to make every load fall into the error view)
-      if (!usable({ ...nouModel(), ...m })) return trencat(raw);
-      return m;
+      // the shape every reader expects (a model with `skills: null` would make every load fall into the error view);
+      // what is checked is what is returned: a field saved by no older version comes with its blank value
+      const ple = { ...nouModel(), ...m };
+      if (!usable(ple)) return trencat(raw);
+      return ple;
     },
     desa(model) {
       if (!fiable || st.problema === "nou") return false;
       try {
-        storage.setItem(CLAU, JSON.stringify(model));
+        storage.setItem(CLAU, JSON.stringify(escurca(model)));
         return true;
       } catch {
         return false; // quota full or storage refused: the model stays in memory for today

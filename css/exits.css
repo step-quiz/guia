@@ -1,4 +1,4 @@
-/* css/exits.css — «La meva evolució»: the six looks (from the design artifact David approved, 2026-12-11). */
+/* css/exits.css — «La meva evolució»: the six looks (David's decision). */
 /* shared structure of the window */
   .ex { border-radius: 18px; overflow: hidden; min-height: 520px; display: flex; flex-direction: column; }
   .ex header { padding: 18px 20px 12px; }
@@ -115,6 +115,3 @@
 .estil .mini.es { background: #0F5132; color: #FFD23F; border-top: 3px solid #FFD23F; }
 .estil .mini.mg { background: #fff radial-gradient(#0003 1px, transparent 1.4px) 0 0 / 5px 5px; color: #111; border: 2px solid #111; }
 .estil .mini.vj { background: #14122B; color: #7CFFB2; font-family: ui-monospace, Consolas, monospace; }
-/* «Paraules» (the series' words or plain ones, js/app.js pintaParaules): the same buttons as the avatars, text only */
-#paraules { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
-.estil.paraula { padding: 4px 12px; }

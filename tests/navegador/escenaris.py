@@ -44,8 +44,8 @@ def text(pg):
 # the chapters' dialog in the same session, from «Quanta estona…»
 # (since version 53 no «Quin tema vols millorar?» while there is one topic, and no season's turn before the test)
 # (since version 55 the test goes straight on to chapter 1: no «Continuem ara?»)
-INICI = ["Sí, comencem", "3r d'ESO", "Una professora", "Sí, en tinc", "@prova0"]
-INICI4 = ["Sí, comencem", "4t d'ESO", "Un professor", "Matemàtiques A", "No en tinc", "@prova0"]
+INICI = ["Sí, comencem", "3r d'ESO", "Una professora", "@prova0"]
+INICI4 = ["Sí, comencem", "4t d'ESO", "Un professor", "@prova0"]
 
 def obre(pg):
     """«Som-hi»: the activity opens in a new tab, closed at once."""
@@ -108,16 +108,13 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 57")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 60")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem"); tria(pg, "4t d'ESO")
     ok("professor o professora (versió 49)", "un professor o una professora" in text(pg), text(pg)[:80])
     tria(pg, "Una professora")
-    ok("4t: Matemàtiques A o B", "aplicades" in text(pg), text(pg)[:60])
-    tria(pg, "Matemàtiques B")
-    ok("calculadora", "calculadora" in text(pg), text(pg)[:60])
-    tria(pg, "Sí, en tinc")
-    ok("després de la calculadora, la prova (versió 53: ni el tema únic ni la temporada)", pg.locator("a[data-acc=obre]").count() == 1 and guardat(pg)["temporada"]["tema"] == "equacions", text(pg)[:80])
+    ok("ni Matemàtiques A o B ni calculadora (decisió del David)", "aplicades" not in text(pg) and "calculadora" not in text(pg), text(pg)[:60])
+    ok("després del professor o la professora, la prova (ni el tema únic ni la temporada)", pg.locator("a[data-acc=obre]").count() == 1 and guardat(pg)["temporada"]["tema"] == "equacions", text(pg)[:80])
     ok("capítol 0: la prova de nivell a step-quiz.net", "prova=nivell" in pg.get_attribute("a[data-acc=obre]", "href"), pg.get_attribute("a[data-acc=obre]", "href"))
     ok("capítol 0: la prova sense «Ara no» (com totes les targetes des de la versió 53)", pg.locator("[data-acc=araNo]").count() == 0)
     ok("capítol 0: la targeta sense cap rètol (versió 54), i cap nombre d'equacions", pg.locator("#torn .etiqueta").count() == 0 and not re.search(r"\d", text(pg)), text(pg)[:80])
@@ -130,7 +127,7 @@ with sync_playwright() as p:
     mt = model(pg)["temporada"]
     ok("temporada desada: 6 sessions per defecte", (mt["n"], mt["tema"], mt["nivellInicial"], mt["capitols"]) == (1, "equacions", 2, 6), str(mt))
     ok("el capítol 1, a la mateixa sessió: el temps", "estona" in text(pg), text(pg)[:50])
-    ok("cap rètol de resum (versió 52)", pg.locator("#capitol").is_hidden())
+    ok("cap rètol de resum (versió 52)", pg.locator("#capitol").count() == 0)
     tria(pg, "30 minuts")
     ok("«Ja he parlat…» ja no hi és", pg.locator("[data-acc=tincCodi]").count() == 0)
     ok("«Enrere» hi és", pg.locator("[data-acc=enrere]").count() == 1)
@@ -224,7 +221,7 @@ with sync_playwright() as p:
     ok("codi bo: «Hola de nou!», amb el pla", text(pg).startswith("Hola de nou!") and "vam quedar" in text(pg), text(pg)[:120])
     abans_no = text(pg)
     m2 = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
-    ok("codi bo: perfil recuperat", m2["profile"] == {"curs": "4eso", "calc": "si", "itinerari": "B", "docent": "professora"}, str(m2["profile"]))
+    ok("codi bo: perfil recuperat", m2["profile"] == {"curs": "4eso", "calc": None, "itinerari": None, "docent": "professora"}, str(m2["profile"]))
     # «Començar de nou» from the footer, then «No» and «Sí»
     peu(pg, "deNou"); pg.wait_for_timeout(60)
     ok("començar de nou: pregunta", "Segur" in text(pg))
@@ -243,7 +240,7 @@ with sync_playwright() as p:
     # 3. Test mode: the violet box of the level test; level 5, then the problems only with the student's yes (D3)
     ctx, pg, errs = nova(b)
     pg.goto(BASE + "#prova"); pg.wait_for_selector("#missatge")
-    for f in INICI[:4]:
+    for f in INICI[:-1]:
         tria(pg, f)
     obre(pg)
     ok("#prova: caixa lila (els 3 resultats de la prova)", pg.locator(".prova [data-acc=prova]").count() == 3)
@@ -257,12 +254,12 @@ with sync_playwright() as p:
     ok("«Encara no»: equacions amb denominadors", "resolucio.html?activitat=equacions&nivell=4" in (pg.get_attribute("a[data-acc=obre]", "href") or ""), pg.get_attribute("a[data-acc=obre]", "href"))
     ok("«Encara no» desat", guardat(pg)["temporada"]["preguntats"]["6"]["r"] == "no")
     peu(pg, "deNou"); opcio(pg, "confirma", "Sí")
-    for f in INICI[:4]:
+    for f in INICI[:-1]:
         tria(pg, f)
     obre(pg); opcio(pg, "prova", "Les 10 equacions bé"); tria(pg, "30 minuts"); tria(pg, "Sí")
     ok("«Sí»: els problemes", "problemes" in (pg.text_content("#torn .etiqueta") or "").lower() or "problemes" in (pg.get_attribute("a[data-acc=obre]", "href") or ""), (pg.text_content("#torn .etiqueta") or "") + " " + (pg.get_attribute("a[data-acc=obre]", "href") or ""))
     peu(pg, "deNou"); opcio(pg, "confirma", "Sí")
-    for f in [*INICI[:4], "@prova0"]:
+    for f in [*INICI[:-1], "@prova0"]:
         tria(pg, f)
     ok("després de la prova, de seguida «Quanta estona…» (versió 55: cap «Continuem ara?» ni «Ho deixem per avui»)", "estona" in text(pg) and "Ho deixem per avui" not in (pg.text_content("#torn") or ""), text(pg)[:80])
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
@@ -393,7 +390,7 @@ with sync_playwright() as p:
     for cas in ("sense «Som-hi»", "«Som-hi» i «← Enrere»"):
         ctx, pg, errs = nova(b)
         pg.goto(BASE); pg.wait_for_selector("#torn button")
-        for f in INICI[:4]:
+        for f in INICI[:-1]:
             tria(pg, f)
         pg.wait_for_selector("a[data-acc=obre]")
         tk = pg.get_attribute("a[data-acc=obre]", "href").split("guia=")[1][:8]

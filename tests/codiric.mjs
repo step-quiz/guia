@@ -97,7 +97,7 @@ for (const s of [0, 1, 5, 40]) {
     // a change can only be invisible if it touches bits nobody reads: the last base64 character's unused bits, or the
     // padding bits of deflate's last byte (before the Adler-32 check); then the model read is exactly the same. Before
     // page version 48 this asserted i === c.length − 1 only, and failed about once in 60 runs on the deflate padding
-    // (PEDAGOGY-TRACK.md §6).
+    // (docs/arxiu/PEDAGOGY-TRACK.md §6).
     if (!r2.error) assert.deepEqual(r2.model, original, `un canvi no detectat que altera les dades (posició ${i - c.length} des del final)`);
     n++;
   }

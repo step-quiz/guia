@@ -1,29 +1,28 @@
 /**
- * js/engine/temporada.js — the series, its seasons and their chapters (ARCHITECTURE.md §4.1; David's decisions of
- * 2026-12-11, review artifact https://claude.ai/artifact/3jozCKHyEnw9LwuBZdWFaG). Pure: no DOM, no storage, no clock;
- * the day comes from outside ("YYYY-MM-DD").
+ * js/engine/temporada.js — the series, its seasons and their chapters (ARCHITECTURE.md §4.1; David's decisions).
+ * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  *
- *   The series   = the student: profile and every skill's evidence. It never ends and nothing in it is erased (A2).
- *   A season     = one topic (content/temes.json) of 6, 9 or 12 chapters. Only one at a time (A3). It starts with
- *                  chapter 0 (the level test, «el capítol promo»: it is not one of the 6/9/12, A7) and ends with the
- *                  level test again inside its last chapter (B2).
- *   A chapter    = a day's session that counts: ≥ MINUTS_CAPITOL active minutes and ≥ 1 activity finished (A4), or
- *                  today's plan done (planFet: a set finished, the plan not left; David 2026-12-13). Only
+ *   The series   = the student: profile and every skill's evidence. It never ends and nothing in it is erased.
+ *   A season     = one topic (content/temes.json) of 6, 9 or 12 chapters. Only one at a time. It starts with
+ *                  chapter 0 (the level test, «el capítol promo»: it is not one of the 6/9/12) and ends with the
+ *                  level test again inside its last chapter.
+ *   A chapter    = a day's session that counts: ≥ MINUTS_CAPITOL active minutes and ≥ 1 activity finished, or
+ *                  today's plan done (planFet: a set finished, the plan not left; David's decision). Only
  *                  one per day; another session the same day is «the director's cut» of that chapter: its minutes
- *                  count as effort, not as a new chapter (A5).
+ *                  count as effort, not as a new chapter.
  *
  *   comenca(model, tema, day)              → model   new season, chapter 0 pending
  *   nivellConegut(model, escala, desDe?)   → n       the highest level whose skills (and those below) are mastered;
  *                                                    with desDe, the levels up to it count as known (the start)
  *   fixaInicial(model, nivell, escala)     → model   chapter 0 done: the starting level, never below what Maryam
- *                                                    already knew (B5)
- *   nivellDeProva(preguntes)              → n       the level reached in step-quiz.net's level test (chapter 0, B2):
+ *                                                    already knew
+ *   nivellDeProva(preguntes)              → n       the level reached in step-quiz.net's level test (chapter 0):
  *                                                    the last level of the ladder whose questions are all well done
  *                                                    (bona), every level below too; 0 if none
- *   recomana(nivell, maxim)                → 6|9|12|null   chapters for the levels still missing (A7); null = none left
+ *   recomana(nivell, maxim)                → 6|9|12|null   chapters for the levels still missing; null = none left
  *   durada(model, n)                       → model   the student chose 6, 9 or 12
  *   registra(model, sessio, minuts)        → model   a finished session: a new chapter, a director's cut, or nothing
- *                                                    (the day of chapter 0 is chapter 0, never one of the 6/9/12, A7)
+ *                                                    (the day of chapter 0 is chapter 0, never one of the 6/9/12)
  *   minutsSessio(sessio, R, pausaConversa) → number  the active minutes of a session: Maryam's page and every
  *                                                    activity, each with its pause scale (temps.js)
  *   planFet(sessio, R)                     → bool    today's plan done: ≥ 1 set of questions finished, not answered
@@ -33,16 +32,16 @@
  *                                                    { estat: "nou" | "tall" | "no", n, de } (null: nothing to say)
  *   capitolDe(temporada, day)              → { n, de } | null   the chapter of a day, for the screen (n 0: chapter 0)
  *   novetats(temporada, escala)            → [noms]  the levels gained in the season, by their plain names (`nom` in
- *                                                    content/temes.json): what the student sees at its end (B1, B4)
- *   repren(model, day)                     → model   after a stop (A6) the student goes on: the 14 days count again
+ *                                                    content/temes.json): what the student sees at its end
+ *   repren(model, day)                     → model   after a stop the student goes on: the 14 days count again
  *   nivellActual(model, escala)            → n       the level a chapter works on: the first one not yet known
  *                                                    (above the starting level and every level mastered); > maxim: all
  *   planifica(model, pas, escala, R)       → plan | null   the activity of a step of the chapter's plan (David's
  *                                                    review «Pla del capítol»): { resource, nivell, skills,
  *                                                    label, minutes, returns }; null when that step has nothing to offer
- *   quedenTandes(model, R)                 → bool    whether today's minutes allow another set (P5)
+ *   quedenTandes(model, R)                 → bool    whether today's minutes allow another set
  *   nivellPartida(temporada)               → n       the start Maryam works from: the level test's, or the one
- *                                                    corrected by «baixa» (`corregit`, page version 48, B3)
+ *                                                    corrected by «baixa» (`corregit`)
  *   fluixes(model, nivell)                 → n       sets below 80 % in a row, the latest ones, on a level
  *   desviacio(model)                       → detour | null   the detour to a prerequisite under way
  *   comprovat(model, pla, desvia, day)     → model   the prerequisite was checked: a detour starts if `desvia`
@@ -50,27 +49,27 @@
  *   repasDe(skill)                         → { darrer, interval } | null   a mastered skill's spaced review
  *   repasPendent(model, escala, day)       → review | null   the level due for review today
  *   compta(minuts, activitats)             → bool    a chapter by its minutes (the other way: planFet)
- *   aturada(temporada, day)                → bool    ≥ DIES_ATURADA days without a chapter (A6: Maryam asks)
+ *   aturada(temporada, day)                → bool    ≥ DIES_ATURADA days without a chapter (Maryam asks)
  *   cursEscolarDe(day)                     → "2026-27"
  *   fixaFinal(model, nivell)               → model
  *   tanca(model, estat, day)               → model   the season, in short, goes to the history (estat: "acabada",
  *                                                    "no-acabada" when the student changes topic or stops, "curs-nou")
- *   guany(inicial, final, maxim)           → number | null   the normalized gain, (final − inicial) / (maxim − inicial) (B3)
+ *   guany(inicial, final, maxim)           → number | null   the normalized gain, (final − inicial) / (maxim − inicial)
  *
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
- * improvement (David, B1 and B4). Wording is the screen's job, in either vocabulary (model.vocab).
+ * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=57";
-import { estat as estatDe } from "./mastery.js?v=57";
-import { entre } from "./dies.js?v=57";
-// re-exported: the engine and the page took them from here before js/engine/dies.js and temps.js held them (C2)
-export { cursEscolarDe } from "./dies.js?v=57";
-export { minutsSessio } from "./temps.js?v=57";
+import { copia } from "./model.js?v=60";
+import { estat as estatDe } from "./mastery.js?v=60";
+import { entre } from "./dies.js?v=60";
+// re-exported, so that the engine and the page may take every season helper from one module
+export { cursEscolarDe } from "./dies.js?v=60";
+export { minutsSessio } from "./temps.js?v=60";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
 
-export const MINUTS_CAPITOL = 15; // David, A4: «com a mínim 15 minuts»
+export const MINUTS_CAPITOL = 15; // David: «com a mínim 15 minuts»
 export const DIES_ATURADA = 14;
 export const DURADES = [6, 9, 12];
 
@@ -78,8 +77,8 @@ export const DURADES = [6, 9, 12];
  * The highest level n such that every skill of levels 1..n is mastered (0: none). With `desDe`, the levels up to it
  * count as known (the season's starting level: the level test placed the student there, and those levels are never
  * practised), so the result is `desDe` plus the levels above it mastered one after another. Without it, a student who
- * started at level ≥ 1 never got past the level just above the start (levels 1..start are never mastered; found by
- * simulation, 2026-12-13; P1 says «the first level above the starting level and every mastered level»).
+ * started at level ≥ 1 never got past the level just above the start (levels 1..start are never mastered). The level of
+ * a chapter is «the first level above the starting level and every mastered level».
  */
 export function nivellConegut(model, escala, desDe = 0) {
   let n = desDe;
@@ -120,6 +119,8 @@ export function fixaInicial(model, nivell, escala, day) {
   return m;
 }
 
+/** Questions per level of the level test (operacions js/equacions/prova-nivell.js PER_NIVELL): fewer say too little. */
+export const PER_NIVELL_PROVA = 2;
 export function nivellDeProva(preguntes) {
   const per = new Map();
   for (const p of preguntes || []) {
@@ -128,9 +129,9 @@ export function nivellDeProva(preguntes) {
     per.get(p.nivell).push(p);
   }
   let n = 0;
-  // a level passes with its (≈ 2) questions all well done; one question alone says too little
+  // a level passes with its questions all well done, at least PER_NIVELL_PROVA of them
   for (let l = 1; per.has(l); l++) {
-    if (per.get(l).length < 2 || !per.get(l).every((p) => p.bona)) break;
+    if (per.get(l).length < PER_NIVELL_PROVA || !per.get(l).every((p) => p.bona)) break;
     n = l;
   }
   return n;
@@ -155,7 +156,7 @@ export const compta = (minuts, activitats) => minuts >= MINUTS_CAPITOL && activi
 const feta = (d) => d && d.answer !== "no";
 
 /**
- * A set answered at random (David, 2026-12-13): a median under SEGONS_MIN seconds a question (`segons`; without them,
+ * A set answered at random (David's decision): a median under SEGONS_MIN seconds a question (`segons`; without them,
  * the set's clock time per question) AND at most BONES_ATZAR of it well done. Time alone also caught a good, very quick
  * student (simulated: 41 % of the sets of a student at ≈ 10 s an equation); with the score, nobody else (≤ 4 %).
  * Such a set does not make today's plan done (planFet). The 10 s rest on simulated times: to check with real data.
@@ -174,12 +175,12 @@ export function aLAtzar(preguntes, durTanda) {
 }
 
 /**
- * Today's plan done (David, 2026-12-13): the student finished at least one set of questions (a resource that returns,
+ * Today's plan done (David's decision): the student finished at least one set of questions (a resource that returns,
  * with at least its `minim` questions, counting those of a first visit with too few just before it) not answered at
  * random, and did not leave the plan by their own choice (`plantat`: «Ara no», «Ho deixem aquí»…). The day's sets are
- * already limited by the minutes chosen (one per 15, P5), so a quick student who does what Maryam proposed makes a
- * chapter without 15 active minutes; a slow one still makes it by the minutes (compta). Before page version 47 only
- * the minutes counted: with 15 minutes chosen (one set) a chapter needed ≈ 3 minutes a question.
+ * already limited by the minutes chosen (one per 15), so a quick student who does what Maryam proposed makes a
+ * chapter without 15 active minutes; a slow one still makes it by the minutes (compta). By the minutes alone, with
+ * 15 minutes chosen (one set), a chapter would need ≈ 3 minutes a question.
  */
 export function planFet(sessio, R) {
   if (!sessio || sessio.plantat || !R || !R.get) return false;
@@ -193,7 +194,7 @@ export function planFet(sessio, R) {
     }
     const total = n + abans;
     abans = 0;
-    // a spaced review (`repas`) is not today's plan: it comes after it (page version 48)
+    // a spaced review (`repas`) is not today's plan: it comes after it
     return (
       n > 0 && r && r.returns && !r.repas && total >= (r.minim || 1) && !d.atzar && !aLAtzar(d.preguntes, d.durada)
     );
@@ -207,7 +208,7 @@ export function planFet(sessio, R) {
  */
 export function registra(model, sessio, minuts, provaFeta = false, pla = false) {
   const t = model.temporada;
-  // (since page version 57 the first day counts too: the level test and, at once, chapter 1's plan; David)
+  // the first day counts too: the level test and, at once, chapter 1's plan (David's decision)
   if (!t || !t.capitols || !t.zero) return model;
   const m = copia(model);
   const fets = m.temporada.fets;
@@ -217,8 +218,8 @@ export function registra(model, sessio, minuts, provaFeta = false, pla = false) 
     ja.minuts += minuts;
     ja.talls = (ja.talls || 0) + 1;
   } else if (fets.length < t.capitols && (provaFeta || pla || compta(minuts, activitats))) {
-    // provaFeta: the season's final test done this session makes the chapter count, whatever its minutes (David,
-    // 2026-12-12: the test alone is ~8 minutes, and the last chapter used to be lost)
+    // provaFeta: the season's final test done this session makes the chapter count, whatever its minutes (David's
+    // decision: the test alone is ~8 minutes, and the last chapter would be lost)
     fets.push({ day: sessio.day, minuts, talls: 0 });
   }
   return m;
@@ -259,8 +260,8 @@ export function tancaSessio(model, sessio, minuts, R) {
   return m;
 }
 
-/** The chapter of a day: the day's own if it counted, else the next one; 0 before the level test (since page version
- * 57 the first day is chapter 1 when its session counts). */
+/** The chapter of a day: the day's own if it counted, else the next one; 0 before the level test (the first day is
+ * chapter 1 when its session counts). */
 export function capitolDe(t, day) {
   if (!t) return null;
   if (!t.capitols || !t.zero) return { n: 0, de: t.capitols };
@@ -269,10 +270,10 @@ export function capitolDe(t, day) {
 }
 
 /**
- * The start Maryam works from (page version 48, B3 of the review «Agents A i B»): the level test's figure
+ * The start Maryam works from: the level test's figure
  * (`nivellInicial`, which the teacher sees and the gain is measured from), unless a set of «baixa» showed it too high:
- * then the corrected one (`corregit`). Before version 48 «baixa» overwrote nivellInicial, so the test's figure was lost
- * and the gain grew.
+ * then the corrected one (`corregit`). Two fields, not one: were «baixa» to overwrite nivellInicial, the test's figure
+ * would be lost and the gain would grow.
  */
 export function nivellPartida(t) {
   if (!t) return 0;
@@ -294,12 +295,12 @@ function fet(model, resource) {
 }
 
 /**
- * The sets of questions done today (resources that return): 15 minutes → 1, 30 → 2, 45 → 3 (P5). A visit that brought
+ * The sets of questions done today (resources that return): 15 minutes → 1, 30 → 2, 45 → 3. A visit that brought
  * too few questions (`parcial`: «Amb tan pocs exercicis…») is not a set: its questions join the next visit.
  */
 function tandesAvui(model, R) {
   // neither a spaced review (`repas`: it comes on top, at the end) nor a set answered at random (`atzar`) is one
-  // since `desDe` (page version 52): the sets after the first day's handover to the chapters
+  // since `desDe`: the sets after the first day's handover to the chapters
   const fets = ((model.avui && model.avui.done) || []).slice((model.avui && model.avui.desDe) || 0);
   return fets.filter(
     (d) => !d.parcial && !d.atzar && R && R.get(d.resource) && R.get(d.resource).returns && !R.get(d.resource).repas
@@ -307,19 +308,18 @@ function tandesAvui(model, R) {
 }
 /** The minutes still free today: the ones the student chose, less the ones really used (usats). */
 const resten = (model) => ((model.avui && model.avui.minutes) || 15) - ((model.avui && model.avui.usats) || 0);
-/** About a set's minutes (the labels say «uns 8 minuts»): the day keeps one for what goes with the topic (D2). */
+/** About a set's minutes (the labels say «uns 8 minuts»): the day keeps one for what goes with the topic. */
 const MINUTS_TANDA = 8;
 
 /**
- * Whether today's minutes still allow another set of questions (P5). Since page version 57 by the minutes really used,
- * not by a number of sets per minutes chosen (David: 15 minutes, a set announced as 8 done in 2, and the session
- * ended): while there are minutes left the plan goes on, and an activity that does not fit is not started (§5.2,
+ * Whether today's minutes still allow another set of questions: by the minutes really used, not by a number of sets
+ * per minutes chosen (David's decision: with 15 minutes, a set announced as 8 and done in 2 must not end the session): while there are minutes left the plan goes on, and an activity that does not fit is not started (§5.2,
  * conversation.js noFits).
  */
 export const quedenTandes = (model) => resten(model) > 0;
 
 /**
- * Pedagogy step 2 (David, 2026-12-13; page version 48): when a level stalls, Maryam goes down to the skill below it.
+ * Pedagogy step 2 (David's decision): when a level stalls, Maryam goes down to the skill below it.
  * The sets of the equations at step-quiz.net only tag equation errors (never integer ones), so the signal is the level
  * stalling, not an error code: TANDES_FLUIXES sets below 80 % in a row on it. Then one set of its prerequisite
  * (comprova); below 80 % a detour starts (desviacio): the next sets are the prerequisite's, until it is mastered (80 %
@@ -338,11 +338,11 @@ const darrera = (model, s) => {
 
 /**
  * The steps of a chapter (content/dialogs/capitol.json, nodes of type "pla"):
- *   resolucio  «Mira com es resol» of the level, only the first time the level is worked on (P3)
- *   reveure    «Mira com es resol» of the level, again (after a set that went badly, P4)
- *   practica   a set of the level (P1)
- *   seguent    a set of the next level (after a set that went well, P4)
- *   consolida  the topic's review worksheet, once a season, from level `desDe` on, in sessions of `minuts` (P8)
+ *   resolucio  «Mira com es resol» of the level, only the first time the level is worked on
+ *   reveure    «Mira com es resol» of the level, again (after a set that went badly)
+ *   practica   a set of the level
+ *   seguent    a set of the next level (after a set that went well)
+ *   consolida  the topic's review worksheet, once a season, from level `desDe` on, in sessions of `minuts`
  *   final      the level test of the topic (`prova`) in the season's last chapter, or once every level is mastered:
  *              the end of the season (step 5)
  *   desvia     a set of the prerequisite while a detour is under way (desviacio)
@@ -352,9 +352,9 @@ const darrera = (model, s) => {
  *   comprova   a set of the level's prerequisite (`prerequisit` in temes.json), when the level stalls: its last
  *              TANDES_FLUIXES sets went below 80 %; once a level a season (temporada.comprovats)
  *   repas      the spaced review of a mastered level that is due (repasPendent), at the END of the chapter, after the
- *              day's plan, at most one a session; neither the day's sets nor the minutes chosen limit it (I5, David
- *              2026-12-13: «sempre que toqui»): it is 3 equations, not one of the day's sets
- * Sets of questions are limited by the minutes chosen today: one per 15 minutes (P5). A plan of comprova or desvia
+ *              day's plan, at most one a session; neither the day's sets nor the minutes chosen limit it (David:
+ *              «sempre que toqui»): it is 3 equations, not one of the day's sets
+ * Sets of questions are limited by the minutes chosen today: one per 15 minutes. A plan of comprova or desvia
  * carries `nom`: the prerequisite's words for the student ({prerequisit}). The order of the steps at the start of a
  * chapter is the dialog's: final → desvia → baixa → comprova → resolucio (content/dialogs/capitol.json).
  */
@@ -372,23 +372,23 @@ const PASSOS = {
     nivell && nivell.practica && tanda() ? pla(nivell.practica, n, nivell.skills) : null,
   seguent: ({ t, escala, n, tanda, pla }) => {
     const l2 = escala.nivells.find((l) => l.n === n + 1);
-    if (!l2 || enPausa(t, escala, l2.n)) return null; // D3: not the level that waits for a yes
+    if (!l2 || enPausa(t, escala, l2.n)) return null; // not the level that waits for a yes
     return l2.practica && tanda() ? pla(l2.practica, n + 1, l2.skills) : null;
   },
-  // the skill that goes with the ladder (`acompanya`, D2, page version 52): first when it is the student's priority,
+  // the skill that goes with the ladder (`acompanya`): first when it is the student's priority,
   // after the day's plan (if the minutes allow a set) when it is not; once a day; not once mastered
   acompanyaAbans: ({ model, t, escala, tanda, pla }) =>
     t.prioritat && t.prioritat.r === "acompanya" ? acompanyant(model, escala, tanda, pla) : null,
   acompanyaDespres: ({ model, t, escala, tanda, pla }) =>
     !t.prioritat || t.prioritat.r !== "acompanya" ? acompanyant(model, escala, tanda, pla) : null,
-  // the season's last chapter, or every level already mastered (P11): the level test again (B2), once
+  // the season's last chapter, or every level already mastered: the level test again, once
   final: ({ model, t, escala, n, pla }) => {
     const c = capitolDe(t, (model.avui && model.avui.day) || t.inici);
     const darrer = t.capitols && c && c.n >= t.capitols && t.fets.length >= t.capitols - 1;
     if (t.provaFinal || !escala.prova || !(darrer || n > maxim(escala))) return null;
-    // no skills: the test measures the level (nivellFinal), as in chapter 0, and is no set of the levels. Before page
-    // version 47 its overall score became ok/gap on all five levels' skills (conversation.efectesDe), so a test of 3/4
-    // (level 1 passed, level 2 failed) wiped the mastery of levels 3 and 4 just before the final level was set.
+    // no skills: the test measures the level (nivellFinal), as in chapter 0, and is no set of the levels: were its
+    // overall score to become ok/gap on all five levels' skills (conversation.efectesDe), a test of 3/4 (level 1
+    // passed, level 2 failed) would wipe the mastery of levels 3 and 4 just before the final level is set.
     return pla(escala.prova, n, []);
   },
   consolida: ({ model, escala, n, tanda, pla }) => {
@@ -400,11 +400,11 @@ const PASSOS = {
   repas: ({ model, t, escala, pla, R }) => {
     const dia = (model.avui && model.avui.day) || t.inici;
     if (((model.avui && model.avui.done) || []).some((d) => R.get(d.resource) && R.get(d.resource).repas)) return null;
-    if (t.tria && t.tria.day === dia && t.tria.r === "nou") return null; // «Un pas nou» (C8): no review today
+    if (t.tria && t.tria.day === dia && t.tria.r === "nou") return null; // «Un pas nou»: no review today
     const r = repasPendent(model, escala, dia);
     return r ? pla(r.recurs, r.nivell, r.skills) : null;
   },
-  // «Un repàs» at the day's choice (C8, page version 49): a review now, at the start, even if none is due yet
+  // «Un repàs» at the day's choice: a review now, at the start, even if none is due yet
   repasAra: ({ model, t, escala, pla, R }) => {
     if (((model.avui && model.avui.done) || []).some((d) => R.get(d.resource) && R.get(d.resource).repas)) return null;
     const r = repasPendent(model, escala, (model.avui && model.avui.day) || t.inici, true);
@@ -439,7 +439,7 @@ export function planifica(model, pas, escala, R) {
   const t = model.temporada;
   if (!t || !escala || !R) return null;
   if (!Object.hasOwn(PASSOS, pas)) throw new Error(`temporada: pas desconegut ${pas}`);
-  // a level that waits for the student's yes («Encara no» to its `pregunta`, D3): the level below meanwhile
+  // a level that waits for the student's yes («Encara no» to its `pregunta`): the level below meanwhile
   const n0 = nivellActual(model, escala);
   const n = enPausa(t, escala, n0) ? n0 - 1 : n0;
   const pla = (id, nv, skills) => {
@@ -449,7 +449,7 @@ export function planifica(model, pas, escala, R) {
       resource: id,
       nivell: nv,
       skills: skills || r.skills,
-      label: r.label || null, // the level test has none (page version 54): its card says only «D'acord»
+      label: r.label || null, // the level test has none: its card says only «D'acord»
       minutes: r.minutes,
       returns: !!r.returns,
       purpose: r.returns ? "practice" : "explain",
@@ -478,6 +478,8 @@ export function planifica(model, pas, escala, R) {
 
 /** How many sets in a row, the latest ones, went below 80 % on a level (gap evidence at the end of each skill's). */
 export function fluixes(model, nivell) {
+  // a level with no skills has no sets to count (Math.min() of nothing would be Infinity: «stalled» at once)
+  if (!(nivell.skills || []).length) return 0;
   return Math.min(
     ...nivell.skills.map((s) => {
       const ev = (model.skills[s] && model.skills[s].ev) || [];
@@ -523,7 +525,7 @@ export function comprovat(model, pla, desvia, day) {
  * test had placed the student too high, so the start Maryam works from goes down to just under that level (`corregit`,
  * nivellPartida) and the chapters work on it; either way it is checked for this season. The test's own figure
  * (nivellInicial) stays as it was: the teacher sees both («prova 3, corregit 2») and the gain is measured from the
- * test (B3, David 2026-12-13).
+ * test (David's decision).
  */
 export function baixat(model, pla, baixa) {
   const m = copia(model);
@@ -534,11 +536,11 @@ export function baixat(model, pla, baixa) {
 }
 
 /**
- * The spaced review of mastered levels (ARCHITECTURE §5.2; pedagogy step 4 with David's changes of 2026-12-13,
- * page version 48). A level mastered by sets comes back INTERVALS_REPAS days (calendar) after its last review or "ok":
- * +2, +7, +21, +60, and then every 60 days for good (C4: the review never closes). k = the "ok" days since the last
+ * The spaced review of mastered levels (ARCHITECTURE §5.2; pedagogy step 4, with David's
+ * decisions). A level mastered by sets comes back INTERVALS_REPAS days (calendar) after its last review or "ok":
+ * +2, +7, +21, +60, and then every 60 days for good (the review never closes). k = the "ok" days since the last
  * "gap", minus the two that made it mastered, picks the interval. A review is 3 equations of the level, and only a
- * first attempt counts (C3); it has three outcomes (B2): 3 of 3 is "ok" (the next interval), 2 of 3 is "hold" (still
+ * first attempt counts; it has three outcomes: 3 of 3 is "ok" (the next interval), 2 of 3 is "hold" (still
  * mastered, the same interval again from today), ≤ 1 is "gap" (the level of the day again from the next session).
  * Levels only assumed from the start (≤ nivellPartida) and the prerequisites of a detour have no review.
  */
@@ -563,7 +565,7 @@ export function repasDe(s) {
 export function repasPendent(model, escala, day, totsElsDominats = false) {
   let millor = null;
   const des = nivellPartida(model.temporada);
-  // the levels above the start, and the skill that goes with them (`acompanya`, D2: its review too)
+  // the levels above the start, and the skill that goes with them (`acompanya`: its review too)
   const llista = [
     ...escala.nivells.filter((l) => l.n > des),
     ...(escala.acompanya ? [{ ...escala.acompanya, n: null }] : []),
@@ -573,7 +575,7 @@ export function repasPendent(model, escala, day, totsElsDominats = false) {
     const rs = l.skills.map((s) => repasDe(model.skills[s]));
     if (rs.some((r) => r === null)) continue;
     const retard = Math.max(...rs.map((r) => dies(r.darrer, day) - r.interval));
-    // totsElsDominats (C8, «Un repàs»): any mastered level, due or not, the one closest to its review
+    // totsElsDominats («Un repàs»): any mastered level, due or not, the one closest to its review
     if ((retard >= 0 || totsElsDominats) && (!millor || retard > millor.retard))
       millor = { nivell: l.n, recurs: l.repas, skills: l.skills, retard };
   }
@@ -581,7 +583,7 @@ export function repasPendent(model, escala, day, totsElsDominats = false) {
 }
 
 /**
- * The questions of today's sets (page version 49, I1): every question that came back today, but not those of a set
+ * The questions of today's sets: every question that came back today, but not those of a set
  * answered at random, nor the level test's (they measure, they are not practice). → { bones, total }
  */
 export function fetAvui(model, escala) {
@@ -593,11 +595,11 @@ export function fetAvui(model, escala) {
 }
 
 /**
- * «Necessito uns altres reptes» (I2 with R1, David 2026-12-13, page version 49): when the student asks for it and every
+ * «Necessito uns altres reptes» (David's decision): when the student asks for it and every
  * skill of the level of the day had a set ≥ 80 % today (an "ok" today, the last evidence), the level counts as mastered
  * from this one day (`skill.repte` = the day; mastery.estat): the next session starts at the next level. Its first
- * spaced review, at +2 days, is the second day: 3 or 2 of 3 confirm it, ≤ 1 opens it again. One level each time (R2).
- * model.avui.repte says it happened (the end text says so, R3).
+ * spaced review, at +2 days, is the second day: 3 or 2 of 3 confirm it, ≤ 1 opens it again. One level each time.
+ * model.avui.repte says it happened (the end text says so).
  */
 export function repte(model, escala, day) {
   const t = model.temporada;
@@ -619,7 +621,7 @@ export function repte(model, escala, day) {
 }
 
 /**
- * The day's choice (C8 with T1, David 2026-12-13, page version 49): «Avui tries tu: comencem amb un repàs o amb un pas
+ * The day's choice (David's decision): «Avui tries tu: comencem amb un repàs o amb un pas
  * nou?». Only when it is a real choice: the level of the day is new (nothing done on it yet) and some mastered level
  * can be reviewed; at most once every TRIA_CADA chapters, or TRIA_IGUAL after «M'és igual»; once a day.
  */
@@ -629,7 +631,7 @@ export function triaToca(model, escala, R) {
   const t = model.temporada;
   if (!t || !t.capitols || !escala || !R) return false;
   const dia = (model.avui && model.avui.day) || t.inici;
-  if (t.prioritat && t.prioritat.day === dia) return false; // one question at the start of a chapter (D2)
+  if (t.prioritat && t.prioritat.day === dia) return false; // one question at the start of a chapter
   if (t.tria) {
     if (t.tria.day === dia) return false;
     const despres = t.fets.filter((c) => c.day > t.tria.day).length;
@@ -637,7 +639,7 @@ export function triaToca(model, escala, R) {
   }
   const nivell = escala.nivells.find((l) => l.n === nivellActual(model, escala));
   if (!nivell || nivell.skills.some((s) => ((model.skills[s] && model.skills[s].ev) || []).length)) return false;
-  if (enPausa(t, escala, nivell.n)) return false; // a level that waits for a yes is no «pas nou» (D3)
+  if (enPausa(t, escala, nivell.n)) return false; // a level that waits for a yes is no «pas nou»
   return !!repasPendent(model, escala, dia, true);
 }
 /** The student answered the day's choice: "repas" | "nou" | "igual". */
@@ -648,7 +650,7 @@ export function triat(model, r, day) {
 }
 
 /**
- * The skill that goes with the ladder in the same season (`escala.acompanya`, page version 52, David's D2): the
+ * The skill that goes with the ladder in the same season (`escala.acompanya`, David's decision): the
  * algebraic language with the equations. Its set, when not mastered, not done today and today's minutes allow a set.
  */
 function acompanyant(model, escala, tanda, pla) {
@@ -659,7 +661,7 @@ function acompanyant(model, escala, tanda, pla) {
 }
 
 /**
- * D2's «si li queden minuts, fa una tanda de l'altra»: when what goes with the ladder comes after the plan (it is not
+ * David's «si li queden minuts, fa una tanda de l'altra»: when what goes with the ladder comes after the plan (it is not
  * the priority), the day's last set is kept for it; the ladder's further sets (the next step, the review sheet, a
  * second set) do not take it.
  */
@@ -672,13 +674,13 @@ function reserva(model, t, escala, pas, R, nivell) {
   if (t.prioritat && t.prioritat.r === "acompanya") return false;
   if (a.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered")) return false;
   if (feta(a.practica)) return false;
-  // the last set that fits today (by the minutes left, page version 57) is kept for it
+  // the last set that fits today (by the minutes left) is kept for it
   return tandesAvui(model, R) >= 1 && resten(model) < 2 * MINUTS_TANDA;
 }
 
 /**
- * Which goes first, the ladder or `acompanya` (D2): asked at the start of the second chapter and then every
- * PRIORITAT_CADA chapters, while `acompanya` is not mastered; never on the day of the other choice (C8). The answer:
+ * Which goes first, the ladder or `acompanya`: asked at the start of the second chapter and then every
+ * PRIORITAT_CADA chapters, while `acompanya` is not mastered; never on the day of the other choice. The answer:
  * temporada.prioritat = { r: "tema" | "acompanya", day }.
  */
 export const PRIORITAT_CADA = 4;
@@ -698,7 +700,7 @@ export function prioritzat(model, r, day) {
 }
 
 /**
- * A level with a `pregunta` (D3: «Ja resols equacions amb denominadors. Vols que fem problemes amb equacions?») is
+ * A level with a `pregunta` («Ja resols equacions amb denominadors. Vols que fem problemes amb equacions?») is
  * started only with the student's yes. Asked when it becomes the level of the day; after «Encara no» the level below
  * is practised for PREGUNTA_PAUSA chapters and it is asked again. temporada.preguntats[n] = { r: "si" | "no", day }.
  */
@@ -775,7 +777,7 @@ export function tanca(model, estat, day) {
       talls: t.fets.reduce((s, c) => s + (c.talls || 0), 0),
       minuts,
       nivellInicial: t.nivellInicial,
-      ...(Number.isInteger(t.corregit) ? { corregit: t.corregit } : {}), // «baixa» corrected the start (B3)
+      ...(Number.isInteger(t.corregit) ? { corregit: t.corregit } : {}), // «baixa» corrected the start
       nivellFinal: t.nivellFinal,
       maxim: t.maxim,
       guany: guany(t.nivellInicial, t.nivellFinal, t.maxim),

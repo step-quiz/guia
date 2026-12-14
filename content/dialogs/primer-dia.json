@@ -55,7 +55,7 @@
         },
         {
           "text": "4t d'ESO",
-          "to": "docent4",
+          "to": "docent",
           "effects": {
             "profile": {
               "curs": "4eso"
@@ -70,7 +70,7 @@
       "options": [
         {
           "text": "Un professor",
-          "to": "calc",
+          "to": "triaTema",
           "effects": {
             "profile": {
               "docent": "professor"
@@ -79,82 +79,10 @@
         },
         {
           "text": "Una professora",
-          "to": "calc",
-          "effects": {
-            "profile": {
-              "docent": "professora"
-            }
-          }
-        }
-      ]
-    },
-    "docent4": {
-      "type": "choose",
-      "text": "I a classe de Matemàtiques, tens un professor o una professora?",
-      "options": [
-        {
-          "text": "Un professor",
-          "to": "itinerari",
-          "effects": {
-            "profile": {
-              "docent": "professor"
-            }
-          }
-        },
-        {
-          "text": "Una professora",
-          "to": "itinerari",
-          "effects": {
-            "profile": {
-              "docent": "professora"
-            }
-          }
-        }
-      ]
-    },
-    "itinerari": {
-      "type": "choose",
-      "text": "Fas Matemàtiques A (aplicades) o Matemàtiques B (acadèmiques)?",
-      "options": [
-        {
-          "text": "Matemàtiques A (aplicades)",
-          "to": "calc",
-          "effects": {
-            "profile": {
-              "itinerari": "A"
-            }
-          }
-        },
-        {
-          "text": "Matemàtiques B (acadèmiques)",
-          "to": "calc",
-          "effects": {
-            "profile": {
-              "itinerari": "B"
-            }
-          }
-        }
-      ]
-    },
-    "calc": {
-      "type": "choose",
-      "text": "Tens calculadora per fer els exercicis?",
-      "options": [
-        {
-          "text": "Sí, en tinc",
           "to": "triaTema",
           "effects": {
             "profile": {
-              "calc": "si"
-            }
-          }
-        },
-        {
-          "text": "No en tinc",
-          "to": "triaTema",
-          "effects": {
-            "profile": {
-              "calc": "cap"
+              "docent": "professora"
             }
           }
         }

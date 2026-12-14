@@ -20,7 +20,7 @@ const R = new Map(RJ.resources.map((r) => [r.id, r]));
 const temes = new Map(llegeix("content/temes.json").temes.map((t) => [t.id, t]));
 const eq = temes.get("equacions");
 const DIA = "2027-02-15";
-const ctx = { day: DIA, ara: 1, temes, R, pausaConversa: RJ.pausaConversa };
+const ctx = { day: DIA, ara: 1, temes, R, pausaConversa: RJ.pausaConversa, dialegs: DS };
 const q = (bona, nivell) => ({ encert: bona, intents: 1, ajuda: false, errors: [], codis: [], bona, ...(nivell ? { nivell } : {}) });
 // the level test: 2 equations a level (page version 52), up to level k passed
 const prova = (k) => ({ font: "web", preguntes: Array.from({ length: Math.min(2 * k + 1, 10) }, (_, i) => q(i < 2 * k, Math.floor(i / 2) + 1)), durada: 300, visible: 290, pauses: [] });
@@ -31,7 +31,7 @@ assert.ok(/[?&]maxintents=2(&|$)/.test(r.url) && /[?&]totaloperations=10(&|$)/.t
 let m = C.inicia(D, nouModel(), ctx);
 // since version 53 «Quin tema vols millorar?» is skipped while it has one answer, and the season's turn is gone (the
 // series is said on the first day's end screen, js/app.js)
-for (const i of [0, 0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un professor, calculadora
+for (const i of [0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un professor
 assert.deepEqual([m.convo.path.includes("triaTema"), m.temporada && m.temporada.tema], [true, "equacions"], "el tema únic, sense preguntar-lo");
 const it = C.torn(D, R, m, temes);
 assert.deepEqual([it.node, it.label, it.sensAraNo, it.text], ["actZero", undefined, true, "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar."]);

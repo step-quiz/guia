@@ -11,22 +11,22 @@
  *   resumCsv(files)                     → the class summary as CSV text (for a spreadsheet)
  *   detallCsv(files)                    → one line per session of every student (the detailed CSV, step 6)
  *   agrupaAlumnes(trobats, models)      → { alumnes: [{ nom, index, de }], avisos }  the codes of each student (by
- *                                         their history, not their name: B2), each with its most recent code
+ *                                         their history, not their name), each with its most recent code
  *   errorsDeClasse(files, dies = 14)    → [{ codi, nom, alumnes: [noms] }]  each error code of the class in the last
- *                                         `dies` days before the newest session of any code (I4, page version 49)
+ *                                         `dies` days before the newest session of any code
  *
- * The series (ARCHITECTURE §4.1, step 6): the teacher sees the seasons in absolute figures (B1): the level at the
- * start, now (or at the end), the top of the ladder, the normalized gain (B3), the chapters and the effort.
+ * The series (ARCHITECTURE §4.1, step 6): the teacher sees the seasons in absolute figures: the level at the
+ * start, now (or at the end), the top of the ladder, the normalized gain, the chapters and the effort.
  *
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=57";
-import { desplaca } from "../engine/dies.js?v=57";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=57";
-import { guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=57";
-import { entre } from "../engine/dies.js?v=57";
-import { mateixAlumne } from "../engine/model.js?v=57";
+import { minutsSessio } from "../engine/temps.js?v=60";
+import { desplaca } from "../engine/dies.js?v=60";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=60";
+import { guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=60";
+import { entre } from "../engine/dies.js?v=60";
+import { mateixAlumne } from "../engine/model.js?v=60";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -195,7 +195,7 @@ function preguntesIErrors(sessions, errors) {
 }
 
 /**
- * What the student said at the close against what they did that day (I1 with F1, page version 49). The day's
+ * What the student said at the close against what they did that day. The day's
  * questions: those of its sets, not of a set answered at random nor of the level test; a short session keeps only its
  * totals. Sessions without questions neither break nor lengthen a run.
  *   falsa: the days that closed a run of two sessions «M'ha anat bé» with less than 60 % well done
@@ -223,7 +223,7 @@ function calibratge(sessions, temes) {
 }
 
 /**
- * Where each level of the season under way comes from (I3 with A1, page version 49): «prova» (assumed from the
+ * Where each level of the season under way comes from: «prova» (assumed from the
  * start, never shown), «tandes» (mastered by sets), «repas» (its last confirmation was a spaced review), «repte»
  * (mastered in one day with «Necessito uns altres reptes», not confirmed yet) or «no» (not yet); and the days since
  * the last evidence on it, when more than 30.
@@ -264,7 +264,7 @@ function nivellsAra(model, temes, R, sessions, avui) {
 }
 
 /**
- * The class's error codes in the last `dies` days before the newest session of any student (I4 with A2): each code
+ * The class's error codes in the last `dies` days before the newest session of any student: each code
  * by its name, with the students who had it. Codes nobody had are left out.
  */
 export function errorsDeClasse(files, errors, dies = 14) {
@@ -327,7 +327,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
     fets: h.fets,
     talls: h.talls,
     nivellInicial: h.nivellInicial,
-    corregit: Number.isInteger(h.corregit) ? h.corregit : null, // «baixa» corrected the start (B3, page version 48)
+    corregit: Number.isInteger(h.corregit) ? h.corregit : null, // «baixa» corrected the start
     nivell: h.nivellFinal,
     maxim: h.maxim,
     guany: h.guany === null || h.guany === undefined ? null : Math.round(100 * h.guany),
@@ -343,7 +343,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
           Math.max(nivellConegut(model, escala), nivellConegut(model, escala, nivellPartida(t)))
         : t.nivellInicial;
     const max = t.maxim || (escala ? maxim(escala) : null);
-    const g = guany(t.nivellInicial, ara, max); // from the test's figure, never from the corrected start (B3)
+    const g = guany(t.nivellInicial, ara, max); // from the test's figure, never from the corrected start
     temporades.push({
       n: t.n,
       tema: titolTema(t.tema),
@@ -400,7 +400,7 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
   const sentiments = {};
   for (const s of sessions) if (s.feeling) sentiments[s.feeling] = (sentiments[s.feeling] || 0) + 1;
 
-  // the last day each error code came (the class table of the last two weeks: I4, page version 49)
+  // the last day each error code came (the class table of the last two weeks)
   const codisDies = {};
   for (const s of sessions)
     for (const d of s.done || [])
@@ -539,7 +539,7 @@ export function resumCsv(files) {
 
 const NOMS_CAPITOL = { nou: "capítol", tall: "director's cut", no: "no compta" };
 
-/** One line per session of every student: what a spreadsheet keeps for good (C3). */
+/** One line per session of every student: what a spreadsheet keeps for good. */
 export function detallCsv(files) {
   const cap = [
     "Alumne",

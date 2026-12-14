@@ -2,11 +2,11 @@
  * js/engine/mastery.js — the state of a skill from its evidence (ARCHITECTURE.md §5.1). Pure.
  *
  * Evidence (skill.ev) comes from activity results: "ok" (≥ 80 %), "learn" (better, not yet there), "gap" (an error
- * code), "hold" (a spaced review of 2 of 3: still there, not one more "ok" day; page version 48, temporada.repasDe). States: unknown (no evidence) → gap (the last evidence is a gap) / learning / mastered.
+ * code), "hold" (a spaced review of 2 of 3: still there, not one more "ok" day; temporada.repasDe). States: unknown (no evidence) → gap (the last evidence is a gap) / learning / mastered.
  * mastered = "ok" on two different days since the last gap; or "ok" on one day since the last gap when the student
  * said «domino» and their self-reports have proved reliable (≥ 5 cases, ≥ 80 % agreement). Only what came after the
  * last gap counts (David's decision): «ok, gap, gap, gap, ok» is still learning, not mastered. Also mastered on one "ok"
- * day: that day's «Necessito uns altres reptes» with a set ≥ 80 % (`repte`, page version 49).
+ * day: that day's «Necessito uns altres reptes» with a set ≥ 80 % (`repte`).
  */
 export const FIABLE = { cases: 5, ratio: 0.8 };
 
@@ -21,7 +21,7 @@ export function estat(s, calib) {
   const diesOk = new Set(despres.filter((e) => e.r === "ok").map((e) => e.day));
   if (diesOk.size >= 2) return "mastered";
   if (diesOk.size === 1 && s.self === "domino" && fiable(calib)) return "mastered";
-  // «Necessito uns altres reptes» with a set ≥ 80 % that day (page version 49, temporada.repte): one day is enough,
+  // «Necessito uns altres reptes» with a set ≥ 80 % that day (temporada.repte): one day is enough,
   // and the first spaced review, two days later, is the second
   if (diesOk.size === 1 && s.repte && diesOk.has(s.repte)) return "mastered";
   return "learning";

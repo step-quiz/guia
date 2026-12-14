@@ -2,10 +2,10 @@
  * js/ui/progres.js — the header's progress bar and chapter line. What they show
  * comes in as arguments; they read no state of their own.
  */
-import { T } from "../voice/templates.ca.js?v=57";
-import { posaVars } from "../voice/narrator.js?v=57";
-import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=57";
-import { minutsSessio } from "../engine/temps.js?v=57";
+import { T } from "../voice/templates.ca.js?v=60";
+import { posaVars } from "../voice/narrator.js?v=60";
+import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=60";
+import { minutsSessio } from "../engine/temps.js?v=60";
 
 /**
  * The session's progress bar, top right: it fills with today's active minutes (Maryam's
@@ -44,21 +44,5 @@ export function pintaProgres({ model, R, pausaConversa, avui, passiva, anotaTemp
   p.setAttribute("aria-valuemax", String(a.minutes));
   p.setAttribute("aria-valuenow", String(Math.min(n, a.minutes)));
   p.setAttribute("aria-valuetext", posaVars(T.progres, { n, de: a.minutes }));
-  p.hidden = false;
-}
-
-/** «Temporada 1 · Equacions · Capítol 4 de 9» above Maryam's words, in the student's vocabulary; none without a season. */
-export function pintaCapitol({ model, temes, avui }) {
-  const p = document.getElementById("capitol");
-  if (!p) return;
-  const t = model && model.temporada;
-  const c = t && capitolDe(t, avui);
-  if (!c) {
-    p.hidden = true;
-    return;
-  }
-  const tema = (temes.get(t.tema) && temes.get(t.tema).titol) || t.tema;
-  const k = (model.vocab === "simple" ? "capitolSimple" : "capitolSerie") + (c.n === 0 ? "Zero" : "");
-  p.textContent = posaVars(T[k], { t: t.n, tema, n: c.n, de: c.de });
   p.hidden = false;
 }

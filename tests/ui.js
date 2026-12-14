@@ -99,16 +99,15 @@ module.exports = (async () => {
   });
 
   check("plantilles", () => {
-    const fonts = ["js/ui/screen.js", "js/app.js", "js/ui/menu.js", "js/ui/progres.js"].map((f) => read(f)).join("\n");
+    const fonts = ["js/ui/screen.js", "js/app.js", "js/vistes.js", "js/ui/menu.js", "js/ui/progres.js"].map((f) => read(f)).join("\n");
     const usades = new Set([...fonts.matchAll(/tx\("(\w+)"\s*[,)]/g), ...fonts.matchAll(/\bT\.(\w+)/g)].map((m) => m[1]));
     for (const e of ["versio", "illegible"]) usades.add("codi_" + e); // tx("codi_" + error)
     for (const [id] of COLORS) usades.add("color_" + id); // T["color_" + id] (js/app.js, the swatches)
     for (const t of ["forca", "victoria", "superacio", "esforc", "objectiu"]) usades.add("ex_" + t); // T["ex_" + tipus]
     for (const id of ["escenari", "cinema", "magia", "esports", "manga", "videojocs"]) { usades.add("est_" + id); if (id !== "manga") usades.add("sub_" + id); } // manga has no subtitle
-    for (const k of ["capitolSerie", "capitolSimple", "capitolSerieZero", "capitolSimpleZero"]) usades.add(k); // pintaCapitol (js/app.js)
-    for (const v of ["Serie", "Simple"]) usades.add("compte" + v); // the end of a session (version 57)
+    for (const v of ["Serie", "Simple"]) usades.add("compte" + v); // the end of a session (js/vistes.js)
     usades.add("copia").add("copiaCanvi"); // the code's button, elsewhere and at the end of a session (screen.codi)
-    for (const v of ["Serie", "Simple"]) for (const s of ["", "Sense"]) usades.add("sessions" + v + s); // the menu (version 53)
+    for (const v of ["Serie", "Simple"]) for (const s of ["", "Sense"]) usades.add("sessions" + v + s); // the menu (js/ui/menu.js)
     const html = read("index.html");
     for (const k of usades) if (!(k in T)) throw new Error(`falta el text ${k}`);
     for (const [k, v] of Object.entries(T)) {
@@ -184,7 +183,8 @@ module.exports = (async () => {
     };
     segueix("js/main.js");
     const pre = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
-    assert.deepEqual(pre.slice().sort(), tots.map((f) => `/${f}?v=${VERSIO}`).sort(), "modulepreload ≠ els mòduls de js/");
+    // relative, never "/js/…": the GitHub copy serves the page under /guia/, where "/js/" is another site's
+    assert.deepEqual(pre.slice().sort(), tots.map((f) => `${f}?v=${VERSIO}`).sort(), "modulepreload ≠ els mòduls de js/");
     assert.ok(an.includes(`js/analisi/pagina.js?v=${VERSIO}"`) && an.includes(`css/analitzador.css?v=${VERSIO}"`), "analitzador: ?v=");
   });
 

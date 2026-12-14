@@ -6,8 +6,7 @@
  */
 export const T = {
   // Page and frame
-  // The header (David, 2026-12-11, header configurator: design «targeta», compact, left; the icon changes
-  // with the day of the week: ICONES_DIA in js/app.js)
+  // The header (David's decision: design «targeta», compact, left)
   titol: "Mates-PRO",
   marca: "Mates-PRO",
   maryam: "Maryam",
@@ -32,37 +31,30 @@ export const T = {
   elMeuCodi: "El meu codi",
   deNou: "Començar de nou",
   versio: "Versió {n}",
-  // Texts reviewed by David on 2026-12-11 (artifact «TOP-Mates · revisió de textos», the name of then): the achievement lines carry no
-  // final full stop; {curs} is the school year worked out from the server's clock (js/app.js, «2026-27»).
+  // Texts reviewed by David: the achievement lines carry no final full stop; {curs} is the school year worked out from the server's clock (js/app.js, «2026-27»).
   // The student's colour (footer; js/ui/colors.js). Each name is the swatch's accessible name.
   color: "Color",
   triaColor: "Tria el color de la pàgina",
-  // «La meva evolució», the achievements (js/engine/exits.js; the look: js/ui/estetiques.js). David, 2026-12-11.
+  // «La meva evolució», the achievements (js/engine/exits.js; the look: js/ui/estetiques.js).
   elsMeusExits: "Els meus èxits",
   // the footer menu: ☰, two groups
   menu: "Menú",
-  grupFeina: "Dades", // «La meva feina» until page version 50 (David)
+  grupFeina: "Dades",
   grupAparenca: "Aparença",
   estil: "Avatar",
   triaEstil: "Tria el teu avatar",
-  // the words of the series (temporada, capítol) on, or plain ones (tema, sessió) off: a switch since page version 50
+  // the words of the series (temporada, capítol) on, or plain ones (tema, sessió) off: a switch
   series: "Sèries",
-  // The season and its chapter, above Maryam's words, in either vocabulary
-  capitolSerie: "Temporada {t} · {tema} · Capítol {n} de {de}",
-  capitolSerieZero: "Temporada {t} · {tema} · Capítol 0",
-  capitolSimple: "{tema} · Sessió {n} de {de}",
-  capitolSimpleZero: "{tema} · Comencem",
   // The session's progress bar, top right: active minutes of the minutes chosen
   progres: "{n} de {de} min",
   progresEtiqueta: "Temps de feina d'avui",
   progresMarca: "A partir d'aquí, la sessió ja compta com a capítol",
-  // At the end of a session with a season under way: what the session was (js/engine/temporada.js tancaSessio)
-  // the menu's row of the season's length (page version 53, David): with «Sèries» on or off, with the topic or not yet
+  // the menu's row of the season's length (David's decision): with «Sèries» on or off, with the topic or not yet
   sessionsSerie: "Nombre d'episodis de la temporada «{tema}»",
   sessionsSimple: "Nombre de sessions per millorar «{tema}»",
   sessionsSerieSense: "Nombre d'episodis per temporada",
   sessionsSimpleSense: "Nombre de sessions",
-  // the end of a session (page version 57, David): how many of the season's sessions are done, today's included
+  // the end of a session (David's decision): how many of the season's sessions are done, today's included
   compteSerie: "Portes fets {n} de {de} episodis.",
   compteSimple: "Portes fetes {n} de {de} sessions.",
   exTitol: "La meva evolució",
@@ -110,7 +102,7 @@ export const T = {
   color_pissarra: "Pissarra",
 
   // A sibling activity
-  somHi: "D'acord", // «Som-hi» until page version 53
+  somHi: "D'acord",
   pestanyaNova: "(s'obre en una pestanya nova)",
   obreDeNou: "Torna a obrir l'activitat",
   espera: "Quan acabis, prem «Torna a la Maryam» a l'activitat i continuarem.",
@@ -132,15 +124,14 @@ export const T = {
   codiTitol: "El teu codi",
   codiExplica: "Copia el codi i desa'l en local, per si vols canviar de PC o tablet",
   copia: "Copia el codi",
-  copiaCanvi: "Vull copiar el codi per canviar de PC", // the end of a session (page version 57)
+  copiaCanvi: "Vull copiar el codi per canviar de PC", // the end of a session
   copiat: "Codi copiat",
   noCopiat: "No l'he pogut copiar: selecciona'l i copia'l tu.",
   // The final screen: one more short session the same day
-  unaMicaMes: "Vull fer la següent sessió, avui", // page version 57 (was «Vull fer una altra sessió»)
-  veureExits: "Vull veure els objectius aconseguits", // page version 57 (was «Mira els teus èxits»)
+  unaMicaMes: "Vull fer la següent sessió, avui",
+  veureExits: "Vull veure els objectius aconseguits",
   torna: "Torna",
-  // in the menu, beside «Començar de nou» (page version 50); before, «Ja he parlat amb la Maryam en un altre ordinador»
-  // under the first question and the greeting of a known student
+  // in the menu, beside «Començar de nou»: always there, whatever is on screen
   carregaCodi: "Carregar un codi",
   entraTitol: "Enganxa el codi que et va donar la Maryam",
   entraAjuda: "És un text llarg que comença per «TM2…». Enganxa'l sencer",

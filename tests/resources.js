@@ -2,16 +2,20 @@
 "use strict";
 const fs = require("fs");
 const path = require("path");
+const { pathToFileURL } = require("url");
 
 const ROOT = path.join(__dirname, "..");
 const skills = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "skills.json"), "utf8")).skills.map((s) => s.id));
 const CAT = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8"));
 const R = CAT.resources;
 
-// Each app lives on its own host; llibre and calc never return a result (§7, R3).
-const HOST = { operacions: "step-quiz.net", repas: "repas.step-quiz.net", llibre: "llibre.step-quiz.net", calc: "calc.step-quiz.net", cb: "cb.step-quiz.net" };
+// js/webs.js is an ES module: imported (a plain require of it needs a newer node than the upload workflow may have)
+(async () => {
+const { WEBS } = await import(pathToFileURL(path.join(ROOT, "js", "webs.js")).href);
+// Each app lives on its own host (js/webs.js); only those with `retorna` send a result back (§7)
+const HOST = Object.fromEntries(WEBS.map((w) => [w.app, new URL(w.origen).hostname]));
 const ROLES = new Set(["measure", "practice", "explain", "calc", "apply"]);
-const NO_RETURN = new Set(["llibre", "calc"]);
+const NO_RETURN = new Set(WEBS.filter((w) => !w.retorna).map((w) => w.app));
 
 const errors = [];
 const seen = new Set();
@@ -71,7 +75,7 @@ for (const t of JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.jso
   }
   for (const id of usats) {
     if (!perId.has(id)) errors.push(`temes.json ${t.id}: unknown resource ${id}`);
-    // (the level test, the season's final chapter, has no label since page version 54: its card says only «D'acord»)
+    // (the level test, the season's final chapter, has no label: its card says only «D'acord»)
     else if (typeof perId.get(id).label !== "string" && !id.endsWith(".prova")) errors.push(`${id}: the chapters' plan can choose it, so it needs a «label»`);
   }
   for (const l of t.nivells.filter((l) => l.prerequisit)) {
@@ -85,3 +89,7 @@ if (errors.length) {
   process.exit(1);
 }
 console.log(`Recursos correctes: ${R.length} activitats dels webs germans.`);
+})().catch((e) => {
+  console.error("✗ recursos: " + (e && e.message));
+  process.exit(1);
+});

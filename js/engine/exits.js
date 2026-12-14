@@ -1,12 +1,11 @@
 /**
- * js/engine/exits.js — «La meva evolució», the student's achievements (David, 2026-12-11; design artifact
- * https://claude.ai/artifact/1qj5ENNe4b3t5co4np7Aa7). Pure: the model, the school calendar, the resources and the
+ * js/engine/exits.js — «La meva evolució», the student's achievements (David's decision). Pure: the model, the school calendar, the resources and the
  * error catalogue come in; facts come out, never sentences (the screen words them: T.ex_* in templates.ca.js).
  *
  *   exits(model, { cal, R, errors, pausaConversa, avui }) →
  *     { aconseguits: [{ tipus, ...dades }], objectiu: { tipus: "objectiu", fet, total } }
  *
- * Honest (C2): every achievement is something the student did; nothing at random; what has not happened yet is
+ * Honest: every achievement is something the student did; nothing at random; what has not happened yet is
  * never shown as a failure, only the next goal, with its progress. The five kinds, in this order:
  *   forca      days of class in a row (school days of content/calendari.json; weekends and holidays neither break
  *              nor add): { n } now, or { record } if the current run is shorter than the best one
@@ -16,8 +15,8 @@
  *   esforc     active minutes (temps.js, with each activity's scale): { min } in all and { max } the best day
  *   objectiu   the next run of days to reach: 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179
  */
-import { desplaca, diaSetmana } from "./dies.js?v=57";
-import { minutsSessio } from "./temps.js?v=57";
+import { desplaca, diaSetmana } from "./dies.js?v=60";
+import { minutsSessio } from "./temps.js?v=60";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
 const FITES = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179];
@@ -166,7 +165,7 @@ export function exits(model, { cal, R, errors, pausaConversa, avui } = {}) {
 
   let bones = 0;
   for (const { d } of activitats(model)) for (const p of d.preguntes || []) if (p.bona) bones++;
-  for (const s of model.sessions || []) if (s.resum) bones += s.bones || 0; // sessions in short (C3)
+  for (const s of model.sessions || []) if (s.resum) bones += s.bones || 0; // sessions in short (js/io/codiric.js)
   if (bones >= 1) aconseguits.push({ tipus: "victoria", n: bones });
 
   const codi = superat(model, errors);

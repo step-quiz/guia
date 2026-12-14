@@ -1,6 +1,6 @@
 /**
  * js/ui/estetiques.js — the six looks of «La meva evolució» (the achievements), chosen by the student next to «Color»
- * (David, 2026-12-11; design artifact https://claude.ai/artifact/1qj5ENNe4b3t5co4np7Aa7, all six kept).
+ * (David's decision: all six kept).
  * Only the look changes: the facts and the words are the same in all six. Original looks: no real character,
  * logo or brand typeface. The choice lives in this browser only (localStorage "guia:estetica").
  *

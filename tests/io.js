@@ -32,7 +32,7 @@ module.exports = (async () => {
   const prova = (k) => Array.from({ length: 2 * Math.min(k + 1, 5) }, (_, i) => ({ encert: i < 2 * k, intents: 1, ajuda: false, errors: [], bona: i < 2 * k, codis: [], nivell: Math.floor(i / 2) + 1 }));
   const answerFor = (w) => ("answer" in w ? { answer: w.answer } : "font" in w ? { score: 0.5, font: w.font } : "nivell" in w ? { preguntes: prova(w.nivell.min), nivell: w.nivell.min } : "score" in w ? { score: w.score.min } : { codes: { [w.code]: 2 } });
   function sessio(model, day) {
-    const ctx = { day, temes, R };
+    const ctx = { day, temes, R, dialegs: DS };
     let m = C.inicia(D, model, ctx);
     for (let k = 0; k < 80; k++) {
       const D = (m.convo && DS[m.convo.dialog]) || DS[Object.keys(DS)[0]];
@@ -105,6 +105,11 @@ module.exports = (async () => {
     const vell2 = { ...m, avui: { day: "2026-12-10", done: [{ resource: "x", preguntes: [{ bona: true, codis: [] }] }] } };
     s2.setItem(CLAU, JSON.stringify(vell2));
     assert.deepStrictEqual([st2.carrega(), st2.problema], [vell2, null], "una pregunta d'una versió antiga es llegeix");
+    // a field no older version saved comes with its blank value: the model returned is the one checked
+    const { dema, ...senseDema } = m;
+    s2.setItem(CLAU, JSON.stringify({ ...senseDema, historial: undefined }));
+    const llegit = st2.carrega();
+    assert.deepStrictEqual([llegit.dema, llegit.historial, st2.problema], [null, [], null], "els camps que falten, buits");
     const { vocab, temporada, historial, ...vell } = m;
     s1.setItem(CLAU, JSON.stringify({ ...vell, schema: 1, profile: { curs: "3eso", calc: "si" } }));
     const mig = st.carrega();
@@ -118,6 +123,20 @@ module.exports = (async () => {
     assert.strictEqual(st3.disponible, false);
     assert.strictEqual(st3.carrega(), null);
     assert.strictEqual(st3.desa(m), false);
+    // the sessions of a closed season are kept in short, as the code carries them; the season under way, whole
+    const s4 = fals(), st4 = creaStore(s4);
+    const dues = sessio(sessio(nouModel(), DIES[0]), DIES[1]);
+    const [a, b] = dues.sessions;
+    a.temporada = 1;
+    b.temporada = 2;
+    const tancat = { ...dues, historial: [{ n: 1, tema: "equacions", inici: a.day, fi: a.day, estat: "acabada" }] };
+    assert.ok(st4.desa(tancat));
+    const desat = st4.carrega();
+    assert.deepStrictEqual([desat.sessions[0].resum, desat.sessions[0].done, desat.sessions[0].day], [true, undefined, a.day], "la temporada tancada, en curt");
+    assert.deepStrictEqual(desat.sessions[1], b, "la temporada en marxa, sencera");
+    assert.ok(Array.isArray(tancat.sessions[0].done), "el model de la pàgina no es toca");
+    assert.ok(st4.desa(desat));
+    assert.deepStrictEqual(st4.carrega(), desat, "desar-ho una altra vegada no hi canvia res");
   });
 
   if (errors.length) {

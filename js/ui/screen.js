@@ -13,10 +13,10 @@
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=57";
-import { T } from "../voice/templates.ca.js?v=57";
-import { ESTETIQUES } from "./estetiques.js?v=57";
-import { TIPUS } from "../engine/exits.js?v=57";
+import { esc, html, omple } from "../voice/narrator.js?v=60";
+import { T } from "../voice/templates.ca.js?v=60";
+import { ESTETIQUES } from "./estetiques.js?v=60";
+import { TIPUS } from "../engine/exits.js?v=60";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -32,7 +32,7 @@ export const ICONA =
   'M11.4 3.2V9.4Q10.9 16.4 4 20.2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" ' +
   'stroke-linejoin="round"/></svg>';
 
-// `abans` (page version 52, David): the «back» icon, just before the question
+// `abans` (David's decision): the «back» icon, just before the question
 const missatge = (contingut, abans = "") =>
   `<div class="maryam"><p class="qui"><span class="avatar">${ICONA}</span>${tx("maryam")}</p>` +
   `<div class="pregunta">${abans}<p class="text" id="missatge" tabindex="-1">${contingut}</p></div></div>`;
@@ -40,7 +40,7 @@ const missatge = (contingut, abans = "") =>
 const opcions = (llista, acc) =>
   `<div class="opcions">${llista.map((o, i) => (o.apart ? '<hr class="apart">' : "") + boto(acc, html(o.text), { i })).join("")}</div>`;
 
-// «Enrere» as an icon before the question (page version 52, David): a circle with ◀◀; its name for screen readers
+// «Enrere» as an icon before the question (David's decision): a circle with ◀◀; its name for screen readers
 const ICONA_ENRERE =
   '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11.6 8.2v7.6L6.4 12zM17.6 8.2v7.6L12.4 12z" fill="currentColor"/></svg>';
 const etiqueta = (label) => (label ? `<p class="etiqueta">${esc(label)}</p>` : "");
@@ -50,17 +50,17 @@ const enrere = (v) =>
     ? `<button type="button" class="enrere-icona" data-acc="enrere" title="${nomEnrere()}">${ICONA_ENRERE}<span class="sr">${nomEnrere()}</span></button>`
     : "";
 
-// rel="opener": the activity's tab must be able to hand its result back to this tab (postMessage, TODO C). Only
+// rel="opener": the activity's tab must be able to hand its result back to this tab (postMessage, ARCHITECTURE §7.2). Only
 // those that return something get it: the book, the calculator… never post, so they get no handle on this tab
 // (rel="noopener").
 const obre = (acc, href, text, returns) =>
   `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}" target="_blank" rel="${returns === false ? "noopener" : "opener"}">` +
   `${text} <span aria-hidden="true">↗</span><span class="sr"> ${tx("pestanyaNova")}</span></a>`;
 
-// The code is long and never shown (decision A1): only «Copia el codi». It is made
+// The code is long and never shown (David's decision): only «Copia el codi». It is made
 // after the view is drawn (it takes a few ms); js/app.js fills #codi and enables the button. #codi becomes visible
 // only if the browser refuses to copy, so that the student can select it and copy it by hand.
-// `nu` (the end of a session, page version 57, David): no card, no title, no note, only the button, among the others
+// `nu` (the end of a session, David's decision): no card, no title, no note, only the button, among the others
 const codi = (nu = false) =>
   (nu
     ? `<section class="codi nu" aria-label="${tx("codiTitol")}">`
@@ -112,16 +112,15 @@ export function vistaHTML(v) {
     case "error":
       return missatge(tx("errorCarrega")) + (v.detall ? `<p class="detall">${esc(v.detall)}</p>` : "");
     case "torn":
-      return (
-        missatge(html(v.text), enrere(v)) + opcions(v.opcions, "tria") // «Carregar un codi» is in the menu since version 50
-      );
+      // «Carregar un codi» is in the menu, not under the question
+      return missatge(html(v.text), enrere(v)) + opcions(v.opcions, "tria");
     case "activitat":
       return (
         missatge(html(v.text), enrere(v)) +
-        // no label on the level test's card (page version 54, David: the card says nothing but «D'acord»)
+        // no label on the level test's card (David: the card says nothing but «D'acord»)
         `<div class="activitat">${etiqueta(v.label)}` +
-        // one button only since page version 53 (David: «massa opcions per dir que ara no»): «D'acord», no «Ara no»
-        // on any card (the engine keeps `rebutja` and the dialogs' «Ara no» paths, now unused by the screen)
+        // one button only (David: «massa opcions per dir que ara no»): «D'acord», no «Ara no» on any card. The
+        // engine's `rebutja` and the dialogs' «Ara no» paths stay: «No l'he pogut fer», while waiting, still uses them
         `<div class="fila">${obre("obre", v.href, tx("somHi"), v.returns)}</div></div>`
       );
     case "espera":
@@ -133,7 +132,7 @@ export function vistaHTML(v) {
         (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "")
       );
     case "final":
-      // the end of the session (page version 57, David): three buttons alike, no arrows: copy the code, the
+      // the end of the session (David's decision): three buttons alike, no arrows: copy the code, the
       // achievements, the next session today
       return (
         missatge(html(v.text)) +
@@ -161,8 +160,8 @@ export function vistaHTML(v) {
             (v.dema ? "<br>" + tx("quedat", { dema: v.dema }) : "") +
             (v.capitol ? "" : "<br>" + tx("aprenent"))
         ) +
-        // no «No sóc jo: vull començar de zero» since page version 53 (David: «si això li passa a algun alumne, ja
-        // l'ajudaré jo personalment»); «Començar de nou» is still in the menu
+        // no «No sóc jo: vull començar de zero» (David: «si això li passa a algun alumne, ja l'ajudaré jo
+        // personalment»); «Començar de nou» is still in the menu
         `<div class="opcions">${boto("comencem", tx("comencem"))}</div>`
       );
     case "altra":
