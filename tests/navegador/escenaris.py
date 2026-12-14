@@ -40,11 +40,12 @@ def text(pg):
     return pg.text_content("#missatge") or ""
 
 
-# Since page version 52 the first day is chapter 0 only: the profile, the level test and «Continuem ara?» (D1); then
+# Since page version 52 the first day is chapter 0 only: the profile and the level test; then
 # the chapters' dialog in the same session, from «Quanta estona…»
 # (since version 53 no «Quin tema vols millorar?» while there is one topic, and no season's turn before the test)
-INICI = ["Sí, comencem", "3r d'ESO", "Una professora", "Sí, en tinc", "@prova0", "Sí, continuem"]
-INICI4 = ["Sí, comencem", "4t d'ESO", "Un professor", "Matemàtiques A", "No en tinc", "@prova0", "Sí, continuem"]
+# (since version 55 the test goes straight on to chapter 1: no «Continuem ara?»)
+INICI = ["Sí, comencem", "3r d'ESO", "Una professora", "Sí, en tinc", "@prova0"]
+INICI4 = ["Sí, comencem", "4t d'ESO", "Un professor", "Matemàtiques A", "No en tinc", "@prova0"]
 
 def obre(pg):
     """«Som-hi»: the activity opens in a new tab, closed at once."""
@@ -107,7 +108,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 54")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 55")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem"); tria(pg, "4t d'ESO")
     ok("professor o professora (versió 49)", "un professor o una professora" in text(pg), text(pg)[:80])
@@ -123,10 +124,9 @@ with sync_playwright() as p:
     ok("«Enrere»: una icona abans de la pregunta", pg.locator("#torn .pregunta > [data-acc=enrere].enrere-icona + #missatge").count() == 1)
     pg.screenshot(path=SHOTS + "01b-prova.png")
     fes_prova(pg, 2)
-    ok("després de la prova: «Ja sé per on començar»", text(pg).startswith("Gràcies! Ja sé per on començar.") and "Continuem ara?" in text(pg), text(pg)[:80])
+    ok("després de la prova, de seguida el capítol 1: «Quanta estona…» (versió 55)", "estona" in text(pg), text(pg)[:80])
     ok("després de la prova: cap diagnòstic més (versió 52)", "Quan veus una equació" not in text(pg))
-    pg.screenshot(path=SHOTS + "01c-seguim.png")
-    tria(pg, "Sí, continuem")
+    pg.screenshot(path=SHOTS + "01c-temps.png")
     mt = model(pg)["temporada"]
     ok("temporada desada: 6 sessions per defecte", (mt["n"], mt["tema"], mt["nivellInicial"], mt["capitols"]) == (1, "equacions", 2, 6), str(mt))
     ok("el capítol 1, a la mateixa sessió: el temps", "estona" in text(pg), text(pg)[:50])
@@ -170,6 +170,7 @@ with sync_playwright() as p:
     ok("tancament: la 4a separada", pg.locator("#torn hr.apart").count() == 1)
     tria(pg, "Ho he trobat massa difícil")
     ok("final: el pla", "La propera sessió treballarem" in text(pg), text(pg))
+    ok("el final del primer dia diu què és la sèrie (versió 53)", text(pg).startswith("Ho farem com en una sèrie: avui ha començat la teva temporada 1, de 6 capítols."), text(pg)[:160])
     pg.wait_for_selector("#copia:not([disabled])")
     codi = pg.input_value("#codi")
     ok("final: codi ric, que no es veu", bool(re.fullmatch(r"TM2\.[A-Za-z0-9_-]+", codi)) and pg.locator("#codi").is_hidden(), codi[:30])
@@ -246,7 +247,7 @@ with sync_playwright() as p:
     pg.screenshot(path=SHOTS + "06-prova.png", full_page=True)
     opcio(pg, "prova", "Les 10 equacions bé")
     ok("#prova: nivell 5", guardat(pg)["temporada"]["nivellInicial"] == 5, str(guardat(pg)["temporada"]))
-    tria(pg, "Sí, continuem"); tria(pg, "30 minuts")
+    tria(pg, "30 minuts")
     ok("nivell 5: «Vols que fem problemes amb equacions?»", "Vols que fem problemes amb equacions?" in text(pg), text(pg)[:80])
     tria(pg, "Encara no")
     # (step-quiz.net's resolucio.html counts from 0: nivell=4 is Maryam's level 5, the equations with denominators)
@@ -255,14 +256,12 @@ with sync_playwright() as p:
     peu(pg, "deNou"); opcio(pg, "confirma", "Sí")
     for f in INICI[:4]:
         tria(pg, f)
-    obre(pg); opcio(pg, "prova", "Les 10 equacions bé"); tria(pg, "Sí, continuem"); tria(pg, "30 minuts"); tria(pg, "Sí")
+    obre(pg); opcio(pg, "prova", "Les 10 equacions bé"); tria(pg, "30 minuts"); tria(pg, "Sí")
     ok("«Sí»: els problemes", "problemes" in (pg.text_content("#torn .etiqueta") or "").lower() or "problemes" in (pg.get_attribute("a[data-acc=obre]", "href") or ""), (pg.text_content("#torn .etiqueta") or "") + " " + (pg.get_attribute("a[data-acc=obre]", "href") or ""))
     peu(pg, "deNou"); opcio(pg, "confirma", "Sí")
-    for f in [*INICI[:4], "@prova0", "Ho deixem per avui", "M'ha anat bé"]:
+    for f in [*INICI[:4], "@prova0"]:
         tria(pg, f)
-    ok("«Ho deixem per avui»: el final, amb el primer capítol demà", "primer capítol" in text(pg), text(pg)[:160])
-    ok("el final del primer dia diu què és la sèrie (versió 53)", text(pg).startswith("Ho farem com en una sèrie: avui ha començat la teva temporada 1, de 6 capítols."), text(pg)[:160])
-    pg.screenshot(path=SHOTS + "06b-final-primer-dia.png")
+    ok("després de la prova, de seguida «Quanta estona…» (versió 55: cap «Continuem ara?» ni «Ho deixem per avui»)", "estona" in text(pg) and "Ho deixem per avui" not in (pg.text_content("#torn") or ""), text(pg)[:80])
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
 
@@ -305,8 +304,9 @@ with sync_playwright() as p:
     sh = btn.evaluate("e => getComputedStyle(e).boxShadow + ' | ' + getComputedStyle(e).borderTopColor")
     ok("hover: vora negra (blanca en fosc), res no es mou", ("rgb(0, 0, 0)" in sh or "rgb(255, 255, 255)" in sh) and btn.bounding_box() == box0, sh)
     pg.mouse.move(0, 0)
-    pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(80)
-    ok("teclat: Tab i Retorn trien", "Mira com es resol" in (pg.text_content(".etiqueta") or ""), pg.text_content("#missatge")[:40])
+    # (since version 55 this view comes right after the test's result, a new page load: the focus starts at the top)
+    pg.locator("#torn button[data-acc=tria]").first.focus(); pg.keyboard.press("Enter"); pg.wait_for_timeout(80)
+    ok("teclat: Retorn tria", "Mira com es resol" in (pg.text_content(".etiqueta") or ""), pg.text_content("#missatge")[:40])
     pg.screenshot(path=SHOTS + "08-mobil-activitat.png", full_page=True)
     ok("la targeta: només «D'acord» (versió 53)", pg.locator("#torn .activitat button, #torn .activitat a").count() == 1 and pg.text_content("a[data-acc=obre]").strip().startswith("D'acord"), pg.text_content("#torn .activitat"))
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
@@ -405,7 +405,7 @@ with sync_playwright() as p:
         m = desat(act)
         fets = [d.get("resource") for d in (m.get("avui") or {}).get("done", [])]
         ok(f"retorn {cas}: compta", fets == ["op.equacions.prova"] and m.get("pending") is None and not m.get("ofertes"), str(fets))
-        ok(f"retorn {cas}: la conversa continua", act.locator("#torn button", has_text="Sí, continuem").count() > 0, text(act)[:80])
+        ok(f"retorn {cas}: la conversa continua", act.locator("#torn button", has_text="15 minuts").count() > 0, text(act)[:80])
         act.goto("about:blank"); act.goto(resultat(tk)); act.wait_for_selector("#missatge"); act.wait_for_timeout(300)
         ok(f"retorn {cas}: el mateix resultat, un altre cop: no compta i ho diu", len(desat(act)["avui"]["done"]) == 1 and "no l'he pogut apuntar" in (act.text_content("#avis") or ""), (act.text_content("#avis") or "")[:80])
         ok(f"retorn {cas}: cap error", not errs, "; ".join(errs[:3]))

@@ -3,6 +3,19 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 55 (2026-12-14) — straight from the test to work; every Maryam set ends with «Torna a la Maryam»
+
+- **No «Continuem ara?»** (David: the student must not be offered «Ho deixem per avui»): after the level test the
+  conversation goes straight on to chapter 1, «Quanta estona vols dedicar avui a fer Matemàtiques?» (`seguim` keeps
+  one answer, `saltaSiUna`, so `retorn` hands over at once; `tests/dialogs.js` counts a hand-over as an end). The
+  first day's end screen still says what the series is.
+- operacions (`OPERACIONS-v55.zip`): **every activity opened by Maryam** ends its last question with «Ja està,
+  gràcies!» and «Torna a la Maryam» in a neutral banner (no points, no «Intents esgotats», no «Veure resultats», no
+  final screen; `js/game-core.js` `acabaPregunta`). And `resolucio.html` keeps `guia=` in the address it rewrites
+  (before, the address showed only `activitat`, `nivell` and `exercici`: the mode was on, but a reload lost it).
+- Tests: `tests/primer-dia.mjs`, `tests/retorn.js`, `tests/dialogs.js`; browser `escenaris.py` 99/99, `paraules.py`
+  (through chapter 1 to the end). operacions: `prova-guia.js` (13), `prova-resolucio-guia.js` (10).
+
 ## Version 54 (2026-12-14) — the level test, only the equations
 
 David: «hem de continuar simplificant la UI».

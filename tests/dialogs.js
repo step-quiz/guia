@@ -219,7 +219,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   const seen = new Set(starts), st = [...starts];
   while (st.length) for (const t of out(N[st.pop()] || {})) if (N[t] && !seen.has(t)) { seen.add(t); st.push(t); }
   for (const id of Object.keys(N)) if (!seen.has(id)) fail(`${id}: unreachable from ${D.start}`);
-  const ends = new Set(Object.keys(N).filter((k) => N[k].type === "end"));
+  // an end, or a hand-over to another dialog (`dialeg`: chapter 1 at once after the level test, page version 55)
+  const ends = new Set(Object.keys(N).filter((k) => N[k].type === "end" || (N[k].options || []).some((o) => o.dialeg)));
   let grew = true;
   while (grew) { grew = false; for (const [id, n] of Object.entries(N)) if (!ends.has(id) && out(n).some((t) => ends.has(t))) { ends.add(id); grew = true; } }
   for (const id of Object.keys(N)) if (!ends.has(id)) fail(`${id}: no path to an end`);

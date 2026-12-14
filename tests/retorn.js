@@ -152,7 +152,8 @@ module.exports = (async () => {
     const ret = T.llegeix(T.escriu("operacions", { tk: "ABCD2345", act: "equacions", prova: "nivell", durada: 300, visible: 290, pauses: [], preguntes: ps }));
     assert.strictEqual(ret.tk, m.pending.token);
     m = C.retorn(D, R, m, T.tradueix(ret, idx), ctx);
-    assert.deepStrictEqual([m.convo.node, m.temporada && m.temporada.nivellInicial], ["seguim", 2]);
+    // (since version 55 straight on to chapter 1: «Quanta estona…»)
+    assert.deepStrictEqual([m.convo.dialog, m.convo.node, m.temporada && m.temporada.nivellInicial], ["capitol", "temps", 2]);
     assert.strictEqual(m.pending, null);
   });
 

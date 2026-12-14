@@ -181,7 +181,7 @@
       "text": "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
       "activity": {
         "resource": "op.equacions.prova",
-                "minutes": 8,
+        "minutes": 8,
         "purpose": "check"
       },
       "results": [
@@ -362,7 +362,7 @@
       ]
     },
     "seguim": {
-      "type": "choose",
+      "type": "say",
       "text": "Gràcies! Ja sé per on començar.\\nContinuem ara?",
       "options": [
         {
@@ -374,18 +374,9 @@
               "durada": 6
             }
           }
-        },
-        {
-          "text": "Ho deixem per avui",
-          "to": "tancament",
-          "effects": {
-            "temporada": {
-              "durada": 6
-            },
-            "tomorrow": "el primer capítol de la teva temporada"
-          }
         }
-      ]
+      ],
+      "saltaSiUna": true
     },
     "cursNou": {
       "type": "say",

@@ -21,7 +21,16 @@ with sync_playwright() as p:
     sys.argv = ["x"]; src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "escenaris.py")).read(); exec(src[src.index("def fes_prova"):src.index("def tria")])
     BASE = "http://127.0.0.1:8765/"
     fes_prova(pg, 1)
-    tria(pg, "Ho deixem per avui"); tria(pg, "M'ha anat bé")
+    # (since version 55 the first day goes straight on to chapter 1: its plan, done, then the end)
+    tria(pg, "15 minuts")
+    for _ in range(12):
+        if "Com creus" in text(pg): break
+        if pg.locator("#torn a[data-acc=obre]").count():
+            with pg.context.expect_page() as np_: pg.click("#torn a[data-acc=obre]")
+            np_.value.close(); pg.wait_for_timeout(1200)
+        elif pg.locator("#torn [data-acc=anat]").count(): pg.locator("#torn [data-acc=anat]").first.click(); pg.wait_for_timeout(1500)
+        else: pg.locator("#torn button[data-acc=tria]").first.click(); pg.wait_for_timeout(1500)
+    tria(pg, "M'ha anat bé")
     ok("sèrie: temporada i capítol", "temporada 1" in text(pg) and "capítol" in text(pg), text(pg))
     pg.click("[data-acc=menu]"); pg.wait_for_timeout(200)
     ok("menú: l'interruptor «Sèries», encès per defecte", pg.get_attribute("[data-acc=series]", "aria-checked") == "true")

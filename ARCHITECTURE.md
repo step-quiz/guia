@@ -466,6 +466,9 @@ first day says what the series is (`serieSerie` «Ho farem com en una sèrie: av
 **Version 54**: the level test's card has no label (neither `actZero` nor `op.equacions.prova` has one), and
 operacions shows the test opened by Maryam with only the equation and «Intents», ending in «Torna a la Maryam» at once.
 
+**Version 55**: no «Continuem ara?»: `seguim` keeps only «Sí, continuem» and has `saltaSiUna`, so the level test's
+result goes straight on to chapter 1 («Quanta estona…»); «Ho deixem per avui» is gone (David).
+
 **What goes with the topic (D2, version 52).** A topic may give `acompanya`: a skill practised beside its ladder
 (Equacions: the algebraic language, `alg.traduir`, `op.llenguatge-algebraic`, its review `…repas`). At the start of
 chapter 2, and then every `PRIORITAT_CADA` = 4 chapters while it is not mastered, the chapter asks «Aquests dies, què

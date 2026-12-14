@@ -1,6 +1,6 @@
 /**
  * tests/primer-dia.mjs — the first day since page version 52 (David, 2026-12-14): only chapter 0. The profile, the
- * level test (no label since version 54, no «Ara no»), and then «Continuem ara?»: on to chapter 1's plan in the same session
+ * level test (no label since version 54, no «Ara no»), and then (since version 55, at once) chapter 1's plan in the same session
  * (the chapters' dialog) or the end. Every path is walked; none reaches the old diagnosis (gone), and the season is
  * always of 6 sessions (S1: the length is in the menu).
  * ÚS: node tests/primer-dia.mjs (també des de tests/run-all.js)
@@ -35,12 +35,12 @@ for (const i of [0, 0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un profess
 assert.deepEqual([m.convo.path.includes("triaTema"), m.temporada && m.temporada.tema], [true, "equacions"], "el tema únic, sense preguntar-lo");
 const it = C.torn(D, R, m, temes);
 assert.deepEqual([it.node, it.label, it.sensAraNo, it.text], ["actZero", undefined, true, "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar."]);
-// 2. After it: «Continuem ara?»; «Sí, continuem» goes on in the chapters' dialog, the same session, 6 sessions
+// 2. After it, straight on to the chapters' dialog, the same session, 6 sessions: «Quanta estona…» (version 55, David:
+// no «Continuem ara?», so no «Ho deixem per avui»; `seguim` has one answer and `saltaSiUna`)
 const zero = C.retorn(D, R, C.obre(D, R, m, "ABCD2345"), prova(3), ctx);
-assert.equal(zero.convo.node, "seguim");
-assert.deepEqual([C.torn(D, R, zero, temes).text, C.torn(D, R, zero, temes).options.map((o) => o.text)], ["Gràcies! Ja sé per on començar.\\nContinuem ara?", ["Sí, continuem", "Ho deixem per avui"]]);
-let s = C.tria(D, zero, 0, ctx);
+let s = zero;
 assert.deepEqual([s.convo.dialog, s.convo.node, s.temporada.capitols, s.temporada.nivellInicial, s.avui.usats], ["capitol", "temps", 6, 3, 0]);
+assert.deepEqual(D.nodes.seguim.options.map((o) => o.text), ["Sí, continuem"], "cap «Ho deixem per avui»");
 s = C.tria(DC, s, 0, ctx); // 15 minutes
 const pla = C.torn(DC, R, s, temes);
 assert.deepEqual([pla.node, pla.resource], ["veure", eq.nivells.find((l) => l.n === 4).resolucio], "el capítol 1 comença al nivell 4, amb «Mira com es resol»");
@@ -55,9 +55,6 @@ assert.deepEqual([web.convo.node, web.avui.usats, web.avui.done.at(-1).answer, "
 // with 15 minutes the level test is not the day's one set: after «Mira com es resol», the set of the level
 s = C.retorn(DC, R, C.obre(DC, R, s, "ABCD2346"), { answer: "fet" }, ctx);
 assert.deepEqual([C.torn(DC, R, s, temes).node, s.avui.desDe], ["practica", 1], "la prova del capítol 0 no gasta la tanda");
-// 3. «Ho deixem per avui»: the end, chapter 1 tomorrow
-const f = C.tria(D, zero, 1, ctx);
-assert.deepEqual([f.convo.node, f.temporada.capitols, f.dema], ["tancament", 6, "el primer capítol de la teva temporada"]);
 // 4. Every path of the first day: it ends or goes on in the chapters; no old diagnosis node is left
 const vells = ["tema", "eq", "z6", "durada", "unpas", "prob", "lletres", "temps", "temporada"];
 for (const v of vells) assert.ok(!D.nodes[v], `${v} ja no hi és`);
@@ -69,7 +66,13 @@ function camina(x, pas) {
   if (t.t === "activity") {
     const obert = C.obre(D, R, x, "ABCD2345");
     const rs = R.get(t.resource).returns ? [prova(0), prova(2), prova(5), { score: 1, font: "alumne" }] : [{ answer: "fet" }];
-    for (const res of rs) camina(C.retorn(D, R, obert, res, ctx), pas + 1);
+    for (const res of rs) {
+      const y = C.retorn(D, R, obert, res, ctx);
+      if (y.convo.dialog !== D.id) {
+        assert.deepEqual([y.convo.dialog, y.convo.node, y.temporada.capitols], ["capitol", "temps", 6]);
+        camins++;
+      } else camina(y, pas + 1);
+    }
     return;
   }
   t.options.forEach((o, i) => {
@@ -82,4 +85,5 @@ function camina(x, pas) {
   });
 }
 camina(C.inicia(D, nouModel(), ctx), 0);
-console.log(`Primer dia correcte: ${camins} camins; la prova sense «Ara no», i després el capítol 1 o el final.`);
+assert.ok(camins > 0);
+console.log(`Primer dia correcte: ${camins} camins; la prova sense «Ara no», i després el capítol 1 de seguida.`);
