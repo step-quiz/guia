@@ -13,10 +13,10 @@
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=53";
-import { T } from "../voice/templates.ca.js?v=53";
-import { ESTETIQUES } from "./estetiques.js?v=53";
-import { TIPUS } from "../engine/exits.js?v=53";
+import { esc, html, omple } from "../voice/narrator.js?v=54";
+import { T } from "../voice/templates.ca.js?v=54";
+import { ESTETIQUES } from "./estetiques.js?v=54";
+import { TIPUS } from "../engine/exits.js?v=54";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -43,6 +43,7 @@ const opcions = (llista, acc) =>
 // «Enrere» as an icon before the question (page version 52, David): a circle with ◀◀; its name for screen readers
 const ICONA_ENRERE =
   '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11.6 8.2v7.6L6.4 12zM17.6 8.2v7.6L12.4 12z" fill="currentColor"/></svg>';
+const etiqueta = (label) => (label ? `<p class="etiqueta">${esc(label)}</p>` : "");
 const nomEnrere = () => tx("enrere").replace(/^←\s*/, "");
 const enrere = (v) =>
   v.enrere
@@ -114,7 +115,8 @@ export function vistaHTML(v) {
     case "activitat":
       return (
         missatge(html(v.text), enrere(v)) +
-        `<div class="activitat"><p class="etiqueta">${esc(v.label)}</p>` +
+        // no label on the level test's card (page version 54, David: the card says nothing but «D'acord»)
+        `<div class="activitat">${etiqueta(v.label)}` +
         // one button only since page version 53 (David: «massa opcions per dir que ara no»): «D'acord», no «Ara no»
         // on any card (the engine keeps `rebutja` and the dialogs' «Ara no» paths, now unused by the screen)
         `<div class="fila">${obre("obre", v.href, tx("somHi"), v.returns)}</div></div>`
@@ -122,7 +124,7 @@ export function vistaHTML(v) {
     case "espera":
       return (
         missatge(v.returns ? tx("espera") : `${tx("esperaLlibre")}<br>${tx("hoHasFet")}`, enrere(v)) +
-        `<div class="activitat"><p class="etiqueta">${esc(v.label)}</p>${obre("reobre", v.href, tx("obreDeNou"), v.returns)}</div>` +
+        `<div class="activitat">${etiqueta(v.label)}${obre("reobre", v.href, tx("obreDeNou"), v.returns)}</div>` +
         (v.returns ? `<p class="nota">${tx("siTancada")}</p>` : "") +
         opcions(v.opcions, "anat") +
         (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "")

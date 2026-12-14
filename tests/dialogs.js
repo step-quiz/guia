@@ -157,12 +157,11 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       for (const k of ["app", "url", "returns"]) if (k in a) fail(`${id}: «${k}» belongs to the resource, not to the dialog`);
       if (!PURPOSES.has(a.purpose)) fail(`${id}: unknown purpose ${a.purpose}`);
       if (!(a.minutes > 0 && a.minutes <= 20)) fail(`${id}: minutes must be between 1 and 20`);
-      text(id + " label", a.label);
       // What Maryam announces must match: «uns N minuts» in the label = minutes.
-      // (the level test of chapter 0 says no length at all since page version 52: «Situació actual», David)
+      // (the level test of chapter 0 says no length at all since page version 52, and has no label since 54: David)
       const m = /uns (\d+) minuts/.exec(a.label || "");
-      if (n.sensAraNo && a.purpose === "check") { if (/\d/.test(a.label)) fail(`${id}: the level test's label says no number`); }
-      else if (!m || +m[1] !== a.minutes) fail(`${id}: the label must say «uns ${a.minutes} minuts»`);
+      if (n.sensAraNo && a.purpose === "check") { if ("label" in a) fail(`${id}: the level test's card has no label (page version 54)`); }
+      else if ((text(id + " label", a.label), !m || +m[1] !== a.minutes)) fail(`${id}: the label must say «uns ${a.minutes} minuts»`);
       // A result can only speak about the resource's skills or their prerequisites.
       const reach = closure(res.skills || []);
       for (const r of n.results || []) for (const s of Object.keys((r.effects || {}).ev || {}))

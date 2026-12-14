@@ -38,8 +38,8 @@ for (const r of R) {
   if ("minim" in r && !(r.returns && Number.isInteger(r.minim) && r.minim >= 1 && r.minim <= 20)) fail("«minim» must be 1–20, and only on a resource that returns");
   if (typeof r.verified !== "string" || !r.verified.trim()) fail("say in «verified» what was checked in the sibling's code");
   // the label the chapters' plan shows (page version 32): «uns N minuts» = minutes, as in the dialogs
-  // (the level test, role measure, says no length since page version 52: «Situació actual», David)
-  if (r.id.endsWith(".prova")) { if ("label" in r && /\d/.test(r.label)) fail("the level test's label says no number"); }
+  // (the level test, role measure, says no length since page version 52, and has no label since 54: David)
+  if (r.id.endsWith(".prova")) { if ("label" in r) fail("the level test's card has no label (page version 54)"); }
   else if ("label" in r && !(typeof r.label === "string" && new RegExp(r.minutes === 1 ? "· 1 minut$" : `uns ${r.minutes} minuts`).test(r.label))) fail(`the label must say «uns ${r.minutes} minuts» (or «1 minut»)`);
   // `tornada` (page version 53): no questions come back, only the student with «Torna a la Maryam» (resolucio.html)
   if ("tornada" in r && !(r.tornada === true && !r.returns && r.app === "operacions" && /\/resolucio\.html\?/.test(r.url))) fail("«tornada» is only for operacions' resolucio.html, which returns no questions");
@@ -69,7 +69,8 @@ for (const t of JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.jso
   }
   for (const id of usats) {
     if (!perId.has(id)) errors.push(`temes.json ${t.id}: unknown resource ${id}`);
-    else if (typeof perId.get(id).label !== "string") errors.push(`${id}: the chapters' plan can choose it, so it needs a «label»`);
+    // (the level test, the season's final chapter, has no label since page version 54: its card says only «D'acord»)
+    else if (typeof perId.get(id).label !== "string" && !id.endsWith(".prova")) errors.push(`${id}: the chapters' plan can choose it, so it needs a «label»`);
   }
   for (const l of t.nivells.filter((l) => l.prerequisit)) {
     if (!perId.has(l.prerequisit) || !perId.get(l.prerequisit).returns) errors.push(`temes.json ${t.id} level ${l.n}: a prerequisite must be an activity that returns`);

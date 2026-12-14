@@ -181,8 +181,7 @@
       "text": "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
       "activity": {
         "resource": "op.equacions.prova",
-        "label": "Situació actual",
-        "minutes": 8,
+                "minutes": 8,
         "purpose": "check"
       },
       "results": [

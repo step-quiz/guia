@@ -23,7 +23,8 @@ check("content/temes.json: cada nivell amb les seves activitats (el pla del cap�
       assert.ok(R.has(l.practica) && R.get(l.practica).returns && R.get(l.practica).label, `${t.id} ${l.n}: practica que torna, amb etiqueta`);
       if (l.resolucio) assert.ok(R.has(l.resolucio) && !R.get(l.resolucio).returns && R.get(l.resolucio).label, `${t.id} ${l.n}: resolucio sense tornada`);
     }
-    if (t.prova) assert.ok(R.has(t.prova) && R.get(t.prova).returns && R.get(t.prova).label, `${t.id}: prova`);
+    // the level test: no label since page version 54 (its card says only «D'acord»)
+    if (t.prova) assert.ok(R.has(t.prova) && R.get(t.prova).returns && !("label" in R.get(t.prova)), `${t.id}: prova`);
     for (const l of t.nivells.filter((l) => l.n > 0)) assert.ok(typeof l.nom === "string" && l.nom && !/nivell/i.test(l.nom), `${t.id} ${l.n}: un nom per a l'alumne, sense «nivell»`);
     if (t.consolida) assert.ok(R.has(t.consolida.recurs) && R.get(t.consolida.recurs).returns && R.get(t.consolida.recurs).label, `${t.id}: consolida`);
   }

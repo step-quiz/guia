@@ -141,7 +141,8 @@ with sync_playwright() as p:
     pg.goto(BASE + "#prova"); pg.wait_for_selector("#torn .opcio"); pg.wait_for_timeout(1000)
     pas = lambda sel: (pg.click(sel), pg.wait_for_timeout(2600))
     pas("#torn .opcio"); pas("#torn [data-acc=tria][data-i='0']"); pas("#torn [data-acc=tria][data-i='1']")
-    ok("final: la prova final", "Últim capítol" in pg.text_content("#missatge") and "prova=nivell" in pg.get_attribute("#torn [data-acc=obre]", "href"), pg.text_content("#torn .etiqueta"))
+    ok("final: la prova final", "Últim capítol" in pg.text_content("#missatge") and "prova=nivell" in pg.get_attribute("#torn [data-acc=obre]", "href"), pg.text_content("#torn")[:80])
+    ok("final: la targeta de la prova, sense rètol (versió 54)", pg.locator("#torn .etiqueta").count() == 0)
     with ctx.expect_page() as nova:
         pg.click("#torn [data-acc=obre]")
     nova.value.close(); pg.wait_for_timeout(2600)

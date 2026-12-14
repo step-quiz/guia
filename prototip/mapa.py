@@ -15,7 +15,7 @@ def graf():
     G = {}
     for k, n in D["nodes"].items():
         if n["type"] == "activity":
-            G[k] = {"t": "act", "x": n["text"], "act": {"l": n["activity"]["label"], "r": [[r["sim"], r["to"]] for r in n["results"]]}}
+            G[k] = {"t": "act", "x": n["text"], "act": {"l": n["activity"].get("label", ""), "r": [[r["sim"], r["to"]] for r in n["results"]]}}
         else:
             G[k] = {"t": n["type"], "x": n["text"], "o": [[o["text"], o["to"]] for o in n.get("options", [])]}
     return G

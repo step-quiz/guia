@@ -3,6 +3,20 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 54 (2026-12-14) — the level test, only the equations
+
+David: «hem de continuar simplificant la UI».
+
+- The level test's card has no label («Situació actual» gone; `op.equacions.prova` and `actZero` without `label`;
+  `screen.etiqueta` draws none; the plan's `label` is null, not the resource's id). Its card says only «D'acord».
+- operacions (`OPERACIONS-v54.zip`): `equacions.html?prova=nivell` opened by Maryam (`guia=<token>`) shows only
+  «Equació N», the equation and «Intents» (never red): no «Codi», no «Mira com es resol», no points, no «Sessió 1 de
+  1», no «Prova de nivell»; the last equation ends with «Ja està, gràcies!» and «Torna a la Maryam» at once, in a
+  neutral banner (no «Intents esgotats», no «Veure resultats», no final screen). And `resolucio.html` loads
+  `js/guia.js` only in guia mode (its static import of version 53 broke `tests/check-repo.js` §5 and §7).
+- Tests: `tests/dialogs.js`, `tests/resources.js`, `tests/temporada.mjs`, `tests/primer-dia.mjs`; browser
+  `escenaris.py` 99/99, `capitols.py` 57/57. operacions: `tests/navegador/prova-nivell.js` (16).
+
 ## Version 53 (2026-12-14) — fewer turns before the work, one button a card, the worked example comes back
 
 David, the same day (still «Maryam gets to work ASAP»). ARCHITECTURE §4.1 «The first day since page version 52»

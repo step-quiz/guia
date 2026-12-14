@@ -14,7 +14,7 @@
  * is kept); «nou» (a schema newer than this page, e.g. after a
  * deploy is rolled back) is not written over at all: `desa` refuses until the page knows that schema.
  */
-import { SCHEMA, nouModel } from "../engine/model.js?v=53";
+import { SCHEMA, nouModel } from "../engine/model.js?v=54";
 
 export const CLAU = "guia:v1";
 export const COPIA = CLAU + ":bak";

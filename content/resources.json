@@ -101,8 +101,7 @@
       "minutes": 8,
       "returns": true,
       "pausa": 4,
-      "verified": "js/equacions/prova-nivell.js: ?prova=nivell, the level test of chapter 0: 5 levels (ax = b; ax + b = c; x on both sides; parentheses; one denominator), equations per level = totaloperations / 5 (2 since page version 50 of guia, David 2026-12-14: shorter, for students with low self-esteem; 3 from 2026-12-13), stops at the first equation not well done, a level passes with all its equations well done; maxintents=2: two attempts per equation (David). Each question returns its `nivell`. The final screen shows no mark.",
-      "label": "Situació actual"
+      "verified": "js/equacions/prova-nivell.js: ?prova=nivell, the level test of chapter 0: 5 levels (ax = b; ax + b = c; x on both sides; parentheses; one denominator), equations per level = totaloperations / 5 (2 since page version 52 of guia, David 2026-12-14: shorter, for students with low self-esteem; 3 from 2026-12-13), stops at the first equation not well done, a level passes with all its equations well done; maxintents=2: two attempts per equation (David). Each question returns its `nivell`. The final screen shows no mark."
     },
     {
       "id": "op.enters",

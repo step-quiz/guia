@@ -1,6 +1,6 @@
 /**
  * tests/primer-dia.mjs — the first day since page version 52 (David, 2026-12-14): only chapter 0. The profile, the
- * level test («Situació actual», no «Ara no»), and then «Continuem ara?»: on to chapter 1's plan in the same session
+ * level test (no label since version 54, no «Ara no»), and then «Continuem ara?»: on to chapter 1's plan in the same session
  * (the chapters' dialog) or the end. Every path is walked; none reaches the old diagnosis (gone), and the season is
  * always of 6 sessions (S1: the length is in the menu).
  * ÚS: node tests/primer-dia.mjs (també des de tests/run-all.js)
@@ -25,7 +25,7 @@ const q = (bona, nivell) => ({ encert: bona, intents: 1, ajuda: false, errors: [
 // the level test: 2 equations a level (page version 52), up to level k passed
 const prova = (k) => ({ font: "web", preguntes: Array.from({ length: Math.min(2 * k + 1, 10) }, (_, i) => q(i < 2 * k, Math.floor(i / 2) + 1)), durada: 300, visible: 290, pauses: [] });
 
-// 1. The test: «Situació actual», David's words, no «Ara no», two attempts
+// 1. The test: no label (version 54), David's words, no «Ara no», two attempts
 const r = R.get(eq.prova);
 assert.ok(/[?&]maxintents=2(&|$)/.test(r.url) && /[?&]totaloperations=10(&|$)/.test(r.url), r.url);
 let m = C.inicia(D, nouModel(), ctx);
@@ -34,7 +34,7 @@ let m = C.inicia(D, nouModel(), ctx);
 for (const i of [0, 0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un professor, calculadora
 assert.deepEqual([m.convo.path.includes("triaTema"), m.temporada && m.temporada.tema], [true, "equacions"], "el tema únic, sense preguntar-lo");
 const it = C.torn(D, R, m, temes);
-assert.deepEqual([it.node, it.label, it.sensAraNo, it.text], ["actZero", "Situació actual", true, "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar."]);
+assert.deepEqual([it.node, it.label, it.sensAraNo, it.text], ["actZero", undefined, true, "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar."]);
 // 2. After it: «Continuem ara?»; «Sí, continuem» goes on in the chapters' dialog, the same session, 6 sessions
 const zero = C.retorn(D, R, C.obre(D, R, m, "ABCD2345"), prova(3), ctx);
 assert.equal(zero.convo.node, "seguim");
