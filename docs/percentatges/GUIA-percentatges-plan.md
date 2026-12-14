@@ -9,6 +9,24 @@ its own skill `pct.centesimes` (with `pct.concepte` it would end at once for a s
 step holds for the whole of chapter 1's day. The code is ground truth: where this plan and the code disagree, re-check
 the code and tell David.
 
+**David's decisions of 2026-12-14, evening (after his own page version 61 landed on `main`: the audit «Maryam i els
+cinc Aran», `docs/FASE2-GENER.md`).** They override the rest of this file where they disagree.
+- The block A commit on branch `claude/vigilant-maxwell-mwc0e2` (a3c8d52, numbered 61) was built on version 60 and is
+  **not** on `main`; its `GUIA-v61.zip` must never be uploaded (it would undo `main`'s version 61).
+- Order: the other session delivers version 62 (B1, E2, E4) first; then block A is rebuilt on top of it as
+  **version 63** (re-apply this branch's diff by hand, re-run every test, re-bump). Check then: E2 sets
+  `PER_NIVELL_PROVA = 3` for the equations (percentatges keeps `provaEscala.perPas = 1`); E2.1 (the test only once per
+  topic) and B1 («tema acabat», which offers the second topic) touch the same code as `repeteixDarrer` and the
+  `final` step.
+- C3's «up to 4 step-by-step questions if the test does not come back» is **dropped**: as for Equacions since P5,
+  the level test cannot be skipped and has no student-reported result.
+- `OPERACIONS-percentatges.zip` may be uploaded now (independent of guia). The other session's operacions ZIP for E2
+  must be built from operacions `main` after it: both touch `README.md`, `PROJECTS-TECHNICAL-REFERENCE.md` and
+  `tests/run-all.js`.
+- The texts' review artifact «Maryam · Textos de Percentatges», https://claude.ai/artifact/Man7WCvAw2aoAy2YrEFsKU,
+  slug `a6ae1e73-5b88-4690-9337-cdbd3e894f17` (93 sentences; db `canvis/<clau>` {clau, grup, original, nou, quan},
+  `comentaris/<grup>`, `replica/<clau>`) stays separate from «Totes les frases de la Maryam».
+
 Sources of the decisions:
 - David's artifact «Maryam · Estratègia de Percentatges». He could not export it, so its conclusions are the ids
   A1–E1 below.
