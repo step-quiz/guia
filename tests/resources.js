@@ -41,6 +41,8 @@ for (const r of R) {
   // (the level test, role measure, says no length since page version 52, and has no label since 54: David)
   if (r.id.endsWith(".prova")) { if ("label" in r) fail("the level test's card has no label (page version 54)"); }
   else if ("label" in r && !(typeof r.label === "string" && new RegExp(r.minutes === 1 ? "· 1 minut$" : `uns ${r.minutes} minuts`).test(r.label))) fail(`the label must say «uns ${r.minutes} minuts» (or «1 minut»)`);
+  // Maryam's equations always with 2 attempts (page version 56, David): «bé» is at the 1st or 2nd attempt
+  if (r.app === "operacions" && /\/equacions\.html\?/.test(r.url) && !/[?&]maxintents=2(&|$)/.test(r.url)) fail("equacions.html is opened with maxintents=2");
   // `tornada` (page version 53): no questions come back, only the student with «Torna a la Maryam» (resolucio.html)
   if ("tornada" in r && !(r.tornada === true && !r.returns && r.app === "operacions" && /\/resolucio\.html\?/.test(r.url))) fail("«tornada» is only for operacions' resolucio.html, which returns no questions");
   // what its result must say it is (`act`, audit v39 D3; js/io/retorn.js, accepta): the page of operacions, the

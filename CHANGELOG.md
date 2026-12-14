@@ -3,6 +3,14 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 56 (2026-12-14) — the equation sets with 2 attempts
+
+- Every `equacions.html` set Maryam opens carries `maxintents=2` (David: «el nombre d'intents ha de ser 2»; «bé» is
+  already the 1st or 2nd attempt); `tests/resources.js` checks it.
+- operacions (`OPERACIONS-v57.zip`): those sets show neither «Codi», nor «Mira com es resol una equació com aquesta»,
+  nor «Sessió 1 de 1», and «Intents» is not red. (`OPERACIONS-v56.zip`, the same day, was the calmer worked example:
+  no detail buttons, «Torna a la Maryam» 0.5 s after the last animation, the first-time introduction; no guia change.)
+
 ## Version 55 (2026-12-14) — straight from the test to work; every Maryam set ends with «Torna a la Maryam»
 
 - **No «Continuem ara?»** (David: the student must not be offered «Ho deixem per avui»): after the level test the
