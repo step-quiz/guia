@@ -8,7 +8,16 @@ Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` s
 https://claude.ai/artifact/KGvKgKbHYEEGnRg6ybeNqr, slug `93fd8367-a925-4ed6-9592-1528ac4e14ad`, db `respostes/<id>`
 {decisio, comentari, quan} by David, `replica/<id>` {text} by Claude). **Read `docs/FASE2-GENER.md`**: what is done,
 the next delivery (version 62: B1, E2, E4, with David's decisions), the pilot (E6) and phase 2 for the end of January.
-Simulator of that audit: `tools/aran/` (README there). New texts to approve: B2 `malament`, B3 `alumne` texts,
+**Every student-facing sentence (393, page version 61) is in the review artifact «Totes les frases de la Maryam»**,
+https://claude.ai/artifact/5ihaT3fmKJi22jLomtF67E, slug `26370e34-e836-4d78-861e-64784c7669fd`: numbered, edited in
+place; db `canvis/<id>` {clau, grup, original, nou, quan}, only for changed sentences (no doc = David accepts it as it
+is). `clau` says where the text lives: `<dialog>:<node>.text|simple|alumne|senseNovetats|simpleSenseNovetats`,
+`<dialog>:<node>.o<i>.text|simple|tomorrow` (option i, from 0), `<dialog>:<node>.r<i>.sim`,
+`<dialog>:defaults.<k>.tomorrow`, `T.<key>` (`js/voice/templates.ca.js`; `T.vigia`, `T.antic`, `T.senseJs` also in
+`index.html`), `E.<CODE>.missatge|alumne` (`content/errors.json`), `tema.<id>.paraules.<k>`, `tema.<id>.nivell<n>.nom|pregunta`,
+`tema.<id>.prerequisits.<res>`, `tema.<id>.acompanya.nom`, `R.<id>.label` (`content/resources.json`). On «Revisa
+artifact»: apply each `nou` verbatim, rebuild the mock (`python3 prototip/construeix.py`), bump, test, ZIP. It
+replaces the older text artifacts below. Simulator of that audit: `tools/aran/` (README there). New texts to approve: B2 `malament`, B3 `alumne` texts,
 `T.esperaAviat`, `T.esperaProva`, `T.repteDemana`, `T.repteFet`, `T.repteNo`, B5 `reinici` (text and `simple`).
 
 
