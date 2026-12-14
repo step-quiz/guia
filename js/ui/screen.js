@@ -13,10 +13,10 @@
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=52";
-import { T } from "../voice/templates.ca.js?v=52";
-import { ESTETIQUES } from "./estetiques.js?v=52";
-import { TIPUS } from "../engine/exits.js?v=52";
+import { esc, html, omple } from "../voice/narrator.js?v=53";
+import { T } from "../voice/templates.ca.js?v=53";
+import { ESTETIQUES } from "./estetiques.js?v=53";
+import { TIPUS } from "../engine/exits.js?v=53";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -40,10 +40,6 @@ const missatge = (contingut, abans = "") =>
 const opcions = (llista, acc) =>
   `<div class="opcions">${llista.map((o, i) => (o.apart ? '<hr class="apart">' : "") + boto(acc, html(o.text), { i })).join("")}</div>`;
 
-const enllacos = (...items) => {
-  const fets = items.filter(Boolean);
-  return fets.length ? `<p class="enllacos">${fets.join("")}</p>` : "";
-};
 // «Enrere» as an icon before the question (page version 52, David): a circle with ◀◀; its name for screen readers
 const ICONA_ENRERE =
   '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11.6 8.2v7.6L6.4 12zM17.6 8.2v7.6L12.4 12z" fill="currentColor"/></svg>';
@@ -119,8 +115,9 @@ export function vistaHTML(v) {
       return (
         missatge(html(v.text), enrere(v)) +
         `<div class="activitat"><p class="etiqueta">${esc(v.label)}</p>` +
-        // no «Ara no» where the activity cannot be left (page version 52: the level test, chapter 0)
-        `<div class="fila">${obre("obre", v.href, tx("somHi"), v.returns)}${v.sensAraNo ? "" : boto("araNo", tx("araNo"))}</div></div>`
+        // one button only since page version 53 (David: «massa opcions per dir que ara no»): «D'acord», no «Ara no»
+        // on any card (the engine keeps `rebutja` and the dialogs' «Ara no» paths, now unused by the screen)
+        `<div class="fila">${obre("obre", v.href, tx("somHi"), v.returns)}</div></div>`
       );
     case "espera":
       return (
@@ -158,8 +155,9 @@ export function vistaHTML(v) {
             (v.dema ? "<br>" + tx("quedat", { dema: v.dema }) : "") +
             (v.capitol ? "" : "<br>" + tx("aprenent"))
         ) +
-        `<div class="opcions">${boto("comencem", tx("comencem"))}</div>` +
-        enllacos(boto("deNou", tx("noSocJo"), { cls: "enllac" }))
+        // no «No sóc jo: vull començar de zero» since page version 53 (David: «si això li passa a algun alumne, ja
+        // l'ajudaré jo personalment»); «Començar de nou» is still in the menu
+        `<div class="opcions">${boto("comencem", tx("comencem"))}</div>`
       );
     case "altra":
       return (

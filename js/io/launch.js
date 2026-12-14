@@ -37,7 +37,8 @@ export function mirall(url, host) {
  */
 export function adreca(resource, tk, host = "") {
   const url = mirall(resource.url, host);
-  if (!resource.returns) return url;
+  // also a resource that only brings the student back (`tornada`, page version 53: «Mira com es resol»)
+  if (!resource.returns && !resource.tornada) return url;
   const i = url.indexOf("#");
   const base = i < 0 ? url : url.slice(0, i);
   const hash = i < 0 ? "" : url.slice(i);

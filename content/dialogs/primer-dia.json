@@ -2,7 +2,7 @@
   "id": "primer-dia",
   "title": "El primer dia amb la Maryam",
   "start": "inici",
-  "startSeason": "temporada",
+  "startSeason": "actZero",
   "startNewYear": "cursNou",
   "startNoSeason": "curs",
   "skills": [
@@ -166,25 +166,15 @@
       "options": [
         {
           "text": "Equacions",
-          "to": "temporada",
+          "to": "actZero",
           "effects": {
             "temporada": {
               "comenca": "equacions"
             }
           }
         }
-      ]
-    },
-    "temporada": {
-      "type": "say",
-      "text": "Ho farem com en una sèrie: aquesta és la teva \\btemporada {temporada}\\b, i cada sessió serà un capítol.",
-      "simple": "Treballarem les equacions durant unes quantes sessions.",
-      "options": [
-        {
-          "text": "D'acord",
-          "to": "actZero"
-        }
-      ]
+      ],
+      "saltaSiUna": true
     },
     "actZero": {
       "type": "activity",

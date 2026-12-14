@@ -458,6 +458,11 @@ diagnosis («Quan veus una equació com 3x − 4 = x + 6…», z6 and the rest; 
 the word problems come later, D3). The old dialog is kept as `tests/fixtures/primer-dia-v51.json` for the engine's
 whole-path walk (`tests/engine.js`); `tests/primer-dia.mjs` walks the new one (540 paths).
 
+**Version 53** (David, the same day): «Quin tema vols millorar?» has `saltaSiUna` (a turn with one answer only is not
+asked: `ves` takes it), the season's turn is gone (`startSeason` = `actZero`), and the end screen of the season's
+first day says what the series is (`serieSerie` «Ho farem com en una sèrie: avui ha començat la teva temporada {n}, de
+{de} capítols. Cada sessió serà un capítol.», `serieSimple`; js/app.js, by `temporada.zero.day`).
+
 **What goes with the topic (D2, version 52).** A topic may give `acompanya`: a skill practised beside its ladder
 (Equacions: the algebraic language, `alg.traduir`, `op.llenguatge-algebraic`, its review `…repas`). At the start of
 chapter 2, and then every `PRIORITAT_CADA` = 4 chapters while it is not mastered, the chapter asks «Aquests dies, què
@@ -978,12 +983,20 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   student can do: buttons for the options (an `apart` option below a dashed rule), an activity card, the code.
   «Enrere» undoes the last step of this visit: since page version 52 an icon (a circle with ◀◀, `.enrere-icona`,
   named «Enrere» for screen readers) always just before the question, left of Maryam's words (`screen.missatge`).
-  The licence line at the bottom is plain text, a little smaller, no pill (version 52).
+  The licence line at the bottom is plain text, a little smaller, no pill (version 52). Since version 53 an activity
+  card has one button, «D'acord» (the link), and no «Ara no»; «Hola de nou!» has no «No sóc jo».
+- **A worked example comes back** (version 53): a resource with `tornada: true` (operacions' `resolucio.html`, `act:
+  "resolucio"`) gets `guia=<token>` like one that returns (`launch.adreca`) but sends no questions; the page shows one
+  example and «Torna a la Maryam» at its last step; `conversation.retorn` takes that return as `{ answer: "fet" }` with
+  its real minutes. The waiting view says «prem «Torna a la Maryam»» and offers the dialog's own answers («Ja ho he
+  vist», «No ho he pogut veure») for a tab already closed.
 - **The menu since page version 50** (David, 2026-12-13): ☰ is in the header, left of «Mates PRO», where the day's
   icon was (that icon is commented out in `index.html` and `js/app.js`); there is no «Menú» button. Groups «Dades»
   («El meu codi», «Carregar un codi», «Començar de nou», and since version 52 «Sessions de la temporada» 6 · 9 · 12:
   the season's length, 6 by default, off before the level test and never below the chapters done, `ACCIONS.sessions`,
-  `menu.pintaSessions`; «Els meus èxits» left the menu in version 52, the end screen still offers them) and «Aparença» («Color», «Avatar», and the
+  `menu.pintaSessions`; since version 53 its name follows «Sèries» and the topic's `titol`: «Nombre d'episodis de la
+  temporada «Equacions»» / «Nombre de sessions per millorar «Equacions»», and with no topic yet «Nombre d'episodis per
+  temporada» / «Nombre de sessions»; «Els meus èxits» left the menu in version 52, the end screen still offers them) and «Aparença» («Color», «Avatar», and the
   switch «Sèries»: on, the series' words; off, the plain ones; `role="switch"`). «Carregar un codi» is always there,
   so the conversation no longer offers «Ja he parlat amb la Maryam en un altre ordinador». A click anywhere outside
   the menu folds it, and the click still does what it was for. On phones the open menu comes down from the top, over

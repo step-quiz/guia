@@ -325,10 +325,12 @@
         "alg.eq1.dos-passos"
       ],
       "role": "explain",
-      "minutes": 3,
+      "minutes": 1,
       "returns": false,
-      "label": "Mira com es resol · uns 3 minuts",
-      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=1 = «La x en un costat»: an equation of that level solved step by step, like the teacher at the board. No return."
+      "label": "Mira com es resol · 1 minut",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=1 = «La x en un costat»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
+      "tornada": true,
+      "act": "resolucio"
     },
     {
       "id": "op.resolucio.equacions2",
@@ -338,10 +340,12 @@
         "alg.eq1.dos-membres"
       ],
       "role": "explain",
-      "minutes": 3,
+      "minutes": 2,
       "returns": false,
-      "label": "Mira com es resol · uns 3 minuts",
-      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=2 = «La x als dos costats»: an equation of that level solved step by step, like the teacher at the board. No return."
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=2 = «La x als dos costats»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
+      "tornada": true,
+      "act": "resolucio"
     },
     {
       "id": "op.resolucio.equacions3",
@@ -351,10 +355,12 @@
         "alg.eq1.parentesis"
       ],
       "role": "explain",
-      "minutes": 3,
+      "minutes": 2,
       "returns": false,
-      "label": "Mira com es resol · uns 3 minuts",
-      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=3 = «Amb parèntesis»: an equation of that level solved step by step, like the teacher at the board. No return."
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=3 = «Amb parèntesis»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
+      "tornada": true,
+      "act": "resolucio"
     },
     {
       "id": "op.resolucio.equacions4",
@@ -364,10 +370,12 @@
         "alg.eq1.denominadors"
       ],
       "role": "explain",
-      "minutes": 3,
+      "minutes": 2,
       "returns": false,
-      "label": "Mira com es resol · uns 3 minuts",
-      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=4 = «Amb un denominador»: an equation of that level solved step by step, like the teacher at the board. No return."
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=4 = «Amb un denominador»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
+      "tornada": true,
+      "act": "resolucio"
     }
   ]
 }

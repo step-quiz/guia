@@ -1,7 +1,8 @@
 """The menu (page version 50, David 2026-12-13): ☰ left of «Mates PRO» folds and unfolds everything (no «Menú»
 button, no day icon); «Dades» with «Carregar un codi»; «Sèries» is an on/off switch; Color and Avatar one at a time;
 Escape; an item of «Dades» folds the menu; a click anywhere outside folds it too, and still does what it was for.
-Page version 52: no «Els meus èxits»; «Sessions de la temporada» 6/9/12 under «Dades», off before the level test."""
+Page version 52: no «Els meus èxits»; the season's length 6/9/12 under «Dades», off before the level test; its name
+follows «Sèries» and the topic since version 53."""
 import json, os
 os.makedirs(os.environ.get("CAPTURES", "/tmp/guia-captures/"), exist_ok=True)
 from playwright.sync_api import sync_playwright
@@ -23,10 +24,13 @@ with sync_playwright() as p:
     ok("les opcions", [t.strip() for t in pg.locator("#menu .fila > button").all_text_contents()] == ["El meu codi", "Carregar un codi", "Començar de nou", "Color", "✦Avatar", "Sèries"],
        str([t.strip() for t in pg.locator("#menu .fila > button").all_text_contents()]))
     ses = pg.locator("#menu [data-acc=sessions]")
-    ok("«Sessions de la temporada»: 6, 9, 12, apagades abans de la prova", pg.text_content("#g-sessions") == "Sessions de la temporada"
+    ok("«Nombre d'episodis per temporada» (sense tema encara): 6, 9, 12, apagades abans de la prova", pg.text_content("#g-sessions") == "Nombre d'episodis per temporada"
        and ses.all_text_contents() == ["6", "9", "12"] and all(ses.nth(i).is_disabled() for i in range(3)), str(ses.all_text_contents()))
     ok("cap «Els meus èxits» al menú", pg.locator("#menu [data-acc=exits]").count() == 0)
     sw = "[data-acc=series]"
+    pg.click(sw); pg.wait_for_timeout(100)
+    ok("«Sèries» apagat, sense tema: «Nombre de sessions»", pg.text_content("#g-sessions") == "Nombre de sessions", pg.text_content("#g-sessions"))
+    pg.click(sw); pg.wait_for_timeout(100)
     ok("«Sèries» és un interruptor, encès", pg.get_attribute(sw, "role") == "switch" and pg.get_attribute(sw, "aria-checked") == "true")
     pg.locator("#menu").screenshot(path=SH + "menu-obert.png")
     pg.click(sw); pg.wait_for_timeout(100)
@@ -60,6 +64,10 @@ with sync_playwright() as p:
     pg.reload(); pg.wait_for_selector("#missatge"); pg.click("[data-acc=menu]"); pg.wait_for_timeout(50)
     ok("amb 7 capítols fets: el 6 apagat, el 9 i el 12 no", ses.nth(0).is_disabled() and not ses.nth(1).is_disabled() and not ses.nth(2).is_disabled())
     ok("el 6, marcat", ses.nth(0).get_attribute("aria-pressed") == "true")
+    ok("amb el tema: «Nombre d'episodis de la temporada «Equacions»»", pg.text_content("#g-sessions") == "Nombre d'episodis de la temporada «Equacions»", pg.text_content("#g-sessions"))
+    pg.click(sw); pg.wait_for_timeout(100)
+    ok("«Sèries» apagat: «Nombre de sessions per millorar «Equacions»»", pg.text_content("#g-sessions") == "Nombre de sessions per millorar «Equacions»", pg.text_content("#g-sessions"))
+    pg.click(sw); pg.wait_for_timeout(100)
     pg.locator("#menu").screenshot(path=SH + "menu-sessions.png")
     ses.nth(1).click(); pg.wait_for_timeout(80)
     ok("9: desat, marcat, i el menú es queda obert", json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["temporada"]["capitols"] == 9

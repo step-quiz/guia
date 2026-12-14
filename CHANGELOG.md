@@ -3,6 +3,30 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 53 (2026-12-14) — fewer turns before the work, one button a card, the worked example comes back
+
+David, the same day (still «Maryam gets to work ASAP»). ARCHITECTURE §4.1 «The first day since page version 52»
+(version 53 paragraph), §7.4, §12.
+
+- **First day**: «Quin tema vols millorar?» is not asked while it has one answer (node flag `saltaSiUna`: the one
+  answer is taken; with «Percentatges» the turn comes back by itself); the season's turn («Ho farem com en una
+  sèrie…») is gone: the end screen of the season's first day says it (`serieSerie`/`serieSimple`, js/app.js), and
+  `startSeason` is the level test.
+- **«Hola de nou!»** without «No sóc jo: vull començar de zero» (David helps that student himself; «Començar de nou»
+  is in the menu).
+- **The cards**: one button, «D'acord» (was «Som-hi»); no «Ara no» on any card (the engine keeps `rebutja`).
+- **The menu's length row** says «Nombre d'episodis de la temporada «Equacions»» (Sèries on) or «Nombre de sessions
+  per millorar «Equacions»» (off); with no topic yet «Nombre d'episodis per temporada» / «Nombre de sessions»
+  (`menu.pintaSessions`, the topic's `titol`). The «Sèries» switch also says the end screen and «Hola de nou!» again.
+- **«Mira com es resol» comes back** (`tornada: true`, `act: "resolucio"` on `op.resolucio.*`): its link carries
+  `guia=<token>`; operacions' `resolucio.html` then shows one example without the level or the other buttons and,
+  at its last step, «Torna a la Maryam» (`OPERACIONS-v53.zip`). Coming back is «Ja ho he vist» with the real minutes
+  (`conversation.retorn`); the waiting view says «prem «Torna a la Maryam»» and keeps «Ja ho he vist» / «No ho he
+  pogut veure» for a closed tab. Minutes by level (David): 1 at levels 1–2, 2 at 3–5.
+- Tests: `tests/primer-dia.mjs` (the topic taken, `tornada`), `tests/resources.js` («1 minut», `tornada`),
+  `tests/ui.js`, `tests/capitols.mjs`; browser `escenaris.py` 99/99, `capitols.py` 56/56, `paraules.py` 7/7,
+  `menu.py` 27/27. operacions: `tests/navegador/prova-resolucio-guia.js` (9).
+
 ## Version 52 (2026-12-14) — Maryam gets to work at once (review «Mates-PRO · Versió 52»)
 
 David's principle: «that Maryam gets to work ASAP with the student, so that she doesn't lose his/her attention and

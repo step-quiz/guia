@@ -34,7 +34,7 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=52";
+import { aplica, copia, skill } from "./model.js?v=53";
 import {
   aLAtzar,
   aturada,
@@ -65,7 +65,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=52";
+} from "./temporada.js?v=53";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -280,6 +280,9 @@ function ves(D, model, to, ctx, fix) {
   m.convo.node = to;
   m.convo.path.push(to);
   if (D.nodes[to].type === "end" && m.avui) return acabaSessio(D, m, ctx);
+  // a turn with one answer only (`saltaSiUna`, page version 53, David: «Quin tema vols millorar?» while there is only
+  // one topic) is not asked: its one answer is taken, and the turn comes back by itself with a second answer
+  if (D.nodes[to].saltaSiUna && (D.nodes[to].options || []).length === 1) return tria(D, m, 0, ctx);
   return m;
 }
 
@@ -595,6 +598,12 @@ export function retorn(D, R, model, res, ctx) {
   if (!a) throw new Error("conversa: aquest torn no és una activitat");
   const id = model.convo.node;
   const recurs = (R && R.get(a.resource)) || {};
+  // a resource that only brings the student back (`tornada`, page version 53: «Mira com es resol» with «Torna a la
+  // Maryam» at its last step) sends no questions: coming back is «Ja ho he vist», with the minutes it really took
+  if (recurs.tornada && Array.isArray(res.preguntes) && !res.preguntes.length) {
+    const { preguntes, ...resta } = res;
+    res = { ...resta, answer: "fet" };
+  }
   const m = copia(model);
   m.pending = null;
   if (m.avui) {

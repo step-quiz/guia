@@ -2,10 +2,10 @@
  * js/ui/progres.js — the header's progress bar and chapter line. What they show
  * comes in as arguments; they read no state of their own.
  */
-import { T } from "../voice/templates.ca.js?v=52";
-import { posaVars } from "../voice/narrator.js?v=52";
-import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=52";
-import { minutsSessio } from "../engine/temps.js?v=52";
+import { T } from "../voice/templates.ca.js?v=53";
+import { posaVars } from "../voice/narrator.js?v=53";
+import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=53";
+import { minutsSessio } from "../engine/temps.js?v=53";
 
 /**
  * The session's progress bar, top right: it fills with today's active minutes (Maryam's

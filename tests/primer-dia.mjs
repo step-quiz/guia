@@ -9,6 +9,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import * as C from "../js/engine/conversation.js";
 import { nouModel } from "../js/engine/model.js";
+import { adreca } from "../js/io/launch.js";
 
 const llegeix = (f) => JSON.parse(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"));
 const D = llegeix("content/dialogs/primer-dia.json");
@@ -28,9 +29,10 @@ const prova = (k) => ({ font: "web", preguntes: Array.from({ length: Math.min(2 
 const r = R.get(eq.prova);
 assert.ok(/[?&]maxintents=2(&|$)/.test(r.url) && /[?&]totaloperations=10(&|$)/.test(r.url), r.url);
 let m = C.inicia(D, nouModel(), ctx);
-for (const i of [0, 0, 0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un professor, calculadora, Equacions
-assert.equal(C.torn(D, R, m, temes).node, "temporada");
-m = C.tria(D, m, 0, ctx);
+// since version 53 «Quin tema vols millorar?» is skipped while it has one answer, and the season's turn is gone (the
+// series is said on the first day's end screen, js/app.js)
+for (const i of [0, 0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un professor, calculadora
+assert.deepEqual([m.convo.path.includes("triaTema"), m.temporada && m.temporada.tema], [true, "equacions"], "el tema únic, sense preguntar-lo");
 const it = C.torn(D, R, m, temes);
 assert.deepEqual([it.node, it.label, it.sensAraNo, it.text], ["actZero", "Situació actual", true, "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar."]);
 // 2. After it: «Continuem ara?»; «Sí, continuem» goes on in the chapters' dialog, the same session, 6 sessions
@@ -43,6 +45,13 @@ s = C.tria(DC, s, 0, ctx); // 15 minutes
 const pla = C.torn(DC, R, s, temes);
 assert.deepEqual([pla.node, pla.resource], ["veure", eq.nivells.find((l) => l.n === 4).resolucio], "el capítol 1 comença al nivell 4, amb «Mira com es resol»");
 assert.equal(C.triaDialeg(DS, s, DIA), DC, "i des d'ara, els capítols");
+// «Mira com es resol» comes back with «Torna a la Maryam» since version 53 (`tornada`): no questions; it is «Ja ho
+// he vist», with the minutes it really took; its link carries the token; 1 minute at levels 1–2, 2 at 3–5
+const rv = R.get(pla.resource);
+assert.deepEqual([rv.tornada, rv.returns, /[?&]guia=ABCD2346$/.test(adreca(rv, "ABCD2346"))], [true, false, true]);
+assert.deepEqual([R.get("op.resolucio.equacions1").label, R.get("op.resolucio.equacions2").label], ["Mira com es resol · 1 minut", "Mira com es resol · uns 2 minuts"]);
+const web = C.retorn(DC, R, C.obre(DC, R, s, "ABCD2346"), { font: "web", app: "operacions", act: "resolucio", durada: 70, visible: 65, pauses: [], preguntes: [] }, ctx);
+assert.deepEqual([web.convo.node, web.avui.usats, web.avui.done.at(-1).answer, "preguntes" in web.avui.done.at(-1)], ["practica", 2, "fet", false]);
 // with 15 minutes the level test is not the day's one set: after «Mira com es resol», the set of the level
 s = C.retorn(DC, R, C.obre(DC, R, s, "ABCD2346"), { answer: "fet" }, ctx);
 assert.deepEqual([C.torn(DC, R, s, temes).node, s.avui.desDe], ["practica", 1], "la prova del capítol 0 no gasta la tanda");
@@ -50,7 +59,7 @@ assert.deepEqual([C.torn(DC, R, s, temes).node, s.avui.desDe], ["practica", 1], 
 const f = C.tria(D, zero, 1, ctx);
 assert.deepEqual([f.convo.node, f.temporada.capitols, f.dema], ["tancament", 6, "el primer capítol de la teva temporada"]);
 // 4. Every path of the first day: it ends or goes on in the chapters; no old diagnosis node is left
-const vells = ["tema", "eq", "z6", "durada", "unpas", "prob", "lletres", "temps"];
+const vells = ["tema", "eq", "z6", "durada", "unpas", "prob", "lletres", "temps", "temporada"];
 for (const v of vells) assert.ok(!D.nodes[v], `${v} ja no hi és`);
 let camins = 0;
 function camina(x, pas) {

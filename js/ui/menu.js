@@ -2,15 +2,18 @@
  * js/ui/menu.js — the menu: «Color», «Avatar», the «Sèries» switch (☰ in the header since page version 50).
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
-import { T } from "../voice/templates.ca.js?v=52";
-import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=52";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=52";
+import { T } from "../voice/templates.ca.js?v=53";
+import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=53";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=53";
+import { posaVars } from "../voice/narrator.js?v=53";
 
 let vocab = () => null;
 let temporada = () => null;
-export const connecta = (f, g) => {
+let titolTema = () => null;
+export const connecta = (f, g, h) => {
   vocab = f;
   if (g) temporada = g;
+  if (h) titolTema = h;
 };
 
 /**
@@ -20,6 +23,12 @@ export const connecta = (f, g) => {
 export const SESSIONS = [6, 9, 12];
 export function pintaSessions() {
   const t = temporada();
+  // its name follows «Sèries» and the season's topic (page version 53, David): «Nombre d'episodis de la temporada
+  // «Equacions»» / «Nombre de sessions per millorar «Equacions»»; with no topic yet, without it
+  const nom = document.getElementById("g-sessions");
+  const tema = titolTema();
+  const k = (vocab() === "simple" ? "sessionsSimple" : "sessionsSerie") + (tema ? "" : "Sense");
+  if (nom) nom.textContent = posaVars(T[k], { tema });
   for (const b of document.querySelectorAll("[data-acc=sessions]")) {
     const n = SESSIONS[Number(b.dataset.i)];
     b.setAttribute("aria-pressed", String(!!(t && t.capitols === n)));

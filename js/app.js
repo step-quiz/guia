@@ -15,16 +15,16 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=52";
-import * as C from "./engine/conversation.js?v=52";
-import { creaStore } from "./io/store.js?v=52";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=52";
-import { adreca, token } from "./io/launch.js?v=52";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=52";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=52";
-import { vistaHTML } from "./ui/screen.js?v=52";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=52";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=52";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=53";
+import * as C from "./engine/conversation.js?v=53";
+import { creaStore } from "./io/store.js?v=53";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=53";
+import { adreca, token } from "./io/launch.js?v=53";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=53";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=53";
+import { vistaHTML } from "./ui/screen.js?v=53";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=53";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=53";
 import {
   LS,
   VOCABS,
@@ -36,17 +36,17 @@ import {
   pintaSessions,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=52";
-import { pintaProgres } from "./ui/progres.js?v=52"; // pintaCapitol: out since page version 52
-import { imant, vigila } from "./ui/imant.js?v=52";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=52";
-import { exits } from "./engine/exits.js?v=52";
-import { cursEscolarDe } from "./engine/dies.js?v=52";
-import { DURADES, durada } from "./engine/temporada.js?v=52";
-import { festa } from "./ui/festa.js?v=52";
-import { T } from "./voice/templates.ca.js?v=52";
-import { omple, posaVars } from "./voice/narrator.js?v=52";
-import { BETA, VERSIO } from "./versio.js?v=52";
+} from "./ui/menu.js?v=53";
+import { pintaProgres } from "./ui/progres.js?v=53"; // pintaCapitol: out since page version 52
+import { imant, vigila } from "./ui/imant.js?v=53";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=53";
+import { exits } from "./engine/exits.js?v=53";
+import { cursEscolarDe } from "./engine/dies.js?v=53";
+import { DURADES, durada } from "./engine/temporada.js?v=53";
+import { festa } from "./ui/festa.js?v=53";
+import { T } from "./voice/templates.ca.js?v=53";
+import { omple, posaVars } from "./voice/narrator.js?v=53";
+import { BETA, VERSIO } from "./versio.js?v=53";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -265,6 +265,10 @@ function actual(reintent = false) {
     return actual(true);
   }
 }
+// a resource whose page has «Torna a la Maryam»: one that returns questions, or only the student (`tornada`, page
+// version 53: «Mira com es resol»): the waiting view's wording and note, and the link's opener
+const tornaAMaryam = (r) => r.returns || r.tornada === true;
+
 function vistaDe() {
   // a conversation that no dialog of this version knows (a code from elsewhere): a new model, never changed in place
   if (model.convo && !(DS[model.convo.dialog] && DS[model.convo.dialog].nodes[model.convo.node]))
@@ -292,6 +296,12 @@ function vistaDe() {
       // What the session was in the season: a new chapter (and its little animation, once, right
       // after it ends: not after a reload later on), the director's cut of today's chapter, or not a chapter yet.
       const cap = model.avui.capitol;
+      // the end of a season's first day (chapter 0, page version 53): the series is said here, not before the test
+      const t = model.temporada;
+      if (!cap && t && t.capitols && t.zero && t.zero.day === model.avui.day) {
+        const s = posaVars(T[model.vocab === "simple" ? "serieSimple" : "serieSerie"], { n: t.n, de: t.capitols });
+        return { tipus: "final", text: `${s}\n${it.text}` };
+      }
       if (!cap) return { tipus: "final", text: it.text };
       const k =
         { nou: "fetNou", tall: "fetTall", no: "fetNo" }[cap.estat] + (model.vocab === "simple" ? "Simple" : "Serie");
@@ -309,7 +319,7 @@ function vistaDe() {
         tipus: "espera",
         label: it.label,
         href: adreca(r, model.pending.token, location.hostname),
-        returns: r.returns,
+        returns: tornaAMaryam(r),
         opcions: r.returns ? ANAT.map((a) => ({ text: a.text })) : results.map((x) => ({ text: sim(x) })),
         prova: PROVA && r.returns ? results.map((x) => ({ text: sim(x) })) : null,
         enrere,
@@ -322,7 +332,7 @@ function vistaDe() {
       text: it.text,
       label: it.label,
       href: adreca(r, tk, location.hostname),
-      returns: r.returns,
+      returns: tornaAMaryam(r),
       sensAraNo: it.sensAraNo,
       enrere,
     };
@@ -461,7 +471,6 @@ const ACCIONS = {
     return "deixa";
   },
   reobre: () => "deixa",
-  araNo: () => pas((m) => C.rebutja(D, m, ctx())),
   // everything read inside the step, so that a failure there is `pas`'s notice, not a blank screen
   anat: (i) =>
     pas((m) => {
@@ -513,7 +522,9 @@ const ACCIONS = {
     model = { ...model, vocab: model.vocab === "simple" ? VOCABS[0] : VOCABS[1] };
     desa();
     pintaSeries();
-    if (vista && vista.tipus === "torn") pinta(actual(), { focus: false });
+    pintaSessions();
+    // the turn on screen, and since page version 53 the end and «Hola de nou!» too (the first day's end names the series)
+    if (vista && ["torn", "final", "benvinguda"].includes(vista.tipus)) pinta(actual(), { focus: false });
   },
   menu: () => (document.getElementById("menu").hidden ? obreMenu() : plegaMenu()),
   estil: (i) => {
@@ -632,7 +643,6 @@ const SURTEN = new Set([
   "tria",
   "anat",
   "prova",
-  "araNo",
   "comencem",
   "confirma",
   "usaCodi",
@@ -711,7 +721,12 @@ ACCIONS.color = triaColor;
 export async function arrenca() {
   connecta(
     () => model && model.vocab,
-    () => model && model.temporada
+    () => model && model.temporada,
+    // the topic's name for «Nombre de sessions per millorar «Equacions»» (page version 53)
+    () =>
+      model && model.temporada && temes && temes.get(model.temporada.tema)
+        ? temes.get(model.temporada.tema).titol
+        : null
   );
   vigila(arrel);
   document.documentElement.setAttribute("data-fase", "codi"); // every module arrived (index.html's watchdog)

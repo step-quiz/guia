@@ -143,7 +143,7 @@ module.exports = (async () => {
     const temes = new Map(rd("content", "temes.json").temes.map((t) => [t.id, t]));
     const ctx = { day: "2026-12-11", ara: 0, temes, R };
     let m = C.inicia(D, nouModel(), ctx);
-    for (const i of [0, 0, 0, 0, 0, 0]) m = C.tria(D, m, i, ctx); // the profile, Equacions, the season
+    for (const i of [0, 0, 0, 0]) m = C.tria(D, m, i, ctx); // the profile (the one topic is taken, version 53)
     assert.strictEqual(m.convo.node, "actZero");
     // the level test of chapter 0 (since version 52 the first day's only activity): 2 equations a level, levels 1–2
     // passed, the second of level 3 wrong after two attempts → «Gràcies! Ja sé per on començar.»

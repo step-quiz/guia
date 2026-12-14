@@ -40,14 +40,17 @@ for (const r of R) {
   // the label the chapters' plan shows (page version 32): «uns N minuts» = minutes, as in the dialogs
   // (the level test, role measure, says no length since page version 52: «Situació actual», David)
   if (r.id.endsWith(".prova")) { if ("label" in r && /\d/.test(r.label)) fail("the level test's label says no number"); }
-  else if ("label" in r && !(typeof r.label === "string" && new RegExp(`uns ${r.minutes} minuts`).test(r.label))) fail(`the label must say «uns ${r.minutes} minuts»`);
+  else if ("label" in r && !(typeof r.label === "string" && new RegExp(r.minutes === 1 ? "· 1 minut$" : `uns ${r.minutes} minuts`).test(r.label))) fail(`the label must say «uns ${r.minutes} minuts» (or «1 minut»)`);
+  // `tornada` (page version 53): no questions come back, only the student with «Torna a la Maryam» (resolucio.html)
+  if ("tornada" in r && !(r.tornada === true && !r.returns && r.app === "operacions" && /\/resolucio\.html\?/.test(r.url))) fail("«tornada» is only for operacions' resolucio.html, which returns no questions");
   // what its result must say it is (`act`, audit v39 D3; js/io/retorn.js, accepta): the page of operacions, the
   // «full<N>.<bloc>» of repas, as each sibling sends it (ARCHITECTURE §7)
   if (r.returns) {
     const u = new URL(r.url);
     const esperat = r.app === "repas" ? `full${u.searchParams.get("full")}.${u.searchParams.get("bloc")}` : u.pathname.split("/").pop().replace(/\.html$/, "");
     if (r.act !== esperat) fail(`act must be «${esperat}» (what the sibling sends for this address)`);
-  } else if ("act" in r) fail("a resource that does not return has no act");
+  } else if (r.tornada) { if (r.act !== "resolucio") fail("a resource that only brings the student back says act «resolucio» (the page it is)"); }
+  else if ("act" in r) fail("a resource that does not return has no act");
 }
 
 if (!(Number.isInteger(CAT.pausaConversa) && CAT.pausaConversa >= 1 && CAT.pausaConversa <= 30)) errors.push("pausaConversa (the scale of Maryam's own page) must be 1–30 minutes");

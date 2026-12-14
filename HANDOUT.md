@@ -2,7 +2,7 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-14, page version 52 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-14, page version 53 (written for a brand-new session)
 
 The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
 §4.1 (the series) and §12 (the screen). The code is ground truth.
@@ -42,6 +42,11 @@ the doc «Com pot funcionar bé la Maryam», https://claude.ai/artifact/M9AX3mj9
   everything next: **Maryam gets to work ASAP with the student**. Goes with `OPERACIONS-v52.zip` (2 a level). Texts
   not yet approved by David: «Avui comencem amb una mica de {acompanyaNom}.», «Encara tenim temps: ara una mica de
   {acompanyaNom}.», tomorrow's «el primer capítol de la teva temporada».
+- **Done, version 53** (CHANGELOG): no one-answer topic turn and no season's turn before the test (the series is said
+  on the first day's end screen); no «No sóc jo»; cards with one button «D'acord», no «Ara no»; the menu's length row
+  named by «Sèries» and the topic; «Mira com es resol» opened with `guia=` and back with «Torna a la Maryam» (goes
+  with `OPERACIONS-v53.zip`). To approve: «Ho farem com en una sèrie: avui ha començat la teva temporada {n}, de {de}
+  capítols. Cada sessió serà un capítol.» and «Ho treballarem durant {de} sessions.».
 - **Next: a second topic, «Percentatges»** (David will propose it). Already there: skills `pct.concepte`,
   `pct.calcul`, `pct.augments`, `pct.iva-interes`; step-quiz.net `percentatges.html` (`?nivell=1-3`, `tipus` calcul,
   variacio, invers, encadenats; guia mode returns its questions through game-core; its own «Mira com es resol»). To do:

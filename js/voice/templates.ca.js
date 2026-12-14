@@ -57,6 +57,15 @@ export const T = {
   progresEtiqueta: "Temps de feina d'avui",
   progresMarca: "A partir d'aquí, la sessió ja compta com a capítol",
   // At the end of a session with a season under way: what the session was (js/engine/temporada.js tancaSessio)
+  // the end of a season's first day (page version 53): what the series is, said after the level test, not before it
+  // the menu's row of the season's length (page version 53, David): with «Sèries» on or off, with the topic or not yet
+  sessionsSerie: "Nombre d'episodis de la temporada «{tema}»",
+  sessionsSimple: "Nombre de sessions per millorar «{tema}»",
+  sessionsSerieSense: "Nombre d'episodis per temporada",
+  sessionsSimpleSense: "Nombre de sessions",
+  serieSerie:
+    "Ho farem com en una sèrie: avui ha començat la teva \\btemporada {n}\\b, de {de} capítols. Cada sessió serà un capítol.",
+  serieSimple: "Ho treballarem durant \\b{de} sessions\\b.",
   fetNouSerie: "Avui has fet el \\bcapítol {n} de {de}\\b.",
   fetNouSimple: "Avui has fet la \\bsessió {n} de {de}\\b.",
   fetTallSerie: "Aquesta sessió és el \\bdirector's cut\\b del capítol {n}: els minuts se sumen al capítol d'avui.",
@@ -110,9 +119,8 @@ export const T = {
   color_pissarra: "Pissarra",
 
   // A sibling activity
-  somHi: "Som-hi",
+  somHi: "D'acord", // «Som-hi» until page version 53
   pestanyaNova: "(s'obre en una pestanya nova)",
-  araNo: "Ara no",
   obreDeNou: "Torna a obrir l'activitat",
   espera: "Quan acabis, prem «Torna a la Maryam» a l'activitat i continuarem.",
   siTancada: "Si ja l'has tancada, digues-me com t'ha anat:",
@@ -154,7 +162,6 @@ export const T = {
   aprenent:
     "Encara estic aprenent a preparar les sessions següents. De moment, podem tornar a fer la conversa del primer dia.",
   comencem: "D'acord, comencem",
-  noSocJo: "No sóc jo: vull començar de zero",
 
   // Starting again
   segur:

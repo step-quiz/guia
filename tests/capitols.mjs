@@ -406,7 +406,8 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.deepEqual([estat(m), m.sessions.at(-1).plantat, un(m).ev.length], ["nou", undefined, 2]);
   // I5 «sempre que toqui»: after a plan that went badly and used up the 15 minutes, the review still comes, last
   v = [];
-  m = unDia(base(), 15, (it) => (!it.returns ? vistRes : it.resource.endsWith(".repas") ? tandaSeg(3, 40, 3) : tandaSeg(1, 120)), {}, dia("2027-02-04"), v);
+  // (a slow set: since version 53 «Mira com es resol» takes 1 minute at level 1, and would fit after 10)
+  m = unDia(base(), 15, (it) => (!it.returns ? vistRes : it.resource.endsWith(".repas") ? tandaSeg(3, 40, 3) : tandaSeg(1, 170)), {}, dia("2027-02-04"), v);
   assert.equal(acts(v).at(-1), "op.equacions.un-pas.repas", "els minuts no l'aturen");
   assert.ok(m.avui.usats > 15, `${m.avui.usats} minuts de 15: el temps s'havia acabat`);
   assert.deepEqual(acts(v), ["op.resolucio.equacions1", "op.equacions.dos-passos", "op.equacions.un-pas.repas"], "sense temps per a «Mira com es resol», però el repàs sí");
