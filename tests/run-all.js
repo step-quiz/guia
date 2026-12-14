@@ -91,6 +91,7 @@ require("./engine.js");
 require("./io.js");
 require("./versions.js");
 require("./retorn.js");
+require("./contracte.js");
 require("./ui.js");
 // the rich code (version 2) is an ES module with async compression: imported, and a failure stops the run
 import("./informe.mjs").catch((e) => {
@@ -123,5 +124,13 @@ import("./primer-dia.mjs").catch((e) => {
 });
 import("./capitols.mjs").catch((e) => {
   console.error("✗ capítols: " + (e && e.message));
+  process.exit(1);
+});
+import("./vistes.mjs").catch((e) => {
+  console.error("✗ vistes: " + (e && e.message));
+  process.exit(1);
+});
+import("./germans.mjs").catch((e) => {
+  console.error("✗ germans: " + (e && e.message));
   process.exit(1);
 });

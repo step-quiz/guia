@@ -199,7 +199,7 @@ n++;
   assert.ok(resumCsv([{ nom: "Anna", inf: f }]).split("\n")[0].endsWith(";Falsa seguretat;Es valora per sota"));
   // the levels of the season under way: test 1 (level 1 assumed), 2 by sets, 3 by a review, 4 by a challenge, 5 not yet
   const eq = temes.get("equacions");
-  let s = Tp.durada(Tp.fixaInicial(Tp.comenca(nouModel(), "equacions", "2026-10-01"), 1, eq, "2026-10-01"), 9);
+  const s = Tp.durada(Tp.fixaInicial(Tp.comenca(nouModel(), "equacions", "2026-10-01"), 1, eq, "2026-10-01"), 9);
   const sk = (ev, extra = {}) => ({ st: "mastered", hyp: null, self: null, ev, errs: {}, ...extra });
   const okd = (d, r = "ok") => ({ day: d, r });
   s.skills["alg.eq1.dos-passos"] = sk([okd("2026-10-05"), okd("2026-10-06")]);

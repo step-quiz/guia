@@ -1,0 +1,306 @@
+/**
+ * scripts/contracte.mjs — the contract with the sibling sites as test vectors (ARCHITECTURE.md §7.5).
+ *
+ * operacions (js/guia-pur.js, js/equacions/prova-nivell.js) and repas (js/guia.js) keep their own copies of the
+ * clock, the token check, the return address and the level test's rule. Each site tests its copy, so nothing said
+ * they agree: these vectors do. The inputs are written here; every expected value is computed with guia's own code.
+ *
+ *   node scripts/contracte.mjs     writes tests/contracte-guia.json
+ *
+ * tests/contracte.js fails when the file is not what guia's code gives now. operacions and repas keep a verbatim
+ * copy of it (their tests/contracte-guia.json) and run it against their own code. Change the contract here first,
+ * regenerate, then copy the file to both siblings.
+ *
+ * Steps of a clock vector: ["toca", t] an interaction; ["visible", t, bool]; ["toques", t, pas, n] n interactions at
+ * t, t + pas, …; ["foto", t, expected] the record up to t. Times in ms; the clock is created with
+ * creaRellotge(inici, visible).
+ */
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
+const carrega = (f) => import(pathToFileURL(path.join(ROOT, f)).href);
+export const FITXER = path.join(ROOT, "tests", "contracte-guia.json");
+
+const s = (x) => Math.round(x * 1000);
+const T0 = 1765700000000; // a real Date.now(), so that large numbers are tried too
+
+const RELLOTGES = [
+  {
+    nom: "toca, s'amaga i torna",
+    inici: 0,
+    visible: true,
+    passos: [
+      ["toca", s(30)],
+      ["toca", s(130)],
+      ["visible", s(200), false],
+      ["foto", s(500)],
+      ["visible", s(800), true],
+      ["foto", s(900)],
+      ["toca", s(910)],
+      ["toca", s(950)],
+      ["foto", s(960)],
+    ],
+  },
+  {
+    nom: "s'obre amagada: no compta fins que es veu",
+    inici: T0,
+    visible: false,
+    passos: [
+      ["toca", T0 + s(50)],
+      ["foto", T0 + s(100)],
+      ["visible", T0 + s(100), true],
+      ["foto", T0 + s(130)],
+      ["foto", T0 + s(161)],
+    ],
+  },
+  {
+    nom: "arrodoniment: 59,4 s no és una pausa; 59,5 s sí, de 60",
+    inici: 0,
+    visible: true,
+    passos: [
+      ["toca", s(59.4)],
+      ["toca", s(59.4 + 59.5)],
+      ["foto", s(120)],
+    ],
+  },
+  {
+    nom: "la pausa en curs surt a la foto, i s'apunta quan s'acaba",
+    inici: T0,
+    visible: true,
+    passos: [
+      ["foto", T0 + s(70)],
+      ["toca", T0 + s(80)],
+      ["foto", T0 + s(81)],
+    ],
+  },
+  {
+    nom: "amagar-la acaba la pausa; el temps amagat no compta",
+    inici: 0,
+    visible: true,
+    passos: [
+      ["visible", s(90), false],
+      ["visible", s(1000), true],
+      ["foto", s(1050)],
+      ["toca", s(1120)],
+      ["foto", s(1121)],
+    ],
+  },
+  {
+    nom: "repetir visible o amagada no fa res; tocar-la amagada tampoc",
+    inici: 0,
+    visible: true,
+    passos: [
+      ["visible", s(10), true],
+      ["visible", s(20), false],
+      ["visible", s(25), false],
+      ["toca", s(100)],
+      ["visible", s(200), true],
+      ["foto", s(230)],
+    ],
+  },
+  {
+    nom: "com a molt 1000 pauses, també a la foto",
+    inici: 0,
+    visible: true,
+    passos: [
+      ["toques", s(61), s(61), 1002],
+      ["foto", s(61 * 1002 + 70)],
+    ],
+  },
+];
+
+const pregunta = (encert, intents, extra = {}) => ({ encert, intents, ...extra });
+const RETORNS = [
+  {
+    nom: "una tanda d'operacions, amb errors, ajuda i text no ASCII",
+    dades: {
+      tk: "ABCD2345",
+      act: "equacions",
+      durada: 431,
+      visible: 402,
+      pauses: [75],
+      preguntes: [
+        pregunta(true, 1, { ajuda: false, segons: 40, errors: [] }),
+        pregunta(true, 2, { ajuda: false, segons: 95, errors: ["AILLAR_SIGNE"] }),
+        pregunta(false, 3, { ajuda: true, segons: 140, errors: ["AILLAR_SIGNE", "DIVIDIR_SIGNE"], id: "q-3.b" }),
+      ],
+      nota: "àé− 力 𝑥",
+    },
+  },
+  {
+    nom: "un bloc de repas: sense segons, amb pista",
+    dades: {
+      tk: "0123Z0ZZ",
+      act: "full5.primer_grau",
+      durada: 1260,
+      visible: 1100,
+      pauses: [64, 300],
+      preguntes: [
+        pregunta(true, 2, { ajuda: false, errors: ["SIGNE_SUMA"], id: "f5-b2-03" }),
+        pregunta(true, 1, { ajuda: true, id: "f5-b2-04" }),
+        pregunta(false, 2, { ajuda: false, errors: ["JERARQUIA", "JERARQUIA"], id: "f5-b2-05" }),
+      ],
+    },
+  },
+  {
+    nom: "la prova de nivell: cada pregunta porta el seu nivell",
+    dades: {
+      tk: "Q8RZ1MXT",
+      act: "equacions",
+      durada: 300,
+      visible: 290,
+      pauses: [],
+      preguntes: [
+        pregunta(true, 1, { ajuda: false, segons: 30, nivell: 1 }),
+        pregunta(true, 2, { ajuda: false, segons: 41, nivell: 1 }),
+        pregunta(false, 2, { ajuda: false, segons: 80, errors: ["AILLAR_SIGNE"], nivell: 2 }),
+      ],
+    },
+  },
+  {
+    nom: "una resolució vista: cap pregunta",
+    dades: { tk: "ZZZZ9999", act: "resolucio", durada: 61, visible: 58, pauses: [], preguntes: [] },
+  },
+  {
+    nom: "els límits: 1000 pauses, 100 preguntes, 20 intents, un dia",
+    dades: {
+      tk: "ABCD2345",
+      act: "enters",
+      durada: 86400,
+      visible: 86400,
+      pauses: Array(1000).fill(60),
+      preguntes: Array.from({ length: 100 }, (_, i) => pregunta(i % 2 === 0, i % 2 ? 1 : 20, { segons: 86400 })),
+    },
+  },
+];
+
+// what Maryam never takes (the whole return is rejected): written down for the siblings' authors
+const bo = RETORNS[0].dades;
+const REBUTJATS = [
+  ["1001 pauses", { ...bo, pauses: Array(1001).fill(60) }],
+  ["més d'un dia", { ...bo, durada: 86401 }],
+  ["un temps amb decimals", { ...bo, visible: 401.5 }],
+  ["un testimoni en minúscules", { ...bo, tk: "abcd2345" }],
+  ["una activitat amb espais", { ...bo, act: "full 5" }],
+  ["0 intents", { ...bo, preguntes: [pregunta(true, 0)] }],
+  ["21 intents", { ...bo, preguntes: [pregunta(false, 21)] }],
+  ["una etiqueta en minúscules", { ...bo, preguntes: [pregunta(false, 1, { errors: ["signe"] })] }],
+  ["el nivell 10", { ...bo, preguntes: [pregunta(true, 1, { nivell: 10 })] }],
+  ["101 preguntes", { ...bo, preguntes: Array(101).fill(pregunta(true, 1)) }],
+];
+
+const BONA = [
+  pregunta(true, 1),
+  pregunta(true, 2, { ajuda: false }),
+  pregunta(true, 3),
+  pregunta(true, 1, { ajuda: true }),
+  pregunta(false, 1),
+  pregunta(false, 2, { ajuda: false }),
+];
+
+// the level test's questions as operacions sends them: in order, question i of level ⌊i / PER_NIVELL⌋ + 1
+const PROVES = [
+  ["tot ben fet", Array(10).fill(pregunta(true, 1))],
+  ["la primera, malament", [pregunta(false, 2)]],
+  ["al segon intent, ben feta", Array(4).fill(pregunta(true, 2))],
+  ["al tercer intent, no", [pregunta(true, 3)]],
+  ["el nivell 3, la segona amb ajuda", [...Array(5).fill(pregunta(true, 1)), pregunta(true, 1, { ajuda: true })]],
+  ["el nivell 2, a mitges", Array(3).fill(pregunta(true, 1))],
+];
+
+// Where a sibling served on `host` sends its result (js/webs.js): the GitHub copy to Maryam's GitHub copy, every
+// other host (its own, a stranger's, a local server) to guia.step-quiz.net
+const ESTRANYS = ["exemple.github.io", "localhost"];
+const destiDe = (desti) => ({ desti: desti + "/", origen: new URL(desti).origin });
+const mirallDe = ({ WEBS, GUIA, MIRALL }) => [
+  { host: MIRALL, ...destiDe(GUIA.mirall) },
+  ...WEBS.filter((w) => w.retorna).map((w) => ({ host: new URL(w.origen).hostname, ...destiDe(GUIA.origen) })),
+  ...ESTRANYS.map((host) => ({ host, ...destiDe(GUIA.origen) })),
+];
+
+export async function genera() {
+  const { creaRellotge, PAUSA_MIN, PAUSES_MAX } = await carrega("js/io/rellotge.js");
+  const T = await carrega("js/io/retorn.js");
+  const { nivellDeProva, PER_NIVELL_PROVA } = await carrega("js/engine/temporada.js");
+  const { token } = await carrega("js/io/launch.js");
+  const webs = await carrega("js/webs.js");
+  const R = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8")).resources;
+  const prova = new URL(R.find((r) => r.id === "op.equacions.prova").url).searchParams;
+  const preguntesProva = Number(prova.get("totaloperations"));
+  if (Number(prova.get("maxintents")) !== T.INTENTS_BONA)
+    throw new Error("op.equacions.prova: maxintents ≠ INTENTS_BONA");
+
+  const rellotges = RELLOTGES.map(({ nom, inici, visible, passos }) => {
+    const r = creaRellotge(inici, visible);
+    const fets = passos.map(([op, t, ...a]) => {
+      if (op === "toca") r.toca(t);
+      else if (op === "visible") r.visible(t, a[0]);
+      else if (op === "toques") for (let k = 0; k < a[1]; k++) r.toca(t + k * a[0]);
+      else if (op === "foto") return [op, t, r.foto(t)];
+      return [op, t, ...a];
+    });
+    return { nom, inici, visible, passos: fets };
+  });
+
+  const retorns = RETORNS.map(({ nom, dades }) => {
+    const b64 = T.escriu("operacions", dades).split(".").pop();
+    const { app, ...lectura } = T.llegeix(`#r1.operacions.${b64}`);
+    if (lectura.error || app !== "operacions") throw new Error(`${nom}: Maryam does not read it`);
+    return { nom, dades, base64url: b64, lectura };
+  });
+  const rebutjats = REBUTJATS.map(([nom, dades]) => {
+    const l = T.llegeix(T.escriu("operacions", dades));
+    if (!l.error) throw new Error(`${nom}: Maryam reads it`);
+    return { nom, base64url: T.escriu("operacions", dades).split(".").pop(), error: l.error };
+  });
+
+  const testimoni = token((n) => Uint8Array.from({ length: n }, (_, i) => i * 37 + 11));
+  return {
+    nota:
+      "Generated by scripts/contracte.mjs in step-quiz/guia from guia's own code (ARCHITECTURE.md §7.5). " +
+      "operacions and repas keep a verbatim copy in tests/contracte-guia.json: never edit it there.",
+    constants: {
+      PAUSA_MIN,
+      PAUSES_MAX,
+      INTENTS_BONA: T.INTENTS_BONA,
+      PROVA_PREGUNTES: preguntesProva,
+      PROVA_PER_NIVELL: PER_NIVELL_PROVA,
+      PROVA_NIVELLS: preguntesProva / PER_NIVELL_PROVA,
+    },
+    testimonis: {
+      valids: ["ABCD2345", "0123Z0ZZ", testimoni],
+      invalids: ["", "abcd2345", "ABCD234", "ABCD23456", "ABCD 234", "ABCDÉ234", "ABCD-234", null, 12345678],
+    },
+    mirall: mirallDe(webs),
+    rellotges,
+    retorns,
+    rebutjats,
+    bona: BONA.map((p) => ({ pregunta: p, bona: !!T.bona(p) })),
+    proves: PROVES.map(([nom, preguntes]) => {
+      const amb = preguntes.map((p, i) => ({ ...p, nivell: Math.floor(i / PER_NIVELL_PROVA) + 1 }));
+      return { nom, preguntes: amb, nivell: nivellDeProva(amb.map((p) => ({ ...p, bona: !!T.bona(p) }))) };
+    }),
+  };
+}
+
+/** One line per vector, so that a change shows as the vectors it touches. */
+export const text = (c) =>
+  "{\n" +
+  Object.entries(c)
+    .map(([k, v]) => {
+      const valor = Array.isArray(v)
+        ? `[\n${v.map((x) => "  " + JSON.stringify(x)).join(",\n")}\n ]`
+        : JSON.stringify(v);
+      return ` ${JSON.stringify(k)}: ${valor}`;
+    })
+    .join(",\n") +
+  "\n}\n";
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  fs.writeFileSync(FITXER, text(await genera()));
+  console.log(
+    `${path.relative(ROOT, FITXER)}: written. Copy it, unchanged, to operacions and repas (tests/contracte-guia.json).`
+  );
+}

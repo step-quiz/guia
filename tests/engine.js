@@ -479,6 +479,24 @@ module.exports = (async () => {
     assert.strictEqual(estat(dom([["d1", "ok"], ["d2", "gap"], ["d3", "learn"]]), cal5), "learning", "domino: cap ok després del gap");
     assert.ok(!fiable({ agree: 4, total: 4 }) && fiable({ agree: 4, total: 5 }));
   });
+  // An option that goes on in another dialog (`dialeg`) reaches its turn like any other: a turn with one answer only
+  // (`saltaSiUna`) takes it there too, and a dialog that is not in ctx.dialegs is an error, not a silent stop.
+  check("«dialeg»: el torn de l'altre diàleg, com qualsevol altre", () => {
+    const u = { id: "u", start: "a", defaults: {}, nodes: { a: { type: "choose", text: "A", options: [{ text: "Endavant", to: "x", dialeg: "v" }] } } };
+    const v = {
+      id: "v",
+      start: "x",
+      defaults: {},
+      nodes: {
+        x: { type: "choose", text: "X", saltaSiUna: true, options: [{ text: "Només aquesta", to: "y" }] },
+        y: { type: "choose", text: "Y", options: [{ text: "D'acord", to: "y" }] },
+      },
+    };
+    const c = { ...ctx, dialegs: { u, v } };
+    const m = C.tria(u, C.inicia(u, nouModel(), c), 0, c);
+    assert.deepStrictEqual([m.convo.dialog, m.convo.node, m.convo.path], ["v", "y", ["x", "y"]]);
+    assert.throws(() => C.tria(u, C.inicia(u, nouModel(), ctx), 0, ctx), /no és a ctx.dialegs/);
+  });
   check("aplica no modifica l'original", () => {
     const m0 = nouModel();
     const m1 = aplica(m0, { hyp: { "alg.traduir": "suspect" }, tomorrow: "x" }, ctx);

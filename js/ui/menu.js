@@ -1,11 +1,12 @@
 /**
- * js/ui/menu.js — the menu: «Color», «Avatar», the «Sèries» switch (☰ in the header since page version 50).
+ * js/ui/menu.js — the menu: «Color», «Avatar», the «Sèries» switch (☰ in the header).
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
-import { T } from "../voice/templates.ca.js?v=57";
-import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=57";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=57";
-import { posaVars } from "../voice/narrator.js?v=57";
+import { T } from "../voice/templates.ca.js?v=60";
+import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=60";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=60";
+import { posaVars } from "../voice/narrator.js?v=60";
+import { DURADES } from "../engine/temporada.js?v=60";
 
 let vocab = () => null;
 let temporada = () => null;
@@ -17,27 +18,33 @@ export const connecta = (f, g, h) => {
 };
 
 /**
- * «Sessions de la temporada» (page version 52, David's S1): the season's length, 6 by default; 6, 9 or 12, never
- * fewer than the chapters already done. Before chapter 0's test there is nothing to choose.
+ * «Sessions de la temporada» (David's decision): the season's length, 6 by default; one of temporada.js DURADES (the only
+ * list: its buttons are drawn from it), never fewer than the chapters already done. Before chapter 0's test there is
+ * nothing to choose.
  */
-export const SESSIONS = [6, 9, 12];
 export function pintaSessions() {
   const t = temporada();
-  // its name follows «Sèries» and the season's topic (page version 53, David): «Nombre d'episodis de la temporada
+  // its name follows «Sèries» and the season's topic (David's decision): «Nombre d'episodis de la temporada
   // «Equacions»» / «Nombre de sessions per millorar «Equacions»»; with no topic yet, without it
   const nom = document.getElementById("g-sessions");
   const tema = titolTema();
   const k = (vocab() === "simple" ? "sessionsSimple" : "sessionsSerie") + (tema ? "" : "Sense");
   if (nom) nom.textContent = posaVars(T[k], { tema });
+  const fila = document.querySelector(".tria-sessions");
+  if (fila && fila.children.length !== DURADES.length)
+    fila.innerHTML = DURADES.map(
+      (n, i) =>
+        `<button type="button" class="enllac" data-acc="sessions" data-i="${i}" aria-pressed="false">${n}</button>`
+    ).join("");
   for (const b of document.querySelectorAll("[data-acc=sessions]")) {
-    const n = SESSIONS[Number(b.dataset.i)];
+    const n = DURADES[Number(b.dataset.i)];
     b.setAttribute("aria-pressed", String(!!(t && t.capitols === n)));
     b.disabled = !t || !t.capitols || n < t.fets.length;
   }
 }
 
 export const VOCABS = ["serie", "simple"];
-/** «Sèries» (page version 50): a switch, on for the series' words (temporada, capítol), off for the plain ones. */
+/** «Sèries»: a switch, on for the series' words (temporada, capítol), off for the plain ones. */
 export function pintaSeries() {
   const b = document.querySelector("[data-acc=series]");
   if (b) b.setAttribute("aria-checked", String(vocab() !== "simple"));
@@ -54,7 +61,7 @@ export function pintaEstils() {
   ).join("");
 }
 
-// ---- The student's colour (TODO B; js/ui/colors.js) ----
+// ---- The student's colour (js/ui/colors.js) ----
 export const LS = (() => {
   try {
     return window.localStorage;
@@ -73,7 +80,7 @@ export function pintaColors() {
   ).join("");
 }
 
-// ---- The menu: ☰ (in the header since page version 50) unfolds the two groups and folds everything again; «Color» and
+// ---- The menu: ☰ (in the header) unfolds the two groups and folds everything again; «Color» and
 // «Estil» each open their choices below, one at a time (a second click on the same one folds it). Escape folds all.
 export function desplega(quin) {
   for (const k of ["colors", "estils"]) {

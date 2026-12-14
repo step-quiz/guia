@@ -48,7 +48,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     # 1. A new chapter: the line, the end text, the animation once
     ctx, pg, errs = obre(b, model())
-    ok("cap rètol de resum (versió 52)", pg.locator("#capitol").is_hidden())
+    ok("cap rètol de resum (versió 52)", pg.locator("#capitol").count() == 0)
     acaba(pg)
     pg.wait_for_timeout(700)
     ok("capítol nou: el text final (versió 57)", pg.text_content("#missatge") == "La sessió d'avui s'ha acabat, moltes gràcies!Portes fets 4 de 9 episodis.", pg.text_content("#missatge")[:90])
@@ -152,7 +152,7 @@ with sync_playwright() as p:
     pas("#torn [data-acc=tria][data-i='0']"); pas("#torn [data-acc=tria][data-i='0']")
     m = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
     ok("final: la temporada a l'historial", m["temporada"] is None and m["historial"][-1]["estat"] == "acabada", json.dumps(m["historial"][-1])[:160])
-    ok("final: sense rètol", pg.locator("#capitol").is_hidden())
+    ok("final: sense rètol", pg.locator("#capitol").count() == 0)
     ok("final: cap error", not errs, "; ".join(errs))
     ctx.close()
     # 9. The progress bar (version 35)

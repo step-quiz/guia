@@ -1,0 +1,127 @@
+// Tests of what the screen shows for a model (js/vistes.js) and of which tab is Maryam (js/pestanyes.js), both pure:
+// run with node, no browser. Run by tests/run-all.js.
+import assert from "node:assert";
+import fs from "node:fs";
+import { nouModel } from "../js/engine/model.js";
+import * as C from "../js/engine/conversation.js";
+import { escriu } from "../js/io/retorn.js";
+import * as V from "../js/vistes.js";
+import * as P from "../js/pestanyes.js";
+
+const llegeix = (f) => JSON.parse(fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8"));
+const D = llegeix("content/dialogs/primer-dia.json");
+const DS = { [D.id]: D, capitol: llegeix("content/dialogs/capitol.json") };
+const RJ = llegeix("content/resources.json");
+const R = new Map(RJ.resources.map((r) => [r.id, r]));
+const temes = new Map(llegeix("content/temes.json").temes.map((t) => [t.id, t]));
+const DIA = "2027-02-15";
+const ctx = { day: DIA, ara: 1, temes, R, pausaConversa: RJ.pausaConversa, dialegs: DS };
+const e = (extra = {}) => ({ DS, R, temes, ctx, avui: DIA, ara: 1, host: "", testimoni: () => "ABCD2345", ...extra });
+let ok = 0;
+const errors = [];
+const check = (nom, fn) => {
+  try {
+    fn();
+    ok++;
+  } catch (x) {
+    errors.push(`${nom}: ${x.message}`);
+  }
+};
+
+check("purs: ni pantalla, ni memòria, ni rellotge, ni atzar", () => {
+  for (const f of ["js/vistes.js", "js/pestanyes.js"]) {
+    const src = fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "");
+    for (const bad of ["document", "window", "localStorage", "sessionStorage", "location", "Date", "Math.random"])
+      assert.ok(!src.includes(bad), `${f}: ${bad}`);
+  }
+});
+
+check("primera visita: la sessió comença, i el primer torn", () => {
+  const p = V.prepara(nouModel(), e());
+  assert.deepStrictEqual([p.nova, p.tancat, p.model.convo.dialog, p.model.convo.node], [true, false, "primer-dia", "inici"]);
+  const v = V.vista(p.model, e());
+  assert.strictEqual(v.tipus, "torn");
+  assert.ok(v.text.includes("Maryam") && v.opcions.length === 1 && v.enrere === false);
+});
+
+check("una conversa que cap diàleg coneix s'oblida; amb feina d'abans, «Hola de nou!»", () => {
+  const m = { ...nouModel(), nSessions: 2, convo: { dialog: "cap", node: "x", path: ["x"] } };
+  const p = V.prepara(m, e());
+  assert.deepStrictEqual([p.model.convo, p.nova, p.tancat, m.convo.dialog], [null, false, false, "cap"]);
+  const v = V.vista(p.model, e());
+  assert.deepStrictEqual([v.tipus, v.capitol], ["benvinguda", false]);
+});
+
+let m = V.prepara(nouModel(), e()).model;
+for (const i of [0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un professor: the level test
+
+check("una activitat: l'enllaç amb el testimoni, i l'oferta per apuntar", () => {
+  const v = V.vista(m, e({ enrere: true }));
+  assert.deepStrictEqual([v.tipus, v.sensAraNo, v.returns, v.enrere], ["activitat", true, true, true]);
+  assert.ok(/[?&]guia=ABCD2345(&|#|$)/.test(v.href) && v.href.startsWith("https://step-quiz.net/"), v.href);
+  assert.deepStrictEqual(v.oferta, { token: "ABCD2345", resource: "op.equacions.prova", node: "actZero" });
+  const g = V.vista(m, e({ host: "step-quiz.github.io" }));
+  assert.ok(g.href.startsWith("https://step-quiz.github.io/operacions/"), g.href);
+});
+
+check("oberta: «Com t'ha anat?», i la caixa de prova només amb #prova", () => {
+  const o = C.obre(D, R, m, "ABCD2345");
+  const v = V.vista(o, e());
+  assert.deepStrictEqual([v.tipus, v.opcions.map((x) => x.text), v.prova], ["espera", V.ANAT.map((a) => a.text), null]);
+  assert.ok(v.href.includes("guia=ABCD2345") && !("oferta" in v));
+  const p = V.vista(o, e({ prova: true }));
+  assert.ok(Array.isArray(p.prova) && p.prova.length >= 2 && p.prova.every((x) => typeof x.text === "string"));
+});
+
+check("el resultat que simula cada botó de la caixa de prova", () => {
+  assert.deepStrictEqual(V.simula({ answer: "si" }), { answer: "si" });
+  assert.deepStrictEqual(V.simula({ score: { min: 0.8 } }), { score: 0.8 });
+  assert.deepStrictEqual(V.simula({ code: "X" }), { codes: { X: 2 } });
+  const p = V.simula({ nivell: { min: 2 } }).preguntes;
+  assert.deepStrictEqual([p.length, p.filter((q) => q.bona).length, p.at(-1).nivell], [6, 4, 3]);
+});
+
+check("el final: el dia que s'acaba la sessió; un altre dia, «Hola de nou!»", () => {
+  const u = { id: "u", start: "a", defaults: {}, nodes: { a: { type: "end", text: "Fins demà!" } } };
+  const fet = C.inicia(u, { ...nouModel(), nSessions: 1 }, { ...ctx, dialegs: { u } });
+  const E = (x) => e({ DS: { u, capitol: DS.capitol }, ...x });
+  const v = V.vista(fet, E());
+  assert.deepStrictEqual([v.tipus, v.text, v.festa], ["final", "Fins demà!", null]);
+  assert.strictEqual(V.vista(fet, E({ avui: "2027-02-16" })).tipus, "benvinguda");
+  // closed after midnight: still the day it ended
+  const tard = { ...fet, avui: { ...fet.avui, day: "2027-02-14", fi: new Date(2027, 1, 15, 0, 20).getTime() } };
+  assert.strictEqual(V.vista(tard, E()).tipus, "final");
+});
+
+check("pestanyes: qui és la Maryam", () => {
+  const d = new Map();
+  const st = { setItem: (k, v) => d.set(k, v) };
+  P.reclama(st, "JO", true, 5);
+  assert.deepStrictEqual(JSON.parse(d.get(P.CLAU)), { id: "JO", retorn: true, t: 5 });
+  P.reclama({ setItem: () => { throw new Error("ple"); } }, "JO", false, 6); // never throws
+  const ev = (v, key = P.CLAU) => ({ key, newValue: v });
+  assert.deepStrictEqual(P.altra(ev(d.get(P.CLAU)), "ALTRA"), { retorn: true });
+  assert.strictEqual(P.altra(ev(d.get(P.CLAU)), "JO"), null, "jo mateixa");
+  assert.strictEqual(P.altra(ev(d.get(P.CLAU), "guia:v1"), "ALTRA"), null, "una altra clau");
+  assert.strictEqual(P.altra(ev("{trencat"), "ALTRA"), null);
+  assert.strictEqual(P.altra(ev(null), "ALTRA"), null);
+});
+
+check("pestanyes: el resultat que arriba per missatge", () => {
+  const dades = { tk: "ABCD2345", act: "equacions", durada: 60, visible: 50, pauses: [], preguntes: [] };
+  const r1 = (app) => escriu(app, dades).slice(4);
+  const msg = (origin, data) => ({ origin, data });
+  assert.deepStrictEqual(P.retornDeMissatge(msg("https://step-quiz.net", { tipus: "guia-retorn", r1: r1("operacions") })).tk, "ABCD2345");
+  assert.strictEqual(P.retornDeMissatge(msg("https://step-quiz.github.io", { tipus: "guia-retorn", r1: r1("repas") })).app, "repas");
+  assert.strictEqual(P.retornDeMissatge(msg("https://repas.step-quiz.net", { tipus: "guia-retorn", r1: r1("operacions") })), null, "repas no parla per operacions");
+  assert.strictEqual(P.retornDeMissatge(msg("https://exemple.net", { tipus: "guia-retorn", r1: r1("operacions") })), null);
+  assert.strictEqual(P.retornDeMissatge(msg("https://step-quiz.net", { tipus: "altre", r1: r1("operacions") })), null);
+  assert.strictEqual(P.retornDeMissatge(msg("https://step-quiz.net", { tipus: "guia-retorn", r1: "x".repeat(60001) })), null);
+  assert.strictEqual(P.retornDeMissatge(msg("https://step-quiz.net", { tipus: "guia-retorn", r1: "operacions.!!" })), null);
+});
+
+if (errors.length) {
+  console.log(errors.map((x) => "  ✗ vistes: " + x).join("\n"));
+  process.exit(1);
+}
+console.log(`Vistes i pestanyes correctes: ${ok} grups de comprovacions (purs, provats sense navegador).`);

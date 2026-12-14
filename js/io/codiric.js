@@ -14,11 +14,11 @@
  * ([encert, intents, ajuda, segons, errors, id, codis]): «bona» is not stored but worked out again on reading
  * (retorn.bona), so that a later change of the rule (INTENTS_BONA) applies to the whole history.
  * What does not travel: a conversation halfway through, an opened activity, and a session not yet finished.
- * The short code (C3, David): the sessions of a CLOSED season travel in short — day,
+ * The short code (David's decision): the sessions of a CLOSED season travel in short — day,
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=57";
+import { bona } from "./retorn.js?v=60";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -57,7 +57,7 @@ function expandeixPreguntes(done) {
       });
 }
 
-/** A session of a closed season, in short (C3). */
+/** A session of a closed season, in short. */
 export function resumSessio(s) {
   if (s.resum) return s;
   const ps = (s.done || []).flatMap((d) => d.preguntes || []);
@@ -70,7 +70,7 @@ export function resumSessio(s) {
     encerts: ps.filter((p) => p.encert).length,
     ajudes: ps.filter((p) => p.ajuda).length,
   };
-  const atzar = (s.done || []).filter((d) => d.atzar).length; // sets answered at random (page version 48)
+  const atzar = (s.done || []).filter((d) => d.atzar).length; // sets answered at random
   if (atzar) r.atzar = atzar;
   for (const k of ["minutes", "feeling", "challenge", "capitol", "minutsActius", "dialog", "inici", "fi", "temporada"])
     if (s[k] !== undefined && s[k] !== null) r[k] = s[k];
@@ -86,6 +86,18 @@ const tancada = (historial, s) =>
     ? s.temporada > 0 && (historial || []).some((h) => h.n === s.temporada)
     : (historial || []).some((h) => h.inici && h.fi && s.day >= h.inici && s.day <= h.fi);
 
+/**
+ * The model with the sessions of its closed seasons in short (resumSessio), as the code carries them and as this
+ * browser keeps them (js/io/store.js desa): a school year of whole sessions is about 600 000 characters of JSON, in
+ * short a few thousand a season, and the browser's room (about 5 MB) must last for the four years of ESO. Their detail is in the teacher's detailed
+ * CSV, from the codes pasted while the season was under way. The same model, untouched, if nothing is to shorten.
+ */
+export function escurca(model) {
+  const ss = (model && model.sessions) || [];
+  if (!ss.some((s) => !s.resum && tancada(model.historial, s))) return model;
+  return { ...model, sessions: ss.map((s) => (tancada(model.historial, s) ? resumSessio(s) : s)) };
+}
+
 /** The part of the model that travels. */
 export function compacta(model) {
   const m = copia(model);
@@ -93,7 +105,7 @@ export function compacta(model) {
   delete m.pending;
   delete m.ofertes; // the links drawn on this computer (js/io/retorn.js, accepta): they do not travel
   if (m.avui && !m.avui.fi) m.avui = null; // a session halfway through does not travel (as with version 1)
-  m.sessions = (m.sessions || []).map((s) => (tancada(m.historial, s) ? resumSessio(s) : s));
+  m.sessions = escurca(m).sessions || [];
   for (const s of m.sessions) compactaPreguntes(s.done);
   if (m.avui) compactaPreguntes(m.avui.done);
   return { v: VERSIO_RIC, m };
@@ -169,7 +181,7 @@ function fetBo(d) {
     opc(d.pauses, (x) => llistaDe(x, esNum, 5000)) &&
     opc(d.codes, (x) => esObj(x) && Object.values(x).every(esNum)) &&
     opc(d.preguntes, (x) => llistaDe(x, preguntaBona, 1000)) &&
-    opc(d.atzar, (x) => x === true) && // a set answered at random (page version 48)
+    opc(d.atzar, (x) => x === true) && // a set answered at random
     opc(d.parcial, (x) => x === true)
   );
 }
@@ -230,13 +242,13 @@ function temporadaBona(t) {
     opc(t.represa, esDia) &&
     opc(t.provaFinal, esDia) &&
     opc(t.novetats, (x) => llistaDe(x, (y) => cadena(y), 20)) &&
-    // page version 48: the start corrected by «baixa», the levels whose prerequisite or level below was checked, the
+    // the start corrected by «baixa», the levels whose prerequisite or level below was checked, the
     // detour to a prerequisite under way
     nivell(t.corregit) &&
     opc(t.comprovats, (x) => llistaDe(x, esEnter, 20)) &&
     opc(t.baixats, (x) => llistaDe(x, esEnter, 20)) &&
-    opc(t.tria, (x) => esObj(x) && esDia(x.day) && ["repas", "nou", "igual"].includes(x.r)) && // C8, page version 49
-    // page version 52: which goes first (D2), and the answers to a level that asks (D3)
+    opc(t.tria, (x) => esObj(x) && esDia(x.day) && ["repas", "nou", "igual"].includes(x.r)) && // the day's choice
+    // which goes first (the ladder or what goes with it), and the answers to a level that asks
     opc(t.prioritat, (x) => esObj(x) && esDia(x.day) && ["tema", "acompanya"].includes(x.r)) &&
     opc(
       t.preguntats,
@@ -267,7 +279,7 @@ function skillBona(s) {
     llistaDe(s.ev, (e) => esObj(e) && esDia(e.day) && cadena(e.r, 20) && opc(e.code, (x) => cadena(x, 60)), 10000) &&
     esObj(s.errs) &&
     Object.values(s.errs).every(esEnter) &&
-    opc(s.repte, esDia) // the day of «Necessito uns altres reptes» that made it mastered (page version 49)
+    opc(s.repte, esDia) // the day of «Necessito uns altres reptes» that made it mastered
   );
 }
 

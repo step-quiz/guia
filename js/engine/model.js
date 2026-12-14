@@ -3,15 +3,15 @@
  * Pure: no DOM, no storage, no clock. Every function returns a new model and never changes the one it gets.
  * The day of the session always comes from outside (ctx.day, "YYYY-MM-DD").
  */
-import { estat } from "./mastery.js?v=57";
+import { estat } from "./mastery.js?v=60";
 
-export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial), 2026-12-11
+export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial)
 
 /** A blank model: what Maryam knows about a student on the first visit. */
 export function nouModel() {
   return {
     schema: SCHEMA,
-    // itinerari: "A" (aplicades) | "B" (acadèmiques), 4t only; docent: "professor" | "professora" (C7, page version 49)
+    // itinerari: "A" (aplicades) | "B" (acadèmiques), 4t only; docent: "professor" | "professora"
     profile: { curs: null, calc: null, itinerari: null, docent: null },
     // The series (js/engine/temporada.js, ARCHITECTURE.md §4.1): the words the student sees ("serie": sèrie, temporada,
     // capítol; "simple": objectiu, tema, sessió), the season under way and the closed ones, in short.
@@ -26,7 +26,7 @@ export function nouModel() {
     sessions: [],
     nSessions: 0, // how many sessions the student has finished, ever
     // today's session while it lasts: { day, inici, minutes, feeling, challenge, done: [what each activity returned],
-    // usats, desDe (the first day's chapter starts there in done, page version 52), repetides, rellotge: { visible, pauses } of the conversation itself, fi once it ends }
+    // usats, desDe (the first day's chapter starts there in done), repetides, rellotge: { visible, pauses } of the conversation itself, fi once it ends }
     avui: null,
     pending: null, // activity opened, waiting for the student to come back: { token, resource, node }
     convo: null, // where the conversation is: { dialog, node, path, activitat?, parcial? (too few questions so far) }
@@ -53,11 +53,11 @@ export function inicis(m) {
  *   "usa"      — yes: everything done here is in the code too (or there is nothing here to lose)
  *   "antic"    — the code is older: this browser has work done after it (the code's history is part of this one's)
  *   "diferent" — both have work the other lacks (two computers, or two students): replacing loses this one's
- * Compared by session start times (`inici`), not by counts: with the same number of sessions on two computers the
- * code used to replace the local work silently. Work here = finished sessions, and today's if an activity is done in
+ * Compared by session start times (`inici`), not by counts: with the same number of sessions on two computers, a
+ * count would let the code replace the local work silently. Work here = finished sessions, and today's if an activity is done in
  * it (a session just begun, with nothing done, is nothing to lose; a code never carries a session under way, so
- * today's unfinished work here is always work the code lacks). Models with no start times (sessions from before they existed): by the last day worked,
- * then the number of sessions, as before.
+ * today's unfinished work here is always work the code lacks). Models with no start times (sessions saved before they existed): by the last day worked,
+ * then the number of sessions.
  */
 export function queFerAmbCodi(local, codi) {
   const ara = local && local.avui;

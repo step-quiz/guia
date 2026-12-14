@@ -3,6 +3,71 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 60 (2026-12-14) — technical audit of version 57, third block: one list of the sites, storage, the nightly check
+
+Review artifact «Mates-PRO · Auditoria tècnica v56»; all approved by David. No change for the student.
+- **A3** `js/webs.js`: the sibling sites (app, origin, GitHub copy, whether they return) and Maryam's own addresses,
+  the only list. `launch.js` (the GitHub copies), `pestanyes.js` (`ORIGENS`), `retorn.js` (`APPS`),
+  `tests/resources.js` (each resource's host) and `scripts/contracte.mjs` (the `mirall` vectors) read it; the
+  values are the same as before, and `tests/contracte-guia.json` is unchanged byte for byte (the siblings' copies
+  stay valid). A module, not `content/webs.json`: its readers need it synchronously, and a JSON import needs newer
+  browsers. `tests/contracte.js` also checks that each sibling's Maryam hears it (`ORIGENS`).
+- **A4** `store.desa` keeps the sessions of closed seasons in short (`codiric.escurca`, the code's `resumSessio`);
+  measured: two school years of whole sessions ~1.25 M characters, in short ~140 K. Test in `tests/io.js`.
+- **A5 + A2's nightly check** `scripts/germans.mjs` (each sibling's copy of the contract, byte for byte, and its own
+  test) and `scripts/recu.mjs` (`content/recu.json` against recu's map: 78 sabers, all equal today); the workflow
+  `.github/workflows/germans.yml` is added by David (HANDOUT §0). `tests/germans.mjs` tests both on fake checkouts.
+- Tests: `node tests/run-all.js` all green; ESLint 0 errors.
+
+## Version 59 (2026-12-14) — technical audit of version 57, second block: cleanup
+
+Review artifact «Mates-PRO · Auditoria tècnica v56»; all approved by David. No change of behaviour except N6.
+- **A1** `js/app.js` split (from about 850 lines to about 720): `js/vistes.js` (what the screen shows for a model:
+  `prepara`, `vista`, `vistaExits`, `ANAT`, `simula`; pure, every input in `e`) and `js/pestanyes.js` (which tab is
+  Maryam: `reclama`, `altra`, `retornDeMissatge`, `ORIGENS`; pure). `js/app.js` keeps the side effects (saving, the
+  token, drawing) and the tab's state in one block at its top. New `tests/vistes.mjs` (9 groups, node only); both
+  modules have their `modulepreload`.
+- **N1** No history in the comments of `js/`, `css/` and `index.html` (page versions, dates, review ids, artifact
+  links): each says why, or «David's decision». Checked: the syntax trees of `js/` are unchanged. The two inline
+  scripts of `index.html` changed only in comments: their new `sha256` are in the CSP of `_headers`.
+- **N2** Dead code out: `#capitol` (its CSS, the four `capitol*` templates, `progres.pintaCapitol`), the day's icon
+  (`.bandera-icona`, `ICONES_DIA`), `.enllacos`, `#paraules`, the commented-out «Els meus èxits» of the menu. The
+  browser tests check there is no `#capitol`.
+- **N3** Three docblocks of `conversation.js` back above their functions (`diu`, `inicia`, `tria`); an orphan one of
+  `js/app.js` removed.
+- **N5** 6 · 9 · 12 only in `temporada.DURADES`: `menu.pintaSessions` draws the buttons from it (`SESSIONS` gone).
+- **N6** The first day no longer asks the calculator (`calc`) nor, in 4t, the itinerary (`itinerari`): `curs` → `docent`
+  → `triaTema`; nodes `docent4`, `itinerari`, `calc` deleted (17 turns). The fields stay in the model (null). How to
+  ask them again: ARCHITECTURE §4 «Not asked any more» (David: it may be useful some day). Prototype rebuilt.
+- **N7** Finished audits and tracks to `docs/arxiu/` (`AUDIT-v37.md`, `AUDIT-v38.md`, `AUDIT-MERGED-v39.md`,
+  `TODO-v39.md`, `PEDAGOGY-TRACK.md`, with a README); `HANDOUT.md` §0 trimmed (the former §0 is §7, word for word).
+  The originals at the root are deleted by hand in GitHub's web UI.
+- Tests: `node tests/run-all.js` all green; ESLint 0 errors.
+
+## Version 58 (2026-12-14) — technical audit of version 57, first block: bugs and the contract with the siblings
+
+Review artifact «Mates-PRO · Auditoria tècnica v56» (https://claude.ai/artifact/CdGRfhY1RWwaHvAmwDZy2b); all approved
+by David.
+- **B1** The 25 `modulepreload` links of `index.html` are relative (`js/…`, was `/js/…`): on the GitHub copy
+  (`step-quiz.github.io/guia/`) every one was a 404 and the page loaded its modules one level after another.
+  `tests/ui.js` now expects relative paths.
+- **B2** `store.carrega` returns the model it checked (over a blank one): a field no older version saved comes with
+  its blank value instead of `undefined`. Test in `tests/io.js`.
+- **B3** An option with `dialeg` reaches the other dialog's turn through `ves`, like any turn (a plan, a condition, an
+  end or a one-answer turn there now work); the dialogs come in `ctx.dialegs` (`js/app.js`), and a dialog missing
+  there is an error. Test in `tests/engine.js`; the tests' `ctx` carry the dialogs.
+- **B4** A result by message makes the tab Maryam (`reclama`) only once it counts.
+- **B5** `temporada.fluixes` of a level with no skills is 0 (was `Infinity`: «stalled» at once). Test in
+  `tests/temporada.mjs`.
+- **N4** The 4 ESLint errors of the tests (`prefer-const`): 0 errors now.
+- **A2** The contract with operacions and repas as test vectors (ARCHITECTURE §7.5): `scripts/contracte.mjs` writes
+  `tests/contracte-guia.json` from guia's own code; `tests/contracte.js` checks it is up to date and holds. The clock
+  keeps at most `PAUSES_MAX` = 1000 pauses (the reader's limit, now imported by `retorn.js`); `PER_NIVELL_PROVA` = 2
+  is exported by `temporada.js`. With `OPERACIONS-contracte.zip` (their copy and `tests/contracte-guia.test.js`; no code
+  change) and `REPAS-contracte.zip` (the same, and its clock aligned: it compared unrounded seconds, so 59.5 s was no
+  pause, and its snapshot could hold 1001 pauses).
+- Tests: `node tests/run-all.js` all green; ESLint 0 errors.
+
 ## Version 57 (2026-12-14) — the end of a session; the day goes on while minutes are left
 
 - **The end screen** (David): «La sessió d'avui s'ha acabat, moltes gràcies!» and «Portes fetes n de m sessions»

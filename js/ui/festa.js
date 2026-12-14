@@ -1,6 +1,5 @@
 /**
- * js/ui/festa.js — the chapter's little animation (David, 2026-12-12; review artifacts «Mates-PRO · Animacions de
- * capítol» and «Mates-PRO · Esports: 5 propostes»). One per avatar (js/ui/estetiques.js), drawn like the butterflies
+ * js/ui/festa.js — the chapter's little animation (David's decision). One per avatar (js/ui/estetiques.js), drawn like the butterflies
  * of the tree: a black ink line and flat colours. It plays once, on the end screen, when the session has just become
  * a new chapter (never for a director's cut, nor on the day of chapter 0). Under 3 s, no sound, it covers nothing
  * (pointer-events: none) and it does not play when the system asks for less motion.

@@ -15,16 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=57";
-import * as C from "./engine/conversation.js?v=57";
-import { creaStore } from "./io/store.js?v=57";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=57";
-import { adreca, token } from "./io/launch.js?v=57";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=57";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=57";
-import { vistaHTML } from "./ui/screen.js?v=57";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=57";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=57";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=60";
+import * as C from "./engine/conversation.js?v=60";
+import { creaStore } from "./io/store.js?v=60";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=60";
+import { token } from "./io/launch.js?v=60";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=60";
+import * as P from "./pestanyes.js?v=60";
+import { ANAT, prepara, simula, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=60";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=60";
+import { vistaHTML } from "./ui/screen.js?v=60";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=60";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=60";
 import {
   LS,
   VOCABS,
@@ -36,73 +38,33 @@ import {
   pintaSessions,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=57";
-import { pintaProgres } from "./ui/progres.js?v=57"; // pintaCapitol: out since page version 52
-import { imant, vigila } from "./ui/imant.js?v=57";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=57";
-import { exits } from "./engine/exits.js?v=57";
-import { cursEscolarDe } from "./engine/dies.js?v=57";
-import { DURADES, durada } from "./engine/temporada.js?v=57";
-import { festa } from "./ui/festa.js?v=57";
-import { T } from "./voice/templates.ca.js?v=57";
-import { omple, posaVars } from "./voice/narrator.js?v=57";
-import { BETA, VERSIO } from "./versio.js?v=57";
+} from "./ui/menu.js?v=60";
+import { pintaProgres } from "./ui/progres.js?v=60";
+import { imant, vigila } from "./ui/imant.js?v=60";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=60";
+import { DURADES, durada } from "./engine/temporada.js?v=60";
+import { festa } from "./ui/festa.js?v=60";
+import { T } from "./voice/templates.ca.js?v=60";
+import { omple } from "./voice/narrator.js?v=60";
+import { BETA, VERSIO } from "./versio.js?v=60";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
 const PROVA = location.hash === "#prova" || new URLSearchParams(location.search).get("prova") === "1";
 
-/** Today, in the student's own time zone, by this computer's clock (one clock for the whole page). */
-const avui = () => diaDe(Date.now());
-// R and the conversation's pause scale: a session that ends with a season under way may be a chapter (its active minutes)
-const ctx = () => ({ day: avui(), ara: Date.now(), temes, R, pausaConversa });
-// the progress bar with what it shows (js/ui/progres.js)
-const progres = () => pintaProgres({ model, R, pausaConversa, avui: avui(), passiva, anotaTemps });
-
-/** How the student says an activity went, until the siblings send the result back (score as a fraction). */
-const ANAT = [
-  { text: T.anatTotes, res: { score: 1, font: "alumne" } },
-  { text: T.anatMajoria, res: { score: 0.8, font: "alumne" } },
-  { text: T.anatPoques, res: { score: 0.4, font: "alumne" } },
-  { text: T.anatNoPogut, decline: true },
-];
-/** What a result's condition needs, to simulate it in the test box (as tests/engine.js does). */
-// The level test (chapter 0): two questions per level, well done up to the level, then a level not passed.
-const provaFins = (k) =>
-  Array.from({ length: 2 * Math.min(k + 1, 5) }, (_, i) => ({
-    bona: i < 2 * k,
-    codis: [],
-    nivell: Math.floor(i / 2) + 1,
-  }));
-const simula = (w) =>
-  "answer" in w
-    ? { answer: w.answer }
-    : "font" in w
-      ? { score: 0.5, font: w.font }
-      : "nivell" in w
-        ? { preguntes: provaFins(w.nivell.min) }
-        : "score" in w
-          ? { score: w.score.min }
-          : { codes: { [w.code]: 2 } };
-
-let cal = null; // content/calendari.json (js/engine/exits.js)
-let errs = {}; // content/errors.json «errors» (names for «Superació»)
-let pausaConversa = 3;
-let temes = new Map(); // content/temes.json: id → topic, for the season's effects (js/engine/temporada.js)
-let D, R, idx, store;
+// ---- The state of this tab: everything that changes, in one place ----
+// The content (content/*.json), set once when the page loads.
+let D; // the dialog of the conversation on screen (sinc: model.convo.dialog)
 let DS = {}; // the dialogs by id: primer-dia (first day, chapter 0) and capitol (the chapters)
-
-/** D is the dialog of the conversation on screen (model.convo.dialog). */
-function sinc() {
-  if (model && model.convo && DS[model.convo.dialog]) D = DS[model.convo.dialog];
-}
-/** A new session: the dialog that fits it (C.triaDialeg), then its start. */
-const nova = (m) => {
-  D = C.triaDialeg(DS, m, avui());
-  return C.inicia(D, m, ctx());
-};
-let model;
-const PESTANYA = "guia:pestanya"; // which tab is Maryam now: { id, retorn }
+let R; // the resources by id (content/resources.json)
+let idx; // the siblings' error tags → Maryam's codes (js/io/retorn.js index)
+let temes = new Map(); // content/temes.json: id → topic, for the season's effects (js/engine/temporada.js)
+let errs = {}; // content/errors.json «errors» (names for «Superació»)
+let cal = null; // content/calendari.json (js/engine/exits.js)
+let pausaConversa = 3; // the pause scale of Maryam's own page (js/engine/temps.js)
+let store; // js/io/store.js
+// What the student does here.
+let model; // what Maryam knows (ARCHITECTURE §4), saved after every step (desa)
 const jo = token(); // this tab
 let passiva = null; // another tab took over: { retorn }
 let rel = null; // this tab's clock for today's session: { inici, base, r }
@@ -122,7 +84,23 @@ let celebrat = (() => {
   }
 })();
 
-/** A template's {variables}, plain (the text then goes through the narrator, which escapes it). */
+/** Today, in the student's own time zone, by this computer's clock (one clock for the whole page). */
+const avui = () => diaDe(Date.now());
+// the engine's context: R and the conversation's pause scale (a session that ends with a season under way may be a
+// chapter: its active minutes), and the dialogs (an option may go on in another one)
+const ctx = () => ({ day: avui(), ara: Date.now(), temes, R, pausaConversa, dialegs: DS });
+// the progress bar with what it shows (js/ui/progres.js)
+const progres = () => pintaProgres({ model, R, pausaConversa, avui: avui(), passiva, anotaTemps });
+
+/** D is the dialog of the conversation on screen (model.convo.dialog). */
+function sinc() {
+  if (model && model.convo && DS[model.convo.dialog]) D = DS[model.convo.dialog];
+}
+/** A new session: the dialog that fits it (C.triaDialeg), then its start. */
+const nova = (m) => {
+  D = C.triaDialeg(DS, m, avui());
+  return C.inicia(D, m, ctx());
+};
 
 async function json(nom) {
   // A request that never answers must not leave the page at «Un moment…» for ever (index.html's watchdog).
@@ -165,12 +143,12 @@ function desa() {
   if (!store.desa(model) && store.disponible && store.problema !== "nou") mostraAvis(T.senseMemoria);
 }
 
-/** This tab is Maryam from now on; any other tab sees it (the storage event) and steps aside. */
+/** This tab is Maryam from now on; any other tab sees it (the storage event) and steps aside (js/pestanyes.js). */
 function reclama(retorn) {
   try {
-    window.localStorage.setItem(PESTANYA, JSON.stringify({ id: jo, retorn: !!retorn, t: Date.now() }));
+    P.reclama(window.localStorage, jo, retorn, Date.now());
   } catch {
-    /* no storage: no other tab can share the model either */
+    /* the browser refuses even to name its storage: no other tab can share the model either */
   }
 }
 
@@ -200,27 +178,16 @@ function rep(ret) {
   return true;
 }
 
-// ---- The return by message (TODO C; ARCHITECTURE §7.2) ----
-// The activity's tab (opened by this one, rel="opener") posts {tipus: "guia-retorn", r1: "<app>.<payload>"}: the same
-// text as the #r1 address, read by the same strict reader. This tab applies it only if it is the active Maryam and
-// the result is awaited (rep), then answers {tipus: "guia-ack", tk} so that the activity's tab can close. Without
-// that answer the activity goes on to the #r1 address as before (plan B). Only the two sibling sites are heard, and on
-// the GitHub copy (page version 50: one origin, step-quiz.github.io, for every copy) either of them, by what it says.
-const ORIGENS = {
-  "https://step-quiz.net": ["operacions"],
-  "https://repas.step-quiz.net": ["repas"],
-  "https://step-quiz.github.io": ["operacions", "repas"],
-};
-
+// ---- The return by message (ARCHITECTURE §7.2, js/pestanyes.js) ----
+// Applied only if this tab is the active Maryam and the result is awaited (rep); then the activity's tab is told
+// ({tipus: "guia-ack", tk}) so that it can close.
 function missatge(e) {
-  if (!Object.prototype.hasOwnProperty.call(ORIGENS, e.origin) || !D || !model || passiva) return;
-  const d = e.data;
-  if (!d || d.tipus !== "guia-retorn" || typeof d.r1 !== "string" || d.r1.length > 60000) return;
-  const ret = llegeix("#r1." + d.r1);
-  if (!ret || ret.error || !ORIGENS[e.origin].includes(ret.app)) return;
-  reclama(false);
+  if (!D || !model || passiva) return;
+  const ret = P.retornDeMissatge(e);
+  if (!ret) return;
   anotaTemps();
   if (!rep(ret)) return;
+  reclama(false); // only a result that counts makes this tab Maryam (a late message of a closed activity does not)
   hist = [];
   tk = null;
   tornada = null;
@@ -238,21 +205,11 @@ function mostraAvis(text) {
   avis.hidden = false;
 }
 
-/** «Hola de nou!»: the next session is a chapter when a season of this school year is under way. */
-const benvinguda = () => ({
-  tipus: "benvinguda",
-  dema: model.dema,
-  capitol: C.triaDialeg(DS, model, avui()) === DS.capitol,
-});
-
 /**
- * The view that corresponds to the model as it is now. If the engine cannot go on with what was saved (a model from
- * an older version whose activity or turn no longer exists), the conversation halfway is forgotten — as when
- * its turn is gone — and the rest of what Maryam knows is kept: the page never stays blocked for good.
+ * The view that corresponds to the model as it is now (js/vistes.js). If the engine cannot go on with what was saved (a
+ * model from an older version whose activity or turn no longer exists), the conversation halfway is forgotten — as
+ * when its turn is gone — and the rest of what Maryam knows is kept: the page never stays blocked for good.
  */
-// a result's label for the mock buttons, with the topic's words (page version 51: «{provaTotes}»)
-const sim = (x) => C.paraulesTema(x.sim, model.temporada && temes.get(model.temporada.tema));
-
 function actual(reintent = false) {
   try {
     return vistaDe();
@@ -265,81 +222,32 @@ function actual(reintent = false) {
     return actual(true);
   }
 }
-// a resource whose page has «Torna a la Maryam»: one that returns questions, or only the student (`tornada`, page
-// version 53: «Mira com es resol»): the waiting view's wording and note, and the link's opener
-const tornaAMaryam = (r) => r.returns || r.tornada === true;
 
 function vistaDe() {
-  // a conversation that no dialog of this version knows (a code from elsewhere): a new model, never changed in place
-  if (model.convo && !(DS[model.convo.dialog] && DS[model.convo.dialog].nodes[model.convo.node]))
-    model = { ...model, convo: null };
-  // a conversation left halfway on an earlier day is closed on its own day (js/engine/conversation.js)
-  const tancat = C.tancaDiaAnterior(DS, model, ctx());
-  if (tancat !== model) {
-    model = tancat;
+  const p = prepara(model, { DS, ctx: ctx(), avui: avui() });
+  model = p.model;
+  if (p.tancat) {
+    // a conversation left halfway on an earlier day was closed on its own day: its steps cannot be undone
     hist = [];
     tk = null;
-    desa();
   }
   sinc();
-  if (!model.convo) {
-    if (model.nSessions > 0) return benvinguda();
-    model = nova(model);
-    desa();
-  }
-  const it = C.torn(D, R, model, temes);
-  const enrere = hist.length > 0;
-  if (it.t === "end") {
-    // the end screen (with the code) on the day the session ENDED: one begun yesterday and finished today, or across
-    // midnight, used to go to «Hola de nou!» without the code
-    if (model.avui && (model.avui.fi ? diaDe(model.avui.fi) : model.avui.day) === avui()) {
-      // «La sessió d'avui s'ha acabat, moltes gràcies!» and, in a season, «Portes fetes 2 de 6 sessions» (page
-      // version 57, David; «episodis» with «Sèries»): the sessions done, today's included if it counted. A new
-      // chapter still has its little animation, once, right after it ends (not after a reload later on).
-      const cap = model.avui.capitol;
-      const t = model.temporada;
-      const compte =
-        t && t.capitols && it.node === "fi"
-          ? "\n" +
-            posaVars(T[model.vocab === "simple" ? "compteSimple" : "compteSerie"], { n: t.fets.length, de: t.capitols })
-          : "";
-      const ara =
-        cap &&
-        cap.estat === "nou" &&
-        model.avui.fi &&
-        Date.now() - model.avui.fi < 60000 &&
-        celebrat !== model.avui.inici;
-      return { tipus: "final", text: it.text + compte, festa: ara ? model.avui.inici : null };
-    }
-    return benvinguda();
-  }
-  if (it.t === "activity") {
-    const r = R.get(it.resource);
-    if (model.pending) {
-      const results = D.nodes[it.node].results;
-      return {
-        tipus: "espera",
-        label: it.label,
-        href: adreca(r, model.pending.token, location.hostname),
-        returns: tornaAMaryam(r),
-        opcions: r.returns ? ANAT.map((a) => ({ text: a.text })) : results.map((x) => ({ text: sim(x) })),
-        prova: PROVA && r.returns ? results.map((x) => ({ text: sim(x) })) : null,
-        enrere,
-      };
-    }
-    if (!tk) tk = token();
-    ofereix(tk, it);
-    return {
-      tipus: "activitat",
-      text: it.text,
-      label: it.label,
-      href: adreca(r, tk, location.hostname),
-      returns: tornaAMaryam(r),
-      sensAraNo: it.sensAraNo,
-      enrere,
-    };
-  }
-  return { tipus: "torn", text: it.text, opcions: it.options, enrere };
+  if (p.tancat || p.nova) desa();
+  const v = vistaDel(model, {
+    DS,
+    R,
+    temes,
+    ctx: ctx(),
+    avui: avui(),
+    ara: Date.now(),
+    host: location.hostname,
+    prova: PROVA,
+    enrere: hist.length > 0,
+    celebrat,
+    testimoni: () => (tk = tk || token()),
+  });
+  if (v.oferta) ofereix(v.oferta);
+  return v;
 }
 
 // The rich code (js/io/codiric.js) is made after the view is drawn; «Copia el codi» waits for it.
@@ -382,13 +290,11 @@ function pinta(v, { focus = true } = {}) {
       for (const c of controls) c.inert = false;
     }, ENTRA_OPCIONS);
   }
-  // An answer that appears under a still mouse is not «chosen»: no hover until the mouse moves (proposal of 2026-12-11)
+  // An answer that appears under a still mouse is not «chosen»: no hover until the mouse moves
   arrel.classList.add("quiet-hover");
   arrel.addEventListener("pointermove", () => arrel.classList.remove("quiet-hover"), { once: true });
   imant(arrel);
   if (v.tipus === "final" || v.tipus === "codi") ompleCodi(v);
-  // the line above Maryam's words («Equacions · Capítol 3 de 9») is out since page version 52 (David: it adds noise)
-  // pintaCapitol({ model, temes, avui: avui() });
   progres();
   if (v.festa && celebrat !== v.festa) {
     // the chapter's little animation, over the top of Maryam's column; nothing can be clicked on it
@@ -459,6 +365,12 @@ function pas(fer) {
   pinta(actual());
 }
 
+// ---- «La meva evolució» (js/engine/exits.js) and its six looks (js/ui/estetiques.js) ----
+const vistaExits = () => exitsDel(model, { cal, R, errs, pausaConversa, avui: avui(), estetica: llegeixEstetica(LS) });
+
+/** The last day with work in a model: its last session, or today's if it is under way. */
+const darrerDia = (m) => (m.avui && m.avui.day) || ((m.sessions || []).at(-1) || {}).day || null;
+
 const ACCIONS = {
   tria: (i) => pas((m) => C.tria(D, m, i, ctx())),
   // The link opens the activity in a new tab by itself; the model notes it right after the click.
@@ -490,7 +402,7 @@ const ACCIONS = {
     desa();
     pinta(actual());
   },
-  // «Carregar un codi», in the menu beside «Començar de nou» (page version 50): always there
+  // «Carregar un codi», in the menu beside «Començar de nou»: always there
   carregaCodi: () => {
     plegaMenu({ focus: false });
     if (!["codi", "entraCodi", "segur", "codiAntic"].includes(vista.tipus)) tornada = vista;
@@ -507,7 +419,7 @@ const ACCIONS = {
     pinta(vistaExits());
   },
   estils: () => desplega("estils"),
-  // «Sessions de la temporada» (page version 52, S1): 6, 9 or 12, never fewer than the chapters already done
+  // «Sessions de la temporada»: 6, 9 or 12, never fewer than the chapters already done
   sessions: (i) => {
     const t = model.temporada;
     const n = DURADES[i];
@@ -520,12 +432,12 @@ const ACCIONS = {
   },
   series: () => {
     // «Sèries» on: the series' words (sèrie, temporada, capítol); off: plain ones (tema, sessió). Part of the model, so
-    // they travel with the code; the turn on screen is said again with them (a switch since page version 50)
+    // they travel with the code; the turn on screen is said again with them
     model = { ...model, vocab: model.vocab === "simple" ? VOCABS[0] : VOCABS[1] };
     desa();
     pintaSeries();
     pintaSessions();
-    // the turn on screen, and since page version 53 the end and «Hola de nou!» too (the first day's end names the series)
+    // the turn on screen, the end and «Hola de nou!» (the first day's end names the series)
     if (vista && ["torn", "final", "benvinguda"].includes(vista.tipus)) pinta(actual(), { focus: false });
   },
   menu: () => (document.getElementById("menu").hidden ? obreMenu() : plegaMenu()),
@@ -594,7 +506,7 @@ const ACCIONS = {
 async function envia(form) {
   if (passiva) return;
   const valor = form.elements.codi.value;
-  // a rich code (TM2.…); the short codes of version 1 are no longer read (nobody has one)
+  // a rich code (TM2.…); the short codes of the code's version 1 are not read (nobody has one)
   const r = esRic(valor) ? await descodificaRic(valor, nouModel) : { error: "illegible" };
   if (passiva) return;
   if (r.error) return pinta({ tipus: "entraCodi", error: r.error, valor: esRic(valor) ? "" : valor });
@@ -618,15 +530,12 @@ async function envia(form) {
  * a result comes back even if the student opened the link without «Som-hi» (long press, «obre en una pestanya
  * nova»), or went «← Enrere» after it, and the result comes to a new tab.
  */
-function ofereix(t, it) {
+function ofereix(oferta) {
   const o = Array.isArray(model.ofertes) ? model.ofertes : [];
-  if (o.some((x) => x && x.token === t)) return;
-  model.ofertes = [...o, { token: t, resource: it.resource, node: it.node }].slice(-OFERTES_MAX);
+  if (o.some((x) => x && x.token === oferta.token)) return;
+  model.ofertes = [...o, oferta].slice(-OFERTES_MAX);
   desa();
 }
-
-/** The last day with work in a model: its last session, or today's if it is under way. */
-const darrerDia = (m) => (m.avui && m.avui.day) || ((m.sessions || []).at(-1) || {}).day || null;
 
 /** A code typed in becomes what Maryam knows. */
 function usa(nou) {
@@ -667,7 +576,7 @@ function clic(e) {
     e.preventDefault();
     quiet = Infinity; // until the next screen
     // The chosen answer looks chosen (a tint of the accent and a tick); the others go; then the whole turn (question
-    // and answer) leaves together, and Maryam's icon and name stay (proposal of 2026-12-11).
+    // and answer) leaves together, and Maryam's icon and name stay.
     el.classList.add("triada");
     const altres = [...arrel.querySelectorAll(".opcio")].filter((o) => o !== el);
     for (const o of altres) o.classList.add("surt");
@@ -685,36 +594,7 @@ function clic(e) {
   if (acc(i) !== "deixa") e.preventDefault();
 }
 
-/* The day's icons are out since page version 50 (David, 2026-12-13): ☰ took their place in the header.
-// The header's icon by day of the week, Monday first.
-// The day's icon (Monday first): line drawings in black on the yellow circle of the header (design «B · Adhesiu»,
-// canvas «Mates-PRO · Estètica del rètol», David 2026-12-12): emojis looked different on every device.
-const ICONES_DIA = [
-  '<path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>',
-  '<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',
-  '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
-  '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  '<path d="M5 5h5a2 2 0 1 1 4 0h5v5a2 2 0 1 0 0 4v5h-5a2 2 0 1 0-4 0H5v-5a2 2 0 1 1 0-4z"/>',
-  '<path d="M12 2c3 2 5 6 4 11l-4 3-4-3c-1-5 1-9 4-11z"/><circle cx="12" cy="9" r="1.6"/><path d="M8 13l-3 3 3 1M16 13l3 3-3 1M10 19l2 3 2-3"/>',
-  '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
-];
-*/
 const DISCRETA_MS = 10000; // then the header dims (css/guia.css .discreta)
-
-// ---- «La meva evolució» (js/engine/exits.js) and its six looks (js/ui/estetiques.js) ----
-function vistaExits() {
-  const e = exits(model, { cal, R, errors: errs, pausaConversa, avui: avui() });
-  const sup = e.aconseguits.find((a) => a.tipus === "superacio");
-  return {
-    tipus: "exits",
-    exits: e,
-    estetica: llegeixEstetica(LS),
-    nomError: sup && errs[sup.codi] ? errs[sup.codi].alumne || errs[sup.codi].nom : null,
-    curs: cursEscolarDe(avui()),
-  };
-}
-
-// The avatar no longer shows in the header: it will be the chapter's little animation.
 
 ACCIONS.colors = () => desplega("colors");
 ACCIONS.color = triaColor;
@@ -724,7 +604,7 @@ export async function arrenca() {
   connecta(
     () => model && model.vocab,
     () => model && model.temporada,
-    // the topic's name for «Nombre de sessions per millorar «Equacions»» (page version 53)
+    // the topic's name for «Nombre de sessions per millorar «Equacions»»
     () =>
       model && model.temporada && temes && temes.get(model.temporada.tema)
         ? temes.get(model.temporada.tema).titol
@@ -737,13 +617,10 @@ export async function arrenca() {
   document.querySelector(".marca").setAttribute("aria-label", T.marca);
   document.querySelector(".marca-nom").textContent = nom;
   document.querySelector(".marca .pro").textContent = pro;
-  // the day's icon left of «Mates PRO» is out (David, 2026-12-13, page version 50): ☰ is there now
-  // document.querySelector(".bandera-icona").innerHTML =
-  //   `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES_DIA[(new Date().getDay() + 6) % 7]}</svg>`;
   setTimeout(() => document.querySelector(".bandera").classList.add("discreta"), DISCRETA_MS);
   document.querySelector(".versio").textContent = omple(T.versio, { n: VERSIO });
   document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
-  // «Els meus èxits» is out of the menu since page version 52 (David); the end of a session still offers them
+  // «Els meus èxits» is not in the menu (David's decision); the end of a session still offers them
   document.querySelector("[data-acc=estils] .nom-estil").textContent = T.estil;
   document.querySelector("[data-acc=series] .nom-series").textContent = T.series;
   document.querySelector("[data-acc=carregaCodi]").textContent = T.carregaCodi;
@@ -772,15 +649,10 @@ export async function arrenca() {
     () => rel && rel.r.visible(Date.now(), document.visibilityState === "visible")
   );
   window.addEventListener("storage", (e) => {
-    if (e.key !== PESTANYA || !e.newValue || !D || !model) return;
-    let v;
-    try {
-      v = JSON.parse(e.newValue);
-    } catch {
-      return;
-    }
-    if (!v || v.id === jo) return;
-    passiva = { retorn: !!v.retorn };
+    if (!D || !model) return;
+    const v = P.altra(e, jo);
+    if (!v) return;
+    passiva = v;
     pinta({ tipus: "altra", retorn: passiva.retorn }, { focus: false });
   });
   document.documentElement.setAttribute("data-fase", "dades");
@@ -826,7 +698,7 @@ export async function arrenca() {
   const ret = llegeix(location.hash);
   if (ret) history.replaceState(null, "", location.pathname + location.search);
   reclama(!!ret);
-  // a result that does not count is no longer ignored in silence: already noted, another activity's…
+  // a result that does not count is not ignored in silence: already noted, another activity's…
   if (ret && !ret.error && !rep(ret)) mostraAvis(T.retornIgnorat);
   anotaTemps();
   try {
@@ -840,7 +712,7 @@ export async function arrenca() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") plegaMenu();
   });
-  // a click anywhere outside the menu (and outside ☰) folds it, and still does what it was for (page version 50)
+  // a click anywhere outside the menu (and outside ☰) folds it, and still does what it was for
   document.addEventListener(
     "click",
     (e) => {

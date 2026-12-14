@@ -3,11 +3,11 @@
  * in this browser (nothing is sent anywhere), and shows: the class table (sortable, and as CSV), then one report
  * per student. The facts come from js/analisi/informe.js; this file only lays them out. Step 6 of the series: the
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
- * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back (C2).
+ * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=57";
-import { descodificaRic } from "../io/codiric.js?v=57";
-import { nouModel } from "../engine/model.js?v=57";
+import { diaDe } from "../io/rellotge.js?v=60";
+import { descodificaRic } from "../io/codiric.js?v=60";
+import { nouModel } from "../engine/model.js?v=60";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -17,8 +17,8 @@ import {
   resolCodis,
   resumCsv,
   trobaCodis,
-} from "./informe.js?v=57";
-import { esc } from "../voice/narrator.js?v=57";
+} from "./informe.js?v=60";
+import { esc } from "../voice/narrator.js?v=60";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -30,7 +30,7 @@ const avui = () => diaDe(Date.now());
 // Every value printed here comes from a student's code, which anyone can write by hand: numbers are escaped too
 // (a crafted code put markup in `capitols` and it ran in the teacher's browser).
 const num = (v, suf = "") => (v === null || v === undefined ? "—" : esc(`${v}${suf}`));
-/** A season's start: the level test's figure, and the corrected one when «baixa» corrected it (B3, page version 48). */
+/** A season's start: the level test's figure, and the corrected one when «baixa» corrected it. */
 const inici = (t) =>
   Number.isInteger(t.corregit) ? `prova ${num(t.nivellInicial)}, corregit ${num(t.corregit)}` : num(t.nivellInicial);
 const dataCurta = (d) => (typeof d === "string" && d.length >= 10 ? esc(d.slice(8, 10) + "/" + d.slice(5, 7)) : "—");
@@ -59,7 +59,7 @@ async function carregaContext() {
 
 let enMarxa = false;
 async function analitza() {
-  // one reading at a time: a double click used to fill the table twice
+  // one reading at a time: otherwise a double click fills the table twice
   if (enMarxa) return;
   enMarxa = true;
   $("analitza").disabled = true;
@@ -95,7 +95,7 @@ async function llegeixCodis() {
   llegits.forEach((t, k) => {
     if (t.r.error) dolents.push({ nom: t.nom || `Alumne ${k + 1}`, error: t.r.error });
   });
-  // the codes of each student, by their history and not by their label; the most recent work counts (B2)
+  // the codes of each student, by their history and not by their label; the most recent work counts
   const { alumnes, avisos } = agrupaAlumnes(llegits, models);
   for (const a of alumnes) {
     // one code the report cannot take is that student's problem, never the whole class's
@@ -187,7 +187,7 @@ function taula() {
   return `<div class="taula-wrap"><table><thead><tr>${cap}</tr></thead><tbody>${files_}</tbody></table></div>`;
 }
 
-// The class's errors in the last two weeks (I4, page version 49): each code by its name, with the students who had it
+// The class's errors in the last two weeks: each code by its name, with the students who had it
 function errorsClasse() {
   const llista = errorsDeClasse(files, ctx && ctx.errors);
   if (!llista.length) return `<p class="mut">Cap error registrat en els darrers 14 dies.</p>`;
@@ -212,7 +212,7 @@ const NOMS_ORIGEN = {
   no: "encara no",
 };
 
-/** Where each level of the season under way comes from, and how long without evidence (I3, page version 49). */
+/** Where each level of the season under way comes from, and how long without evidence. */
 function nivells(i) {
   return (
     `<div class="taula-wrap"><table><thead><tr><th class="n">Nivell</th><th>Què és</th><th>D'on surt</th><th>Sense evidència</th></tr></thead><tbody>` +
@@ -297,7 +297,7 @@ function fitxa(f, k) {
     (i.calibracio
       ? `<p class="mut">Quan deia que ho sabia fer, l'encertava ${num(i.calibracio.encerta)} de ${num(i.calibracio.de)} vegades.</p>`
       : "") +
-    // what the student said at the close against what they did (I1, page version 49)
+    // what the student said at the close against what they did
     (i.calibratge && i.calibratge.falsa.length
       ? `<p class="baix">Falsa seguretat: deia «M'ha anat bé» amb menys del 60 % ben fet, dues sessions seguides (${esc(i.calibratge.falsa.map(dataCurta).join(", "))}).</p>`
       : "") +

@@ -167,7 +167,7 @@ for (const minuts of [15, 30, 45]) {
   assert.equal((T.planifica(m, "resolucio", eq, R) || {}).resource, res2, "«Mira com es resol» no vist: el torna a oferir");
   casos++;
 }
-// Page version 47 (David, 2026-12-13): the four corrections found by simulating students (PEDAGOGY-TRACK, steps 1 and 3)
+// Page version 47 (David, 2026-12-13): the four corrections found by simulating students (docs/arxiu/PEDAGOGY-TRACK.md, steps 1 and 3)
 const dominat = () => ({ st: "mastered", hyp: null, self: null, ev: [{ day: "2027-01-12", r: "ok" }, { day: "2027-01-13", r: "ok" }], errs: {} });
 const fins = (m) => {
   for (let k = 0; k < 12 && torn(DC, R, m).t !== "end"; k++) m = C.tria(DC, m, 0, ctx);
@@ -240,7 +240,7 @@ const fins = (m) => {
   assert.equal(deixada.capitol.estat, "no", "«Ara no» a la tanda: només compten els minuts");
   casos++;
 }
-// ———— Page version 48: the rest of the pedagogy track (PEDAGOGY-TRACK.md steps 2–5) with David's changes ————
+// ———— Page version 48: the rest of the pedagogy track (docs/arxiu/PEDAGOGY-TRACK.md steps 2–5) with David's changes ————
 // One day of a season, from «Continuem» to the end: `respon(intent, k)` gives each activity's return or "araNo"; every
 // other turn takes its option `tria[node]` (0 if not given); `vist` collects what Maryam said and offered.
 function unDia(m, minuts, respon, tria = {}, c = ctx, vist = []) {
@@ -481,10 +481,10 @@ const ok = (d) => ({ day: d, r: "ok" });
     const m = unDia(temporada(1), 15, (it) => (it.returns ? tandaSeg(bones, 150, n) : vistRes), { tancament: 2 }, dia("2027-02-15"), v);
     return { m, v };
   };
-  let { m, v } = fins(4);
-  assert.equal(v.find((it) => it.node === "dades").text, "Avui n'has fet bé 4 de 5: et surt millor del que et sembla.");
-  assert.equal(m.sessions.at(-1).feeling, "dificil");
-  ({ v } = fins(3));
+  const quatre = fins(4);
+  assert.equal(quatre.v.find((it) => it.node === "dades").text, "Avui n'has fet bé 4 de 5: et surt millor del que et sembla.");
+  assert.equal(quatre.m.sessions.at(-1).feeling, "dificil");
+  let { v } = fins(3);
   assert.ok(!v.some((it) => it.node === "dades"), "3 de 5: no");
   ({ v } = fins(4, 4));
   assert.ok(!v.some((it) => it.node === "dades"), "menys de 5 preguntes: no");
@@ -566,7 +566,7 @@ const ok = (d) => ({ day: d, r: "ok" });
 // Page version 51: the chapters name no topic; the season's topic gives the words. With Equacions every text reads as
 // before; another topic (a made-up one here) gets its own words everywhere, tomorrow's plan included
 {
-  let v = [];
+  const v = [];
   let m = unDia(temporada(1), 30, (it) => (it.returns ? tandaSeg(1, 40) : vistRes), {}, dia("2027-02-15"), v);
   assert.equal(v.find((it) => it.node === "practica").text.split(".")[0], "Ara tu resoldràs unes quantes equacions");
   assert.equal(m.dema, "les equacions on t'has encallat avui", "el pla de demà es desa ja amb les paraules del tema");
@@ -607,7 +607,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   unDia(amb(0), 30, respon, {}, dia("2027-01-20"), v);
   assert.ok(!v.some((it) => it.node === "prioritat"), "al capítol 1 no es pregunta");
   v = [];
-  let m = unDia(amb(1), 30, respon, { prioritat: 1 }, dia("2027-01-20"), v);
+  const m = unDia(amb(1), 30, respon, { prioritat: 1 }, dia("2027-01-20"), v);
   const p = v.find((it) => it.node === "prioritat");
   assert.deepEqual([p.text, p.options.map((o) => o.text)], ["Aquests dies, què vols treballar més: resoldre equacions o llenguatge algebraic?", ["Resoldre equacions", "Llenguatge algebraic"]]);
   assert.equal(v.find((it) => it.node === "acompanyaAbans").text, "Avui comencem amb una mica de llenguatge algebraic.");

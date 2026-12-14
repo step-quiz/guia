@@ -2,106 +2,90 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-14, page version 57 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-14, page version 60 (written for a brand-new session)
 
-The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
-§4.1 (the series) and §12 (the screen). The code is ground truth.
+Read §0, then `CLAUDE.md`, then `ARCHITECTURE.md` §2 (layers and modules), §4.1 (the series) and §12 (the screen).
+The code is ground truth. The sections after this one are the long history (oldest first); §7 keeps the former §0
+entries of versions 47–58 word for word. Finished audits and tracks are in `docs/arxiu/` (closed: do not plan from them).
 
-**Product.** «Mates-PRO» (was «TOP-Mates»): Maryam, a no-AI tutor at `guia.step-quiz.net`, routes 3r–4t ESO students
-to activities of the sibling sites (`step-quiz/operacions` = step-quiz.net, `step-quiz/repas`), one thing at a time.
-Not yet announced to students (`BETA = true` in `js/versio.js`; set false for the final version).
+**Product.** «Mates-PRO»: Maryam, a no-AI tutor at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`), routes
+3r–4t ESO students to activities of the sibling sites (`step-quiz/operacions` = step-quiz.net, `step-quiz/repas`), one
+thing at a time. Not yet announced to students (`BETA = true` in `js/versio.js`; set false for the final version).
+One topic so far, «Equacions» (`content/temes.json`); the series (season = topic, chapter = a day's session that
+counts) is ARCHITECTURE §4.1; each version's changes are in `CHANGELOG.md`.
 
-**Current track: Maryam's pedagogy (David, 2026-12-13: «the key point of the project»).** Another session worked on
-version 39 with a student simulator (four types: T1 many difficulties, T2 steady improvement, T3 already good, T4
-answers at random) and delivered `GUIA_pedagogy.ZIP` + `OPERACIONS_pedagogy.ZIP`; its full account is
-`PEDAGOGY-TRACK.md` (its «versions 40–44» are that track's own numbers, not this repository's). The ZIP could not be
-uploaded over version 46 (23 of its 28 files had changed; the upload gate fails at «èxits: abans del curs»), so it is
-being ported by hand. David's decisions on every point: review artifact «Mates-PRO · Agents A i B»,
-https://claude.ai/artifact/W7raVwdHFYu4ZzmyEKL3NB, slug `ebce097a-47dd-40fa-a7dd-e9b88c7a154c`, db `respostes/<id>`
-{decisio, comentari} by David, `replica/<id>` {text} by Claude. A plain-language account for humans, in Catalan:
-the doc «Com pot funcionar bé la Maryam», https://claude.ai/artifact/M9AX3mj9mWc8BTK6BuoC6G.
-- **Done, version 47** (U3: corrections first): the level of the day for a student who started at level ≥ 1, the final
-  test as no set of the levels, the review worksheet's `learn`, a chapter = plan done or 15 minutes (CHANGELOG).
-- **Done, version 48**: the rest of the track with David's changes (CHANGELOG): the level test of 3 a level
-  (`totaloperations=15`), the prerequisites' detour (B4's texts), going down with the start corrected apart
-  (`temporada.corregit`, B3), the spaced review at the end of the chapter whenever it is due (I5, «sempre que toqui»;
-  B1, B2 «hold», C3, C4), sets at random (`rapida`). **Next for David: upload `OPERACIONS_pedagogy.ZIP`** to
-  `step-quiz/operacions` (`_uploads/`), only once version 48 is live; then check a level test on the phone.
-- **Done, version 49** (review «Mates-PRO · Versió 49», https://claude.ai/artifact/AcaknuLbymZ2zm8f3rcsgA, slug
-  `4dda1508-9ffb-4c8b-a62d-3577f8d7e9af`, same db shape): I1, I2, I3, I4, I8, C7, C8 (CHANGELOG). To confirm with David:
-  the text of `repasAra` («Doncs comencem amb un repàs ràpid d'una cosa que ja domines.»).
-- **Done, version 50: the GitHub mirrors and the menu** (CHANGELOG). Was: «the GitHub mirrors» (David, 2026-12-13): when Cloudflare is blocked (the Spanish football
-  league's dispute), David serves the sites from GitHub Pages: `https://step-quiz.github.io/guia/`, `/operacions/`,
-  `/repas/`, `/llibre/`. A guia served there must open the siblings there, and accept their returns; operacions and repas
-  return to the guia of their own domain (David's choice: by their own domain, no parameter). Three ZIPs.
-- **Done, version 51**: the topic's words out of the chapter texts (CHANGELOG; ARCHITECTURE «Topics as data»).
-- **Done, version 52** (review «Mates-PRO · Versió 52», https://claude.ai/artifact/5mbiANSVA1atwPfg2hGuon, slug
-  `269eabce-9c92-4e43-a6d0-a198aab34721`, same db shape): the first day is chapter 0 only and goes on to chapter 1 at
-  once; the level test 2 a level, no «Ara no»; sessions in the menu; the algebraic language beside the equations (D2);
-  word problems with the student's yes (D3); «Enrere» an icon; no summary line (CHANGELOG). David's principle for
-  everything next: **Maryam gets to work ASAP with the student**. Goes with `OPERACIONS-v52.zip` (2 a level). Texts
-  not yet approved by David: «Avui comencem amb una mica de {acompanyaNom}.», «Encara tenim temps: ara una mica de
-  {acompanyaNom}.», tomorrow's «el primer capítol de la teva temporada».
-- **Done, version 53** (CHANGELOG): no one-answer topic turn and no season's turn before the test (the series is said
-  on the first day's end screen); no «No sóc jo»; cards with one button «D'acord», no «Ara no»; the menu's length row
-  named by «Sèries» and the topic; «Mira com es resol» opened with `guia=` and back with «Torna a la Maryam» (goes
-  with `OPERACIONS-v53.zip`). To approve: «Ho farem com en una sèrie: avui ha començat la teva temporada {n}, de {de}
-  capítols. Cada sessió serà un capítol.» and «Ho treballarem durant {de} sessions.».
-- **Done, version 54** (CHANGELOG): the level test's card without a label; with `OPERACIONS-v54.zip`, the level test
-  opened by Maryam shows only the equation, and its end is «Torna a la Maryam» at once in a neutral banner. The chapter
-  sets opened by Maryam still end with the usual red «Intents esgotats» and «Veure resultats» (not asked yet).
-- **Done, version 55** (CHANGELOG): no «Continuem ara?» / «Ho deixem per avui»: from the test straight to «Quanta
-  estona…»; with `OPERACIONS-v55.zip`, every set opened by Maryam ends with «Torna a la Maryam» at once (neutral
-  banner), and `resolucio.html` keeps `guia=` in its address.
-- **Done, version 56** (CHANGELOG): equation sets opened with `maxintents=2`; with `OPERACIONS-v57.zip` they show no
-  «Codi», «Mira com es resol» or «Sessió 1 de 1». (`OPERACIONS-v56.zip`: the worked example's introduction.)
-- **Done, version 57** (CHANGELOG): the end screen («La sessió d'avui s'ha acabat…», «Portes fetes n de m sessions»,
-  three plain buttons); the first day is session 1; a day goes on while its minutes are not used up (bug fixed).
-- **Next: a second topic, «Percentatges»** (David will propose it). Already there: skills `pct.concepte`,
-  `pct.calcul`, `pct.augments`, `pct.iva-interes`; step-quiz.net `percentatges.html` (`?nivell=1-3`, `tipus` calcul,
-  variacio, invers, encadenats; guia mode returns its questions through game-core; its own «Mira com es resol»). To do:
-  its ladder and `paraules` in temes.json, resources, a chapter 0 for it (a level test in operacions like
-  `js/equacions/prova-nivell.js`, or a start without one), optionally its error codes in guia mode, tests per topic.
-- Kept: no maths questions of her own (C1), P9 (C2), levels + gain with
-  their origin (C5), the stall rule (C6). Declined: an exam date (I6), `?sol=0` in llibre (I7).
+**Technical audit of version 57** — 23 points, review artifact «Mates-PRO · Auditoria tècnica v56»,
+https://claude.ai/artifact/CdGRfhY1RWwaHvAmwDZy2b, slug `5e24cea1-d521-41e3-99d2-b783df5efc3c`, db `respostes/<id>`
+{decisio, comentari, quan} by David, `replica/<id>` {text} by Claude. David approved all but P2 («en parlem»). Order:
+- **Version 58 (done):** B1–B5, N4, A2 (the contract with the siblings as test vectors, ARCHITECTURE §7.5; goes with
+  `OPERACIONS-contracte.zip` and `REPAS-contracte.zip`).
+- **Version 59 (done), cleanup only, no change of behaviour except N6:** A1 (`js/app.js` split: `js/vistes.js`, pure
+  views tested with node in `tests/vistes.mjs`; `js/pestanyes.js`, which tab is Maryam; the tab's state in one block of
+  `js/app.js`), N1 (no history in the comments of `js/`, `css/`, `index.html`), N2 (dead code out: `#capitol`, its CSS,
+  templates and `pintaCapitol`; `.bandera-icona`; `.enllacos`; `#paraules`), N3 (docblocks above their functions), N5
+  (6/9/12 only in `temporada.DURADES`: the menu draws its buttons from it), N6 (the first day no longer asks `calc` nor
+  `itinerari`; how to ask them again: ARCHITECTURE §4 «Not asked any more»), N7 (finished audits to `docs/arxiu/`;
+  David deletes the originals in GitHub's web UI, see below).
+- **Version 60 (done):** A3 (`js/webs.js`, a module rather than `content/webs.json`: its three readers need it
+  synchronously; the only list of the siblings' addresses, their GitHub copies and which return), A4 (closed seasons'
+  sessions in short in `localStorage` too: two school years ~1.25 M characters → ~140 K), A5 + the nightly check of
+  A2 (`scripts/germans.mjs`, `scripts/recu.mjs`, ARCHITECTURE §7.5). **David adds the workflow
+  `.github/workflows/germans.yml` by hand** (text below), once `OPERACIONS-contracte.zip`, `REPAS-contracte.zip` and
+  `GUIA-v60.zip` are live; until then it would fail. The whole audit is done except what David deferred.
+- **Deferred by David:** P1, P3–P6 (a topic without a level test, choosing and changing topic, error codes per topic,
+  tests per topic) wait until another agent has built «Percentatges» in operacions (`percentatges.html`, its worked
+  examples in `resolucio.html`) and repas; P2 (a level test for percentatges in operacions) is that agent's work, then
+  to be discussed.
 
-**The series (David's metaphor, ARCHITECTURE §4.1) — steps 1–6 all done (versions 25–35).**
-- Season = one topic (only «Equacions» now, `content/temes.json`: ladder of levels 0–6, each with `nom`, `practica`,
-  `resolucio`; topic `prova`, `consolida`). Chapter 0 = level test at step-quiz.net (`?prova=nivell`).
-- `content/dialogs/primer-dia.json`: first day, profile, topic, chapter 0, choice of 6/9/12 chapters, new school year.
-  `content/dialogs/capitol.json`: every chapter (nodes of type `pla`: `temporada.planifica` picks the activity by
-  level; «Mira com es resol» for a new level; one set per 15 minutes; final test in the last chapter; `acabada` says
-  «Ara ja resols …» without level numbers). `conversation.triaDialeg` picks the dialog.
-- A chapter = ≥ 15 active minutes + ≥ 1 activity, one a day; more sessions that day = «director's cut».
-  14 days without a chapter → `aturada`. End screen: the avatar's little animation (`js/ui/festa.js`) for a new chapter.
-- Header line «Temporada 1 · Equacions · Capítol 4 de 9» (`#capitol`); progress bar top right (`#progres`: stopwatch
-  icon, active minutes / minutes chosen, mark at 15 min, yellow highlights where each activity finished).
-- Teacher's analyser `analitzador.html`: seasons, levels, gain, detailed CSV per session, «Copia el darrer codi».
-- Rich code `TM2.…` (`js/io/codiric.js`): closed seasons travel in short (C3).
+**Next topic: «Percentatges»** (David proposes it; another agent builds its operacions side first). Already there:
+skills `pct.concepte`, `pct.calcul`, `pct.augments`, `pct.iva-interes`; step-quiz.net `percentatges.html`
+(`?nivell=1-3`, `tipus` calcul, variacio, invers, encadenats). To do in guia: its ladder and `paraules` in temes.json,
+resources, a chapter 0 for it, tests per topic (audit P1, P3–P6).
 
-**Code audit (version 39) — the current plan of work.** `AUDIT-MERGED-v39.md` merges four independent audits of
-version 39 and records **David's decision on every point** (all decided; review artifact «Mates-PRO · L'auditoria v39
-en clar», https://claude.ai/artifact/6Sxby1d2Q5PqDmtNEoMS87, slug `2c1d8dd4-c801-4321-9580-799838dc3600`, db
-`respostes/<id>` {decisio, comentari} by David, `replica/<id>` {text} by Claude). Its §7 is the order of work; done so
-far: P1, P1i, B3 part 3, P2 + P6a (the workflow, edited by David in GitHub's web UI together with version 40); B1 +
-B2 (version 41); B4 (version 42); B3 parts 1–2, code only (version 43: the 2027-2028 course is still to be added
-when David has its dates); B6–B10, D5, P7 (version 44); B5 + D3 (version 45); C2, C1, C3, C4, P3, D1, D2, C5 (version 46). **The merged audit
-is done.** Still open: P5 (browser suites in automation: later, David), the 2027-28 calendar (David's dates, summer
-2027), D3's level (operacions should send its `nivell`: a sibling-side change), 29 ESLint warnings (use-before-define
-in js/app.js, shadows, two complex functions), the emoji of `ui/estetiques.js` (ask David), the texts to review.
-Two choices of the lead session to confirm with David: one clock (this computer's) for the day and for the school
-year of «Esports» (it took the server's before, David's decision of 2026-12-11), and D1's 4 hours (`HORES_CONTINUA`).
-**Known limitation D4** (not to be fixed: David): ARCHITECTURE.md §4, «Known limitation».
-New texts to review with David: `T.codiDiferent` (student, v42); `T.memoriaTrencada`, `T.memoriaNova`, `T.senseCodi`
-(student, v44); `T.retornIgnorat` (student, v45); the analyser's two notices in `#estat` (teacher, v41). Also to ask: the emoji of `ui/estetiques.js`. This conversation's Claude session is
-the lead for changes and commits of this repository (David, 2026-12-13).
+**Open, to confirm with David** (gathered from the former §0, §7):
+- Texts not yet approved: `repasAra` («Doncs comencem amb un repàs ràpid d'una cosa que ja domines.»); «Avui
+  comencem amb una mica de {acompanyaNom}.», «Encara tenim temps: ara una mica de {acompanyaNom}.», tomorrow's «el
+  primer capítol de la teva temporada»; «Ho farem com en una sèrie: avui ha començat la teva temporada {n}, de {de}
+  capítols. Cada sessió serà un capítol.» and «Ho treballarem durant {de} sessions.»; `T.codiDiferent`,
+  `T.memoriaTrencada`, `T.memoriaNova`, `T.senseCodi`, `T.retornIgnorat`, `T.exVictoria`; the analyser's two notices
+  in `#estat` (teacher); `progres`, `progresEtiqueta`, `progresMarca`.
+- The chapter sets opened by Maryam end with operacions' usual red «Intents esgotats» (not asked yet).
+- Still open from the audits in `docs/arxiu/`: browser suites in automation (later, David); the 2027-28 calendar
+  (David's dates, summer 2027); operacions should send its `nivell` (sibling side); ESLint warnings; the emoji of
+  `js/ui/estetiques.js`; one clock (this computer's) for the day and for «Esports»' school year, and `HORES_CONTINUA`
+  = 4 h (both choices of the lead session, to confirm); what is left of the known limitation of ARCHITECTURE §4
+  (copies per step, `hist` uncapped).
+- This conversation's Claude session is the lead for changes and commits of this repository (David, 2026-12-13).
 
-**Code audit (version 38).** `AUDIT-v37.md` (21 points) and its review artifact «Mates-PRO · Auditoria del codi
-(versió 37)», https://claude.ai/artifact/2NUbQP2PKbvAxMjdguQybv, slug `0b18c341-6d97-4dbf-9b60-e9cd18394401` (db
-`decisions/<id>` {resposta, comentari} by David, `replica/<id>` {text} by Claude). Done in version 38 (see
-`CHANGELOG.md`): B1–B4, S1, S2, R1, R2, R4, C4, D1, D2, P2. Open: R3 (performance at the end of the year: later), C1–C3
-(refactors), P1 (Cloudflare «Build command» `node tests/run-all.js`: the tests need only Node ≥ 18, not Graphviz), P3
-(ESLint config), Q1, Q2. New student text to review: `T.exVictoria` «{n} exercicis ben resolts, sense ajuda» (B3).
+**The nightly workflow** (David pastes it in GitHub: `step-quiz/guia` → Add file → Create new file →
+`.github/workflows/germans.yml`; a red run is GitHub's e-mail to him):
+
+```yaml
+name: Germans (cada nit)
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  germans:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: step-quiz/operacions, path: germans/operacions }
+      - uses: actions/checkout@v4
+        with: { repository: step-quiz/repas, path: germans/repas }
+      - uses: actions/checkout@v4
+        with: { repository: step-quiz/recu, path: germans/recu }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/germans.mjs germans
+```
+
+**N7: the originals to delete by hand** (the upload workflow never deletes; give David the steps): `AUDIT-v37.md`,
+`AUDIT-v38.md`, `AUDIT-MERGED-v39.md`, `TODO-v39.md`, `PEDAGOGY-TRACK.md` at the root, once `docs/arxiu/` holds them.
 
 **Pending for David (remind him; also in the planning artifact «TOP-Mates · Things to do», task «Artifacts per
 revisar»).** Each is a review artifact with autosave; when he says «Revisa artifact», read its db, apply, answer in
@@ -115,37 +99,40 @@ its `replica` collection:
 2. «Mates-PRO · Textos del final de temporada» — https://claude.ai/artifact/CB6GxEGWvCLnZHWJADx5bq, slug
    `5a7d36bc-c214-4864-8b86-fd28d6f7812c` (16: nodes `final`, `acabada`, `complet` + levels' `nom`). Same db shape.
 3. The 108 new skill titles — https://claude.ai/artifact/SKM2fsGn8Uz6zEiFXhtx9s.
-4. Not yet in any review: templates `progres`, `progresEtiqueta`, `progresMarca` (js/voice/templates.ca.js).
-5. Test the site on his phone (v36 fixed the stale-module bug; v37 the needless vertical scroll: `100svh`).
+4. Test the site on his phone.
 
 **Planning artifact** «TOP-Mates · Things to do»: https://claude.ai/artifact/D3E5PMcj582f4DA6ohEMj9, slug
 `617d35a7-c953-45fa-9736-3f9b8aff9964`, db collection `tasques` {columna: ara|despres|idea|fet, ordre, titol, detall,
 qui, repos, quan}. Keep it updated (every db_write on an existing doc needs `ifVersion`).
 
-**Open work (propose first, David decides):** TODO.md §D — recu (done), cb (return protocol), calc (fitxes); a 4t
-ladder with 2nd-degree equations once step-quiz.net has them; more topics (data only: temes.json + resources);
-BETA = false at the end.
+**Open work (propose first, David decides):** TODO.md §D — cb (return protocol), calc (fitxes); a 4t ladder with
+2nd-degree equations once step-quiz.net has them; more topics (data only: temes.json + resources); BETA = false at
+the end.
 
 **How to work here.**
 - Deliver ZIPs only (`GUIA-…zip`, `OPERACIONS-…zip`), paths from the repo root, built against the current
   `origin/main` (`git fetch; git reset origin/main` keeps the working tree, then zip `git status --short` files).
-- Version bump (any served .js/.css change): `sed -i 's/?v=OLD/?v=NEW/g; s/Versió OLD/Versió NEW/g' index.html
-  analitzador.html $(grep -rl '?v=' js)` + `VERSIO` in js/versio.js + the version string in tests/navegador/escenaris.py.
-  An inline `<script>` of index.html changed → its `sha256` in the CSP of `_headers` (tests/ui.js prints the value).
+- Version bump (any served .js/.css change): `node scripts/bump.mjs` (every `?v=`, the footer, `VERSIO`,
+  `escenaris.py`, the fingerprints of `tests/versions.json`); files changed again before upload: `--empremtes`.
+  A new module of the page → its `<link rel="modulepreload">` in `index.html` (tests/ui.js checks the list).
+- A new sibling site, or a new address of one: one line of `js/webs.js` (and its own return protocol, §7.4).
+- The contract with operacions and repas (ARCHITECTURE §7.5): a change to the clock, the return or the level test's
+  rule → `node scripts/contracte.mjs`, and the new `tests/contracte-guia.json` goes, unchanged, into both siblings'
+  ZIPs.
+- An inline `<script>` of index.html changed → its `sha256` in the CSP of `_headers` (tests/ui.js prints the value).
   The browser tests should run behind `_headers` (CSP on): a plain `http.server` ignores it.
-- Tests: `node tests/run-all.js` (all must pass; it includes `tests/capitols.mjs`); browser (Python Playwright, serve the repo with
-  `python3 tests/navegador/servidor.py . 8765 &` — it applies `_headers`, CSP included — in the SAME shell command,
-  it does not survive between calls):
-  `tests/navegador/escenaris.py` (90), `capitols.py` (59), `paraules.py` (9), `menu.py`.
+- Tests: `node tests/run-all.js` (all must pass; about 3.5 minutes); lint `npm run lint` (0 errors), `npm run format`;
+  browser (Python Playwright, serve the repo with `python3 tests/navegador/servidor.py . 8765 &` — it applies
+  `_headers`, CSP included — in the SAME shell command, it does not survive between calls):
+  `tests/navegador/escenaris.py`, `capitols.py`, `paraules.py`, `menu.py`.
   After a dialog change: `python3 prototip/construeix.py` (needs Graphviz `dot`).
-- Upload gate (version 40, audit v39 P2): `unzip-upload.yml` runs `node tests/run-all.js` on the unzipped files; if
-  it fails, nothing is kept, the ZIP is removed from `_uploads/` and the run ends red. So every ZIP must pass the tests.
-  The workflow never deletes files: a file removed from the code must be deleted by hand in GitHub's web UI (give
-  David the steps; audit v39 P6b).
+- Upload gate: `unzip-upload.yml` runs `node tests/run-all.js` on the unzipped files; if it fails, nothing is kept,
+  the ZIP is removed from `_uploads/` and the run ends red. So every ZIP must pass the tests. The workflow never
+  deletes files: a file removed from the code must be deleted by hand in GitHub's web UI (give David the steps).
 - **Every summer** (before the course starts): add the next school year as a new entry of `cursos` in
   `content/calendari.json` (David gives the dates and the Generalitat's poster; keep the old entries). Until then,
-  the days after the last course count Monday to Friday (version 43). From 60 days before the last `fi`, `node tests/run-all.js` prints a loud
-  warning (never a failure: the upload gate would then block every ZIP).
+  the days after the last course count Monday to Friday. From 60 days before the last `fi`, `node tests/run-all.js`
+  prints a loud warning (never a failure: the upload gate would then block every ZIP).
 - Every new student-facing text goes to a sentence-by-sentence review artifact (template: any of the two text
   artifacts above; its page reads `window["claude"]`, never an identifier named `claude`).
 
@@ -340,3 +327,171 @@ time a task is finished or a new one appears; David adds ideas there (`columna: 
   against the current `origin/main`, and say only what it holds.
 - **Make his work easy.** Never send him looking for something: every text Claude changes on its own goes to the
   mock's «Per revisar» list (`revisar/<node>`); a review is one artifact with everything in it.
+
+## 7. The former §0 (versions 47–58), word for word
+
+Kept for reference; §0 is the current state. Paths of files now in `docs/arxiu/` are as they were.
+
+The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
+§4.1 (the series) and §12 (the screen). The code is ground truth.
+
+**Product.** «Mates-PRO» (was «TOP-Mates»): Maryam, a no-AI tutor at `guia.step-quiz.net`, routes 3r–4t ESO students
+to activities of the sibling sites (`step-quiz/operacions` = step-quiz.net, `step-quiz/repas`), one thing at a time.
+Not yet announced to students (`BETA = true` in `js/versio.js`; set false for the final version).
+
+**Current track: Maryam's pedagogy (David, 2026-12-13: «the key point of the project»).** Another session worked on
+version 39 with a student simulator (four types: T1 many difficulties, T2 steady improvement, T3 already good, T4
+answers at random) and delivered `GUIA_pedagogy.ZIP` + `OPERACIONS_pedagogy.ZIP`; its full account is
+`PEDAGOGY-TRACK.md` (its «versions 40–44» are that track's own numbers, not this repository's). The ZIP could not be
+uploaded over version 46 (23 of its 28 files had changed; the upload gate fails at «èxits: abans del curs»), so it is
+being ported by hand. David's decisions on every point: review artifact «Mates-PRO · Agents A i B»,
+https://claude.ai/artifact/W7raVwdHFYu4ZzmyEKL3NB, slug `ebce097a-47dd-40fa-a7dd-e9b88c7a154c`, db `respostes/<id>`
+{decisio, comentari} by David, `replica/<id>` {text} by Claude. A plain-language account for humans, in Catalan:
+the doc «Com pot funcionar bé la Maryam», https://claude.ai/artifact/M9AX3mj9mWc8BTK6BuoC6G.
+- **Done, version 47** (U3: corrections first): the level of the day for a student who started at level ≥ 1, the final
+  test as no set of the levels, the review worksheet's `learn`, a chapter = plan done or 15 minutes (CHANGELOG).
+- **Done, version 48**: the rest of the track with David's changes (CHANGELOG): the level test of 3 a level
+  (`totaloperations=15`), the prerequisites' detour (B4's texts), going down with the start corrected apart
+  (`temporada.corregit`, B3), the spaced review at the end of the chapter whenever it is due (I5, «sempre que toqui»;
+  B1, B2 «hold», C3, C4), sets at random (`rapida`). **Next for David: upload `OPERACIONS_pedagogy.ZIP`** to
+  `step-quiz/operacions` (`_uploads/`), only once version 48 is live; then check a level test on the phone.
+- **Done, version 49** (review «Mates-PRO · Versió 49», https://claude.ai/artifact/AcaknuLbymZ2zm8f3rcsgA, slug
+  `4dda1508-9ffb-4c8b-a62d-3577f8d7e9af`, same db shape): I1, I2, I3, I4, I8, C7, C8 (CHANGELOG). To confirm with David:
+  the text of `repasAra` («Doncs comencem amb un repàs ràpid d'una cosa que ja domines.»).
+- **Done, version 50: the GitHub mirrors and the menu** (CHANGELOG). Was: «the GitHub mirrors» (David, 2026-12-13): when Cloudflare is blocked (the Spanish football
+  league's dispute), David serves the sites from GitHub Pages: `https://step-quiz.github.io/guia/`, `/operacions/`,
+  `/repas/`, `/llibre/`. A guia served there must open the siblings there, and accept their returns; operacions and repas
+  return to the guia of their own domain (David's choice: by their own domain, no parameter). Three ZIPs.
+- **Done, version 51**: the topic's words out of the chapter texts (CHANGELOG; ARCHITECTURE «Topics as data»).
+- **Done, version 52** (review «Mates-PRO · Versió 52», https://claude.ai/artifact/5mbiANSVA1atwPfg2hGuon, slug
+  `269eabce-9c92-4e43-a6d0-a198aab34721`, same db shape): the first day is chapter 0 only and goes on to chapter 1 at
+  once; the level test 2 a level, no «Ara no»; sessions in the menu; the algebraic language beside the equations (D2);
+  word problems with the student's yes (D3); «Enrere» an icon; no summary line (CHANGELOG). David's principle for
+  everything next: **Maryam gets to work ASAP with the student**. Goes with `OPERACIONS-v52.zip` (2 a level). Texts
+  not yet approved by David: «Avui comencem amb una mica de {acompanyaNom}.», «Encara tenim temps: ara una mica de
+  {acompanyaNom}.», tomorrow's «el primer capítol de la teva temporada».
+- **Done, version 53** (CHANGELOG): no one-answer topic turn and no season's turn before the test (the series is said
+  on the first day's end screen); no «No sóc jo»; cards with one button «D'acord», no «Ara no»; the menu's length row
+  named by «Sèries» and the topic; «Mira com es resol» opened with `guia=` and back with «Torna a la Maryam» (goes
+  with `OPERACIONS-v53.zip`). To approve: «Ho farem com en una sèrie: avui ha començat la teva temporada {n}, de {de}
+  capítols. Cada sessió serà un capítol.» and «Ho treballarem durant {de} sessions.».
+- **Done, version 54** (CHANGELOG): the level test's card without a label; with `OPERACIONS-v54.zip`, the level test
+  opened by Maryam shows only the equation, and its end is «Torna a la Maryam» at once in a neutral banner. The chapter
+  sets opened by Maryam still end with the usual red «Intents esgotats» and «Veure resultats» (not asked yet).
+- **Done, version 55** (CHANGELOG): no «Continuem ara?» / «Ho deixem per avui»: from the test straight to «Quanta
+  estona…»; with `OPERACIONS-v55.zip`, every set opened by Maryam ends with «Torna a la Maryam» at once (neutral
+  banner), and `resolucio.html` keeps `guia=` in its address.
+- **Done, version 56** (CHANGELOG): equation sets opened with `maxintents=2`; with `OPERACIONS-v57.zip` they show no
+  «Codi», «Mira com es resol» or «Sessió 1 de 1». (`OPERACIONS-v56.zip`: the worked example's introduction.)
+- **Done, version 57** (CHANGELOG): the end screen («La sessió d'avui s'ha acabat…», «Portes fetes n de m sessions»,
+  three plain buttons); the first day is session 1; a day goes on while its minutes are not used up (bug fixed).
+- **Done, version 58** (CHANGELOG): the first block of the technical audit of version 57 (below): B1–B5, N4, and the
+  contract with the siblings as test vectors (A2, ARCHITECTURE §7.5). Goes with `OPERACIONS-contracte.zip` and
+  `REPAS-contracte.zip` (their copy of `tests/contracte-guia.json` and its test; repas' clock aligned: 59.5 s and the
+  1000-pause cap).
+- **Technical audit of version 57 (2026-12-14)**: 23 points, review artifact «Mates-PRO · Auditoria tècnica v56»,
+  https://claude.ai/artifact/CdGRfhY1RWwaHvAmwDZy2b, slug `5e24cea1-d521-41e3-99d2-b783df5efc3c`, db `respostes/<id>`
+  {decisio, comentari, quan} by David, `replica/<id>` {text} by Claude. David approved all but P2 («en parlem»). Order:
+  version 58 = B1–B5, N4, A2 (done); **next, version 59** = cleanup only: A1 (split `js/app.js` into state, pure views
+  tested with node, and tabs), N1 (history out of the comments), N2 (dead code), N3 (misplaced docblocks), N5 (one
+  source for 6/9/12), N6 (stop asking `calc` and `itinerari` on the first day, documented for a later return; David:
+  it may be useful to ask it at the start some day), N7 (archive finished audits to `docs/arxiu/`, trim this §0);
+  **then version 60** = A3 (`content/webs.json`), A4 (closed seasons' sessions in short in storage, measured first),
+  A5 + the nightly check of A2 (a workflow David pastes in GitHub's web UI). **Deferred by David:** P1, P3–P6 (a topic
+  without a level test, choosing and changing topic, error codes per topic, tests per topic) wait until another agent
+  has built «Percentatges» in operacions (`percentatges.html`, its worked examples in `resolucio.html`) and repas;
+  P2 (a level test for percentatges in operacions) is that agent's work, then to be discussed.
+- **Next: a second topic, «Percentatges»** (David will propose it; another agent builds its operacions side first). Already there: skills `pct.concepte`,
+  `pct.calcul`, `pct.augments`, `pct.iva-interes`; step-quiz.net `percentatges.html` (`?nivell=1-3`, `tipus` calcul,
+  variacio, invers, encadenats; guia mode returns its questions through game-core; its own «Mira com es resol»). To do:
+  its ladder and `paraules` in temes.json, resources, a chapter 0 for it (a level test in operacions like
+  `js/equacions/prova-nivell.js`, or a start without one), optionally its error codes in guia mode, tests per topic.
+- Kept: no maths questions of her own (C1), P9 (C2), levels + gain with
+  their origin (C5), the stall rule (C6). Declined: an exam date (I6), `?sol=0` in llibre (I7).
+
+**The series (David's metaphor, ARCHITECTURE §4.1) — steps 1–6 all done (versions 25–35).**
+- Season = one topic (only «Equacions» now, `content/temes.json`: ladder of levels 0–6, each with `nom`, `practica`,
+  `resolucio`; topic `prova`, `consolida`). Chapter 0 = level test at step-quiz.net (`?prova=nivell`).
+- `content/dialogs/primer-dia.json`: first day, profile, topic, chapter 0, choice of 6/9/12 chapters, new school year.
+  `content/dialogs/capitol.json`: every chapter (nodes of type `pla`: `temporada.planifica` picks the activity by
+  level; «Mira com es resol» for a new level; one set per 15 minutes; final test in the last chapter; `acabada` says
+  «Ara ja resols …» without level numbers). `conversation.triaDialeg` picks the dialog.
+- A chapter = ≥ 15 active minutes + ≥ 1 activity, one a day; more sessions that day = «director's cut».
+  14 days without a chapter → `aturada`. End screen: the avatar's little animation (`js/ui/festa.js`) for a new chapter.
+- Header line «Temporada 1 · Equacions · Capítol 4 de 9» (`#capitol`); progress bar top right (`#progres`: stopwatch
+  icon, active minutes / minutes chosen, mark at 15 min, yellow highlights where each activity finished).
+- Teacher's analyser `analitzador.html`: seasons, levels, gain, detailed CSV per session, «Copia el darrer codi».
+- Rich code `TM2.…` (`js/io/codiric.js`): closed seasons travel in short (C3).
+
+**Code audit (version 39) — the current plan of work.** `AUDIT-MERGED-v39.md` merges four independent audits of
+version 39 and records **David's decision on every point** (all decided; review artifact «Mates-PRO · L'auditoria v39
+en clar», https://claude.ai/artifact/6Sxby1d2Q5PqDmtNEoMS87, slug `2c1d8dd4-c801-4321-9580-799838dc3600`, db
+`respostes/<id>` {decisio, comentari} by David, `replica/<id>` {text} by Claude). Its §7 is the order of work; done so
+far: P1, P1i, B3 part 3, P2 + P6a (the workflow, edited by David in GitHub's web UI together with version 40); B1 +
+B2 (version 41); B4 (version 42); B3 parts 1–2, code only (version 43: the 2027-2028 course is still to be added
+when David has its dates); B6–B10, D5, P7 (version 44); B5 + D3 (version 45); C2, C1, C3, C4, P3, D1, D2, C5 (version 46). **The merged audit
+is done.** Still open: P5 (browser suites in automation: later, David), the 2027-28 calendar (David's dates, summer
+2027), D3's level (operacions should send its `nivell`: a sibling-side change), 29 ESLint warnings (use-before-define
+in js/app.js, shadows, two complex functions), the emoji of `ui/estetiques.js` (ask David), the texts to review.
+Two choices of the lead session to confirm with David: one clock (this computer's) for the day and for the school
+year of «Esports» (it took the server's before, David's decision of 2026-12-11), and D1's 4 hours (`HORES_CONTINUA`).
+**Known limitation D4** (not to be fixed: David): ARCHITECTURE.md §4, «Known limitation».
+New texts to review with David: `T.codiDiferent` (student, v42); `T.memoriaTrencada`, `T.memoriaNova`, `T.senseCodi`
+(student, v44); `T.retornIgnorat` (student, v45); the analyser's two notices in `#estat` (teacher, v41). Also to ask: the emoji of `ui/estetiques.js`. This conversation's Claude session is
+the lead for changes and commits of this repository (David, 2026-12-13).
+
+**Code audit (version 38).** `AUDIT-v37.md` (21 points) and its review artifact «Mates-PRO · Auditoria del codi
+(versió 37)», https://claude.ai/artifact/2NUbQP2PKbvAxMjdguQybv, slug `0b18c341-6d97-4dbf-9b60-e9cd18394401` (db
+`decisions/<id>` {resposta, comentari} by David, `replica/<id>` {text} by Claude). Done in version 38 (see
+`CHANGELOG.md`): B1–B4, S1, S2, R1, R2, R4, C4, D1, D2, P2. Open: R3 (performance at the end of the year: later), C1–C3
+(refactors), P1 (Cloudflare «Build command» `node tests/run-all.js`: the tests need only Node ≥ 18, not Graphviz), P3
+(ESLint config), Q1, Q2. New student text to review: `T.exVictoria` «{n} exercicis ben resolts, sense ajuda» (B3).
+
+**Pending for David (remind him; also in the planning artifact «TOP-Mates · Things to do», task «Artifacts per
+revisar»).** Each is a review artifact with autosave; when he says «Revisa artifact», read its db, apply, answer in
+its `replica` collection:
+1. «Mates-PRO · Textos del pla del capítol» — https://claude.ai/artifact/966idn4GtbhiAJSM7YpR27, slug
+   `417f5a13-f8d8-485e-b7a0-1bb6add2c228` (34 sentences: turns of capitol.json + resource labels). db: `canvis/*`
+   `{clau, grup, original, nou}`, `comentaris/<grup>`, `replica/*`. Keys: node id, `<node>-simple`, `<node>-o<i>`,
+   `<node>-dema`, `vist-fet`/`vist-no` (results' `sim` of «Mira com es resol»), resource ids (labels).
+   Note: `reinici`/`fiReinici` still mention «capítol 0», like the sentence David removed in v37 as intimidating:
+   suggest removing it there too.
+2. «Mates-PRO · Textos del final de temporada» — https://claude.ai/artifact/CB6GxEGWvCLnZHWJADx5bq, slug
+   `5a7d36bc-c214-4864-8b86-fd28d6f7812c` (16: nodes `final`, `acabada`, `complet` + levels' `nom`). Same db shape.
+3. The 108 new skill titles — https://claude.ai/artifact/SKM2fsGn8Uz6zEiFXhtx9s.
+4. Not yet in any review: templates `progres`, `progresEtiqueta`, `progresMarca` (js/voice/templates.ca.js).
+5. Test the site on his phone (v36 fixed the stale-module bug; v37 the needless vertical scroll: `100svh`).
+
+**Planning artifact** «TOP-Mates · Things to do»: https://claude.ai/artifact/D3E5PMcj582f4DA6ohEMj9, slug
+`617d35a7-c953-45fa-9736-3f9b8aff9964`, db collection `tasques` {columna: ara|despres|idea|fet, ordre, titol, detall,
+qui, repos, quan}. Keep it updated (every db_write on an existing doc needs `ifVersion`).
+
+**Open work (propose first, David decides):** TODO.md §D — recu (done), cb (return protocol), calc (fitxes); a 4t
+ladder with 2nd-degree equations once step-quiz.net has them; more topics (data only: temes.json + resources);
+BETA = false at the end.
+
+**How to work here.**
+- Deliver ZIPs only (`GUIA-…zip`, `OPERACIONS-…zip`), paths from the repo root, built against the current
+  `origin/main` (`git fetch; git reset origin/main` keeps the working tree, then zip `git status --short` files).
+- Version bump (any served .js/.css change): `node scripts/bump.mjs` (every `?v=`, the footer, `VERSIO`,
+  `escenaris.py`, the fingerprints of `tests/versions.json`); files changed again before upload: `--empremtes`.
+- The contract with operacions and repas (ARCHITECTURE §7.5): a change to the clock, the return or the level test's
+  rule → `node scripts/contracte.mjs`, and the new `tests/contracte-guia.json` goes, unchanged, into both siblings'
+  ZIPs.
+  An inline `<script>` of index.html changed → its `sha256` in the CSP of `_headers` (tests/ui.js prints the value).
+  The browser tests should run behind `_headers` (CSP on): a plain `http.server` ignores it.
+- Tests: `node tests/run-all.js` (all must pass; it includes `tests/capitols.mjs`); browser (Python Playwright, serve the repo with
+  `python3 tests/navegador/servidor.py . 8765 &` — it applies `_headers`, CSP included — in the SAME shell command,
+  it does not survive between calls):
+  `tests/navegador/escenaris.py` (90), `capitols.py` (59), `paraules.py` (9), `menu.py`.
+  After a dialog change: `python3 prototip/construeix.py` (needs Graphviz `dot`).
+- Upload gate (version 40, audit v39 P2): `unzip-upload.yml` runs `node tests/run-all.js` on the unzipped files; if
+  it fails, nothing is kept, the ZIP is removed from `_uploads/` and the run ends red. So every ZIP must pass the tests.
+  The workflow never deletes files: a file removed from the code must be deleted by hand in GitHub's web UI (give
+  David the steps; audit v39 P6b).
+- **Every summer** (before the course starts): add the next school year as a new entry of `cursos` in
+  `content/calendari.json` (David gives the dates and the Generalitat's poster; keep the old entries). Until then,
+  the days after the last course count Monday to Friday (version 43). From 60 days before the last `fi`, `node tests/run-all.js` prints a loud
+  warning (never a failure: the upload gate would then block every ZIP).
+- Every new student-facing text goes to a sentence-by-sentence review artifact (template: any of the two text
+  artifacts above; its page reads `window["claude"]`, never an identifier named `claude`).

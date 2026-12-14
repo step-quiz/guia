@@ -1,18 +1,17 @@
 /* css/guia.css — the screen of Maryam (index.html).
-   Design decided by David on 2026-12-11 (design canvas): light mode = «V1» (light violet ground, black frames),
-   dark mode = «V3», Maryam's icon = 力 (drawn as an SVG path in js/ui/screen.js: no font is downloaded).
+   Design decided by David: light mode, a light violet ground and black frames; dark mode below; Maryam's icon = 力 (drawn as an SVG path in js/ui/screen.js: no font is downloaded).
    One column, one thing at a time; large, calm, light type (weight 400; 500–600 only for names and titles: David
-   found the first version too bold). System fonts only: the site asks nothing of anyone else.
-   --v is the accent: violet by default; the student may choose 1 of 16 (TODO B, js/ui/colors.js), all with white
+   finds heavier type too bold). System fonts only: the site asks nothing of anyone else.
+   --v is the accent: violet by default; the student may choose 1 of 16 (js/ui/colors.js), all with white
    text ≥ 4.5:1 on them. The accent is never used as text colour, only as a filled shape with white on it.
    Hover rule: a thick pure-black border (pure white in dark mode); the answers take a 20% grey ground (#CCC;
-   in dark mode the card lightened 20%) and keep their text colour (David, 2026-12-12; it was #666 with white text),
+   in dark mode the card lightened 20%) and keep their text colour (David's decision),
    the small pills a light one, nothing moves
    (the extra thickness is a box-shadow over the border).
-   Turn choreography (TODO A, js/app.js; David's timings of version 17): message 0.4 s in, 0.5 s idle, options 0.4 s
+   Turn choreography (js/ui/coreografia.js; David's timings): message 0.4 s in, 0.5 s idle, options 0.4 s
    in; on a choice the other options 0.6 s out, then the chosen one 0.3 s out; a single option («D'acord») 0.3 s out. Reduced motion: nothing moves. */
 :root {
-  /* Type scale (David chose «B», 2026-12-11): four sizes, each with one job. Every text of the page uses one of them
+  /* Type scale (David's decision): four sizes, each with one job. Every text of the page uses one of them
      (the achievements window, css/exits.css, keeps its own: each look is a world of its own).
      conversa: Maryam's words, the answers, her name, box titles · secundari: Mates-PRO, box texts, the pills of the
      conversation, help · menu: the menu, the version · peu: menu group names, the licence */
@@ -25,8 +24,8 @@
   --llic-reserva: calc(52px + env(safe-area-inset-bottom, 0px));
   color-scheme: light;
 }
-/* Light mode: the ground is the accent, very light (violet → #F2ECFB, V1's lilac), so the student's colour tints the
-   whole page. Browsers without color-mix keep V1's lilac. Dark mode overrides these below. */
+/* Light mode: the ground is the accent, very light (violet → #F2ECFB, a lilac), so the student's colour tints the
+   whole page. Browsers without color-mix keep that lilac. Dark mode overrides these below. */
 @supports (color: color-mix(in srgb, red 10%, white)) {
   :root {
     --bg: color-mix(in srgb, var(--v) 9%, #FFFFFF);
@@ -56,35 +55,32 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  /* svh: the height with the browser's bars shown (a phone's 100vh is taller than what is seen: a needless scroll,
-     David 2026-12-12); browsers without svh keep 100vh */
+  /* svh: the height with the browser's bars shown (a phone's 100vh is taller than what is seen: a needless scroll);
+     browsers without svh keep 100vh */
   margin: 0; min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
   background: var(--bg); color: var(--ink);
   font: var(--f-secundari)/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
-/* The bar at the top: fixed to the window, so it never scrolls away halfway (David saw it «irregular»), and 3 px,
-   half of what it was (David, 2026-12-12). Above everything; nothing can be clicked through it. */
+/* The bar at the top: fixed to the window, so it never scrolls away halfway (David saw it «irregular»), and 3 px
+   (David's decision). Above everything; nothing can be clicked through it. */
 body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--bar); z-index: 50; pointer-events: none; }
-.cap, main, .peu, .avis, .capitol { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+.cap, main, .peu, .avis { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
 .cap { padding-top: 22px; padding-bottom: 0; display: flex; align-items: baseline; gap: 10px; }
 .cap { align-items: center; }
-/* The header: design «B · Adhesiu» (canvas «Mates-PRO · Estètica del rètol», David 2026-12-12): a sticker with a thick
+/* The header: design «Adhesiu» (David's decision): a sticker with a thick
    black edge and a hard shadow, the day's line icon on a yellow circle, «Mates» heavy and «PRO» on a sticker in the student's colour,
    a little turned. Only the header: the rest of the page keeps its look. Dark mode: the card, edge and shadow follow
    the theme; the yellow and the «PRO» keep their black edges. */
 .bandera { display: inline-flex; align-items: center; gap: 10px; padding: 6px 14px 6px 6px; background: var(--card);
   border: 3px solid var(--frame); border-radius: 16px; box-shadow: 4px 4px 0 var(--frame); line-height: 1.2; }
-.bandera-icona { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%;
-  background: #FFD23F; border: 2.5px solid #111111; color: #111111; }
-.bandera-icona svg { display: block; }
-/* ☰ in the header, where the day's icon was (page version 50): the menu's only button */
+/* ☰ in the header: the menu's only button */
 .hamburguesa { width: 36px; height: 36px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px;
   background: transparent; color: var(--ink); cursor: pointer; }
 .hamburguesa .hamb { width: 26px; height: 26px; }
 .hamburguesa:hover { background: var(--soft); }
 .hamburguesa[aria-expanded="true"] { background: var(--soft); }
 .hamburguesa[aria-expanded="true"] .hamb path { stroke-width: 2.6; }
-/* «Sèries» (page version 50): an on/off switch, the series' words (on) or the plain ones (off) */
+/* «Sèries»: an on/off switch, the series' words (on) or the plain ones (off) */
 .interruptor { display: inline-flex; align-items: center; gap: 10px; min-height: 34px; padding: 5px 6px 5px 12px; border: 1px solid var(--soft);
   border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: var(--f-menu); cursor: pointer; }
 .interruptor .pista { position: relative; width: 42px; height: 24px; flex: none; border-radius: 999px; background: #B9B4BE; transition: background .2s; }
@@ -94,21 +90,16 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .interruptor[aria-checked="true"] .bola { transform: translateX(18px); }
 .marca { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
 .marca-nom { font-weight: 800; font-size: var(--f-conversa); letter-spacing: -0.02em; }
-/* «PRO» takes the student's colour (David, 2026-12-12, version 31): every one of the 16 carries white text (colors.js) */
+/* «PRO» takes the student's colour (David's decision): every one of the 16 carries white text (colors.js) */
 .marca .pro { font-weight: 800; font-size: var(--f-peu); letter-spacing: 0.06em; color: #FFFFFF; background: var(--v);
   border: 2px solid #111111; border-radius: 7px; padding: 1px 7px; transform: rotate(-6deg); }
-/* 10 s after the page opens the header steps back (David, 2026-12-11): 60%, edge and shadow softer, so that the eye
+/* 10 s after the page opens the header steps back (David's decision): 60%, edge and shadow softer, so that the eye
    stays on Maryam's questions. js/app.js adds .discreta. */
 .bandera { transition: opacity 1.2s ease, border-color 1.2s ease, box-shadow 1.2s ease; }
 .bandera.discreta { opacity: 0.6; border-color: var(--soft); box-shadow: 4px 4px 0 var(--soft); }
 .amb { color: var(--mut); font-size: var(--f-secundari); }
 main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
-/* The season and its chapter (page version 30): a quiet line above Maryam's words; on wide screens, at the top of
-   her column, beside the header. */
-.capitol { margin-top: 22px; margin-bottom: 0; color: var(--mut); font-size: var(--f-menu); font-weight: 600; letter-spacing: 0.02em; }
-.capitol[hidden] { display: none; }
-.capitol:not([hidden]) + main { padding-top: 22px; }
-/* The session's progress bar (version 35): top right, quiet; time over the minutes chosen, a mark at 15 minutes (a
+/* The session's progress bar: top right, quiet; time over the minutes chosen, a mark at 15 minutes (a
    chapter counts from there), a dot per activity finished. */
 .progres { position: fixed; top: 22px; right: 24px; z-index: 6; display: flex; align-items: center; gap: 8px; color: var(--mut);
   pointer-events: none; }
@@ -140,7 +131,7 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 
 /* Maryam's turn: the icon and her name, then her words, large */
 .qui { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--f-conversa); font-weight: 500; color: var(--mut); }
-/* the question, and just before it «Enrere» as an icon (page version 52, David) */
+/* the question, and just before it «Enrere» as an icon (David's decision) */
 .pregunta { display: flex; align-items: flex-start; gap: 10px; }
 .pregunta .text { flex: 1; min-width: 0; }
 .enrere-icona { flex: none; display: grid; place-items: center; width: 40px; height: 40px; font-size: var(--f-conversa); margin-top: calc(14px + (1.38em - 40px) / 2);
@@ -180,7 +171,7 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
   font: inherit; font-size: var(--f-conversa); font-weight: 400; line-height: 1.35; color: var(--ink);
   background: var(--card); border: 2px solid var(--line); border-radius: 16px; cursor: pointer;
 }
-/* the chevron of a choice (V1/V3) */
+/* the chevron of a choice */
 .opcions > .opcio:not(.primari)::after {
   content: ""; flex: none; width: 18px; height: 18px; background: var(--chev);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
@@ -203,8 +194,7 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .opcio.primari:hover { background: var(--v); color: #FFFFFF; filter: brightness(0.86); } /* «Som-hi»: only darker, never grey */
 :focus-visible { outline: 3px solid var(--frame); outline-offset: 3px; }
 hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4px 0; }
-.enllacos { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
-/* Secondary actions (proposal B, David 2026-12-11): small pills with a soft edge, no underline: clearly clickable,
+/* Secondary actions (David's decision): small pills with a soft edge, no underline: clearly clickable,
    lighter than an answer. */
 .enllac {
   display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 6px 13px; margin: 0;
@@ -218,7 +208,6 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .activitat .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .activitat .fila .opcio { justify-content: center; text-align: center; }
 .enllac:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); color: var(--ink); }
-@media (max-width: 520px) { .enllacos .enllac { border-radius: 18px; } }
 .activitat .enllac { margin-top: 12px; }
 /* «Si ja l'has tancada, digues-me com t'ha anat:», above the answers of the waiting view */
 .nota { margin: 28px 0 0; color: var(--mut); font-size: var(--f-secundari); }
@@ -238,7 +227,7 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 }
 .codi .opcio { justify-content: center; text-align: center; }
 .codi > .opcio { display: inline-flex; }
-/* the end of a session (page version 57): the code's button alone, the first of three buttons alike, none with «›» */
+/* the end of a session: the code's button alone, the first of three buttons alike, none with «›» */
 .codi.nu { margin: 28px 0 0; padding: 0; background: none; border: 0; border-radius: 0; }
 .codi.nu > .opcio, .opcions.final > .opcio { justify-content: flex-start; text-align: left; width: 100%; max-width: 390px; }
 .opcions.final { margin-top: 12px; }
@@ -261,12 +250,12 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .entra .opcions { margin-top: 20px; }
 .detall { margin: 16px 0 0; color: var(--mut); font: var(--f-peu) ui-monospace, monospace; overflow-wrap: anywhere; }
 
-/* Footer, and the student's colour (TODO B) */
+/* Footer, and the student's colour (js/ui/colors.js) */
 .peu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; padding-bottom: calc(26px + var(--llic-reserva)); color: var(--mut); font-size: var(--f-menu); }
 .peu .enllac { font-size: var(--f-menu); min-height: 34px; padding: 5px 12px; }
-/* The footer menu (David, 2026-12-11): ☰ + «Versió» in one line; below, when open, two groups and the choices */
+/* The footer menu (David's decision): ☰ + «Versió» in one line; below, when open, two groups and the choices */
 .peu .menu { gap: 8px; }
-/* phones (page version 50): ☰ is at the top, so the open menu comes down from there, over the page */
+/* phones: ☰ is at the top, so the open menu comes down from there, over the page */
 @media (max-width: 759px) { footer.peu.obert { position: fixed; top: 76px; left: 10px; right: 10px; width: auto; z-index: 7; padding: 10px;
   max-height: calc(100svh - 96px); overflow-y: auto; background: var(--bg); box-shadow: 0 6px 18px rgba(0,0,0,.18); } }
 .hamb { width: 18px; height: 18px; flex: none; }
@@ -277,7 +266,7 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .menu-cos[hidden] { display: none; }
 .grup-nom { margin: 0 0 6px; font-size: var(--f-peu); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mut); }
 .grup .fila { display: flex; flex-wrap: wrap; gap: 8px; }
-/* «Sessions de la temporada» 6 · 9 · 12 (page version 52) */
+/* «Sessions de la temporada» 6 · 9 · 12 */
 .grup .sessions { align-items: center; margin-top: 8px; }
 .nom-sessions { font-size: var(--f-menu); color: var(--ink); margin-right: 2px; }
 /* the three lengths always together: on a narrow menu they go under the label as one block, never split */
@@ -289,8 +278,8 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .estrella { font-size: var(--f-menu); line-height: 1; }
 .punt { width: 11px; height: 11px; border-radius: 50%; background: var(--v); border: 1px solid var(--frame); flex: none; }
 
-/* The licence line (from operacions' pill, css/peu.css): fixed at the bottom, centred. Since page version 52 no pill
-   (David: it stood out too much): plain text on the page's background, a little smaller. The CC badge is drawn here
+/* The licence line (from operacions' pill, css/peu.css): fixed at the bottom, centred. No pill
+   (David: it stands out too much): plain text on the page's background, a little smaller. The CC badge is drawn here
    (no image from another server). Department and licences hide on narrow screens (the title says them). */
 .llicencia {
   position: fixed; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 100;
@@ -321,7 +310,7 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* Turn choreography (TODO A). js/app.js sets data-anim on #torn only when motion is allowed. */
+/* Turn choreography (js/ui/coreografia.js). js/app.js sets data-anim on #torn only when motion is allowed. */
 @keyframes guia-entra { from { opacity: 0; } to { opacity: 1; } }
 @keyframes guia-surt { from { opacity: 1; } to { opacity: 0; } }
 #torn[data-anim="entra"]:not([data-mateixa]) .qui, #torn[data-anim="entra"] .text { animation: guia-entra .4s ease-out both; }
@@ -343,7 +332,7 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   .mostra { width: 32px; height: 32px; }
 }
 
-/* PC, laptop and tablet (David, 2026-12-11): «Mates-PRO» at the top-left of the window and «Menú» just below it, in a
+/* PC, laptop and tablet (David's decision): «Mates-PRO» at the top-left of the window and «Menú» just below it, in a
    left column; Maryam's column keeps its place to the right of it. Phones keep header above and menu below. */
 @media (min-width: 760px) {
   .cap { position: fixed; top: 22px; left: 24px; width: auto; max-width: 250px; padding: 0; margin: 0; z-index: 5; }
@@ -357,6 +346,6 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   .mostra { width: 32px; height: 32px; }
   .estil { font-size: var(--f-menu); }
   .estil .mini { width: 24px; height: 24px; font-size: 12px; }
-  main, .avis, .capitol { margin-left: max(290px, calc((100vw - 680px) / 2)); margin-right: 0; width: min(680px, calc(100vw - 310px)); }
+  main, .avis { margin-left: max(290px, calc((100vw - 680px) / 2)); margin-right: 0; width: min(680px, calc(100vw - 310px)); }
   main { padding-top: 40px; padding-bottom: calc(24px + var(--llic-reserva)); }
 }

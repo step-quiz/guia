@@ -54,7 +54,7 @@ primary-level roots (e.g. dividing by 1000, km↔cm) because deep gaps are real 
   `/operacions/`, `/repas/`, `/llibre/`. A Maryam served from `step-quiz.github.io` opens the siblings there
   (`js/io/launch.js` `mirall`: `https://step-quiz.net/` → `…github.io/operacions/`, `repas.` → `/repas/`, `llibre.` →
   `/llibre/`) and accepts results from the origin `https://step-quiz.github.io` from either sibling, by the `app` the
-  result names (`js/app.js` `ORIGENS`); everywhere else the addresses are those of `content/resources.json`. The
+  result names (`js/pestanyes.js` `ORIGENS`; every address of the siblings and their copies is in `js/webs.js`); everywhere else the addresses are those of `content/resources.json`. The
   siblings send the result back to the Maryam of their own domain (operacions `js/guia-pur.js` `destiDe`/`origenDe`,
   repas `js/guia.js` the same, since 2026-12-13), never to an address taken from the link. `_headers` (the CSP) does
   not apply on GitHub Pages. The two copies keep separate memories (a browser keeps one per site): a student who
@@ -82,12 +82,19 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
   (js/package.json marks js/ as ES modules for node; the browser ignores it)
 
 js/main.js           the page's entry point: imports js/app.js and calls arrenca() (page version 46)
-js/app.js            the wiring: state, views (vistaDe), actions, start-up (arrenca)
-js/ui/               screen.js (views → HTML), menu.js (the ☰ menu), progres.js (progress bar, chapter line),
+js/app.js            the wiring: the tab's state (one block at its top), actions, start-up (arrenca), and the side
+                     effects of a view (vistaDe: save, the token of the activity on screen, its offer noted)
+js/vistes.js         what the screen shows for a model: prepara, vista, vistaExits, ANAT, simula — pure, every
+                     input in `e` (no DOM, storage, clock or chance), tested with node (tests/vistes.mjs)
+js/pestanyes.js      which tab is Maryam: reclama (localStorage "guia:pestanya"), altra (the storage event),
+                     retornDeMissatge (a result posted by a sibling, by ORIGENS) — pure, tested with node
+js/webs.js           the sibling sites (app, origin, GitHub copy, whether it returns) and Maryam's own addresses: the
+                     only list, read by launch.js (copies), pestanyes.js (ORIGENS), retorn.js (APPS) and the tests
+js/ui/               screen.js (views → HTML), menu.js (the ☰ menu), progres.js (progress bar),
                      imant.js (answers' widths), coreografia.js (timings), colors.js, estetiques.js, festa.js
 
 js/io/                                                     ← side effects, thin
-  store.js           localStorage, versioned key, try/catch, quota handling                [done]
+  store.js           localStorage, versioned key, try/catch, quota handling; closed seasons in short (§4) [done]
   codiric.js         the rich code, version 2: everything, copy-paste only (§8.2)           [done]
   (engine) exits.js  «La meva evolució»: Força, Victòria, Superació, Esforç, Objectiu (pure)  [done]
   (ui) estetiques.js the six looks of the achievements, chosen next to «Color»; css/exits.css [done]
@@ -302,8 +309,8 @@ on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the
 - `effects`: `hyp` `{skill: "suspect" | "claims"}`; `ev` `{skill: "ok" | "learn" | "gap:<CODE>"}` (the engine also writes
   "hold" for a spaced review of 2 of 3, never a dialog; calibration is
   not an effect: the engine works it out, §5.1); `tomorrow` (a noun phrase that fits «La propera sessió treballarem …»);
-  `sessionMinutes` (15/30/45); `profile` `{curs}` (`calc` is still in the model but no longer asked on the first day:
-  it will be asked before the first calculator activity); `feeling` (be/encallat/dificil/facil); `challenge: "up"`.
+  `sessionMinutes` (15/30/45); `profile` `{curs, docent}` (`calc` and `itinerari` are still in the model but no
+  longer asked: see «Not asked any more» below); `feeling` (be/encallat/dificil/facil); `challenge: "up"`.
 - `apart`: UI only; the option is shown set apart (the fourth close answer asks for a change of strategy, not a
   degree of difficulty).
 - `defaults.noMatch { to, tomorrow }`: where a return that matches no `when` goes: the turn `obert` («Ho tinc
@@ -338,18 +345,22 @@ same edges; the graph structure stays.
 One JSON object, key `guia:v1` in `localStorage`, with `schema` for migrations. What cannot be read is never written
 over (page version 44, audit v39 B6): broken JSON or a wrong frame (`store.usable`, lenient: containers only, so that
 work saved by older versions is never taken for broken) is copied once to `guia:v1:bak` and the page starts afresh
-with `T.memoriaTrencada`; a newer `schema` (a deploy rolled back) is not written over at all (`T.memoriaNova`).
+with `T.memoriaTrencada`; what loads is the model checked, over a blank one (a field no older version saved comes
+with its blank value); a newer `schema` (a deploy rolled back) is not written over at all (`T.memoriaNova`).
 A browser without `CompressionStream` (Safari < 16.4, Firefox < 113) cannot make a code: `T.senseCodi` at start-up
 (B8; no uncompressed fallback, David). Fields of a code outside a model's own are dropped (`codiric`, B7).
 **A conversation left halfway on an earlier day** (`conversation.tancaDiaAnterior`, page version 46, audit v39 D1):
 with no activity open and its clock stopped at least `HORES_CONTINUA` (4) hours ago, the old session is closed on its
 own day (its chapter, minutes and day count) and today starts as usual (school year rollover, 14-day stop); with
 nothing done in it, it is dropped. A session that crosses midnight while the student works goes on to its end screen.
-**Known limitation (audit v39 D4, David: not to be changed for now):** `localStorage` keeps every session in full
-(the rich code sends closed seasons in short, the browser does not). A whole school year is ~541 KB; one `copia` of
-it ~9 ms in Node (more on a phone), 5–8 copies and a `JSON.stringify` per step; `hist` (for «Enrere», memory only)
-is uncapped. A student who keeps one browser for four ESO years nears the ~5 MB quota: `store.desa` then returns
-false and only a notice is shown (the code still works). A cheaper mitigation, if ever wanted: one `copia` per step.
+**Closed seasons in short, in the browser too** (David's decision, technical audit of version 57, A4): `store.desa`
+saves the model with the sessions of its closed seasons in short (`codiric.escurca`, the same `resumSessio` as the
+code), and the season under way whole; the page's own model is not touched (it is shortened on the next load).
+Measured with three activities of ten questions every school day: two years of whole sessions are ~1.25 M
+characters of JSON, near the ~5 MB quota; with the closed seasons in short, ~140 K. Their detail is in the
+teacher's detailed CSV, from the codes pasted while the season was under way. **Still a known limitation:** one
+`copia` of a whole season ~9 ms in Node (more on a phone), 5–8 copies and a `JSON.stringify` per step; `hist` (for
+«Enrere», memory only) is uncapped. If `store.desa` ever returns false, only a notice is shown (the code still works).
 
 ```js
 { schema: 2,                             // 2 (2026-12-11): the series, §4.1; js/io/store.js migrates 1 → 2
@@ -380,8 +391,19 @@ false and only a notice is shown (the code still works). A cheaper mitigation, i
 
 - Goal kinds: `examen` (topic + date: the planner concentrates on that topic and its prerequisites) and `obert`
   («el que em calgui»: discovered through conversations). No "recover a pending course" goal [D2].
-- `profile.curs` is required; `calc` accepts «no en tinc» (then no `calc` resources); `unitat` is optional and may be
-  free text because most classes do not use the textbook [D3].
+- `profile.curs` is required; `unitat` is optional and may be free text because most classes do not use the textbook
+  [D3].
+- **Not asked any more: `calc` and `itinerari`** (David's decision, technical audit of version 57, N6: nothing read
+  them). The first day asked «Tens calculadora per fer els exercicis?» (`calc`: «Sí, en tinc» → `"si"`, «No en tinc» →
+  `"cap"`) and, in 4t only, «Fas Matemàtiques A (aplicades) o Matemàtiques B (acadèmiques)?» (`itinerari`: `"A"` |
+  `"B"`), in turns `calc`, `itinerari` and `docent4` of `content/dialogs/primer-dia.json` (git history up to page
+  version 58). Both fields stay in the model (`null` for a new student; older students keep their answers) and travel
+  in the rich code, so they can come back without a migration. **David: it may be useful to ask them at the start
+  again some day.** Where they would be used: `calc` to offer or skip the calculator fitxes of `calc.step-quiz.net`
+  (§3.2) and the activities that need one; `itinerari` to choose a 4t ladder (Matemàtiques A or B) once a topic has
+  one. To bring them back: restore the turns from git (curs → docent / docent4 → itinerari → calc → triaTema), then
+  `python3 prototip/construeix.py`, and update the browser walks of `tests/navegador/escenaris.py` (`INICI`, `INICI4`)
+  and `paraules.py`.
 
 ### 4.1 The series: seasons and chapters (David, 2026-12-11; review artifact https://claude.ai/artifact/3jozCKHyEnw9LwuBZdWFaG)
 
@@ -448,8 +470,8 @@ equacions. Si no et surten, no et preocupis. Només vull saber per on començar 
 node flag `sensAraNo` draws no «Ara no», since without the test the tutoring makes no sense: a student who leaves
 comes back to it, `startSeason`). The test is 2 equations a level, up to 10, opened with `maxintents=2` (P1; well done
 = 1st or 2nd attempt). After it, node `seguim`: «Gràcies! Ja sé per on començar. Continuem ara?» — «Sí, continuem»
-hands over to chapter 1's plan **in the same session** (the option's `dialeg: "capitol"`, to its `temps`; the new
-conversation starts with `avui.usats = 0` and `avui.desDe` = the activities already done, so the level test spends
+hands over to chapter 1's plan **in the same session** (the option's `dialeg: "capitol"`, to its `temps`, reached
+through the same `ves` as any turn, with the dialogs in `ctx.dialegs`; the new conversation starts with `avui.usats = 0` and `avui.desDe` = the activities already done, so the level test spends
 neither the chapter's minutes nor its sets: `tandesAvui` counts from `desDe`); «Ho deixem per avui» closes, with
 «el primer capítol de la teva temporada» for tomorrow. Both set the season to 6 sessions (S1); its length is changed in
 the menu (§12), never asked. Gone from the first day: the length question and its recommendation (`recomana` is still
@@ -518,9 +540,8 @@ once all the chapters are done (the end of the season is step 5). The end screen
 (templates `fetNou…`, `fetTall…`, `fetNo…`, in either vocabulary) and, for a new chapter only, plays the avatar's
 little animation once (`js/ui/festa.js`: notes, popcorn, sparkles and a comet, a swinging medal, «SUGOI!», coins;
 under 3 s, no sound, `pointer-events: none`, just below Maryam's words; never with reduced motion; not again after a
-reload: `sessionStorage` «guia:festa»). Until page version 51, above Maryam's words, `#capitol` said «Temporada 1 ·
-Equacions · Capítol 4 de 9»; since version 52 no summary line is drawn (David: «elimina totes les línies de resum»;
-`pintaCapitol` is commented out in `js/app.js`, `capitolDe` is still used by the end texts). `conversation.inicia`: a season begun in an earlier school year is
+reload: `sessionStorage` «guia:festa»). No summary line is drawn above Maryam's words (David: «elimina totes les
+línies de resum»; `capitolDe` is still used by the end texts). `conversation.inicia`: a season begun in an earlier school year is
 closed (`curs-nou`) and the talk starts at `D.startNewYear` (node `cursNou`, then the profile); a season under way
 with ≥ 14 days without a chapter starts at `D.startStopped` (node `aturada`): «Continuem» (`{ temporada: { repren:
 true } }`: the 14 days count from that day, `temporada.represa`) or «Prefereixo tornar a començar» (`triaTema`: the
@@ -544,7 +565,7 @@ the final test is step 5). The aturada turn lives in `capitol.json`; «Prefereix
 and the next session starts the new one at chapter 0 (`primer-dia`, `startSeason`). No error-specific advice in the
 chapters (P9: no).
 
-**The rest of the pedagogy track since page version 48** (`PEDAGOGY-TRACK.md` steps 2–5, written by another session
+**The rest of the pedagogy track since page version 48** (`docs/arxiu/PEDAGOGY-TRACK.md` steps 2–5, written by another session
 on version 39 and ported by hand, with David's decisions of 2026-12-13 in the review artifact «Mates-PRO · Agents A i
 B»). The order of the steps at the start of a chapter is `final` → `desvia` → `baixa` → `comprova` → `veure`, and every
 end of the day's plan (`practica`'s `buitTandes`, `practica2`, `deixem`, `desvia2`, and `defaults.noTime`) goes to the
@@ -553,7 +574,7 @@ spaced review `repas` before the close `tancament`.
 *Down to the prerequisites* (step 2). The sets of the equations at step-quiz.net only tag `EQ_TRANSPOSICIO_SIGNE` and
 `EQ_SIGNE_COEFICIENT` (`content/errors.json`), never an integer error, so no error code can say that the trouble is
 below the level: the signal is **the level stalling**, `temporada.fluixes` ≥ `TANDES_FLUIXES` = 3 (its last sets all
-below 80 %: `gap` at the end of its skills' evidence). A level may name a `prerequisit` in `content/temes.json` (levels
+below 80 %: `gap` at the end of its skills' evidence; a level with no skills has 0). A level may name a `prerequisit` in `content/temes.json` (levels
 1–3 `op.enters`, 4 `op.expressions.distributiva`, 6 `op.llenguatge-algebraic`; level 5 none yet: fractions and the
 l.c.m. have no verified activity), and the topic its words for the student (`prerequisits`, `{prerequisit}`).
 `comprova` offers one set of it, once a level a season (`temporada.comprovats`), unless its last set went well already:
@@ -602,7 +623,7 @@ slug `4dda1508-9ffb-4c8b-a62d-3577f8d7e9af`; ideas C7, C8, I1, I2 of the review 
 - *Voice* (C7): Maryam always speaks as «jo» (no «creiem», «ja ho veiem», «t'explicarem»: what a sibling page
   explains, she says the page explains); she says once, in the first greeting, that she is a program («Hola! Sóc un
   programa informàtic i m'han posat com a nom Maryam.», David's words). The first day asks «I a classe de
-  Matemàtiques, tens un professor o una professora?» right after the course (`docent`, `docent4` → `profile.docent`);
+  Matemàtiques, tens un professor o una professora?» right after the course (`docent` → `profile.docent`);
   a season's student who began before is asked once at the next chapter (`D.startDocent` = `docentAra`, then «hola»).
   `{docent}` in a text, and `conversation.docent(model)`: «el teu professor», «la teva professora», or both while
   unknown (the load-failure notice says both: it shows when no script ran).
@@ -780,7 +801,7 @@ section first, then the three repos.
   `localStorage` (repas's own origin), so they survive moving between the block's page and its exercises.
 - **By message first (TODO C, version 5).** Maryam opens the activity with `rel="opener"`. On the button, if
   `window.opener` is there, the sibling posts `{tipus: "guia-retorn", r1: "<app>.<payload>"}` (the very text that follows
-  `#r1.` below) to `https://guia.step-quiz.net` only. Maryam (`missatge` in `js/app.js`) hears only
+  `#r1.` below) to `https://guia.step-quiz.net` only. Maryam (`missatge` in `js/app.js`, through `js/pestanyes.js` `retornDeMissatge`) hears only
   `https://step-quiz.net` (app `operacions`) and `https://repas.step-quiz.net` (app `repas`), reads `r1` with the same
   strict `llegeix`, applies it only if her tab is the active one and the result is awaited (`rep`), redraws, answers
   `{tipus: "guia-ack", tk}` to that origin and calls `window.focus()`. On the answer the sibling closes its tab (if the
@@ -833,8 +854,9 @@ section first, then the three repos.
   stored in the rich code: it is worked out again on reading, so the rule applies to the whole history. The engine (`resum`) turns the questions into a score (share of bones) and codes (how
   often each appears), and the dialog's results decide as always (§3.5). The time guard uses `durada`.
 - Tabs: the activity's tab becomes Maryam. The tab that opened it sees that (the `storage` event on
-  `guia:pestanya`) and says «Ja pots continuar a l'altra pestanya que t'he obert.» with «Continua aquí» (A1); a tab
-  that has stepped aside never writes the model. Every action that writes the model first claims the tab. A
+  `guia:pestanya`, `js/pestanyes.js` `altra`) and says «Ja pots continuar a l'altra pestanya que t'he obert.» with «Continua aquí» (A1); a tab
+  that has stepped aside never writes the model. Every action that writes the model first claims the tab; a result
+  by message claims it only once it counts (a late message of an activity already closed changes nothing). A
   student who comes back without the button can still answer «Com t'ha anat?» in the old tab (A2): a hypothesis,
   not evidence.
 
@@ -842,7 +864,9 @@ section first, then the three repos.
 
 - Each page keeps `{ visible, pauses }` (`js/io/rellotge.js`): visible time only (hidden or closed counts nothing);
   a pause is a visible stretch of 60 s or more with no `pointerdown`, `keydown`, `touchstart` or `wheel`, ending at
-  the next of them or when the page is hidden. The siblings keep the same record by the same rules.
+  the next of them or when the page is hidden. The rounded seconds are compared (59.5 s is a pause of 60), and a
+  record keeps at most `PAUSES_MAX` = 1000 pauses (the reader's limit, §7.2). The siblings keep the same record by
+  the same rules, checked by the vectors of §7.5.
 - Active time = `visible` − Σ max(0, pause − scale) (`js/engine/temps.js`). The scale is the resource's `pausa`
   (`pausaConversa` for Maryam's page), in minutes: how long a pause may last and still count as thinking or work on
   paper («són alumnes amb dificultats»). David: «depèn de la feina» — a scale by assumed difficulty. Draft values,
@@ -863,6 +887,37 @@ section first, then the three repos.
 - `repas` (C1): the same record across its pages; the fixed button with the count; the exercises of the opened block
   finished since the opening, with repas's own tags. `minim` and «fes-ne 5» are Maryam's (C2).
 - `llibre` and `calc` do not return (R3): when the student comes back, Maryam asks «Ho has fet?».
+
+### 7.5 The contract as test vectors (`tests/contracte-guia.json`)
+
+operacions (`js/guia-pur.js`, `js/equacions/prova-nivell.js`) and repas (`js/guia.js`) keep their own copies of the
+clock, the token check, the return address and the level test's rule; each site tests its copy, so nothing said they
+agree. `scripts/contracte.mjs` writes `tests/contracte-guia.json`: inputs written in the script, every expected value
+computed with guia's own code (`js/io/rellotge.js`, `js/io/retorn.js`, `js/engine/temporada.js`,
+`content/resources.json`):
+
+- `constants`: `PAUSA_MIN`, `PAUSES_MAX`, `INTENTS_BONA`, and the level test's `PROVA_PREGUNTES` (the
+  `totaloperations` of `op.equacions.prova`), `PROVA_PER_NIVELL` (`PER_NIVELL_PROVA`), `PROVA_NIVELLS`;
+- `testimonis` valid and invalid; `mirall`: from each host, which Maryam a result goes to (`desti`) and the origin of
+  its message (`origen`);
+- `rellotges`: step lists (`["toca", t]`, `["visible", t, bool]`, `["toques", t, pas, n]`, `["foto", t, expected]`)
+  with every snapshot as guia's clock gives it (the 59.5 s rounding and the 1000-pause cap included);
+- `retorns`: payloads with their exact base64url and Maryam's reading (`llegeix`); `rebutjats`: payloads Maryam
+  rejects, with the reason (for the siblings' authors; only guia checks them);
+- `bona` and `proves`: «well done» and the level reached for level-test answers in operacions' order.
+
+`tests/contracte.js` fails when the file is not what guia's code gives now (run `node scripts/contracte.mjs`). The
+siblings keep a verbatim copy, `tests/contracte-guia.json`, run by their `tests/contracte-guia.test.js` against their
+own code; it is never edited there. **To change the contract:** change guia, regenerate, then copy the file into both
+siblings' ZIPs. The `mirall` vectors come from `js/webs.js` (`GUIA`, `MIRALL`, the sites that return), and
+`tests/contracte.js` also checks that the Maryam each sibling sends to hears it (`pestanyes.ORIGENS`).
+
+**The nightly check** (`.github/workflows/germans.yml`, added by David in GitHub's web UI: the upload workflow ignores
+`.github/`): every night it checks out operacions, repas and recu (all public: no token) and runs
+`node scripts/germans.mjs germans`: each sibling's `tests/contracte-guia.json` must be guia's byte for byte and pass
+its own `tests/contracte-guia.test.js`, and `content/recu.json` must still match recu's `assets/js/mapa.js`
+(`scripts/recu.mjs`: every saber with the same course, sense and title, none gone, none new). A red run is GitHub's
+e-mail to David; nothing is changed anywhere. `tests/germans.mjs` tests it on fake checkouts, without network.
 
 ## 8. Continuation code [A4]
 
@@ -938,7 +993,9 @@ the turns of `noMatch` and `pocs`, nothing after `score min 0`) and `tests/maque
 up to date) `tests/io.js` (codes: 400 simulated students over up to 5 sessions, each continuing from its own code; length;
 typos; store: broken JSON, unknown schema, full or missing storage), `tests/capitols.mjs` (version 38: every path of `capitol.json` for 15/30/45 minutes, every starting level, an
 ordinary and a last chapter: no loops, «complet» only with every level mastered, `@activitat` reopens the same
-activity), `tests/retorn.js` (§7: round trip of a
+activity), `tests/contracte.js` (§7.5: the vectors are up to date and hold for guia's code), `tests/germans.mjs` (the nightly check of §7.5 on fake checkouts), `tests/vistes.mjs` (`js/vistes.js`
+and `js/pestanyes.js` are pure; the view of a first visit, an activity with its offer, the waiting view, the end on
+its day and «Hola de nou!» on another; which tab is Maryam; a result by message only from the sibling it names), `tests/retorn.js` (§7: round trip of a
 result, 23 malformed results rejected, the «well done» rule, the mapping of errors.json — every code a dialog
 branches on can come back from its activity's site —, translation, a result from the button to the engine, the
 page's clock) and `tests/engine.js` (engine modules are pure; every path of every dialog — 7 104 for the first
@@ -986,7 +1043,8 @@ units; `calc` → `eso-quadrat-negatiu` (sign of a squared negative); `cb` → i
 
 ## 12. The screen — `index.html` [D1, A4]
 
-`index.html` + `css/guia.css` + `js/app.js` (wiring), `js/ui/screen.js` (views), `js/voice/` (marks, sentences).
+`index.html` + `css/guia.css` + `js/app.js` (wiring), `js/vistes.js` (what to show), `js/ui/screen.js` (views →
+HTML), `js/voice/` (marks, sentences).
 It needs a web server (ES modules and `fetch` do not work from `file://`): Cloudflare Pages, or locally
 `python3 -m http.server` in the repository root and http://localhost:8000.
 
@@ -1002,10 +1060,10 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   its real minutes. The waiting view says «prem «Torna a la Maryam»» and offers the dialog's own answers («Ja ho he
   vist», «No ho he pogut veure») for a tab already closed.
 - **The menu since page version 50** (David, 2026-12-13): ☰ is in the header, left of «Mates PRO», where the day's
-  icon was (that icon is commented out in `index.html` and `js/app.js`); there is no «Menú» button. Groups «Dades»
+  icon was; there is no «Menú» button. Groups «Dades»
   («El meu codi», «Carregar un codi», «Començar de nou», and since version 52 «Sessions de la temporada» 6 · 9 · 12:
   the season's length, 6 by default, off before the level test and never below the chapters done, `ACCIONS.sessions`,
-  `menu.pintaSessions`; since version 53 its name follows «Sèries» and the topic's `titol`: «Nombre d'episodis de la
+  `menu.pintaSessions`, its buttons drawn from `temporada.DURADES`, the only list of the three lengths; since version 53 its name follows «Sèries» and the topic's `titol`: «Nombre d'episodis de la
   temporada «Equacions»» / «Nombre de sessions per millorar «Equacions»», and with no topic yet «Nombre d'episodis per
   temporada» / «Nombre de sessions»; «Els meus èxits» left the menu in version 52, the end screen still offers them) and «Aparença» («Color», «Avatar», and the
   switch «Sèries»: on, the series' words; off, the plain ones; `role="switch"`). «Carregar un codi» is always there,
@@ -1016,7 +1074,7 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   waiting view. Today's conversation finished: its end and the code. A finished conversation from another day, or a
   code just typed: «Hola de nou!», yesterday's plan, «D'acord, comencem» (`triaDialeg`: a chapter when a season of
   this school year is under way — then the line «podem tornar a fer la conversa del primer dia» is left out, audit
-  B2 —, else the first-day dialog) and «No sóc jo: vull començar de zero» (shared computers).
+  B2 —, else the first-day dialog); no «No sóc jo» since version 53 («Començar de nou» is in the menu).
 - **Activities.** «Som-hi» is a plain link (new tab) to the resource's address with `guia=<token>`; the click notes
   `pending`. The waiting view: «Quan acabis, prem «Torna a la Maryam» a l'activitat i continuarem.», «Torna a obrir
   l'activitat», and, under «Si ja l'has tancada, digues-me com t'ha anat:», the fallback (A2): «Les he fet totes bé»

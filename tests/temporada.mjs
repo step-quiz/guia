@@ -149,6 +149,13 @@ check("minuts actius d'una sessió: la pàgina de la Maryam i cada activitat, am
   assert.strictEqual(T.minutsSessio(s, R, 3), (600 - 120 + 900 - 120) / 60);
   assert.strictEqual(T.minutsSessio({ done: [] }), 0);
 });
+check("tandes fluixes: les darreres seguides de cada destresa; un nivell sense destreses, cap", () => {
+  const m = nouModel();
+  m.skills["alg.eq1.un-pas"] = { ev: [{ r: "ok" }, { r: "gap" }, { r: "gap" }], errs: {} };
+  m.skills["alg.eq1.dos-passos"] = { ev: [{ r: "gap" }], errs: {} };
+  assert.strictEqual(T.fluixes(m, { skills: ["alg.eq1.un-pas", "alg.eq1.dos-passos"] }), 1);
+  assert.strictEqual(T.fluixes(m, { skills: [] }), 0);
+});
 
 if (errors.length) {
   console.log(errors.map((e) => "  ✗ " + e).join("\n"));
