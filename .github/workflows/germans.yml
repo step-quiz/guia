@@ -1,0 +1,21 @@
+name: Germans (cada nit)
+on:
+  schedule:
+    - cron: "23 2 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  germans:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with: { repository: step-quiz/operacions, path: germans/operacions }
+      - uses: actions/checkout@v4
+        with: { repository: step-quiz/repas, path: germans/repas }
+      - uses: actions/checkout@v4
+        with: { repository: step-quiz/recu, path: germans/recu }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/germans.mjs germans
