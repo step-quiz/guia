@@ -41,14 +41,12 @@ export const T = {
   elsMeusExits: "Els meus èxits",
   // the footer menu: ☰, two groups
   menu: "Menú",
-  grupFeina: "La meva feina",
+  grupFeina: "Dades", // «La meva feina» until page version 50 (David)
   grupAparenca: "Aparença",
   estil: "Avatar",
   triaEstil: "Tria el teu avatar",
-  paraules: "Paraules",
-  triaParaules: "Tria amb quines paraules en parlem",
-  paraules_serie: "Sèrie: temporada i capítol",
-  paraules_simple: "Senzilles: tema i sessió",
+  // the words of the series (temporada, capítol) on, or plain ones (tema, sessió) off: a switch since page version 50
+  series: "Sèries",
   // The season and its chapter, above Maryam's words, in either vocabulary
   capitolSerie: "Temporada {t} · {tema} · Capítol {n} de {de}",
   capitolSerieZero: "Temporada {t} · {tema} · Capítol 0",
@@ -141,7 +139,9 @@ export const T = {
   unaMicaMes: "Vull fer una altra sessió",
   veureExits: "Mira els teus èxits",
   torna: "Torna",
-  tincCodi: "Ja he parlat amb la Maryam en un altre ordinador",
+  // in the menu, beside «Començar de nou» (page version 50); before, «Ja he parlat amb la Maryam en un altre ordinador»
+  // under the first question and the greeting of a known student
+  carregaCodi: "Carregar un codi",
   entraTitol: "Enganxa el codi que et va donar la Maryam",
   entraAjuda: "És un text llarg que comença per «TM2…». Enganxa'l sencer",
   continua: "Continua",

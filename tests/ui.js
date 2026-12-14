@@ -50,7 +50,7 @@ module.exports = (async () => {
   const VISTES = [
     { tipus: "carregant" },
     { tipus: "error", detall: "content/x.json: 404" },
-    { tipus: "torn", text: "Hola!\\n\\bComencem?\\b", opcions: [{ text: "Sí", apart: false }, { text: "Ara no", apart: true }], enrere: true, tincCodi: true },
+    { tipus: "torn", text: "Hola!\\n\\bComencem?\\b", opcions: [{ text: "Sí", apart: false }, { text: "Ara no", apart: true }], enrere: true },
     { tipus: "activitat", text: "Ara faràs unes quantes operacions.", label: "Nombres enters · 5 operacions · uns 10 minuts <b>", href: "https://step-quiz.net/enters.html?a=1&guia=ABCD2345", enrere: false },
     { tipus: "espera", label: "Repàs", href: "https://repas.step-quiz.net/full.html?full=5&guia=X", returns: true, opcions: [{ text: T.anatTotes }], prova: [{ text: "Tots bé" }], enrere: true },
     { tipus: "espera", label: "Llibre", href: "https://llibre.step-quiz.net/2eso.html#ud4", returns: false, opcions: [{ text: "Ho he fet" }], prova: null, enrere: false },
@@ -105,7 +105,6 @@ module.exports = (async () => {
     for (const [id] of COLORS) usades.add("color_" + id); // T["color_" + id] (js/app.js, the swatches)
     for (const t of ["forca", "victoria", "superacio", "esforc", "objectiu"]) usades.add("ex_" + t); // T["ex_" + tipus]
     for (const id of ["escenari", "cinema", "magia", "esports", "manga", "videojocs"]) { usades.add("est_" + id); if (id !== "manga") usades.add("sub_" + id); } // manga has no subtitle
-    for (const v of ["serie", "simple"]) usades.add("paraules_" + v); // T["paraules_" + v] (js/app.js, «Paraules»)
     for (const k of ["capitolSerie", "capitolSimple", "capitolSerieZero", "capitolSimpleZero"]) usades.add(k); // pintaCapitol (js/app.js)
     for (const e of ["fetNou", "fetTall", "fetNo"]) for (const v of ["Serie", "Simple"]) usades.add(e + v); // the end of a session
     const html = read("index.html");
@@ -138,6 +137,15 @@ module.exports = (async () => {
     assert.strictEqual(L.adreca({ url: "https://a.net/x.html", returns: true }, t), "https://a.net/x.html?guia=0123Z0ZZ");
     assert.strictEqual(L.adreca({ url: "https://a.net/x.html?f=5#b", returns: true }, t), "https://a.net/x.html?f=5&guia=0123Z0ZZ#b");
     assert.strictEqual(L.adreca({ url: "https://llibre.net/2eso.html#ud4", returns: false }, t), "https://llibre.net/2eso.html#ud4");
+    // page version 50: the GitHub Pages copies. A Maryam served from step-quiz.github.io opens the siblings' copies
+    // there; anywhere else, the addresses as they are
+    const gh = "step-quiz.github.io";
+    assert.strictEqual(L.adreca({ url: "https://step-quiz.net/equacions.html?nivell=2", returns: true }, t, gh), "https://step-quiz.github.io/operacions/equacions.html?nivell=2&guia=0123Z0ZZ");
+    assert.strictEqual(L.adreca({ url: "https://repas.step-quiz.net/full.html?full=5#b", returns: true }, t, gh), "https://step-quiz.github.io/repas/full.html?full=5&guia=0123Z0ZZ#b");
+    assert.strictEqual(L.adreca({ url: "https://llibre.step-quiz.net/2eso.html#ud4", returns: false }, t, gh), "https://step-quiz.github.io/llibre/2eso.html#ud4");
+    assert.strictEqual(L.adreca({ url: "https://step-quiz.net/equacions.html", returns: true }, t, "guia.step-quiz.net"), "https://step-quiz.net/equacions.html?guia=0123Z0ZZ");
+    assert.strictEqual(L.mirall("https://step-quiz.net.exemple.com/x", gh), "https://step-quiz.net.exemple.com/x", "només els tres llocs, amb la barra");
+    assert.strictEqual(L.mirall("https://step-quiz.net/x", "altre.github.io"), "https://step-quiz.net/x");
   });
 
   // A browser once asked for «/js/engine/exits.js» without ?v= and used a copy cached for months: so every module

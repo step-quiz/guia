@@ -1,10 +1,10 @@
 /**
- * js/ui/menu.js — the footer menu: «Color», «Estil», «Paraules».
+ * js/ui/menu.js — the menu: «Color», «Avatar», the «Sèries» switch (☰ in the header since page version 50).
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
-import { T } from "../voice/templates.ca.js?v=49";
-import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=49";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=49";
+import { T } from "../voice/templates.ca.js?v=50";
+import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=50";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=50";
 
 let vocab = () => null;
 export const connecta = (f) => {
@@ -12,13 +12,10 @@ export const connecta = (f) => {
 };
 
 export const VOCABS = ["serie", "simple"];
-export function pintaParaules() {
-  const caixa = document.getElementById("paraules");
-  caixa.setAttribute("aria-label", T.triaParaules);
-  caixa.innerHTML = VOCABS.map(
-    (v, i) =>
-      `<button type="button" class="estil paraula" data-acc="paraula" data-i="${i}" aria-pressed="${vocab() === v}">${T["paraules_" + v]}</button>`
-  ).join("");
+/** «Sèries» (page version 50): a switch, on for the series' words (temporada, capítol), off for the plain ones. */
+export function pintaSeries() {
+  const b = document.querySelector("[data-acc=series]");
+  if (b) b.setAttribute("aria-checked", String(vocab() !== "simple"));
 }
 
 export function pintaEstils() {
@@ -51,22 +48,23 @@ export function pintaColors() {
   ).join("");
 }
 
-// ---- The footer menu: ☰ unfolds the two groups and folds everything again; «Color» and
+// ---- The menu: ☰ (in the header since page version 50) unfolds the two groups and folds everything again; «Color» and
 // «Estil» each open their choices below, one at a time (a second click on the same one folds it). Escape folds all.
 export function desplega(quin) {
-  for (const k of ["colors", "estils", "paraules"]) {
+  for (const k of ["colors", "estils"]) {
     const caixa = document.getElementById(k);
     const boto = document.querySelector(`.peu [data-acc=${k}]`);
     const obre = k === quin && caixa.hidden;
-    if (obre) ({ colors: pintaColors, estils: pintaEstils, paraules: pintaParaules })[k]();
+    if (obre) ({ colors: pintaColors, estils: pintaEstils })[k]();
     caixa.hidden = !obre;
     boto.setAttribute("aria-expanded", String(obre));
   }
 }
 export function obreMenu() {
+  pintaSeries();
   document.getElementById("menu").hidden = false;
   document.querySelector(".peu").classList.add("obert");
-  document.querySelector(".peu [data-acc=menu]").setAttribute("aria-expanded", "true");
+  document.querySelector("[data-acc=menu]").setAttribute("aria-expanded", "true");
 }
 export function plegaMenu({ focus = true } = {}) {
   const menu = document.getElementById("menu");
@@ -74,7 +72,7 @@ export function plegaMenu({ focus = true } = {}) {
   desplega(null);
   menu.hidden = true;
   document.querySelector(".peu").classList.remove("obert");
-  const boto = document.querySelector(".peu [data-acc=menu]");
+  const boto = document.querySelector("[data-acc=menu]");
   boto.setAttribute("aria-expanded", "false");
   if (focus && menu.contains(document.activeElement)) boto.focus();
 }

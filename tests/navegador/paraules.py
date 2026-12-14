@@ -1,4 +1,4 @@
-# The series' words or plain ones («Paraules», menu «Aparença»), and the start of a season (page version 26).
+# The series' words or plain ones (the «Sèries» switch since page version 50, menu «Aparença»), and the start of a season (page version 26).
 import os
 os.makedirs(os.environ.get("CAPTURES", "/tmp/guia-captures/"), exist_ok=True)
 import base64, json, sys
@@ -20,16 +20,15 @@ with sync_playwright() as p:
     BASE = "http://127.0.0.1:8765/"
     fes_prova(pg, 1)
     ok("sèrie: capítols", "temporada de 12 capítols" in text(pg), text(pg))
-    pg.click(".peu [data-acc=menu]"); pg.click(".peu [data-acc=paraules]"); pg.wait_for_timeout(200)
-    ok("menú: dues opcions de paraules", pg.locator("#paraules button").count() == 2)
-    ok("per defecte, sèrie", pg.locator("#paraules button[aria-pressed=true]").inner_text().startswith("Sèrie"))
+    pg.click("[data-acc=menu]"); pg.wait_for_timeout(200)
+    ok("menú: l'interruptor «Sèries», encès per defecte", pg.get_attribute("[data-acc=series]", "aria-checked") == "true")
     pg.screenshot(path=os.environ.get("CAPTURES", "/tmp/guia-captures/") + "p1-menu.png")
-    pg.click("#paraules button[data-i='1']"); pg.wait_for_timeout(900)
+    pg.click("[data-acc=series]"); pg.wait_for_timeout(900)
     ok("senzilles: el torn es torna a dir", "12 sessions" in text(pg), text(pg))
     ok("senzilles: les respostes", pg.locator("#torn button[data-acc=tria]", has_text="12 sessions").count() == 1)
     ok("desat al model", model(pg)["vocab"] == "simple")
     pg.screenshot(path=os.environ.get("CAPTURES", "/tmp/guia-captures/") + "p2-senzilles.png")
-    pg.click("#paraules button[data-i='0']"); pg.wait_for_timeout(1600)
+    pg.click("[data-acc=series]"); pg.wait_for_timeout(1600)
     ok("i tornar a sèrie", "12 capítols" in text(pg))
     pg.keyboard.press("Escape")
     tria(pg, "6 capítols"); tria(pg, "15 minuts")

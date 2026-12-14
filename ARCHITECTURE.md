@@ -49,6 +49,16 @@ primary-level roots (e.g. dividing by 1000, km↔cm) because deep gaps are real 
   scripts, plus the four inline scripts of `index.html` by their `sha256` hash; no inline handlers), `nosniff` and a
   referrer policy. `tests/ui.js` checks every inline script's hash and that no HTML has an `on…=` attribute.
 - No request to any other server (no web fonts, no CDN), as in `calc`: the page only loads its own files.
+- **The GitHub Pages copies** (page version 50, David 2026-12-13). When Cloudflare does not serve step-quiz.net (the
+  Spanish football league's dispute with Cloudflare), David uses the sites from GitHub Pages: `https://step-quiz.github.io/guia/`,
+  `/operacions/`, `/repas/`, `/llibre/`. A Maryam served from `step-quiz.github.io` opens the siblings there
+  (`js/io/launch.js` `mirall`: `https://step-quiz.net/` → `…github.io/operacions/`, `repas.` → `/repas/`, `llibre.` →
+  `/llibre/`) and accepts results from the origin `https://step-quiz.github.io` from either sibling, by the `app` the
+  result names (`js/app.js` `ORIGENS`); everywhere else the addresses are those of `content/resources.json`. The
+  siblings send the result back to the Maryam of their own domain (operacions `js/guia-pur.js` `destiDe`/`origenDe`,
+  repas `js/guia.js` the same, since 2026-12-13), never to an address taken from the link. `_headers` (the CSP) does
+  not apply on GitHub Pages. The two copies keep separate memories (a browser keeps one per site): a student who
+  changes copy carries the work with «El meu codi» / «Carregar un codi».
 
 ## 2. Layers
 
@@ -73,7 +83,7 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
 
 js/main.js           the page's entry point: imports js/app.js and calls arrenca() (page version 46)
 js/app.js            the wiring: state, views (vistaDe), actions, start-up (arrenca)
-js/ui/               screen.js (views → HTML), menu.js (footer menu), progres.js (progress bar, chapter line),
+js/ui/               screen.js (views → HTML), menu.js (the ☰ menu), progres.js (progress bar, chapter line),
                      imant.js (answers' widths), coreografia.js (timings), colors.js, estetiques.js, festa.js
 
 js/io/                                                     ← side effects, thin
@@ -922,8 +932,14 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
 - **One thing at a time.** Each view is Maryam's message (avatar «M», her name, the text with its marks) and what the
   student can do: buttons for the options (an `apart` option below a dashed rule), an activity card, the code.
   «← Enrere» undoes the last step of this visit; the footer has «El meu codi», «Començar de nou» and «Versió N».
-- **Where it starts.** First visit: the dialog's first turn, with «Ja he parlat amb la Maryam en un altre
-  ordinador» (type a code). A conversation left halfway, even on another day: the same turn. An opened activity: the
+- **The menu since page version 50** (David, 2026-12-13): ☰ is in the header, left of «Mates PRO», where the day's
+  icon was (that icon is commented out in `index.html` and `js/app.js`); there is no «Menú» button. Groups «Dades»
+  («Els meus èxits», «El meu codi», «Carregar un codi», «Començar de nou») and «Aparença» («Color», «Avatar», and the
+  switch «Sèries»: on, the series' words; off, the plain ones; `role="switch"`). «Carregar un codi» is always there,
+  so the conversation no longer offers «Ja he parlat amb la Maryam en un altre ordinador». A click anywhere outside
+  the menu folds it, and the click still does what it was for. On phones the open menu comes down from the top, over
+  the page.
+- **Where it starts.** First visit: the dialog's first turn (a code: the menu's «Carregar un codi»). A conversation left halfway, even on another day: the same turn. An opened activity: the
   waiting view. Today's conversation finished: its end and the code. A finished conversation from another day, or a
   code just typed: «Hola de nou!», yesterday's plan, «D'acord, comencem» (`triaDialeg`: a chapter when a season of
   this school year is under way — then the line «podem tornar a fer la conversa del primer dia» is left out, audit

@@ -5,9 +5,9 @@ import base64, json, re, sys
 from playwright.sync_api import sync_playwright
 
 def peu(pg, acc):
-    """A footer item: open the ☰ menu first if it is folded (footer menu, page version 15)."""
+    """A menu item: open the ☰ menu first if it is folded (☰ in the header since page version 50)."""
     if pg.locator("#menu").is_hidden():
-        pg.click("footer [data-acc=menu]"); pg.wait_for_timeout(40)
+        pg.click("[data-acc=menu]"); pg.wait_for_timeout(40)
     pg.click(f"footer [data-acc={acc}]")
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8765/"
@@ -81,8 +81,8 @@ with sync_playwright() as p:
     pg.wait_for_selector("#missatge")
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
-    ok("primera visita: «Ja he parlat…»", pg.locator("[data-acc=tincCodi]").count() == 1)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 49")
+    ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 50")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem"); tria(pg, "4t d'ESO")
     ok("professor o professora (versió 49)", "un professor o una professora" in text(pg), text(pg)[:80])
@@ -176,7 +176,7 @@ with sync_playwright() as p:
     # 2. The code on another computer: valid (lower case, spaces), wrong, then continue
     ctx, pg, errs = nova(b)
     pg.goto(BASE); pg.wait_for_selector("#missatge")
-    opcio(pg, "tincCodi", "Ja he parlat")
+    peu(pg, "carregaCodi")
     ok("entrar codi: el camp té el focus", pg.evaluate("document.activeElement.id") == "entrada")
     pg.fill("#entrada", "XXXX-YYYY")
     pg.keyboard.press("Enter"); pg.wait_for_timeout(80)
@@ -194,7 +194,7 @@ with sync_playwright() as p:
     ok("«No»: torna on era", text(pg) == abans_no, text(pg)[:60])
     peu(pg, "deNou"); pg.wait_for_timeout(60)
     opcio(pg, "confirma", "Sí, comença de nou")
-    ok("«Sí»: de zero", "m'han posat com a nom Maryam" in text(pg) and pg.locator("[data-acc=tincCodi]").count() == 1)
+    ok("«Sí»: de zero", "m'han posat com a nom Maryam" in text(pg))
     peu(pg, "elMeuCodi"); pg.wait_for_timeout(60)
     ok("«El meu codi»", pg.locator("#codi").count() == 1)
     opcio(pg, "torna", "Torna")

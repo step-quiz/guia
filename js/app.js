@@ -15,16 +15,16 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=49";
-import * as C from "./engine/conversation.js?v=49";
-import { creaStore } from "./io/store.js?v=49";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=49";
-import { adreca, token } from "./io/launch.js?v=49";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=49";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=49";
-import { vistaHTML } from "./ui/screen.js?v=49";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=49";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=49";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=50";
+import * as C from "./engine/conversation.js?v=50";
+import { creaStore } from "./io/store.js?v=50";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=50";
+import { adreca, token } from "./io/launch.js?v=50";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=50";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=50";
+import { vistaHTML } from "./ui/screen.js?v=50";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=50";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=50";
 import {
   LS,
   VOCABS,
@@ -32,19 +32,19 @@ import {
   desplega,
   obreMenu,
   pintaEstils,
-  pintaParaules,
+  pintaSeries,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=49";
-import { pintaCapitol, pintaProgres } from "./ui/progres.js?v=49";
-import { imant, vigila } from "./ui/imant.js?v=49";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=49";
-import { exits } from "./engine/exits.js?v=49";
-import { cursEscolarDe } from "./engine/dies.js?v=49";
-import { festa } from "./ui/festa.js?v=49";
-import { T } from "./voice/templates.ca.js?v=49";
-import { omple, posaVars } from "./voice/narrator.js?v=49";
-import { BETA, VERSIO } from "./versio.js?v=49";
+} from "./ui/menu.js?v=50";
+import { pintaCapitol, pintaProgres } from "./ui/progres.js?v=50";
+import { imant, vigila } from "./ui/imant.js?v=50";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=50";
+import { exits } from "./engine/exits.js?v=50";
+import { cursEscolarDe } from "./engine/dies.js?v=50";
+import { festa } from "./ui/festa.js?v=50";
+import { T } from "./voice/templates.ca.js?v=50";
+import { omple, posaVars } from "./voice/narrator.js?v=50";
+import { BETA, VERSIO } from "./versio.js?v=50";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -202,15 +202,20 @@ function rep(ret) {
 // The activity's tab (opened by this one, rel="opener") posts {tipus: "guia-retorn", r1: "<app>.<payload>"}: the same
 // text as the #r1 address, read by the same strict reader. This tab applies it only if it is the active Maryam and
 // the result is awaited (rep), then answers {tipus: "guia-ack", tk} so that the activity's tab can close. Without
-// that answer the activity goes on to the #r1 address as before (plan B). Only the two sibling sites are heard.
-const ORIGENS = { "https://step-quiz.net": "operacions", "https://repas.step-quiz.net": "repas" };
+// that answer the activity goes on to the #r1 address as before (plan B). Only the two sibling sites are heard, and on
+// the GitHub copy (page version 50: one origin, step-quiz.github.io, for every copy) either of them, by what it says.
+const ORIGENS = {
+  "https://step-quiz.net": ["operacions"],
+  "https://repas.step-quiz.net": ["repas"],
+  "https://step-quiz.github.io": ["operacions", "repas"],
+};
 
 function missatge(e) {
   if (!Object.prototype.hasOwnProperty.call(ORIGENS, e.origin) || !D || !model || passiva) return;
   const d = e.data;
   if (!d || d.tipus !== "guia-retorn" || typeof d.r1 !== "string" || d.r1.length > 60000) return;
   const ret = llegeix("#r1." + d.r1);
-  if (!ret || ret.error || ret.app !== ORIGENS[e.origin]) return;
+  if (!ret || ret.error || !ORIGENS[e.origin].includes(ret.app)) return;
   reclama(false);
   anotaTemps();
   if (!rep(ret)) return;
@@ -298,7 +303,7 @@ function vistaDe() {
       return {
         tipus: "espera",
         label: it.label,
-        href: adreca(r, model.pending.token),
+        href: adreca(r, model.pending.token, location.hostname),
         returns: r.returns,
         opcions: r.returns ? ANAT.map((a) => ({ text: a.text })) : results.map((x) => ({ text: x.sim })),
         prova: PROVA && r.returns ? results.map((x) => ({ text: x.sim })) : null,
@@ -307,10 +312,16 @@ function vistaDe() {
     }
     if (!tk) tk = token();
     ofereix(tk, it);
-    return { tipus: "activitat", text: it.text, label: it.label, href: adreca(r, tk), returns: r.returns, enrere };
+    return {
+      tipus: "activitat",
+      text: it.text,
+      label: it.label,
+      href: adreca(r, tk, location.hostname),
+      returns: r.returns,
+      enrere,
+    };
   }
-  const primer = model.nSessions === 0 && !enrere && model.convo.path.length === 1;
-  return { tipus: "torn", text: it.text, opcions: it.options, enrere, tincCodi: primer };
+  return { tipus: "torn", text: it.text, opcions: it.options, enrere };
 }
 
 // The rich code (js/io/codiric.js) is made after the view is drawn; «Copia el codi» waits for it.
@@ -461,8 +472,10 @@ const ACCIONS = {
     desa();
     pinta(actual());
   },
-  tincCodi: () => {
-    tornada = vista;
+  // «Carregar un codi», in the menu beside «Començar de nou» (page version 50): always there
+  carregaCodi: () => {
+    plegaMenu({ focus: false });
+    if (!["codi", "entraCodi", "segur", "codiAntic"].includes(vista.tipus)) tornada = vista;
     pinta({ tipus: "entraCodi" });
   },
   elMeuCodi: () => {
@@ -476,15 +489,12 @@ const ACCIONS = {
     pinta(vistaExits());
   },
   estils: () => desplega("estils"),
-  paraules: () => desplega("paraules"),
-  paraula: (i) => {
-    // the series' words (sèrie, temporada, capítol) or plain ones (tema, sessió): part of the model, so they travel
-    // with the code; the turn on screen is said again with them
-    model = { ...model, vocab: VOCABS[i] };
+  series: () => {
+    // «Sèries» on: the series' words (sèrie, temporada, capítol); off: plain ones (tema, sessió). Part of the model, so
+    // they travel with the code; the turn on screen is said again with them (a switch since page version 50)
+    model = { ...model, vocab: model.vocab === "simple" ? VOCABS[0] : VOCABS[1] };
     desa();
-    pintaParaules();
-    const b = document.querySelector(`#paraules [data-i="${i}"]`);
-    if (b) b.focus();
+    pintaSeries();
     if (vista && vista.tipus === "torn") pinta(actual(), { focus: false });
   },
   menu: () => (document.getElementById("menu").hidden ? obreMenu() : plegaMenu()),
@@ -645,6 +655,7 @@ function clic(e) {
   if (acc(i) !== "deixa") e.preventDefault();
 }
 
+/* The day's icons are out since page version 50 (David, 2026-12-13): ☰ took their place in the header.
 // The header's icon by day of the week, Monday first.
 // The day's icon (Monday first): line drawings in black on the yellow circle of the header (design «B · Adhesiu»,
 // canvas «Mates-PRO · Estètica del rètol», David 2026-12-12): emojis looked different on every device.
@@ -657,6 +668,7 @@ const ICONES_DIA = [
   '<path d="M12 2c3 2 5 6 4 11l-4 3-4-3c-1-5 1-9 4-11z"/><circle cx="12" cy="9" r="1.6"/><path d="M8 13l-3 3 3 1M16 13l3 3-3 1M10 19l2 3 2-3"/>',
   '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
 ];
+*/
 const DISCRETA_MS = 10000; // then the header dims (css/guia.css .discreta)
 
 // ---- «La meva evolució» (js/engine/exits.js) and its six looks (js/ui/estetiques.js) ----
@@ -687,15 +699,17 @@ export async function arrenca() {
   document.querySelector(".marca").setAttribute("aria-label", T.marca);
   document.querySelector(".marca-nom").textContent = nom;
   document.querySelector(".marca .pro").textContent = pro;
-  document.querySelector(".bandera-icona").innerHTML =
-    `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES_DIA[(new Date().getDay() + 6) % 7]}</svg>`;
+  // the day's icon left of «Mates PRO» is out (David, 2026-12-13, page version 50): ☰ is there now
+  // document.querySelector(".bandera-icona").innerHTML =
+  //   `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES_DIA[(new Date().getDay() + 6) % 7]}</svg>`;
   setTimeout(() => document.querySelector(".bandera").classList.add("discreta"), DISCRETA_MS);
   document.querySelector(".versio").textContent = omple(T.versio, { n: VERSIO });
   document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
   document.querySelector("[data-acc=exits] .nom-exits").textContent = T.elsMeusExits;
   document.querySelector("[data-acc=estils] .nom-estil").textContent = T.estil;
-  document.querySelector("[data-acc=paraules] .nom-paraules").textContent = T.paraules;
-  document.querySelector("[data-acc=menu] .nom-menu").textContent = T.menu;
+  document.querySelector("[data-acc=series] .nom-series").textContent = T.series;
+  document.querySelector("[data-acc=carregaCodi]").textContent = T.carregaCodi;
+  document.querySelector("[data-acc=menu]").setAttribute("aria-label", T.menu);
   document.getElementById("g-feina").textContent = T.grupFeina;
   document.getElementById("g-aparenca").textContent = T.grupAparenca;
   if (!BETA) document.querySelector(".versio").hidden = true; // the final version shows no number
@@ -788,4 +802,12 @@ export async function arrenca() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") plegaMenu();
   });
+  // a click anywhere outside the menu (and outside ☰) folds it, and still does what it was for (page version 50)
+  document.addEventListener(
+    "click",
+    (e) => {
+      if (!e.target.closest(".peu, [data-acc=menu]")) plegaMenu({ focus: false });
+    },
+    true
+  );
 }

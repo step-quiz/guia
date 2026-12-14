@@ -3,7 +3,7 @@
  * Pure: a view (a plain object built by js/app.js) in, an HTML string out; tests/ui.js renders every kind.
  * Clickable elements carry data-acc (the action) and data-i (which option); js/app.js listens to them.
  *
- * Views: carregant · error {detall} · torn {text, opcions[{text, apart}], enrere, tincCodi}
+ * Views: carregant · error {detall} · torn {text, opcions[{text, apart}], enrere}
  *        activitat {text, label, href, returns, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
  *        final {text} · codi {} · exits {exits, estetica, nomError} · entraCodi {error, valor} · segur
  *        codiAntic {codi, local, diferent}: the last day of the code typed and of this computer's work, when the code
@@ -13,10 +13,10 @@
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=49";
-import { T } from "../voice/templates.ca.js?v=49";
-import { ESTETIQUES } from "./estetiques.js?v=49";
-import { TIPUS } from "../engine/exits.js?v=49";
+import { esc, html, omple } from "../voice/narrator.js?v=50";
+import { T } from "../voice/templates.ca.js?v=50";
+import { ESTETIQUES } from "./estetiques.js?v=50";
+import { TIPUS } from "../engine/exits.js?v=50";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -105,9 +105,7 @@ export function vistaHTML(v) {
       return missatge(tx("errorCarrega")) + (v.detall ? `<p class="detall">${esc(v.detall)}</p>` : "");
     case "torn":
       return (
-        missatge(html(v.text)) +
-        opcions(v.opcions, "tria") +
-        enllacos(v.tincCodi ? boto("tincCodi", tx("tincCodi"), { cls: "enllac" }) : "", enrere(v))
+        missatge(html(v.text)) + opcions(v.opcions, "tria") + enllacos(enrere(v)) // «Carregar un codi» is in the menu since page version 50
       );
     case "activitat":
       return (
@@ -154,7 +152,7 @@ export function vistaHTML(v) {
             (v.capitol ? "" : "<br>" + tx("aprenent"))
         ) +
         `<div class="opcions">${boto("comencem", tx("comencem"))}</div>` +
-        enllacos(boto("tincCodi", tx("tincCodi"), { cls: "enllac" }), boto("deNou", tx("noSocJo"), { cls: "enllac" }))
+        enllacos(boto("deNou", tx("noSocJo"), { cls: "enllac" }))
       );
     case "altra":
       return (

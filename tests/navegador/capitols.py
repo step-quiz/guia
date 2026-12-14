@@ -178,20 +178,20 @@ with sync_playwright() as p:
     ctx = b.new_context()
     ctx.add_init_script(f"if (!sessionStorage.getItem('x')) {{ sessionStorage.setItem('x','1'); localStorage.setItem('guia:v1', {json.dumps(json.dumps(m))}); }}")
     pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.goto(BASE); pg.wait_for_selector("#torn [data-acc=tincCodi]"); pg.wait_for_timeout(2000)
+    pg.goto(BASE); pg.wait_for_selector("#missatge"); pg.wait_for_timeout(2000)
     vell = pg.evaluate("""async () => { const v = document.querySelector('script[src*="main.js"]').src.split('?')[1];
       const C = await import('/js/io/codiric.js?' + v); const M = await import('/js/engine/model.js?' + v);
       const m = M.nouModel(); m.nSessions = 2; m.sessions = [{ day: '2026-11-09', minutes: 15, done: [] }];
       return C.codificaRic(m); }""")
-    pg.click("#torn [data-acc=tincCodi]"); pg.wait_for_selector("#entrada"); pg.fill("#entrada", vell); pg.click("form.entra button[type=submit]")
+    pg.click("[data-acc=menu]"); pg.click("[data-acc=carregaCodi]"); pg.wait_for_selector("#entrada"); pg.fill("#entrada", vell); pg.click("form.entra button[type=submit]")
     pg.wait_for_selector("[data-acc=usaCodi]"); pg.wait_for_timeout(500)
     ok("codi més antic: pregunta abans", "9/11/2026" in pg.text_content("#missatge") and "perdràs" in pg.text_content("#missatge"), pg.text_content("#missatge")[:140])
     # The options are inert while they fade in (0.9 s, audit v39 P1): Playwright's click waits for them by itself.
     pg.click("#torn [data-acc=torna]"); pg.wait_for_timeout(2000)
     ok("codi més antic, «No»: no canvia res", json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["nSessions"] == 5
        and pg.locator("[data-acc=usaCodi]").count() == 0)
-    pg.reload(); pg.wait_for_selector("#torn [data-acc=tincCodi]"); pg.wait_for_timeout(2000)
-    pg.click("#torn [data-acc=tincCodi]"); pg.wait_for_selector("#entrada"); pg.fill("#entrada", vell); pg.click("form.entra button[type=submit]")
+    pg.reload(); pg.wait_for_selector("#missatge"); pg.wait_for_timeout(2000)
+    pg.click("[data-acc=menu]"); pg.click("[data-acc=carregaCodi]"); pg.wait_for_selector("#entrada"); pg.fill("#entrada", vell); pg.click("form.entra button[type=submit]")
     pg.wait_for_selector("[data-acc=usaCodi]"); pg.click("[data-acc=usaCodi]"); pg.wait_for_timeout(1200)
     ok("codi més antic, «Sí»: el fa servir", json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["nSessions"] == 2)
     ok("codi més antic: cap error", not errs, "; ".join(errs))
@@ -213,12 +213,12 @@ with sync_playwright() as p:
         ctx = b.new_context()
         ctx.add_init_script(f"if (!sessionStorage.getItem('x')) {{ sessionStorage.setItem('x','1'); localStorage.setItem('guia:v1', {json.dumps(json.dumps(m))}); }}")
         pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-        pg.goto(BASE); pg.wait_for_selector("#torn [data-acc=tincCodi]"); pg.wait_for_timeout(2000)
+        pg.goto(BASE); pg.wait_for_selector("#missatge"); pg.wait_for_timeout(2000)
         codi = pg.evaluate("""async (inicis) => { const v = document.querySelector('script[src*="main.js"]').src.split('?')[1];
           const C = await import('/js/io/codiric.js?' + v); const M = await import('/js/engine/model.js?' + v);
           const m = M.nouModel(); m.nSessions = inicis.length; m.sessions = inicis.map((inici) => ({ day: '2026-11-09', inici, minutes: 15, done: [] }));
           return C.codificaRic(m); }""", inicis)
-        pg.click("#torn [data-acc=tincCodi]"); pg.wait_for_selector("#entrada"); pg.fill("#entrada", codi); pg.click("form.entra button[type=submit]")
+        pg.click("[data-acc=menu]"); pg.click("[data-acc=carregaCodi]"); pg.wait_for_selector("#entrada"); pg.fill("#entrada", codi); pg.click("form.entra button[type=submit]")
         pg.wait_for_timeout(1500)
         desat = lambda: [s.get("inici") for s in json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["sessions"]]
         if pregunta:

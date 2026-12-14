@@ -77,6 +77,21 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .bandera-icona { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border-radius: 50%;
   background: #FFD23F; border: 2.5px solid #111111; color: #111111; }
 .bandera-icona svg { display: block; }
+/* ☰ in the header, where the day's icon was (page version 50): the menu's only button */
+.hamburguesa { width: 36px; height: 36px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px;
+  background: transparent; color: var(--ink); cursor: pointer; }
+.hamburguesa .hamb { width: 26px; height: 26px; }
+.hamburguesa:hover { background: var(--soft); }
+.hamburguesa[aria-expanded="true"] { background: var(--soft); }
+.hamburguesa[aria-expanded="true"] .hamb path { stroke-width: 2.6; }
+/* «Sèries» (page version 50): an on/off switch, the series' words (on) or the plain ones (off) */
+.interruptor { display: inline-flex; align-items: center; gap: 10px; min-height: 34px; padding: 5px 6px 5px 12px; border: 1px solid var(--soft);
+  border-radius: 999px; background: var(--card); color: var(--ink); font: inherit; font-size: var(--f-menu); cursor: pointer; }
+.interruptor .pista { position: relative; width: 42px; height: 24px; flex: none; border-radius: 999px; background: #B9B4BE; transition: background .2s; }
+.interruptor .bola { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(0,0,0,.35); transition: transform .2s; }
+.interruptor[aria-checked="true"] .pista { background: #34C759; }
+.interruptor[aria-checked="true"] .bola { transform: translateX(18px); }
 .marca { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
 .marca-nom { font-weight: 800; font-size: var(--f-conversa); letter-spacing: -0.02em; }
 /* «PRO» takes the student's colour (David, 2026-12-12, version 31): every one of the 16 carries white text (colors.js) */
@@ -240,18 +255,18 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .peu .enllac { font-size: var(--f-menu); min-height: 34px; padding: 5px 12px; }
 /* The footer menu (David, 2026-12-11): ☰ + «Versió» in one line; below, when open, two groups and the choices */
 .peu .menu { gap: 8px; }
-@media (max-width: 759px) { .peu.obert { padding-top: 10px; padding-left: 10px; padding-right: 10px; margin-top: 6px; } }
+/* phones (page version 50): ☰ is at the top, so the open menu comes down from there, over the page */
+@media (max-width: 759px) { footer.peu.obert { position: fixed; top: 76px; left: 10px; right: 10px; width: auto; z-index: 7; padding: 10px;
+  max-height: calc(100svh - 96px); overflow-y: auto; background: var(--bg); box-shadow: 0 6px 18px rgba(0,0,0,.18); } }
 .hamb { width: 18px; height: 18px; flex: none; }
 .menu-cos { flex-basis: 100%; display: grid; gap: 14px; padding: 12px 0 4px; }
 /* An open menu (David): a thin outline round the whole menu, so that the student remembers ☰ folds it again; and the
    ☰ button itself looks pressed (dark frame, white ground, lines drawn bolder). */
 .peu.obert { border: 1px solid var(--soft); border-radius: 18px; background: color-mix(in srgb, var(--card) 45%, transparent); }
-.peu .menu[aria-expanded="true"] { border-color: var(--frame); background: var(--card); font-weight: 500; }
-.peu .menu[aria-expanded="true"] .hamb path { stroke-width: 2.6; }
 .menu-cos[hidden] { display: none; }
 .grup-nom { margin: 0 0 6px; font-size: var(--f-peu); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mut); }
 .grup .fila { display: flex; flex-wrap: wrap; gap: 8px; }
-.peu [aria-expanded="true"]:not(.menu) { border-color: var(--frame); box-shadow: inset 0 0 0 1px var(--frame); }
+.peu [aria-expanded="true"] { border-color: var(--frame); box-shadow: inset 0 0 0 1px var(--frame); }
 .estrella { font-size: var(--f-menu); line-height: 1; }
 .punt { width: 11px; height: 11px; border-radius: 50%; background: var(--v); border: 1px solid var(--frame); flex: none; }
 

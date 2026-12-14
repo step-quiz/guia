@@ -2,7 +2,7 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-13, page version 49 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-14, page version 50 (written for a brand-new session)
 
 The sections after this one are the long history (oldest first); read §0, then `CLAUDE.md`, then `ARCHITECTURE.md`
 §4.1 (the series) and §12 (the screen). The code is ground truth.
@@ -30,7 +30,7 @@ the doc «Com pot funcionar bé la Maryam», https://claude.ai/artifact/M9AX3mj9
 - **Done, version 49** (review «Mates-PRO · Versió 49», https://claude.ai/artifact/AcaknuLbymZ2zm8f3rcsgA, slug
   `4dda1508-9ffb-4c8b-a62d-3577f8d7e9af`, same db shape): I1, I2, I3, I4, I8, C7, C8 (CHANGELOG). To confirm with David:
   the text of `repasAra` («Doncs comencem amb un repàs ràpid d'una cosa que ja domines.»).
-- **Next, version 50: the GitHub mirrors** (David, 2026-12-13): when Cloudflare is blocked (the Spanish football
+- **Done, version 50: the GitHub mirrors and the menu** (CHANGELOG). Was: «the GitHub mirrors» (David, 2026-12-13): when Cloudflare is blocked (the Spanish football
   league's dispute), David serves the sites from GitHub Pages: `https://step-quiz.github.io/guia/`, `/operacions/`,
   `/repas/`, `/llibre/`. A guia served there must open the siblings there, and accept their returns; operacions and repas
   return to the guia of their own domain (David's choice: by their own domain, no parameter). Three ZIPs.

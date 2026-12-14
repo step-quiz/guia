@@ -3,6 +3,18 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 50 (2026-12-14) — the GitHub Pages copies, and the menu (David, 2026-12-13)
+
+- **GitHub Pages copies** (ARCHITECTURE §1): when step-quiz.net is not served by Cloudflare, `https://step-quiz.github.io/guia/`
+  opens `…github.io/operacions/`, `/repas/`, `/llibre/` instead of step-quiz.net (`js/io/launch.js` `mirall`) and
+  accepts results from `https://step-quiz.github.io` (`js/app.js` `ORIGENS`). Two sibling ZIPs go with it:
+  `OPERACIONS-github.zip` and `REPAS-github.zip` (each returns to the Maryam of its own domain). Tests: `tests/ui.js`.
+- **The menu** (ARCHITECTURE §12): ☰ left of «Mates PRO» instead of the day's icon (commented out); no «Menú» button;
+  «La meva feina» → «Dades»; «Carregar un codi» in the menu beside «Començar de nou», and no «Ja he parlat amb la
+  Maryam en un altre ordinador» in the conversation; «Paraules» → the switch «Sèries»; a click outside folds the
+  menu; on phones it opens from the top. Browser tests: `menu.py` (rewritten, 20 checks), `escenaris.py` 91/91,
+  `capitols.py` 59/59, `paraules.py` 8/8.
+
 ## Version 49 (2026-12-13) — voice, the close, challenges, the day's choice, the analyser (review «Mates-PRO · Versió 49»)
 
 David answered all 15 points «Sí» except V1, where he wrote the greeting himself. ARCHITECTURE §4.1 («Voice, the close,
