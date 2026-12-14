@@ -3,6 +3,7 @@
 import assert from "node:assert";
 import fs from "node:fs";
 import { nouModel } from "../js/engine/model.js";
+import * as T from "../js/engine/temporada.js";
 import * as C from "../js/engine/conversation.js";
 import { escriu } from "../js/io/retorn.js";
 import * as V from "../js/vistes.js";
@@ -64,13 +65,30 @@ check("una activitat: l'enllaç amb el testimoni, i l'oferta per apuntar", () =>
   assert.ok(g.href.startsWith("https://step-quiz.github.io/operacions/"), g.href);
 });
 
-check("oberta: «Com t'ha anat?», i la caixa de prova només amb #prova", () => {
+check("oberta: la prova de nivell no es pot saltar; la caixa de prova només amb #prova", () => {
   const o = C.obre(D, R, m, "ABCD2345");
   const v = V.vista(o, e());
-  assert.deepStrictEqual([v.tipus, v.opcions.map((x) => x.text), v.prova], ["espera", V.ANAT.map((a) => a.text), null]);
+  // the level test: no «Com t'ha anat?» at all (David's decision, page version 61)
+  assert.deepStrictEqual([v.tipus, v.opcions, v.sensAnat, v.aviat, v.prova], ["espera", [], true, null, null]);
   assert.ok(v.href.includes("guia=ABCD2345") && !("oferta" in v));
   const p = V.vista(o, e({ prova: true }));
   assert.ok(Array.isArray(p.prova) && p.prova.length >= 2 && p.prova.every((x) => typeof x.text === "string"));
+});
+
+check("una tanda oberta: «Com t'ha anat?» només al cap de ESPERA_ANAT", () => {
+  // a chapter's set (a returning activity that is not the level test)
+  let c = T.durada(T.fixaInicial(T.comenca(nouModel(), "equacions", DIA), 1, temes.get("equacions"), DIA), 6);
+  c.profile.docent = "professora";
+  c = C.inicia(DS.capitol, c, ctx);
+  c = C.tria(DS.capitol, c, 0, ctx);
+  c = C.tria(DS.capitol, c, 0, ctx);
+  c = C.retorn(DS.capitol, R, C.obre(DS.capitol, R, c, "ABCD2345"), { answer: "fet" }, ctx); // «Mira com es resol»
+  const o = C.obre(DS.capitol, R, c, "ABCD2345");
+  o.pending.obert = 1000;
+  const aviat = V.vista(o, e({ ara: 1000 + V.ESPERA_ANAT - 1 }));
+  assert.deepStrictEqual([aviat.opcions, aviat.aviat, aviat.sensAnat], [[], 1000 + V.ESPERA_ANAT, false]);
+  const ja = V.vista(o, e({ ara: 1000 + V.ESPERA_ANAT }));
+  assert.deepStrictEqual([ja.opcions.map((x) => x.text), ja.aviat], [V.ANAT.map((a) => a.text), null]);
 });
 
 check("el resultat que simula cada botó de la caixa de prova", () => {

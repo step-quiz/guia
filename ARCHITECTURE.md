@@ -525,7 +525,7 @@ below), each returned question carries `nivell` (§7.2), and
 `nivellDeProva` (temporada.js) gives the level reached. Its results use two conditions of their own: `{ nivell:
 { min } }` (the level reached) and `{ font: "alumne" }` (no return, the student said how it went); the effect
 `{ temporada: { zero: "prova" } }` takes the test's level. All five levels → `z6` (the word problem, level 6, which
-step-quiz.net does not test, is still a self-check); a student-reported return → the self-check ladder z1–z6 («Sí» =
+step-quiz.net does not test, is still a self-check); (until page version 61) a student-reported return → the self-check ladder z1–z6 («Sí» =
 hyp claims, «No, o no n'estic segur» = hyp suspect and the level reached). «Ara no» leaves chapter 0 for next time
 (`startSeason`). The test's minutes count in today's time. The day then goes on as before.
 
@@ -746,7 +746,15 @@ every ~10 sessions. This updates goal and expectations and avoids a stale plan.
 
 ### 5.5 Close of the session [S5]
 
-One `choose` turn (`tancament`: «M'ha anat bé, la veritat», «Bastant bé, però m'he bloquejat en algun moment», «Ho he
+**Since page version 61** (David, audit «Maryam i els cinc Aran» B3): `tancament` is asked once a week only
+(`cal: "valoracio"`, `conversation.valoracioToca`: no session of the last 7 days kept a `feeling`; else straight to
+`fi`), and «Necessito uns altres reptes» is not one of its answers any more but a button of the end screen while a
+season is under way (`temporada.demanaRepte`, same rule). A result the student only reported never gets a praising
+turn: those turns carry an `alumne` text, used while `convo.informat`. The level test cannot be skipped (P5): its
+waiting view offers no «Com t'ha anat?», `actZero` has no student-reported result, and z1–z5 are gone; the other
+waiting views offer «Com t'ha anat?» only 3 minutes after the opening (`vistes.ESPERA_ANAT`, `pending.obert`).
+«Prefereixo tornar a començar» goes on the same visit with the new season's level test (B5, `dialeg`).
+Before version 61: one `choose` turn (`tancament`: «M'ha anat bé, la veritat», «Bastant bé, però m'he bloquejat en algun moment», «Ho he
 trobat massa difícil», and apart «Necessito uns altres reptes…», which raises the level), then the end turn: «Gràcies!
 Ho tinc tot apuntat. La propera sessió treballarem {dema}.» and the continuation code. A two-line summary of what
 improved is planned (intent `summary`).

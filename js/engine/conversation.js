@@ -35,7 +35,8 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=60";
+import { aplica, copia, skill } from "./model.js?v=61";
+import { entre } from "./dies.js?v=61";
 import {
   aLAtzar,
   aturada,
@@ -66,7 +67,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=60";
+} from "./temporada.js?v=61";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -198,6 +199,8 @@ export function paraulesTema(text, escala) {
  */
 function diu(model, o, escala) {
   let t = model.vocab === "simple" && o.simple ? o.simple : o.text;
+  // a result the student only reported («Les he fet totes bé»): no praise, only that it is noted (David's decision)
+  if (o.alumne && model.convo && model.convo.informat) t = o.alumne;
   if (t.includes("{novetats}")) {
     const noves = (model.temporada && model.temporada.novetats) || [];
     const sense = model.vocab === "simple" && o.simpleSenseNovetats ? o.simpleSenseNovetats : o.senseNovetats;
@@ -287,8 +290,19 @@ function ves(D, model, to, ctx, fix) {
   return m;
 }
 
+/**
+ * «Com creus que t'ha anat?» once a week (David's decision): asked when no session of the last VALORACIO_DIES days
+ * answered it (a session that answered it keeps its `feeling`); the other days the session ends without the question.
+ */
+export const VALORACIO_DIES = 7;
+export function valoracioToca(model, day) {
+  if (!day) return true;
+  return !(model.sessions || []).some((s) => s.feeling && s.day && entre(s.day, day) < VALORACIO_DIES);
+}
+
 /** The conditions a turn may ask for (`cal`): "tria", the day's choice (temporada.triaToca). */
 function condicio(nom, m, escala, ctx) {
+  if (nom === "valoracio") return valoracioToca(m, ctx && ctx.day);
   if (nom === "tria") return triaToca(m, escala, ctx && ctx.R);
   if (nom === "prioritat") return prioritatToca(m, escala);
   if (nom === "pregunta") return preguntaToca(m, escala);
@@ -483,6 +497,7 @@ export function tria(D, model, i, ctx) {
   if (!o) throw new Error(`conversa: el torn ${model.convo.node} no té l'opció ${i}`);
   const tancat = alTancar(o, aplicaTot(model, o.effects, ctx), ctx);
   const m = tancat.m;
+  if (m.convo) delete m.convo.informat;
   // `dialeg`: the talk goes on in another dialog (ctx.dialegs, by id), the same session («Sí, continuem» after the
   // level test: chapter 1's plan at once); its minutes count from now. Its first turn is reached like any other (ves):
   // a plan, a condition or an end there works as it would anywhere.
@@ -625,6 +640,10 @@ export function retorn(D, R, model, res, ctx) {
     r = q.r;
   }
   const hit = n.results.find((x) => coincideix(x.when, r));
+  if (m.convo) {
+    if (res.font === "alumne") m.convo.informat = true;
+    else delete m.convo.informat;
+  }
   if (hit) return ves(D, aplicaTot(m, efectesDe(hit, n, a, r, res), ctx), hit.to, ctx);
   return senseCoincidencia(D, m, id, ctx);
 }

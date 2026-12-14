@@ -59,12 +59,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=60";
-import { estat as estatDe } from "./mastery.js?v=60";
-import { entre } from "./dies.js?v=60";
+import { copia } from "./model.js?v=61";
+import { estat as estatDe } from "./mastery.js?v=61";
+import { entre } from "./dies.js?v=61";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=60";
-export { minutsSessio } from "./temps.js?v=60";
+export { cursEscolarDe } from "./dies.js?v=61";
+export { minutsSessio } from "./temps.js?v=61";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -617,6 +617,18 @@ export function repte(model, escala, day) {
     m.skills[s].st = estatDe(m.skills[s], m.calib);
   }
   if (m.avui) m.avui.repte = nivell.n;
+  return m;
+}
+
+/**
+ * «Necessito uns altres reptes» on the end screen (David's decision: it left the weekly close): repte, then
+ * noted in today's session (`challenge` "up", as the close's answer did) and in model.avui.repteDemanat (asked once).
+ */
+export function demanaRepte(model, escala, day) {
+  const m = copia(repte(model, escala, day));
+  if (m.avui) m.avui.repteDemanat = true;
+  const s = (m.sessions || []).at(-1);
+  if (s && m.avui && s.day === m.avui.day) s.challenge = "up";
   return m;
 }
 

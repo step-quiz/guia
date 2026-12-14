@@ -193,12 +193,12 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       }
       // page version 49: a turn shown only when a condition holds (`cal`, else `sino`: the day's choice, C8), and an
       // answer that today's questions contradict (`siBe`: { to, min, preguntes }, I1)
-      if ("cal" in n && (!["tria", "prioritat", "pregunta"].includes(n.cal) || n.type !== "choose" || !N[n.sino])) fail(`${id}: «cal» is tria, prioritat or pregunta, on a choose node, with «sino» naming a node`);
+      if ("cal" in n && (!["tria", "prioritat", "pregunta", "valoracio"].includes(n.cal) || n.type !== "choose" || !N[n.sino])) fail(`${id}: «cal» is tria, prioritat, pregunta or valoracio, on a choose node, with «sino» naming a node`);
       o.forEach((x, i) => {
         // `dialeg` (page version 52): the talk goes on at node `to` of another dialog, the same session
         if (x.dialeg) {
           const altre = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "dialogs", `${x.dialeg}.json`), "utf8"));
-          if (!altre.nodes[x.to] || altre.nodes[x.to].type !== "choose") fail(`${id} option ${i + 1}: «dialeg» ${x.dialeg} has no choose node ${x.to}`);
+          if (!altre.nodes[x.to] || !["choose", "activity"].includes(altre.nodes[x.to].type)) fail(`${id} option ${i + 1}: «dialeg» ${x.dialeg} has no choose or activity node ${x.to}`);
         }
         if (x.siBe && (!N[x.siBe.to] || !(x.siBe.min > 0 && x.siBe.min <= 1) || !Number.isInteger(x.siBe.preguntes))) fail(`${id} option ${i + 1}: «siBe» needs to, min (0–1] and preguntes`);
         text(`${id} option ${i + 1}`, x.text);

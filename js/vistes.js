@@ -21,13 +21,13 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=60";
-import { exits } from "./engine/exits.js?v=60";
-import { cursEscolarDe } from "./engine/dies.js?v=60";
-import { adreca } from "./io/launch.js?v=60";
-import { diaDe } from "./io/rellotge.js?v=60";
-import { T } from "./voice/templates.ca.js?v=60";
-import { posaVars } from "./voice/narrator.js?v=60";
+import * as C from "./engine/conversation.js?v=61";
+import { exits } from "./engine/exits.js?v=61";
+import { cursEscolarDe } from "./engine/dies.js?v=61";
+import { adreca } from "./io/launch.js?v=61";
+import { diaDe } from "./io/rellotge.js?v=61";
+import { T } from "./voice/templates.ca.js?v=61";
+import { posaVars } from "./voice/narrator.js?v=61";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -55,6 +55,12 @@ export const simula = (w) =>
         : "score" in w
           ? { score: w.score.min }
           : { codes: { [w.code]: 2 } };
+
+/**
+ * «Com t'ha anat?» while waiting for an activity that returns: only once it has been open ESPERA_ANAT ms (David's
+ * decision: not a way of skipping the work), and never for the level test (`sensAraNo`: it cannot be skipped).
+ */
+export const ESPERA_ANAT = 3 * 60 * 1000;
 
 const coneguda = (DS, m) => !m.convo || !!(DS[m.convo.dialog] && DS[m.convo.dialog].nodes[m.convo.node]);
 
@@ -106,7 +112,11 @@ export function vista(model, e) {
           : "";
       const ara =
         cap && cap.estat === "nou" && model.avui.fi && e.ara - model.avui.fi < 60000 && e.celebrat !== model.avui.inici;
-      return { tipus: "final", text: it.text + compte, festa: ara ? model.avui.inici : null };
+      // «Necessito uns altres reptes» left the weekly close for the end screen (David's decision): offered while a
+      // season is under way, then what came of it
+      const repte =
+        t && t.capitols && it.node === "fi" ? (model.avui.repte ? "fet" : model.avui.repteDemanat ? "no" : "pot") : null;
+      return { tipus: "final", text: it.text + compte, festa: ara ? model.avui.inici : null, repte };
     }
     return benvinguda(model, e);
   }
@@ -114,12 +124,21 @@ export function vista(model, e) {
     const r = e.R.get(it.resource);
     if (model.pending) {
       const results = D.nodes[it.node].results;
+      const obert = model.pending.obert;
+      const aviat = r.returns && Number.isFinite(obert) && e.ara - obert < ESPERA_ANAT ? obert + ESPERA_ANAT : null;
       return {
         tipus: "espera",
         label: it.label,
         href: adreca(r, model.pending.token, e.host),
         returns: tornaAMaryam(r),
-        opcions: r.returns ? ANAT.map((a) => ({ text: a.text })) : results.map((x) => ({ text: sim(x) })),
+        sensAnat: !!it.sensAraNo,
+        aviat: it.sensAraNo ? null : aviat,
+        opcions:
+          it.sensAraNo || aviat
+            ? []
+            : r.returns
+              ? ANAT.map((a) => ({ text: a.text }))
+              : results.map((x) => ({ text: sim(x) })),
         prova: e.prova && r.returns ? results.map((x) => ({ text: sim(x) })) : null,
         enrere,
       };

@@ -109,7 +109,7 @@ n++;
   assert.equal(det.length, 3);
   assert.ok(det[2].startsWith("Anna;2026-11-25;2;1;capítol;15;20;1;3;100;be"), det[2]);
   // page version 48: the sets answered at random, last column (in full sessions and in short ones)
-  assert.ok(det[0].endsWith(";Tandes a l'atzar") && det[2].endsWith(";0"), det[0]);
+  assert.ok(det[0].endsWith(";Tandes a l'atzar;Només dit per l'alumne") && det[2].endsWith(";0;0"), det[0]);
   const ambAtzar = JSON.parse(JSON.stringify(ms));
   ambAtzar.sessions.at(-1).done.forEach((x) => { x.atzar = true; });
   const fa = informe(ambAtzar, { cal, R, errors, skills, temes, avui: "2026-11-30" });

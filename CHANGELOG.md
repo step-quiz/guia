@@ -3,6 +3,34 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 61 (2026-12-14) — audit «Maryam i els cinc Aran», phase 1, first block
+
+Strategy + pedagogy audit of version 60 with five simulated student personas (review artifact «Maryam i els cinc
+Aran», slug `93fd8367-a925-4ed6-9592-1528ac4e14ad`; `docs/FASE2-GENER.md` has what is left). David's decisions of
+2026-12-14. New student texts await his review (HANDOUT §0).
+- **B2** `capitol.json` `malament` no longer promises a worked example that never comes (it is only reached at the
+  problems, level 6, which have none): «Aquesta tanda t'ha costat. Llegeix amb calma què et demana cada problema i
+  torna-ho a provar.»
+- **B3** No praise for a result the student only reported («Com t'ha anat?», `font: "alumne"`): the praising turns
+  (`be`, `beSeguent`, `repasBe`, `repasAraBe`, `desviaBe`, `baixaBe`, `comprovaBe`) have an `alumne` text («D'acord,
+  ho tinc apuntat.»), used while `convo.informat` (set by `conversation.retorn`, cleared by the next choice). The
+  waiting view offers «Com t'ha anat?» only `vistes.ESPERA_ANAT` (3 min) after the activity was opened
+  (`pending.obert`, set by `js/app.js`; the page redraws itself then). The analyser counts such activities
+  (detailed CSV «Només dit per l'alumne»; short sessions keep `informats`). «Com creus que t'ha anat?» is asked once
+  a week (`tancament` has `cal: "valoracio"`, `sino: "fi"`; `conversation.valoracioToca`, `VALORACIO_DIES` 7), and
+  «Necessito uns altres reptes» left it: a button of the end screen while a season is under way
+  (`temporada.demanaRepte`: the same rule, `repte`; the session's `challenge` "up"; texts `repteDemana`, `repteFet`,
+  `repteNo`).
+- **B4** «Hola de nou!» with no season under way says «Avui comencem una temporada nova.» (`T.aprenent`; David's
+  words), not the old «Encara estic aprenent…».
+- **B5** «Prefereixo tornar a començar» no longer ends the visit: `reinici` goes on (`dialeg: "primer-dia"`) with
+  the new season's level test; `fiReinici` is gone. `tests/dialogs.js` accepts a `dialeg` to a choose or activity node.
+- **P5** The level test cannot be skipped: no «Com t'ha anat?» in its waiting view (`sensAraNo` → no options,
+  `T.esperaProva`), no student-reported result in `actZero`, and the self-check ladder `z1`–`z5` is gone.
+- Tests: `tests/capitols.mjs` (B3, B5, the weekly close; the challenge through `demanaRepte`), `tests/vistes.mjs`
+  (the level test and the 3 minutes), `tests/informe.mjs`; browser suites updated (`envelleix`: an opening aged by
+  hand). `node tests/run-all.js` all green; browser `escenaris.py` 99/99, `capitols.py` 57/57, `paraules.py`, `menu.py`.
+
 ## Version 60 (2026-12-14) — technical audit of version 57, third block: one list of the sites, storage, the nightly check
 
 Review artifact «Mates-PRO · Auditoria tècnica v56»; all approved by David. No change for the student.

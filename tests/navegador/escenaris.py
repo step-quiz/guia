@@ -63,6 +63,12 @@ def retorn_web(pg, preguntes, act="equacions", durada=300):
     pg.goto(BASE + "#r1.operacions." + base64.urlsafe_b64encode(json.dumps(dades).encode()).decode().rstrip("="))
     pg.wait_for_selector("#missatge"); pg.wait_for_timeout(300)
 
+def envelleix(pg):
+    """«Com t'ha anat?» comes ESPERA_ANAT after the activity was opened (page version 61): age that opening."""
+    pg.evaluate("""() => { const m = JSON.parse(localStorage.getItem('guia:v1')); if (m.pending) m.pending.obert = 0;
+      localStorage.setItem('guia:v1', JSON.stringify(m)); }""")
+    pg.reload(); pg.wait_for_selector("#missatge"); pg.wait_for_timeout(200)
+
 def bones(k, n=5):
     return [{"encert": i < k, "intents": 1 if i < k else 3, "ajuda": False, "segons": 30, "errors": []} for i in range(n)]
 
@@ -108,7 +114,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 60")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 61")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem"); tria(pg, "4t d'ESO")
     ok("professor o professora (versió 49)", "un professor o una professora" in text(pg), text(pg)[:80])
@@ -159,18 +165,24 @@ with sync_playwright() as p:
             retorn_web(pg, bones(2))
         elif pg.locator("#torn [data-acc=anat]").count():
             pg.locator("#torn [data-acc=anat]").first.click(); pg.wait_for_timeout(100)
+        elif pg.locator("a[data-acc=reobre]").count():
+            envelleix(pg)
         elif pg.locator("#torn button[data-acc=tria]").count():
             pg.locator("#torn button[data-acc=tria]").last.click(); pg.wait_for_timeout(100)
         else:
             raise RuntimeError("encallat: " + (pg.text_content("#torn") or "")[:200])
     ok("el segon cop: tancament", "Com creus que t'ha anat" in text(pg), text(pg)[:60])
-    ok("tancament: la 4a separada", pg.locator("#torn hr.apart").count() == 1)
+    ok("tancament: tres respostes; «reptes» ja no hi és (versió 61)", pg.locator("#torn hr.apart").count() == 0 and "reptes" not in (pg.text_content("#torn") or ""))
     tria(pg, "Ho he trobat massa difícil")
     # (version 57, David: the end says only that, and the sessions done; the first day is session 1)
     ok("final: «La sessió d'avui s'ha acabat» i el recompte", text(pg) == "La sessió d'avui s'ha acabat, moltes gràcies!Portes fets 1 de 6 episodis.", text(pg))
     ok("final: tres botons iguals, sense «›» ni el quadre del codi", pg.locator("#torn .codi h2").count() == 0 and pg.text_content("#copia").strip() == "Vull copiar el codi per canviar de PC"
        and pg.locator("#torn .opcions.final .opcio").all_text_contents() == ["Vull veure els objectius aconseguits", "Vull fer la següent sessió, avui"]
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final .opcio'), '::after').content") == "none")
+    ok("final: «Necessito uns altres reptes», un botó a part (versió 61)", pg.locator("#torn [data-acc=repte]").count() == 1)
+    pg.click("#torn [data-acc=repte]"); pg.wait_for_timeout(300)
+    ok("final: el repte, contestat i sense botó", pg.locator("#torn [data-acc=repte]").count() == 0
+       and ("més difícil" in pg.text_content("#torn") or "tanda d'aquest pas" in pg.text_content("#torn")), (pg.text_content("#torn") or "")[-120:])
     pg.wait_for_selector("#copia:not([disabled])")
     codi = pg.input_value("#codi")
     ok("final: codi ric, que no es veu", bool(re.fullmatch(r"TM2\.[A-Za-z0-9_-]+", codi)) and pg.locator("#codi").is_hidden(), codi[:30])
@@ -243,7 +255,7 @@ with sync_playwright() as p:
     for f in INICI[:-1]:
         tria(pg, f)
     obre(pg)
-    ok("#prova: caixa lila (els 3 resultats de la prova)", pg.locator(".prova [data-acc=prova]").count() == 3)
+    ok("#prova: caixa lila (els 2 resultats de la prova), i cap «Com t'ha anat?» (versió 61)", pg.locator(".prova [data-acc=prova]").count() == 2 and pg.locator("#torn [data-acc=anat]").count() == 0)
     pg.screenshot(path=SHOTS + "06-prova.png", full_page=True)
     opcio(pg, "prova", "Les 10 equacions bé")
     ok("#prova: nivell 5", guardat(pg)["temporada"]["nivellInicial"] == 5, str(guardat(pg)["temporada"]))

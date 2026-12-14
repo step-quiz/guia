@@ -29,6 +29,10 @@ with sync_playwright() as p:
             with pg.context.expect_page() as np_: pg.click("#torn a[data-acc=obre]")
             np_.value.close(); pg.wait_for_timeout(1200)
         elif pg.locator("#torn [data-acc=anat]").count(): pg.locator("#torn [data-acc=anat]").first.click(); pg.wait_for_timeout(1500)
+        elif pg.locator("#torn a[data-acc=reobre]").count():
+            # «Com t'ha anat?» comes a few minutes after the opening (page version 61): age it
+            pg.evaluate("() => { const m = JSON.parse(localStorage.getItem('guia:v1')); m.pending.obert = 0; localStorage.setItem('guia:v1', JSON.stringify(m)); }")
+            pg.reload(); pg.wait_for_selector("#missatge"); pg.wait_for_timeout(1500)
         else: pg.locator("#torn button[data-acc=tria]").first.click(); pg.wait_for_timeout(1500)
     tria(pg, "M'ha anat bé")
     # (since version 57 the end says «Portes fets 1 de 6 episodis» / «Portes fetes 1 de 6 sessions»)

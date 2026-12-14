@@ -491,11 +491,13 @@ const ok = (d) => ({ day: d, r: "ok" });
   casos++;
 }
 // I2 (R1, R2, R3): «Necessito uns altres reptes» with ≥ 80 % on the level of the day: that level counts as mastered
-// from this one day; the next session goes on to the next level (one level only); the review at +2 days confirms it
+// from this one day; the next session goes on to the next level (one level only); the review at +2 days confirms it.
+// Since page version 61 it is a button of the end screen (temporada.demanaRepte), not an answer of the close.
 {
-  const reptes = { tancament: 3 };
+  const reptes = {};
+  const unDiaR = (m0, minuts, resp, tria, c, vist) => T.demanaRepte(unDia(m0, minuts, resp, tria, c, vist), eq, c.day);
   let v = [];
-  let m = unDia(temporada(1), 15, (it) => (it.returns ? tandaSeg(5, 40) : vistRes), reptes, dia("2027-02-15"), v);
+  let m = unDiaR(temporada(1), 15, (it) => (it.returns ? tandaSeg(5, 40) : vistRes), reptes, dia("2027-02-15"), v);
   const sk = m.skills["alg.eq1.dos-passos"];
   assert.deepEqual([sk.st, sk.repte, T.nivellActual(m, eq)], ["mastered", "2027-02-15", 3], "el 2 dominat amb un dia: l'endemà, el 3");
   // (until page version 56 the end said «…, amb un pas més difícil.»; since 57 it says only that the session is over)
@@ -505,12 +507,12 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.equal(acts(v).at(-1), "op.equacions.dos-passos.repas", "als 2 dies, el repàs del 2");
   assert.deepEqual([m.skills["alg.eq1.dos-passos"].st, T.repasDe(m.skills["alg.eq1.dos-passos"]).interval], ["mastered", 2], "3 de 3: confirmat (dos dies)");
   // a weak review opens it again
-  m = unDia(temporada(1), 15, (it) => (it.returns ? tandaSeg(5, 40) : vistRes), reptes, dia("2027-02-15"));
+  m = unDiaR(temporada(1), 15, (it) => (it.returns ? tandaSeg(5, 40) : vistRes), reptes, dia("2027-02-15"));
   m = unDia(m, 15, (it) => (!it.returns ? vistRes : it.resource.endsWith(".repas") ? tandaSeg(1, 40, 3) : tandaSeg(2, 40)), {}, dia("2027-02-17"));
   assert.deepEqual([m.skills["alg.eq1.dos-passos"].st, T.nivellActual(m, eq)], ["gap", 2]);
   // below 80 %: nothing changes, and the end promises nothing (R3)
   v = [];
-  m = unDia(temporada(1), 15, (it) => (it.returns ? tandaSeg(3, 40) : vistRes), reptes, dia("2027-02-15"), v);
+  m = unDiaR(temporada(1), 15, (it) => (it.returns ? tandaSeg(3, 40) : vistRes), reptes, dia("2027-02-15"), v);
   assert.deepEqual([m.skills["alg.eq1.dos-passos"].st, T.nivellActual(m, eq), m.sessions.at(-1).challenge], ["gap", 2, "up"]);
   assert.doesNotMatch(v.at(-1).text, /més difícil/);
   casos++;
@@ -670,6 +672,34 @@ const ok = (d) => ({ day: d, r: "ok" });
   v = [];
   unDia(quatre, 45, respon, {}, dia("2027-01-20"), v);
   assert.ok(!acts(v).includes("repas.full5.problemes"), "sense el sí, cap problema ni com a «pas següent»");
+  casos++;
+}
+// Page version 61 (audit «Maryam i els cinc Aran», David 2026-12-14): B3, B5 and the weekly close
+{
+  const DP = llegeix("content/dialogs/primer-dia.json");
+  const cx = (d) => ({ ...dia(d), dialegs: { capitol: DC, "primer-dia": DP } });
+  // B5: «Prefereixo tornar a començar» goes on, the same visit, with the new season's level test
+  let m = temporada(2);
+  m.temporada.fets = [{ day: "2027-01-12", minuts: 20, talls: 0 }];
+  m = C.inicia(DC, m, cx("2027-02-15"));
+  assert.equal(m.convo.node, "aturada");
+  m = C.tria(DC, m, 1, cx("2027-02-15"));
+  assert.equal(torn(DC, R, m).node, "reinici");
+  m = C.tria(DC, m, 0, cx("2027-02-15"));
+  assert.deepEqual([m.convo.dialog, m.convo.node, m.temporada.n, m.historial.at(-1).estat], ["primer-dia", "actZero", 2, "no-acabada"]);
+  // B3: a set the student only reported: the turn after it says that it is noted, no praise; the next turn as usual
+  const r = unDia(temporada(1), 30, (it) => (it.returns ? { score: 1, font: "alumne" } : vistRes), {}, cx("2027-02-15"), []);
+  const v = [];
+  unDia(temporada(1), 30, (it) => (it.returns ? { score: 1, font: "alumne" } : vistRes), {}, cx("2027-02-16"), v);
+  const be = v.find((it) => it.node === "be");
+  assert.equal(be && be.text, "D'acord, ho tinc apuntat.");
+  assert.ok(!v.some((it) => /Molt bé|Fantàstic|te'n recordes/.test(it.text || "")), "cap elogi per un resultat que només diu l'alumne");
+  // the weekly close: asked when no session of the last 7 days answered it
+  assert.equal(C.valoracioToca(r, "2027-02-16"), false);
+  assert.equal(C.valoracioToca(r, "2027-02-22"), true);
+  const v2 = [];
+  unDia(r, 15, (it) => (it.returns ? tandaSeg(4, 40) : vistRes), {}, cx("2027-02-17"), v2);
+  assert.ok(!v2.some((it) => it.node === "tancament") && v2.at(-1).node === "fi", "dos dies després: sense «Com creus que t'ha anat?»");
   casos++;
 }
 console.log(`Capítols correctes: ${camins} camins del diàleg dels capítols (${casos} casos: 15/30/45 minuts, cada nivell inicial, capítol normal i darrer, nivell encallat, desviació en curs i repàs pendent; les quatre correccions de la versió 47, la línia de pedagogia de la 48 i el tracte, els reptes i la tria de la 49; els textos sense tema de la 51; el llenguatge algebraic i els problemes de la 52), sense bucles; «complet» només amb tot dominat; «@activitat» reobre la mateixa activitat.`);

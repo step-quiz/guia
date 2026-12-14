@@ -107,6 +107,13 @@ export const T = {
   obreDeNou: "Torna a obrir l'activitat",
   espera: "Quan acabis, prem «Torna a la Maryam» a l'activitat i continuarem.",
   siTancada: "Si ja l'has tancada, digues-me com t'ha anat:",
+  // the first minutes of an activity, and the level test (it cannot be skipped: David's decision)
+  esperaAviat: "Si la tanques sense prémer «Torna a la Maryam», d'aquí a uns minuts podràs dir-me com t'ha anat.",
+  esperaProva: "Si l'has tancada, torna-la a obrir: la necessito per saber per on començar.",
+  // the end screen, while a season is under way: «Necessito uns altres reptes» (it left the weekly close)
+  repteDemana: "Necessito uns altres reptes, perquè aquests són massa fàcils per a mi",
+  repteFet: "D'acord: la propera sessió farem un pas més difícil.",
+  repteNo: "Ho tinc apuntat. Abans de pujar, cal que avui t'hagi sortit bé una tanda d'aquest pas.",
   esperaLlibre: "Quan acabis, torna aquí.",
   hoHasFet: "Ho has fet?",
   anatTotes: "Les he fet totes bé",
@@ -143,7 +150,7 @@ export const T = {
   holaDeNou: "Hola de nou!",
   quedat: "L'últim dia vam quedar que la propera sessió treballaríem {dema}.",
   aprenent:
-    "Encara estic aprenent a preparar les sessions següents. De moment, podem tornar a fer la conversa del primer dia.",
+    "Avui comencem una temporada nova.",
   comencem: "D'acord, comencem",
 
   // Starting again

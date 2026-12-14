@@ -2,7 +2,15 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-14, page version 60 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-14, page version 61 (written for a brand-new session)
+
+**Newest (version 61): the strategy + pedagogy audit «Maryam i els cinc Aran»** (review artifact
+https://claude.ai/artifact/KGvKgKbHYEEGnRg6ybeNqr, slug `93fd8367-a925-4ed6-9592-1528ac4e14ad`, db `respostes/<id>`
+{decisio, comentari, quan} by David, `replica/<id>` {text} by Claude). **Read `docs/FASE2-GENER.md`**: what is done,
+the next delivery (version 62: B1, E2, E4, with David's decisions), the pilot (E6) and phase 2 for the end of January.
+Simulator of that audit: `tools/aran/` (README there). New texts to approve: B2 `malament`, B3 `alumne` texts,
+`T.esperaAviat`, `T.esperaProva`, `T.repteDemana`, `T.repteFet`, `T.repteNo`, B5 `reinici` (text and `simple`).
+
 
 Read §0, then `CLAUDE.md`, then `ARCHITECTURE.md` §2 (layers and modules), §4.1 (the series) and §12 (the screen).
 The code is ground truth. The sections after this one are the long history (oldest first); §7 keeps the former §0

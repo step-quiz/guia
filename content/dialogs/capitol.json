@@ -95,19 +95,15 @@
     },
     "reinici": {
       "type": "say",
-      "text": "D'acord! Tanquem aquesta temporada. Quan vulguis, ja pots començar la temporada {temporada}.",
-      "simple": "D'acord! Quan vulguis, tornarem a començar: en primer lloc m'explicaràs què saps fer.",
+      "text": "D'acord! Tanquem aquesta temporada i en comencem una de nova, la temporada {temporada}. Primer, {unesQuantes} per saber per on començar.",
+      "simple": "D'acord! Tornem a començar. Primer, {unesQuantes} per saber per on començar.",
       "options": [
         {
-          "text": "D'acord",
-          "to": "fiReinici"
+          "text": "Som-hi",
+          "to": "actZero",
+          "dialeg": "primer-dia"
         }
       ]
-    },
-    "fiReinici": {
-      "type": "end",
-      "text": "Fins aviat!",
-      "simple": "Fins aviat!"
     },
     "temps": {
       "type": "choose",
@@ -219,7 +215,8 @@
           "text": "Gràcies!",
           "to": "desvia2"
         }
-      ]
+      ],
+      "alumne": "D'acord, ho tinc apuntat."
     },
     "desviaMal": {
       "type": "say",
@@ -293,7 +290,8 @@
           "text": "D'acord",
           "to": "comprova"
         }
-      ]
+      ],
+      "alumne": "D'acord, ho tinc apuntat. Tornem al pas d'ara."
     },
     "baixaMal": {
       "type": "say",
@@ -350,7 +348,8 @@
           "text": "D'acord",
           "to": "veure"
         }
-      ]
+      ],
+      "alumne": "D'acord, ho tinc apuntat. Tornem {aElTema}."
     },
     "comprovaMal": {
       "type": "say",
@@ -457,7 +456,8 @@
           "text": "Gràcies!",
           "to": "veure"
         }
-      ]
+      ],
+      "alumne": "D'acord, ho tinc apuntat."
     },
     "repasAraMig": {
       "type": "say",
@@ -605,7 +605,8 @@
           "text": "Gràcies!",
           "to": "seguent"
         }
-      ]
+      ],
+      "alumne": "D'acord, ho tinc apuntat."
     },
     "seguent": {
       "type": "pla",
@@ -641,7 +642,8 @@
           "text": "Gràcies!",
           "to": "consolida"
         }
-      ]
+      ],
+      "alumne": "D'acord, ho tinc apuntat."
     },
     "provat": {
       "type": "say",
@@ -689,7 +691,7 @@
     },
     "malament": {
       "type": "say",
-      "text": "Penso que aquesta tanda t'ha costat, així que et mostro un exemple resolt.",
+      "text": "Aquesta tanda t'ha costat. Llegeix amb calma què et demana cada problema i torna-ho a provar.",
       "options": [
         {
           "text": "D'acord",
@@ -857,7 +859,8 @@
           "text": "Gràcies!",
           "to": "tancament"
         }
-      ]
+      ],
+      "alumne": "D'acord, ho tinc apuntat."
     },
     "repasMig": {
       "type": "say",
@@ -895,6 +898,8 @@
     },
     "tancament": {
       "type": "choose",
+      "cal": "valoracio",
+      "sino": "fi",
       "text": "Ja has acabat la sessió d'avui. Com creus que t'ha anat?",
       "options": [
         {
@@ -921,15 +926,6 @@
             "to": "dades",
             "min": 0.8,
             "preguntes": 5
-          }
-        },
-        {
-          "text": "Necessito uns altres reptes, perquè aquests són massa fàcils per a mi",
-          "to": "fi",
-          "apart": true,
-          "effects": {
-            "challenge": "up",
-            "feeling": "facil"
           }
         }
       ]
