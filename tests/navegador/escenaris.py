@@ -30,6 +30,9 @@ def nova(b, **kw):
     return ctx, pg, errs
 
 
+def guardat(pg):
+    return json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
+
 def model(pg):
     return json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
 
@@ -37,8 +40,29 @@ def text(pg):
     return pg.text_content("#missatge") or ""
 
 
-INICI = ["Sí, comencem", "3r d'ESO", "Una professora", "Sí, en tinc", "Equacions", "D'acord", "@prova0", "6 capítols"]
-INICI4 = ["Sí, comencem", "4t d'ESO", "Un professor", "Matemàtiques A", "No en tinc", "Equacions", "D'acord", "@prova0", "6 capítols"]
+# Since page version 52 the first day is chapter 0 only: the profile, the level test and «Continuem ara?» (D1); then
+# the chapters' dialog in the same session, from «Quanta estona…»
+INICI = ["Sí, comencem", "3r d'ESO", "Una professora", "Sí, en tinc", "Equacions", "D'acord", "@prova0", "Sí, continuem"]
+INICI4 = ["Sí, comencem", "4t d'ESO", "Un professor", "Matemàtiques A", "No en tinc", "Equacions", "D'acord", "@prova0", "Sí, continuem"]
+
+def obre(pg):
+    """«Som-hi»: the activity opens in a new tab, closed at once."""
+    with pg.context.expect_page() as np_:
+        pg.click("a[data-acc=obre]")
+    np_.value.close()
+    pg.wait_for_timeout(150)
+
+def retorn_web(pg, preguntes):
+    """The open set comes back from step-quiz.net with these questions (a new load, as the sibling does)."""
+    tk = pg.get_attribute("a[data-acc=obre]", "href").split("guia=")[1][:8]
+    obre(pg)
+    dades = {"tk": tk, "act": "equacions", "durada": 300, "visible": 290, "pauses": [], "preguntes": preguntes}
+    pg.goto("about:blank")
+    pg.goto(BASE + "#r1.operacions." + base64.urlsafe_b64encode(json.dumps(dades).encode()).decode().rstrip("="))
+    pg.wait_for_selector("#missatge"); pg.wait_for_timeout(300)
+
+def bones(k, n=5):
+    return [{"encert": i < k, "intents": 1 if i < k else 3, "ajuda": False, "segons": 30, "errors": []} for i in range(n)]
 
 def fes_prova(pg, nivell):
     """Chapter 0: open the level test (step-quiz.net) and come back with a result that reaches `nivell`."""
@@ -82,7 +106,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 51")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 52")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem"); tria(pg, "4t d'ESO")
     ok("professor o professora (versió 49)", "un professor o una professora" in text(pg), text(pg)[:80])
@@ -95,49 +119,56 @@ with sync_playwright() as p:
     pg.screenshot(path=SHOTS + "01b-temporada.png")
     tria(pg, "D'acord")
     ok("capítol 0: la prova de nivell a step-quiz.net", "prova=nivell" in pg.get_attribute("a[data-acc=obre]", "href"), pg.get_attribute("a[data-acc=obre]", "href"))
+    ok("capítol 0: la prova sense «Ara no» (versió 52)", pg.locator("[data-acc=araNo]").count() == 0)
+    ok("capítol 0: «Situació actual», sense el nombre d'equacions", pg.text_content("#torn .etiqueta") == "Situació actual" and not re.search(r"\d", text(pg)), text(pg)[:80])
+    ok("«Enrere»: una icona abans de la pregunta", pg.locator("#torn .pregunta > [data-acc=enrere].enrere-icona + #missatge").count() == 1)
+    pg.screenshot(path=SHOTS + "01b-prova.png")
     fes_prova(pg, 2)
-    ok("recomanació: 9 capítols", "temporada de 9 capítols" in text(pg), text(pg)[:120])
-    pg.screenshot(path=SHOTS + "01c-durada.png")
-    tria(pg, "9 capítols")
+    ok("després de la prova: «Ja sé per on començar»", text(pg).startswith("Gràcies! Ja sé per on començar.") and "Continuem ara?" in text(pg), text(pg)[:80])
+    ok("després de la prova: cap diagnòstic més (versió 52)", "Quan veus una equació" not in text(pg))
+    pg.screenshot(path=SHOTS + "01c-seguim.png")
+    tria(pg, "Sí, continuem")
     mt = model(pg)["temporada"]
-    ok("temporada desada", (mt["n"], mt["tema"], mt["nivellInicial"], mt["capitols"]) == (1, "equacions", 2, 9), str(mt))
+    ok("temporada desada: 6 sessions per defecte", (mt["n"], mt["tema"], mt["nivellInicial"], mt["capitols"]) == (1, "equacions", 2, 6), str(mt))
+    ok("el capítol 1, a la mateixa sessió: el temps", "estona" in text(pg), text(pg)[:50])
+    ok("cap rètol de resum (versió 52)", pg.locator("#capitol").is_hidden())
     tria(pg, "30 minuts")
-    ok("després de 4 respostes: el tema", "classe de matemàtiques" in text(pg))
     ok("«Ja he parlat…» ja no hi és", pg.locator("[data-acc=tincCodi]").count() == 0)
     ok("«Enrere» hi és", pg.locator("[data-acc=enrere]").count() == 1)
-    opcio(pg, "enrere", "Enrere")
+    pg.click("[data-acc=enrere]"); pg.wait_for_timeout(80)
     ok("«Enrere» torna al temps", "estona" in text(pg), text(pg)[:50])
-    tria(pg, "30 minuts"); tria(pg, "Resolem equacions")
-    tria(pg, "Ho he fet a classe")
+    tria(pg, "30 minuts")
     link = pg.locator("a[data-acc=obre]")
     href = link.get_attribute("href")
-    ok("activitat: enllaç real amb guia=", href.startswith("https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau&guia=") and len(href.split("guia=")[1]) == 8, href)
+    ok("el pla: primer, «Mira com es resol»", href.startswith("https://step-quiz.net/resolucio.html?activitat=equacions"), href)
     ok("activitat: s'obre en una pestanya nova", link.get_attribute("target") == "_blank")
     pg.screenshot(path=SHOTS + "02-activitat.png")
-    with ctx.expect_page() as nova_pestanya:
-        link.click()
-    nova_pestanya.value.close()
-    pg.wait_for_timeout(150)
-    ok("espera: «prem Torna a la Maryam»", "Torna a la Maryam" in text(pg), text(pg)[:80])
-    ok("espera: «Si ja l'has tancada…»", "Si ja l'has tancada" in (pg.text_content("#torn .nota") or ""))
-    ok("espera: quatre respostes", pg.locator("[data-acc=anat]").count() == 4)
-    ok("espera: sense la caixa de prova", pg.locator(".prova").count() == 0)
-    ok("espera: el mateix token per tornar-hi", pg.locator("a[data-acc=reobre]").get_attribute("href") == href)
+    obre(pg)
+    ok("espera: «Ho has fet?»", "Ho has fet?" in text(pg) and pg.locator("[data-acc=anat]").count() == 2 and pg.locator(".prova").count() == 0, text(pg)[:80])
+    ok("espera: el mateix enllaç per tornar-hi", pg.locator("a[data-acc=reobre]").get_attribute("href") == href)
     pg.screenshot(path=SHOTS + "03-espera.png")
     pg.reload(); pg.wait_for_selector("#missatge")
-    ok("recarregar amb l'activitat oberta: torna a l'espera", "Torna a la Maryam" in text(pg))
-    opcio(pg, "anat", "M'he equivocat en bastantes")
-    ok("resultat sense coincidència: «Ho tinc apuntat…»", "Vols practicar-ho" in text(pg), text(pg)[:60])
-    tria(pg, "Practiquem-ho")
-    ok("«Practiquem-ho»: la mateixa activitat", "repas.step-quiz.net" in (pg.locator("a[data-acc=obre]").get_attribute("href") or ""))
-    with ctx.expect_page() as np2:
-        pg.click("a[data-acc=obre]")
-    np2.value.close(); pg.wait_for_timeout(150)
-    opcio(pg, "anat", "M'he equivocat en bastantes")
+    ok("recarregar amb l'activitat oberta: torna a l'espera", "Ho has fet?" in text(pg))
+    pg.locator("#torn [data-acc=anat]").first.click(); pg.wait_for_timeout(100)
+    href = pg.get_attribute("a[data-acc=obre]", "href")
+    ok("després: la tanda del nivell, amb guia=", "step-quiz.net/equacions.html" in href and len(href.split("guia=")[1]) == 8, href)
+    retorn_web(pg, bones(2))
+    ok("una tanda fluixa: «Mira com es resol, amb calma»", "t'ha costat" in text(pg), text(pg)[:80])
+    while "Com creus que t'ha anat" not in text(pg):
+        if pg.locator("a[data-acc=obre]").count() and "guia=" not in pg.get_attribute("a[data-acc=obre]", "href"):
+            obre(pg); pg.locator("#torn [data-acc=anat]").first.click(); pg.wait_for_timeout(100)
+        elif pg.locator("a[data-acc=obre]").count():
+            retorn_web(pg, bones(2))
+        elif pg.locator("#torn [data-acc=anat]").count():
+            pg.locator("#torn [data-acc=anat]").first.click(); pg.wait_for_timeout(100)
+        elif pg.locator("#torn button[data-acc=tria]").count():
+            pg.locator("#torn button[data-acc=tria]").last.click(); pg.wait_for_timeout(100)
+        else:
+            raise RuntimeError("encallat: " + (pg.text_content("#torn") or "")[:200])
     ok("el segon cop: tancament", "Com creus que t'ha anat" in text(pg), text(pg)[:60])
     ok("tancament: la 4a separada", pg.locator("#torn hr.apart").count() == 1)
     tria(pg, "Ho he trobat massa difícil")
-    ok("final: el pla", "el que hem treballat avui" in text(pg), text(pg))
+    ok("final: el pla", "La propera sessió treballarem" in text(pg), text(pg))
     pg.wait_for_selector("#copia:not([disabled])")
     codi = pg.input_value("#codi")
     ok("final: codi ric, que no es veu", bool(re.fullmatch(r"TM2\.[A-Za-z0-9_-]+", codi)) and pg.locator("#codi").is_hidden(), codi[:30])
@@ -147,11 +178,12 @@ with sync_playwright() as p:
     ok("«Mira els teus èxits»: la finestra d'èxits", pg.locator("#torn .ex").count() == 1)
     opcio(pg, "torna", "Torna"); pg.wait_for_timeout(80)
     pg.wait_for_selector("#copia:not([disabled])")
-    ok("«Torna»: de nou al final, amb el codi", "el que hem treballat avui" in text(pg) and pg.input_value("#codi") == codi)
+    ok("«Torna»: de nou al final, amb el codi", "La propera sessió treballarem" in text(pg) and pg.input_value("#codi") == codi)
     pg.screenshot(path=SHOTS + "04-final.png", full_page=True)
     model = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
-    ok("memòria: sessió desada", model["nSessions"] == 1 and model["sessions"][0]["feeling"] == "dificil" and model["avui"]["usats"] == 22)  # 2 of the level test (chapter 0) + 20
-    ok("memòria: resultat dit per l'alumne", model["sessions"][0]["done"][1].get("font") == "alumne")  # [0] is the level test
+    fets = [d["resource"] for d in model["sessions"][0]["done"]]
+    ok("memòria: sessió desada", model["nSessions"] == 1 and model["sessions"][0]["feeling"] == "dificil" and fets[0] == "op.equacions.prova" and model["avui"]["desDe"] == 1, str(fets))
+    ok("memòria: el resultat de la web", any(d.get("font") == "web" for d in model["sessions"][0]["done"][1:]))
     pg.reload(); pg.wait_for_selector("#missatge")
     pg.wait_for_selector("#copia:not([disabled])")
     ok("recarregar el mateix dia: el final i el codi", pg.input_value("#codi") == codi)
@@ -183,7 +215,7 @@ with sync_playwright() as p:
     ok("codi equivocat: missatge", pg.locator(".error").count() == 1, pg.text_content(".error") if pg.locator(".error").count() else "")
     pg.fill("#entrada", "  " + codi[:200] + "\n" + codi[200:] + "  ")
     pg.click("#torn button[type=submit]"); pg.wait_for_timeout(400)
-    ok("codi bo: el final d'avui, amb el pla", "el que hem treballat avui" in text(pg), text(pg)[:120])
+    ok("codi bo: «Hola de nou!», amb el pla", text(pg).startswith("Hola de nou!") and "vam quedar" in text(pg), text(pg)[:120])
     abans_no = text(pg)
     m2 = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
     ok("codi bo: perfil recuperat", m2["profile"] == {"curs": "4eso", "calc": "si", "itinerari": "B", "docent": "professora"}, str(m2["profile"]))
@@ -202,34 +234,31 @@ with sync_playwright() as p:
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
 
-    # 3. Test mode: the violet box, and the book (no return)
+    # 3. Test mode: the violet box of the level test; level 5, then the problems only with the student's yes (D3)
     ctx, pg, errs = nova(b)
     pg.goto(BASE + "#prova"); pg.wait_for_selector("#missatge")
-    for f in [*INICI, "30 minuts", "Resolem equacions", "Ho he fet a classe"]:  # the test box counts the level test's 8 minutes
+    for f in INICI[:6]:
         tria(pg, f)
-    with ctx.expect_page() as np_:
-        pg.click("a[data-acc=obre]")
-    np_.value.close(); pg.wait_for_timeout(120)
-    ok("#prova: caixa lila (els 4 resultats del repàs)", pg.locator(".prova [data-acc=prova]").count() == 4)
+    obre(pg)
+    ok("#prova: caixa lila (els 3 resultats de la prova)", pg.locator(".prova [data-acc=prova]").count() == 3)
     pg.screenshot(path=SHOTS + "06-prova.png", full_page=True)
-    opcio(pg, "prova", "Sobretot errors de signes")
-    ok("#prova: diagnòstic de signes", "signes dels nombres negatius" in text(pg), text(pg)[:80])
-    ok("#prova: prova mesurada (no hipòtesi)", json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["skills"]["ent.suma-resta"]["st"] == "gap")
+    opcio(pg, "prova", "Les 10 equacions bé")
+    ok("#prova: nivell 5", guardat(pg)["temporada"]["nivellInicial"] == 5, str(guardat(pg)["temporada"]))
+    tria(pg, "Sí, continuem"); tria(pg, "30 minuts")
+    ok("nivell 5: «Vols que fem problemes amb equacions?»", "Vols que fem problemes amb equacions?" in text(pg), text(pg)[:80])
+    tria(pg, "Encara no")
+    # (step-quiz.net's resolucio.html counts from 0: nivell=4 is Maryam's level 5, the equations with denominators)
+    ok("«Encara no»: equacions amb denominadors", "resolucio.html?activitat=equacions&nivell=4" in (pg.get_attribute("a[data-acc=obre]", "href") or ""), pg.get_attribute("a[data-acc=obre]", "href"))
+    ok("«Encara no» desat", guardat(pg)["temporada"]["preguntats"]["6"]["r"] == "no")
     peu(pg, "deNou"); opcio(pg, "confirma", "Sí")
-    for f in [*INICI, "30 minuts", "Resolem equacions", "No sé com es resol", "No recordo haver-ho fet mai"]:
+    for f in INICI[:6]:
         tria(pg, f)
-    ok("llibre: activitat", pg.locator("a[data-acc=obre]").get_attribute("href") == "https://llibre.step-quiz.net/2eso.html#ud4")
-    with ctx.expect_page() as np_:
-        pg.click("a[data-acc=obre]")
-    np_.value.close(); pg.wait_for_timeout(120)
-    ok("llibre: «Ho has fet?»", "Ho has fet?" in text(pg) and pg.locator("[data-acc=anat]").count() == 2 and pg.locator(".prova").count() == 0)
-    opcio(pg, "anat", "Ho he fet")
-    ok("llibre → exercicis amb «Mira com es resol»", "Mira com es resol" in text(pg), text(pg)[:80])
+    obre(pg); opcio(pg, "prova", "Les 10 equacions bé"); tria(pg, "Sí, continuem"); tria(pg, "30 minuts"); tria(pg, "Sí")
+    ok("«Sí»: els problemes", "problemes" in (pg.text_content("#torn .etiqueta") or "").lower() or "problemes" in (pg.get_attribute("a[data-acc=obre]", "href") or ""), (pg.text_content("#torn .etiqueta") or "") + " " + (pg.get_attribute("a[data-acc=obre]", "href") or ""))
     peu(pg, "deNou"); opcio(pg, "confirma", "Sí")
-    for f in [*INICI, "15 minuts", "Resolem equacions", "No sé com es resol", "No recordo haver-ho fet mai"]:
+    for f in [*INICI[:6], "@prova0", "Ho deixem per avui", "M'ha anat bé"]:
         tria(pg, f)
-    # the level test took 8 of the 15 minutes: the book (10) no longer fits
-    ok("15 minuts: no hi cap més, tancament", "Com creus que t'ha anat" in text(pg), text(pg)[:80])
+    ok("«Ho deixem per avui»: el final, amb el primer capítol demà", "primer capítol" in text(pg) or "primer capítol" in (pg.text_content("#torn") or ""), text(pg)[:120])
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
 
@@ -261,12 +290,12 @@ with sync_playwright() as p:
     # 6. Phone width, dark theme, keyboard, hover rule
     ctx, pg, errs = nova(b, viewport={"width": 360, "height": 740}, color_scheme="dark")
     pg.goto(BASE); pg.wait_for_selector("#missatge")
-    for f in [*INICI, "15 minuts", "Resolem problemes"]:
+    for f in INICI:
         tria(pg, f)
     ok("mòbil: res no surt pels costats", pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
     pg.screenshot(path=SHOTS + "07-mobil-fosc.png", full_page=True)
     pg.keyboard.press("Tab"); pg.keyboard.press("Enter"); pg.wait_for_timeout(80)
-    ok("teclat: Tab i Retorn trien", "Repàs" in (pg.text_content(".etiqueta") or ""), pg.text_content("#missatge")[:40])
+    ok("teclat: Tab i Retorn trien", "Mira com es resol" in (pg.text_content(".etiqueta") or ""), pg.text_content("#missatge")[:40])
     pg.screenshot(path=SHOTS + "08-mobil-activitat.png", full_page=True)
     btn = pg.locator("[data-acc=araNo]")
     box0 = btn.bounding_box()
@@ -283,18 +312,19 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     ctx, pg, errs = nova(b)
     pg.goto(BASE); pg.wait_for_selector("#missatge")
-    for f in [*INICI, "15 minuts", "Resolem equacions", "Jo sé resoldre"]:
+    for f in [*INICI, "15 minuts"]:
         tria(pg, f)
     pg.evaluate("() => { const a = document.querySelector('a[data-acc=obre]'); a.removeAttribute('target'); a.setAttribute('href', '#'); a.click(); a.click(); }")
     pg.wait_for_timeout(150)
-    opcio(pg, "enrere", "Enrere")
+    pg.click("[data-acc=enrere]"); pg.wait_for_timeout(80)
     print(("OK " if pg.locator("a[data-acc=obre]").count() == 1 else "XX ") + "doble clic a «Som-hi»: un sol «Enrere» torna a la targeta", "; ".join(errs[:2]))
 
     # 7. «Torna a la Maryam»: the activity's tab becomes Maryam, the old tab steps aside, nothing counts twice
     ctx, pg, errs = nova(b, viewport={"width": 1000, "height": 800})
     pg.goto(BASE); pg.wait_for_selector("#missatge")
-    for f in [*INICI4, "30 minuts", "Resolem equacions", "Jo sé resoldre"]:
+    for f in [*INICI4, "30 minuts"]:
         tria(pg, f)
+    obre(pg); pg.locator("#torn [data-acc=anat]").first.click(); pg.wait_for_timeout(100)
     href = pg.locator("a[data-acc=obre]").get_attribute("href")
     ok("retorn: l'activitat porta guia=", "equacions.html" in href and "&guia=" in href, href)
     tk = href.split("guia=")[1][:8]
@@ -310,22 +340,23 @@ with sync_playwright() as p:
              "preguntes": [bona, bona, bona, {"encert": True, "intents": 2, "segons": 90, "errors": ["AILLAR_SIGNE"]},
                            {"encert": False, "intents": 3, "segons": 120, "errors": ["AILLAR_SIGNE"], "ajuda": True}]}
     act.goto(BASE + retorn(dades)); act.wait_for_selector("#missatge")
-    ok("retorn: la pestanya de l'activitat és ara la Maryam", "no t'han sortit" in (act.text_content("#missatge") or ""), (act.text_content("#missatge") or "")[:80])
+    despres = act.text_content("#missatge") or ""
+    ok("retorn: la pestanya de l'activitat és ara la Maryam", bool(despres) and "Torna a la Maryam" not in despres, despres[:80])
     ok("retorn: l'adreça ja no porta el resultat", act.evaluate("location.hash") == "")
     pg.wait_for_timeout(250)
     ok("retorn: la pestanya vella s'aparta", "que t'he obert" in text(pg) and pg.locator("[data-acc=continuaAqui]").count() == 1, text(pg)[:80])
     pg.screenshot(path=SHOTS + "07-pestanya-vella.png")
     m = json.loads(act.evaluate("localStorage.getItem('guia:v1')"))
-    d = m["avui"]["done"][-1]  # [0] is the level test (chapter 0, 2 minutes)
-    ok("retorn: desat amb les preguntes i el temps", d.get("font") == "web" and len(d["preguntes"]) == 5 and d["durada"] == 300 and m["avui"]["usats"] == 7, json.dumps(d)[:120])
-    ok("retorn: és una prova, no una hipòtesi", m["skills"]["alg.eq1.dos-membres"]["st"] == "gap" and m["calib"]["total"] == 1)
+    d = m["avui"]["done"][-1]  # [0] the level test (chapter 0), [1] «Mira com es resol» (3 minutes)
+    ok("retorn: desat amb les preguntes i el temps", d.get("font") == "web" and len(d["preguntes"]) == 5 and d["durada"] == 300 and m["avui"]["usats"] == 8, json.dumps(d)[:120])
+    ok("retorn: una evidència mesurada", any(e.get("r") for e in m["skills"]["alg.eq1.un-pas"]["ev"]), json.dumps(m["skills"])[:120])
     ok("retorn: el rellotge de la conversa", isinstance(m["avui"].get("rellotge", {}).get("visible"), int))
     act.goto("about:blank"); act.goto(BASE + retorn(dades)); act.wait_for_selector("#missatge")
     m2 = json.loads(act.evaluate("localStorage.getItem('guia:v1')"))
-    ok("retorn: el mateix resultat no compta dos cops", len(m2["avui"]["done"]) == 2 and "no t'han sortit" in (act.text_content("#missatge") or ""))
+    ok("retorn: el mateix resultat no compta dos cops", len(m2["avui"]["done"]) == 3 and (act.text_content("#missatge") or "") == despres)
     pg.wait_for_timeout(200)
     pg.click("[data-acc=continuaAqui]"); pg.wait_for_timeout(250)
-    ok("«Continua aquí»: la conversa on és", "no t'han sortit" in text(pg), text(pg)[:60])
+    ok("«Continua aquí»: la conversa on és", text(pg) == despres, text(pg)[:60])
     ok("«Continua aquí»: l'altra pestanya s'aparta", "Continuem a l'altra pestanya" in (act.text_content("#missatge") or ""))
     act.click("[data-acc=enrere]") if act.locator("[data-acc=enrere]").count() else None
     ok("una pestanya apartada no fa res més", act.locator("[data-acc=continuaAqui]").count() == 1)
@@ -364,7 +395,7 @@ with sync_playwright() as p:
         m = desat(act)
         fets = [d.get("resource") for d in (m.get("avui") or {}).get("done", [])]
         ok(f"retorn {cas}: compta", fets == ["op.equacions.prova"] and m.get("pending") is None and not m.get("ofertes"), str(fets))
-        ok(f"retorn {cas}: la conversa continua", act.locator("#torn button", has_text="capítols").count() > 0, text(act)[:80])
+        ok(f"retorn {cas}: la conversa continua", act.locator("#torn button", has_text="Sí, continuem").count() > 0, text(act)[:80])
         act.goto("about:blank"); act.goto(resultat(tk)); act.wait_for_selector("#missatge"); act.wait_for_timeout(300)
         ok(f"retorn {cas}: el mateix resultat, un altre cop: no compta i ho diu", len(desat(act)["avui"]["done"]) == 1 and "no l'he pogut apuntar" in (act.text_content("#avis") or ""), (act.text_content("#avis") or "")[:80])
         ok(f"retorn {cas}: cap error", not errs, "; ".join(errs[:3]))

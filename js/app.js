@@ -15,16 +15,16 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=51";
-import * as C from "./engine/conversation.js?v=51";
-import { creaStore } from "./io/store.js?v=51";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=51";
-import { adreca, token } from "./io/launch.js?v=51";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=51";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=51";
-import { vistaHTML } from "./ui/screen.js?v=51";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=51";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=51";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=52";
+import * as C from "./engine/conversation.js?v=52";
+import { creaStore } from "./io/store.js?v=52";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=52";
+import { adreca, token } from "./io/launch.js?v=52";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=52";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=52";
+import { vistaHTML } from "./ui/screen.js?v=52";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=52";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=52";
 import {
   LS,
   VOCABS,
@@ -33,18 +33,20 @@ import {
   obreMenu,
   pintaEstils,
   pintaSeries,
+  pintaSessions,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=51";
-import { pintaCapitol, pintaProgres } from "./ui/progres.js?v=51";
-import { imant, vigila } from "./ui/imant.js?v=51";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=51";
-import { exits } from "./engine/exits.js?v=51";
-import { cursEscolarDe } from "./engine/dies.js?v=51";
-import { festa } from "./ui/festa.js?v=51";
-import { T } from "./voice/templates.ca.js?v=51";
-import { omple, posaVars } from "./voice/narrator.js?v=51";
-import { BETA, VERSIO } from "./versio.js?v=51";
+} from "./ui/menu.js?v=52";
+import { pintaProgres } from "./ui/progres.js?v=52"; // pintaCapitol: out since page version 52
+import { imant, vigila } from "./ui/imant.js?v=52";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=52";
+import { exits } from "./engine/exits.js?v=52";
+import { cursEscolarDe } from "./engine/dies.js?v=52";
+import { DURADES, durada } from "./engine/temporada.js?v=52";
+import { festa } from "./ui/festa.js?v=52";
+import { T } from "./voice/templates.ca.js?v=52";
+import { omple, posaVars } from "./voice/narrator.js?v=52";
+import { BETA, VERSIO } from "./versio.js?v=52";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -321,6 +323,7 @@ function vistaDe() {
       label: it.label,
       href: adreca(r, tk, location.hostname),
       returns: r.returns,
+      sensAraNo: it.sensAraNo,
       enrere,
     };
   }
@@ -372,7 +375,8 @@ function pinta(v, { focus = true } = {}) {
   arrel.addEventListener("pointermove", () => arrel.classList.remove("quiet-hover"), { once: true });
   imant(arrel);
   if (v.tipus === "final" || v.tipus === "codi") ompleCodi(v);
-  pintaCapitol({ model, temes, avui: avui() });
+  // the line above Maryam's words («Equacions · Capítol 3 de 9») is out since page version 52 (David: it adds noise)
+  // pintaCapitol({ model, temes, avui: avui() });
   progres();
   if (v.festa && celebrat !== v.festa) {
     // the chapter's little animation, over the top of Maryam's column; nothing can be clicked on it
@@ -492,6 +496,17 @@ const ACCIONS = {
     pinta(vistaExits());
   },
   estils: () => desplega("estils"),
+  // «Sessions de la temporada» (page version 52, S1): 6, 9 or 12, never fewer than the chapters already done
+  sessions: (i) => {
+    const t = model.temporada;
+    const n = DURADES[i];
+    if (!t || !t.capitols || n === undefined || n < t.fets.length) return;
+    model = durada(model, n);
+    desa();
+    pintaSessions();
+    const b = document.querySelector(`[data-acc=sessions][data-i="${i}"]`);
+    if (b) b.focus();
+  },
   series: () => {
     // «Sèries» on: the series' words (sèrie, temporada, capítol); off: plain ones (tema, sessió). Part of the model, so
     // they travel with the code; the turn on screen is said again with them (a switch since page version 50)
@@ -694,7 +709,10 @@ ACCIONS.color = triaColor;
 
 /** The page starts here: js/main.js calls it once every module has been read. */
 export async function arrenca() {
-  connecta(() => model && model.vocab);
+  connecta(
+    () => model && model.vocab,
+    () => model && model.temporada
+  );
   vigila(arrel);
   document.documentElement.setAttribute("data-fase", "codi"); // every module arrived (index.html's watchdog)
   // «Mates» and the «PRO» sticker; the whole name is the label (screen readers, the copy in index.html)
@@ -708,7 +726,7 @@ export async function arrenca() {
   setTimeout(() => document.querySelector(".bandera").classList.add("discreta"), DISCRETA_MS);
   document.querySelector(".versio").textContent = omple(T.versio, { n: VERSIO });
   document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
-  document.querySelector("[data-acc=exits] .nom-exits").textContent = T.elsMeusExits;
+  // «Els meus èxits» is out of the menu since page version 52 (David); the end of a session still offers them
   document.querySelector("[data-acc=estils] .nom-estil").textContent = T.estil;
   document.querySelector("[data-acc=series] .nom-series").textContent = T.series;
   document.querySelector("[data-acc=carregaCodi]").textContent = T.carregaCodi;

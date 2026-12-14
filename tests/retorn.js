@@ -140,15 +140,19 @@ module.exports = (async () => {
   });
 
   check("de punta a punta: el botó, la lectura, la traducció i el motor", () => {
-    const ctx = { day: "2026-12-11", ara: 0 };
+    const temes = new Map(rd("content", "temes.json").temes.map((t) => [t.id, t]));
+    const ctx = { day: "2026-12-11", ara: 0, temes, R };
     let m = C.inicia(D, nouModel(), ctx);
-    m = { ...m, convo: { dialog: D.id, node: "actEq", path: ["actEq"] } };
+    for (const i of [0, 0, 0, 0, 0, 0]) m = C.tria(D, m, i, ctx); // the profile, Equacions, the season
+    assert.strictEqual(m.convo.node, "actZero");
+    // the level test of chapter 0 (since version 52 the first day's only activity): 2 equations a level, levels 1–2
+    // passed, the second of level 3 wrong after two attempts → «Gràcies! Ja sé per on començar.»
     m = C.obre(D, R, m, "ABCD2345");
-    const ps = [1, 1, 1].map(() => ({ encert: true, intents: 1, errors: [] })).concat([{ encert: true, intents: 2, errors: ["AILLAR_SIGNE"] }, { encert: false, intents: 3, errors: ["AILLAR_SIGNE"] }]);
-    const ret = T.llegeix(T.escriu("operacions", { tk: "ABCD2345", act: "equacions", durada: 300, visible: 290, pauses: [], preguntes: ps }));
+    const ps = [1, 1, 2, 2, 3].map((n) => ({ encert: true, intents: 1, errors: [], nivell: n })).concat([{ encert: false, intents: 2, errors: ["AILLAR_SIGNE"], nivell: 3 }]);
+    const ret = T.llegeix(T.escriu("operacions", { tk: "ABCD2345", act: "equacions", prova: "nivell", durada: 300, visible: 290, pauses: [], preguntes: ps }));
     assert.strictEqual(ret.tk, m.pending.token);
     m = C.retorn(D, R, m, T.tradueix(ret, idx), ctx);
-    assert.strictEqual(m.convo.node, "eqFalsa");
+    assert.deepStrictEqual([m.convo.node, m.temporada && m.temporada.nivellInicial], ["seguim", 2]);
     assert.strictEqual(m.pending, null);
   });
 

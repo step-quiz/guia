@@ -140,6 +140,12 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 
 /* Maryam's turn: the icon and her name, then her words, large */
 .qui { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--f-conversa); font-weight: 500; color: var(--mut); }
+/* the question, and just before it «Enrere» as an icon (page version 52, David) */
+.pregunta { display: flex; align-items: flex-start; gap: 10px; }
+.pregunta .text { flex: 1; min-width: 0; }
+.enrere-icona { flex: none; display: grid; place-items: center; width: 40px; height: 40px; font-size: var(--f-conversa); margin-top: calc(14px + (1.38em - 40px) / 2);
+  padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+.enrere-icona:hover { background: var(--soft); }
 .avatar {
   flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
   background: var(--v); border: 2px solid var(--frame);
@@ -266,19 +272,26 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .menu-cos[hidden] { display: none; }
 .grup-nom { margin: 0 0 6px; font-size: var(--f-peu); font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--mut); }
 .grup .fila { display: flex; flex-wrap: wrap; gap: 8px; }
+/* «Sessions de la temporada» 6 · 9 · 12 (page version 52) */
+.grup .sessions { align-items: center; margin-top: 8px; }
+.nom-sessions { font-size: var(--f-menu); color: var(--ink); margin-right: 2px; }
+/* the three lengths always together: on a narrow menu they go under the label as one block, never split */
+.tria-sessions { display: inline-flex; gap: inherit; flex-wrap: nowrap; }
+.grup .sessions .enllac { min-width: 44px; justify-content: center; }
+.grup .sessions .enllac[aria-pressed="true"] { border-color: var(--frame); box-shadow: inset 0 0 0 1px var(--frame); font-weight: 600; }
+.grup .sessions .enllac:disabled { opacity: 0.45; cursor: default; }
 .peu [aria-expanded="true"] { border-color: var(--frame); box-shadow: inset 0 0 0 1px var(--frame); }
 .estrella { font-size: var(--f-menu); line-height: 1; }
 .punt { width: 11px; height: 11px; border-radius: 50%; background: var(--v); border: 1px solid var(--frame); flex: none; }
 
-/* The licence pill, copied from operacions (css/peu.css): floating, centred, always in sight. The CC badge is drawn
-   here (no image from another server). Department and licences hide on narrow screens (the title says them). */
+/* The licence line (from operacions' pill, css/peu.css): fixed at the bottom, centred. Since page version 52 no pill
+   (David: it stood out too much): plain text on the page's background, a little smaller. The CC badge is drawn here
+   (no image from another server). Department and licences hide on narrow screens (the title says them). */
 .llicencia {
-  position: fixed; left: 50%; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 100;
-  max-width: calc(100% - 24px); display: flex; align-items: center; gap: 10px; padding: 5px 16px 5px 7px;
-  border: 1px solid var(--llic-vora); border-radius: 999px; background: var(--llic-fons);
-  -webkit-backdrop-filter: blur(10px) saturate(1.4); backdrop-filter: blur(10px) saturate(1.4);
-  box-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.3), 0 1px 3px rgba(15, 23, 42, 0.08);
-  color: var(--mut); font-size: var(--f-peu); line-height: 1.3; white-space: nowrap;
+  position: fixed; left: 50%; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 100;
+  max-width: calc(100% - 24px); display: flex; align-items: center; gap: 8px; padding: 3px 8px;
+  border: 0; border-radius: 0; background: var(--bg); box-shadow: none;
+  color: var(--mut); font-size: calc(var(--f-peu) - 2px); line-height: 1.3; white-space: nowrap; opacity: 0.85;
 }
 .llicencia a { color: inherit; }
 .llicencia a.llic-cc { color: #FFFFFF; }

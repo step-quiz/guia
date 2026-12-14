@@ -34,7 +34,7 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=51";
+import { aplica, copia, skill } from "./model.js?v=52";
 import {
   aLAtzar,
   aturada,
@@ -42,6 +42,7 @@ import {
   comenca,
   comprovat,
   fetAvui,
+  nivellActual,
   cursEscolarDe,
   durada,
   fixaFinal,
@@ -51,6 +52,10 @@ import {
   nivellDeProva,
   nivellPartida,
   novetats,
+  preguntaToca,
+  preguntat,
+  prioritatToca,
+  prioritzat,
   planifica,
   quedenTandes,
   recomana,
@@ -60,7 +65,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=51";
+} from "./temporada.js?v=52";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -117,6 +122,9 @@ function temporada(m, e, ctx) {
   }
   // the day's choice (C8, page version 49): «Un repàs», «Un pas nou», «M'és igual»
   if (e.tria) return triat(m, e.tria, ctx.day);
+  // page version 52: which goes first, the ladder or what goes with it (D2); the yes to a level that asks (D3)
+  if (e.prioritat) return prioritzat(m, e.prioritat, ctx.day);
+  if (e.pregunta) return preguntat(m, ctx.temes && ctx.temes.get(m.temporada.tema), e.pregunta, ctx.day);
   // the set of the level below a stalled one came back (true: below 80 %, the start Maryam works from goes down)
   if ("baixa" in e) {
     if (!m.convo || !m.convo.pla) throw new Error("conversa: «baixa» sense cap pla");
@@ -171,12 +179,19 @@ export const PARAULES_TEMA = [
   "unesComPrimerDia",
   "alguna",
   "provaTotes",
+  // page version 52: the priority question (D2)
+  "prioritatPregunta",
+  "prioritatTema",
+  "prioritatAltre",
 ];
 export function paraulesTema(text, escala) {
   const p = escala && escala.paraules;
   if (!p || typeof text !== "string" || !text.includes("{")) return text;
   let s = text;
   for (const k of PARAULES_TEMA) if (s.includes(`{${k}}`)) s = s.split(`{${k}}`).join(p[k]);
+  // what goes with the ladder (D2) by its name
+  if (s.includes("{acompanyaNom}"))
+    s = s.split("{acompanyaNom}").join((escala.acompanya && escala.acompanya.nom) || "");
   return s;
 }
 
@@ -196,13 +211,24 @@ function diu(model, o, escala) {
   // today's questions well done, of all of them (I1, page version 49: «Avui n'has fet bé {bones} de {total}»)
   const dades = (model.convo && model.convo.dades) || {};
   for (const k of ["bones", "total"]) if (s.includes(`{${k}}`)) s = s.split(`{${k}}`).join(String(dades[k] ?? ""));
+  return paraulesTema(delPla(s, model, escala), escala);
+}
+
+/** The placeholders of the plan: the prerequisite and the level's own question (D3, page version 52). */
+function delPla(s, model, escala) {
+  const tp = model.temporada;
   // the prerequisite in the student's words: the plan's, or the detour's under way
   if (s.includes("{prerequisit}")) {
     const nom =
       (model.convo && model.convo.pla && model.convo.pla.nom) || (tp && tp.desviacio && tp.desviacio.nom) || "";
     s = s.split("{prerequisit}").join(nom);
   }
-  return paraulesTema(s, escala);
+  // the question of a level that waits for the student's yes (D3): the level of the day's own words
+  if (s.includes("{preguntaNivell}") && escala && tp) {
+    const l = escala.nivells.find((x) => x.n === nivellActual(model, escala));
+    s = s.split("{preguntaNivell}").join((l && l.pregunta) || "");
+  }
+  return s;
 }
 
 const node = (D, model) => {
@@ -260,6 +286,8 @@ function ves(D, model, to, ctx, fix) {
 /** The conditions a turn may ask for (`cal`): "tria", the day's choice (temporada.triaToca). */
 function condicio(nom, m, escala, ctx) {
   if (nom === "tria") return triaToca(m, escala, ctx && ctx.R);
+  if (nom === "prioritat") return prioritatToca(m, escala);
+  if (nom === "pregunta") return preguntaToca(m, escala);
   throw new Error(`conversa: condició desconeguda ${nom}`);
 }
 
@@ -407,6 +435,7 @@ export function torn(D, R, model, temes) {
       resource,
       url: r.url,
       returns: r.returns,
+      sensAraNo: !!n.sensAraNo, // page version 52: the level test cannot be left with «Ara no»
     };
   }
   const intent = {
@@ -450,6 +479,14 @@ export function tria(D, model, i, ctx) {
   if (!o) throw new Error(`conversa: el torn ${model.convo.node} no té l'opció ${i}`);
   const tancat = alTancar(o, aplicaTot(model, o.effects, ctx), ctx);
   const m = tancat.m;
+  // `dialeg` (page version 52, D1): the talk goes on in another dialog, the same session («Sí, continuem» after the
+  // level test: chapter 1's plan at once); its minutes count from now
+  if (o.dialeg) {
+    m.convo = { dialog: o.dialeg, node: o.to, path: [o.to] };
+    // a new start of the day: neither the minutes nor the sets of chapter 0 (the level test) count for the chapter
+    if (m.avui) Object.assign(m.avui, { usats: 0, desDe: (m.avui.done || []).length });
+    return m;
+  }
   let to = tancat.to;
   let fix = null;
   if (to === "@activitat") {

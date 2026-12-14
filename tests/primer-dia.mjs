@@ -1,0 +1,76 @@
+/**
+ * tests/primer-dia.mjs — the first day since page version 52 (David, 2026-12-14): only chapter 0. The profile, the
+ * level test («Situació actual», no «Ara no»), and then «Continuem ara?»: on to chapter 1's plan in the same session
+ * (the chapters' dialog) or the end. Every path is walked; none reaches the old diagnosis (gone), and the season is
+ * always of 6 sessions (S1: the length is in the menu).
+ * ÚS: node tests/primer-dia.mjs (també des de tests/run-all.js)
+ */
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import * as C from "../js/engine/conversation.js";
+import { nouModel } from "../js/engine/model.js";
+
+const llegeix = (f) => JSON.parse(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"));
+const D = llegeix("content/dialogs/primer-dia.json");
+const DC = llegeix("content/dialogs/capitol.json");
+const DS = { "primer-dia": D, capitol: DC };
+const RJ = llegeix("content/resources.json");
+const R = new Map(RJ.resources.map((r) => [r.id, r]));
+const temes = new Map(llegeix("content/temes.json").temes.map((t) => [t.id, t]));
+const eq = temes.get("equacions");
+const DIA = "2027-02-15";
+const ctx = { day: DIA, ara: 1, temes, R, pausaConversa: RJ.pausaConversa };
+const q = (bona, nivell) => ({ encert: bona, intents: 1, ajuda: false, errors: [], codis: [], bona, ...(nivell ? { nivell } : {}) });
+// the level test: 2 equations a level (page version 52), up to level k passed
+const prova = (k) => ({ font: "web", preguntes: Array.from({ length: Math.min(2 * k + 1, 10) }, (_, i) => q(i < 2 * k, Math.floor(i / 2) + 1)), durada: 300, visible: 290, pauses: [] });
+
+// 1. The test: «Situació actual», David's words, no «Ara no», two attempts
+const r = R.get(eq.prova);
+assert.ok(/[?&]maxintents=2(&|$)/.test(r.url) && /[?&]totaloperations=10(&|$)/.test(r.url), r.url);
+let m = C.inicia(D, nouModel(), ctx);
+for (const i of [0, 0, 0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un professor, calculadora, Equacions
+assert.equal(C.torn(D, R, m, temes).node, "temporada");
+m = C.tria(D, m, 0, ctx);
+const it = C.torn(D, R, m, temes);
+assert.deepEqual([it.node, it.label, it.sensAraNo, it.text], ["actZero", "Situació actual", true, "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar."]);
+// 2. After it: «Continuem ara?»; «Sí, continuem» goes on in the chapters' dialog, the same session, 6 sessions
+const zero = C.retorn(D, R, C.obre(D, R, m, "ABCD2345"), prova(3), ctx);
+assert.equal(zero.convo.node, "seguim");
+assert.deepEqual([C.torn(D, R, zero, temes).text, C.torn(D, R, zero, temes).options.map((o) => o.text)], ["Gràcies! Ja sé per on començar.\\nContinuem ara?", ["Sí, continuem", "Ho deixem per avui"]]);
+let s = C.tria(D, zero, 0, ctx);
+assert.deepEqual([s.convo.dialog, s.convo.node, s.temporada.capitols, s.temporada.nivellInicial, s.avui.usats], ["capitol", "temps", 6, 3, 0]);
+s = C.tria(DC, s, 0, ctx); // 15 minutes
+const pla = C.torn(DC, R, s, temes);
+assert.deepEqual([pla.node, pla.resource], ["veure", eq.nivells.find((l) => l.n === 4).resolucio], "el capítol 1 comença al nivell 4, amb «Mira com es resol»");
+assert.equal(C.triaDialeg(DS, s, DIA), DC, "i des d'ara, els capítols");
+// with 15 minutes the level test is not the day's one set: after «Mira com es resol», the set of the level
+s = C.retorn(DC, R, C.obre(DC, R, s, "ABCD2346"), { answer: "fet" }, ctx);
+assert.deepEqual([C.torn(DC, R, s, temes).node, s.avui.desDe], ["practica", 1], "la prova del capítol 0 no gasta la tanda");
+// 3. «Ho deixem per avui»: the end, chapter 1 tomorrow
+const f = C.tria(D, zero, 1, ctx);
+assert.deepEqual([f.convo.node, f.temporada.capitols, f.dema], ["tancament", 6, "el primer capítol de la teva temporada"]);
+// 4. Every path of the first day: it ends or goes on in the chapters; no old diagnosis node is left
+const vells = ["tema", "eq", "z6", "durada", "unpas", "prob", "lletres", "temps"];
+for (const v of vells) assert.ok(!D.nodes[v], `${v} ja no hi és`);
+let camins = 0;
+function camina(x, pas) {
+  if (pas > 40) throw new Error("massa torns");
+  const t = C.torn(D, R, x, temes);
+  if (t.t === "end") return camins++;
+  if (t.t === "activity") {
+    const obert = C.obre(D, R, x, "ABCD2345");
+    const rs = R.get(t.resource).returns ? [prova(0), prova(2), prova(5), { score: 1, font: "alumne" }] : [{ answer: "fet" }];
+    for (const res of rs) camina(C.retorn(D, R, obert, res, ctx), pas + 1);
+    return;
+  }
+  t.options.forEach((o, i) => {
+    const y = C.tria(D, x, i, ctx);
+    if (y.convo.dialog !== D.id) {
+      assert.deepEqual([y.convo.dialog, y.temporada.capitols], ["capitol", 6]);
+      return camins++;
+    }
+    camina(y, pas + 1);
+  });
+}
+camina(C.inicia(D, nouModel(), ctx), 0);
+console.log(`Primer dia correcte: ${camins} camins; la prova sense «Ara no», i després el capítol 1 o el final.`);

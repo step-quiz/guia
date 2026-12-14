@@ -12,7 +12,7 @@ const resources = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", 
 
 const TYPES = new Set(["say", "choose", "self", "activity", "pla", "end"]);
 // a "pla" node (the chapters, page version 32): the plan of js/engine/temporada.js chooses its activity
-const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra"]);
+const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra", "acompanyaAbans", "acompanyaDespres"]);
 const SENSE_TORNADA = new Set(["resolucio", "reveure"]); // «Mira com es resol»: no return, the student says fet/no
 const PURPOSES = new Set(["check", "practice", "review", "explain"]);
 const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
@@ -80,6 +80,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         else if (ks[0] === "repren") { if (v.repren !== true) fail(`${where}: repren must be true`); }
         else if (ks[0] === "final") { if (v.final !== "prova") fail(`${where}: final must be «prova» (the final test's level)`); }
         // page version 48: the set of the level below a stalled one, or of its prerequisite, came back
+        else if (ks[0] === "prioritat") { if (!["tema", "acompanya"].includes(v.prioritat)) fail(`${where}: prioritat must be tema or acompanya (D2)`); }
+        else if (ks[0] === "pregunta") { if (!["si", "no"].includes(v.pregunta)) fail(`${where}: pregunta must be si or no (D3)`); }
         else if (ks[0] === "tria") { if (!["repas", "nou", "igual"].includes(v.tria)) fail(`${where}: tria must be repas, nou or igual (C8)`); }
         else if (ks[0] === "baixa") { if (typeof v.baixa !== "boolean") fail(`${where}: baixa must be true or false`); }
         else if (ks[0] === "comprova") { if (!["desvia", "be"].includes(v.comprova)) fail(`${where}: comprova must be «desvia» or «be»`); }
@@ -97,7 +99,10 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   else text("defaults.noMatch.tomorrow", nm.tomorrow);
   // the spaced review (pas "repas", page version 48) may stand where the close is: the time does not limit it, so it
   // never sends the talk back to a plan, provided its own «buit» is no plan either
-  const final = (to) => N[to] && N[to].type === "pla" && N[to].pas === "repas" && N[N[to].buit] && N[N[to].buit].type !== "pla";
+  // (page version 52: also what goes with the ladder after the plan, `acompanyaDespres`, whose «buit» is the review)
+  const final = (to, k = 0) =>
+    k < 3 && N[to] && N[to].type === "pla" && ["repas", "acompanyaDespres"].includes(N[to].pas) && N[N[to].buit] &&
+    (N[N[to].buit].type !== "pla" || final(N[to].buit, k + 1));
   const nt = D.defaults && D.defaults.noTime;
   if (!nt || !N[nt.to] || N[nt.to].type === "activity" || (N[nt.to].type === "pla" && !final(nt.to))) fail("defaults.noTime.to must name an existing node that is not an activity (where an activity that does not fit in the time goes)");
   else text("defaults.noTime.tomorrow", nt.tomorrow);
@@ -111,7 +116,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   const out = (n) =>
     (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(extra)
     : n.type === "pla" ? (n.results || []).map((r) => r.to).concat(extra, [n.buit], n.buitTandes ? [n.buitTandes] : [])
-    : (n.options || []).flatMap((o) => (o.siBe ? [o.to, o.siBe.to] : [o.to])))
+    : (n.options || []).flatMap((o) => (o.dialeg ? [] : o.siBe ? [o.to, o.siBe.to] : [o.to])))
     .concat(n.cal ? [n.sino] : [], n.araNo ? [n.araNo] : [])
     .filter((t) => t !== "@activitat");
   for (const [id, n] of Object.entries(N)) {
@@ -154,8 +159,10 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       if (!(a.minutes > 0 && a.minutes <= 20)) fail(`${id}: minutes must be between 1 and 20`);
       text(id + " label", a.label);
       // What Maryam announces must match: «uns N minuts» in the label = minutes.
+      // (the level test of chapter 0 says no length at all since page version 52: «Situació actual», David)
       const m = /uns (\d+) minuts/.exec(a.label || "");
-      if (!m || +m[1] !== a.minutes) fail(`${id}: the label must say «uns ${a.minutes} minuts»`);
+      if (n.sensAraNo && a.purpose === "check") { if (/\d/.test(a.label)) fail(`${id}: the level test's label says no number`); }
+      else if (!m || +m[1] !== a.minutes) fail(`${id}: the label must say «uns ${a.minutes} minuts»`);
       // A result can only speak about the resource's skills or their prerequisites.
       const reach = closure(res.skills || []);
       for (const r of n.results || []) for (const s of Object.keys((r.effects || {}).ev || {}))
@@ -187,8 +194,13 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       }
       // page version 49: a turn shown only when a condition holds (`cal`, else `sino`: the day's choice, C8), and an
       // answer that today's questions contradict (`siBe`: { to, min, preguntes }, I1)
-      if ("cal" in n && (n.cal !== "tria" || n.type !== "choose" || !N[n.sino])) fail(`${id}: «cal» is "tria", on a choose node, with «sino» naming a node`);
+      if ("cal" in n && (!["tria", "prioritat", "pregunta"].includes(n.cal) || n.type !== "choose" || !N[n.sino])) fail(`${id}: «cal» is tria, prioritat or pregunta, on a choose node, with «sino» naming a node`);
       o.forEach((x, i) => {
+        // `dialeg` (page version 52): the talk goes on at node `to` of another dialog, the same session
+        if (x.dialeg) {
+          const altre = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "dialogs", `${x.dialeg}.json`), "utf8"));
+          if (!altre.nodes[x.to] || altre.nodes[x.to].type !== "choose") fail(`${id} option ${i + 1}: «dialeg» ${x.dialeg} has no choose node ${x.to}`);
+        }
         if (x.siBe && (!N[x.siBe.to] || !(x.siBe.min > 0 && x.siBe.min <= 1) || !Number.isInteger(x.siBe.preguntes))) fail(`${id} option ${i + 1}: «siBe» needs to, min (0–1] and preguntes`);
         text(`${id} option ${i + 1}`, x.text);
         if ("simple" in x) text(`${id} option ${i + 1} simple`, x.simple);
@@ -218,8 +230,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
 // Page version 51: the chapters say no topic by name. Every {placeholder} in content/dialogs/capitol.json is one the
 // engine fills, and every topic gives every word of the topic's (conversation.PARAULES_TEMA, temes.json `paraules`)
 {
-  const PARAULES = ["tema", "elTema", "aElTema", "deTema", "unesQuantes", "unesComPrimerDia", "alguna", "provaTotes"];
-  const ALTRES = ["capitols", "temporada", "docent", "bones", "total", "prerequisit", "novetats", "dema"];
+  const PARAULES = ["tema", "elTema", "aElTema", "deTema", "unesQuantes", "unesComPrimerDia", "alguna", "provaTotes", "prioritatPregunta", "prioritatTema", "prioritatAltre"];
+  const ALTRES = ["capitols", "temporada", "docent", "bones", "total", "prerequisit", "novetats", "dema", "acompanyaNom", "preguntaNivell"];
   const cru = fs.readFileSync(path.join(ROOT, "content", "dialogs", "capitol.json"), "utf8");
   for (const [, k] of cru.matchAll(/\{(\w+)\}/g)) if (!PARAULES.includes(k) && !ALTRES.includes(k)) errors.push(`capitol: unknown placeholder {${k}}`);
   for (const t of JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes)

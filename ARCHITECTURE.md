@@ -416,7 +416,7 @@ David's metaphor of a streaming series is the structure of the whole product:
   **Since page version 51 the chapters name no topic** (David, 2026-12-13: the step before a second topic,
   «Percentatges»): each topic gives its `paraules` (`tema` «equacions», `elTema` «les equacions», `aElTema` «a les
   equacions», `deTema` «d'equacions», `unesQuantes` «unes quantes equacions», `unesComPrimerDia` «unes equacions com
-  les del primer dia», `alguna` «alguna equació», `provaTotes` «Les 15 equacions bé»), and `content/dialogs/capitol.json`
+  les del primer dia», `alguna` «alguna equació», `provaTotes` «Les 10 equacions bé» since version 52), and `content/dialogs/capitol.json`
   says `{tema}`, `{elTema}`… (`conversation.paraulesTema`; `torn(D, R, model, temes)` fills them from the season's
   topic; tomorrow's plan is stored already filled; the mock buttons too, `js/app.js` `sim`). «Prefereixo tornar a
   començar» restarts the season's own topic (`{ comenca: "@tema" }`). With Equacions every one of the 318 texts reads
@@ -439,6 +439,40 @@ David's metaphor of a streaming series is the structure of the whole product:
   short in the code (C3), once the teacher's spreadsheet keeps the whole detail. No «No sóc jo» for shared computers
   (C4: no). No migration of students' data needed (C5: nobody has used it yet). No exam dates, no season history
   screen and no season achievements (E1, E2: no).
+
+**The first day since page version 52** (review «Mates-PRO · Versió 52», https://claude.ai/artifact/5mbiANSVA1atwPfg2hGuon,
+slug `269eabce-9c92-4e43-a6d0-a198aab34721`; David's principle: «that Maryam gets to work ASAP with the student, so that
+she doesn't lose his/her attention and motivation»). `primer-dia.json` is chapter 0 only: the profile, the topic, the
+season's turn, then the level test (`actZero`, label «Situació actual», David's words «Et proposo unes quantes
+equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.», no number of equations; the
+node flag `sensAraNo` draws no «Ara no», since without the test the tutoring makes no sense: a student who leaves
+comes back to it, `startSeason`). The test is 2 equations a level, up to 10, opened with `maxintents=2` (P1; well done
+= 1st or 2nd attempt). After it, node `seguim`: «Gràcies! Ja sé per on començar. Continuem ara?» — «Sí, continuem»
+hands over to chapter 1's plan **in the same session** (the option's `dialeg: "capitol"`, to its `temps`; the new
+conversation starts with `avui.usats = 0` and `avui.desDe` = the activities already done, so the level test spends
+neither the chapter's minutes nor its sets: `tandesAvui` counts from `desDe`); «Ho deixem per avui» closes, with
+«el primer capítol de la teva temporada» for tomorrow. Both set the season to 6 sessions (S1); its length is changed in
+the menu (§12), never asked. Gone from the first day: the length question and its recommendation (`recomana` is still
+used by `{capitols}`), «Quant de temps…» before the test, «Què esteu fent ara a classe de matemàtiques?» and the old
+diagnosis («Quan veus una equació com 3x − 4 = x + 6…», z6 and the rest; level 5 at the test now gives zero 5, and
+the word problems come later, D3). The old dialog is kept as `tests/fixtures/primer-dia-v51.json` for the engine's
+whole-path walk (`tests/engine.js`); `tests/primer-dia.mjs` walks the new one (540 paths).
+
+**What goes with the topic (D2, version 52).** A topic may give `acompanya`: a skill practised beside its ladder
+(Equacions: the algebraic language, `alg.traduir`, `op.llenguatge-algebraic`, its review `…repas`). At the start of
+chapter 2, and then every `PRIORITAT_CADA` = 4 chapters while it is not mastered, the chapter asks «Aquests dies, què
+vols treballar més: resoldre equacions o llenguatge algebraic?» (node `prioritat`, `cal: "prioritat"`,
+`temporada.prioritat = { r: "tema" | "acompanya", day }`). The chosen one starts each chapter (pla steps
+`acompanyaAbans` before `veure`; `acompanyaDespres` before the spaced review); the other gets one set if the minutes
+allow: when it is not the priority, the ladder's further sets (the next step, the review sheet, a second set of the
+level) leave the day's last set to it (`reserva` in temporada.js). It is mastered like a level and has its spaced
+reviews (`repasPendent`). Not before chapter 2: on chapter 1 it is the ladder first and the algebraic language after.
+
+**A level that waits for the student's yes (D3, version 52).** A level may give `pregunta` (Equacions, level 6: «Ja
+resols equacions amb denominadors. Vols que fem problemes amb equacions?»). Until the student says «Sí» the level is
+paused (`enPausa`: the plan stays one level below, and `seguent` never offers it); the question comes (node
+`problemes`, `cal: "pregunta"`) the first day the level is due, and after «Encara no» again `PREGUNTA_PAUSA` = 3
+chapters later (`temporada.preguntats[n] = { r: "si" | "no", day }`).
 
 In the dialogs (page version 26): `startSeason` / `startChapter` (where a returning student starts: chapter 0 left
 halfway, or a season under way: profile and season are not asked again; `conversation.inicia`); a node's or an
@@ -468,9 +502,9 @@ once all the chapters are done (the end of the season is step 5). The end screen
 (templates `fetNou…`, `fetTall…`, `fetNo…`, in either vocabulary) and, for a new chapter only, plays the avatar's
 little animation once (`js/ui/festa.js`: notes, popcorn, sparkles and a comet, a swinging medal, «SUGOI!», coins;
 under 3 s, no sound, `pointer-events: none`, just below Maryam's words; never with reduced motion; not again after a
-reload: `sessionStorage` «guia:festa»). Above Maryam's words, `#capitol` says «Temporada 1 · Equacions · Capítol 4 de
-9» («Equacions · Sessió 4 de 9»; `capitolDe`: the day's chapter if it counted, else the next; «Capítol 0» on the day
-of chapter 0 or before the length is chosen). `conversation.inicia`: a season begun in an earlier school year is
+reload: `sessionStorage` «guia:festa»). Until page version 51, above Maryam's words, `#capitol` said «Temporada 1 ·
+Equacions · Capítol 4 de 9»; since version 52 no summary line is drawn (David: «elimina totes les línies de resum»;
+`pintaCapitol` is commented out in `js/app.js`, `capitolDe` is still used by the end texts). `conversation.inicia`: a season begun in an earlier school year is
 closed (`curs-nou`) and the talk starts at `D.startNewYear` (node `cursNou`, then the profile); a season under way
 with ≥ 14 days without a chapter starts at `D.startStopped` (node `aturada`): «Continuem» (`{ temporada: { repren:
 true } }`: the 14 days count from that day, `temporada.represa`) or «Prefereixo tornar a començar» (`triaTema`: the
@@ -942,10 +976,14 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
 
 - **One thing at a time.** Each view is Maryam's message (avatar «M», her name, the text with its marks) and what the
   student can do: buttons for the options (an `apart` option below a dashed rule), an activity card, the code.
-  «← Enrere» undoes the last step of this visit; the footer has «El meu codi», «Començar de nou» and «Versió N».
+  «Enrere» undoes the last step of this visit: since page version 52 an icon (a circle with ◀◀, `.enrere-icona`,
+  named «Enrere» for screen readers) always just before the question, left of Maryam's words (`screen.missatge`).
+  The licence line at the bottom is plain text, a little smaller, no pill (version 52).
 - **The menu since page version 50** (David, 2026-12-13): ☰ is in the header, left of «Mates PRO», where the day's
   icon was (that icon is commented out in `index.html` and `js/app.js`); there is no «Menú» button. Groups «Dades»
-  («Els meus èxits», «El meu codi», «Carregar un codi», «Començar de nou») and «Aparença» («Color», «Avatar», and the
+  («El meu codi», «Carregar un codi», «Començar de nou», and since version 52 «Sessions de la temporada» 6 · 9 · 12:
+  the season's length, 6 by default, off before the level test and never below the chapters done, `ACCIONS.sessions`,
+  `menu.pintaSessions`; «Els meus èxits» left the menu in version 52, the end screen still offers them) and «Aparença» («Color», «Avatar», and the
   switch «Sèries»: on, the series' words; off, the plain ones; `role="switch"`). «Carregar un codi» is always there,
   so the conversation no longer offers «Ja he parlat amb la Maryam en un altre ordinador». A click anywhere outside
   the menu folds it, and the click still does what it was for. On phones the open menu comes down from the top, over

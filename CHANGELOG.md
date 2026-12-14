@@ -3,6 +3,34 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 52 (2026-12-14) — Maryam gets to work at once (review «Mates-PRO · Versió 52»)
+
+David's principle: «that Maryam gets to work ASAP with the student, so that she doesn't lose his/her attention and
+motivation». Review https://claude.ai/artifact/5mbiANSVA1atwPfg2hGuon (P1–P3, S1, D1–D3). ARCHITECTURE §4.1 «The first
+day since page version 52», D2, D3; §12.
+
+- **The first day is chapter 0 only** (`content/dialogs/primer-dia.json`): profile, topic, season, the level test,
+  then «Gràcies! Ja sé per on començar. Continuem ara?» (D1): «Sí, continuem» → chapter 1's plan in the same session
+  (option `dialeg`; `avui.desDe`), «Ho deixem per avui» → the end. Gone: the length question, the time before the
+  test, «Què esteu fent ara a classe…» and the diagnosis after the test (z6 and the rest).
+- **The level test** (P1–P3): «Situació actual», David's words, no number of equations, no «Ara no» (`sensAraNo`);
+  2 a level up to 10, `maxintents=2` (`content/resources.json`; operacions ZIP `OPERACIONS-v52.zip`).
+- **Sessions in the menu** (S1): «Sessions de la temporada» 6/9/12 under «Dades», 6 by default. «Els meus èxits» out of
+  the menu.
+- **The algebraic language beside the equations** (D2): the priority question at chapter 2 and every 4 chapters;
+  `acompanyaAbans`/`acompanyaDespres`; the day's last set kept for it; mastered and reviewed like a level.
+- **Word problems with the student's yes** (D3): level 6's `pregunta`; «Encara no» → asked again after 3 chapters.
+- **Screen**: «Enrere» is an icon before the question; no summary line («Equacions · Comencem»); the licence without
+  its pill, smaller.
+- Engine: `temporada.js` (`prioritatToca`, `prioritzat`, `preguntaToca`, `preguntat`, `enPausa`, `reserva`,
+  `acompanyant`), `conversation.js` (effects `prioritat`, `pregunta`; `{acompanyaNom}`, `{preguntaNivell}`; `delPla`),
+  `codiric.js` (`temporada.prioritat`, `preguntats`; `avui.desDe`).
+- Tests: `tests/primer-dia.mjs` (new, 540 paths); `tests/capitols.mjs` (D2, D3; 231 cases); `tests/dialogs.js`
+  (`dialeg`, `cal`, `sensAraNo`); `tests/resources.js` (a level test's label says no number); `tests/engine.js` walks
+  the version-51 first day (`tests/fixtures/primer-dia-v51.json`); `retorn.js`, `io.js` the new one. Browser:
+  `escenaris.py` 93/93 (rewritten first day, D3 in the test box), `capitols.py` 56/56, `paraules.py` 7/7, `menu.py`
+  24/24 (sessions).
+
 ## Version 51 (2026-12-14) — the chapters' texts without the topic (nothing new for the student)
 
 - `content/temes.json`: each topic's `paraules` (8 words and phrases); `content/dialogs/capitol.json`: 16 texts say

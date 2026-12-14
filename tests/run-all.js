@@ -117,6 +117,10 @@ import("./temporada.mjs").catch((e) => {
   console.error("✗ temporades: " + (e && e.message));
   process.exit(1);
 });
+import("./primer-dia.mjs").catch((e) => {
+  console.error("✗ primer dia: " + (e && e.message));
+  process.exit(1);
+});
 import("./capitols.mjs").catch((e) => {
   console.error("✗ capítols: " + (e && e.message));
   process.exit(1);

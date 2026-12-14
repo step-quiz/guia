@@ -43,6 +43,8 @@ function retorns(it, m) {
   if (it.resource === eq.prova) return [prova(0), prova(3), prova(5), { score: 1, font: "alumne" }, "araNo"];
   const curts = m.convo.parcial ? [] : [tanda(r.minim ? r.minim - 1 : 0, 0)]; // too few (repas), or none at all
   // a spaced review (page version 48): 3 of 3, 2 of 3 (the second on a second attempt: C3), 0 of 3
+  // what goes with the ladder (D2): well or badly is enough to walk where it leads
+  if (eq.acompanya && it.resource === eq.acompanya.practica) return [tanda(5, 5), tanda(5, 1)];
   if (r.repas) return [tanda(3, 3), { ...tanda(3, 3), preguntes: tanda(3, 3).preguntes.map((p, i) => (i ? p : { ...p, intents: 2 })) }, tanda(3, 0), "araNo", atzar(3)];
   // at random: once a day is enough to walk where it leads (rapida, and as «Ara no» the second time at the same set)
   const aCop = ambAtzar && m.convo.node !== "final" && !(m.avui.done || []).some((d) => d.atzar && d.resource !== it.resource);
@@ -121,6 +123,8 @@ for (const minuts of [15, 30, 45])
 {
   let m = C.inicia(DC, temporada(5), ctx);
   m = C.tria(DC, C.tria(DC, m, 0, ctx), 0, ctx);
+  assert.equal(m.convo.node, "problemes", "els problemes, només amb un sí (D3, versió 52)");
+  m = C.tria(DC, m, 0, ctx); // «Sí»
   assert.equal(torn(DC, R, m).resource, "repas.full5.problemes");
   m = C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), tanda(2, 2), ctx);
   assert.equal(m.convo.node, "pocs");
@@ -581,4 +585,81 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.deepEqual([r.temporada.tema, r.temporada.n, r.historial.at(-1).tema], ["percentatges", 2, "percentatges"]);
   casos++;
 }
-console.log(`Capítols correctes: ${camins} camins del diàleg dels capítols (${casos} casos: 15/30/45 minuts, cada nivell inicial, capítol normal i darrer, nivell encallat, desviació en curs i repàs pendent; les quatre correccions de la versió 47, la línia de pedagogia de la 48 i el tracte, els reptes i la tria de la 49; els textos sense tema de la 51), sense bucles; «complet» només amb tot dominat; «@activitat» reobre la mateixa activitat.`);
+// ———— Page version 52 (review «Mates-PRO · Versió 52», David 2026-12-14) ————
+// D2: the algebraic language goes with the equations. Asked at the start of chapter 2 and then every 4 chapters, while
+// not mastered; the priority goes first, the other after the plan if the minutes allow a set
+{
+  const LA = eq.acompanya.practica;
+  const amb = (fets, extra = {}) => {
+    const m = temporada(1);
+    m.temporada.fets = Array.from({ length: fets }, (_, i) => ({ day: `2027-01-${12 + i}`, minuts: 20, talls: 0 }));
+    Object.assign(m.temporada, extra);
+    return m;
+  };
+  const respon = (it) => (!it.returns ? vistRes : tandaSeg(5, 40));
+  let v = [];
+  unDia(amb(0), 30, respon, {}, dia("2027-01-20"), v);
+  assert.ok(!v.some((it) => it.node === "prioritat"), "al capítol 1 no es pregunta");
+  v = [];
+  let m = unDia(amb(1), 30, respon, { prioritat: 1 }, dia("2027-01-20"), v);
+  const p = v.find((it) => it.node === "prioritat");
+  assert.deepEqual([p.text, p.options.map((o) => o.text)], ["Aquests dies, què vols treballar més: resoldre equacions o llenguatge algebraic?", ["Resoldre equacions", "Llenguatge algebraic"]]);
+  assert.equal(v.find((it) => it.node === "acompanyaAbans").text, "Avui comencem amb una mica de llenguatge algebraic.");
+  assert.deepEqual([acts(v)[0], m.temporada.prioritat], [LA, { r: "acompanya", day: "2027-01-20" }], "el llenguatge algebraic primer");
+  assert.ok(acts(v).includes("op.equacions.dos-passos"), "i després les equacions, si queden minuts");
+  // the equations first: the algebraic language after the plan with 30 minutes, not with 15
+  v = [];
+  unDia(amb(1), 30, respon, { prioritat: 0 }, dia("2027-01-20"), v);
+  assert.equal(acts(v).at(-1), LA);
+  assert.equal(v.find((it) => it.node === "acompanyaDespres").text, "Encara tenim temps: ara una mica de llenguatge algebraic.");
+  v = [];
+  unDia(amb(1), 15, respon, { prioritat: 0 }, dia("2027-01-20"), v);
+  assert.ok(!acts(v).includes(LA), "amb 15 minuts, una sola tanda");
+  // asked again after 4 chapters; not before; not once mastered
+  const despres = (fets) => {
+    const x = amb(fets, { prioritat: { r: "tema", day: "2027-01-11" } });
+    return T.prioritatToca(C.inicia(DC, x, dia("2027-01-30")), eq);
+  };
+  assert.deepEqual([despres(3), despres(4)], [false, true]);
+  const domina = amb(5);
+  domina.skills["alg.traduir"] = { st: "mastered", hyp: null, self: null, ev: [ok("2027-01-02"), ok("2027-01-03")], errs: {} };
+  assert.equal(T.prioritatToca(C.inicia(DC, domina, dia("2027-01-30")), eq), false);
+  // and it has its spaced review, as a level
+  assert.equal(T.repasPendent(domina, eq, "2027-01-05").recurs, eq.acompanya.repas);
+  casos++;
+}
+// D3: the problems only with the student's yes; «Encara no» keeps to level 5 for 3 chapters, then asks again
+{
+  const cinc = (fets = 0, extra = {}) => {
+    const m = temporada(5);
+    m.temporada.fets = Array.from({ length: fets }, (_, i) => ({ day: `2027-01-${12 + i}`, minuts: 20, talls: 0 }));
+    Object.assign(m.temporada, extra);
+    return m;
+  };
+  const respon = (it) => (!it.returns ? vistRes : tandaSeg(5, 40));
+  let v = [];
+  let m = unDia(cinc(), 15, respon, { problemes: 1 }, dia("2027-01-20"), v);
+  const q6 = v.find((it) => it.node === "problemes");
+  assert.deepEqual([q6.text, q6.options.map((o) => o.text)], ["Ja resols equacions amb denominadors. Vols que fem problemes amb equacions?", ["Sí", "Encara no"]]);
+  assert.ok(!acts(v).includes("repas.full5.problemes") && acts(v).includes(eq.nivells.find((l) => l.n === 5).practica), "«Encara no»: equacions del nivell 5");
+  assert.deepEqual(m.temporada.preguntats, { 6: { r: "no", day: "2027-01-20" } });
+  // within 3 chapters: not asked, level 5 again; after 3: asked again
+  v = [];
+  unDia(cinc(2, { preguntats: { 6: { r: "no", day: "2027-01-11" } } }), 15, respon, {}, dia("2027-01-20"), v);
+  assert.ok(!v.some((it) => it.node === "problemes") && !acts(v).includes("repas.full5.problemes"));
+  v = [];
+  unDia(cinc(3, { preguntats: { 6: { r: "no", day: "2027-01-11" } } }), 15, respon, {}, dia("2027-01-20"), v);
+  assert.ok(v.some((it) => it.node === "problemes"));
+  // «Sí»: the problems, and never asked again
+  v = [];
+  m = unDia(cinc(), 15, respon, { problemes: 0 }, dia("2027-01-20"), v);
+  assert.ok(acts(v).includes("repas.full5.problemes"));
+  assert.equal(T.preguntaToca(C.inicia(DC, m, dia("2027-01-21")), eq), false);
+  // the level below never offers the asked level as «el pas següent» before the yes
+  const quatre = temporada(4);
+  v = [];
+  unDia(quatre, 45, respon, {}, dia("2027-01-20"), v);
+  assert.ok(!acts(v).includes("repas.full5.problemes"), "sense el sí, cap problema ni com a «pas següent»");
+  casos++;
+}
+console.log(`Capítols correctes: ${camins} camins del diàleg dels capítols (${casos} casos: 15/30/45 minuts, cada nivell inicial, capítol normal i darrer, nivell encallat, desviació en curs i repàs pendent; les quatre correccions de la versió 47, la línia de pedagogia de la 48 i el tracte, els reptes i la tria de la 49; els textos sense tema de la 51; el llenguatge algebraic i els problemes de la 52), sense bucles; «complet» només amb tot dominat; «@activitat» reobre la mateixa activitat.`);

@@ -13,10 +13,10 @@
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=51";
-import { T } from "../voice/templates.ca.js?v=51";
-import { ESTETIQUES } from "./estetiques.js?v=51";
-import { TIPUS } from "../engine/exits.js?v=51";
+import { esc, html, omple } from "../voice/narrator.js?v=52";
+import { T } from "../voice/templates.ca.js?v=52";
+import { ESTETIQUES } from "./estetiques.js?v=52";
+import { TIPUS } from "../engine/exits.js?v=52";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -32,9 +32,10 @@ export const ICONA =
   'M11.4 3.2V9.4Q10.9 16.4 4 20.2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" ' +
   'stroke-linejoin="round"/></svg>';
 
-const missatge = (contingut) =>
+// `abans` (page version 52, David): the «back» icon, just before the question
+const missatge = (contingut, abans = "") =>
   `<div class="maryam"><p class="qui"><span class="avatar">${ICONA}</span>${tx("maryam")}</p>` +
-  `<p class="text" id="missatge" tabindex="-1">${contingut}</p></div>`;
+  `<div class="pregunta">${abans}<p class="text" id="missatge" tabindex="-1">${contingut}</p></div></div>`;
 
 const opcions = (llista, acc) =>
   `<div class="opcions">${llista.map((o, i) => (o.apart ? '<hr class="apart">' : "") + boto(acc, html(o.text), { i })).join("")}</div>`;
@@ -43,7 +44,14 @@ const enllacos = (...items) => {
   const fets = items.filter(Boolean);
   return fets.length ? `<p class="enllacos">${fets.join("")}</p>` : "";
 };
-const enrere = (v) => (v.enrere ? boto("enrere", tx("enrere"), { cls: "enllac" }) : "");
+// «Enrere» as an icon before the question (page version 52, David): a circle with ◀◀; its name for screen readers
+const ICONA_ENRERE =
+  '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11.6 8.2v7.6L6.4 12zM17.6 8.2v7.6L12.4 12z" fill="currentColor"/></svg>';
+const nomEnrere = () => tx("enrere").replace(/^←\s*/, "");
+const enrere = (v) =>
+  v.enrere
+    ? `<button type="button" class="enrere-icona" data-acc="enrere" title="${nomEnrere()}">${ICONA_ENRERE}<span class="sr">${nomEnrere()}</span></button>`
+    : "";
 
 // rel="opener": the activity's tab must be able to hand its result back to this tab (postMessage, TODO C). Only
 // those that return something get it: the book, the calculator… never post, so they get no handle on this tab
@@ -105,23 +113,22 @@ export function vistaHTML(v) {
       return missatge(tx("errorCarrega")) + (v.detall ? `<p class="detall">${esc(v.detall)}</p>` : "");
     case "torn":
       return (
-        missatge(html(v.text)) + opcions(v.opcions, "tria") + enllacos(enrere(v)) // «Carregar un codi» is in the menu since page version 50
+        missatge(html(v.text), enrere(v)) + opcions(v.opcions, "tria") // «Carregar un codi» is in the menu since version 50
       );
     case "activitat":
       return (
-        missatge(html(v.text)) +
+        missatge(html(v.text), enrere(v)) +
         `<div class="activitat"><p class="etiqueta">${esc(v.label)}</p>` +
-        `<div class="fila">${obre("obre", v.href, tx("somHi"), v.returns)}${boto("araNo", tx("araNo"))}</div></div>` +
-        enllacos(enrere(v))
+        // no «Ara no» where the activity cannot be left (page version 52: the level test, chapter 0)
+        `<div class="fila">${obre("obre", v.href, tx("somHi"), v.returns)}${v.sensAraNo ? "" : boto("araNo", tx("araNo"))}</div></div>`
       );
     case "espera":
       return (
-        missatge(v.returns ? tx("espera") : `${tx("esperaLlibre")}<br>${tx("hoHasFet")}`) +
+        missatge(v.returns ? tx("espera") : `${tx("esperaLlibre")}<br>${tx("hoHasFet")}`, enrere(v)) +
         `<div class="activitat"><p class="etiqueta">${esc(v.label)}</p>${obre("reobre", v.href, tx("obreDeNou"), v.returns)}</div>` +
         (v.returns ? `<p class="nota">${tx("siTancada")}</p>` : "") +
         opcions(v.opcions, "anat") +
-        (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "") +
-        enllacos(enrere(v))
+        (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "")
       );
     case "final":
       // the end of the session: the code, then «see your achievements» first and «another session»

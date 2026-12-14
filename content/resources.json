@@ -20,6 +20,23 @@
       "label": "Llenguatge algebraic · 5 exercicis · uns 10 minuts"
     },
     {
+      "id": "op.llenguatge-algebraic.repas",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/llenguatge-algebraic.html?totaloperations=3&totalsessions=1",
+      "act": "llenguatge-algebraic",
+      "skills": [
+        "alg.traduir"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: llenguatge algebraic · 3 exercicis · uns 4 minuts",
+      "verified": "as op.llenguatge-algebraic with totaloperations=3: the spaced review of the algebraic language, which goes with the equations (page version 52, D2)."
+    },
+    {
       "id": "op.equacions.n1",
       "minim": 3,
       "app": "operacions",
@@ -71,7 +88,7 @@
     {
       "id": "op.equacions.prova",
       "app": "operacions",
-      "url": "https://step-quiz.net/equacions.html?prova=nivell&totaloperations=15&totalsessions=1",
+      "url": "https://step-quiz.net/equacions.html?prova=nivell&totaloperations=10&maxintents=2&totalsessions=1",
       "act": "equacions",
       "skills": [
         "alg.eq1.un-pas",
@@ -81,11 +98,11 @@
         "alg.eq1.denominadors"
       ],
       "role": "measure",
-      "minutes": 10,
+      "minutes": 8,
       "returns": true,
       "pausa": 4,
-      "verified": "js/equacions/prova-nivell.js (2026-12-11; 3 per level since 2026-12-13, OPERACIONS_pedagogy.ZIP): ?prova=nivell, the level test of chapter 0: 5 levels × 3 equations (ax = b; ax + b = c; x on both sides; parentheses; one denominator), stops at the first equation not well done (a level passes with its three well done), at most 15 (totaloperations=15); each question returns its `nivell`. The final screen shows no mark.",
-      "label": "Prova de nivell · fins a 15 equacions · uns 10 minuts"
+      "verified": "js/equacions/prova-nivell.js: ?prova=nivell, the level test of chapter 0: 5 levels (ax = b; ax + b = c; x on both sides; parentheses; one denominator), equations per level = totaloperations / 5 (2 since page version 50 of guia, David 2026-12-14: shorter, for students with low self-esteem; 3 from 2026-12-13), stops at the first equation not well done, a level passes with all its equations well done; maxintents=2: two attempts per equation (David). Each question returns its `nivell`. The final screen shows no mark.",
+      "label": "Situació actual"
     },
     {
       "id": "op.enters",

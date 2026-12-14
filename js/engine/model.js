@@ -3,7 +3,7 @@
  * Pure: no DOM, no storage, no clock. Every function returns a new model and never changes the one it gets.
  * The day of the session always comes from outside (ctx.day, "YYYY-MM-DD").
  */
-import { estat } from "./mastery.js?v=51";
+import { estat } from "./mastery.js?v=52";
 
 export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial), 2026-12-11
 
@@ -26,7 +26,7 @@ export function nouModel() {
     sessions: [],
     nSessions: 0, // how many sessions the student has finished, ever
     // today's session while it lasts: { day, inici, minutes, feeling, challenge, done: [what each activity returned],
-    // usats, repetides, rellotge: { visible, pauses } of the conversation itself, fi once it ends }
+    // usats, desDe (the first day's chapter starts there in done, page version 52), repetides, rellotge: { visible, pauses } of the conversation itself, fi once it ends }
     avui: null,
     pending: null, // activity opened, waiting for the student to come back: { token, resource, node }
     convo: null, // where the conversation is: { dialog, node, path, activitat?, parcial? (too few questions so far) }

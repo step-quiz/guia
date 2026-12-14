@@ -236,7 +236,7 @@
       "pas": "desvia",
       "text": "Fem-ne una altra tanda.",
       "buit": "veure",
-      "buitTandes": "repas",
+      "buitTandes": "acompanyaDespres",
       "results": [
         {
           "when": {
@@ -244,7 +244,7 @@
               "min": 0
             }
           },
-          "to": "repas",
+          "to": "acompanyaDespres",
           "sim": "Tanda feta"
         }
       ]
@@ -381,7 +381,7 @@
     "triaDia": {
       "type": "choose",
       "cal": "tria",
-      "sino": "veure",
+      "sino": "prioritat",
       "text": "Avui tries tu: comencem amb un repàs o amb un pas nou?",
       "options": [
         {
@@ -479,6 +479,75 @@
         }
       ]
     },
+    "prioritat": {
+      "type": "choose",
+      "cal": "prioritat",
+      "sino": "problemes",
+      "text": "{prioritatPregunta}",
+      "options": [
+        {
+          "text": "{prioritatTema}",
+          "to": "problemes",
+          "effects": {
+            "temporada": {
+              "prioritat": "tema"
+            }
+          }
+        },
+        {
+          "text": "{prioritatAltre}",
+          "to": "problemes",
+          "effects": {
+            "temporada": {
+              "prioritat": "acompanya"
+            }
+          }
+        }
+      ]
+    },
+    "problemes": {
+      "type": "choose",
+      "cal": "pregunta",
+      "sino": "acompanyaAbans",
+      "text": "{preguntaNivell}",
+      "options": [
+        {
+          "text": "Sí",
+          "to": "acompanyaAbans",
+          "effects": {
+            "temporada": {
+              "pregunta": "si"
+            }
+          }
+        },
+        {
+          "text": "Encara no",
+          "to": "acompanyaAbans",
+          "effects": {
+            "temporada": {
+              "pregunta": "no"
+            }
+          }
+        }
+      ]
+    },
+    "acompanyaAbans": {
+      "type": "pla",
+      "pas": "acompanyaAbans",
+      "text": "Avui comencem amb una mica de {acompanyaNom}.",
+      "buit": "veure",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "veure",
+          "sim": "Qualsevol resultat"
+        }
+      ]
+    },
     "veure": {
       "type": "pla",
       "pas": "resolucio",
@@ -506,7 +575,7 @@
       "pas": "practica",
       "text": "Ara tu resoldràs {unesQuantes}. Si no et surten no passa res: practicant és com s'aprèn.",
       "buit": "complet",
-      "buitTandes": "repas",
+      "buitTandes": "acompanyaDespres",
       "results": [
         {
           "when": {
@@ -605,7 +674,7 @@
       "type": "pla",
       "pas": "practica",
       "text": "Encara tenim temps: una altra tanda del teu pas.",
-      "buit": "repas",
+      "buit": "acompanyaDespres",
       "results": [
         {
           "when": {
@@ -613,7 +682,7 @@
               "min": 0
             }
           },
-          "to": "repas",
+          "to": "acompanyaDespres",
           "sim": "Tanda feta"
         }
       ]
@@ -682,7 +751,7 @@
       "options": [
         {
           "text": "D'acord",
-          "to": "repas",
+          "to": "acompanyaDespres",
           "effects": {
             "tomorrow": "{elTema} on t'has encallat avui"
           }
@@ -725,6 +794,23 @@
         {
           "text": "No, ho deixem per a la propera sessió",
           "to": "tancament"
+        }
+      ]
+    },
+    "acompanyaDespres": {
+      "type": "pla",
+      "pas": "acompanyaDespres",
+      "text": "Encara tenim temps: ara una mica de {acompanyaNom}.",
+      "buit": "repas",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "repas",
+          "sim": "Qualsevol resultat"
         }
       ]
     },

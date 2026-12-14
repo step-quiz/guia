@@ -1,4 +1,4 @@
-"""Browser checks of the series, step 4 (page version 30): the chapter line, the end of a session (new chapter,
+"""Browser checks of the series, step 4 (page version 30): no chapter line since version 52, the end of a session (new chapter,
 director's cut, not a chapter), the chapter's animation per avatar (once; never with reduced motion), a stopped
 season. Serve the repo at http://127.0.0.1:8765/ first."""
 import os
@@ -16,7 +16,9 @@ def ok(nom, cond, detall=""):
 
 def model(fets=3, ultim=-1, minuts=20, avui_cap=None, vocab="serie", node="tancament"):
     t = {"n": 1, "tema": "equacions", "inici": dia(-20), "zero": {"day": dia(-20)}, "capitols": 9, "nivellInicial": 2,
-         "nivellFinal": None, "maxim": 6, "fets": [{"day": dia(ultim - i), "minuts": 20, "talls": 0} for i in range(fets)][::-1]}
+         "nivellFinal": None, "maxim": 6,
+         # the priority of D2 (page version 52) answered the last chapter's day: not asked again in these scenarios
+         "prioritat": {"r": "tema", "day": dia(ultim)}, "fets": [{"day": dia(ultim - i), "minuts": 20, "talls": 0} for i in range(fets)][::-1]}
     m = {"schema": 2, "profile": {"curs": "3eso", "calc": "si", "itinerari": None, "docent": "professor"}, "vocab": vocab, "temporada": t, "historial": [],
          "goal": {"kind": "obert"}, "skills": {}, "calib": {"agree": 0, "total": 0},
          "sessions": [{"day": dia(-1), "minutes": 30, "done": [], "dialog": "primer-dia"}], "nSessions": 1,
@@ -46,7 +48,7 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     # 1. A new chapter: the line, the end text, the animation once
     ctx, pg, errs = obre(b, model())
-    ok("rètol del capítol", pg.text_content("#capitol") == "Temporada 1 · Equacions · Capítol 4 de 9", pg.text_content("#capitol"))
+    ok("cap rètol de resum (versió 52)", pg.locator("#capitol").is_hidden())
     acaba(pg)
     pg.wait_for_timeout(700)
     ok("capítol nou: el text final", "Avui has fet el capítol 4 de 9." in pg.text_content("#missatge"), pg.text_content("#missatge")[:90])
@@ -63,14 +65,12 @@ with sync_playwright() as p:
     # 2. The director's cut: the same day again
     m2 = model(fets=4, ultim=0)
     ctx, pg, errs = obre(b, m2)
-    ok("director's cut: el rètol diu el capítol d'avui", pg.text_content("#capitol").endswith("Capítol 4 de 9"), pg.text_content("#capitol"))
     acaba(pg); pg.wait_for_timeout(700)
     ok("director's cut: el text", "director's cut del capítol 4" in pg.text_content("#missatge"), pg.text_content("#missatge")[:110])
     ok("director's cut: sense animació", pg.locator(".festa").count() == 0)
     ctx.close()
     # 3. Too short
     ctx, pg, errs = obre(b, model(minuts=5, vocab="simple"))
-    ok("paraules senzilles: el rètol", pg.text_content("#capitol") == "Equacions · Sessió 4 de 9", pg.text_content("#capitol"))
     acaba(pg); pg.wait_for_timeout(700)
     ok("massa curta: no compta", "no compta com a sessió" in pg.text_content("#missatge") and pg.locator(".festa").count() == 0, pg.text_content("#missatge")[:80])
     ctx.close()
@@ -101,6 +101,8 @@ with sync_playwright() as p:
     # 7. The chapter's plan (page version 32): another day, a season under way at level 2 → level 3
     m7 = model(fets=2, ultim=-2, node="fi")
     m7["avui"] = {"day": dia(-2), "inici": 1, "fi": 2, "done": [], "minutes": 15}
+    # the algebraic language mastered: else it takes the day's last set (D2, page version 52), not «el pas següent»
+    m7["skills"] = {"alg.traduir": {"st": "mastered", "hyp": None, "self": None, "ev": [], "errs": {}}}
     ctx = b.new_context(viewport={"width": 1200, "height": 800})
     ctx.route(__import__("re").compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())
     ctx.add_init_script(f"if (!sessionStorage.getItem('x')) {{ sessionStorage.setItem('x','1'); localStorage.setItem('guia:v1', {json.dumps(json.dumps(m7))}); }}")
@@ -139,7 +141,6 @@ with sync_playwright() as p:
     pg.goto(BASE + "#prova"); pg.wait_for_selector("#torn .opcio"); pg.wait_for_timeout(1000)
     pas = lambda sel: (pg.click(sel), pg.wait_for_timeout(2600))
     pas("#torn .opcio"); pas("#torn [data-acc=tria][data-i='0']"); pas("#torn [data-acc=tria][data-i='1']")
-    ok("final: el rètol diu l'últim capítol", pg.text_content("#capitol").endswith("Capítol 9 de 9"), pg.text_content("#capitol"))
     ok("final: la prova final", "Últim capítol" in pg.text_content("#missatge") and "prova=nivell" in pg.get_attribute("#torn [data-acc=obre]", "href"), pg.text_content("#torn .etiqueta"))
     with ctx.expect_page() as nova:
         pg.click("#torn [data-acc=obre]")
@@ -162,7 +163,7 @@ with sync_playwright() as p:
         w = pg.evaluate("parseFloat(getComputedStyle(document.querySelector('.progres-ple')).width) / parseFloat(getComputedStyle(document.querySelector('.progres-barra')).width)")
         ok(f"barra de progrés{' (mòbil, fosc)' if mobil else ''}", pg.is_visible("#progres") and abs(w - 21/30) < 0.05 and pg.locator(".progres-punts .pp").count() == 1 and pg.is_visible(".progres-marca") and pg.is_visible(".progres-icona") and pg.get_attribute("#progres", "aria-valuetext") == "21 de 30 min", f"{pg.get_attribute('#progres', 'aria-valuetext')} · {w:.2f}")
         box = pg.locator("#progres").bounding_box(); cap = pg.locator(".bandera").bounding_box()
-        ok("barra: no tapa el rètol", box["x"] > cap["x"] + cap["width"] or box["y"] > cap["y"] + cap["height"], f"{box} {cap}")
+        ok("barra: no tapa la bandera", box["x"] > cap["x"] + cap["width"] or box["y"] > cap["y"] + cap["height"], f"{box} {cap}")
         pg.screenshot(path=OUT + f"c9-progres{'-mobil' if mobil else ''}.png")
         ok("barra: cap error", not errs, "; ".join(errs))
         ctx.close()

@@ -17,6 +17,8 @@ module.exports = (async () => {
   const { creaStore, CLAU, COPIA } = await load("io/store.js");
   const rd = (...p) => JSON.parse(fs.readFileSync(path.join(ROOT, ...p), "utf8"));
   const D = rd("content", "dialogs", "primer-dia.json");
+  // since version 52 the first day goes on in the chapters' dialog in the same session (D1)
+  const DS = { [D.id]: D, capitol: rd("content", "dialogs", "capitol.json") };
   const R = new Map(rd("content", "resources.json").resources.map((r) => [r.id, r]));
   const temes = new Map(rd("content", "temes.json").temes.map((t) => [t.id, t]));
   const errors = [];
@@ -30,9 +32,10 @@ module.exports = (async () => {
   const prova = (k) => Array.from({ length: 2 * Math.min(k + 1, 5) }, (_, i) => ({ encert: i < 2 * k, intents: 1, ajuda: false, errors: [], bona: i < 2 * k, codis: [], nivell: Math.floor(i / 2) + 1 }));
   const answerFor = (w) => ("answer" in w ? { answer: w.answer } : "font" in w ? { score: 0.5, font: w.font } : "nivell" in w ? { preguntes: prova(w.nivell.min), nivell: w.nivell.min } : "score" in w ? { score: w.score.min } : { codes: { [w.code]: 2 } });
   function sessio(model, day) {
-    const ctx = { day, temes };
+    const ctx = { day, temes, R };
     let m = C.inicia(D, model, ctx);
     for (let k = 0; k < 80; k++) {
+      const D = (m.convo && DS[m.convo.dialog]) || DS[Object.keys(DS)[0]];
       // every state the engine makes passes the rich code's strict check (so a code can be made at any moment)
       if (!modelValid({ ...nouModel(), ...m })) throw new Error(`un model de l'engine no passa modelValid (${day}, pas ${k})`);
       const it = C.torn(D, R, m);

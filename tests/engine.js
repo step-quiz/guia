@@ -15,7 +15,9 @@ module.exports = (async () => {
   const { estat, fiable } = await load("mastery.js");
   const { tempsActiu } = await load("temps.js");
   const C = await load("conversation.js");
-  const D = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "dialogs", "primer-dia.json"), "utf8"));
+  // The engine's mechanics (matching, «pocs», «Ara no», the series, time…) on the first-day dialog as it was up to page
+  // version 51, frozen in tests/fixtures: since version 52 the real first day is only chapter 0 (tests/primer-dia.mjs)
+  const D = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "fixtures", "primer-dia-v51.json"), "utf8"));
   const R = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8")).resources.map((r) => [r.id, r]));
   const temes = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes.map((t) => [t.id, t]));
   const ctx = { day: "2026-12-10", temes };
@@ -141,6 +143,8 @@ module.exports = (async () => {
   check("el pla del capítol (pas 4b): el nivell que toca, «Mira com es resol», el pas següent i el temps", () => {
     const T = { day: "2026-12-10", temes, R, pausaConversa: 3 };
     const m0 = ambTemporada(T); // nivell inicial 2: toca el 3 (la x als dos costats)
+    // the algebraic language already mastered: since version 52 it would take the day's last set (D2, tests/capitols.mjs)
+    m0.skills = { ...m0.skills, "alg.traduir": { st: "mastered", hyp: null, self: null, ev: [], errs: {} } };
     const dia = { ...T, day: "2026-12-11" };
     const comenca = (m, minuts) => C.tria(DC, C.tria(DC, C.inicia(DC, m, dia), 0, dia), [15, 30, 45].indexOf(minuts), dia);
     let m = comenca(m0, 30);
@@ -174,7 +178,8 @@ module.exports = (async () => {
     q = C.retorn(DC, R, C.obre(DC, R, q, "T"), tandaDe(5, 5), dia);
     assert.strictEqual(C.tria(DC, q, 0, dia).convo.node, "tancament", "15 minuts: una tanda");
     // el nivell 5 dominat a mitges: a partir del 5, el full de repàs en sessions de 30 o més, un cop per temporada
-    const alt = { ...be, temporada: { ...be.temporada, nivellInicial: 4 } };
+    // (the problems with the student's yes since version 52, D3: answered the day before)
+    const alt = { ...be, temporada: { ...be.temporada, nivellInicial: 4, preguntats: { 6: { r: "si", day: "2026-12-10" } } } };
     let r = comenca(alt, 45);
     assert.strictEqual(C.torn(DC, R, r).resource, "op.resolucio.equacions4");
     r = C.retorn(DC, R, C.obre(DC, R, r, "T"), { answer: "no" }, dia);
@@ -192,7 +197,8 @@ module.exports = (async () => {
     const m0 = ambTemporada(T); // nivell inicial 2, 9 capítols
     const dia = { ...T, day: "2027-01-20" };
     const fets = (k) => Array.from({ length: k }, (_, i) => ({ day: `2027-01-${String(10 + i).padStart(2, "0")}`, minuts: 20, talls: 0 }));
-    const amb = (k) => ({ ...m0, temporada: { ...m0.temporada, fets: fets(k) } });
+    // the priority (D2, version 52) answered the day before: not asked today
+    const amb = (k) => ({ ...m0, temporada: { ...m0.temporada, fets: fets(k), prioritat: { r: "tema", day: "2027-01-19" } } });
     const comenca = (m, minuts) => C.tria(DC, C.tria(DC, C.inicia(DC, m, dia), 0, dia), [15, 30, 45].indexOf(minuts), dia);
     assert.strictEqual(comenca(amb(7), 30).convo.node, "veure", "el capítol 8 de 9: encara no");
     let m = comenca(amb(8), 30);

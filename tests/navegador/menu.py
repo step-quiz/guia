@@ -1,6 +1,7 @@
 """The menu (page version 50, David 2026-12-13): ☰ left of «Mates PRO» folds and unfolds everything (no «Menú»
 button, no day icon); «Dades» with «Carregar un codi»; «Sèries» is an on/off switch; Color and Avatar one at a time;
-Escape; an item of «Dades» folds the menu; a click anywhere outside folds it too, and still does what it was for."""
+Escape; an item of «Dades» folds the menu; a click anywhere outside folds it too, and still does what it was for.
+Page version 52: no «Els meus èxits»; «Sessions de la temporada» 6/9/12 under «Dades», off before the level test."""
 import json, os
 os.makedirs(os.environ.get("CAPTURES", "/tmp/guia-captures/"), exist_ok=True)
 from playwright.sync_api import sync_playwright
@@ -19,8 +20,12 @@ with sync_playwright() as p:
     ok("cap «Ja he parlat…» a la conversa", pg.locator("#torn [data-acc=tincCodi]").count() == 0)
     pg.click("[data-acc=menu]")
     ok("☰ desplega els dos grups", vis("#menu") and pg.text_content("#g-feina") == "Dades" and pg.text_content("#g-aparenca") == "Aparença")
-    ok("les opcions", [t.strip() for t in pg.locator("#menu .fila > button").all_text_contents()] == ["Els meus èxits", "El meu codi", "Carregar un codi", "Començar de nou", "Color", "✦Avatar", "Sèries"],
+    ok("les opcions", [t.strip() for t in pg.locator("#menu .fila > button").all_text_contents()] == ["El meu codi", "Carregar un codi", "Començar de nou", "Color", "✦Avatar", "Sèries"],
        str([t.strip() for t in pg.locator("#menu .fila > button").all_text_contents()]))
+    ses = pg.locator("#menu [data-acc=sessions]")
+    ok("«Sessions de la temporada»: 6, 9, 12, apagades abans de la prova", pg.text_content("#g-sessions") == "Sessions de la temporada"
+       and ses.all_text_contents() == ["6", "9", "12"] and all(ses.nth(i).is_disabled() for i in range(3)), str(ses.all_text_contents()))
+    ok("cap «Els meus èxits» al menú", pg.locator("#menu [data-acc=exits]").count() == 0)
     sw = "[data-acc=series]"
     ok("«Sèries» és un interruptor, encès", pg.get_attribute(sw, "role") == "switch" and pg.get_attribute(sw, "aria-checked") == "true")
     pg.locator("#menu").screenshot(path=SH + "menu-obert.png")
@@ -47,8 +52,19 @@ with sync_playwright() as p:
     ok("un clic en blanc també el plega", not vis("#menu"))
     pg.click("[data-acc=menu]"); pg.click("footer [data-acc=carregaCodi]"); pg.wait_for_selector("#entrada")
     ok("«Carregar un codi» obre el camp i plega el menú", not vis("#menu") and pg.evaluate("document.activeElement.id") == "entrada")
-    pg.click("[data-acc=menu]"); pg.click("footer [data-acc=exits]"); pg.wait_for_selector(".ex")
-    ok("«Els meus èxits» obre la finestra i plega el menú", not vis("#menu"))
+    # a season under way (the first day handed over to chapter 1): 6 by default; 9 changes it; never below the chapters done
+    pg.evaluate("""() => { const m = JSON.parse(localStorage.getItem('guia:v1'));
+      m.temporada = { n: 1, tema: 'equacions', inici: '2026-12-01', zero: { day: '2026-12-01' }, capitols: 6, nivellInicial: 2,
+        nivellFinal: null, maxim: 6, fets: Array.from({ length: 7 }, (_, i) => ({ day: '2026-12-0' + (i + 2), minuts: 20, talls: 0 })) };
+      localStorage.setItem('guia:v1', JSON.stringify(m)); }""")
+    pg.reload(); pg.wait_for_selector("#missatge"); pg.click("[data-acc=menu]"); pg.wait_for_timeout(50)
+    ok("amb 7 capítols fets: el 6 apagat, el 9 i el 12 no", ses.nth(0).is_disabled() and not ses.nth(1).is_disabled() and not ses.nth(2).is_disabled())
+    ok("el 6, marcat", ses.nth(0).get_attribute("aria-pressed") == "true")
+    pg.locator("#menu").screenshot(path=SH + "menu-sessions.png")
+    ses.nth(1).click(); pg.wait_for_timeout(80)
+    ok("9: desat, marcat, i el menú es queda obert", json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))["temporada"]["capitols"] == 9
+       and ses.nth(1).get_attribute("aria-pressed") == "true" and ses.nth(0).get_attribute("aria-pressed") == "false" and vis("#menu"))
+    pg.click("[data-acc=menu]")
     pg.set_viewport_size({"width": 380, "height": 800}); pg.wait_for_timeout(100); pg.click("[data-acc=menu]")
     box = pg.locator("#menu").bounding_box()
     ok("al mòbil, el menú baixa des de dalt", box is not None and box["y"] < 200, str(box))

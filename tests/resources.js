@@ -38,7 +38,9 @@ for (const r of R) {
   if ("minim" in r && !(r.returns && Number.isInteger(r.minim) && r.minim >= 1 && r.minim <= 20)) fail("«minim» must be 1–20, and only on a resource that returns");
   if (typeof r.verified !== "string" || !r.verified.trim()) fail("say in «verified» what was checked in the sibling's code");
   // the label the chapters' plan shows (page version 32): «uns N minuts» = minutes, as in the dialogs
-  if ("label" in r && !(typeof r.label === "string" && new RegExp(`uns ${r.minutes} minuts`).test(r.label))) fail(`the label must say «uns ${r.minutes} minuts»`);
+  // (the level test, role measure, says no length since page version 52: «Situació actual», David)
+  if (r.id.endsWith(".prova")) { if ("label" in r && /\d/.test(r.label)) fail("the level test's label says no number"); }
+  else if ("label" in r && !(typeof r.label === "string" && new RegExp(`uns ${r.minutes} minuts`).test(r.label))) fail(`the label must say «uns ${r.minutes} minuts»`);
   // what its result must say it is (`act`, audit v39 D3; js/io/retorn.js, accepta): the page of operacions, the
   // «full<N>.<bloc>» of repas, as each sibling sends it (ARCHITECTURE §7)
   if (r.returns) {

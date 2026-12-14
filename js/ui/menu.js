@@ -2,14 +2,30 @@
  * js/ui/menu.js — the menu: «Color», «Avatar», the «Sèries» switch (☰ in the header since page version 50).
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
-import { T } from "../voice/templates.ca.js?v=51";
-import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=51";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=51";
+import { T } from "../voice/templates.ca.js?v=52";
+import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=52";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=52";
 
 let vocab = () => null;
-export const connecta = (f) => {
+let temporada = () => null;
+export const connecta = (f, g) => {
   vocab = f;
+  if (g) temporada = g;
 };
+
+/**
+ * «Sessions de la temporada» (page version 52, David's S1): the season's length, 6 by default; 6, 9 or 12, never
+ * fewer than the chapters already done. Before chapter 0's test there is nothing to choose.
+ */
+export const SESSIONS = [6, 9, 12];
+export function pintaSessions() {
+  const t = temporada();
+  for (const b of document.querySelectorAll("[data-acc=sessions]")) {
+    const n = SESSIONS[Number(b.dataset.i)];
+    b.setAttribute("aria-pressed", String(!!(t && t.capitols === n)));
+    b.disabled = !t || !t.capitols || n < t.fets.length;
+  }
+}
 
 export const VOCABS = ["serie", "simple"];
 /** «Sèries» (page version 50): a switch, on for the series' words (temporada, capítol), off for the plain ones. */
@@ -62,6 +78,7 @@ export function desplega(quin) {
 }
 export function obreMenu() {
   pintaSeries();
+  pintaSessions();
   document.getElementById("menu").hidden = false;
   document.querySelector(".peu").classList.add("obert");
   document.querySelector("[data-acc=menu]").setAttribute("aria-expanded", "true");

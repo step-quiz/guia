@@ -18,7 +18,7 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=51";
+import { bona } from "./retorn.js?v=52";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -236,6 +236,16 @@ function temporadaBona(t) {
     opc(t.comprovats, (x) => llistaDe(x, esEnter, 20)) &&
     opc(t.baixats, (x) => llistaDe(x, esEnter, 20)) &&
     opc(t.tria, (x) => esObj(x) && esDia(x.day) && ["repas", "nou", "igual"].includes(x.r)) && // C8, page version 49
+    // page version 52: which goes first (D2), and the answers to a level that asks (D3)
+    opc(t.prioritat, (x) => esObj(x) && esDia(x.day) && ["tema", "acompanya"].includes(x.r)) &&
+    opc(
+      t.preguntats,
+      (x) =>
+        esObj(x) &&
+        Object.entries(x).every(
+          ([k, v]) => /^\d{1,2}$/.test(k) && esObj(v) && esDia(v.day) && ["si", "no"].includes(v.r)
+        )
+    ) &&
     opc(
       t.desviacio,
       (d) =>
@@ -282,7 +292,11 @@ export function modelValid(m) {
     // today's session is read as one more session (the analyser): the same checks
     opc(
       m.avui,
-      (a) => sessioBona(a) && opc(a.usats, esNum) && opc(a.repetides, (x) => llistaDe(x, (y) => cadena(y, 60), 200))
+      (a) =>
+        sessioBona(a) &&
+        opc(a.usats, esNum) &&
+        opc(a.desDe, esEnter) &&
+        opc(a.repetides, (x) => llistaDe(x, (y) => cadena(y, 60), 200))
     )
   );
 }
