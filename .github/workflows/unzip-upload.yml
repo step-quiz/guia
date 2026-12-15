@@ -84,10 +84,12 @@ jobs:
       - name: Executa les proves
         id: proves
         continue-on-error: true
+        env:
+          CAPITOLS_RAPID: "1"
         run: |
           node --version
           node tests/run-all.js
-
+          
       - name: Si les proves han fallat, no es desa res del ZIP
         if: steps.proves.outcome == 'failure'
         run: |
