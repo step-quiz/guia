@@ -32,14 +32,23 @@ export const PERSONES = {
     seg: 12,
     dies: [1, 3, 5],
     assist: 0.9,
-    minuts: [[15, 0.6], [30, 0.4]],
+    minuts: [
+      [15, 0.6],
+      [30, 0.4],
+    ],
     triaDia: [[1, 1]], // «Un pas nou»
     prioritat: [[0, 1]],
     problemes: [[0, 1]], // «Sí»
     persisteix: 0.9,
     unaMes: 0,
     // the close: «Necessito uns altres reptes» when everything went well
-    tanca: (avg) => (avg >= 0.8 ? [[3, 0.5], [0, 0.5]] : [[1, 1]]),
+    tanca: (avg) =>
+      avg >= 0.8
+        ? [
+            [3, 0.5],
+            [0, 0.5],
+          ]
+        : [[1, 1]],
   },
   "Aran-2": {
     resum: "Ho ha oblidat, però ho sabia fer: es posa al dia de pressa.",
@@ -52,13 +61,25 @@ export const PERSONES = {
     seg: 18,
     dies: [1, 3, 5],
     assist: 0.85,
-    minuts: [[15, 0.5], [30, 0.5]],
-    triaDia: [[1, 0.6], [2, 0.4]],
+    minuts: [
+      [15, 0.5],
+      [30, 0.5],
+    ],
+    triaDia: [
+      [1, 0.6],
+      [2, 0.4],
+    ],
     prioritat: [[0, 1]],
     problemes: [[0, 1]],
     persisteix: 0.8,
     unaMes: 0,
-    tanca: (avg) => (avg >= 0.8 ? [[0, 0.7], [3, 0.3]] : [[1, 1]]),
+    tanca: (avg) =>
+      avg >= 0.8
+        ? [
+            [0, 0.7],
+            [3, 0.3],
+          ]
+        : [[1, 1]],
   },
   "Aran-3": {
     resum: "Insegur amb la manipulació algebraica, però ho va estudiar i és molt treballador.",
@@ -71,14 +92,26 @@ export const PERSONES = {
     seg: 30,
     dies: [1, 2, 3, 4, 5],
     assist: 0.95,
-    minuts: [[30, 0.6], [45, 0.4]],
+    minuts: [
+      [30, 0.6],
+      [45, 0.4],
+    ],
     triaDia: [[0, 1]], // «Un repàs»: insecure
     prioritat: [[0, 1]],
-    problemes: [[0, 0.7], [1, 0.3]],
+    problemes: [
+      [0, 0.7],
+      [1, 0.3],
+    ],
     persisteix: 1,
     unaMes: 0.3, // «Vull fer la següent sessió, avui»
     // underconfident: even after a good day, «m'he bloquejat» or «massa difícil»
-    tanca: (avg) => (avg >= 0.8 ? [[1, 0.6], [2, 0.4]] : [[2, 1]]),
+    tanca: (avg) =>
+      avg >= 0.8
+        ? [
+            [1, 0.6],
+            [2, 0.4],
+          ]
+        : [[2, 1]],
   },
   "Aran-4": {
     resum: "Poca base manipulativa: s'equivoca una i altra vegada i li costa consolidar.",
@@ -91,13 +124,27 @@ export const PERSONES = {
     seg: 40,
     dies: [1, 3, 5],
     assist: 0.85,
-    minuts: [[15, 0.7], [30, 0.3]],
-    triaDia: [[0, 0.5], [2, 0.5]],
+    minuts: [
+      [15, 0.7],
+      [30, 0.3],
+    ],
+    triaDia: [
+      [0, 0.5],
+      [2, 0.5],
+    ],
     prioritat: [[0, 1]],
     problemes: [[1, 1]],
     persisteix: 0.7,
     unaMes: 0,
-    tanca: (avg) => (avg >= 0.8 ? [[0, 1]] : avg >= 0.5 ? [[1, 1]] : [[2, 0.7], [1, 0.3]]),
+    tanca: (avg) =>
+      avg >= 0.8
+        ? [[0, 1]]
+        : avg >= 0.5
+          ? [[1, 1]]
+          : [
+              [2, 0.7],
+              [1, 0.3],
+            ],
     // integers really hold the equations back
     depen: { ENT: ["L1", "L2", "L3"] },
   },
@@ -115,8 +162,14 @@ export const PERSONES = {
     setmanaFora: 0.35,
     minuts: [[15, 1]],
     triaDia: [[2, 1]],
-    prioritat: [[0, 0.5], [1, 0.5]],
-    problemes: [[0, 0.5], [1, 0.5]],
+    prioritat: [
+      [0, 0.5],
+      [1, 0.5],
+    ],
+    problemes: [
+      [0, 0.5],
+      [1, 0.5],
+    ],
     persisteix: 0.2,
     unaMes: 0,
     tanca: () => [[0, 1]], // «M'ha anat bé, la veritat», always: the fastest click

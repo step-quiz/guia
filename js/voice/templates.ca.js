@@ -111,6 +111,9 @@ export const T = {
   esperaAviat: "Si la tanques sense prémer «Torna a la Maryam», d'aquí a uns minuts podràs dir-me com t'ha anat.",
   esperaProva: "Si l'has tancada, torna-la a obrir: la necessito per saber per on començar.",
   // the end screen, while a season is under way: «Necessito uns altres reptes» (it left the weekly close)
+  // the end screen (audit E4): the code to the teacher, and a student stuck
+  recordaCodi: "Fa dies que no copies el teu codi. Copia'l i envia'l a {docent}.",
+  encallat: "Fa uns quants dies que les tandes et costen. Explica-ho a {docent}: t'ajudarà.",
   repteDemana: "Necessito uns altres reptes, perquè aquests són massa fàcils per a mi",
   repteFet: "D'acord: la propera sessió farem un pas més difícil.",
   repteNo: "Ho tinc apuntat. Abans de pujar, cal que avui t'hagi sortit bé una tanda d'aquest pas.",
@@ -149,8 +152,7 @@ export const T = {
   // Coming back
   holaDeNou: "Hola de nou!",
   quedat: "L'últim dia vam quedar que la propera sessió treballaríem {dema}.",
-  aprenent:
-    "Avui comencem una temporada nova.",
+  aprenent: "Avui comencem una temporada nova.",
   comencem: "D'acord, comencem",
 
   // Starting again

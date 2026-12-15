@@ -142,7 +142,8 @@
           }
         }
       ],
-      "sensAraNo": true
+      "sensAraNo": true,
+      "siJaSap": "seguim"
     },
     "seguim": {
       "type": "say",

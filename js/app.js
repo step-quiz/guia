@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=61";
-import * as C from "./engine/conversation.js?v=61";
-import { creaStore } from "./io/store.js?v=61";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=61";
-import { token } from "./io/launch.js?v=61";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=61";
-import * as P from "./pestanyes.js?v=61";
-import { ANAT, prepara, simula, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=61";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=61";
-import { vistaHTML } from "./ui/screen.js?v=61";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=61";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=61";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=62";
+import * as C from "./engine/conversation.js?v=62";
+import { creaStore } from "./io/store.js?v=62";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=62";
+import { token } from "./io/launch.js?v=62";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=62";
+import * as P from "./pestanyes.js?v=62";
+import { ANAT, prepara, simula, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=62";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=62";
+import { vistaHTML } from "./ui/screen.js?v=62";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=62";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=62";
 import {
   LS,
   VOCABS,
@@ -38,15 +38,15 @@ import {
   pintaSessions,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=61";
-import { pintaProgres } from "./ui/progres.js?v=61";
-import { imant, vigila } from "./ui/imant.js?v=61";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=61";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=61";
-import { festa } from "./ui/festa.js?v=61";
-import { T } from "./voice/templates.ca.js?v=61";
-import { omple } from "./voice/narrator.js?v=61";
-import { BETA, VERSIO } from "./versio.js?v=61";
+} from "./ui/menu.js?v=62";
+import { pintaProgres } from "./ui/progres.js?v=62";
+import { imant, vigila } from "./ui/imant.js?v=62";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=62";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=62";
+import { festa } from "./ui/festa.js?v=62";
+import { T } from "./voice/templates.ca.js?v=62";
+import { omple } from "./voice/narrator.js?v=62";
+import { BETA, VERSIO } from "./versio.js?v=62";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -55,7 +55,7 @@ const PROVA = location.hash === "#prova" || new URLSearchParams(location.search)
 // ---- The state of this tab: everything that changes, in one place ----
 // The content (content/*.json), set once when the page loads.
 let D; // the dialog of the conversation on screen (sinc: model.convo.dialog)
-let DS = {}; // the dialogs by id: primer-dia (first day, chapter 0) and capitol (the chapters)
+let DS = {}; // the dialogs by id: primer-dia (first day, chapter 0), capitol (the chapters), manteniment («tema acabat»)
 let R; // the resources by id (content/resources.json)
 let idx; // the siblings' error tags → Maryam's codes (js/io/retorn.js index)
 let temes = new Map(); // content/temes.json: id → topic, for the season's effects (js/engine/temporada.js)
@@ -96,6 +96,22 @@ const progres = () => pintaProgres({ model, R, pausaConversa, avui: avui(), pass
 function sinc() {
   if (model && model.convo && DS[model.convo.dialog]) D = DS[model.convo.dialog];
 }
+/** This browser's own small notes (the code's reminders): never in the model, never in the code; quiet if refused. */
+function llegeixLS(k) {
+  try {
+    return JSON.parse(window.localStorage.getItem(k));
+  } catch {
+    return null;
+  }
+}
+function desaLS(k, v) {
+  try {
+    window.localStorage.setItem(k, JSON.stringify(v));
+  } catch {
+    /* no storage: no reminders */
+  }
+}
+
 /** A new session: the dialog that fits it (C.triaDialeg), then its start. */
 const nova = (m) => {
   D = C.triaDialeg(DS, m, avui());
@@ -245,8 +261,21 @@ function vistaDe() {
     enrere: hist.length > 0,
     celebrat,
     testimoni: () => (tk = tk || token()),
+    copiat: llegeixLS("guia:copiat"),
+    recordat: llegeixLS("guia:recordat"),
   });
   if (v.oferta) ofereix(v.oferta);
+  // a reminder to send the code (audit E4): noted once, for the session it is shown in
+  if (v.recorda) {
+    const r = llegeixLS("guia:recordat");
+    if (!(r && r.sessio === v.recorda.sessio))
+      desaLS("guia:recordat", {
+        des: v.recorda.des,
+        sessio: v.recorda.sessio,
+        darrer: Date.now(),
+        k: r && r.des === v.recorda.des ? (r.k || 0) + 1 : 1,
+      });
+  }
   return v;
 }
 
@@ -297,9 +326,12 @@ function pinta(v, { focus = true } = {}) {
   if (v.tipus === "final" || v.tipus === "codi") ompleCodi(v);
   // the answers of «Com t'ha anat?» come a few minutes after the activity was opened
   if (v.tipus === "espera" && v.aviat)
-    setTimeout(() => {
-      if (vista === v) pinta(actual(), { focus: false });
-    }, Math.max(0, v.aviat - Date.now()) + 500);
+    setTimeout(
+      () => {
+        if (vista === v) pinta(actual(), { focus: false });
+      },
+      Math.max(0, v.aviat - Date.now()) + 500
+    );
   progres();
   if (v.festa && celebrat !== v.festa) {
     // the chapter's little animation, over the top of Maryam's column; nothing can be clicked on it
@@ -394,8 +426,7 @@ const ACCIONS = {
     return "deixa";
   },
   // «Necessito uns altres reptes» on the end screen: the same rule as it had at the close (temporada.repte)
-  repte: () =>
-    pas((m) => demanaRepte(m, m.temporada && temes.get(m.temporada.tema), m.avui.day)),
+  repte: () => pas((m) => demanaRepte(m, m.temporada && temes.get(m.temporada.tema), m.avui.day)),
   reobre: () => "deixa",
   // everything read inside the step, so that a failure there is `pas`'s notice, not a blank screen
   anat: (i) =>
@@ -507,6 +538,7 @@ const ACCIONS = {
       navigator.clipboard.writeText(valor).then(() => {
         boto.textContent = T.copiat;
         boto.classList.add("copiat");
+        desaLS("guia:copiat", Date.now()); // the reminders count from here (vistes.recordaCodi)
         estat.textContent = "";
       }, mal);
     } catch {
@@ -669,9 +701,10 @@ export async function arrenca() {
   });
   document.documentElement.setAttribute("data-fase", "dades");
   try {
-    const [dlg, dcap, res, er, tm, calendari] = await Promise.all([
+    const [dlg, dcap, dman, res, er, tm, calendari] = await Promise.all([
       json("content/dialogs/primer-dia.json"),
       json("content/dialogs/capitol.json"),
+      json("content/dialogs/manteniment.json"),
       json("content/resources.json"),
       json("content/errors.json"),
       json("content/temes.json"),
@@ -682,7 +715,7 @@ export async function arrenca() {
     errs = er.errors;
     pausaConversa = res.pausaConversa;
     D = dlg;
-    DS = { [dlg.id]: dlg, [dcap.id]: dcap };
+    DS = { [dlg.id]: dlg, [dcap.id]: dcap, [dman.id]: dman };
     R = new Map(res.resources.map((r) => [r.id, r]));
     idx = index(er.errors);
   } catch (e) {

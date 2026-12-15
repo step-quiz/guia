@@ -85,8 +85,8 @@ def fes_prova(pg, nivell):
         pg.wait_for_timeout(300)
         return
     tk = href.split("guia=")[1][:8]
-    n = 2 * min(nivell + 1, 5)
-    preg = [{"encert": i < 2 * nivell, "intents": 1 if i < 2 * nivell else 5, "ajuda": False, "segons": 20, "errors": [], "nivell": i // 2 + 1} for i in range(n)]
+    n = 3 * min(nivell + 1, 5)  # 3 questions per level since page version 62 (audit E2)
+    preg = [{"encert": i < 3 * nivell, "intents": 1 if i < 3 * nivell else 5, "ajuda": False, "segons": 20, "errors": [], "nivell": i // 3 + 1} for i in range(n)]
     dades = {"tk": tk, "act": "equacions", "durada": 120, "visible": 110, "pauses": [], "preguntes": preg}
     pg.goto("about:blank")  # a new load, as when step-quiz.net brings the result back
     pg.goto(BASE + "#r1.operacions." + base64.urlsafe_b64encode(json.dumps(dades).encode()).decode().rstrip("="))
@@ -114,7 +114,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 61")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 62")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem"); tria(pg, "4t d'ESO")
     ok("professor o professora (versió 49)", "un professor o una professora" in text(pg), text(pg)[:80])

@@ -13,10 +13,10 @@
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=61";
-import { T } from "../voice/templates.ca.js?v=61";
-import { ESTETIQUES } from "./estetiques.js?v=61";
-import { TIPUS } from "../engine/exits.js?v=61";
+import { esc, html, omple } from "../voice/narrator.js?v=62";
+import { T } from "../voice/templates.ca.js?v=62";
+import { ESTETIQUES } from "./estetiques.js?v=62";
+import { TIPUS } from "../engine/exits.js?v=62";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -144,6 +144,8 @@ export function vistaHTML(v) {
         missatge(html(v.text)) +
         codi(true) +
         `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>` +
+        (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { docent: v.recorda.docent })}</p>` : "") +
+        (v.encallat ? `<p class="nota">${tx("encallat", { docent: v.encallat })}</p>` : "") +
         (v.repte === "pot"
           ? `<div class="opcions">${boto("repte", tx("repteDemana"), { cls: "apart" })}</div>`
           : v.repte

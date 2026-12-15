@@ -3,6 +3,36 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 62 (2026-12-15) — audit «Maryam i els cinc Aran», phase 1, second block
+
+David's decisions of 2026-12-14 (`docs/FASE2-GENER.md` §2). Goes with `OPERACIONS-v62.zip` (the level test, 3 a
+level) and the regenerated `tests/contracte-guia.json` copied into it. New student texts await David's review
+(HANDOUT §0).
+- **B1 «tema acabat»** Once every level of the topic is mastered (`temporada.totDominat`), the season closes with its
+  own texts (`capitol` `final.dominat`, `acabada.dominat`), `model.acabat = { tema, day }` is set, `dema` is
+  `DEMA_ACABAT`, and no new season opens by itself: `conversation.triaDialeg` gives the new dialog
+  `content/dialogs/manteniment.json` while there is no season and `acabat` is set. A maintenance visit: the spaced
+  review that is due (`PASSOS.mRepas`), then a repas problems worksheet once every `DIES_PROBLEMES` (7) days
+  (`PASSOS.mProblemes`); nothing due → «Per avui ja està…». A review or worksheet that goes badly clears `acabat`
+  (effect `acabat: false`), so the next visit starts a season again. `planifica` accepts these two steps with no
+  season. The analyser's «Avís» column says «tema acabat».
+- **E2 the level test: once, longer, only evidence counts.** (1) A new season does not repeat the test when the levels
+  are already known: `primer-dia` `actZero` has `siJaSap: "seguim"`, taken by `ves` when `temporada.jaSap` (the zero
+  comes from `nivellConegut`). (2) Levels only assumed by the test (≤ `nivellPartida`, never shown by a set) are
+  checked with a short review when nothing else is due (`repasPendent` → `{ suposat: true, retard: -1 }`); a `gap`
+  there brings the level down (`temporada.baixa`). `triaToca` ignores them. (3) «Ara ja resols…» (`novetats`) names
+  only mastered levels. (4) 3 questions a level, 15 in all: `PER_NIVELL_PROVA` 3, `op.equacions.prova`
+  `totaloperations=15`, 10 minutes; operacions `PER_NIVELL` 3, and its `config.js` allows 15 questions with
+  `?prova=nivell` only (its maximum was 10, so the 15-question test of 2026-12-13 had been cut to 10).
+- **E4 the teacher in the loop.** `localStorage` `guia:copiat` (last «Copia el codi») and `guia:recordat`;
+  `vistes.recordaCodi`: a reminder on the end screen (`T.recordaCodi`) after 7 days without copying, then 5 days
+  later, then every 3 days until copied. `temporada.encallat` (`SESSIONS_ENCALLAT` 4 sessions without a set
+  ≥ 80 %): the end screen says `T.encallat`; the analyser's «Avís» column lists «encallat» and «codi de fa N dies».
+- Tests: new `tests/acabat.mjs` (7 groups: B1, E2, E4); the level-test helpers of `temporada.mjs`, `vistes.mjs`,
+  `primer-dia.mjs`, `engine.js`, `io.js`, `retorn.js`, `capitols.mjs` and `navegador/escenaris.py` at 3 a level;
+  `capitols.mjs` `CAPITOLS_RAPID=1` skips the long walk. `node tests/run-all.js` green; browser `escenaris.py` 99/99,
+  `capitols.py` 57/57, `paraules.py` 7/7, `menu.py` green. Prettier run on the whole repo.
+
 ## Version 61 (2026-12-14) — audit «Maryam i els cinc Aran», phase 1, first block
 
 Strategy + pedagogy audit of version 60 with five simulated student personas (review artifact «Maryam i els cinc

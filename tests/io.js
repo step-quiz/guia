@@ -29,7 +29,7 @@ module.exports = (async () => {
   const rnd = (n) => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed % n; };
   // the level test (chapter 0): two questions per level, all well done up to the level, then a level not passed
   // (each question as js/io/retorn.js leaves it: what the sibling sent, plus bona and codis)
-  const prova = (k) => Array.from({ length: 2 * Math.min(k + 1, 5) }, (_, i) => ({ encert: i < 2 * k, intents: 1, ajuda: false, errors: [], bona: i < 2 * k, codis: [], nivell: Math.floor(i / 2) + 1 }));
+  const prova = (k) => Array.from({ length: 3 * Math.min(k + 1, 5) }, (_, i) => ({ encert: i < 3 * k, intents: 1, ajuda: false, errors: [], bona: i < 3 * k, codis: [], nivell: Math.floor(i / 3) + 1 }));
   const answerFor = (w) => ("answer" in w ? { answer: w.answer } : "font" in w ? { score: 0.5, font: w.font } : "nivell" in w ? { preguntes: prova(w.nivell.min), nivell: w.nivell.min } : "score" in w ? { score: w.score.min } : { codes: { [w.code]: 2 } });
   function sessio(model, day) {
     const ctx = { day, temes, R, dialegs: DS };

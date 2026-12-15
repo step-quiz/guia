@@ -518,8 +518,7 @@ option's `simple` (its text in the plain vocabulary); `"{capitols}"` (the recomm
 `effects.temporada`: `{ comenca: topic }` (a season already under way is closed as `no-acabada` first),
 `{ zero: level }`, `{ durada: 6 | 9 | 12 }` (ctx.temes carries content/temes.json). **Chapter 0 is measured since
 version 27**: the activity `actZero` opens step-quiz.net's level test (`op.equacions.prova`,
-`equacions.html?prova=nivell&totaloperations=15&totalsessions=1` since page version 48: 5 levels × 3 equations (2
-before), it stops at the first equation not well done and a level passes with its three well done; operacions
+`equacions.html?prova=nivell&totaloperations=15&maxintents=2&totalsessions=1` since page version 62: 5 levels × 3 equations; operacions' `config.js` allows 15 only with `?prova=nivell`, it stops at the first equation not well done and a level passes with its three well done; operacions
 `js/equacions/prova-nivell.js`, `OPERACIONS_pedagogy.ZIP`; `nivellDeProva` reads both tests; why 3: «Fair placement»
 below), each returned question carries `nivell` (§7.2), and
 `nivellDeProva` (temporada.js) gives the level reached. Its results use two conditions of their own: `{ nivell:

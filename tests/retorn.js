@@ -149,7 +149,7 @@ module.exports = (async () => {
     // the level test of chapter 0 (since version 52 the first day's only activity): 2 equations a level, levels 1–2
     // passed, the second of level 3 wrong after two attempts → «Gràcies! Ja sé per on començar.»
     m = C.obre(D, R, m, "ABCD2345");
-    const ps = [1, 1, 2, 2, 3].map((n) => ({ encert: true, intents: 1, errors: [], nivell: n })).concat([{ encert: false, intents: 2, errors: ["AILLAR_SIGNE"], nivell: 3 }]);
+    const ps = [1, 1, 1, 2, 2, 2, 3].map((n) => ({ encert: true, intents: 1, errors: [], nivell: n })).concat([{ encert: false, intents: 2, errors: ["AILLAR_SIGNE"], nivell: 3 }]);
     const ret = T.llegeix(T.escriu("operacions", { tk: "ABCD2345", act: "equacions", prova: "nivell", durada: 300, visible: 290, pauses: [], preguntes: ps }));
     assert.strictEqual(ret.tk, m.pending.token);
     m = C.retorn(D, R, m, T.tradueix(ret, idx), ctx);

@@ -93,7 +93,10 @@ class Alumne {
     this.zones = { sap: 0, util: 0, dificil: 0 }; // practice questions by what the student could do then
     this.zonesProva = { sap: 0, util: 0, dificil: 0 };
     this.fase = "t1";
-    this.perFase = { t1: { prova: 0, sap: 0, util: 0, dificil: 0 }, despres: { prova: 0, sap: 0, util: 0, dificil: 0 } };
+    this.perFase = {
+      t1: { prova: 0, sap: 0, util: 0, dificil: 0 },
+      despres: { prova: 0, sap: 0, util: 0, dificil: 0 },
+    };
   }
   /** probability of a question well done (first or second attempt, no help) */
   pb(k) {
@@ -126,7 +129,8 @@ class Alumne {
     this.avui.add(k);
     // a skill below that holds the ones above back (Aran-4: integers)
     for (const [base, dalt] of Object.entries(this.P.depen || {}))
-      if (base === k) for (const d of dalt) this.p[d] = Math.min(this.P.sostre[d], this.p[d] + 0.3 * (this.p[k] - abans));
+      if (base === k)
+        for (const d of dalt) this.p[d] = Math.min(this.P.sostre[d], this.p[d] + 0.3 * (this.p[k] - abans));
   }
   /** one question of family k; `atzar`: answered at random */
   pregunta(k, nivell, atzar = false) {
@@ -153,13 +157,28 @@ class Alumne {
       segons = Math.round(this.P.seg * VEL[k] * (intents === 2 ? 1.6 : 1) * (0.7 + 0.6 * U()));
       this.aprèn(k, this.P.lr);
     }
-    return { encert, intents, ajuda: false, segons, errors: [], codis: [], bona: encert && intents <= 2, ...(nivell ? { nivell } : {}) };
+    return {
+      encert,
+      intents,
+      ajuda: false,
+      segons,
+      errors: [],
+      codis: [],
+      bona: encert && intents <= 2,
+      ...(nivell ? { nivell } : {}),
+    };
   }
 }
 
 // --------------------------------------------------------------------------------------------- the session
 const ctxDe = (day, ara) => ({ day, ara, temes, R, pausaConversa: RJ.pausaConversa, dialegs: DS });
-const esFi = (m) => !!(m.convo && DS[m.convo.dialog] && DS[m.convo.dialog].nodes[m.convo.node] && DS[m.convo.dialog].nodes[m.convo.node].type === "end");
+const esFi = (m) =>
+  !!(
+    m.convo &&
+    DS[m.convo.dialog] &&
+    DS[m.convo.dialog].nodes[m.convo.node] &&
+    DS[m.convo.dialog].nodes[m.convo.node].type === "end"
+  );
 const TOKEN = "ABCD2345";
 
 /** what the activity brings back when the student really does it */
@@ -179,7 +198,8 @@ function fesActivitat(al, resource, atzar) {
     }
   } else {
     const n = PREGUNTES(resource);
-    for (let i = 0; i < n; i++) preguntes.push(al.pregunta(Array.isArray(fam) ? fam[i % fam.length] : fam, null, atzar));
+    for (let i = 0; i < n; i++)
+      preguntes.push(al.pregunta(Array.isArray(fam) ? fam[i % fam.length] : fam, null, atzar));
   }
   const s = preguntes.reduce((x, q) => x + q.segons, 0);
   return { font: "web", preguntes, durada: s + 20, visible: s + 15, pauses: [] };
@@ -264,7 +284,15 @@ function visita(st, day, { unaMes = false } = {}) {
   if (!m.convo || esFi(m)) {
     if (m.nSessions > 0 || (m.historial || []).length) {
       const capitol = C.triaDialeg(DS, m, day) === DS.capitol;
-      if (!unaMes) pantalla("benvinguda", "Hola de nou!" + (m.dema ? ` L'últim dia vam quedar que la propera sessió treballaríem ${m.dema}.` : "") + (capitol ? "" : " Encara estic aprenent a preparar les sessions següents. De moment, podem tornar a fer la conversa del primer dia."));
+      if (!unaMes)
+        pantalla(
+          "benvinguda",
+          "Hola de nou!" +
+            (m.dema ? ` L'últim dia vam quedar que la propera sessió treballaríem ${m.dema}.` : "") +
+            (capitol
+              ? ""
+              : " Encara estic aprenent a preparar les sessions següents. De moment, podem tornar a fer la conversa del primer dia.")
+        );
       parlaSeg += 8;
     }
     m = C.inicia(C.triaDialeg(DS, m, day), m, ctx());
@@ -347,13 +375,23 @@ function visita(st, day, { unaMes = false } = {}) {
   reg.minuts = m.avui ? m.avui.minutes : null;
   const s = m.sessions && m.sessions.at(-1);
   reg.minutsActius = s && s.day === day ? s.minutsActius : null;
-  reg.temporada = m.temporada ? { n: m.temporada.n, fets: m.temporada.fets.length, de: m.temporada.capitols, inicial: m.temporada.nivellInicial, corregit: m.temporada.corregit ?? null } : null;
+  reg.temporada = m.temporada
+    ? {
+        n: m.temporada.n,
+        fets: m.temporada.fets.length,
+        de: m.temporada.capitols,
+        inicial: m.temporada.nivellInicial,
+        corregit: m.temporada.corregit ?? null,
+      }
+    : null;
   reg.nivellDespres = m.temporada && m.temporada.capitols ? T.nivellActual(m, EQ) : null;
   // a season that closed in this visit: which of the levels Maryam announced («Ara ja resols …») the student
   // could not really do (well done < 80 %)
   for (const h of (m.historial || []).slice(histAbans)) {
     const noves = (h.novetats || []).map((nom) => EQ.nivells.find((l) => l.nom === nom)).filter(Boolean);
-    reg.tancades = (reg.tancades || []).concat([{ estat: h.estat, novetats: noves.length, falses: noves.filter((l) => al.pb(`L${l.n}`) < 0.8).length }]);
+    reg.tancades = (reg.tancades || []).concat([
+      { estat: h.estat, novetats: noves.length, falses: noves.filter((l) => al.pb(`L${l.n}`) < 0.8).length },
+    ]);
   }
   reg.realDespres = al.nivellReal();
   al.tancaDia();
@@ -387,7 +425,10 @@ export function alumne(nom, llavor) {
   const sessions = [];
   const dies = vies(al);
   for (const d of dies) {
-    st.ara = Math.max(st.ara, Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), 16 + Math.floor(U() * 4), Math.floor(U() * 60)));
+    st.ara = Math.max(
+      st.ara,
+      Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10), 16 + Math.floor(U() * 4), Math.floor(U() * 60))
+    );
     sessions.push(visita(st, d));
     if (al.P.unaMes && esFi(st.m) && U() < al.P.unaMes) sessions.push(visita(st, d, { unaMes: true }));
   }
@@ -413,7 +454,8 @@ function resumAlumne(a) {
   const proves = acts.filter((x) => x.resource === EQ.prova);
   const sets = acts.filter((x) => x.n && !R.get(x.resource).repas && x.resource !== EQ.prova && !x.atzar);
   // the first season
-  const t1 = hist[0] || (a.model.temporada && a.model.temporada.n === 1 ? { ...a.model.temporada, estat: "en curs" } : null);
+  const t1 =
+    hist[0] || (a.model.temporada && a.model.temporada.n === 1 ? { ...a.model.temporada, estat: "en curs" } : null);
   const s1 = ss.filter((s) => s.temporada && s.temporada.n === 1).length + (hist[0] ? 1 : 0); // +1: the closing visit
   const diesT1 = hist[0] ? entre(hist[0].inici, hist[0].fi) : null;
   // praise that rests on nothing measured: «Molt bé! Aquest pas ja et surt.» right after a self-reported return
@@ -483,10 +525,17 @@ function resumAlumne(a) {
     zonesProva: { ...a.al.zonesProva },
     visitesT1: ss.filter((s) => s.fase === "t1").length,
     // a whole season in one visit: the level test of chapter 0 and the final test, the same day
-    bucle: ss.filter((s) => s.pantalles.some((p) => p.clau === "primer-dia:actZero") && s.pantalles.some((p) => p.clau === "capitol:final")).length,
+    bucle: ss.filter(
+      (s) =>
+        s.pantalles.some((p) => p.clau === "primer-dia:actZero") && s.pantalles.some((p) => p.clau === "capitol:final")
+    ).length,
     primerBucle: (() => {
-      const i = ss.findIndex((s) => s.pantalles.some((p) => p.clau === "primer-dia:actZero") && s.pantalles.some((p) => p.clau === "capitol:final"));
-      return i < 0 ? null : Math.round(entre(INICI, ss[i].day) / 7 * 10) / 10;
+      const i = ss.findIndex(
+        (s) =>
+          s.pantalles.some((p) => p.clau === "primer-dia:actZero") &&
+          s.pantalles.some((p) => p.clau === "capitol:final")
+      );
+      return i < 0 ? null : Math.round((entre(INICI, ss[i].day) / 7) * 10) / 10;
     })(),
     novetatsAnunciades: ss.flatMap((s) => s.tancades || []).reduce((x, t) => x + t.novetats, 0),
     novetatsFalses: ss.flatMap((s) => s.tancades || []).reduce((x, t) => x + t.falses, 0),
@@ -500,7 +549,9 @@ function resumAlumne(a) {
       }
       return millor;
     })(),
-    deixemPerVisita: ss.length ? ss.filter((s) => s.pantalles.some((p) => p.clau === "capitol:deixem")).length / ss.length : null,
+    deixemPerVisita: ss.length
+      ? ss.filter((s) => s.pantalles.some((p) => p.clau === "capitol:deixem")).length / ss.length
+      : null,
   };
 }
 
@@ -520,7 +571,8 @@ function graf(llista, fase) {
         arestes[k] = (arestes[k] || 0) + 1;
       }
     }
-  const per = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round((v / Math.max(1, visites)) * 1000) / 1000]));
+  const per = (o) =>
+    Object.fromEntries(Object.entries(o).map(([k, v]) => [k, Math.round((v / Math.max(1, visites)) * 1000) / 1000]));
   return { visites, nodes: per(nodes), arestes: per(arestes) };
 }
 
@@ -543,10 +595,54 @@ function agrega(llista) {
     t1Final: r1(mitjana(num((x) => x.t1 && x.t1.final))),
     t1Novetats: r1(mitjana(num((x) => x.t1 && x.t1.novetats))),
     t1SenseNovetats: r2(prop((x) => x.t1 && x.t1.estat === "acabada" && x.t1.novetats === 0)),
-    t1Visites: { mitjana: r1(mitjana(num((x) => x.t1 && x.t1.visites))), p10: quantil(num((x) => x.t1 && x.t1.visites), 0.1), p90: quantil(num((x) => x.t1 && x.t1.visites), 0.9) },
-    t1Dies: { mitjana: r1(mitjana(num((x) => x.t1 && x.t1.dies))), p10: quantil(num((x) => x.t1 && x.t1.dies), 0.1), p90: quantil(num((x) => x.t1 && x.t1.dies), 0.9) },
+    t1Visites: {
+      mitjana: r1(mitjana(num((x) => x.t1 && x.t1.visites))),
+      p10: quantil(
+        num((x) => x.t1 && x.t1.visites),
+        0.1
+      ),
+      p90: quantil(
+        num((x) => x.t1 && x.t1.visites),
+        0.9
+      ),
+    },
+    t1Dies: {
+      mitjana: r1(mitjana(num((x) => x.t1 && x.t1.dies))),
+      p10: quantil(
+        num((x) => x.t1 && x.t1.dies),
+        0.1
+      ),
+      p90: quantil(
+        num((x) => x.t1 && x.t1.dies),
+        0.9
+      ),
+    },
     ...Object.fromEntries(
-      ["proves", "preguntesProva", "sets", "preguntes", "setsOk", "exemples", "repassos", "desvia", "comprovaMal", "baixa", "deixem", "tallsDirector", "noCompta", "atzar", "rapida", "autoinformes", "lloaSense", "promesaBuida", "aturades", "cursDeNou", "acabadaMissatges", "abandons", "esperaAntiga"].map((k) => [k, r1(mitjana(num((x) => x[k])))])
+      [
+        "proves",
+        "preguntesProva",
+        "sets",
+        "preguntes",
+        "setsOk",
+        "exemples",
+        "repassos",
+        "desvia",
+        "comprovaMal",
+        "baixa",
+        "deixem",
+        "tallsDirector",
+        "noCompta",
+        "atzar",
+        "rapida",
+        "autoinformes",
+        "lloaSense",
+        "promesaBuida",
+        "aturades",
+        "cursDeNou",
+        "acabadaMissatges",
+        "abandons",
+        "esperaAntiga",
+      ].map((k) => [k, r1(mitjana(num((x) => x[k])))])
     ),
     parlaPerVisita: r1(mitjana(num((x) => x.parlaPerVisita))),
     actsPerVisita: r1(mitjana(num((x) => x.actsPerVisita))),
@@ -560,16 +656,37 @@ function agrega(llista) {
     })(),
     preguntesProvaParts: r2(mitjana(num((x) => x.preguntesProva / Math.max(1, x.preguntesProva + x.preguntes)))),
     // where the questions go, pooled over the students: level tests, practice already known, useful, too hard
-    preguntesPerFase: Object.fromEntries(["t1", "despres", "tot"].map((f) => {
-      const t = { prova: 0, sap: 0, util: 0, dificil: 0 };
-      for (const x of llista) for (const k of Object.keys(t)) t[k] += f === "tot" ? x.perFase.t1[k] + x.perFase.despres[k] : x.perFase[f][k];
-      const n = t.prova + t.sap + t.util + t.dificil;
-      return [f, { n: r1(n / llista.length), ...Object.fromEntries(Object.entries(t).map(([k, v]) => [k, n ? r2(v / n) : null])) }];
-    })),
+    preguntesPerFase: Object.fromEntries(
+      ["t1", "despres", "tot"].map((f) => {
+        const t = { prova: 0, sap: 0, util: 0, dificil: 0 };
+        for (const x of llista)
+          for (const k of Object.keys(t))
+            t[k] += f === "tot" ? x.perFase.t1[k] + x.perFase.despres[k] : x.perFase[f][k];
+        const n = t.prova + t.sap + t.util + t.dificil;
+        return [
+          f,
+          {
+            n: r1(n / llista.length),
+            ...Object.fromEntries(Object.entries(t).map(([k, v]) => [k, n ? r2(v / n) : null])),
+          },
+        ];
+      })
+    ),
     visitesT1: r1(mitjana(num((x) => x.visitesT1))),
     bucle: r1(mitjana(num((x) => x.bucle))),
     bucleParts: r2(mitjana(num((x) => x.bucle / Math.max(1, x.visites)))),
-    primerBucle: { mitjana: r1(mitjana(num((x) => x.primerBucle))), p10: quantil(num((x) => x.primerBucle), 0.1), p90: quantil(num((x) => x.primerBucle), 0.9), cap: r2(prop((x) => x.primerBucle === null)) },
+    primerBucle: {
+      mitjana: r1(mitjana(num((x) => x.primerBucle))),
+      p10: quantil(
+        num((x) => x.primerBucle),
+        0.1
+      ),
+      p90: quantil(
+        num((x) => x.primerBucle),
+        0.9
+      ),
+      cap: r2(prop((x) => x.primerBucle === null)),
+    },
     novetatsAnunciades: r1(mitjana(num((x) => x.novetatsAnunciades))),
     novetatsFalses: r1(mitjana(num((x) => x.novetatsFalses))),
     ratxaSenseOk: r1(mitjana(num((x) => x.ratxaSenseOk))),
@@ -592,7 +709,12 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
       for (let i = 0; i < N; i++) {
         const a = alumne(nom, seed * 100000 + i);
         ls.push(resumAlumne(a));
-        crus.push({ sessions: a.sessions.map((s) => ({ fase: s.fase, pantalles: s.pantalles.filter((p) => p.clau).map((p) => ({ clau: p.clau })) })) });
+        crus.push({
+          sessions: a.sessions.map((s) => ({
+            fase: s.fase,
+            pantalles: s.pantalles.filter((p) => p.clau).map((p) => ({ clau: p.clau })),
+          })),
+        });
       }
       out.persones[nom] = agrega(ls);
       out.grafs[nom] = { t1: graf(crus, "t1"), despres: graf(crus, "despres") };
@@ -604,24 +726,46 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     console.log(`# ${nom} — ${PERSONES[nom].resum}  (nivell real al principi: ${a.real0})`);
     for (const s of a.sessions) {
       const cap = s.capitol ? ` · capítol ${s.capitol.estat} ${s.capitol.n}/${s.capitol.de}` : "";
-      const t = s.temporada ? ` · temporada ${s.temporada.n} (inicial ${s.temporada.inicial}${s.temporada.corregit !== null ? ", corregit " + s.temporada.corregit : ""}, ${s.temporada.fets}/${s.temporada.de})` : "";
-      console.log(`\n## ${s.day}${s.unaMes ? " (una altra, el mateix dia)" : ""} · ${s.minuts ?? "?"}' triats · ${r1(s.minutsActius) ?? "?"}' actius${cap}${t} · Maryam: nivell del dia ${s.nivellAbans ?? "-"}→${s.nivellDespres ?? "-"} · real ${s.realAbans}→${s.realDespres}${s.abandona ? " · ABANDONA" : ""}${s.tipus !== "nova" ? " · " + s.tipus : ""}`);
+      const t = s.temporada
+        ? ` · temporada ${s.temporada.n} (inicial ${s.temporada.inicial}${s.temporada.corregit !== null ? ", corregit " + s.temporada.corregit : ""}, ${s.temporada.fets}/${s.temporada.de})`
+        : "";
+      console.log(
+        `\n## ${s.day}${s.unaMes ? " (una altra, el mateix dia)" : ""} · ${s.minuts ?? "?"}' triats · ${r1(s.minutsActius) ?? "?"}' actius${cap}${t} · Maryam: nivell del dia ${s.nivellAbans ?? "-"}→${s.nivellDespres ?? "-"} · real ${s.realAbans}→${s.realDespres}${s.abandona ? " · ABANDONA" : ""}${s.tipus !== "nova" ? " · " + s.tipus : ""}`
+      );
       let ai = 0;
       for (const p of s.pantalles) {
         if (p.tria) console.log(`      → «${p.tria}»`);
         else if (p.t === "activity") {
           const x = s.acts[ai++];
-          const det = !x ? "(no la fa: abandona)" : x.autoinforme ? "AUTOINFORME «Les he fet totes bé» (no l'ha feta)" : x.n ? `${x.bones}/${x.n} ben fetes${x.atzar ? " A L'ATZAR" : ""}` : x.mirat === false ? "tornada sense mirar" : "vist";
+          const det = !x
+            ? "(no la fa: abandona)"
+            : x.autoinforme
+              ? "AUTOINFORME «Les he fet totes bé» (no l'ha feta)"
+              : x.n
+                ? `${x.bones}/${x.n} ben fetes${x.atzar ? " A L'ATZAR" : ""}`
+                : x.mirat === false
+                  ? "tornada sense mirar"
+                  : "vist";
           console.log(`  [${p.clau}] ${p.text.replace(/\\n/g, " ")}  ‹${p.label || p.resource || ""}› ⇒ ${det}`);
-        } else if (p.clau) console.log(`  [${p.clau}] ${String(p.text).replace(/\\n/g, " ").replace(/\\[bum]/g, "")}`);
+        } else if (p.clau)
+          console.log(
+            `  [${p.clau}] ${String(p.text)
+              .replace(/\\n/g, " ")
+              .replace(/\\[bum]/g, "")}`
+          );
       }
     }
-    console.log(`\nFinal: nivell real ${a.al.nivellReal()}; temporades ${JSON.stringify((a.model.historial || []).map((h) => [h.n, h.estat, h.nivellInicial, h.nivellFinal, h.fets]))}`);
+    console.log(
+      `\nFinal: nivell real ${a.al.nivellReal()}; temporades ${JSON.stringify((a.model.historial || []).map((h) => [h.n, h.estat, h.nivellInicial, h.nivellFinal, h.fets]))}`
+    );
   } else if (mode === "tracajson") {
     // one student's visits as data for the review page: each screen (turn, activity with its result, choice)
     const nom = a1 || "Aran-1";
     const a = alumne(nom, Number(a2) || 1);
-    const net = (t) => String(t || "").replace(/\\n/g, " ").replace(/\\[bum]/g, "");
+    const net = (t) =>
+      String(t || "")
+        .replace(/\\n/g, " ")
+        .replace(/\\[bum]/g, "");
     const visites = a.sessions.map((s) => {
       let ai = 0;
       const passos = [];
@@ -630,10 +774,36 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
           if (passos.length) passos[passos.length - 1].tria = p.tria;
         } else if (p.t === "activity") {
           const x = s.acts[ai++];
-          passos.push({ clau: p.clau, text: net(p.text), act: p.label || (x && x.resource) || "", res: !x ? "abandona" : x.autoinforme ? "autoinforme" : x.n ? `${x.bones}/${x.n}${x.atzar ? " a l'atzar" : ""}` : x.mirat === false ? "sense mirar" : "vist" });
+          passos.push({
+            clau: p.clau,
+            text: net(p.text),
+            act: p.label || (x && x.resource) || "",
+            res: !x
+              ? "abandona"
+              : x.autoinforme
+                ? "autoinforme"
+                : x.n
+                  ? `${x.bones}/${x.n}${x.atzar ? " a l'atzar" : ""}`
+                  : x.mirat === false
+                    ? "sense mirar"
+                    : "vist",
+          });
         } else if (p.clau) passos.push({ clau: p.clau, text: net(p.text) });
       }
-      return { dia: s.day, unaMes: s.unaMes, minuts: s.minuts, actius: r1(s.minutsActius), capitol: s.capitol, temporada: s.temporada, nivell: [s.nivellAbans, s.nivellDespres], real: [s.realAbans, s.realDespres], abandona: s.abandona, tipus: s.tipus, fase: s.fase, passos };
+      return {
+        dia: s.day,
+        unaMes: s.unaMes,
+        minuts: s.minuts,
+        actius: r1(s.minutsActius),
+        capitol: s.capitol,
+        temporada: s.temporada,
+        nivell: [s.nivellAbans, s.nivellDespres],
+        real: [s.realAbans, s.realDespres],
+        abandona: s.abandona,
+        tipus: s.tipus,
+        fase: s.fase,
+        passos,
+      };
     });
     console.log(JSON.stringify({ nom, llavor: Number(a2) || 1, real0: a.real0, visites }));
   } else if (mode === "graf") {

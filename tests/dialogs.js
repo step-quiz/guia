@@ -12,7 +12,7 @@ const resources = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", 
 
 const TYPES = new Set(["say", "choose", "self", "activity", "pla", "end"]);
 // a "pla" node (the chapters, page version 32): the plan of js/engine/temporada.js chooses its activity
-const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra", "acompanyaAbans", "acompanyaDespres"]);
+const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra", "acompanyaAbans", "acompanyaDespres", "mRepas", "mProblemes"]);
 const SENSE_TORNADA = new Set(["resolucio", "reveure"]); // «Mira com es resol»: no return, the student says fet/no
 const PURPOSES = new Set(["check", "practice", "review", "explain"]);
 const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
@@ -85,6 +85,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         else if (ks[0] === "tria") { if (!["repas", "nou", "igual"].includes(v.tria)) fail(`${where}: tria must be repas, nou or igual (C8)`); }
         else if (ks[0] === "baixa") { if (typeof v.baixa !== "boolean") fail(`${where}: baixa must be true or false`); }
         else if (ks[0] === "comprova") { if (!["desvia", "be"].includes(v.comprova)) fail(`${where}: comprova must be «desvia» or «be»`); }
+        // page version 62 (audit B1): a maintenance visit found a level no longer mastered: «tema acabat» is over
+        else if (ks[0] === "acabat") { if (v.acabat !== false) fail(`${where}: acabat can only be false`); }
         else fail(`${where}: unknown temporada effect ${ks[0]}`);
       }
       else if (k === "challenge") { if (v !== "up") fail(`${where}: challenge must be "up"`); }

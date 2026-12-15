@@ -179,7 +179,8 @@
             }
           }
         }
-      ]
+      ],
+      "dominat": "Ja domines tots els passos! Et poso {unesComPrimerDia} per acabar."
     },
     "desvia": {
       "type": "pla",
@@ -375,7 +376,8 @@
             "tomorrow": "el tema de la teva temporada nova"
           }
         }
-      ]
+      ],
+      "dominat": "\\bJa domines tot el que tinc {deTema}!\\b\\nA partir d'ara, quan vinguis, farem repassos perquè no se t'oblidi."
     },
     "triaDia": {
       "type": "choose",

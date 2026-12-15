@@ -1,7 +1,7 @@
 # FASE2-GENER.md — the audit «Maryam i els cinc Aran»: what is done, what comes next, what waits for late January
 
 Cold-start briefing for an AI that did not take part (David talks Catalan; every `.md` is English). Written
-2026-12-14 at page version 61. **Self-contained on purpose:** the review artifact below is private to David's
+2026-12-14 at page version 61; updated 2026-12-15 at page version 62. **Self-contained on purpose:** the review artifact below is private to David's
 claude.ai account; if you cannot open it, everything you need is in this file. The code is ground truth.
 
 ## 0. Where things stand
@@ -11,8 +11,8 @@ claude.ai account; if you cannot open it, everything you need is in this file. T
 | Audit | Strategy + pedagogy of page version 60, asked by David on 2026-12-14: five student personas (Aran-1…Aran-5) walked through the real engine; «which sub-graph does each one walk, is it too short or too long?»; a method for David + Claude to keep improving Maryam. |
 | Review artifact | «Maryam i els cinc Aran», https://claude.ai/artifact/KGvKgKbHYEEGnRg6ybeNqr, slug `93fd8367-a925-4ed6-9592-1528ac4e14ad`. db `respostes/<id>` {decisio: si\|no\|despres\|parlem\|null, comentari, quan} by David; `replica/<id>` {text} by Claude (shown under each point). Points are grouped in **phase 1 (decided 2026-12-14)** and **phase 2 (late January, after the pilot)**. When David writes «Revisa artifact»: `db_list` both collections, answer every point in `replica`, do what he approved. |
 | Simulator | `tools/aran/` (`aran.mjs`, `persones.mjs`, `subgrafs.py`, `mapa.py`, README). Drives the real `js/engine/` + `content/`; only the student is simulated; all persona numbers invented. Not run by `tests/run-all.js` (that is point M2, phase 2). |
-| Done | **Version 61** = B2, B3, B4, B5, P5 (CHANGELOG). |
-| Next | **Version 62** = B1, E2, E4 (§2), plus an `OPERACIONS-…zip` (the level test 2 → 3 a level) and the contract regenerated. Then the pilot plan (E6, §3). |
+| Done | **Version 61** = B2, B3, B4, B5, P5; **version 62** = B1, E2, E4 (§2) with `OPERACIONS-v62.zip` (CHANGELOG). |
+| Next | The pilot plan (E6, §3). New texts of v61–v62 to David's review. |
 | Late January | Phase 2 (§4), with the pilot's data. |
 
 David's view after the audit (chat, 2026-12-14): the core design is sound, but details alone will not make Maryam
@@ -34,7 +34,7 @@ its data.
 
 The phase-1 problems B1, B2 and B3 were also reproduced directly on the engine, without the personas.
 
-## 2. Version 62 — approved by David, not done yet
+## 2. Version 62 — done (2026-12-15; CHANGELOG has how). The plan as approved:
 
 **B1 · «tema acabat».** When every level of the topic is mastered (`temporada.nivellActual > maxim`, problems
 included), the season closes with its own text (draft: «Ja domines tot el que tinc d'equacions»; and a final-test text

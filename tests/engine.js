@@ -35,7 +35,7 @@ module.exports = (async () => {
   // 2. Every path of the dialog, walked by the engine: it must reach the end, choose the intended result, leave no
   //    {…} in the final text, record the session, and never change the model it receives.
   // the level test (chapter 0): two questions per level, all well done up to the level, then a level not passed
-  const prova = (k) => Array.from({ length: 2 * Math.min(k + 1, 5) }, (_, i) => ({ bona: i < 2 * k, codis: [], nivell: Math.floor(i / 2) + 1 }));
+  const prova = (k) => Array.from({ length: 3 * Math.min(k + 1, 5) }, (_, i) => ({ bona: i < 3 * k, codis: [], nivell: Math.floor(i / 3) + 1 }));
   const answerFor = (w) => ("answer" in w ? { answer: w.answer } : "font" in w ? { score: 0.5, font: w.font } : "nivell" in w ? { preguntes: prova(w.nivell.min), nivell: w.nivell.min } : "score" in w ? { score: w.score.min } : { codes: { [w.code]: 3 } });
   let paths = 0;
   function walk(model, steps) {
@@ -179,7 +179,9 @@ module.exports = (async () => {
     let q = comenca(be, 15);
     assert.strictEqual(q.convo.node, "practica", "ja l'ha treballat: directament a practicar");
     q = C.retorn(DC, R, C.obre(DC, R, q, "T"), tandaDe(5, 5), dia);
-    assert.strictEqual(C.tria(DC, q, 0, dia).convo.node, "tancament", "15 minuts: una tanda");
+    // (since page version 62 the end of the day checks a level the test only assumed: audit E2)
+    const q2 = C.tria(DC, q, 0, dia);
+    assert.deepStrictEqual([q2.convo.node, C.torn(DC, R, q2).suposat], ["repas", true], "15 minuts: una tanda, i el pas suposat es comprova");
     // el nivell 5 dominat a mitges: a partir del 5, el full de repàs en sessions de 30 o més, un cop per temporada
     // (the problems with the student's yes since version 52, D3: answered the day before)
     const alt = { ...be, temporada: { ...be.temporada, nivellInicial: 4, preguntats: { 6: { r: "si", day: "2026-12-10" } } } };
@@ -201,7 +203,10 @@ module.exports = (async () => {
     const dia = { ...T, day: "2027-01-20" };
     const fets = (k) => Array.from({ length: k }, (_, i) => ({ day: `2027-01-${String(10 + i).padStart(2, "0")}`, minuts: 20, talls: 0 }));
     // the priority (D2, version 52) answered the day before: not asked today
-    const amb = (k) => ({ ...m0, temporada: { ...m0.temporada, fets: fets(k), prioritat: { r: "tema", day: "2027-01-19" } } });
+    // levels 3 and 4 shown by sets: since page version 62 only those are announced («Ara ja resols…», audit E2)
+    const dom = { st: "mastered", hyp: null, self: null, ev: [{ day: "2027-01-12", r: "ok" }, { day: "2027-01-13", r: "ok" }], errs: {} };
+    const sk = { ...m0.skills, "alg.eq1.dos-membres": dom, "alg.eq1.parentesis": dom };
+    const amb = (k) => ({ ...m0, skills: sk, temporada: { ...m0.temporada, fets: fets(k), prioritat: { r: "tema", day: "2027-01-19" }, tria: { r: "igual", day: "2027-01-19" } } });
     const comenca = (m, minuts) => C.tria(DC, C.tria(DC, C.inicia(DC, m, dia), 0, dia), [15, 30, 45].indexOf(minuts), dia);
     assert.strictEqual(comenca(amb(7), 30).convo.node, "veure", "el capítol 8 de 9: encara no");
     let m = comenca(amb(8), 30);
@@ -231,7 +236,7 @@ module.exports = (async () => {
     for (const i of [0, 0, 1, 0]) n2 = C.tria(D, n2, i, d2); // 3r, un professor, sense calculadora, Equacions
     assert.deepStrictEqual([n2.convo.node, n2.temporada.n], ["temporada", 2]);
     // sense res nou (la prova no arriba més amunt): cap fracàs a la vista, només l'esforç (B4)
-    let z = C.retorn(DC, R, C.obre(DC, R, comenca(amb(8), 30), "T"), { preguntes: prova(1) }, dia);
+    let z = C.retorn(DC, R, C.obre(DC, R, comenca({ ...amb(8), skills: m0.skills }, 30), "T"), { preguntes: prova(1) }, dia);
     assert.deepStrictEqual([z.temporada.nivellFinal, z.temporada.novetats], [1, []], "el professor veu la xifra tal com és; l'alumne, res de nou");
     assert.match(C.torn(DC, R, z).text, /Has treballat molt/);
     // si l'alumne només diu com li ha anat: no hi ha mesura

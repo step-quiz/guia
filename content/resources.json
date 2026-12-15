@@ -88,7 +88,7 @@
     {
       "id": "op.equacions.prova",
       "app": "operacions",
-      "url": "https://step-quiz.net/equacions.html?prova=nivell&totaloperations=10&maxintents=2&totalsessions=1",
+      "url": "https://step-quiz.net/equacions.html?prova=nivell&totaloperations=15&maxintents=2&totalsessions=1",
       "act": "equacions",
       "skills": [
         "alg.eq1.un-pas",
@@ -98,10 +98,10 @@
         "alg.eq1.denominadors"
       ],
       "role": "measure",
-      "minutes": 8,
+      "minutes": 10,
       "returns": true,
       "pausa": 4,
-      "verified": "js/equacions/prova-nivell.js: ?prova=nivell, the level test of chapter 0: 5 levels (ax = b; ax + b = c; x on both sides; parentheses; one denominator), equations per level = totaloperations / 5 (2 since page version 52 of guia, David 2026-12-14: shorter, for students with low self-esteem; 3 from 2026-12-13), stops at the first equation not well done, a level passes with all its equations well done; maxintents=2: two attempts per equation (David). Each question returns its `nivell`. The final screen shows no mark."
+      "verified": "js/equacions/prova-nivell.js: ?prova=nivell, the level test of chapter 0: 5 levels (ax = b; ax + b = c; x on both sides; parentheses; one denominator), PER_NIVELL = 3 equations per level, 15 in all (page version 62 of guia, David 2026-12-14, audit «Maryam i els cinc Aran» E2; js/config.js allows totaloperations up to 15 only with ?prova=nivell), stops at the first equation not well done, a level passes with all its equations well done; maxintents=2: two attempts per equation (David). Each question returns its `nivell`. The final screen shows no mark."
     },
     {
       "id": "op.enters",

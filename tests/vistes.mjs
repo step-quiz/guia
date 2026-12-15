@@ -96,7 +96,7 @@ check("el resultat que simula cada botó de la caixa de prova", () => {
   assert.deepStrictEqual(V.simula({ score: { min: 0.8 } }), { score: 0.8 });
   assert.deepStrictEqual(V.simula({ code: "X" }), { codes: { X: 2 } });
   const p = V.simula({ nivell: { min: 2 } }).preguntes;
-  assert.deepStrictEqual([p.length, p.filter((q) => q.bona).length, p.at(-1).nivell], [6, 4, 3]);
+  assert.deepStrictEqual([p.length, p.filter((q) => q.bona).length, p.at(-1).nivell], [9, 6, 3]); // 3 a level (page version 62)
 });
 
 check("el final: el dia que s'acaba la sessió; un altre dia, «Hola de nou!»", () => {

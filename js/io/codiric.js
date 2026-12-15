@@ -18,7 +18,7 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=61";
+import { bona } from "./retorn.js?v=62";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -205,7 +205,8 @@ function sessioBona(s) {
     opc(s.temporada, esEnter);
   if (s.resum)
     return (
-      comuns && ["activitats", "preguntes", "bones", "encerts", "ajudes", "atzar", "informats"].every((k) => opc(s[k], esEnter))
+      comuns &&
+      ["activitats", "preguntes", "bones", "encerts", "ajudes", "atzar", "informats"].every((k) => opc(s[k], esEnter))
     );
   return comuns && opc(s.done, (x) => llistaDe(x, fetBo, 200)) && opc(s.rellotge, rellotgeBo);
 }

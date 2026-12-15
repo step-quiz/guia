@@ -2,12 +2,13 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-14, page version 61 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-15, page version 62 (written for a brand-new session)
 
-**Newest (version 61): the strategy + pedagogy audit «Maryam i els cinc Aran»** (review artifact
+**Newest (version 62): B1 «tema acabat» + maintenance visits (`content/dialogs/manteniment.json`), E2 the level
+test once, 3 a level, only evidence counts, E4 the code reminder and «encallat» (CHANGELOG). Version 61 began the strategy + pedagogy audit «Maryam i els cinc Aran»** (review artifact
 https://claude.ai/artifact/KGvKgKbHYEEGnRg6ybeNqr, slug `93fd8367-a925-4ed6-9592-1528ac4e14ad`, db `respostes/<id>`
 {decisio, comentari, quan} by David, `replica/<id>` {text} by Claude). **Read `docs/FASE2-GENER.md`**: what is done,
-the next delivery (version 62: B1, E2, E4, with David's decisions), the pilot (E6) and phase 2 for the end of January.
+versions 61–62 (done), the pilot (E6) and phase 2 for the end of January.
 **Every student-facing sentence (393, page version 61) is in the review artifact «Totes les frases de la Maryam»**,
 https://claude.ai/artifact/5ihaT3fmKJi22jLomtF67E, slug `26370e34-e836-4d78-861e-64784c7669fd`: numbered, edited in
 place; db `canvis/<id>` {clau, grup, original, nou, quan}, only for changed sentences (no doc = David accepts it as it
@@ -18,7 +19,9 @@ is). `clau` says where the text lives: `<dialog>:<node>.text|simple|alumne|sense
 `tema.<id>.prerequisits.<res>`, `tema.<id>.acompanya.nom`, `R.<id>.label` (`content/resources.json`). On «Revisa
 artifact»: apply each `nou` verbatim, rebuild the mock (`python3 prototip/construeix.py`), bump, test, ZIP. It
 replaces the older text artifacts below. Simulator of that audit: `tools/aran/` (README there). New texts to approve: B2 `malament`, B3 `alumne` texts,
-`T.esperaAviat`, `T.esperaProva`, `T.repteDemana`, `T.repteFet`, `T.repteNo`, B5 `reinici` (text and `simple`).
+`T.esperaAviat`, `T.esperaProva`, `T.repteDemana`, `T.repteFet`, `T.repteNo`, B5 `reinici` (text and `simple`);
+version 62: `capitol:final.dominat`, `capitol:acabada.dominat`, every text of `manteniment.json`, `T.recordaCodi`,
+`T.encallat`, `DEMA_ACABAT`.
 
 
 Read §0, then `CLAUDE.md`, then `ARCHITECTURE.md` §2 (layers and modules), §4.1 (the series) and §12 (the screen).
