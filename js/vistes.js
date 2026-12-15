@@ -21,14 +21,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=63";
-import { exits } from "./engine/exits.js?v=63";
-import { cursEscolarDe } from "./engine/dies.js?v=63";
-import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=63";
-import { adreca } from "./io/launch.js?v=63";
-import { diaDe } from "./io/rellotge.js?v=63";
-import { T } from "./voice/templates.ca.js?v=63";
-import { posaVars } from "./voice/narrator.js?v=63";
+import * as C from "./engine/conversation.js?v=64";
+import { exits } from "./engine/exits.js?v=64";
+import { cursEscolarDe } from "./engine/dies.js?v=64";
+import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=64";
+import { adreca } from "./io/launch.js?v=64";
+import { diaDe } from "./io/rellotge.js?v=64";
+import { T } from "./voice/templates.ca.js?v=64";
+import { posaVars } from "./voice/narrator.js?v=64";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -40,7 +40,7 @@ export const ANAT = [
 
 // The level test (chapter 0) for the mock: PER_NIVELL_PROVA questions per level, well done up to the level, then a level not passed
 const provaFins = (k) =>
-  Array.from({ length: PER_NIVELL_PROVA * Math.min(k + 1, 5) }, (_, i) => ({
+  Array.from({ length: PER_NIVELL_PROVA * (k + 1) }, (_, i) => ({
     bona: i < PER_NIVELL_PROVA * k,
     codis: [],
     nivell: Math.floor(i / PER_NIVELL_PROVA) + 1,

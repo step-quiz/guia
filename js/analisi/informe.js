@@ -21,12 +21,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=63";
-import { desplaca } from "../engine/dies.js?v=63";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=63";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=63";
-import { entre } from "../engine/dies.js?v=63";
-import { mateixAlumne } from "../engine/model.js?v=63";
+import { minutsSessio } from "../engine/temps.js?v=64";
+import { desplaca } from "../engine/dies.js?v=64";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=64";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=64";
+import { entre } from "../engine/dies.js?v=64";
+import { mateixAlumne } from "../engine/model.js?v=64";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -479,6 +479,7 @@ export const NOMS_ESTAT_TEMPORADA = {
   acabada: "acabada",
   "no-acabada": "no acabada",
   "curs-nou": "tancada pel curs nou",
+  "canvi-tema": "tancada per canvi de tema",
 };
 
 /** The class summary as CSV («;» as separator, as a Catalan spreadsheet expects). */

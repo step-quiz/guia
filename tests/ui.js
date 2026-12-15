@@ -63,6 +63,7 @@ module.exports = (async () => {
     { tipus: "benvinguda", dema: "les equacions <amb> parèntesis" },
     { tipus: "benvinguda", dema: null },
     { tipus: "segur" },
+    { tipus: "canviTema", deTema: "d'equacions <b>" },
     { tipus: "codiAntic", codi: "2026-11-09", local: "2026-12-01" },
     { tipus: "codiAntic", diferent: true, codi: "2026-12-02", local: "2026-12-01" },
     { tipus: "altra", retorn: true },
@@ -94,6 +95,9 @@ module.exports = (async () => {
     assert.ok(vistaHTML(VISTES[3]).includes('href="https://step-quiz.net/enters.html?a=1&amp;guia=ABCD2345"'));
     assert.ok(!vistaHTML(VISTES[5]).includes('class="prova"'));
     assert.ok(vistaHTML(VISTES[4]).includes(N.esc(T.siTancada)) && !vistaHTML(VISTES[5]).includes(N.esc(T.siTancada)), "«Si ja l'has tancada…» només on hi ha botó de tornada");
+    // «Canviar de tema» (version 64): the question alone, «Sí, canvia de tema» and «No»
+    const canvi = vistaHTML({ tipus: "canviTema", deTema: "de percentatges" });
+    assert.ok(canvi.includes("El que has fet de percentatges queda desat") && canvi.includes('data-acc="siCanvia"') && canvi.includes('data-acc="torna"'));
     const altra = VISTES.filter((v) => v.tipus === "altra").map(vistaHTML);
     assert.ok(altra[0].includes(N.esc(T.altraRetorn)) && altra[1].includes(N.esc(T.altra)) && altra.every((h) => h.includes('data-acc="continuaAqui"')));
   });

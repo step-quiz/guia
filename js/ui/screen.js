@@ -11,12 +11,13 @@
  *        benvinguda {dema, capitol}: capitol = the next session is a chapter (then «we will do the first-day talk again»
  *        is not true and is left out)
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
+ *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=63";
-import { T } from "../voice/templates.ca.js?v=63";
-import { ESTETIQUES } from "./estetiques.js?v=63";
-import { TIPUS } from "../engine/exits.js?v=63";
+import { esc, html, omple } from "../voice/narrator.js?v=64";
+import { T } from "../voice/templates.ca.js?v=64";
+import { ESTETIQUES } from "./estetiques.js?v=64";
+import { TIPUS } from "../engine/exits.js?v=64";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -181,6 +182,11 @@ export function vistaHTML(v) {
       return (
         missatge(v.retorn ? tx("altraRetorn") : tx("altra")) +
         `<div class="opcions">${boto("continuaAqui", tx("continuaAqui"))}</div>`
+      );
+    case "canviTema":
+      return (
+        missatge(tx("canviTema", { deTema: v.deTema })) +
+        `<div class="opcions">${boto("siCanvia", tx("siCanvia"))}${boto("torna", tx("no"))}</div>`
       );
     case "segur":
       return (

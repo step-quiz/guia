@@ -17,7 +17,7 @@ with sync_playwright() as p:
     pg.goto(BASE); pg.wait_for_selector("#missatge")
     # since page version 52 the season's length is no longer asked (6 sessions; in the menu): the season's turn
     # the end screen's count changes with the switch (version 57)
-    for f in ["Sí, comencem", "3r d'ESO", "Un professor"]: tria(pg, f)
+    for f in ["Sí, comencem", "3r d'ESO", "Un professor", "Equacions"]: tria(pg, f)
     sys.argv = ["x"]; src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "escenaris.py")).read(); exec(src[src.index("def fes_prova"):src.index("def tria")])
     BASE = "http://127.0.0.1:8765/"
     fes_prova(pg, 1)

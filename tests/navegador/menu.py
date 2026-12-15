@@ -21,7 +21,7 @@ with sync_playwright() as p:
     ok("cap «Ja he parlat…» a la conversa", pg.locator("#torn [data-acc=tincCodi]").count() == 0)
     pg.click("[data-acc=menu]")
     ok("☰ desplega els dos grups", vis("#menu") and pg.text_content("#g-feina") == "Dades" and pg.text_content("#g-aparenca") == "Aparença")
-    ok("les opcions", [t.strip() for t in pg.locator("#menu .fila > button").all_text_contents()] == ["El meu codi", "Carregar un codi", "Començar de nou", "Color", "✦Avatar", "Sèries"],
+    ok("les opcions (cap «Canviar de tema» sense tema, versió 64)", [t.strip() for t in pg.locator("#menu .fila > button:visible").all_text_contents()] == ["El meu codi", "Carregar un codi", "Començar de nou", "Color", "✦Avatar", "Sèries"],
        str([t.strip() for t in pg.locator("#menu .fila > button").all_text_contents()]))
     ses = pg.locator("#menu [data-acc=sessions]")
     ok("«Nombre d'episodis per temporada» (sense tema encara): 6, 9, 12, apagades abans de la prova", pg.text_content("#g-sessions") == "Nombre d'episodis per temporada"

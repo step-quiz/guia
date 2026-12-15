@@ -253,6 +253,7 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 /* Footer, and the student's colour (js/ui/colors.js) */
 .peu { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-top: 10px; padding-bottom: calc(26px + var(--llic-reserva)); color: var(--mut); font-size: var(--f-menu); }
 .peu .enllac { font-size: var(--f-menu); min-height: 34px; padding: 5px 12px; }
+.peu .enllac[hidden] { display: none; } /* «Canviar de tema» while no other topic can be chosen */
 /* The footer menu (David's decision): ☰ + «Versió» in one line; below, when open, two groups and the choices */
 .peu .menu { gap: 8px; }
 /* phones: ☰ is at the top, so the open menu comes down from there, over the page */

@@ -1,7 +1,7 @@
 {
   "id": "manteniment",
   "title": "Les visites de manteniment (tema acabat)",
-  "start": "hola",
+  "start": "nouTema",
   "skills": [
     "alg.eq1.parentesis",
     "alg.eq1.problemes",
@@ -30,6 +30,23 @@
     }
   },
   "nodes": {
+    "nouTema": {
+      "type": "choose",
+      "cal": "altreTema",
+      "sino": "hola",
+      "text": "Ja domines tot el que tinc {deTema}. Vols començar un tema nou?",
+      "options": [
+        {
+          "text": "Sí, un tema nou",
+          "to": "triaTema",
+          "dialeg": "primer-dia"
+        },
+        {
+          "text": "Avui no: fem un repàs",
+          "to": "mRepas"
+        }
+      ]
+    },
     "hola": {
       "type": "say",
       "text": "Ja domines tot el que tinc {deTema}. Mirem si avui toca algun repàs.",

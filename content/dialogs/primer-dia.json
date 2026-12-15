@@ -5,6 +5,7 @@
   "startSeason": "actZero",
   "startNewYear": "cursNou",
   "startNoSeason": "curs",
+  "startTema": "triaTema",
   "skills": [
     "alg.eq1.parentesis",
     "alg.eq1.problemes",
@@ -89,7 +90,7 @@
       ]
     },
     "triaTema": {
-      "type": "say",
+      "type": "choose",
       "text": "Quin tema vols millorar?",
       "options": [
         {
@@ -98,6 +99,15 @@
           "effects": {
             "temporada": {
               "comenca": "equacions"
+            }
+          }
+        },
+        {
+          "text": "Percentatges",
+          "to": "actZeroPct",
+          "effects": {
+            "temporada": {
+              "comenca": "percentatges"
             }
           }
         }
@@ -135,6 +145,50 @@
           },
           "to": "seguim",
           "sim": "S'ha aturat abans (per exemple, al nivell 3)",
+          "effects": {
+            "temporada": {
+              "zero": "prova"
+            }
+          }
+        }
+      ],
+      "sensAraNo": true,
+      "siJaSap": "seguim",
+      "perTema": {
+        "percentatges": "actZeroPct"
+      }
+    },
+    "actZeroPct": {
+      "type": "activity",
+      "text": "Et proposo uns quants problemes de percentatges. Si n'hi ha un que no saps fer, prem «Aquest no el sé». Només vull saber per on començar a ajudar.",
+      "activity": {
+        "resource": "op.pct.prova",
+        "minutes": 8,
+        "purpose": "check"
+      },
+      "results": [
+        {
+          "when": {
+            "nivell": {
+              "min": 6
+            }
+          },
+          "to": "seguim",
+          "sim": "Els 4 problemes bé (pas 6)",
+          "effects": {
+            "temporada": {
+              "zero": "prova"
+            }
+          }
+        },
+        {
+          "when": {
+            "nivell": {
+              "min": 0
+            }
+          },
+          "to": "seguim",
+          "sim": "S'ha aturat abans (per exemple, al pas 3)",
           "effects": {
             "temporada": {
               "zero": "prova"

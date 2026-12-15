@@ -54,7 +54,7 @@ check("una conversa que cap diàleg coneix s'oblida; amb feina d'abans, «Hola d
 });
 
 let m = V.prepara(nouModel(), e()).model;
-for (const i of [0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un professor: the level test
+for (const i of [0, 0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un professor, Equacions: the level test
 
 check("una activitat: l'enllaç amb el testimoni, i l'oferta per apuntar", () => {
   const v = V.vista(m, e({ enrere: true }));
