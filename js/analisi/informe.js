@@ -445,7 +445,7 @@ export const NOMS_ERRADA = {
   PARENTESI_MENYS: "no canvia els signes amb un menys davant del parèntesi",
   REDUIR_SIGNES: "suma els termes sense tenir en compte els signes",
   AILLAR_SIGNE: "no canvia el signe en passar un terme a l'altre membre",
-  DIVIDIR_SIGNE: "s'equivoca de signe en dividir per aïllar la x",
+  DIVIDIR_SIGNE: "s'equivoca de signe en dividir per aïllar la incògnita",
   ...NOMS_DEN,
 };
 const nomErrada = (t) => NOMS_ERRADA[t] || (NOMS_PAS[t] ? `s'equivoca en ${NOMS_PAS[t]}` : null);
