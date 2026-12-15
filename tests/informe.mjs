@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv, errorsDeClasse, encallatNivell, perADilluns, perComentar, PER_COMENTAR } from "../js/analisi/informe.js";
+import { trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv, errorsDeClasse, encallatNivell, perADilluns, perComentar, PER_COMENTAR, NO_PER_A_DILLUNS } from "../js/analisi/informe.js";
 import * as Tp from "../js/engine/temporada.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
 import { nouModel } from "../js/engine/model.js";
@@ -104,7 +104,7 @@ n++;
   assert.equal(f.temporada.n, 2);
   assert.deepEqual(f.detall.map((d) => [d.dia, d.temporada, d.capitol && d.capitol.estat]), [["2026-10-05", 1, null], ["2026-11-25", 2, "nou"]]);
   const res = resumCsv([{ nom: "Anna", inf: f }]).split("\n");
-  assert.ok(res[0].endsWith("Nivell inicial;Nivell corregit;Nivell ara;Nivell màxim;Guany %;Falsa seguretat;Es valora per sota") && res[1].endsWith(";2;Equacions;en marxa;1;6;4;;5;6;50;0;0"), res[1]);
+  assert.ok(res[0].endsWith("Nivell inicial;Nivell corregit;Nivell ara;Nivell màxim;Guany %;Falsa seguretat;Es valora per sota;«Ara no» (14 dies)") && res[1].endsWith(";2;Equacions;en marxa;1;6;4;;5;6;50;0;0;0"), res[1]);
   const det = detallCsv([{ nom: "Anna", inf: f }]).split("\n");
   assert.equal(det.length, 3);
   assert.ok(det[2].startsWith("Anna;2026-11-25;2;1;capítol;15;20;1;3;100;be"), det[2]);
@@ -124,7 +124,7 @@ n++;
   delete corr.skills["alg.eq1.parentesis"];
   const fc2 = informe(corr, { cal, R, errors, skills, temes, avui: "2026-11-30" });
   assert.deepEqual([fc2.temporada.nivell, fc2.temporada.guany], [3, -50], "el 4 no dominat: ara 3, guany des de la prova");
-  assert.ok(resumCsv([{ nom: "Anna", inf: fc }]).split("\n")[1].endsWith(";4;3;5;6;50;0;0"));
+  assert.ok(resumCsv([{ nom: "Anna", inf: fc }]).split("\n")[1].endsWith(";4;3;5;6;50;0;0;0"));
   // several codes of the same student: the most recent work counts
   const vell = { ...ms, sessions: ms.sessions.slice(0, 1), nSessions: 1 };
   const nomsDe = (g) => g.alumnes.map((a) => [a.nom, a.index, a.de]);
@@ -196,7 +196,7 @@ n++;
   ];
   const f = informe(m, { cal, R, errors, skills, temes, avui: "2027-02-10" });
   assert.deepEqual(f.calibratge, { falsa: ["2027-02-03"], perSota: ["2027-02-04"] }, "la tanda a l'atzar no compta; 4 preguntes no són prou");
-  assert.ok(resumCsv([{ nom: "Anna", inf: f }]).split("\n")[0].endsWith(";Falsa seguretat;Es valora per sota"));
+  assert.ok(resumCsv([{ nom: "Anna", inf: f }]).split("\n")[0].endsWith(";Falsa seguretat;Es valora per sota;«Ara no» (14 dies)"));
   // the levels of the season under way: test 1 (level 1 assumed), 2 by sets, 3 by a review, 4 by a challenge, 5 not yet
   const eq = temes.get("equacions");
   const s = Tp.durada(Tp.fixaInicial(Tp.comenca(nouModel(), "equacions", "2026-10-01"), 1, eq, "2026-10-01"), 9);
@@ -265,6 +265,16 @@ n++;
   assert.deepEqual(perComentar([{ nom: "Cesc", inf: be }]), [], "sense exemples, res");
   const moltes = inf([tanda("2027-03-24", ["PAS_AILLAR", "PAS_REDUIR", "PAS_PARENTESI", "PAS_TRANSPOSAR", "PAS_DENOMINADOR", "REDUIR_SIGNES"].map((t) => amb("x = 1", t, 2, 1)))]);
   assert.equal(perComentar([{ nom: "Dina", inf: moltes }]).length, PER_COMENTAR);
+  // «Ara no» (the student declined an activity): counted in the last 14 days, by activity, named by its label
+  const Rn = new Map([["op.equacions.n3", { label: "Equacions · nivell 3 · uns 10 minuts" }]]);
+  const ambNo = (day, ids) => ({ ...tanda(day, [eqp(true, 1)]), rebutjades: ids });
+  const ino = informe({ ...nouModel(), sessions: [ambNo("2027-03-01", ["op.equacions.n3"]), ambNo("2027-03-20", ["op.equacions.n3", "rp.x"]), ambNo("2027-03-24", ["op.equacions.n3"]), { day: "2027-03-23", resum: true, rebutjades: 2 }] }, { cal, R: Rn, errors, skills, temes, avui: "2027-03-25" });
+  assert.deepEqual(ino.rebutjades, { dies: 14, n: 5, activitats: [{ nom: "Equacions", n: 2 }, { nom: "rp.x", n: 1 }] }, "el de l'1 de març és fora; les sessions curtes compten sense nom");
+  assert.equal(be.rebutjades, null, "sense «Ara no», res");
+  const ll = perADilluns([{ nom: "Biel", inf: absent }, { nom: "Eva", inf: ino }]);
+  assert.deepEqual(ll.map((x) => [x.nom, x.tipus]), [["Eva", "araNo"], ["Biel", "absent"]]);
+  assert.match(ll[0].motiu, /5 vegades en dues setmanes, sobretot a «Equacions»/);
+  assert.ok(NO_PER_A_DILLUNS === 3 && !perADilluns([{ nom: "Pol", inf: { ...be, rebutjades: { dies: 14, n: 2, activitats: [] } } }]).length, "2 «Ara no» encara no");
   n++;
 }
 console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis enganxats de qualsevol manera, els fets d'un alumne, el CSV, les temporades i el darrer codi).`);

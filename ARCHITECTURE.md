@@ -743,6 +743,10 @@ repas's hints, options and worked solutions; absent when the codes carry none of
 minutes a week (first day to today). The class table's «Avís» says «encallat al nivell N». These read only what the
 student did; the student never sees them.
 
+**Since page version 68:** the **«Ara no»** of the last `DIES_ON` days (`informe.rebutjades`, from each session's
+`rebutjades`, the resources the student declined, `conversation.rebutja`): a column of the class table and of the
+summary CSV, a line in «Per activitat» by activity, and «Per a dilluns» from `NO_PER_A_DILLUNS` = 3 (after «encallat»).
+
 **Since page version 66** (A3 + D2): **«Per comentar a classe»**, after «Errors de la classe»
 (`informe.perComentar`): the class's `PER_COMENTAR` = 5 most repeated slips in the equations' samples (§7.2
 `mostres`) of the last `DIES_ON` = 14 days before the newest code, by slip (`NOMS_ERRADA`, else «s'equivoca en» + the

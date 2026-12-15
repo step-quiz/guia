@@ -18,8 +18,8 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=67";
-import { entre } from "../engine/dies.js?v=67";
+import { bona } from "./retorn.js?v=68";
+import { entre } from "../engine/dies.js?v=68";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -91,6 +91,8 @@ export function resumSessio(s) {
   // activities the student only said how they went («Com t'ha anat?»): the teacher's analyser counts them
   const informats = (s.done || []).filter((d) => d.font === "alumne").length;
   if (informats) r.informats = informats;
+  // the «Ara no» of the session (teacher's analyser): in short, only how many
+  if (s.rebutjades && s.rebutjades.length) r.rebutjades = s.rebutjades.length;
   for (const k of ["minutes", "feeling", "challenge", "capitol", "minutsActius", "dialog", "inici", "fi", "temporada"])
     if (s[k] !== undefined && s[k] !== null) r[k] = s[k];
   return r;
@@ -252,9 +254,17 @@ function sessioBona(s) {
   if (s.resum)
     return (
       comuns &&
-      ["activitats", "preguntes", "bones", "encerts", "ajudes", "atzar", "informats"].every((k) => opc(s[k], esEnter))
+      ["activitats", "preguntes", "bones", "encerts", "ajudes", "atzar", "informats"].every((k) =>
+        opc(s[k], esEnter)
+      ) &&
+      opc(s.rebutjades, esEnter)
     );
-  return comuns && opc(s.done, (x) => llistaDe(x, fetBo, 200)) && opc(s.rellotge, rellotgeBo);
+  return (
+    comuns &&
+    opc(s.done, (x) => llistaDe(x, fetBo, 200)) &&
+    opc(s.rellotge, rellotgeBo) &&
+    opc(s.rebutjades, (x) => llistaDe(x, (r) => cadena(r, 80), 20))
+  );
 }
 const nivell = (v) => opc(v, esEnter);
 function historialBo(h) {

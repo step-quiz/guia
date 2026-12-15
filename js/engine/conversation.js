@@ -29,7 +29,8 @@
  * A session that ends with a season under way may be a chapter (temporada.js tancaSessio: ctx.R and
  * ctx.pausaConversa give its active minutes and its sets); model.avui.capitol says what it was, for the end screen.
  * model.avui.plantat: the student left today's plan by their own choice («Ara no», «Ho deixem aquí»…): the session is
- * then a chapter only by its minutes (temporada.js planFet). Never at a spaced review (pas "repas"): it comes after the
+ * then a chapter only by its minutes (temporada.js planFet). model.avui.rebutjades: the resources the student said «Ara no»
+ * to (rebutja; at most ARA_NO_MAX), kept with the session for the teacher's analyser only. Never at a spaced review (pas "repas"): it comes after the
  * day's plan, and «Ara no» there only skips it.
  *
  * Intents (§6): { t: "say" | "choose" | "self", node, text, options: [{ text, apart }], skill? }
@@ -37,8 +38,8 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=67";
-import { entre } from "./dies.js?v=67";
+import { aplica, copia, skill } from "./model.js?v=68";
+import { entre } from "./dies.js?v=68";
 import {
   aLAtzar,
   jaSap,
@@ -73,7 +74,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=67";
+} from "./temporada.js?v=68";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -412,7 +413,7 @@ function noHiCap(D, m, to) {
 function acabaSessio(D, m, ctx) {
   if (ctx && ctx.ara) m.avui.fi = ctx.ara;
   // rellotge: the conversation's own record of visible time and pauses (js/io/rellotge.js), kept by js/app.js
-  const { day, inici, fi, minutes, feeling, challenge, done, rellotge, plantat } = m.avui;
+  const { day, inici, fi, minutes, feeling, challenge, done, rellotge, plantat, rebutjades } = m.avui;
   const sessio = {
     day,
     inici,
@@ -425,6 +426,7 @@ function acabaSessio(D, m, ctx) {
     dialog: D.id,
     dema: m.dema,
     plantat: plantat || undefined,
+    rebutjades: rebutjades && rebutjades.length ? rebutjades : undefined,
   };
   for (const k of Object.keys(sessio)) if (sessio[k] === undefined) delete sessio[k]; // as it will be once saved
   // the season the session belongs to (0: none), so the short code never takes it for another one
@@ -669,11 +671,17 @@ export function obre(D, R, model, token) {
   return m;
 }
 
+export const ARA_NO_MAX = 20; // «Ara no» kept per session (more says nothing new)
+
 export function rebutja(D, model, ctx) {
-  if (!activitat(D, model)) throw new Error("conversa: aquest torn no és una activitat");
+  const a = activitat(D, model);
+  if (!a) throw new Error("conversa: aquest torn no és una activitat");
   const dec = D.defaults.decline;
   const m = copia(model);
   m.pending = null;
+  // which activity the student said «Ara no» to, for the teacher's analyser only (Maryam decides nothing with it)
+  if (m.avui && a.resource && (m.avui.rebutjades || []).length < ARA_NO_MAX)
+    m.avui.rebutjades = [...(m.avui.rebutjades || []), a.resource];
   // «Ara no»: the student leaves today's plan (temporada.js planFet); at a spaced review, it only skips it
   if (m.avui && !esRepas(D, model.convo.node)) m.avui.plantat = true;
   // a turn may say where «Ara no» goes instead (`araNo`: the review chosen at the start goes on to the day's plan)

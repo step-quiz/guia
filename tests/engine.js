@@ -90,6 +90,12 @@ module.exports = (async () => {
     const m = C.rebutja(D, at(C.inicia(D, nouModel(), ctx), "actPar"), ctx);
     assert.strictEqual(m.convo.node, D.defaults.decline.to);
     assert.strictEqual(m.dema, D.defaults.decline.tomorrow);
+    // the activity declined is kept with the session, for the teacher's analyser
+    const recurs = D.nodes.actPar.activity.resource;
+    assert.deepStrictEqual(m.avui.rebutjades, [recurs]);
+    let x = m;
+    for (let k = 0; k < 6 && !(x.sessions || []).length; k++) x = C.tria(D, x, 0, ctx);
+    assert.deepStrictEqual(x.sessions.at(-1).rebutjades, [recurs], "la sessió desada se'ls queda");
   });
   const DC = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "dialogs", "capitol.json"), "utf8"));
   const DS = { "primer-dia": D, capitol: DC };

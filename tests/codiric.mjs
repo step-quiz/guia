@@ -107,6 +107,19 @@ for (const s of [0, 1, 5, 40]) {
   assert.equal(m.sessions[0].done[0].preguntes[0].mostres.length, 2, "el model del navegador no es toca");
   n++;
 }
+// 2f. The «Ara no» of a session travel as they went; a closed season's session in short keeps only how many
+{
+  const m = curs(1);
+  m.sessions[0].rebutjades = ["op.equacions.n3", "rp.full5"];
+  const { model } = await descodificaRic(await codificaRic(m), nouModel);
+  assert.deepEqual(model.sessions[0].rebutjades, ["op.equacions.n3", "rp.full5"], "fan anada i tornada");
+  const { resumSessio } = await import("../js/io/codiric.js");
+  assert.equal(resumSessio(m.sessions[0]).rebutjades, 2, "en curt, quants");
+  const mal = curs(1);
+  mal.sessions[0].rebutjades = "op.equacions.n3";
+  assert.ok((await descodificaRic(await codificaRic(mal), nouModel)).error, "si no és una llista, el codi no s'accepta");
+  n++;
+}
 // 3. Pasting forgives spaces, line breaks and a lower-case prefix
 {
   const c = await codificaRic(curs(3));
