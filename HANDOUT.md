@@ -2,9 +2,26 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-15, page version 62 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-15, page version 63 (written for a brand-new session)
 
-**Newest (version 62): B1 «tema acabat» + maintenance visits (`content/dialogs/manteniment.json`), E2 the level
+**Newest (version 63): «Percentatges», block A** — the topic's content, engine rules and tests; **not offered to
+students yet** (CHANGELOG; ARCHITECTURE §4.1 «A topic's own rules»; plan and David's decisions:
+`docs/percentatges/GUIA-percentatges-plan.md`, its top paragraph overrides the rest). operacions' side
+(`percentatges.html?prova=nivell`, «Aquest no el sé», `tipus=decimal`) is live. Next, in order:
+1. David reviews the new texts in «Maryam · Textos de Percentatges», https://claude.ai/artifact/Man7WCvAw2aoAy2YrEFsKU,
+   slug `a6ae1e73-5b88-4690-9337-cdbd3e894f17` (93 sentences; db `canvis/<clau>` {clau, grup, original, nou, quan},
+   only changed ones; `comentaris/<grup>`; `replica/<clau>` for Claude's answers). Keys: `calc*` (node `calc` of
+   capitol.json), `zp-act`/`tema-opcio` (drafts for block B), `nom-<n>`, `par-<k>`, `pre-<resource>`, `pregunta-7`
+   (temes.json), `lab-<resource>` (labels), `sk-<skill>[-<i>]` (skills.json title/checks), `err-`/`errm-<CODE>`
+   (errors.json alumne/missatge), `op-*` (operacions' `js/percentatges/strings.js`: a change there needs an operacions
+   ZIP). On «Revisa artifact» apply each `nou` verbatim.
+2. Block B: «Percentatges» in `triaTema` for 3r/4t, its own level-test turn (`op.pct.prova`; as P5, no self-check
+   questions), «Canvia de tema» (menu, confirmation, the season closes, the topic choice follows), and B1's «when a
+   second topic exists, Maryam offers it» from the maintenance visits.
+3. Step 1's «Mira com es resol» once David publishes his board.
+Facts: no calc worksheet fits step 4; the ÷100 code reuses operacions' `DECIMAL_5`.
+
+**Version 62: B1 «tema acabat» + maintenance visits (`content/dialogs/manteniment.json`), E2 the level
 test once, 3 a level, only evidence counts, E4 the code reminder and «encallat» (CHANGELOG). Version 61 began the strategy + pedagogy audit «Maryam i els cinc Aran»** (review artifact
 https://claude.ai/artifact/KGvKgKbHYEEGnRg6ybeNqr, slug `93fd8367-a925-4ed6-9592-1528ac4e14ad`, db `respostes/<id>`
 {decisio, comentari, quan} by David, `replica/<id>` {text} by Claude). **Read `docs/FASE2-GENER.md`**: what is done,
@@ -31,7 +48,7 @@ entries of versions 47–58 word for word. Finished audits and tracks are in `do
 **Product.** «Mates-PRO»: Maryam, a no-AI tutor at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`), routes
 3r–4t ESO students to activities of the sibling sites (`step-quiz/operacions` = step-quiz.net, `step-quiz/repas`), one
 thing at a time. Not yet announced to students (`BETA = true` in `js/versio.js`; set false for the final version).
-One topic so far, «Equacions» (`content/temes.json`); the series (season = topic, chapter = a day's session that
+One topic offered so far, «Equacions»; «Percentatges» is in `content/temes.json` but not offered yet; the series (season = topic, chapter = a day's session that
 counts) is ARCHITECTURE §4.1; each version's changes are in `CHANGELOG.md`.
 
 **Technical audit of version 57** — 23 points, review artifact «Mates-PRO · Auditoria tècnica v56»,
@@ -57,10 +74,7 @@ https://claude.ai/artifact/CdGRfhY1RWwaHvAmwDZy2b, slug `5e24cea1-d521-41e3-99d2
   examples in `resolucio.html`) and repas; P2 (a level test for percentatges in operacions) is that agent's work, then
   to be discussed.
 
-**Next topic: «Percentatges»** (David proposes it; another agent builds its operacions side first). Already there:
-skills `pct.concepte`, `pct.calcul`, `pct.augments`, `pct.iva-interes`; step-quiz.net `percentatges.html`
-(`?nivell=1-3`, `tipus` calcul, variacio, invers, encadenats). To do in guia: its ladder and `paraules` in temes.json,
-resources, a chapter 0 for it, tests per topic (audit P1, P3–P6).
+**Topic «Percentatges»:** see the top of §0 (version 63).
 
 **Open, to confirm with David** (gathered from the former §0, §7):
 - Texts not yet approved: `repasAra` («Doncs comencem amb un repàs ràpid d'una cosa que ja domines.»); «Avui

@@ -281,7 +281,7 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
                                             // go when it has nothing to offer; buitTandes (version 38): where to go
                                             // when only today's sets are used up (P5), instead of buit; pas ∈
                                             // resolucio, reveure, practica, seguent, consolida, final, desvia, baixa,
-                                            // comprova, repas (the last four: page version 48), repasAra (49);
+                                            // comprova, repas (the last four: page version 48), repasAra (49), calc (63);
                                             // araNo? (49): where «Ara no» goes instead of defaults.decline
 // page version 49: a choose node may carry `cal` ("tria") and `sino`: it is shown only when the condition holds,
 // else the talk goes on at `sino`; an option may carry `siBe: { to, min, preguntes }` (go to `to` first when today's
@@ -511,6 +511,29 @@ resols equacions amb denominadors. Vols que fem problemes amb equacions?»). Unt
 paused (`enPausa`: the plan stays one level below, and `seguent` never offers it); the question comes (node
 `problemes`, `cal: "pregunta"`) the first day the level is due, and after «Encara no» again `PREGUNTA_PAUSA` = 3
 chapters later (`temporada.preguntats[n] = { r: "si" | "no", day }`).
+
+**A topic's own rules (Percentatges, version 63; `docs/percentatges/GUIA-percentatges-plan.md`, David's decisions).**
+Optional fields of a topic in `content/temes.json`; a topic without them behaves as Equacions always did.
+- `provaEscala: { passos, perPas }`: its level test tests only those levels, `perPas` questions each
+  (`nivellDeProva(preguntes, provaEscala)`, called by `conversation.ajuntaPreguntes` with the season's topic). A level
+  left untested counts as passed once the next tested one passes; the first tested level not all well done stops it.
+  Percentatges: `[2, 3, 5, 6]`, one problem each (at most 4, B1); operacions' «Aquest no el sé» ends the test, so
+  what came back is what was answered. Without it: every level from 1, `PER_NIVELL_PROVA` = 3 each (the contract
+  vectors are unchanged).
+- `repeteixDarrer: true`: chapter 1 works on the level the test placed (`nivellPartida`) rather than the one above it
+  (`temporada.repetit`): its set, then «el pas següent», with no «Mira com es resol» of the repeated level; only on
+  chapter 1 and while that level's set was not done on an earlier day of the season.
+- `centesimes: { codi, minim, recurs }`: a set of the level (pla steps `practica`, `seguent`, `baixa`, `comprova`)
+  whose return carries `codi` (`PCT_CENTESIMES`: operacions' `SENSE_100`, `DECIMAL_5`, `PER_100`, `COMA`) at least
+  `minim` times starts the detour to `recurs` at once (`temporada.centesimes`, from `conversation.retorn`): the same
+  `temporada.desviacio` as `comprova`'s, so the next chapters start at `desvia` until its skill (`pct.centesimes`) is
+  mastered or `DIES_DESVIACIO` days have passed. Once a season (`temporada.centesimes` = the day), never during
+  another detour.
+- A level's `calc`: a calc worksheet (resource with `role: "calc"`, `returns: false`). Pla step `calc` (node `calc` of
+  capitol.json, between `acompanyaDespres` and the spaced review): the lowest level with `calc` below the level of the
+  day whose skills are mastered, not done this season, at most one a session. calc returns nothing: the student
+  answers «Sí, ja l'he fet» (`answer: "fet"`) or «Encara no» (`"no"`); after `CALC_VEGADES` = 2 «Encara no» it is not
+  offered again. It is no set (`planFet` ignores it) and needs no `tanda`, only the minutes (`noHiCap`).
 
 In the dialogs (page version 26): `startSeason` / `startChapter` (where a returning student starts: chapter 0 left
 halfway, or a season under way: profile and season are not asked again; `conversation.inicia`); a node's or an

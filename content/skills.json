@@ -966,7 +966,7 @@
       "title": "Calcular percentatges",
       "checks": [
         "Calcular un percentatge d'una quantitat: el 15 % de 80.",
-        "Calcular quin percentatge representa una part del total."
+        "Passar el percentatge a decimal i multiplicar-lo per la quantitat: 0,15 · 80 = 12."
       ]
     },
     {
@@ -1828,7 +1828,7 @@
       "title": "Augments i descomptes percentuals",
       "checks": [
         "Calcular un preu després d'un augment o d'un descompte amb una sola multiplicació (· 1,21, · 0,85).",
-        "Encadenar dos percentatges, i trobar el preu inicial a partir del final."
+        "Escriure l'índex de variació d'un augment o d'una rebaixa: puja un 4 % → × 1,04; baixa un 4 % → × 0,96."
       ]
     },
     {
@@ -2323,6 +2323,77 @@
       "checks": [
         "Construir el triangle de Tartaglia i relacionar-lo amb els nombres combinatoris.",
         "Desenvolupar (a + b)⁴ amb el binomi de Newton."
+      ]
+    },
+    {
+      "id": "pct.part",
+      "domain": "aritmetica",
+      "curs": "2eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-percentatges"
+      ],
+      "prereq": [
+        "pct.concepte"
+      ],
+      "title": "Quin percentatge és una part",
+      "checks": [
+        "Calcular quin percentatge representa una part del total: 12 de 40 és el 30 %.",
+        "Dividir la part entre el total i passar el quocient a percentatge: 12 : 40 = 0,3 = 30 %."
+      ]
+    },
+    {
+      "id": "pct.invers",
+      "domain": "aritmetica",
+      "curs": "4eso",
+      "sentit": "numeric",
+      "recu": [
+        "4eso-apl-num-percentatge",
+        "4eso-aca-num-percentatge"
+      ],
+      "prereq": [
+        "pct.augments",
+        "alg.eq1.un-pas"
+      ],
+      "title": "El preu d'abans d'un augment o d'una rebaixa",
+      "checks": [
+        "Trobar la quantitat inicial a partir de la final, dividint per l'índex de variació: 68 : 0,85 = 80.",
+        "Trobar el preu sense IVA a partir del preu amb l'IVA inclòs: 121 : 1,21 = 100."
+      ]
+    },
+    {
+      "id": "pct.encadenats",
+      "domain": "aritmetica",
+      "curs": "4eso",
+      "sentit": "numeric",
+      "recu": [
+        "4eso-apl-num-percentatge",
+        "4eso-aca-num-percentatge"
+      ],
+      "prereq": [
+        "pct.augments"
+      ],
+      "title": "Percentatges encadenats",
+      "checks": [
+        "Encadenar dos augments o rebaixes multiplicant els índexs: 1,20 · 0,90 = 1,08.",
+        "Dir la variació total de dos canvis seguits, i saber que no és la suma dels percentatges: +20 % i −10 % fan +8 %."
+      ]
+    },
+    {
+      "id": "pct.centesimes",
+      "domain": "aritmetica",
+      "curs": "3eso",
+      "sentit": "numeric",
+      "recu": [
+        "2eso-num-percentatges"
+      ],
+      "prereq": [
+        "pct.concepte"
+      ],
+      "title": "El percentatge com a centèsimes",
+      "checks": [
+        "Escriure un percentatge com a decimal dividint per 100, també els d'una xifra: 4 % = 0,04, no 0,4.",
+        "Passar d'un augment o una rebaixa a l'índex i al revés: +4 % és × 1,04 i × 0,96 és −4 %."
       ]
     }
   ]

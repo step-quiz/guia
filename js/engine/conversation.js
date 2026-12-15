@@ -35,8 +35,8 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=62";
-import { entre } from "./dies.js?v=62";
+import { aplica, copia, skill } from "./model.js?v=63";
+import { entre } from "./dies.js?v=63";
 import {
   aLAtzar,
   jaSap,
@@ -45,6 +45,7 @@ import {
   aturada,
   baixat,
   comenca,
+  centesimes,
   comprovat,
   fetAvui,
   nivellActual,
@@ -70,7 +71,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=62";
+} from "./temporada.js?v=63";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -681,8 +682,17 @@ export function retorn(D, R, model, res, ctx) {
     if (res.font === "alumne") m.convo.informat = true;
     else delete m.convo.informat;
   }
-  if (hit) return ves(D, aplicaTot(m, efectesDe(hit, n, a, r, res, m), ctx), hit.to, ctx);
+  if (hit) return ves(D, centesimesDe(aplicaTot(m, efectesDe(hit, n, a, r, res, m), ctx), n, a, r, ctx), hit.to, ctx);
   return senseCoincidencia(D, m, id, ctx);
+}
+
+// the plan's steps whose set may start the topic's ÷100 detour: the level's own sets, not the detour's, the level
+// test's or a review's
+const PASSOS_CENTESIMES = new Set(["practica", "seguent", "baixa", "comprova"]);
+/** After a set of the chapters' plan: the topic's ÷100 detour, if the set brought its code often enough. */
+function centesimesDe(m, n, a, r, ctx) {
+  if (n.type !== "pla" || !PASSOS_CENTESIMES.has(n.pas) || !r.codes || !m.temporada || !ctx || !ctx.temes) return m;
+  return centesimes(m, ctx.temes.get(m.temporada.tema), ctx.R, r.codes, a.nivell, ctx.day);
 }
 
 /**
@@ -722,7 +732,11 @@ function ajuntaPreguntes(D, m, id, recurs, res, ctx) {
   // the spaced review (pas "repas"): only a first attempt counts, since it keeps a level mastered for weeks
   if (n.type === "pla" && PASSOS_REPAS.has(n.pas))
     r.score = preguntes.filter((p) => p.bona && p.intents === 1).length / preguntes.length;
-  if (preguntes.some((p) => Number.isInteger(p.nivell))) r.nivell = nivellDeProva(preguntes);
+  if (preguntes.some((p) => Number.isInteger(p.nivell))) {
+    // the topic's own test may test only some levels (temes.json provaEscala)
+    const escala = m.temporada && ctx && ctx.temes && ctx.temes.get(m.temporada.tema);
+    r.nivell = nivellDeProva(preguntes, escala && escala.provaEscala);
+  }
   return { r };
 }
 

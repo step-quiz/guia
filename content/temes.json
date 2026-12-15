@@ -116,6 +116,139 @@
         "op.expressions.distributiva": "com es treuen els parèntesis",
         "op.llenguatge-algebraic": "com es passa una frase a l'àlgebra"
       }
+    },
+    {
+      "id": "percentatges",
+      "titol": "Percentatges",
+      "paraules": {
+        "tema": "percentatges",
+        "elTema": "els percentatges",
+        "aElTema": "als percentatges",
+        "deTema": "de percentatges",
+        "unesQuantes": "uns quants problemes de percentatges",
+        "unesComPrimerDia": "uns problemes com els del primer dia",
+        "alguna": "algun problema de percentatges",
+        "provaTotes": "Els 4 problemes bé",
+        "prioritatPregunta": "Aquests dies, què vols treballar més?",
+        "prioritatTema": "Percentatges",
+        "prioritatAltre": "Una altra cosa"
+      },
+      "cursos": [
+        "3eso",
+        "4eso"
+      ],
+      "nivells": [
+        {
+          "n": 0,
+          "skills": [
+            "fra.decimal",
+            "fra.dun-nombre"
+          ]
+        },
+        {
+          "n": 1,
+          "nom": "passar d'una fracció a un decimal i a un percentatge",
+          "skills": [
+            "pct.concepte"
+          ],
+          "practica": "op.fdp.b2",
+          "prerequisit": "op.pct.decimal",
+          "repas": "op.fdp.b2.repas"
+        },
+        {
+          "n": 2,
+          "nom": "calcular el tant per cent d'una quantitat",
+          "skills": [
+            "pct.calcul"
+          ],
+          "practica": "op.pct.calcul2",
+          "resolucio": "op.resolucio.pct1",
+          "prerequisit": "op.pct.decimal",
+          "repas": "op.pct.calcul2.repas"
+        },
+        {
+          "n": 3,
+          "nom": "calcular augments i rebaixes amb una sola multiplicació",
+          "skills": [
+            "pct.augments"
+          ],
+          "practica": "op.pct.variacio2",
+          "resolucio": "op.resolucio.pct2",
+          "prerequisit": "op.pct.decimal",
+          "repas": "op.pct.variacio2.repas",
+          "calc": "calc.pct.fotos"
+        },
+        {
+          "n": 4,
+          "nom": "dir quin tant per cent és una part",
+          "skills": [
+            "pct.part"
+          ],
+          "practica": "op.pct.part",
+          "resolucio": "op.resolucio.pct4",
+          "prerequisit": "op.fdp.b1",
+          "repas": "op.pct.part.repas"
+        },
+        {
+          "n": 5,
+          "nom": "trobar el preu d'abans d'un augment o d'una rebaixa",
+          "skills": [
+            "pct.invers"
+          ],
+          "practica": "op.pct.preu",
+          "resolucio": "op.resolucio.pct3",
+          "prerequisit": "op.equacions.un-pas",
+          "repas": "op.pct.preu.repas",
+          "calc": "calc.pct.iva"
+        },
+        {
+          "n": 6,
+          "nom": "encadenar percentatges",
+          "skills": [
+            "pct.encadenats"
+          ],
+          "practica": "op.pct.encadenats",
+          "resolucio": "op.resolucio.pct5",
+          "prerequisit": "op.pct.decimal",
+          "repas": "op.pct.encadenats.repas",
+          "calc": "calc.pct.abric"
+        },
+        {
+          "n": 7,
+          "nom": "problemes de percentatges de la vida de cada dia",
+          "skills": [
+            "pct.iva-interes"
+          ],
+          "practica": "repas.full6.aplicacions",
+          "pregunta": "Ja encadenes percentatges. Vols que fem problemes de percentatges?"
+        }
+      ],
+      "consolida": {
+        "recurs": "repas.full6.factor",
+        "desDe": 5,
+        "minuts": 30
+      },
+      "prova": "op.pct.prova",
+      "provaEscala": {
+        "passos": [
+          2,
+          3,
+          5,
+          6
+        ],
+        "perPas": 1
+      },
+      "repeteixDarrer": true,
+      "centesimes": {
+        "codi": "PCT_CENTESIMES",
+        "minim": 2,
+        "recurs": "op.pct.decimal"
+      },
+      "prerequisits": {
+        "op.pct.decimal": "com es passa un percentatge a decimal",
+        "op.fdp.b1": "com es passa una fracció a percentatge",
+        "op.equacions.un-pas": "les equacions d'un pas"
+      }
     }
   ]
 }
