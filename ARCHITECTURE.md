@@ -910,7 +910,9 @@ section first, then the three repos.
 - **For the analyser only (page version 65, David's decisions A1, A2, A5 of the pedagogy review).** In guia mode
   operacions' equations add to `errors`, for each wrong step, the step's type — `PAS_DENOMINADOR`, `PAS_PARENTESI`,
   `PAS_REDUIR`, `PAS_TRANSPOSAR`, `PAS_AILLAR` — and, clearing denominators, the known slip: `DEN_UN_TERME` (a term
-  not multiplied), `DEN_SUMA` (the denominator added), `DEN_DIVIDEIX` (divided), `DEN_SIGNE` (the term's sign lost).
+  not multiplied), `DEN_SUMA` (the denominator added), `DEN_DIVIDEIX` (divided), `DEN_SIGNE` (the term's sign lost);
+  and, with their own message shown only in guia mode (A4), `PARENTESI_UN_TERME`, `PARENTESI_SUMA`, `PARENTESI_SIGNE`,
+  `PARENTESI_MENYS` (brackets) and `REDUIR_SIGNES` (like terms added without their signs).
   These tags map to no code of `content/errors.json`: Maryam keeps them as they come and decides nothing with them
   (no «Superació», no detour). The same for `nivell` outside the level test (the engine reads a level only where a
   dialog result asks for it: the level tests' nodes; `tests/engine.js` checks that a marked set leads to the same

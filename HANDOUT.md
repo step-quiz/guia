@@ -12,7 +12,15 @@ decisions summarised in `docs/FASE2-GENER.md` §3). Delivered as three ZIPs, upl
 set's level — all only with `?guia=`), `REPAS-pistes.zip` (A5 `pistes`/`opcions`/`resolucio`, only in guia mode). In
 guia: the returns accept the new fields, the rich code keeps them, the analyser shows «Per a dilluns» (D3) and «On
 s'equivoca» (D1) and minutes a week, «Força» counts weeks (C1). The step tags map to no Maryam code (B2, phase 2):
-they decide nothing. **To review (David):** «Maryam · Textos de la versió 65»,
+they decide nothing. **All three ZIPs are live (2026-12-15). Texts reviewed (2026-12-15): every guia sentence
+approved as it is; the 5 A4 messages (4 changed by David, applied verbatim) went to operacions in
+`OPERACIONS-missatges.zip`** (tags `PARENTESI_UN_TERME`, `PARENTESI_SUMA`, `PARENTESI_SIGNE`, `PARENTESI_MENYS`,
+`REDUIR_SIGNES`, messages only with `?guia=`; David's later rules: typographic «−»; no SUMA under a bare minus; when
+SUMA and SIGNE give the same value, only SIGNE, worded «Sembla ser que t'has equivocat quan has multiplicat (−2)·(−2).»
+with the case's numbers; operacions README «Equacions amb la Maryam»). Maryam keeps those tags
+raw; «On s'equivoca» does not name them yet (it shows the step type, `PAS_PARENTESI`/`PAS_REDUIR`, which comes with
+them): naming them needs `NOMS_*` in `js/analisi/informe.js`, a text review and a bump. **The review artifact
+(done):** «Maryam · Textos de la versió 65»,
 https://claude.ai/artifact/RJCAwcc7SHsi9srDWJm6Ae, slug `c4c1db47-2059-46a3-b54f-2faefbd63773` (33 sentences; db
 `canvis/<id>` {clau, grup, original, nou, quan} only for changed ones, `<id>` = `clau` with `.` → `_`;
 `comentaris/<grup>`; `replica/<id>` for Claude's answers). Keys: `T.exForcaAra|exForcaRecord|exObjectiu`
