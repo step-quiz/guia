@@ -6,15 +6,19 @@ Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` s
 
 **Newest (version 64): «Percentatges», block B** — the topic is offered in «Quin tema vols millorar?» with its own
 level test, the menu has «Canviar de tema», and the maintenance visits offer the other topic (CHANGELOG; ARCHITECTURE
-§4.1 «Choosing and changing topic»). Built on David's approved plan; the flow choices Claude made on its own (to be
-confirmed by David): after «Canviar de tema» the topic just left is not offered, so with two topics the other one
-starts at once; the topic choice comes in the same session (or a new one the same day if it was over); a mastered
-topic is never offered; the maintenance offer comes at every visit. **Per revisar (David):** the new texts in
-«Maryam · Textos del canvi de tema», https://claude.ai/artifact/FDE6qsXhUXjmbaiKHNaxLQ, slug
-`7314f0aa-06e4-43c1-8c4b-5f7982131699` (8 sentences; db `canvis/<clau>` {clau, grup, original, nou, quan},
-`comentaris/<grup>`, `replica/<clau>`; keys `menu-canvi`, `canvi-pregunta`, `canvi-si` in
+§4.1 «Choosing and changing topic»). On `main` (PR #5, merged 2026-12-15). Built on David's approved plan; the flow
+choices Claude made on its own (told to David, not objected to; ask him before changing them): after «Canviar de
+tema» the topic just left is not offered, so with two topics the other one starts at once; the topic choice comes in
+the same session (or a new one the same day if it was over); a mastered topic is never offered; the maintenance offer
+comes at every visit. **Texts: approved by David as they are (2026-12-15)** in «Maryam · Textos del canvi de tema»,
+https://claude.ai/artifact/FDE6qsXhUXjmbaiKHNaxLQ, slug `7314f0aa-06e4-43c1-8c4b-5f7982131699` (8 sentences, no
+change; db `canvis/<clau>` {clau, grup, original, nou, quan}, `comentaris/<grup>`, `replica/<clau>` (Claude's «Aprovada»);
+keys `menu-canvi`, `canvi-pregunta`, `canvi-si` in
 `js/voice/templates.ca.js` (+ the button's default text in `index.html`), `nou-tema*` in `manteniment.json`, `sim-*`
-in `primer-dia.json` `actZeroPct`). On «Revisa artifact» apply each `nou` verbatim (a template change needs a bump).
+in `primer-dia.json` `actZeroPct`). For a later round: apply each `nou` verbatim (a template change needs a bump).
+**Open after version 64:** (1) step 1's «Mira com es resol» of Percentatges, once David publishes his board
+(`op.resolucio.fdp2`); (2) `docs/FASE2-GENER.md`: «freeze new features» until the January pilot — David chose to
+build block B anyway; nothing else is planned before the pilot.
 
 **Version 63: «Percentatges», block A** — the topic's content, engine rules and tests (CHANGELOG; ARCHITECTURE §4.1
 «A topic's own rules»; plan and David's decisions: `docs/percentatges/GUIA-percentatges-plan.md`, its top paragraph

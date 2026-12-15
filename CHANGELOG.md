@@ -26,8 +26,8 @@ Plan: `docs/percentatges/GUIA-percentatges-plan.md` (block B); ARCHITECTURE §4.
   (`primer-dia.mjs`, `retorn.js`, `acabat.mjs`, `vistes.mjs`, browser `escenaris.py`, `paraules.py`); `acabat.mjs`
   answers the offer; `tests/ui.js` draws `canviTema`; `escenaris.py` walks Percentatges and «Canviar de tema»;
   `menu.py` counts only visible buttons.
-- New student texts (menu button, confirmation, maintenance offer, two mock labels): review artifact «Maryam · Textos
-  del canvi de tema», https://claude.ai/artifact/FDE6qsXhUXjmbaiKHNaxLQ.
+- New student texts (menu button, confirmation, maintenance offer, two mock labels): approved by David as they are,
+  review artifact «Maryam · Textos del canvi de tema», https://claude.ai/artifact/FDE6qsXhUXjmbaiKHNaxLQ.
 
 ## Version 63 (2026-12-15) — «Percentatges», block A: engine, content and tests (the topic is not offered yet)
 
