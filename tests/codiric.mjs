@@ -79,6 +79,18 @@ for (const s of [0, 1, 5, 40]) {
   assert.deepEqual(model.sessions[0].done[0].preguntes.map((p) => p.nivell), m.sessions[0].done[0].preguntes.map((p) => p.nivell));
   n++;
 }
+// 2d. repas's hints, options and worked solution travel only when there are any, and come back as they went
+{
+  const m = curs(1);
+  const ps = m.sessions[0].done[0].preguntes;
+  ps[0].pistes = 3; ps[0].opcions = true;
+  if (ps[1]) ps[1].resolucio = true;
+  if (ps[2]) { ps[2].pistes = 1; ps[2].opcions = true; ps[2].resolucio = true; }
+  const { model } = await descodificaRic(await codificaRic(m), nouModel);
+  const tria = (p) => [p.pistes, p.opcions, p.resolucio];
+  assert.deepEqual(model.sessions[0].done[0].preguntes.map(tria), ps.map(tria), "pistes, opcions i resolució fan anada i tornada");
+  n++;
+}
 // 3. Pasting forgives spaces, line breaks and a lower-case prefix
 {
   const c = await codificaRic(curs(3));

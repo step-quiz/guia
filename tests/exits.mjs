@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { exits, ratxes, lectiu } from "../js/engine/exits.js";
+import { exits, ratxes, lectiu, setmanes } from "../js/engine/exits.js";
 import { nouModel } from "../js/engine/model.js";
 
 const cal = JSON.parse(fs.readFileSync(new URL("../content/calendari.json", import.meta.url)));
@@ -80,13 +80,31 @@ n++;
   }];
   const e = exits(amb(["2026-12-10", "2026-12-11", "2026-12-14"], done), { cal, R, errors, avui: "2026-12-14" });
   const per = Object.fromEntries(e.aconseguits.map((a) => [a.tipus, a]));
-  assert.equal(per.forca.n, 3);
+  assert.equal(per.forca, undefined, "dj i dv d'una setmana de 3 dies lectius, i dilluns: cap setmana complerta");
   assert.equal(per.victoria.n, 1 + 4 + 4);
   assert.equal(per.superacio.codi, "EQ_TRANSPOSICIO_SIGNE", "dues vegades, i després 10 preguntes sense");
   // esforç: Maryam 300 s + activity 600 s with a 400 s pause and a 4-minute scale (160 s beyond it) = 740 s a day
   assert.equal(per.esforc.min, Math.round((3 * 740) / 60));
   assert.equal(per.esforc.max, Math.round(740 / 60));
-  assert.deepEqual(e.objectiu, { tipus: "objectiu", fet: 3, total: 5 });
+  assert.deepEqual(e.objectiu, { tipus: "objectiu", fet: 1, total: 3 }, "aquesta setmana: dilluns fet, en demana 3");
+  n++;
+}
+// «Força» by weeks (David's decision): 3 days a week, or as many as the week's school days; holidays neither break
+// nor add; the week under way breaks nothing
+{
+  const novembre = ["2026-11-30", "2026-12-01", "2026-12-02"];
+  const desembre = ["2026-12-09", "2026-12-10", "2026-12-11"]; // the 7th (free) and the 8th (holiday): 3 school days
+  const nadal = ["2026-12-21"]; // the week of the 21st has one school day; the next, none
+  const gener = ["2027-01-08"]; // Friday: the only school day of its week
+  const tres = ["2026-12-14", "2026-12-15", "2026-12-17"];
+  const s = (dies, avui) => setmanes(amb(dies), cal, avui);
+  assert.deepEqual(s([...novembre, ...desembre, ...tres, ...nadal, ...gener], "2027-01-11"), { ara: 5, record: 5, aquesta: { fet: 0, total: 3 } }, "Nadal no trenca; la setmana en marxa tampoc");
+  assert.deepEqual(s([...novembre, ...desembre, "2026-12-14", "2026-12-15", ...nadal, ...gener], "2027-01-11"), { ara: 2, record: 2, aquesta: { fet: 0, total: 3 } }, "2 dies d'una setmana de 5 la trenquen");
+  assert.deepEqual(s([...nadal], "2026-12-21"), { ara: 1, record: 1, aquesta: { fet: 1, total: 1 } }, "una setmana d'un sol dia lectiu en demana un");
+  assert.deepEqual(s(["2026-12-14", "2026-12-14", "2026-12-15"], "2026-12-16").aquesta, { fet: 2, total: 3 }, "dues sessions el mateix dia compten un dia");
+  assert.deepEqual(s([], "2026-12-16"), { ara: 0, record: 0, aquesta: { fet: 0, total: 3 } });
+  const e = exits(amb([...novembre, ...desembre, ...tres]), { cal, R, errors, avui: "2026-12-18" });
+  assert.deepEqual([e.aconseguits.find((a) => a.tipus === "forca"), e.objectiu], [{ tipus: "forca", n: 3 }, { tipus: "objectiu", fet: 3, total: 3 }]);
   n++;
 }
 {
@@ -111,4 +129,4 @@ n++;
   assert.equal(sup(10), true);
   n++;
 }
-console.log(`Èxits correctes: ${n} grups de comprovacions (calendari, dies seguits, els cinc tipus, el que no surt).`);
+console.log(`Èxits correctes: ${n} grups de comprovacions (calendari, dies seguits, setmanes seguides, els cinc tipus, el que no surt).`);

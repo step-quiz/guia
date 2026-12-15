@@ -7,19 +7,23 @@
  *
  * Honest: every achievement is something the student did; nothing at random; what has not happened yet is
  * never shown as a failure, only the next goal, with its progress. The five kinds, in this order:
- *   forca      days of class in a row (school days of content/calendari.json; weekends and holidays neither break
- *              nor add): { n } now, or { record } if the current run is shorter than the best one
+ *   forca      weeks in a row with the week's days done (setmanes: SESSIONS_SETMANA days worked, or as many as the
+ *              week's school days when it has fewer; a week without school days neither breaks nor adds; the week
+ *              under way breaks nothing before it ends): { n } now, or { record } if the current run is shorter
+ *              than the best one (David's decision: weeks, not days — a missed day must not wipe out a month)
  *   victoria   questions well done: at the first or second attempt, without help (retorn.bona): { n }
  *   superacio  an error that came back at least twice and has not come back since, for at least max(5, twice its
  *              usual gap) questions of the same activity (superada): { codi } (the most recent one)
  *   esforc     active minutes (temps.js, with each activity's scale): { min } in all and { max } the best day
- *   objectiu   the next run of days to reach: 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179
+ *   objectiu   this week's days: { fet, total } (total: what the week asks)
+ *
+ * The analyser keeps the days in a row (ratxes) for the teacher.
  */
-import { desplaca, diaSetmana } from "./dies.js?v=64";
-import { minutsSessio } from "./temps.js?v=64";
+import { desplaca, diaSetmana } from "./dies.js?v=65";
+import { minutsSessio } from "./temps.js?v=65";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
-const FITES = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179];
+export const SESSIONS_SETMANA = 3; // David's decision
 const SENSE_TORNAR = 5; // questions of the same activity without the error, after its last time (at least)
 
 /**
@@ -120,6 +124,41 @@ export function ratxes(model, cal, avui) {
   return { ara, record: Math.max(record, ara) };
 }
 
+/** Monday of a day's week. */
+const dilluns = (d) => desplaca(d, -((diaSetmana(d) + 6) % 7));
+
+/**
+ * Weeks in a row with the week's days done: now and the best ever, and this week's (the week of `avui`): what it asks
+ * and the days already worked. A day counts once however many sessions it had; a day worked off school (a weekend)
+ * counts too, but what a week asks comes from its school days only.
+ */
+export function setmanes(model, cal, avui) {
+  const dies = [...diesFets(model)].sort();
+  const demana = (dl) => {
+    let n = 0;
+    for (let k = 0; k < 5; k++) if (lectiu(cal, desplaca(dl, k))) n++;
+    return Math.min(SESSIONS_SETMANA, n);
+  };
+  const fetsEn = (dl) => {
+    const fi = desplaca(dl, 6);
+    return dies.filter((d) => d >= dl && d <= fi).length;
+  };
+  const ara_ = avui || dies[dies.length - 1];
+  const aquesta = ara_ ? { fet: fetsEn(dilluns(ara_)), total: demana(dilluns(ara_)) || SESSIONS_SETMANA } : null;
+  if (!dies.length) return { ara: 0, record: 0, aquesta };
+  const darrera = dilluns(ara_ && ara_ > dies[dies.length - 1] ? ara_ : dies[dies.length - 1]);
+  const actual = ara_ ? dilluns(ara_) : null;
+  let run = 0;
+  let record = 0;
+  for (let dl = dilluns(dies[0]), i = 0; dl <= darrera && i < DIES_MAX / 7; dl = desplaca(dl, 7), i++) {
+    const cal_ = demana(dl);
+    if (!cal_) continue; // a week of holidays
+    if (fetsEn(dl) >= cal_) record = Math.max(record, ++run);
+    else if (dl !== actual) run = 0; // the week under way is not over
+  }
+  return { ara: run, record, aquesta };
+}
+
 /** Every activity result kept, oldest first (the finished sessions, then today's). */
 function activitats(model) {
   const totes = [];
@@ -159,7 +198,7 @@ function superat(model, errors) {
 
 export function exits(model, { cal, R, errors, pausaConversa, avui } = {}) {
   const aconseguits = [];
-  const { ara, record } = ratxes(model, cal, avui);
+  const { ara, record, aquesta } = setmanes(model, cal, avui);
   if (ara >= 2) aconseguits.push({ tipus: "forca", n: ara });
   else if (record >= 2) aconseguits.push({ tipus: "forca", record });
 
@@ -177,6 +216,7 @@ export function exits(model, { cal, R, errors, pausaConversa, avui } = {}) {
   const max = Math.round(Math.max(0, ...segons) / 60);
   if (min >= 5) aconseguits.push({ tipus: "esforc", min, max });
 
-  const total = FITES.find((f) => f > ara) || FITES[FITES.length - 1];
-  return { aconseguits, objectiu: { tipus: "objectiu", fet: Math.min(ara, total), total } };
+  const total = aquesta ? aquesta.total : SESSIONS_SETMANA;
+  const fet = aquesta ? Math.min(aquesta.fet, total) : 0;
+  return { aconseguits, objectiu: { tipus: "objectiu", fet, total } };
 }

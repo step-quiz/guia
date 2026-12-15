@@ -3,6 +3,30 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 65 (2026-12-15) — the pedagogy review, first batch: richer returns, «On s'equivoca», «Per a dilluns», «Força» by weeks
+
+Review artifact «Maryam · Pedagogia i acompanyament», https://claude.ai/artifact/TApmEnvNWcyheGAJCR2W9f (David's
+decisions and Claude's answers in its db). Goes with two sibling ZIPs (operacions: A1, A2, B1; repas: A5).
+- **Returns** (`js/io/retorn.js`, ARCHITECTURE §7.2): a question may carry `pistes` (0–20), `opcions`, `resolucio`
+  (booleans; repas); `nivell` may now come on every equation of a set (operacions marks each with its level in guia
+  mode); the new tags `PAS_*`/`DEN_*` map to no code. All of it for the analyser only: `tests/engine.js` checks that a
+  set with levels, hints and step tags leads Maryam to exactly the same place.
+- **Rich code** (`js/io/codiric.js`, §8.2): a question array gets `[…, pistes, flags]` only when it has any.
+- **Contract** (`scripts/contracte.mjs` → `tests/contracte-guia.json`): an equations set with levels and step tags, a
+  repas block with hints/options/solution, two more rejected returns. Copied unchanged to operacions and repas.
+- **Analyser** (`js/analisi/informe.js`, `pagina.js`): «Per a dilluns» above the class table (`perADilluns`, at most
+  6 students, reason + action; `encallatNivell`: 10 equations of a level since the last 3 well done in a row); «On
+  s'equivoca» in each report (`onSEquivoca`, 14 days); minutes a week; «Avís» says «encallat al nivell N». The class
+  table is found by id when sorting (it is no longer the first table).
+- **«Força» by weeks** (C1, `js/engine/exits.js` `setmanes`): weeks in a row with 3 days worked (or as many as the
+  week's school days); holiday weeks neither break nor add; the week under way breaks nothing. «Objectiu»: this week's
+  days. The analyser keeps the days in a row. New texts `exForcaAra`, `exForcaRecord`, `exObjectiu`: to David's
+  sentence review.
+- **Docs:** ARCHITECTURE §4.1 (analyser), §7.2, §8.2; `docs/FASE2-GENER.md` §3 (F1: what the pilot needs, and the
+  review's decisions for phase 2 and the discarded points).
+- **Tests:** `tests/retorn.js`, `tests/codiric.mjs`, `tests/engine.js`, `tests/informe.mjs` (group 7), `tests/exits.mjs`
+  (weeks).
+
 ## Version 64 (2026-12-15) — «Percentatges», block B: the topic is offered; «Canviar de tema»
 
 Plan: `docs/percentatges/GUIA-percentatges-plan.md` (block B); ARCHITECTURE §4.1 «Choosing and changing topic».

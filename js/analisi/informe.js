@@ -14,6 +14,8 @@
  *                                         their history, not their name), each with its most recent code
  *   errorsDeClasse(files, dies = 14)    → [{ codi, nom, alumnes: [noms] }]  each error code of the class in the last
  *                                         `dies` days before the newest session of any code
+ *   perADilluns(files)                  → [{ nom, index, motiu, accio, tipus }]  at most PER_A_DILLUNS students who need
+ *                                         the teacher this week, most urgent first (D3)
  *
  * The series (ARCHITECTURE §4.1, step 6): the teacher sees the seasons in absolute figures: the level at the
  * start, now (or at the end), the top of the ladder, the normalized gain, the chapters and the effort.
@@ -21,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=64";
-import { desplaca } from "../engine/dies.js?v=64";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=64";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=64";
-import { entre } from "../engine/dies.js?v=64";
-import { mateixAlumne } from "../engine/model.js?v=64";
+import { minutsSessio } from "../engine/temps.js?v=65";
+import { desplaca } from "../engine/dies.js?v=65";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=65";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=65";
+import { entre } from "../engine/dies.js?v=65";
+import { mateixAlumne } from "../engine/model.js?v=65";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -366,6 +368,100 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
   return { temporades, temporadaDe };
 }
 
+/**
+ * «On s'equivoca» (D1): the raw tags the siblings send in guia mode, which Maryam keeps as they come and never turns
+ * into decisions (ARCHITECTURE §7.2): the equations' step that failed (PAS_*) and, clearing denominators, which known
+ * slip (DEN_*); the equations of each level of the ladder, and how many well done; repas's hints, options and worked
+ * solutions. The last DIES_ON days up to the student's last session. null when the codes carry none of it (sites
+ * without these fields, or older codes).
+ */
+export const DIES_ON = 14;
+export const NOMS_PAS = {
+  PAS_DENOMINADOR: "treure denominadors",
+  PAS_PARENTESI: "treure parèntesis",
+  PAS_REDUIR: "reduir termes semblants",
+  PAS_TRANSPOSAR: "passar termes a l'altre membre",
+  PAS_AILLAR: "aïllar la x",
+};
+export const NOMS_DEN = {
+  DEN_UN_TERME: "no multiplica tots els termes",
+  DEN_SUMA: "suma el denominador en lloc de multiplicar",
+  DEN_DIVIDEIX: "divideix en lloc de multiplicar",
+  DEN_SIGNE: "es descuida el signe del terme",
+};
+function onSEquivoca(sessions, darrer) {
+  if (!darrer) return null;
+  const pas = {},
+    den = {},
+    nivells = new Map(),
+    repas = { preguntes: 0, pistes: 0, ambPistes: 0, opcions: 0, resolucio: 0 };
+  let hiHa = false;
+  for (const s of sessions) {
+    if (s.resum || !s.day || entre(s.day, darrer) >= DIES_ON) continue;
+    for (const d of s.done || [])
+      for (const p of d.preguntes || []) {
+        for (const t of p.errors || []) {
+          if (NOMS_PAS[t]) pas[t] = (pas[t] || 0) + 1;
+          if (NOMS_DEN[t]) den[t] = (den[t] || 0) + 1;
+        }
+        if (d.app === "operacions" && Number.isInteger(p.nivell)) {
+          const n =
+            nivells.get(p.nivell) || nivells.set(p.nivell, { nivell: p.nivell, fetes: 0, bones: 0 }).get(p.nivell);
+          n.fetes++;
+          if (p.bona) n.bones++;
+        }
+        if (d.app === "repas") {
+          repas.preguntes++;
+          if (p.pistes) [repas.pistes, repas.ambPistes] = [repas.pistes + p.pistes, repas.ambPistes + 1];
+          if (p.opcions) repas.opcions++;
+          if (p.resolucio) repas.resolucio++;
+          if (p.pistes || p.opcions || p.resolucio) hiHa = true;
+        }
+      }
+  }
+  const llista = (o, noms) =>
+    Object.entries(o)
+      .map(([tag, n]) => ({ tag, nom: noms[tag], n }))
+      .sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom));
+  const passos = llista(pas, NOMS_PAS);
+  const denominadors = llista(den, NOMS_DEN);
+  // a level counted only when the sets mark each equation (operacions in guia mode): the level test's questions too
+  const perNivell = [...nivells.values()].sort((a, b) => a.nivell - b.nivell);
+  if (!passos.length && !denominadors.length && !perNivell.length && !hiHa) return null;
+  return { dies: DIES_ON, passos, denominadors, perNivell, repas: hiHa ? repas : null };
+}
+
+/**
+ * Stuck on one level of the ladder (D3), sooner than `encallat` (4 sessions): ENCALLAT_EQUACIONS equations of the
+ * same level, since the student last got ENCALLAT_SEGUIDES of that level well done in a row, without getting them.
+ * Only the equations a sibling marked with their level. → { nivell, equacions, pas } (pas: the step that failed most
+ * in them, or null) for the highest such level, or null. The analyser's only: Maryam decides nothing with it.
+ */
+export const ENCALLAT_EQUACIONS = 10;
+export const ENCALLAT_SEGUIDES = 3;
+export function encallatNivell(sessions) {
+  const per = new Map(); // level → { seguides, despres: questions since the last run of ENCALLAT_SEGUIDES, errors }
+  for (const s of sessions || [])
+    for (const d of (s.resum ? [] : s.done) || [])
+      for (const p of d.app === "operacions" ? d.preguntes || [] : []) {
+        if (!Number.isInteger(p.nivell)) continue;
+        const e = per.get(p.nivell) || per.set(p.nivell, { seguides: 0, despres: [] }).get(p.nivell);
+        e.despres.push(p);
+        e.seguides = p.bona ? e.seguides + 1 : 0;
+        if (e.seguides >= ENCALLAT_SEGUIDES) e.despres = [];
+      }
+  const nivell = [...per.entries()]
+    .filter(([, e]) => e.despres.length >= ENCALLAT_EQUACIONS)
+    .map(([n]) => n)
+    .sort((a, b) => b - a)[0];
+  if (nivell === undefined) return null;
+  const ps = per.get(nivell).despres;
+  const compte = {};
+  for (const p of ps) for (const t of p.errors || []) if (NOMS_PAS[t]) compte[t] = (compte[t] || 0) + 1;
+  const pas = Object.entries(compte).sort((a, b) => b[1] - a[1])[0];
+  return { nivell, equacions: ps.length, pas: pas ? NOMS_PAS[pas[0]] : null };
+}
+
 /** The facts of one student. */
 export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 3, avui } = {}) {
   const sessions = (model.sessions || []).slice();
@@ -385,6 +481,10 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
   const tema = (model.temporada && model.temporada.tema) || (model.acabat && model.acabat.tema);
   const escalaT = temes && tema && (temes.get ? temes.get(tema) : null);
   const encalla = encallat(sessions, R, escalaT && escalaT.prova);
+  const total = minutsDeSessio.reduce((a, b) => a + b, 0);
+  // minutes a week, from the first day to the last one (or today): a week at least, so a first day is not ×7
+  const fins = avui && darrer && avui > darrer ? avui : darrer;
+  const setmanes = primer && fins ? Math.max(1, (entre(primer, fins) + 1) / 7) : null;
 
   const destreses = Object.entries(model.skills || {}).map(([id, s]) => {
     const sk = skills && skills.find((k) => k.id === id);
@@ -419,7 +519,8 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
     darrer,
     regularitat: { lectius, fets: lectiusFets, pct: pct(lectiusFets, lectius), ratxa: ara, record },
     temps: {
-      total: Math.round(minutsDeSessio.reduce((a, b) => a + b, 0)),
+      total: Math.round(total),
+      perSetmana: setmanes ? Math.round(total / setmanes) : null,
       mitjana: minutsDeSessio.length ? Math.round(mitjana(minutsDeSessio)) : null,
       triat: mitjana(sessions.map((s) => s.minutes).filter(Number.isFinite)),
     },
@@ -440,6 +541,8 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
     codisDies,
     dema: model.dema || null,
     encallat: encalla,
+    encallatNivell: encallatNivell(sessions),
+    onSEquivoca: onSEquivoca(sessions, darrer),
     acabat: model.acabat && model.acabat.tema ? model.acabat : null,
     temporades,
     temporada: temporades.length ? temporades[temporades.length - 1] : null, // the last one: under way, or the last closed
@@ -464,6 +567,74 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
     }),
     exits: exits(model, { cal, R, errors, pausaConversa, avui }),
   };
+}
+
+/**
+ * «Per a dilluns» (D3): the students who need the teacher this week, at most PER_A_DILLUNS, most urgent first, each
+ * with the reason in a few words and one thing to do. In this order: stuck on a level (encallatNivell), stuck for
+ * sessions (encallat), no code for SENSE_CODI days or more before the newest code pasted, the topic finished, and
+ * going fast (FA_RAPID: 85 % well done over 20 questions or more in the last two weeks, and a level mastered).
+ * One reason per student: the most urgent.
+ */
+export const PER_A_DILLUNS = 6;
+export const SENSE_CODI = 7;
+function vaRapid(inf) {
+  const t = inf.temporada;
+  if (
+    !t ||
+    !Number.isInteger(t.nivellInicial) ||
+    !(t.nivell > (Number.isInteger(t.corregit) ? t.corregit : t.nivellInicial))
+  )
+    return false;
+  const ps = inf.onSEquivoca && inf.onSEquivoca.perNivell;
+  const fetes = ps ? ps.reduce((a, n) => a + n.fetes, 0) : 0;
+  const bones = ps ? ps.reduce((a, n) => a + n.bones, 0) : 0;
+  return fetes >= 20 && bones / fetes >= 0.85;
+}
+export function perADilluns(files) {
+  const nou = files
+    .map((f) => f.inf.darrer)
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+  const llista = [];
+  files.forEach((f, index) => {
+    const i = f.inf;
+    const enrere = nou && i.darrer ? entre(i.darrer, nou) : 0;
+    let m = null;
+    if (i.encallatNivell) {
+      const e = i.encallatNivell;
+      m = {
+        tipus: "encallat",
+        motiu:
+          `Encallat al nivell ${e.nivell}: ${e.equacions} equacions sense ${ENCALLAT_SEGUIDES} de bones seguides` +
+          (e.pas ? `; falla sobretot a ${e.pas}.` : "."),
+        accio: `Feu-ne una junts, pas a pas${e.pas ? `, fixant-vos en ${e.pas}` : ""}.`,
+      };
+    } else if (i.encallat)
+      m = {
+        tipus: "encallat",
+        motiu: "Les darreres sessions, cap tanda amb un 80 % ben fet.",
+        accio: "Parla-hi: mireu junts on s'encalla.",
+      };
+    else if (enrere >= SENSE_CODI)
+      m = {
+        tipus: "absent",
+        motiu: `El seu codi és de fa ${enrere} dies.`,
+        accio: "Pregunta-li si hi ha entrat i demana-li el codi nou.",
+      };
+    else if (i.acabat)
+      m = { tipus: "acabat", motiu: "Ha acabat el tema.", accio: "Proposa-li un tema nou o un repte." };
+    else if (vaRapid(i))
+      m = {
+        tipus: "rapid",
+        motiu: "Va ràpid i encerta: un 85 % o més ben fet i ja ha pujat de nivell.",
+        accio: "Dona-li l'enhorabona i proposa-li reptes.",
+      };
+    if (m) llista.push({ nom: f.nom, index, ...m });
+  });
+  const ORDRE = { encallat: 0, absent: 1, acabat: 2, rapid: 3 };
+  return llista.sort((a, b) => ORDRE[a.tipus] - ORDRE[b.tipus]).slice(0, PER_A_DILLUNS);
 }
 
 // A cell a spreadsheet would read as a formula (= + - @, or a tab/CR first) gets a leading apostrophe: a code can be

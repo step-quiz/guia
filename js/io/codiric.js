@@ -18,7 +18,7 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=64";
+import { bona } from "./retorn.js?v=65";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -39,7 +39,12 @@ function compactaPreguntes(done) {
         p.errors || [],
         p.id || "",
         p.codis || [],
-        Number.isInteger(p.nivell) ? p.nivell : 0, // the level test's level (§4.1); 0: none (older codes lack it)
+        Number.isInteger(p.nivell) ? p.nivell : 0, // the ladder's level (§4.1); 0: none (older codes lack it)
+        // repas, for the analyser only: hints opened, then 1 «Mostra'm les opcions» + 2 the worked solution opened;
+        // left out when both are 0 (most questions), so older codes and short ones read the same
+        ...(p.pistes || p.opcions || p.resolucio
+          ? [Number.isInteger(p.pistes) ? p.pistes : 0, (p.opcions ? 1 : 0) + (p.resolucio ? 2 : 0)]
+          : []),
       ]);
 }
 
@@ -52,6 +57,9 @@ function expandeixPreguntes(done) {
         if (a[3] >= 0) p.segons = a[3];
         if (a[5]) p.id = a[5];
         if (Number.isInteger(a[7]) && a[7] > 0) p.nivell = a[7];
+        if (Number.isInteger(a[8]) && a[8] > 0) p.pistes = a[8];
+        if (Number.isInteger(a[9]) && a[9] & 1) p.opcions = true;
+        if (Number.isInteger(a[9]) && a[9] & 2) p.resolucio = true;
         p.bona = bona(p);
         return p;
       });
@@ -163,6 +171,9 @@ function preguntaBona(p) {
     typeof p.ajuda === "boolean" &&
     opc(p.segons, esEnter) &&
     opc(p.nivell, esEnter) &&
+    opc(p.pistes, esEnter) &&
+    opc(p.opcions, (x) => typeof x === "boolean") &&
+    opc(p.resolucio, (x) => typeof x === "boolean") &&
     opc(p.id, (x) => cadena(x, 60)) &&
     llistaDe(p.errors, (x) => cadena(x, 60), 50) &&
     llistaDe(p.codis, (x) => cadena(x, 60), 50)
