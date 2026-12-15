@@ -3,7 +3,8 @@
 **Audience:** a cold-start Claude in `step-quiz/guia`. Read `HANDOUT.md`, then `ARCHITECTURE.md` (§3–§5, §7), then
 this file. Talk to David in Catalan; this file is English. **Status: approved by David (all 18 points of the review
 artifact). Block A (content, engine, tests; topic not offered) is built in page version 61** (CHANGELOG); the first-day
-turns of the topic, its option in `triaTema` and «Canvia de tema» are block B, after the texts' review (HANDOUT §0).
+turns of the topic, its option in `triaTema` and «Canviar de tema» are block B, **built in page version 64**
+(CHANGELOG; ARCHITECTURE §4.1 «Choosing and changing topic»).
 Differences from this plan, as built: the calc worksheets come lowest step first; the ÷100 detour's micro-activity has
 its own skill `pct.centesimes` (with `pct.concepte` it would end at once for a student who masters step 1); the repeated
 step holds for the whole of chapter 1's day. The code is ground truth: where this plan and the code disagree, re-check

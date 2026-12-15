@@ -119,7 +119,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(extra)
     : n.type === "pla" ? (n.results || []).map((r) => r.to).concat(extra, [n.buit], n.buitTandes ? [n.buitTandes] : [])
     : (n.options || []).flatMap((o) => (o.dialeg ? [] : o.siBe ? [o.to, o.siBe.to] : [o.to])))
-    .concat(n.cal ? [n.sino] : [], n.araNo ? [n.araNo] : [])
+    .concat(n.cal ? [n.sino] : [], n.araNo ? [n.araNo] : [], Object.values(n.perTema || {}))
     .filter((t) => t !== "@activitat");
   for (const [id, n] of Object.entries(N)) {
     if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
@@ -129,6 +129,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     for (const k of ["senseNovetats", "simpleSenseNovetats"]) if (k in n) { text(`${id} ${k}`, n[k]); if (n[k].includes("{novetats}")) fail(`${id} ${k}: no {novetats} there`); }
     if (/\{novetats\}/.test(n.text) && !("senseNovetats" in n)) fail(`${id}: {novetats} needs «senseNovetats» (the words when there is nothing new)`);
     if (n.type === "end") { if (n.options || n.results) fail(`${id}: an end node has no way out`); continue; }
+    // `perTema` (page version 64): the node stands for one per topic (the level test), the same type
+    for (const [t, to] of Object.entries(n.perTema || {})) if (!temes.has(t) || !N[to] || N[to].type !== n.type) fail(`${id}: «perTema» ${t} → ${to} must be a topic and a node of the same type`);
     if (n.type === "pla") {
       if (!PASSOS.has(n.pas)) fail(`${id}: unknown pas ${n.pas}`);
       if (!N[n.buit]) fail(`${id}: «buit» (where to go when the plan has nothing) must name an existing node`);
@@ -195,7 +197,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       }
       // page version 49: a turn shown only when a condition holds (`cal`, else `sino`: the day's choice, C8), and an
       // answer that today's questions contradict (`siBe`: { to, min, preguntes }, I1)
-      if ("cal" in n && (!["tria", "prioritat", "pregunta", "valoracio"].includes(n.cal) || n.type !== "choose" || !N[n.sino])) fail(`${id}: «cal» is tria, prioritat, pregunta or valoracio, on a choose node, with «sino» naming a node`);
+      if ("cal" in n && (!["tria", "prioritat", "pregunta", "valoracio", "altreTema"].includes(n.cal) || n.type !== "choose" || !N[n.sino])) fail(`${id}: «cal» is tria, prioritat, pregunta, valoracio or altreTema, on a choose node, with «sino» naming a node`);
       o.forEach((x, i) => {
         // `dialeg` (page version 52): the talk goes on at node `to` of another dialog, the same session
         if (x.dialeg) {
@@ -216,8 +218,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   // Every node is reachable from the start, and from every node some end can be reached.
   // the starts of a returning student (§4.1): a season under way, or its chapter 0 left halfway
   // and (page version 30) a season of an earlier school year, or one stopped for 14 days (A6)
-  for (const k of ["startSeason", "startChapter", "startStopped", "startNewYear", "startNoSeason", "startDocent"]) if (k in D && !N[D[k]]) fail(`${k} must name an existing node`);
-  const starts = [D.start, D.startSeason, D.startChapter, D.startStopped, D.startNewYear, D.startNoSeason, D.startDocent].filter((x) => x && N[x]);
+  for (const k of ["startSeason", "startChapter", "startStopped", "startNewYear", "startNoSeason", "startDocent", "startTema"]) if (k in D && !N[D[k]]) fail(`${k} must name an existing node`);
+  const starts = [D.start, D.startSeason, D.startChapter, D.startStopped, D.startNewYear, D.startNoSeason, D.startDocent, D.startTema].filter((x) => x && N[x]);
   const seen = new Set(starts), st = [...starts];
   while (st.length) for (const t of out(N[st.pop()] || {})) if (N[t] && !seen.has(t)) { seen.add(t); st.push(t); }
   for (const id of Object.keys(N)) if (!seen.has(id)) fail(`${id}: unreachable from ${D.start}`);
@@ -242,6 +244,24 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   // the chapters never name a topic (a word of a topic's own, in a text the student sees)
   const noms = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes.flatMap((t) => [t.paraules && t.paraules.tema].filter(Boolean));
   for (const nom of noms) if (cru.toLowerCase().includes(nom.toLowerCase())) errors.push(`capitol: names the topic «${nom}»; use the topic's words ({tema}, {elTema}…)`);
+}
+
+// Page version 64: every topic is offered in «Quin tema vols millorar?» (primer-dia startTema), by an option that starts
+// its season, and its level test (the option's node, or the one `perTema` gives for it) opens the topic's own `prova`.
+{
+  const D = JSON.parse(fs.readFileSync(path.join(dir, "primer-dia.json"), "utf8"));
+  const N = D.nodes, tt = N[D.startTema];
+  const tots = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes;
+  if (!tt || tt.type !== "choose") errors.push("primer-dia: startTema must name a choose node («Quin tema vols millorar?»)");
+  else for (const t of tots) {
+    const o = tt.options.find((x) => x.effects && x.effects.temporada && x.effects.temporada.comenca === t.id);
+    if (!o) { errors.push(`primer-dia ${D.startTema}: no option starts ${t.id}`); continue; }
+    const to = (N[o.to] && N[o.to].perTema && N[o.to].perTema[t.id]) || o.to;
+    if (!N[to] || N[to].type !== "activity" || N[to].activity.resource !== t.prova) errors.push(`primer-dia: ${t.id}'s level test (${to}) must open ${t.prova}`);
+    const az = N[D.startSeason];
+    const re = (az && az.perTema && az.perTema[t.id]) || D.startSeason;
+    if (re !== to) errors.push(`primer-dia: chapter 0 left halfway (startSeason ${D.startSeason}) must lead ${t.id} to ${to}, not ${re}`);
+  }
 }
 
 if (errors.length) {

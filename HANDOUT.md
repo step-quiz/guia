@@ -2,12 +2,24 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-15, page version 63 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-15, page version 64 (written for a brand-new session)
 
-**Newest (version 63): «Percentatges», block A** — the topic's content, engine rules and tests; **not offered to
-students yet** (CHANGELOG; ARCHITECTURE §4.1 «A topic's own rules»; plan and David's decisions:
-`docs/percentatges/GUIA-percentatges-plan.md`, its top paragraph overrides the rest). operacions' side
-(`percentatges.html?prova=nivell`, «Aquest no el sé», `tipus=decimal`) is live. Next, in order:
+**Newest (version 64): «Percentatges», block B** — the topic is offered in «Quin tema vols millorar?» with its own
+level test, the menu has «Canviar de tema», and the maintenance visits offer the other topic (CHANGELOG; ARCHITECTURE
+§4.1 «Choosing and changing topic»). Built on David's approved plan; the flow choices Claude made on its own (to be
+confirmed by David): after «Canviar de tema» the topic just left is not offered, so with two topics the other one
+starts at once; the topic choice comes in the same session (or a new one the same day if it was over); a mastered
+topic is never offered; the maintenance offer comes at every visit. **Per revisar (David):** the new texts in
+«Maryam · Textos del canvi de tema», https://claude.ai/artifact/FDE6qsXhUXjmbaiKHNaxLQ, slug
+`7314f0aa-06e4-43c1-8c4b-5f7982131699` (8 sentences; db `canvis/<clau>` {clau, grup, original, nou, quan},
+`comentaris/<grup>`, `replica/<clau>`; keys `menu-canvi`, `canvi-pregunta`, `canvi-si` in
+`js/voice/templates.ca.js` (+ the button's default text in `index.html`), `nou-tema*` in `manteniment.json`, `sim-*`
+in `primer-dia.json` `actZeroPct`). On «Revisa artifact» apply each `nou` verbatim (a template change needs a bump).
+
+**Version 63: «Percentatges», block A** — the topic's content, engine rules and tests (CHANGELOG; ARCHITECTURE §4.1
+«A topic's own rules»; plan and David's decisions: `docs/percentatges/GUIA-percentatges-plan.md`, its top paragraph
+overrides the rest). operacions' side (`percentatges.html?prova=nivell`, «Aquest no el sé», `tipus=decimal`) is
+live. Next, in order:
 1. Done (2026-12-15): David reviewed the new texts in «Maryam · Textos de Percentatges»; his 14 changes are applied
    (13 in content, `zp-act` kept for block B in `docs/percentatges/GUIA-percentatges-plan.md`). The artifact, https://claude.ai/artifact/Man7WCvAw2aoAy2YrEFsKU,
    slug `a6ae1e73-5b88-4690-9337-cdbd3e894f17` (93 sentences; db `canvis/<clau>` {clau, grup, original, nou, quan},
@@ -16,9 +28,7 @@ students yet** (CHANGELOG; ARCHITECTURE §4.1 «A topic's own rules»; plan and 
    (temes.json), `lab-<resource>` (labels), `sk-<skill>[-<i>]` (skills.json title/checks), `err-`/`errm-<CODE>`
    (errors.json alumne/missatge), `op-*` (operacions' `js/percentatges/strings.js`: a change there needs an operacions
    ZIP). On «Revisa artifact» apply each `nou` verbatim.
-2. Block B: «Percentatges» in `triaTema` for 3r/4t, its own level-test turn (`op.pct.prova`; as P5, no self-check
-   questions), «Canvia de tema» (menu, confirmation, the season closes, the topic choice follows), and B1's «when a
-   second topic exists, Maryam offers it» from the maintenance visits.
+2. Done (version 64): block B (above).
 3. Step 1's «Mira com es resol» once David publishes his board.
 Facts: no calc worksheet fits step 4; the ÷100 code reuses operacions' `DECIMAL_5`.
 

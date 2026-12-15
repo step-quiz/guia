@@ -55,18 +55,19 @@
  *   cursEscolarDe(day)                     → "2026-27"
  *   fixaFinal(model, nivell)               → model
  *   tanca(model, estat, day)               → model   the season, in short, goes to the history (estat: "acabada",
- *                                                    "no-acabada" when the student changes topic or stops, "curs-nou")
+ *                                                    "no-acabada" when the student starts it again or stops,
+ *                                                    "canvi-tema" after «Canviar de tema», "curs-nou")
  *   guany(inicial, final, maxim)           → number | null   the normalized gain, (final − inicial) / (maxim − inicial)
  *
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=63";
-import { estat as estatDe } from "./mastery.js?v=63";
-import { entre } from "./dies.js?v=63";
+import { copia } from "./model.js?v=64";
+import { estat as estatDe } from "./mastery.js?v=64";
+import { entre } from "./dies.js?v=64";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=63";
-export { minutsSessio } from "./temps.js?v=63";
+export { cursEscolarDe } from "./dies.js?v=64";
+export { minutsSessio } from "./temps.js?v=64";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;

@@ -159,6 +159,11 @@ export const T = {
   segur:
     "Segur que vols començar de nou? S'esborrarà el que la Maryam sap de tu en aquest ordinador. Si tens el teu codi, ho podràs recuperar.",
   siDeNou: "Sí, comença de nou",
+
+  // Changing topic (the menu): the season closes as it is, and the topic choice follows
+  canviaTema: "Canviar de tema",
+  canviTema: "Segur que vols canviar de tema? El que has fet {deTema} queda desat, i ara en triaràs un altre.",
+  siCanvia: "Sí, canvia de tema",
   no: "No",
 
   // A code older than what this computer keeps: replacing would lose the newer work

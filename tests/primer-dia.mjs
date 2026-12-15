@@ -29,10 +29,12 @@ const prova = (k) => ({ font: "web", preguntes: Array.from({ length: Math.min(3 
 const r = R.get(eq.prova);
 assert.ok(/[?&]maxintents=2(&|$)/.test(r.url) && /[?&]totaloperations=15(&|$)/.test(r.url), r.url);
 let m = C.inicia(D, nouModel(), ctx);
-// since version 53 «Quin tema vols millorar?» is skipped while it has one answer, and the season's turn is gone (the
-// series is said on the first day's end screen, js/app.js)
+// «Quin tema vols millorar?» is asked since version 64 (two topics; with one it would be skipped, `saltaSiUna`), and
+// the season's turn is gone (the series is said on the first day's end screen, js/app.js)
 for (const i of [0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un professor
-assert.deepEqual([m.convo.path.includes("triaTema"), m.temporada && m.temporada.tema], [true, "equacions"], "el tema únic, sense preguntar-lo");
+assert.deepEqual(C.torn(D, R, m, temes).options.map((o) => o.text), ["Equacions", "Percentatges"], "els dos temes");
+m = C.tria(D, m, 0, ctx); // Equacions
+assert.deepEqual([m.convo.path.includes("triaTema"), m.temporada && m.temporada.tema], [true, "equacions"]);
 const it = C.torn(D, R, m, temes);
 assert.deepEqual([it.node, it.label, it.sensAraNo, it.text], ["actZero", undefined, true, "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar."]);
 // 2. After it, straight on to the chapters' dialog, the same session, 6 sessions: «Quanta estona…» (version 55, David:

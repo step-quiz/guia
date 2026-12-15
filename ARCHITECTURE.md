@@ -414,7 +414,7 @@ David's metaphor of a streaming series is the structure of the whole product:
   what Maryam knows (A2). The profile is confirmed at the start of every season; 4t adds «Matemàtiques A (aplicades)
   o B (acadèmiques)?» (D2).
 - **A season** (`model.temporada`) = one topic of `content/temes.json`, of 6, 9 or 12 chapters. One at a time;
-  changing topic closes it as `no-acabada` (A3). It opens with **chapter 0** (the level test, «el capítol promo»;
+  starting it again closes it as `no-acabada` (A3), «Canviar de tema» (version 64) as `canvi-tema`. It opens with **chapter 0** (the level test, «el capítol promo»;
   not one of the 6/9/12, A7); after it Maryam recommends a length from the levels still missing (`recomana`: 1–2 → 6,
   3–4 → 9, ≥ 5 → 12) and the student chooses. Its last chapter ends with the same level test (B2). ≥ 14 days without
   a chapter: Maryam asks whether to go on or start another (A6); a new school year closes it (`curs-nou`).
@@ -433,7 +433,7 @@ David's metaphor of a streaming series is the structure of the whole product:
   becomes «CURS 2026-27» (A1).
 - **Topics as data** (D1): `content/temes.json` gives each topic a ladder of levels over skills (level 0 = the
   prerequisites). Three generic conversations (start of season, chapter, end of season) will replace the single
-  first-day dialog; a topic is offered only when every level has activities. Only «Equacions» now; 4t uses the 3r
+  first-day dialog; a topic is offered only when every level has activities. «Equacions» and, since version 64, «Percentatges»; 4t uses the 3r
   ladder until step-quiz.net has 2nd-degree equations.
   **Since page version 51 the chapters name no topic** (David, 2026-12-13: the step before a second topic,
   «Percentatges»): each topic gives its `paraules` (`tema` «equacions», `elTema` «les equacions», `aElTema` «a les
@@ -534,6 +534,34 @@ Optional fields of a topic in `content/temes.json`; a topic without them behaves
   day whose skills are mastered, not done this season, at most one a session. calc returns nothing: the student
   answers «Sí, ja l'he fet» (`answer: "fet"`) or «Encara no» (`"no"`); after `CALC_VEGADES` = 2 «Encara no» it is not
   offered again. It is no set (`planFet` ignores it) and needs no `tanda`, only the minutes (`noHiCap`).
+
+**Choosing and changing topic (Percentatges block B, version 64; David's decisions E1, B1 of the audit «Maryam i els
+cinc Aran»).**
+- «Quin tema vols millorar?» (`primer-dia.json` `triaTema`, a `choose` node named by the dialog's `startTema`) has one
+  option per topic of `content/temes.json` (`tests/dialogs.js` checks it): an option is a topic's when its
+  `effects.temporada.comenca` names one. `conversation.visibles` shows a topic's option only while
+  `temaOfert(model, id, temes)`: the topic's `cursos` include `profile.curs`, the topic is not mastered
+  (`totDominat`), and, with no season under way, it is not the topic of the last season if that one closed as
+  `canvi-tema`. If that leaves no topic, every topic of the course is shown (and if still none, all). `torn` and `tria`
+  use the same filter (an option's index is its index among those shown), and `saltaSiUna` counts the options shown:
+  with one topic left it is taken by itself.
+- A topic's level test is its own node (Percentatges: `actZeroPct`, `op.pct.prova`, the approved text «Et proposo uns
+  quants problemes de percentatges…»). A node may say `perTema: { topic: node }` (`actZero`): `ves` and `inicia` go to
+  the season's topic's node instead (`conversation.delTema`), so `startSeason` (chapter 0 left halfway) and «Prefereixo
+  tornar a començar» (`reinici` → `actZero` of the first day) open the right test.
+- A new season after a finished topic clears `model.acabat` (its maintenance visits stop; its levels stay mastered).
+- **«Canviar de tema»** (the menu, group «Dades»): shown only while `conversation.altreTema(model, temes)` (there is a
+  topic, the season's or the finished one, and another topic is `temaOfert`). It asks first, on a screen of its own
+  (view `canviTema`: «Segur que vols canviar de tema? El que has fet {deTema} queda desat, i ara en triaràs un altre.»,
+  «Sí, canvia de tema» / «No»). «Sí» runs `conversation.canviaTema(model, ctx)`: the season goes to `historial` as
+  `canvi-tema` (the analyser says «tancada per canvi de tema»), or `acabat` is cleared; an open activity is forgotten;
+  then the talk goes at once to `startTema` of the first day: in the session under way (`avui.usats` = 0, `avui.desDe`,
+  as the `dialeg` hand-over does) or, if today's session is over, in a new one the same day (`inicia`). «← Enrere»
+  undoes it (the step is a `pas`).
+- **The maintenance visits offer the other topic** (B1): `manteniment.json` starts at `nouTema` («Ja domines tot el
+  que tinc {deTema}. Vols començar un tema nou?», «Sí, un tema nou» → `triaTema` of the first day by `dialeg`; «Avui
+  no: fem un repàs» → `mRepas`), a `choose` with `cal: "altreTema"`, `sino: "hola"`: every visit while another topic
+  can be chosen. `inicia` now honours a `cal` on the first node too.
 
 In the dialogs (page version 26): `startSeason` / `startChapter` (where a returning student starts: chapter 0 left
 halfway, or a season under way: profile and season are not asked again; `conversation.inicia`); a node's or an

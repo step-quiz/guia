@@ -134,6 +134,10 @@ import("./percentatges.mjs").catch((e) => {
   console.error("✗ percentatges: " + (e && e.message));
   process.exit(1);
 });
+import("./canvi-tema.mjs").catch((e) => {
+  console.error("✗ canvi de tema: " + (e && e.message));
+  process.exit(1);
+});
 import("./vistes.mjs").catch((e) => {
   console.error("✗ vistes: " + (e && e.message));
   process.exit(1);

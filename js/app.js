@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=63";
-import * as C from "./engine/conversation.js?v=63";
-import { creaStore } from "./io/store.js?v=63";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=63";
-import { token } from "./io/launch.js?v=63";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=63";
-import * as P from "./pestanyes.js?v=63";
-import { ANAT, prepara, simula, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=63";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=63";
-import { vistaHTML } from "./ui/screen.js?v=63";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=63";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=63";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=64";
+import * as C from "./engine/conversation.js?v=64";
+import { creaStore } from "./io/store.js?v=64";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=64";
+import { token } from "./io/launch.js?v=64";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=64";
+import * as P from "./pestanyes.js?v=64";
+import { ANAT, prepara, simula, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=64";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=64";
+import { vistaHTML } from "./ui/screen.js?v=64";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=64";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=64";
 import {
   LS,
   VOCABS,
@@ -36,17 +36,18 @@ import {
   pintaEstils,
   pintaSeries,
   pintaSessions,
+  pintaTema,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=63";
-import { pintaProgres } from "./ui/progres.js?v=63";
-import { imant, vigila } from "./ui/imant.js?v=63";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=63";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=63";
-import { festa } from "./ui/festa.js?v=63";
-import { T } from "./voice/templates.ca.js?v=63";
-import { omple } from "./voice/narrator.js?v=63";
-import { BETA, VERSIO } from "./versio.js?v=63";
+} from "./ui/menu.js?v=64";
+import { pintaProgres } from "./ui/progres.js?v=64";
+import { imant, vigila } from "./ui/imant.js?v=64";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=64";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=64";
+import { festa } from "./ui/festa.js?v=64";
+import { T } from "./voice/templates.ca.js?v=64";
+import { omple } from "./voice/narrator.js?v=64";
+import { BETA, VERSIO } from "./versio.js?v=64";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -448,17 +449,17 @@ const ACCIONS = {
   // «Carregar un codi», in the menu beside «Començar de nou»: always there
   carregaCodi: () => {
     plegaMenu({ focus: false });
-    if (!["codi", "entraCodi", "segur", "codiAntic"].includes(vista.tipus)) tornada = vista;
+    if (!["codi", "entraCodi", "segur", "canviTema", "codiAntic"].includes(vista.tipus)) tornada = vista;
     pinta({ tipus: "entraCodi" });
   },
   elMeuCodi: () => {
     plegaMenu({ focus: false });
-    if (!["codi", "entraCodi", "segur", "codiAntic"].includes(vista.tipus)) tornada = vista;
+    if (!["codi", "entraCodi", "segur", "canviTema", "codiAntic"].includes(vista.tipus)) tornada = vista;
     pinta({ tipus: "codi" });
   },
   exits: () => {
     plegaMenu({ focus: false });
-    if (!["codi", "entraCodi", "segur", "codiAntic", "exits"].includes(vista.tipus)) tornada = vista;
+    if (!["codi", "entraCodi", "segur", "canviTema", "codiAntic", "exits"].includes(vista.tipus)) tornada = vista;
     pinta(vistaExits());
   },
   estils: () => desplega("estils"),
@@ -493,8 +494,21 @@ const ACCIONS = {
   },
   deNou: () => {
     plegaMenu({ focus: false });
-    if (!["codi", "entraCodi", "segur", "codiAntic"].includes(vista.tipus)) tornada = vista;
+    if (!["codi", "entraCodi", "segur", "canviTema", "codiAntic"].includes(vista.tipus)) tornada = vista;
     pinta({ tipus: "segur" });
+  },
+  // «Canviar de tema» (E1): first its confirmation, on a screen of its own
+  canviaTema: () => {
+    plegaMenu({ focus: false });
+    if (!C.altreTema(model, temes)) return pintaTema();
+    if (!["codi", "entraCodi", "segur", "canviTema", "codiAntic"].includes(vista.tipus)) tornada = vista;
+    const t = temes.get((model.temporada && model.temporada.tema) || (model.acabat && model.acabat.tema));
+    pinta({ tipus: "canviTema", deTema: (t && t.paraules && t.paraules.deTema) || "" });
+  },
+  // the season closes as it is and the topic choice comes at once (conversation.canviaTema); «← Enrere» undoes it
+  siCanvia: () => {
+    tornada = null;
+    pas((m) => C.canviaTema(m, ctx()));
   },
   torna: () => pinta(tornada || actual()),
   continuaAqui: () => {
@@ -600,6 +614,7 @@ const SURTEN = new Set([
   "prova",
   "comencem",
   "confirma",
+  "siCanvia",
   "usaCodi",
   "torna",
   "continuaAqui",
@@ -652,7 +667,8 @@ export async function arrenca() {
     () =>
       model && model.temporada && temes && temes.get(model.temporada.tema)
         ? temes.get(model.temporada.tema).titol
-        : null
+        : null,
+    () => !!(model && temes && C.altreTema(model, temes))
   );
   vigila(arrel);
   document.documentElement.setAttribute("data-fase", "codi"); // every module arrived (index.html's watchdog)
@@ -668,6 +684,7 @@ export async function arrenca() {
   document.querySelector("[data-acc=estils] .nom-estil").textContent = T.estil;
   document.querySelector("[data-acc=series] .nom-series").textContent = T.series;
   document.querySelector("[data-acc=carregaCodi]").textContent = T.carregaCodi;
+  document.querySelector("[data-acc=canviaTema]").textContent = T.canviaTema;
   document.querySelector("[data-acc=menu]").setAttribute("aria-label", T.menu);
   document.getElementById("g-feina").textContent = T.grupFeina;
   document.getElementById("g-aparenca").textContent = T.grupAparenca;

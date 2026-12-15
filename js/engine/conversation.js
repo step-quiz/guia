@@ -9,6 +9,8 @@
  *   obre(D, R, model, token)           → model   (the activity is opened; Maryam waits)
  *   rebutja(D, model, ctx)             → model   (the student said «Ara no» to the activity)
  *   retorn(D, R, model, res, ctx)      → model   (the activity came back)
+ *   canviaTema(model, ctx)             → model   («Canvia de tema»: the season closes, the topic choice follows)
+ *   altreTema(model, temes)            → bool    (another topic could be chosen now: the menu offers the change)
  *     res from a sibling (font "web", js/io/retorn.js): { preguntes: [{ bona, codis, … }], durada, visible, pauses }
  *         → score = share of questions well done, codes = how often each of Maryam's codes appears;
  *     res said by the student (font "alumne", «Com t'ha anat?»): { score }: the conversation follows the matching
@@ -35,8 +37,8 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=63";
-import { entre } from "./dies.js?v=63";
+import { aplica, copia, skill } from "./model.js?v=64";
+import { entre } from "./dies.js?v=64";
 import {
   aLAtzar,
   jaSap,
@@ -71,7 +73,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=63";
+} from "./temporada.js?v=64";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -85,6 +87,56 @@ export function triaDialeg(Ds, model, day) {
 
 /** The topic of the talk: the season's, or the one already finished («tema acabat»). */
 const temaDe = (m) => (m.temporada && m.temporada.tema) || (m.acabat && m.acabat.tema) || null;
+
+/**
+ * Whether topic `id` may be chosen now («Quin tema vols millorar?»): only by the courses of the topic (temes.json
+ * `cursos`, against profile.curs), never once mastered (every level: «tema acabat»), and, right after «Canvia de
+ * tema» (the last season closed so, and none under way), not the topic just left.
+ */
+export function temaOfert(model, id, temes) {
+  const t = temes && temes.get(id);
+  if (!t) return false;
+  const curs = model.profile && model.profile.curs;
+  if (curs && Array.isArray(t.cursos) && !t.cursos.includes(curs)) return false;
+  if (totDominat(model, t)) return false;
+  const h = (model.historial || []).at(-1);
+  return !(!model.temporada && h && h.estat === "canvi-tema" && h.tema === id);
+}
+
+/** Another topic than the one of the talk could be chosen now: the menu offers «Canvia de tema». */
+export const altreTema = (model, temes) =>
+  !!temaDe(model) && !!temes && [...temes.keys()].some((id) => id !== temaDe(model) && temaOfert(model, id, temes));
+
+/** The topic an option starts (`effects.temporada.comenca`), if it is a topic's option («@tema» is none). */
+const temaOpcio = (o) => {
+  const c = o && o.effects && o.effects.temporada && o.effects.temporada.comenca;
+  return c && c !== "@tema" ? c : null;
+};
+
+/**
+ * The options offered (their indices in `n.options`): a topic's option only while the topic may be chosen (temaOfert);
+ * if that leaves none, every topic of the student's course, and if still none, all. Without `temes`, all.
+ */
+function visibles(n, model, temes) {
+  const totes = (n.options || []).map((o, i) => i);
+  if (!temes || !totes.some((i) => temaOpcio(n.options[i]))) return totes;
+  const per = (f) => totes.filter((i) => !temaOpcio(n.options[i]) || f(temaOpcio(n.options[i])));
+  const ofertes = per((id) => temaOfert(model, id, temes));
+  if (ofertes.length) return ofertes;
+  const curs = model.profile && model.profile.curs;
+  const delCurs = per((id) => {
+    const t = temes.get(id);
+    return !!t && !(curs && Array.isArray(t.cursos) && !t.cursos.includes(curs));
+  });
+  return delCurs.length ? delCurs : totes;
+}
+
+/** A node that stands for one per topic (`perTema`: { topic: node }, the level test): the topic's own node. */
+const delTema = (D, m, to) => {
+  const p = D.nodes[to] && D.nodes[to].perTema;
+  const t = temaDe(m);
+  return p && t && p[t] ? p[t] : to;
+};
 
 /** The activity of an activity node, or the one the plan chose for a "pla" node (model.convo.pla); else null. */
 export function activitat(D, model) {
@@ -102,7 +154,11 @@ function temporada(m, e, ctx) {
     // "@tema": the season's own topic again («Prefereixo tornar a començar»)
     const tema = e.comenca === "@tema" ? m.temporada && m.temporada.tema : e.comenca;
     if (!tema) throw new Error("conversa: «@tema» sense cap temporada");
-    return comenca(m.temporada ? tanca(m, "no-acabada", ctx.day) : m, tema, ctx.day); // one season at a time
+    const n = comenca(m.temporada ? tanca(m, "no-acabada", ctx.day) : m, tema, ctx.day); // one season at a time
+    // a new topic after a finished one: its maintenance visits stop (one topic at a time; the finished one's levels
+    // stay mastered in the model)
+    if (n.acabat) n.acabat = null;
+    return n;
   }
   // a maintenance visit found a level no longer mastered: «tema acabat» is over, the next session is a season again
   if (e.acabat === false) {
@@ -270,6 +326,8 @@ const node = (D, model) => {
 function ves(D, model, to, ctx, fix) {
   if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
   const m = copia(model);
+  to = delTema(D, m, to);
+  if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
   // A "pla" node (the chapters): the plan chooses its activity now; with nothing to offer, on to its «buit» — or to
   // its «buitTandes» when what is missing is only time for one more set today, never to a «you master it all».
   if (m.convo) delete m.convo.pla;
@@ -313,7 +371,7 @@ function ves(D, model, to, ctx, fix) {
   if (D.nodes[to].type === "end" && m.avui) return acabaSessio(D, m, ctx);
   // a turn with one answer only (`saltaSiUna`, David's decision: «Quin tema vols millorar?» while there is only
   // one topic) is not asked: its one answer is taken, and the turn comes back by itself with a second answer
-  if (D.nodes[to].saltaSiUna && (D.nodes[to].options || []).length === 1) return tria(D, m, 0, ctx);
+  if (D.nodes[to].saltaSiUna && visibles(D.nodes[to], m, ctx && ctx.temes).length === 1) return tria(D, m, 0, ctx);
   return m;
 }
 
@@ -333,6 +391,8 @@ function condicio(nom, m, escala, ctx) {
   if (nom === "tria") return triaToca(m, escala, ctx && ctx.R);
   if (nom === "prioritat") return prioritatToca(m, escala);
   if (nom === "pregunta") return preguntaToca(m, escala);
+  // a maintenance visit («tema acabat»): another topic may be started (audit B1)
+  if (nom === "altreTema") return altreTema(m, ctx && ctx.temes);
   throw new Error(`conversa: condició desconeguda ${nom}`);
 }
 
@@ -440,6 +500,13 @@ export function inicia(D, model, ctx) {
   // a student whose first day did not ask who teaches them (an older first day): once, before «Continuem»
   if (D.startDocent && (on === D.start || on === D.startChapter) && !(m.profile && m.profile.docent))
     on = D.startDocent;
+  on = delTema(D, m, on); // chapter 0 left halfway: the level test of the season's own topic
+  // a first turn with a condition (`cal`: the maintenance visit's offer of another topic) is there only when it holds
+  const escala = ctx.temes && temaDe(m) && ctx.temes.get(temaDe(m));
+  for (let k = 0; D.nodes[on] && D.nodes[on].cal && !condicio(D.nodes[on].cal, m, escala, ctx); k++) {
+    if (k > 20) throw new Error("conversa: massa torns «cal» seguits a l'inici");
+    on = D.nodes[on].sino;
+  }
   m.convo = { dialog: D.id, node: on, path: [on] };
   // usats: minutes of the activities done today; repetides: activities opened again («Practiquem-ho», «En faig més»)
   m.avui = {
@@ -496,7 +563,10 @@ export function torn(D, R, model, temes) {
     t: n.type,
     node: id,
     text: diu(model, n, escala),
-    options: n.options.map((o) => ({ text: diu(model, o, escala), apart: !!o.apart })),
+    options: visibles(n, model, temes).map((i) => ({
+      text: diu(model, n.options[i], escala),
+      apart: !!n.options[i].apart,
+    })),
   };
   if (n.type === "self") intent.skill = n.skill;
   return intent;
@@ -529,7 +599,7 @@ function alTancar(o, model, ctx) {
  */
 export function tria(D, model, i, ctx) {
   const n = node(D, model);
-  const o = (n.options || [])[i];
+  const o = (n.options || [])[visibles(n, model, ctx && ctx.temes)[i]];
   if (!o) throw new Error(`conversa: el torn ${model.convo.node} no té l'opció ${i}`);
   const tancat = alTancar(o, aplicaTot(model, o.effects, ctx), ctx);
   const m = tancat.m;
@@ -569,6 +639,26 @@ export function tria(D, model, i, ctx) {
     m.skills[n.skill] = s;
   }
   return ves(D, m, to, ctx, fix);
+}
+
+/**
+ * «Canvia de tema» (the menu, E1, after its confirmation): the season under way goes to the history as it is
+ * («canvi-tema»: its result kept for the teacher), or a finished topic's maintenance visits stop, and the talk goes
+ * at once to the topic choice of the first day (D.startTema of ctx.dialegs["primer-dia"]): in the session under way,
+ * whose minutes count from now, or, once today's session is over, in a new one the same day. An activity left open
+ * is forgotten (its result, if it comes, is not awaited any more).
+ */
+export function canviaTema(model, ctx) {
+  const D = ctx && ctx.dialegs && ctx.dialegs["primer-dia"];
+  if (!D || !D.nodes[D.startTema]) throw new Error("conversa: falta el torn de triar el tema (primer-dia startTema)");
+  if (!temaDe(model)) throw new Error("conversa: no hi ha cap tema per canviar");
+  let m = model.temporada ? tanca(model, "canvi-tema", ctx.day) : copia(model);
+  if (m.acabat) m.acabat = null;
+  m.pending = null;
+  if (!m.avui || m.avui.fi || !m.convo) m = inicia(D, m, ctx);
+  else Object.assign(m.avui, { usats: 0, desDe: (m.avui.done || []).length });
+  m.convo = { dialog: D.id, node: null, path: [] };
+  return ves(D, m, D.startTema, ctx);
 }
 
 export function obre(D, R, model, token) {

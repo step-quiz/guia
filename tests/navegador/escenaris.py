@@ -42,10 +42,10 @@ def text(pg):
 
 # Since page version 52 the first day is chapter 0 only: the profile and the level test; then
 # the chapters' dialog in the same session, from «Quanta estona…»
-# (since version 53 no «Quin tema vols millorar?» while there is one topic, and no season's turn before the test)
+# (since version 64 «Quin tema vols millorar?» is asked again: Equacions or Percentatges; no season's turn before the test)
 # (since version 55 the test goes straight on to chapter 1: no «Continuem ara?»)
-INICI = ["Sí, comencem", "3r d'ESO", "Una professora", "@prova0"]
-INICI4 = ["Sí, comencem", "4t d'ESO", "Un professor", "@prova0"]
+INICI = ["Sí, comencem", "3r d'ESO", "Una professora", "Equacions", "@prova0"]
+INICI4 = ["Sí, comencem", "4t d'ESO", "Un professor", "Equacions", "@prova0"]
 
 def obre(pg):
     """«Som-hi»: the activity opens in a new tab, closed at once."""
@@ -114,13 +114,15 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 63")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 64")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem"); tria(pg, "4t d'ESO")
     ok("professor o professora (versió 49)", "un professor o una professora" in text(pg), text(pg)[:80])
     tria(pg, "Una professora")
     ok("ni Matemàtiques A o B ni calculadora (decisió del David)", "aplicades" not in text(pg) and "calculadora" not in text(pg), text(pg)[:60])
-    ok("després del professor o la professora, la prova (ni el tema únic ni la temporada)", pg.locator("a[data-acc=obre]").count() == 1 and guardat(pg)["temporada"]["tema"] == "equacions", text(pg)[:80])
+    ok("«Quin tema vols millorar?»: Equacions i Percentatges (versió 64)", "Quin tema vols millorar?" in text(pg) and [x.strip() for x in pg.locator("#torn button[data-acc=tria]").all_text_contents()] == ["Equacions", "Percentatges"], text(pg)[:60])
+    tria(pg, "Equacions")
+    ok("després del tema, la prova (cap torn de temporada)", pg.locator("a[data-acc=obre]").count() == 1 and guardat(pg)["temporada"]["tema"] == "equacions", text(pg)[:80])
     ok("capítol 0: la prova de nivell a step-quiz.net", "prova=nivell" in pg.get_attribute("a[data-acc=obre]", "href"), pg.get_attribute("a[data-acc=obre]", "href"))
     ok("capítol 0: la prova sense «Ara no» (com totes les targetes des de la versió 53)", pg.locator("[data-acc=araNo]").count() == 0)
     ok("capítol 0: la targeta sense cap rètol (versió 54), i cap nombre d'equacions", pg.locator("#torn .etiqueta").count() == 0 and not re.search(r"\d", text(pg)), text(pg)[:80])
@@ -391,6 +393,37 @@ with sync_playwright() as p:
     p3.goto("about:blank"); p3.goto(BASE + "#r1.operacions.no-es-res"); p3.wait_for_selector("#missatge")
     ok("un resultat mal fet: ni compta ni dona error", p3.evaluate("location.hash") == "")
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
+    ctx.close()
+
+    # Page version 64: «Percentatges», its own level test, and «Canviar de tema» in the menu (E1)
+    ctx, pg, errs = nova(b)
+    pg.goto(BASE + "#prova"); pg.wait_for_selector("#missatge")
+    for f in INICI[:3]:
+        tria(pg, f)
+    pg.click("[data-acc=menu]"); pg.wait_for_timeout(60)
+    ok("menú: cap «Canviar de tema» abans de triar-ne cap", pg.locator("footer [data-acc=canviaTema]").is_hidden())
+    pg.keyboard.press("Escape")
+    tria(pg, "Percentatges")
+    href = pg.get_attribute("a[data-acc=obre]", "href") or ""
+    ok("Percentatges: la seva prova de nivell", "percentatges.html?prova=nivell" in href and "problemes de percentatges" in text(pg) and "Aquest no el sé" in text(pg), href + " " + text(pg)[:80])
+    obre(pg)
+    ok("Percentatges #prova: els 2 resultats de la seva prova", pg.locator(".prova [data-acc=prova]", has_text="Els 4 problemes bé").count() == 1)
+    opcio(pg, "prova", "Els 4 problemes bé"); pg.wait_for_timeout(300)
+    mt = guardat(pg)["temporada"]
+    ok("Percentatges: pas 6, i de seguida el capítol 1", (mt["tema"], mt["nivellInicial"]) == ("percentatges", 6) and "estona" in text(pg), str(mt))
+    peu(pg, "canviaTema"); pg.wait_for_timeout(100)
+    ok("«Canviar de tema»: la confirmació, sola a la pantalla", "Segur que vols canviar de tema?" in text(pg) and "de percentatges" in text(pg) and pg.locator("#torn [data-acc=siCanvia]").count() == 1, text(pg)[:100])
+    pg.screenshot(path=SHOTS + "20-canvi-tema.png")
+    opcio(pg, "torna", "No"); pg.wait_for_timeout(100)
+    ok("«No»: tot segueix igual", "estona" in text(pg) and guardat(pg)["temporada"]["tema"] == "percentatges", text(pg)[:60])
+    peu(pg, "canviaTema"); pg.wait_for_timeout(100)
+    opcio(pg, "siCanvia", "Sí, canvia de tema"); pg.wait_for_timeout(300)
+    m = guardat(pg)
+    href = pg.get_attribute("a[data-acc=obre]", "href") or ""
+    ok("«Sí, canvia de tema»: la temporada tancada i, de seguida, la prova de l'altre tema", m["historial"][-1]["estat"] == "canvi-tema" and m["temporada"]["tema"] == "equacions" and "equacions.html?prova=nivell" in href, str(m["historial"][-1]) + " " + href)
+    pg.click("[data-acc=enrere]"); pg.wait_for_timeout(300)
+    ok("«← Enrere» desfà el canvi", guardat(pg)["temporada"]["tema"] == "percentatges" and "estona" in text(pg), text(pg)[:60])
+    ok("Percentatges i canvi de tema: cap error", not errs, "; ".join(errs[:3]))
     ctx.close()
 
     # Page version 45 (audit v39 B5): the result comes back although the link was opened without «Som-hi» (long

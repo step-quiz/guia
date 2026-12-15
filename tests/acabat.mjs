@@ -86,7 +86,7 @@ check("E2: una temporada nova no torna a fer la prova si les tandes ja han mostr
   assert.deepEqual([m.temporada.n, m.temporada.nivellInicial, T.nivellActual(m, eq)], [2, 3, 4]);
   // a new student still takes it
   let n = C.inicia(DS["primer-dia"], nouModel(), cx("2027-02-01"));
-  for (const i of [0, 0, 0]) n = C.tria(DS["primer-dia"], n, i, cx("2027-02-01"));
+  for (const i of [0, 0, 0, 0]) n = C.tria(DS["primer-dia"], n, i, cx("2027-02-01")); // the profile, «Equacions»
   assert.equal(C.torn(DS["primer-dia"], R, n, temes).resource, eq.prova);
 });
 
@@ -119,22 +119,25 @@ check("B1: tot dominat → «tema acabat», i cap temporada nova pel seu compte"
   // the next visit: maintenance, no course, no test
   assert.equal(C.triaDialeg(DS, m, "2027-01-15"), DS.manteniment);
   const v2 = [];
-  m = visita(m, "2027-01-15", (it) => (R.get(it.resource).repas ? tanda(3, 3) : tanda(5, 5)), {}, v2);
+  // a second topic exists (version 64): Maryam offers it first; «Avui no: fem un repàs» goes on with the maintenance
+  const nouTema = { nouTema: 1 };
+  m = visita(m, "2027-01-15", (it) => (R.get(it.resource).repas ? tanda(3, 3) : tanda(5, 5)), nouTema, v2);
+  assert.equal(v2[0].node, "nouTema");
   const nodes = v2.map((it) => it.node);
   assert.ok(!nodes.includes("curs") && !v2.some((it) => it.resource === eq.prova), nodes.join(" → "));
   assert.ok(v2.some((it) => it.resource === "repas.full5.problemes"), "un full de problemes");
   assert.equal(m.acabat.tema, "equacions");
   // the day after: no problems again within 7 days, and the visit ends after the review, if any
   const v3 = [];
-  m = visita(m, "2027-01-16", () => tanda(3, 3), {}, v3);
+  m = visita(m, "2027-01-16", () => tanda(3, 3), nouTema, v3);
   assert.ok(!v3.some((it) => it.resource === "repas.full5.problemes") && v3.at(-2).node === "res", v3.map((it) => it.node).join(" → "));
   // nothing due at all: «Per avui ja està» at once
   const v0 = [];
-  visita(totSabutAcabat(), "2027-01-14", () => tanda(3, 3), {}, v0);
-  assert.deepEqual(v0.map((it) => it.node), ["hola", "res", "fi"]);
+  visita(totSabutAcabat(), "2027-01-14", () => tanda(3, 3), nouTema, v0);
+  assert.deepEqual(v0.map((it) => it.node), ["nouTema", "res", "fi"]);
   // the review due after the interval, done badly: «tema acabat» is over, the next session is a season again
   const v4 = [];
-  m = visita(m, "2027-01-25", (it) => (R.get(it.resource).repas ? tanda(3, 0) : tanda(5, 5)), {}, v4);
+  m = visita(m, "2027-01-25", (it) => (R.get(it.resource).repas ? tanda(3, 0) : tanda(5, 5)), nouTema, v4);
   assert.ok(v4.some((it) => it.node === "mMal"), v4.map((it) => it.node).join(" → "));
   assert.equal(m.acabat, null);
   assert.notEqual(C.triaDialeg(DS, m, "2027-01-26"), DS.manteniment);

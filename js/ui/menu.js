@@ -2,20 +2,28 @@
  * js/ui/menu.js — the menu: «Color», «Avatar», the «Sèries» switch (☰ in the header).
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
-import { T } from "../voice/templates.ca.js?v=63";
-import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=63";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=63";
-import { posaVars } from "../voice/narrator.js?v=63";
-import { DURADES } from "../engine/temporada.js?v=63";
+import { T } from "../voice/templates.ca.js?v=64";
+import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=64";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=64";
+import { posaVars } from "../voice/narrator.js?v=64";
+import { DURADES } from "../engine/temporada.js?v=64";
 
 let vocab = () => null;
 let temporada = () => null;
 let titolTema = () => null;
-export const connecta = (f, g, h) => {
+let potCanviar = () => false;
+export const connecta = (f, g, h, k) => {
   vocab = f;
   if (g) temporada = g;
   if (h) titolTema = h;
+  if (k) potCanviar = k;
 };
+
+/** «Canviar de tema» (E1): there only while another topic could be chosen (conversation.altreTema). */
+export function pintaTema() {
+  const b = document.querySelector("[data-acc=canviaTema]");
+  if (b) b.hidden = !potCanviar();
+}
 
 /**
  * «Sessions de la temporada» (David's decision): the season's length, 6 by default; one of temporada.js DURADES (the only
@@ -93,6 +101,7 @@ export function desplega(quin) {
   }
 }
 export function obreMenu() {
+  pintaTema();
   pintaSeries();
   pintaSessions();
   document.getElementById("menu").hidden = false;

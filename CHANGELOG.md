@@ -3,6 +3,32 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 64 (2026-12-15) — «Percentatges», block B: the topic is offered; «Canviar de tema»
+
+Plan: `docs/percentatges/GUIA-percentatges-plan.md` (block B); ARCHITECTURE §4.1 «Choosing and changing topic».
+- **First day:** «Quin tema vols millorar?» (`triaTema`, now a `choose`) offers «Equacions» and «Percentatges» to 3r
+  and 4t (each topic's `cursos`); a topic mastered, or the one just left by «Canviar de tema», is not offered; with
+  one left it is taken by itself (`saltaSiUna` counts the options shown: `conversation.visibles`, `temaOfert`).
+  Percentatges has its own level test turn `actZeroPct` (`op.pct.prova`, David's approved text, no «Ara no», no
+  self-check questions); `actZero` has `perTema`, so chapter 0 left halfway and «Prefereixo tornar a començar» open the
+  season's own test. New dialog field `startTema`.
+- **«Canviar de tema»** (E1): a menu button (group «Dades»), only while another topic can be chosen
+  (`conversation.altreTema`); a confirmation screen (view `canviTema`); `conversation.canviaTema` closes the season as
+  `canvi-tema` (analyser: «tancada per canvi de tema»), or ends a finished topic's maintenance, and goes at once to
+  the topic choice, in the session under way or in a new one the same day. «← Enrere» undoes it.
+- **Maintenance visits** (B1): `manteniment.json` starts at `nouTema` (`cal: "altreTema"`): «Ja domines tot el que
+  tinc {deTema}. Vols començar un tema nou?» → the first day's topic choice, or «Avui no: fem un repàs». `inicia`
+  honours a `cal` on the first node. A new season clears `model.acabat`.
+- **Mock (#prova):** the level test's simulated questions reach any level (Percentatges' step 6).
+- **CSS:** `.peu .enllac[hidden]` hides a menu button.
+- **Tests:** new `tests/canvi-tema.mjs` (8 groups); `tests/dialogs.js` checks `perTema`, `startTema`, `cal:
+  altreTema` and that every topic has its option and its own level test; the first-day walks choose «Equacions»
+  (`primer-dia.mjs`, `retorn.js`, `acabat.mjs`, `vistes.mjs`, browser `escenaris.py`, `paraules.py`); `acabat.mjs`
+  answers the offer; `tests/ui.js` draws `canviTema`; `escenaris.py` walks Percentatges and «Canviar de tema»;
+  `menu.py` counts only visible buttons.
+- New student texts (menu button, confirmation, maintenance offer, two mock labels): review artifact «Maryam · Textos
+  del canvi de tema», https://claude.ai/artifact/FDE6qsXhUXjmbaiKHNaxLQ.
+
 ## Version 63 (2026-12-15) — «Percentatges», block A: engine, content and tests (the topic is not offered yet)
 
 Review artifact «Maryam · Pla de Percentatges a la guia» (18 points, all approved by David);
