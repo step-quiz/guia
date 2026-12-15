@@ -23,11 +23,11 @@ const DIA = "2027-02-15";
 const ctx = { day: DIA, ara: 1, temes, R, pausaConversa: RJ.pausaConversa, dialegs: DS };
 const q = (bona, nivell) => ({ encert: bona, intents: 1, ajuda: false, errors: [], codis: [], bona, ...(nivell ? { nivell } : {}) });
 // the level test: 2 equations a level (page version 52), up to level k passed
-const prova = (k) => ({ font: "web", preguntes: Array.from({ length: Math.min(2 * k + 1, 10) }, (_, i) => q(i < 2 * k, Math.floor(i / 2) + 1)), durada: 300, visible: 290, pauses: [] });
+const prova = (k) => ({ font: "web", preguntes: Array.from({ length: Math.min(3 * k + 1, 15) }, (_, i) => q(i < 3 * k, Math.floor(i / 3) + 1)), durada: 300, visible: 290, pauses: [] });
 
 // 1. The test: no label (version 54), David's words, no «Ara no», two attempts
 const r = R.get(eq.prova);
-assert.ok(/[?&]maxintents=2(&|$)/.test(r.url) && /[?&]totaloperations=10(&|$)/.test(r.url), r.url);
+assert.ok(/[?&]maxintents=2(&|$)/.test(r.url) && /[?&]totaloperations=15(&|$)/.test(r.url), r.url);
 let m = C.inicia(D, nouModel(), ctx);
 // since version 53 «Quin tema vols millorar?» is skipped while it has one answer, and the season's turn is gone (the
 // series is said on the first day's end screen, js/app.js)

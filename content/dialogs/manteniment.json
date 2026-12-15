@@ -1,0 +1,209 @@
+{
+  "id": "manteniment",
+  "title": "Les visites de manteniment (tema acabat)",
+  "start": "hola",
+  "skills": [
+    "alg.eq1.parentesis",
+    "alg.eq1.problemes",
+    "alg.eq1.denominadors"
+  ],
+  "defaults": {
+    "decline": {
+      "to": "fi",
+      "tomorrow": "un repàs del que ja domines"
+    },
+    "noMatch": {
+      "to": "fi",
+      "tomorrow": "un repàs del que ja domines"
+    },
+    "noTime": {
+      "to": "fi",
+      "tomorrow": "un repàs del que ja domines"
+    },
+    "pocs": {
+      "to": "pocs"
+    },
+    "tomorrow": "un repàs del que ja domines",
+    "challengeUp": ", amb un pas més difícil",
+    "rapida": {
+      "to": "rapida"
+    }
+  },
+  "nodes": {
+    "hola": {
+      "type": "say",
+      "text": "Ja domines tot el que tinc {deTema}. Mirem si avui toca algun repàs.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "mRepas"
+        }
+      ]
+    },
+    "mRepas": {
+      "type": "pla",
+      "pas": "mRepas",
+      "text": "Un repàs ràpid d'una cosa que ja domines, perquè no se t'oblidi.",
+      "buit": "mProblemes",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 1
+            }
+          },
+          "to": "mBe",
+          "sim": "3 de 3 a la primera"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0.66
+            }
+          },
+          "to": "mMig",
+          "sim": "2 de 3 a la primera"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "mMal",
+          "sim": "Menys de 2 de 3 a la primera",
+          "effects": {
+            "temporada": {
+              "acabat": false
+            }
+          }
+        }
+      ]
+    },
+    "mBe": {
+      "type": "say",
+      "text": "Encara te'n recordes. Molt bé!",
+      "alumne": "D'acord, ho tinc apuntat.",
+      "options": [
+        {
+          "text": "Gràcies!",
+          "to": "mProblemes"
+        }
+      ]
+    },
+    "mMig": {
+      "type": "say",
+      "text": "Gairebé tot bé. D'aquí a uns dies ho repassarem una altra vegada.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "mProblemes"
+        }
+      ]
+    },
+    "mMal": {
+      "type": "say",
+      "text": "Això s'ha refredat una mica. La propera sessió hi tornarem amb calma.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "fi"
+        }
+      ]
+    },
+    "mProblemes": {
+      "type": "pla",
+      "pas": "mProblemes",
+      "text": "I ara, un full de problemes, perquè no perdis la pràctica.",
+      "buit": "res",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.8
+            }
+          },
+          "to": "mProbBe",
+          "sim": "4 de 5 o més, ben fets"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "mProbMal",
+          "sim": "Menys de 4 de 5",
+          "effects": {
+            "temporada": {
+              "acabat": false
+            }
+          }
+        }
+      ]
+    },
+    "mProbBe": {
+      "type": "say",
+      "text": "Els problemes encara et surten bé.",
+      "alumne": "D'acord, ho tinc apuntat.",
+      "options": [
+        {
+          "text": "Gràcies!",
+          "to": "fi"
+        }
+      ]
+    },
+    "mProbMal": {
+      "type": "say",
+      "text": "Els problemes t'han costat una mica: la propera sessió els tornarem a treballar.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "fi"
+        }
+      ]
+    },
+    "res": {
+      "type": "say",
+      "text": "Per avui ja està. Torna d'aquí a uns dies!",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "fi"
+        }
+      ]
+    },
+    "pocs": {
+      "type": "choose",
+      "text": "No puc saber com t'ha anat perquè has fet pocs exercicis. En pots fer algun més?",
+      "options": [
+        {
+          "text": "Sí, en faig més",
+          "to": "@activitat"
+        },
+        {
+          "text": "No, ho deixem per a la propera sessió",
+          "to": "fi"
+        }
+      ]
+    },
+    "rapida": {
+      "type": "choose",
+      "text": "Aquesta tanda ha anat molt de pressa, i així no sé com et surt. La tornes a fer amb calma?",
+      "options": [
+        {
+          "text": "Sí, amb calma",
+          "to": "@activitat"
+        },
+        {
+          "text": "Ara no",
+          "to": "fi"
+        }
+      ]
+    },
+    "fi": {
+      "type": "end",
+      "text": "La sessió d'avui s'ha acabat, moltes gràcies!"
+    }
+  }
+}

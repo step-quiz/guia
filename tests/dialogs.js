@@ -12,7 +12,7 @@ const resources = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", 
 
 const TYPES = new Set(["say", "choose", "self", "activity", "pla", "end"]);
 // a "pla" node (the chapters, page version 32): the plan of js/engine/temporada.js chooses its activity
-const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra", "acompanyaAbans", "acompanyaDespres", "calc"]);
+const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra", "acompanyaAbans", "acompanyaDespres", "mRepas", "mProblemes", "calc"]);
 const SENSE_TORNADA = new Set(["resolucio", "reveure", "calc"]); // «Mira com es resol» and calc: no return, the student says fet/no
 const PURPOSES = new Set(["check", "practice", "review", "explain"]);
 const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
@@ -85,6 +85,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         else if (ks[0] === "tria") { if (!["repas", "nou", "igual"].includes(v.tria)) fail(`${where}: tria must be repas, nou or igual (C8)`); }
         else if (ks[0] === "baixa") { if (typeof v.baixa !== "boolean") fail(`${where}: baixa must be true or false`); }
         else if (ks[0] === "comprova") { if (!["desvia", "be"].includes(v.comprova)) fail(`${where}: comprova must be «desvia» or «be»`); }
+        // page version 62 (audit B1): a maintenance visit found a level no longer mastered: «tema acabat» is over
+        else if (ks[0] === "acabat") { if (v.acabat !== false) fail(`${where}: acabat can only be false`); }
         else fail(`${where}: unknown temporada effect ${ks[0]}`);
       }
       else if (k === "challenge") { if (v !== "up") fail(`${where}: challenge must be "up"`); }
@@ -193,12 +195,12 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       }
       // page version 49: a turn shown only when a condition holds (`cal`, else `sino`: the day's choice, C8), and an
       // answer that today's questions contradict (`siBe`: { to, min, preguntes }, I1)
-      if ("cal" in n && (!["tria", "prioritat", "pregunta"].includes(n.cal) || n.type !== "choose" || !N[n.sino])) fail(`${id}: «cal» is tria, prioritat or pregunta, on a choose node, with «sino» naming a node`);
+      if ("cal" in n && (!["tria", "prioritat", "pregunta", "valoracio"].includes(n.cal) || n.type !== "choose" || !N[n.sino])) fail(`${id}: «cal» is tria, prioritat, pregunta or valoracio, on a choose node, with «sino» naming a node`);
       o.forEach((x, i) => {
         // `dialeg` (page version 52): the talk goes on at node `to` of another dialog, the same session
         if (x.dialeg) {
           const altre = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "dialogs", `${x.dialeg}.json`), "utf8"));
-          if (!altre.nodes[x.to] || altre.nodes[x.to].type !== "choose") fail(`${id} option ${i + 1}: «dialeg» ${x.dialeg} has no choose node ${x.to}`);
+          if (!altre.nodes[x.to] || !["choose", "activity"].includes(altre.nodes[x.to].type)) fail(`${id} option ${i + 1}: «dialeg» ${x.dialeg} has no choose or activity node ${x.to}`);
         }
         if (x.siBe && (!N[x.siBe.to] || !(x.siBe.min > 0 && x.siBe.min <= 1) || !Number.isInteger(x.siBe.preguntes))) fail(`${id} option ${i + 1}: «siBe» needs to, min (0–1] and preguntes`);
         text(`${id} option ${i + 1}`, x.text);

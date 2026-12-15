@@ -89,8 +89,10 @@ check("la prova de nivell: passos 2, 3, 5 i 6, un problema cadascun (B1)", () =>
   assert.equal(T.nivellDeProva([P(2, true), P(3, true), P(5, true), P(6, false)], e), 5);
   assert.equal(T.nivellDeProva([P(2, true), P(3, true), P(5, true), P(6, true)], e), 6);
   assert.equal(T.nivellDeProva([P(3, true), P(5, true)], e), 0, "sense el pas 2, cap");
-  // the equations' test, as before: every level, two questions each
-  assert.equal(T.nivellDeProva([P(1, true), P(1, true), P(2, true)], eq.provaEscala), 1);
+  // the equations' test, as before: every level, PER_NIVELL_PROVA questions each
+  const k = T.PER_NIVELL_PROVA;
+  const eqs = (l, n) => Array.from({ length: n }, () => P(l, true));
+  assert.equal(T.nivellDeProva([...eqs(1, k), ...eqs(2, k - 1)], eq.provaEscala), 1);
 });
 
 check("una temporada sencera a l'atzar: cada dia s'acaba, mai una activitat que no existeixi", () => {

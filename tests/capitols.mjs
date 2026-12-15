@@ -34,7 +34,7 @@ const q = (bona, nivell) => ({ encert: bona, intents: 1, ajuda: false, errors: [
 const tanda = (n, bones) => ({ font: "web", preguntes: Array.from({ length: n }, (_, i) => q(i < bones)), durada: 300, visible: 290, pauses: [] });
 // answered at random (page version 48): quick (4 s a question) and 1 well done at most
 const atzar = (n) => ({ font: "web", preguntes: Array.from({ length: n }, (_, i) => ({ ...q(i < 1), segons: 4 })), durada: 4 * n + 2, visible: 4 * n, pauses: [] });
-const prova = (k) => ({ font: "web", preguntes: Array.from({ length: 2 * Math.min(k + 1, 5) }, (_, i) => q(i < 2 * k, Math.floor(i / 2) + 1)), durada: 400, visible: 390, pauses: [] });
+const prova = (k) => ({ font: "web", preguntes: Array.from({ length: 3 * Math.min(k + 1, 5) }, (_, i) => q(i < 3 * k, Math.floor(i / 3) + 1)), durada: 400, visible: 390, pauses: [] });
 
 /** What can come back from the activity on screen. */
 function retorns(it, m) {
@@ -105,7 +105,8 @@ function temporada(inicial, { darrer = false, dominats = 0, fluix = false, desvi
 }
 
 let casos = 0;
-for (const minuts of [15, 30, 45])
+// CAPITOLS_RAPID=1 skips the walk of every path (minutes), to try the scenarios below quickly; the full run walks it
+for (const minuts of process.env.CAPITOLS_RAPID ? [] : [15, 30, 45])
   for (const inicial of [0, 1, 2, 3, 4, 5, 6])
     for (const darrer of [false, true])
       for (const cas of ["", "fluix", "fluix provat", "desviat", "repàs"]) {
@@ -150,8 +151,8 @@ for (const minuts of [15, 30, 45]) {
 {
   const p = (b, n) => q(b, n);
   assert.equal(T.nivellDeProva([p(true, 1), p(true, 2), p(true, 3)]), 0, "una pregunta per nivell no aprova cap nivell");
-  assert.equal(T.nivellDeProva([p(true, 1), p(true, 1), p(true, 2), p(true, 2), p(true, 3)]), 2, "el nivell 3, amb una sola pregunta, no");
-  assert.equal(T.nivellDeProva([p(true, 1), p(true, 1), p(true, 2), p(false, 2)]), 1);
+  assert.equal(T.nivellDeProva([p(true, 1), p(true, 1), p(true, 1), p(true, 2), p(true, 2), p(true, 2), p(true, 3)]), 2, "el nivell 3, amb una sola pregunta, no");
+  assert.equal(T.nivellDeProva([p(true, 1), p(true, 1), p(true, 1), p(true, 2), p(true, 2), p(false, 2)]), 1);
   casos++;
 }
 // «No ho he pogut veure» (audit v38 B12): not an activity done, and the worked example is offered again
@@ -170,7 +171,10 @@ for (const minuts of [15, 30, 45]) {
 // Page version 47 (David, 2026-12-13): the four corrections found by simulating students (docs/arxiu/PEDAGOGY-TRACK.md, steps 1 and 3)
 const dominat = () => ({ st: "mastered", hyp: null, self: null, ev: [{ day: "2027-01-12", r: "ok" }, { day: "2027-01-13", r: "ok" }], errs: {} });
 const fins = (m) => {
-  for (let k = 0; k < 12 && torn(DC, R, m).t !== "end"; k++) m = C.tria(DC, m, 0, ctx);
+  // to the end: the first answer of each turn; an activity still offered (since page version 62, the check of a level
+  // the test only assumed, at the end) is left with «Ara no», which at a review only skips it
+  for (let k = 0; k < 12 && torn(DC, R, m).t !== "end"; k++)
+    m = torn(DC, R, m).t === "activity" ? C.rebutja(DC, C.obre(DC, R, m, "IJKL2345"), ctx) : C.tria(DC, m, 0, ctx);
   return m;
 };
 // 1. A student who started at level ≥ 1 goes past the level above the start once it is mastered (nivellActual)
@@ -251,7 +255,8 @@ function unDia(m, minuts, respon, tria = {}, c = ctx, vist = []) {
     vist.push(it);
     if (it.t === "end") return m;
     if (it.t === "activity") {
-      const res = respon(it, k);
+      // the check of a level the test only assumed (page version 62) is skipped («Ara no») unless a case asks for it
+      const res = m.convo.pla && m.convo.pla.suposat && !tria.suposats ? "araNo" : respon(it, k);
       const obert = C.obre(DC, R, m, "ABCD2345");
       m = res === "araNo" ? C.rebutja(DC, obert, c) : C.retorn(DC, R, obert, res, c);
     } else m = C.tria(DC, m, tria[it.node] ?? (it.node === "triaDia" ? 2 : 0), c); // the day's choice: «M'és igual» unless said
@@ -269,7 +274,8 @@ const tandaSeg = (bones, seg, n = 5, segon = 0) => ({
 });
 const vistRes = { answer: "fet" };
 const dia = (d) => ({ ...ctx, day: d, ara: Date.parse(d) });
-const acts = (v) => v.filter((it) => it.t === "activity").map((it) => it.resource);
+// (the check of a level the test only assumed, page version 62, is left out: the older cases were written without it)
+const acts = (v) => v.filter((it) => it.t === "activity" && !it.suposat).map((it) => it.resource);
 const primer = (v) => v.find((it) => it.t === "activity");
 const estat = (m) => m.sessions.at(-1).capitol && m.sessions.at(-1).capitol.estat;
 const ok = (d) => ({ day: d, r: "ok" });
@@ -322,7 +328,8 @@ const ok = (d) => ({ day: d, r: "ok" });
 }
 // Step 3 with B3: the level below a stalled one, known only from the test, is checked; the start is corrected apart
 {
-  const resol = (sota, altres = 1) => (it) => (!it.returns ? vistRes : tandaSeg(it.resource === "op.equacions.n2" ? sota : altres, 40));
+  // (since page version 62 a level the test only assumed is checked at the end with a review: here it goes well)
+  const resol = (sota, altres = 1) => (it) => (!it.returns ? vistRes : R.get(it.resource).repas ? tandaSeg(3, 40, 3) : tandaSeg(it.resource === "op.equacions.n2" ? sota : altres, 40));
   let v = [];
   let m = unDia(temporada(3, { fluix: true }), 15, resol(1), {}, dia("2027-02-15"), v);
   assert.deepEqual([primer(v).node, primer(v).resource], ["baixa", "op.equacions.n2"], "nivell 4 encallat: primer, el nivell 3");
@@ -424,13 +431,14 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.deepEqual(T.repasDe(un(fet)), { darrer: "2027-04-02", interval: 60 }, "no es tanca mai");
   assert.equal(T.repasPendent(fet, eq, "2027-05-31"), null);
   assert.equal(T.repasPendent(fet, eq, "2027-06-01").nivell, 1);
-  // one review a session even if two are due; levels only assumed from the start are never reviewed
+  // one review a session even if two are due; since page version 62 (audit E2) a level only assumed from the start is
+  // checked with the same review, the lowest first, when none is due
   v = [];
   unDia(temporada(0, { dominats: 2, vell: true }), 30, respon(3), {}, dia("2027-02-04"), v);
   assert.equal(acts(v).filter((r) => r.endsWith(".repas")).length, 1, "un sol repàs per sessió");
   v = [];
   unDia(temporada(3), 15, respon(3), {}, dia("2027-02-04"), v);
-  assert.ok(!acts(v).some((r) => r.endsWith(".repas")));
+  assert.deepEqual(v.filter((it) => it.suposat).map((it) => it.resource), ["op.equacions.un-pas.repas"], "el pas 1, suposat per la prova");
   casos++;
 }
 // Step 5: a set answered at random (median < 10 s and ≤ 2 of 5 well done) is no evidence
@@ -439,7 +447,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   let k = 0;
   let m = unDia(temporada(1), 15, (it) => (!it.returns ? vistRes : k++ === 0 ? tandaSeg(1, 4) : tandaSeg(5, 40)), {}, dia("2027-02-15"), v);
   assert.match(v.find((it) => it.node === "rapida").text, /molt de pressa/);
-  assert.deepEqual(acts(v).slice(-2), ["op.equacions.dos-passos", "op.equacions.dos-passos"], "la mateixa tanda, un altre cop");
+  assert.deepEqual(acts(v).filter((r) => !r.endsWith(".repas")).slice(-2), ["op.equacions.dos-passos", "op.equacions.dos-passos"], "la mateixa tanda, un altre cop");
   assert.deepEqual([estat(m), m.sessions.at(-1).done.filter((d) => d.atzar).length], ["nou", 1]);
   assert.deepEqual(m.skills["alg.eq1.dos-passos"].ev.map((e) => e.r), ["ok"], "la tanda a l'atzar no és cap evidència");
   m = unDia(temporada(1), 15, (it) => (!it.returns ? vistRes : tandaSeg(1, 4)), {}, dia("2027-02-15"));
@@ -478,7 +486,8 @@ const ok = (d) => ({ day: d, r: "ok" });
   const fins = (bones, n = 5) => {
     const v = [];
     // (a set that fills the 15 minutes: since page version 57 the day goes on while minutes are left)
-    const m = unDia(temporada(1), 15, (it) => (it.returns ? tandaSeg(bones, 150, n) : vistRes), { tancament: 2 }, dia("2027-02-15"), v);
+    // (the check of the level the test assumed, page version 62, is skipped: «Ara no» at a review only skips it)
+    const m = unDia(temporada(1), 15, (it) => (R.get(it.resource).repas ? "araNo" : it.returns ? tandaSeg(bones, 150, n) : vistRes), { tancament: 2 }, dia("2027-02-15"), v);
     return { m, v };
   };
   const quatre = fins(4);
@@ -491,11 +500,13 @@ const ok = (d) => ({ day: d, r: "ok" });
   casos++;
 }
 // I2 (R1, R2, R3): «Necessito uns altres reptes» with ≥ 80 % on the level of the day: that level counts as mastered
-// from this one day; the next session goes on to the next level (one level only); the review at +2 days confirms it
+// from this one day; the next session goes on to the next level (one level only); the review at +2 days confirms it.
+// Since page version 61 it is a button of the end screen (temporada.demanaRepte), not an answer of the close.
 {
-  const reptes = { tancament: 3 };
+  const reptes = {};
+  const unDiaR = (m0, minuts, resp, tria, c, vist) => T.demanaRepte(unDia(m0, minuts, resp, tria, c, vist), eq, c.day);
   let v = [];
-  let m = unDia(temporada(1), 15, (it) => (it.returns ? tandaSeg(5, 40) : vistRes), reptes, dia("2027-02-15"), v);
+  let m = unDiaR(temporada(1), 15, (it) => (it.returns ? tandaSeg(5, 40) : vistRes), reptes, dia("2027-02-15"), v);
   const sk = m.skills["alg.eq1.dos-passos"];
   assert.deepEqual([sk.st, sk.repte, T.nivellActual(m, eq)], ["mastered", "2027-02-15", 3], "el 2 dominat amb un dia: l'endemà, el 3");
   // (until page version 56 the end said «…, amb un pas més difícil.»; since 57 it says only that the session is over)
@@ -505,12 +516,12 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.equal(acts(v).at(-1), "op.equacions.dos-passos.repas", "als 2 dies, el repàs del 2");
   assert.deepEqual([m.skills["alg.eq1.dos-passos"].st, T.repasDe(m.skills["alg.eq1.dos-passos"]).interval], ["mastered", 2], "3 de 3: confirmat (dos dies)");
   // a weak review opens it again
-  m = unDia(temporada(1), 15, (it) => (it.returns ? tandaSeg(5, 40) : vistRes), reptes, dia("2027-02-15"));
+  m = unDiaR(temporada(1), 15, (it) => (it.returns ? tandaSeg(5, 40) : vistRes), reptes, dia("2027-02-15"));
   m = unDia(m, 15, (it) => (!it.returns ? vistRes : it.resource.endsWith(".repas") ? tandaSeg(1, 40, 3) : tandaSeg(2, 40)), {}, dia("2027-02-17"));
   assert.deepEqual([m.skills["alg.eq1.dos-passos"].st, T.nivellActual(m, eq)], ["gap", 2]);
   // below 80 %: nothing changes, and the end promises nothing (R3)
   v = [];
-  m = unDia(temporada(1), 15, (it) => (it.returns ? tandaSeg(3, 40) : vistRes), reptes, dia("2027-02-15"), v);
+  m = unDiaR(temporada(1), 15, (it) => (it.returns ? tandaSeg(3, 40) : vistRes), reptes, dia("2027-02-15"), v);
   assert.deepEqual([m.skills["alg.eq1.dos-passos"].st, T.nivellActual(m, eq), m.sessions.at(-1).challenge], ["gap", 2, "up"]);
   assert.doesNotMatch(v.at(-1).text, /més difícil/);
   casos++;
@@ -670,6 +681,34 @@ const ok = (d) => ({ day: d, r: "ok" });
   v = [];
   unDia(quatre, 45, respon, {}, dia("2027-01-20"), v);
   assert.ok(!acts(v).includes("repas.full5.problemes"), "sense el sí, cap problema ni com a «pas següent»");
+  casos++;
+}
+// Page version 61 (audit «Maryam i els cinc Aran», David 2026-12-14): B3, B5 and the weekly close
+{
+  const DP = llegeix("content/dialogs/primer-dia.json");
+  const cx = (d) => ({ ...dia(d), dialegs: { capitol: DC, "primer-dia": DP } });
+  // B5: «Prefereixo tornar a començar» goes on, the same visit, with the new season's level test
+  let m = temporada(2);
+  m.temporada.fets = [{ day: "2027-01-12", minuts: 20, talls: 0 }];
+  m = C.inicia(DC, m, cx("2027-02-15"));
+  assert.equal(m.convo.node, "aturada");
+  m = C.tria(DC, m, 1, cx("2027-02-15"));
+  assert.equal(torn(DC, R, m).node, "reinici");
+  m = C.tria(DC, m, 0, cx("2027-02-15"));
+  assert.deepEqual([m.convo.dialog, m.convo.node, m.temporada.n, m.historial.at(-1).estat], ["primer-dia", "actZero", 2, "no-acabada"]);
+  // B3: a set the student only reported: the turn after it says that it is noted, no praise; the next turn as usual
+  const r = unDia(temporada(1), 30, (it) => (it.returns ? { score: 1, font: "alumne" } : vistRes), {}, cx("2027-02-15"), []);
+  const v = [];
+  unDia(temporada(1), 30, (it) => (it.returns ? { score: 1, font: "alumne" } : vistRes), {}, cx("2027-02-16"), v);
+  const be = v.find((it) => it.node === "be");
+  assert.equal(be && be.text, "D'acord, ho tinc apuntat.");
+  assert.ok(!v.some((it) => /Molt bé|Fantàstic|te'n recordes/.test(it.text || "")), "cap elogi per un resultat que només diu l'alumne");
+  // the weekly close: asked when no session of the last 7 days answered it
+  assert.equal(C.valoracioToca(r, "2027-02-16"), false);
+  assert.equal(C.valoracioToca(r, "2027-02-22"), true);
+  const v2 = [];
+  unDia(r, 15, (it) => (it.returns ? tandaSeg(4, 40) : vistRes), {}, cx("2027-02-17"), v2);
+  assert.ok(!v2.some((it) => it.node === "tancament") && v2.at(-1).node === "fi", "dos dies després: sense «Com creus que t'ha anat?»");
   casos++;
 }
 console.log(`Capítols correctes: ${camins} camins del diàleg dels capítols (${casos} casos: 15/30/45 minuts, cada nivell inicial, capítol normal i darrer, nivell encallat, desviació en curs i repàs pendent; les quatre correccions de la versió 47, la línia de pedagogia de la 48 i el tracte, els reptes i la tria de la 49; els textos sense tema de la 51; el llenguatge algebraic i els problemes de la 52), sense bucles; «complet» només amb tot dominat; «@activitat» reobre la mateixa activitat.`);

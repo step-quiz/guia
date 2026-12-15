@@ -115,13 +115,6 @@
       "results": [
         {
           "when": {
-            "font": "alumne"
-          },
-          "to": "z1",
-          "sim": "No ha tornat: l'alumne diu com li ha anat (es pregunta equació per equació)"
-        },
-        {
-          "when": {
             "nivell": {
               "min": 5
             }
@@ -149,145 +142,8 @@
           }
         }
       ],
-      "sensAraNo": true
-    },
-    "z1": {
-      "type": "choose",
-      "text": "Sabries resoldre aquesta equació?\\n\\mx + 4 = 10\\m",
-      "options": [
-        {
-          "text": "Sí, la sé resoldre",
-          "to": "z2",
-          "effects": {
-            "hyp": {
-              "alg.eq1.un-pas": "claims"
-            }
-          }
-        },
-        {
-          "text": "No, o no n'estic segur",
-          "to": "seguim",
-          "effects": {
-            "hyp": {
-              "alg.eq1.un-pas": "suspect"
-            },
-            "temporada": {
-              "zero": 0
-            }
-          }
-        }
-      ]
-    },
-    "z2": {
-      "type": "choose",
-      "text": "I aquesta?\\n\\m3x + 5 = 20\\m",
-      "options": [
-        {
-          "text": "Sí, la sé resoldre",
-          "to": "z3",
-          "effects": {
-            "hyp": {
-              "alg.eq1.dos-passos": "claims"
-            }
-          }
-        },
-        {
-          "text": "No, o no n'estic segur",
-          "to": "seguim",
-          "effects": {
-            "hyp": {
-              "alg.eq1.dos-passos": "suspect"
-            },
-            "temporada": {
-              "zero": 1
-            }
-          }
-        }
-      ]
-    },
-    "z3": {
-      "type": "choose",
-      "text": "I aquesta, amb la x als dos costats?\\n\\m5x − 2 = 3x + 8\\m",
-      "options": [
-        {
-          "text": "Sí, la sé resoldre",
-          "to": "z4",
-          "effects": {
-            "hyp": {
-              "alg.eq1.dos-membres": "claims"
-            }
-          }
-        },
-        {
-          "text": "No, o no n'estic segur",
-          "to": "seguim",
-          "effects": {
-            "hyp": {
-              "alg.eq1.dos-membres": "suspect"
-            },
-            "temporada": {
-              "zero": 2
-            }
-          }
-        }
-      ]
-    },
-    "z4": {
-      "type": "choose",
-      "text": "I aquesta, amb parèntesis?\\n\\m2(x − 1) = x + 5\\m",
-      "options": [
-        {
-          "text": "Sí, la sé resoldre",
-          "to": "z5",
-          "effects": {
-            "hyp": {
-              "alg.eq1.parentesis": "claims"
-            }
-          }
-        },
-        {
-          "text": "No, o no n'estic segur",
-          "to": "seguim",
-          "effects": {
-            "hyp": {
-              "alg.eq1.parentesis": "suspect"
-            },
-            "temporada": {
-              "zero": 3
-            }
-          }
-        }
-      ]
-    },
-    "z5": {
-      "type": "choose",
-      "text": "I aquesta, amb denominadors?\\n\\mx/2 + x/3 = 5\\m",
-      "options": [
-        {
-          "text": "Sí, la sé resoldre",
-          "to": "seguim",
-          "effects": {
-            "hyp": {
-              "alg.eq1.denominadors": "claims"
-            },
-            "temporada": {
-              "zero": 5
-            }
-          }
-        },
-        {
-          "text": "No, o no n'estic segur",
-          "to": "seguim",
-          "effects": {
-            "hyp": {
-              "alg.eq1.denominadors": "suspect"
-            },
-            "temporada": {
-              "zero": 4
-            }
-          }
-        }
-      ]
+      "sensAraNo": true,
+      "siJaSap": "seguim"
     },
     "seguim": {
       "type": "say",
@@ -319,6 +175,8 @@
     },
     "tancament": {
       "type": "choose",
+      "cal": "valoracio",
+      "sino": "fi",
       "text": "Ja has acabat la sessió d'avui. Com creus que t'ha anat?",
       "options": [
         {
@@ -345,15 +203,6 @@
             "to": "dades",
             "min": 0.8,
             "preguntes": 5
-          }
-        },
-        {
-          "text": "Necessito uns altres reptes, perquè aquests són massa fàcils per a mi",
-          "to": "fi",
-          "apart": true,
-          "effects": {
-            "challenge": "up",
-            "feeling": "facil"
           }
         }
       ]

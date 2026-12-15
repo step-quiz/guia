@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=61";
-import { descodificaRic } from "../io/codiric.js?v=61";
-import { nouModel } from "../engine/model.js?v=61";
+import { diaDe } from "../io/rellotge.js?v=63";
+import { descodificaRic } from "../io/codiric.js?v=63";
+import { nouModel } from "../engine/model.js?v=63";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -17,8 +17,8 @@ import {
   resolCodis,
   resumCsv,
   trobaCodis,
-} from "./informe.js?v=61";
-import { esc } from "../voice/narrator.js?v=61";
+} from "./informe.js?v=63";
+import { esc } from "../voice/narrator.js?v=63";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -139,7 +139,26 @@ const COLS = [
   ["nivell", "Nivell", (f) => (f.inf.temporada ? f.inf.temporada.nivell : null), true],
   ["guany", "Guany", (f) => (f.inf.temporada ? f.inf.temporada.guany : null), true],
   ["darrer", "Darrer dia", (f) => f.inf.darrer || "", false],
+  // audit E4 and B1: stuck, an old code (days behind the newest code pasted), «tema acabat»
+  ["avis", "Avís", (f) => avis(f), false],
 ];
+
+/** What needs the teacher (audit E4): stuck, a code days older than the newest one pasted, «tema acabat» (B1). */
+function avis(f) {
+  const nou = files
+    .map((x) => x.inf.darrer)
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+  const enrere = nou && f.inf.darrer ? Math.round((Date.parse(nou) - Date.parse(f.inf.darrer)) / 864e5) : 0;
+  return [
+    f.inf.encallat ? "encallat" : "",
+    enrere >= 7 ? `codi de fa ${enrere} dies` : "",
+    f.inf.acabat ? "tema acabat" : "",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+}
 
 function ordena() {
   const col = COLS.find((x) => x[0] === ordre.camp);
@@ -180,7 +199,8 @@ function taula() {
         `<td>${esc(i.errors[0] ? i.errors[0].nom + " (" + i.errors[0].n + ")" : "—")}</td>` +
         `<td class="n">${t ? `T${num(t.n)} · ${num(t.fets)}/${num(t.capitols || null)}${t.estat === "en-marxa" ? "" : " ✓"}` : "—"}</td>` +
         `<td class="n">${t && Number.isInteger(t.nivellInicial) ? `${inici(t)} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "—"}</td>` +
-        `<td class="n ${t ? classe(t.guany, 20, 50) : ""}">${t ? num(t.guany, "%") : "—"}</td><td>${dataCurta(i.darrer)}</td></tr>`
+        `<td class="n ${t ? classe(t.guany, 20, 50) : ""}">${t ? num(t.guany, "%") : "—"}</td><td>${dataCurta(i.darrer)}</td>` +
+        `<td>${esc(avis(f) || "—")}</td></tr>`
       );
     })
     .join("");

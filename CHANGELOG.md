@@ -3,10 +3,10 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
-## Version 61 (2026-12-14) — «Percentatges», block A: engine, content and tests (the topic is not offered yet)
+## Version 63 (2026-12-15) — «Percentatges», block A: engine, content and tests (the topic is not offered yet)
 
 Review artifact «Maryam · Pla de Percentatges a la guia» (18 points, all approved by David);
-`docs/percentatges/GUIA-percentatges-plan.md`. Goes with `OPERACIONS-percentatges.zip` (level test
+`docs/percentatges/GUIA-percentatges-plan.md`. `OPERACIONS-percentatges-v2.zip` is already live (level test
 `percentatges.html?prova=nivell`, micro-activity `tipus=decimal`, one-digit percentages with Maryam). No change for a
 student of Equacions.
 - **Content:** topic `percentatges` in `content/temes.json` (cursos 3r–4t, steps 0–7, `prova`, `provaEscala`,
@@ -20,8 +20,69 @@ student of Equacions.
 - **Tests:** new `tests/percentatges.mjs` (the test's placement with «no el sé» after 0–3 problems, the repeated
   step, the ÷100 detour, calc once and twice, step 7's question, a seeded walk of whole seasons from every step);
   `tests/temporada.mjs` checks every topic's named activities; `tests/dialogs.js` knows the `calc` step.
+- Built on version 62: `nivellDeProva` keeps `PER_NIVELL_PROVA` = 3 for the equations; `planifica` works with no season
+  (maintenance) and `repetit` only with one; `tests/dialogs.js` knows `mRepas`, `mProblemes` and `calc`. David's
+  decision: no self-check questions for a level test that does not come back (as P5).
 - Not yet: the topic in «Quin tema vols millorar?», its chapter 0 turns and «Canvia de tema» (block B, after David
   reviews the texts); step 1's «Mira com es resol» (David's board).
+
+## Version 62 (2026-12-15) — audit «Maryam i els cinc Aran», phase 1, second block
+
+David's decisions of 2026-12-14 (`docs/FASE2-GENER.md` §2). Goes with `OPERACIONS-v62.zip` (the level test, 3 a
+level) and the regenerated `tests/contracte-guia.json` copied into it. New student texts await David's review
+(HANDOUT §0).
+- **B1 «tema acabat»** Once every level of the topic is mastered (`temporada.totDominat`), the season closes with its
+  own texts (`capitol` `final.dominat`, `acabada.dominat`), `model.acabat = { tema, day }` is set, `dema` is
+  `DEMA_ACABAT`, and no new season opens by itself: `conversation.triaDialeg` gives the new dialog
+  `content/dialogs/manteniment.json` while there is no season and `acabat` is set. A maintenance visit: the spaced
+  review that is due (`PASSOS.mRepas`), then a repas problems worksheet once every `DIES_PROBLEMES` (7) days
+  (`PASSOS.mProblemes`); nothing due → «Per avui ja està…». A review or worksheet that goes badly clears `acabat`
+  (effect `acabat: false`), so the next visit starts a season again. `planifica` accepts these two steps with no
+  season. The analyser's «Avís» column says «tema acabat».
+- **E2 the level test: once, longer, only evidence counts.** (1) A new season does not repeat the test when the levels
+  are already known: `primer-dia` `actZero` has `siJaSap: "seguim"`, taken by `ves` when `temporada.jaSap` (the zero
+  comes from `nivellConegut`). (2) Levels only assumed by the test (≤ `nivellPartida`, never shown by a set) are
+  checked with a short review when nothing else is due (`repasPendent` → `{ suposat: true, retard: -1 }`); a `gap`
+  there brings the level down (`temporada.baixa`). `triaToca` ignores them. (3) «Ara ja resols…» (`novetats`) names
+  only mastered levels. (4) 3 questions a level, 15 in all: `PER_NIVELL_PROVA` 3, `op.equacions.prova`
+  `totaloperations=15`, 10 minutes; operacions `PER_NIVELL` 3, and its `config.js` allows 15 questions with
+  `?prova=nivell` only (its maximum was 10, so the 15-question test of 2026-12-13 had been cut to 10).
+- **E4 the teacher in the loop.** `localStorage` `guia:copiat` (last «Copia el codi») and `guia:recordat`;
+  `vistes.recordaCodi`: a reminder on the end screen (`T.recordaCodi`) after 7 days without copying, then 5 days
+  later, then every 3 days until copied. `temporada.encallat` (`SESSIONS_ENCALLAT` 4 sessions without a set
+  ≥ 80 %): the end screen says `T.encallat`; the analyser's «Avís» column lists «encallat» and «codi de fa N dies».
+- Tests: new `tests/acabat.mjs` (7 groups: B1, E2, E4); the level-test helpers of `temporada.mjs`, `vistes.mjs`,
+  `primer-dia.mjs`, `engine.js`, `io.js`, `retorn.js`, `capitols.mjs` and `navegador/escenaris.py` at 3 a level;
+  `capitols.mjs` `CAPITOLS_RAPID=1` skips the long walk. `node tests/run-all.js` green; browser `escenaris.py` 99/99,
+  `capitols.py` 57/57, `paraules.py` 7/7, `menu.py` green. Prettier run on the whole repo.
+
+## Version 61 (2026-12-14) — audit «Maryam i els cinc Aran», phase 1, first block
+
+Strategy + pedagogy audit of version 60 with five simulated student personas (review artifact «Maryam i els cinc
+Aran», slug `93fd8367-a925-4ed6-9592-1528ac4e14ad`; `docs/FASE2-GENER.md` has what is left). David's decisions of
+2026-12-14. New student texts await his review (HANDOUT §0).
+- **B2** `capitol.json` `malament` no longer promises a worked example that never comes (it is only reached at the
+  problems, level 6, which have none): «Aquesta tanda t'ha costat. Llegeix amb calma què et demana cada problema i
+  torna-ho a provar.»
+- **B3** No praise for a result the student only reported («Com t'ha anat?», `font: "alumne"`): the praising turns
+  (`be`, `beSeguent`, `repasBe`, `repasAraBe`, `desviaBe`, `baixaBe`, `comprovaBe`) have an `alumne` text («D'acord,
+  ho tinc apuntat.»), used while `convo.informat` (set by `conversation.retorn`, cleared by the next choice). The
+  waiting view offers «Com t'ha anat?» only `vistes.ESPERA_ANAT` (3 min) after the activity was opened
+  (`pending.obert`, set by `js/app.js`; the page redraws itself then). The analyser counts such activities
+  (detailed CSV «Només dit per l'alumne»; short sessions keep `informats`). «Com creus que t'ha anat?» is asked once
+  a week (`tancament` has `cal: "valoracio"`, `sino: "fi"`; `conversation.valoracioToca`, `VALORACIO_DIES` 7), and
+  «Necessito uns altres reptes» left it: a button of the end screen while a season is under way
+  (`temporada.demanaRepte`: the same rule, `repte`; the session's `challenge` "up"; texts `repteDemana`, `repteFet`,
+  `repteNo`).
+- **B4** «Hola de nou!» with no season under way says «Avui comencem una temporada nova.» (`T.aprenent`; David's
+  words), not the old «Encara estic aprenent…».
+- **B5** «Prefereixo tornar a començar» no longer ends the visit: `reinici` goes on (`dialeg: "primer-dia"`) with
+  the new season's level test; `fiReinici` is gone. `tests/dialogs.js` accepts a `dialeg` to a choose or activity node.
+- **P5** The level test cannot be skipped: no «Com t'ha anat?» in its waiting view (`sensAraNo` → no options,
+  `T.esperaProva`), no student-reported result in `actZero`, and the self-check ladder `z1`–`z5` is gone.
+- Tests: `tests/capitols.mjs` (B3, B5, the weekly close; the challenge through `demanaRepte`), `tests/vistes.mjs`
+  (the level test and the 3 minutes), `tests/informe.mjs`; browser suites updated (`envelleix`: an opening aged by
+  hand). `node tests/run-all.js` all green; browser `escenaris.py` 99/99, `capitols.py` 57/57, `paraules.py`, `menu.py`.
 
 ## Version 60 (2026-12-14) — technical audit of version 57, third block: one list of the sites, storage, the nightly check
 

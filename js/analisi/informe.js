@@ -21,12 +21,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=61";
-import { desplaca } from "../engine/dies.js?v=61";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=61";
-import { guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=61";
-import { entre } from "../engine/dies.js?v=61";
-import { mateixAlumne } from "../engine/model.js?v=61";
+import { minutsSessio } from "../engine/temps.js?v=63";
+import { desplaca } from "../engine/dies.js?v=63";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=63";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=63";
+import { entre } from "../engine/dies.js?v=63";
+import { mateixAlumne } from "../engine/model.js?v=63";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -381,6 +381,10 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
   const minutsDeSessio = sessions.map((s) => minutsSessio(s, R, pausaConversa));
 
   const { activitats, errors_, preguntes, encerts, bones, ajudes, semblaFet } = preguntesIErrors(sessions, errors);
+  // audit E4: stuck (the last sessions with sets, none ≥ 80 %), and «tema acabat» (audit B1)
+  const tema = (model.temporada && model.temporada.tema) || (model.acabat && model.acabat.tema);
+  const escalaT = temes && tema && (temes.get ? temes.get(tema) : null);
+  const encalla = encallat(sessions, R, escalaT && escalaT.prova);
 
   const destreses = Object.entries(model.skills || {}).map(([id, s]) => {
     const sk = skills && skills.find((k) => k.id === id);
@@ -435,6 +439,8 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
     nivells: nivellsAra(model, temes, R, sessions, avui),
     codisDies,
     dema: model.dema || null,
+    encallat: encalla,
+    acabat: model.acabat && model.acabat.tema ? model.acabat : null,
     temporades,
     temporada: temporades.length ? temporades[temporades.length - 1] : null, // the last one: under way, or the last closed
     detall: sessions.map((s, k) => {
@@ -452,6 +458,8 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
         capitol: s.capitol || null,
         temporada: temporadaDe(s),
         atzar: s.resum ? s.atzar || 0 : (s.done || []).filter((d) => d.atzar).length, // sets answered at random
+        // activities the student only said how they went, without a result from the site
+        informats: s.resum ? s.informats || 0 : (s.done || []).filter((d) => d.font === "alumne").length,
       };
     }),
     exits: exits(model, { cal, R, errors, pausaConversa, avui }),
@@ -554,6 +562,7 @@ export function detallCsv(files) {
     "Ben fetes %",
     "Com se sentia",
     "Tandes a l'atzar",
+    "Només dit per l'alumne",
   ];
   const linies = [];
   for (const { nom, inf } of files)
@@ -572,6 +581,7 @@ export function detallCsv(files) {
           d.bones,
           d.sentiment,
           d.atzar,
+          d.informats,
         ]
           .map(csv)
           .join(";")

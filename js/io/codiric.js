@@ -18,7 +18,7 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=61";
+import { bona } from "./retorn.js?v=63";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -72,6 +72,9 @@ export function resumSessio(s) {
   };
   const atzar = (s.done || []).filter((d) => d.atzar).length; // sets answered at random
   if (atzar) r.atzar = atzar;
+  // activities the student only said how they went («Com t'ha anat?»): the teacher's analyser counts them
+  const informats = (s.done || []).filter((d) => d.font === "alumne").length;
+  if (informats) r.informats = informats;
   for (const k of ["minutes", "feeling", "challenge", "capitol", "minutsActius", "dialog", "inici", "fi", "temporada"])
     if (s[k] !== undefined && s[k] !== null) r[k] = s[k];
   return r;
@@ -202,7 +205,8 @@ function sessioBona(s) {
     opc(s.temporada, esEnter);
   if (s.resum)
     return (
-      comuns && ["activitats", "preguntes", "bones", "encerts", "ajudes", "atzar"].every((k) => opc(s[k], esEnter))
+      comuns &&
+      ["activitats", "preguntes", "bones", "encerts", "ajudes", "atzar", "informats"].every((k) => opc(s[k], esEnter))
     );
   return comuns && opc(s.done, (x) => llistaDe(x, fetBo, 200)) && opc(s.rellotge, rellotgeBo);
 }

@@ -133,6 +133,9 @@ with sync_playwright() as p:
     ctx.close()
     # 8. The end of the season (page version 33): chapter 9 of 9 starts with the final test; then the new things
     m8 = model(fets=8, ultim=-1, node="fi")
+    # levels 3 and 4 shown by sets: since page version 62 only those are announced (audit E2)
+    dom = {"st": "mastered", "hyp": None, "self": None, "ev": [{"day": dia(-9), "r": "ok"}, {"day": dia(-8), "r": "ok"}], "errs": {}}
+    m8["skills"] = {"alg.eq1.dos-membres": dom, "alg.eq1.parentesis": dom}
     m8["avui"] = {"day": dia(-1), "inici": 1, "fi": 2, "done": [], "minutes": 15}
     ctx = b.new_context(viewport={"width": 1200, "height": 800})
     ctx.route(__import__("re").compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())

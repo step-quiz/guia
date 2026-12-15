@@ -13,10 +13,10 @@
  *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=61";
-import { T } from "../voice/templates.ca.js?v=61";
-import { ESTETIQUES } from "./estetiques.js?v=61";
-import { TIPUS } from "../engine/exits.js?v=61";
+import { esc, html, omple } from "../voice/narrator.js?v=63";
+import { T } from "../voice/templates.ca.js?v=63";
+import { ESTETIQUES } from "./estetiques.js?v=63";
+import { TIPUS } from "../engine/exits.js?v=63";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -127,7 +127,13 @@ export function vistaHTML(v) {
       return (
         missatge(v.returns ? tx("espera") : `${tx("esperaLlibre")}<br>${tx("hoHasFet")}`, enrere(v)) +
         `<div class="activitat">${etiqueta(v.label)}${obre("reobre", v.href, tx("obreDeNou"), v.returns)}</div>` +
-        (v.returns ? `<p class="nota">${tx("siTancada")}</p>` : "") +
+        (v.sensAnat
+          ? `<p class="nota">${tx("esperaProva")}</p>`
+          : v.aviat
+            ? `<p class="nota">${tx("esperaAviat")}</p>`
+            : v.returns
+              ? `<p class="nota">${tx("siTancada")}</p>`
+              : "") +
         opcions(v.opcions, "anat") +
         (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "")
       );
@@ -137,7 +143,14 @@ export function vistaHTML(v) {
       return (
         missatge(html(v.text)) +
         codi(true) +
-        `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>`
+        `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>` +
+        (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { docent: v.recorda.docent })}</p>` : "") +
+        (v.encallat ? `<p class="nota">${tx("encallat", { docent: v.encallat })}</p>` : "") +
+        (v.repte === "pot"
+          ? `<div class="opcions">${boto("repte", tx("repteDemana"), { cls: "apart" })}</div>`
+          : v.repte
+            ? `<p class="nota">${v.repte === "fet" ? tx("repteFet") : tx("repteNo")}</p>`
+            : "")
       );
     case "codi":
       return codi() + `<div class="opcions">${boto("torna", tx("torna"))}</div>`;

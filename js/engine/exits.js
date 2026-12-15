@@ -15,8 +15,8 @@
  *   esforc     active minutes (temps.js, with each activity's scale): { min } in all and { max } the best day
  *   objectiu   the next run of days to reach: 3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179
  */
-import { desplaca, diaSetmana } from "./dies.js?v=61";
-import { minutsSessio } from "./temps.js?v=61";
+import { desplaca, diaSetmana } from "./dies.js?v=63";
+import { minutsSessio } from "./temps.js?v=63";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
 const FITES = [3, 5, 10, 15, 20, 30, 45, 60, 90, 120, 179];

@@ -61,12 +61,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=61";
-import { estat as estatDe } from "./mastery.js?v=61";
-import { entre } from "./dies.js?v=61";
+import { copia } from "./model.js?v=63";
+import { estat as estatDe } from "./mastery.js?v=63";
+import { entre } from "./dies.js?v=63";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=61";
-export { minutsSessio } from "./temps.js?v=61";
+export { cursEscolarDe } from "./dies.js?v=63";
+export { minutsSessio } from "./temps.js?v=63";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -122,7 +122,7 @@ export function fixaInicial(model, nivell, escala, day) {
 }
 
 /** Questions per level of the level test (operacions js/equacions/prova-nivell.js PER_NIVELL): fewer say too little. */
-export const PER_NIVELL_PROVA = 2;
+export const PER_NIVELL_PROVA = 3; // David's decision (audit «Maryam i els cinc Aran» E2): 3 a level, 15 in all
 /**
  * The level the test reached. By default (the equations' test) it tests every level from 1, PER_NIVELL_PROVA
  * questions each. A topic may say otherwise with `provaEscala: { passos, perPas }` (temes.json): only those levels
@@ -392,7 +392,32 @@ const darrera = (model, s) => {
  */
 // What each step of the chapters' plan offers (a table, one function per step). Each gets
 // { model, t, escala, n, nivell, tanda, pla } and gives a plan, or null (nothing to offer at this step).
+/**
+ * «Tema acabat» (audit B1, David's decision): every level mastered, no new season opens by itself; each visit is
+ * maintenance (content/dialogs/manteniment.json): the spaced review that is due, and the problems worksheet if it was
+ * not done in the last DIES_PROBLEMES days; nothing due → the visit ends at once.
+ */
+export const MANTENIMENT = new Set(["mRepas", "mProblemes"]);
+export const DIES_PROBLEMES = 7;
 const PASSOS = {
+  mRepas: ({ model, escala, pla, R }) => {
+    if (((model.avui && model.avui.done) || []).some((d) => R.get(d.resource) && R.get(d.resource).repas)) return null;
+    const r = repasPendent(model, escala, model.avui && model.avui.day);
+    return r ? pla(r.recurs, r.nivell, r.skills) : null;
+  },
+  mProblemes: ({ model, escala, pla }) => {
+    const l = escala.nivells.find((x) => x.n === maxim(escala));
+    const dia = model.avui && model.avui.day;
+    if (!l || !l.practica || !dia) return null;
+    const fets = (model.sessions || []).concat(model.avui ? [model.avui] : []);
+    if (
+      fets.some(
+        (s) => s.day && dies(s.day, dia) < DIES_PROBLEMES && (s.done || []).some((d) => d.resource === l.practica)
+      )
+    )
+      return null;
+    return pla(l.practica, l.n, l.skills);
+  },
   resolucio: ({ model, n, nivell, pla, repetit }) => {
     // the level repeated at the season's start (repeteixDarrer) was passed in the test: no «Mira com es resol»
     if (!nivell || !nivell.resolucio || repetit) return null;
@@ -435,7 +460,8 @@ const PASSOS = {
     if (((model.avui && model.avui.done) || []).some((d) => R.get(d.resource) && R.get(d.resource).repas)) return null;
     if (t.tria && t.tria.day === dia && t.tria.r === "nou") return null; // «Un pas nou»: no review today
     const r = repasPendent(model, escala, dia);
-    return r ? pla(r.recurs, r.nivell, r.skills) : null;
+    // `suposat`: the check of a level the level test only assumed (audit E2)
+    return r ? { ...pla(r.recurs, r.nivell, r.skills), ...(r.suposat ? { suposat: true } : {}) } : null;
   },
   // «Un repàs» at the day's choice: a review now, at the start, even if none is due yet
   repasAra: ({ model, t, escala, pla, R }) => {
@@ -500,12 +526,13 @@ export function repetit(model, escala, n0) {
 
 export function planifica(model, pas, escala, R) {
   const t = model.temporada;
-  if (!t || !escala || !R) return null;
+  // the maintenance visits of «tema acabat» (audit B1) have no season
+  if ((!t && !MANTENIMENT.has(pas)) || !escala || !R) return null;
   if (!Object.hasOwn(PASSOS, pas)) throw new Error(`temporada: pas desconegut ${pas}`);
   // a level that waits for the student's yes («Encara no» to its `pregunta`): the level below meanwhile
   const n0 = nivellActual(model, escala);
-  const rep = repetit(model, escala, n0);
-  const n = rep ? rep : enPausa(t, escala, n0) ? n0 - 1 : n0;
+  const rep = t ? repetit(model, escala, n0) : 0;
+  const n = rep ? rep : t && enPausa(t, escala, n0) ? n0 - 1 : n0;
   const pla = (id, nv, skills) => {
     const r = R.get(id);
     if (!r) return null;
@@ -669,7 +696,13 @@ export function repasPendent(model, escala, day, totsElsDominats = false) {
     if ((retard >= 0 || totsElsDominats) && (!millor || retard > millor.retard))
       millor = { nivell: l.n, recurs: l.repas, skills: l.skills, retard };
   }
-  return millor;
+  if (millor) return millor;
+  // a level the level test only assumed (≤ the start) and no set ever showed: checked with the same short review,
+  // the lowest first, when no review is due (audit E2; a weak result corrects the start, conversation.efectesDe)
+  for (const l of escala.nivells.filter((x) => x.n >= 1 && x.n <= des))
+    if (l.repas && l.skills.length && l.skills.every((s) => !((model.skills[s] && model.skills[s].ev) || []).length))
+      return { nivell: l.n, recurs: l.repas, skills: l.skills, retard: -1, suposat: true };
+  return null;
 }
 
 /**
@@ -711,6 +744,18 @@ export function repte(model, escala, day) {
 }
 
 /**
+ * «Necessito uns altres reptes» on the end screen (David's decision: it left the weekly close): repte, then
+ * noted in today's session (`challenge` "up", as the close's answer did) and in model.avui.repteDemanat (asked once).
+ */
+export function demanaRepte(model, escala, day) {
+  const m = copia(repte(model, escala, day));
+  if (m.avui) m.avui.repteDemanat = true;
+  const s = (m.sessions || []).at(-1);
+  if (s && m.avui && s.day === m.avui.day) s.challenge = "up";
+  return m;
+}
+
+/**
  * The day's choice (David's decision): «Avui tries tu: comencem amb un repàs o amb un pas
  * nou?». Only when it is a real choice: the level of the day is new (nothing done on it yet) and some mastered level
  * can be reviewed; at most once every TRIA_CADA chapters, or TRIA_IGUAL after «M'és igual»; once a day.
@@ -730,7 +775,9 @@ export function triaToca(model, escala, R) {
   const nivell = escala.nivells.find((l) => l.n === nivellActual(model, escala));
   if (!nivell || nivell.skills.some((s) => ((model.skills[s] && model.skills[s].ev) || []).length)) return false;
   if (enPausa(t, escala, nivell.n)) return false; // a level that waits for a yes is no «pas nou»
-  return !!repasPendent(model, escala, dia, true);
+  // a level mastered to review (not one the level test only assumed: that check comes on its own, at the end)
+  const r = repasPendent(model, escala, dia, true);
+  return !!r && !r.suposat;
 }
 /** The student answered the day's choice: "repas" | "nou" | "igual". */
 export function triat(model, r, day) {
@@ -818,11 +865,54 @@ export function preguntat(model, escala, r, day) {
   return m;
 }
 
-export function novetats(t, escala) {
+export function novetats(t, escala, model) {
   if (!t || !escala || !Number.isInteger(t.nivellFinal)) return [];
   const des = nivellPartida(t); // the levels the student really gained: from the corrected start, if «baixa» corrected it
-  return escala.nivells.filter((l) => l.n > des && l.n <= t.nivellFinal && l.nom).map((l) => l.nom);
+  // only levels shown by sets (mastered), never by the final test alone (David's decision, audit E2): a lucky test of
+  // two or three equations a level announced «Ara ja resols …» what a weak student could not do
+  const mostrat = (l) => !model || l.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered");
+  return escala.nivells.filter((l) => l.n > des && l.n <= t.nivellFinal && l.nom && mostrat(l)).map((l) => l.nom);
 }
+
+/**
+ * Evidence of the topic's levels already (audit E2): a skill of a level ≥ 1 with an «ok». Then a new season does not
+ * take the level test again: it starts from what the sets showed (nivellConegut).
+ */
+export function jaSap(model, escala) {
+  return (
+    !!escala &&
+    escala.nivells.some(
+      (l) => l.n >= 1 && l.skills.some((s) => ((model.skills[s] && model.skills[s].ev) || []).some((e) => e.r === "ok"))
+    )
+  );
+}
+
+/**
+ * A student stuck (audit E4, David's decision): the last SESSIONS_ENCALLAT sessions with sets of questions, none of
+ * them ≥ 80 % (sets of the chapters: not a review, not the level test, not answered at random). Sessions kept in
+ * short (closed seasons) carry no detail and are left out. The teacher sees it in the analyser; the student is told to
+ * show it to their teacher.
+ */
+export const SESSIONS_ENCALLAT = 4;
+export function encallat(sessions, R, prova) {
+  const tanda = (d) => {
+    const r = R && R.get && R.get(d.resource);
+    return (
+      Array.isArray(d.preguntes) && d.preguntes.length && !d.atzar && d.resource !== prova && r && r.returns && !r.repas
+    );
+  };
+  const amb = (sessions || []).filter((s) => !s.resum && (s.done || []).some(tanda));
+  if (amb.length < SESSIONS_ENCALLAT) return false;
+  return amb
+    .slice(-SESSIONS_ENCALLAT)
+    .every(
+      (s) =>
+        !(s.done || []).some((d) => tanda(d) && d.preguntes.filter((p) => p.bona).length / d.preguntes.length >= 0.8)
+    );
+}
+
+/** Every level of the topic mastered (problems included): «tema acabat» (audit B1). */
+export const totDominat = (model, escala) => !!escala && nivellConegut(model, escala) >= maxim(escala);
 
 export function repren(model, day) {
   if (!model.temporada) return model;

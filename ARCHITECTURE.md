@@ -281,7 +281,7 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
                                             // go when it has nothing to offer; buitTandes (version 38): where to go
                                             // when only today's sets are used up (P5), instead of buit; pas ∈
                                             // resolucio, reveure, practica, seguent, consolida, final, desvia, baixa,
-                                            // comprova, repas (the last four: page version 48), repasAra (49), calc (61);
+                                            // comprova, repas (the last four: page version 48), repasAra (49), calc (63);
                                             // araNo? (49): where «Ara no» goes instead of defaults.decline
 // page version 49: a choose node may carry `cal` ("tria") and `sino`: it is shown only when the condition holds,
 // else the talk goes on at `sino`; an option may carry `siBe: { to, min, preguntes }` (go to `to` first when today's
@@ -512,13 +512,13 @@ paused (`enPausa`: the plan stays one level below, and `seguent` never offers it
 `problemes`, `cal: "pregunta"`) the first day the level is due, and after «Encara no» again `PREGUNTA_PAUSA` = 3
 chapters later (`temporada.preguntats[n] = { r: "si" | "no", day }`).
 
-**A topic's own rules (Percentatges, version 61; `docs/percentatges/GUIA-percentatges-plan.md`, David's decisions).**
+**A topic's own rules (Percentatges, version 63; `docs/percentatges/GUIA-percentatges-plan.md`, David's decisions).**
 Optional fields of a topic in `content/temes.json`; a topic without them behaves as Equacions always did.
 - `provaEscala: { passos, perPas }`: its level test tests only those levels, `perPas` questions each
   (`nivellDeProva(preguntes, provaEscala)`, called by `conversation.ajuntaPreguntes` with the season's topic). A level
   left untested counts as passed once the next tested one passes; the first tested level not all well done stops it.
   Percentatges: `[2, 3, 5, 6]`, one problem each (at most 4, B1); operacions' «Aquest no el sé» ends the test, so
-  what came back is what was answered. Without it: every level from 1, `PER_NIVELL_PROVA` = 2 each (the contract
+  what came back is what was answered. Without it: every level from 1, `PER_NIVELL_PROVA` = 3 each (the contract
   vectors are unchanged).
 - `repeteixDarrer: true`: chapter 1 works on the level the test placed (`nivellPartida`) rather than the one above it
   (`temporada.repetit`): its set, then «el pas següent», with no «Mira com es resol» of the repeated level; only on
@@ -541,14 +541,13 @@ option's `simple` (its text in the plain vocabulary); `"{capitols}"` (the recomm
 `effects.temporada`: `{ comenca: topic }` (a season already under way is closed as `no-acabada` first),
 `{ zero: level }`, `{ durada: 6 | 9 | 12 }` (ctx.temes carries content/temes.json). **Chapter 0 is measured since
 version 27**: the activity `actZero` opens step-quiz.net's level test (`op.equacions.prova`,
-`equacions.html?prova=nivell&totaloperations=15&totalsessions=1` since page version 48: 5 levels × 3 equations (2
-before), it stops at the first equation not well done and a level passes with its three well done; operacions
+`equacions.html?prova=nivell&totaloperations=15&maxintents=2&totalsessions=1` since page version 62: 5 levels × 3 equations; operacions' `config.js` allows 15 only with `?prova=nivell`, it stops at the first equation not well done and a level passes with its three well done; operacions
 `js/equacions/prova-nivell.js`, `OPERACIONS_pedagogy.ZIP`; `nivellDeProva` reads both tests; why 3: «Fair placement»
 below), each returned question carries `nivell` (§7.2), and
 `nivellDeProva` (temporada.js) gives the level reached. Its results use two conditions of their own: `{ nivell:
 { min } }` (the level reached) and `{ font: "alumne" }` (no return, the student said how it went); the effect
 `{ temporada: { zero: "prova" } }` takes the test's level. All five levels → `z6` (the word problem, level 6, which
-step-quiz.net does not test, is still a self-check); a student-reported return → the self-check ladder z1–z6 («Sí» =
+step-quiz.net does not test, is still a self-check); (until page version 61) a student-reported return → the self-check ladder z1–z6 («Sí» =
 hyp claims, «No, o no n'estic segur» = hyp suspect and the level reached). «Ara no» leaves chapter 0 for next time
 (`startSeason`). The test's minutes count in today's time. The day then goes on as before.
 
@@ -769,7 +768,15 @@ every ~10 sessions. This updates goal and expectations and avoids a stale plan.
 
 ### 5.5 Close of the session [S5]
 
-One `choose` turn (`tancament`: «M'ha anat bé, la veritat», «Bastant bé, però m'he bloquejat en algun moment», «Ho he
+**Since page version 61** (David, audit «Maryam i els cinc Aran» B3): `tancament` is asked once a week only
+(`cal: "valoracio"`, `conversation.valoracioToca`: no session of the last 7 days kept a `feeling`; else straight to
+`fi`), and «Necessito uns altres reptes» is not one of its answers any more but a button of the end screen while a
+season is under way (`temporada.demanaRepte`, same rule). A result the student only reported never gets a praising
+turn: those turns carry an `alumne` text, used while `convo.informat`. The level test cannot be skipped (P5): its
+waiting view offers no «Com t'ha anat?», `actZero` has no student-reported result, and z1–z5 are gone; the other
+waiting views offer «Com t'ha anat?» only 3 minutes after the opening (`vistes.ESPERA_ANAT`, `pending.obert`).
+«Prefereixo tornar a començar» goes on the same visit with the new season's level test (B5, `dialeg`).
+Before version 61: one `choose` turn (`tancament`: «M'ha anat bé, la veritat», «Bastant bé, però m'he bloquejat en algun moment», «Ho he
 trobat massa difícil», and apart «Necessito uns altres reptes…», which raises the level), then the end turn: «Gràcies!
 Ho tinc tot apuntat. La propera sessió treballarem {dema}.» and the continuation code. A two-line summary of what
 improved is planned (intent `summary`).

@@ -21,13 +21,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=61";
-import { exits } from "./engine/exits.js?v=61";
-import { cursEscolarDe } from "./engine/dies.js?v=61";
-import { adreca } from "./io/launch.js?v=61";
-import { diaDe } from "./io/rellotge.js?v=61";
-import { T } from "./voice/templates.ca.js?v=61";
-import { posaVars } from "./voice/narrator.js?v=61";
+import * as C from "./engine/conversation.js?v=63";
+import { exits } from "./engine/exits.js?v=63";
+import { cursEscolarDe } from "./engine/dies.js?v=63";
+import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=63";
+import { adreca } from "./io/launch.js?v=63";
+import { diaDe } from "./io/rellotge.js?v=63";
+import { T } from "./voice/templates.ca.js?v=63";
+import { posaVars } from "./voice/narrator.js?v=63";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -37,12 +38,12 @@ export const ANAT = [
   { text: T.anatNoPogut, decline: true },
 ];
 
-// The level test (chapter 0) for the mock: two questions per level, well done up to the level, then a level not passed
+// The level test (chapter 0) for the mock: PER_NIVELL_PROVA questions per level, well done up to the level, then a level not passed
 const provaFins = (k) =>
-  Array.from({ length: 2 * Math.min(k + 1, 5) }, (_, i) => ({
-    bona: i < 2 * k,
+  Array.from({ length: PER_NIVELL_PROVA * Math.min(k + 1, 5) }, (_, i) => ({
+    bona: i < PER_NIVELL_PROVA * k,
     codis: [],
-    nivell: Math.floor(i / 2) + 1,
+    nivell: Math.floor(i / PER_NIVELL_PROVA) + 1,
   }));
 /** What a result's condition needs, to simulate it in the test box (as tests/engine.js does). */
 export const simula = (w) =>
@@ -55,6 +56,26 @@ export const simula = (w) =>
         : "score" in w
           ? { score: w.score.min }
           : { codes: { [w.code]: 2 } };
+
+/**
+ * «Com t'ha anat?» while waiting for an activity that returns: only once it has been open ESPERA_ANAT ms (David's
+ * decision: not a way of skipping the work), and never for the level test (`sensAraNo`: it cannot be skipped).
+ */
+export const ESPERA_ANAT = 3 * 60 * 1000;
+
+/**
+ * «Copia el codi i envia'l…» on the end screen (audit E4, David's schedule): 7 days after the code was last copied
+ * (or after the first session, if it never was); not copied after that reminder: 5 days later; then every 3 days
+ * until it is copied. `copiat` and `recordat` ({ des, darrer, k }) live in this browser (js/app.js, localStorage):
+ * `des` is the copy (or first session) the reminders count from, `k` how many came since.
+ */
+const DIA_MS = 864e5;
+export function recordaCodi(ara, copiat, primer, recordat) {
+  const des = Number.isFinite(copiat) ? copiat : primer;
+  if (!Number.isFinite(des) || !Number.isFinite(ara)) return false;
+  if (!recordat || recordat.des !== des || !Number.isFinite(recordat.darrer)) return ara - des >= 7 * DIA_MS;
+  return ara - recordat.darrer >= (recordat.k === 1 ? 5 : 3) * DIA_MS;
+}
 
 const coneguda = (DS, m) => !m.convo || !!(DS[m.convo.dialog] && DS[m.convo.dialog].nodes[m.convo.node]);
 
@@ -76,7 +97,8 @@ export function prepara(model, e) {
 const benvinguda = (model, e) => ({
   tipus: "benvinguda",
   dema: model.dema,
-  capitol: C.triaDialeg(e.DS, model, e.avui) === e.DS.capitol,
+  // «Avui comencem una temporada nova» only when a new season does start (not for a chapter nor «tema acabat»)
+  capitol: C.triaDialeg(e.DS, model, e.avui) !== e.DS["primer-dia"],
 });
 
 // a resource whose page has «Torna a la Maryam»: one that returns questions, or only the student (`tornada`: «Mira
@@ -106,7 +128,37 @@ export function vista(model, e) {
           : "";
       const ara =
         cap && cap.estat === "nou" && model.avui.fi && e.ara - model.avui.fi < 60000 && e.celebrat !== model.avui.inici;
-      return { tipus: "final", text: it.text + compte, festa: ara ? model.avui.inici : null };
+      // «Necessito uns altres reptes» left the weekly close for the end screen (David's decision): offered while a
+      // season is under way, then what came of it
+      const repte =
+        t && t.capitols && it.node === "fi"
+          ? model.avui.repte
+            ? "fet"
+            : model.avui.repteDemanat
+              ? "no"
+              : "pot"
+          : null;
+      // the code to the teacher, and a student stuck (audit E4)
+      const primer = ((model.sessions || []).find((s) => Number.isFinite(s.inici)) || {}).inici;
+      // shown again on every redraw of the session it was first shown in
+      const recorda =
+        (e.recordat &&
+          e.recordat.sessio === model.avui.inici &&
+          e.recordat.des === (Number.isFinite(e.copiat) ? e.copiat : primer)) ||
+        recordaCodi(e.ara, e.copiat, primer, e.recordat);
+      const escala = t && e.temes && e.temes.get(t.tema);
+      const encalla = encallat(model.sessions, e.R, escala && escala.prova);
+      const docent = C.docent(model);
+      return {
+        tipus: "final",
+        text: it.text + compte,
+        festa: ara ? model.avui.inici : null,
+        repte,
+        recorda: recorda
+          ? { des: Number.isFinite(e.copiat) ? e.copiat : primer, sessio: model.avui.inici, docent }
+          : null,
+        encallat: encalla ? docent : null,
+      };
     }
     return benvinguda(model, e);
   }
@@ -114,12 +166,21 @@ export function vista(model, e) {
     const r = e.R.get(it.resource);
     if (model.pending) {
       const results = D.nodes[it.node].results;
+      const obert = model.pending.obert;
+      const aviat = r.returns && Number.isFinite(obert) && e.ara - obert < ESPERA_ANAT ? obert + ESPERA_ANAT : null;
       return {
         tipus: "espera",
         label: it.label,
         href: adreca(r, model.pending.token, e.host),
         returns: tornaAMaryam(r),
-        opcions: r.returns ? ANAT.map((a) => ({ text: a.text })) : results.map((x) => ({ text: sim(x) })),
+        sensAnat: !!it.sensAraNo,
+        aviat: it.sensAraNo ? null : aviat,
+        opcions:
+          it.sensAraNo || aviat
+            ? []
+            : r.returns
+              ? ANAT.map((a) => ({ text: a.text }))
+              : results.map((x) => ({ text: sim(x) })),
         prova: e.prova && r.returns ? results.map((x) => ({ text: sim(x) })) : null,
         enrere,
       };
