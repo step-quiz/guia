@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=67";
-import { desplaca } from "../engine/dies.js?v=67";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=67";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=67";
-import { entre } from "../engine/dies.js?v=67";
-import { mateixAlumne } from "../engine/model.js?v=67";
+import { minutsSessio } from "../engine/temps.js?v=68";
+import { desplaca } from "../engine/dies.js?v=68";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=68";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=68";
+import { entre } from "../engine/dies.js?v=68";
+import { mateixAlumne } from "../engine/model.js?v=68";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -463,6 +463,36 @@ function onSEquivoca(sessions, darrer) {
 }
 
 /**
+ * The «Ara no» of the last DIES_ON days up to the student's last session (conversation.js rebutja): how many, and to
+ * which activities (named by the first part of the resource's label), most first. A closed season's session in short
+ * counts without names. null when there is none. The analyser's only: Maryam decides nothing with it.
+ */
+export const NO_PER_A_DILLUNS = 3; // this many «Ara no» in DIES_ON days brings the student to «Per a dilluns»
+function rebutjadesDe(sessions, darrer, R) {
+  if (!darrer) return null;
+  const per = new Map();
+  let n = 0;
+  for (const s of sessions) {
+    if (!s.day || entre(s.day, darrer) >= DIES_ON) continue;
+    if (s.resum) {
+      n += Number.isInteger(s.rebutjades) ? s.rebutjades : 0;
+      continue;
+    }
+    for (const id of s.rebutjades || []) {
+      const r = R && R.get && R.get(id);
+      const nom = r && r.label ? r.label.split(" · ")[0] : id;
+      per.set(nom, (per.get(nom) || 0) + 1);
+      n++;
+    }
+  }
+  if (!n) return null;
+  const activitats = [...per.entries()]
+    .map(([nom, v]) => ({ nom, n: v }))
+    .sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom));
+  return { dies: DIES_ON, n, activitats };
+}
+
+/**
  * «Per comentar a classe» (D2, with the samples of A3): the class's most repeated slips in operacions' equations,
  * by slip, each with how many students made it and one real example, never a name. A slip is a sample's tag: the
  * most specific one the sibling found (NOMS_ERRADA), else the step's (NOMS_PAS). Window: the last DIES_ON days
@@ -625,6 +655,7 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
     encallatNivell: encallatNivell(sessions),
     onSEquivoca: onSEquivoca(sessions, darrer),
     mostres: mostresDe(sessions),
+    rebutjades: rebutjadesDe(sessions, darrer, R),
     acabat: model.acabat && model.acabat.tema ? model.acabat : null,
     temporades,
     temporada: temporades.length ? temporades[temporades.length - 1] : null, // the last one: under way, or the last closed
@@ -699,7 +730,16 @@ export function perADilluns(files) {
         motiu: "Les darreres sessions, cap tanda amb un 80 % ben fet.",
         accio: "Parla-hi: mireu junts on s'encalla.",
       };
-    else if (enrere >= SENSE_CODI)
+    else if (i.rebutjades && i.rebutjades.n >= NO_PER_A_DILLUNS) {
+      const a = i.rebutjades.activitats[0];
+      m = {
+        tipus: "araNo",
+        motiu:
+          `Ha dit «Ara no» ${i.rebutjades.n} vegades en dues setmanes` +
+          (a && a.n > 1 ? `, sobretot a «${a.nom}».` : "."),
+        accio: "Pregunta-li què li costa i mireu-ho junts.",
+      };
+    } else if (enrere >= SENSE_CODI)
       m = {
         tipus: "absent",
         motiu: `El seu codi és de fa ${enrere} dies.`,
@@ -715,7 +755,7 @@ export function perADilluns(files) {
       };
     if (m) llista.push({ nom: f.nom, index, ...m });
   });
-  const ORDRE = { encallat: 0, absent: 1, acabat: 2, rapid: 3 };
+  const ORDRE = { encallat: 0, araNo: 1, absent: 2, acabat: 3, rapid: 4 };
   return llista.sort((a, b) => ORDRE[a.tipus] - ORDRE[b.tipus]).slice(0, PER_A_DILLUNS);
 }
 
@@ -763,6 +803,7 @@ export function resumCsv(files) {
     "Guany %",
     "Falsa seguretat",
     "Es valora per sota",
+    "«Ara no» (14 dies)",
   ];
   const linies = files.map(({ nom, inf }) => {
     const t = inf.temporada || {};
@@ -792,6 +833,7 @@ export function resumCsv(files) {
       t.guany,
       (inf.calibratge || { falsa: [] }).falsa.length,
       (inf.calibratge || { perSota: [] }).perSota.length,
+      inf.rebutjades ? inf.rebutjades.n : 0,
     ]
       .map(csv)
       .join(";");

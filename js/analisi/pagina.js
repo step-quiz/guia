@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=67";
-import { descodificaRic } from "../io/codiric.js?v=67";
-import { nouModel } from "../engine/model.js?v=67";
+import { diaDe } from "../io/rellotge.js?v=68";
+import { descodificaRic } from "../io/codiric.js?v=68";
+import { nouModel } from "../engine/model.js?v=68";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -19,8 +19,8 @@ import {
   resolCodis,
   resumCsv,
   trobaCodis,
-} from "./informe.js?v=67";
-import { esc } from "../voice/narrator.js?v=67";
+} from "./informe.js?v=68";
+import { esc } from "../voice/narrator.js?v=68";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -140,6 +140,7 @@ const COLS = [
   ],
   ["nivell", "Nivell", (f) => (f.inf.temporada ? f.inf.temporada.nivell : null), true],
   ["guany", "Guany", (f) => (f.inf.temporada ? f.inf.temporada.guany : null), true],
+  ["arano", "«Ara no»", (f) => (f.inf.rebutjades ? f.inf.rebutjades.n : 0), true],
   ["darrer", "Darrer dia", (f) => f.inf.darrer || "", false],
   // audit E4 and B1: stuck, an old code (days behind the newest code pasted), «tema acabat»
   ["avis", "Avís", (f) => avis(f), false],
@@ -201,7 +202,8 @@ function taula() {
         `<td>${esc(i.errors[0] ? i.errors[0].nom + " (" + i.errors[0].n + ")" : "—")}</td>` +
         `<td class="n">${t ? `T${num(t.n)} · ${num(t.fets)}/${num(t.capitols || null)}${t.estat === "en-marxa" ? "" : " ✓"}` : "—"}</td>` +
         `<td class="n">${t && Number.isInteger(t.nivellInicial) ? `${inici(t)} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "—"}</td>` +
-        `<td class="n ${t ? classe(t.guany, 20, 50) : ""}">${t ? num(t.guany, "%") : "—"}</td><td>${dataCurta(i.darrer)}</td>` +
+        `<td class="n ${t ? classe(t.guany, 20, 50) : ""}">${t ? num(t.guany, "%") : "—"}</td>` +
+        `<td class="n">${num(i.rebutjades ? i.rebutjades.n : 0)}</td><td>${dataCurta(i.darrer)}</td>` +
         `<td>${esc(avis(f) || "—")}</td></tr>`
       );
     })
@@ -259,6 +261,17 @@ function dilluns() {
       )
       .join("") +
     `</tbody></table></div>`
+  );
+}
+
+// The «Ara no» of the last two weeks, by activity (the student chose not to do it then)
+function araNo(i) {
+  const r = i.rebutjades;
+  if (!r) return "";
+  return (
+    `<p>«Ara no» en els darrers ${num(r.dies)} dies: <b>${num(r.n)}</b>` +
+    (r.activitats.length ? ` · ${r.activitats.map((a) => `${esc(a.nom)} <b>${num(a.n)}</b>`).join(" · ")}` : "") +
+    `</p>`
   );
 }
 
@@ -394,7 +407,7 @@ function fitxa(f, k) {
     (i.nivells && i.nivells.length
       ? `<div class="bloc ample"><h3>Nivells de la temporada en marxa</h3>${nivells(i)}</div>`
       : "") +
-    `<div class="bloc ample"><h3>Per activitat</h3>${act}</div>` +
+    `<div class="bloc ample"><h3>Per activitat</h3>${act}${araNo(i)}</div>` +
     onSEquivoca(i) +
     `<div class="bloc ample"><h3>Errors</h3>${errs}</div>` +
     `<div class="bloc ample"><h3>Destreses</h3>${dest}</div>` +

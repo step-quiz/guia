@@ -4,7 +4,8 @@ Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` s
 
 ## 0. START HERE — state on 2026-12-15, page version 65 (written for a brand-new session)
 
-**Newest (version 67, not yet uploaded):** «On s'equivoca» names the known slips of every step, under its step
+**Newest (version 68, not yet uploaded):** the analyser counts the «Ara no» (CHANGELOG v68); texts in the review
+artifact «Maryam · Textos de la versió 68». **Version 67 (live):** «On s'equivoca» names the known slips of every step, under its step
 (CHANGELOG v67). **Version 66 (live): A3 + D2** (CHANGELOG v66; decisions in `docs/FASE2-GENER.md` §3): operacions'
 equations send, in guia mode, up to 2 samples of each wrong answer (`mostres`: equation text, slip tag, value written,
 expected); the rich code keeps those of the last 14 days, at most 20; the analyser shows «Per comentar a classe» (the

@@ -3,6 +3,17 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 68 (2026-12-15) — the analyser counts the «Ara no»
+
+David's decision (after the review on student choices: a «no» that postpones is fine, the teacher should see it).
+- **Engine** (`js/engine/conversation.js` `rebutja`): «Ara no» on an activity keeps its resource in
+  `model.avui.rebutjades` (at most `ARA_NO_MAX` = 20), and the saved session keeps it. Maryam decides nothing with it.
+- **Rich code** (`js/io/codiric.js`): a session's `rebutjades` is a list of ids (checked); in short, only how many.
+- **Analyser** (`js/analisi/informe.js` `rebutjadesDe`, `NO_PER_A_DILLUNS` = 3; `pagina.js`): the last 14 days'
+  «Ara no» in each report («Per activitat», by activity, named by the resource's label), a class-table column, a CSV
+  column, and «Per a dilluns» (after «encallat») from 3 in two weeks. New texts: to David's review.
+- **Tests:** `tests/engine.js`, `tests/codiric.mjs` (2f), `tests/informe.mjs`.
+
 ## Version 67 (2026-12-15) — «On s'equivoca» names the slips
 
 - **Analyser** (`js/analisi/informe.js` `onSEquivoca`, `PAS_DE_ERRADA`; `pagina.js`): the known slips of every step,
