@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=66";
-import { descodificaRic } from "../io/codiric.js?v=66";
-import { nouModel } from "../engine/model.js?v=66";
+import { diaDe } from "../io/rellotge.js?v=67";
+import { descodificaRic } from "../io/codiric.js?v=67";
+import { nouModel } from "../engine/model.js?v=67";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -19,8 +19,8 @@ import {
   resolCodis,
   resumCsv,
   trobaCodis,
-} from "./informe.js?v=66";
-import { esc } from "../voice/narrator.js?v=66";
+} from "./informe.js?v=67";
+import { esc } from "../voice/narrator.js?v=67";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -271,10 +271,9 @@ function onSEquivoca(i) {
     parts.push(
       `<p>Pas de les equacions on falla: ${o.passos.map((p) => `${esc(p.nom)} <b>${num(p.n)}</b>`).join(" · ")}</p>`
     );
-  if (o.denominadors.length)
-    parts.push(
-      `<p>En treure denominadors: ${o.denominadors.map((p) => `${esc(p.nom)} <b>${num(p.n)}</b>`).join(" · ")}</p>`
-    );
+  // one line per step with known slips, as the approved «En treure denominadors:» line
+  for (const g of o.errades)
+    parts.push(`<p>En ${esc(g.nomPas)}: ${g.llista.map((p) => `${esc(p.nom)} <b>${num(p.n)}</b>`).join(" · ")}</p>`);
   if (o.perNivell.length)
     parts.push(
       `<p>Equacions ben fetes per nivell: ${o.perNivell.map((n) => `nivell ${num(n.nivell)}: <b>${num(n.bones)}</b> de ${num(n.fetes)}`).join(" · ")}</p>`

@@ -737,7 +737,8 @@ stuck on a level (`encallatNivell`: `ENCALLAT_EQUACIONS` = 10 equations of the s
 (`encallat`), no code for `SENSE_CODI` = 7 days before the newest code pasted, the topic finished, going fast (85 % or
 more well done over 20 equations or more of the last two weeks and a level gained). **«On s'equivoca»** in each
 report (`informe.onSEquivoca`, the `DIES_ON` = 14 days up to the student's last session): the equations' wrong steps
-by type and the denominators' slips (the raw tags of §7.2), the equations of each level and how many well done,
+by type and, since version 67, the known slips of every step, each under its step (`errades`, `PAS_DE_ERRADA`,
+named by `NOMS_ERRADA`; until 66 only the denominators'), the equations of each level and how many well done,
 repas's hints, options and worked solutions; absent when the codes carry none of it. «Temps de feina» adds the
 minutes a week (first day to today). The class table's «Avís» says «encallat al nivell N». These read only what the
 student did; the student never sees them.
