@@ -168,7 +168,7 @@
         },
         {
           "n": 3,
-          "nom": "calcular augments i rebaixes amb una sola multiplicació",
+          "nom": "calcular augments i descomptes fent una sola multiplicació",
           "skills": [
             "pct.augments"
           ],
@@ -180,7 +180,7 @@
         },
         {
           "n": 4,
-          "nom": "dir quin tant per cent és una part",
+          "nom": "trobar el tant per cent",
           "skills": [
             "pct.part"
           ],
@@ -191,7 +191,7 @@
         },
         {
           "n": 5,
-          "nom": "trobar el preu d'abans d'un augment o d'una rebaixa",
+          "nom": "trobar el preu original (abans d'un augment o d'un descompte)",
           "skills": [
             "pct.invers"
           ],
@@ -215,7 +215,7 @@
         },
         {
           "n": 7,
-          "nom": "problemes de percentatges de la vida de cada dia",
+          "nom": "problemes de percentatges de la vida quotidiana",
           "skills": [
             "pct.iva-interes"
           ],

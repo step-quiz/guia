@@ -27,6 +27,10 @@ cinc Aran», `docs/FASE2-GENER.md`).** They override the rest of this file where
   slug `a6ae1e73-5b88-4690-9337-cdbd3e894f17` (93 sentences; db `canvis/<clau>` {clau, grup, original, nou, quan},
   `comentaris/<grup>`, `replica/<clau>`) stays separate from «Totes les frases de la Maryam».
 
+**Texts approved by David on 2026-12-15 for block B** (artifact «Maryam · Textos de Percentatges»): the level-test
+turn of the first day: «Et proposo uns quants problemes de percentatges. Si n'hi ha un que no saps fer, prem «Aquest
+no el sé». Només vull saber per on començar a ajudar.»; the option of «Quin tema vols millorar?»: «Percentatges».
+
 Sources of the decisions:
 - David's artifact «Maryam · Estratègia de Percentatges». He could not export it, so its conclusions are the ids
   A1–E1 below.

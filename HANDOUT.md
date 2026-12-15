@@ -8,7 +8,8 @@ Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` s
 students yet** (CHANGELOG; ARCHITECTURE §4.1 «A topic's own rules»; plan and David's decisions:
 `docs/percentatges/GUIA-percentatges-plan.md`, its top paragraph overrides the rest). operacions' side
 (`percentatges.html?prova=nivell`, «Aquest no el sé», `tipus=decimal`) is live. Next, in order:
-1. David reviews the new texts in «Maryam · Textos de Percentatges», https://claude.ai/artifact/Man7WCvAw2aoAy2YrEFsKU,
+1. Done (2026-12-15): David reviewed the new texts in «Maryam · Textos de Percentatges»; his 14 changes are applied
+   (13 in content, `zp-act` kept for block B in `docs/percentatges/GUIA-percentatges-plan.md`). The artifact, https://claude.ai/artifact/Man7WCvAw2aoAy2YrEFsKU,
    slug `a6ae1e73-5b88-4690-9337-cdbd3e894f17` (93 sentences; db `canvis/<clau>` {clau, grup, original, nou, quan},
    only changed ones; `comentaris/<grup>`; `replica/<clau>` for Claude's answers). Keys: `calc*` (node `calc` of
    capitol.json), `zp-act`/`tema-opcio` (drafts for block B), `nom-<n>`, `par-<k>`, `pre-<resource>`, `pregunta-7`

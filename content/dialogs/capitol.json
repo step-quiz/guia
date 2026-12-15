@@ -821,7 +821,7 @@
     "calc": {
       "type": "pla",
       "pas": "calc",
-      "text": "Ja que domines aquest pas, prova'l amb la calculadora: és un problema d'examen. Quan l'acabis, torna aquí.",
+      "text": "Ara provaràs amb la calculadora aquest pas. Quan l'acabis, torna aquí.",
       "buit": "repas",
       "results": [
         {
@@ -836,7 +836,7 @@
             "answer": "no"
           },
           "to": "repas",
-          "sim": "Encara no"
+          "sim": "Encara no l'he fet"
         }
       ]
     },
