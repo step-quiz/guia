@@ -389,6 +389,30 @@ export const NOMS_DEN = {
   DEN_DIVIDEIX: "divideix en lloc de multiplicar",
   DEN_SIGNE: "es descuida el signe del terme",
 };
+export const NOMS_ERRADA = {
+  PARENTESI_UN_TERME: "no multiplica tots els termes del parèntesi",
+  PARENTESI_SUMA: "suma el número de fora en lloc de multiplicar",
+  PARENTESI_SIGNE: "s'equivoca de signe en treure el parèntesi",
+  PARENTESI_MENYS: "no canvia els signes amb un menys davant del parèntesi",
+  REDUIR_SIGNES: "suma els termes sense tenir en compte els signes",
+  AILLAR_SIGNE: "no canvia el signe en passar un terme a l'altre membre",
+  DIVIDIR_SIGNE: "s'equivoca de signe en dividir per aïllar la incògnita",
+  ...NOMS_DEN,
+};
+// The step each slip happens in (operacions' js/equacions/math-engine.js: the step types that carry each tag)
+export const PAS_DE_ERRADA = {
+  PARENTESI_UN_TERME: "PAS_PARENTESI",
+  PARENTESI_SUMA: "PAS_PARENTESI",
+  PARENTESI_SIGNE: "PAS_PARENTESI",
+  PARENTESI_MENYS: "PAS_PARENTESI",
+  REDUIR_SIGNES: "PAS_REDUIR",
+  AILLAR_SIGNE: "PAS_TRANSPOSAR",
+  DIVIDIR_SIGNE: "PAS_AILLAR",
+  DEN_UN_TERME: "PAS_DENOMINADOR",
+  DEN_SUMA: "PAS_DENOMINADOR",
+  DEN_DIVIDEIX: "PAS_DENOMINADOR",
+  DEN_SIGNE: "PAS_DENOMINADOR",
+};
 function onSEquivoca(sessions, darrer) {
   if (!darrer) return null;
   const pas = {},
@@ -426,10 +450,10 @@ function onSEquivoca(sessions, darrer) {
   const passos = llista(pas, NOMS_PAS);
   // each slip under the step it belongs to, in the steps' order: «En treure parèntesis: suma el número de fora… 2»
   const errades = Object.keys(NOMS_PAS)
-    .map((pas) => ({
-      pas,
-      nomPas: NOMS_PAS[pas],
-      llista: llista(Object.fromEntries(Object.entries(den).filter(([t]) => PAS_DE_ERRADA[t] === pas)), NOMS_ERRADA),
+    .map((tag) => ({
+      pas: tag,
+      nomPas: NOMS_PAS[tag],
+      llista: llista(Object.fromEntries(Object.entries(den).filter(([t]) => PAS_DE_ERRADA[t] === tag)), NOMS_ERRADA),
     }))
     .filter((g) => g.llista.length);
   // a level counted only when the sets mark each equation (operacions in guia mode): the level test's questions too
@@ -445,30 +469,6 @@ function onSEquivoca(sessions, darrer) {
  * before the class's newest session, as «Errors de la classe». The analyser's only.
  */
 export const PER_COMENTAR = 5;
-export const NOMS_ERRADA = {
-  PARENTESI_UN_TERME: "no multiplica tots els termes del parèntesi",
-  PARENTESI_SUMA: "suma el número de fora en lloc de multiplicar",
-  PARENTESI_SIGNE: "s'equivoca de signe en treure el parèntesi",
-  PARENTESI_MENYS: "no canvia els signes amb un menys davant del parèntesi",
-  REDUIR_SIGNES: "suma els termes sense tenir en compte els signes",
-  AILLAR_SIGNE: "no canvia el signe en passar un terme a l'altre membre",
-  DIVIDIR_SIGNE: "s'equivoca de signe en dividir per aïllar la incògnita",
-  ...NOMS_DEN,
-};
-// The step each slip happens in (operacions' js/equacions/math-engine.js: the step types that carry each tag)
-export const PAS_DE_ERRADA = {
-  PARENTESI_UN_TERME: "PAS_PARENTESI",
-  PARENTESI_SUMA: "PAS_PARENTESI",
-  PARENTESI_SIGNE: "PAS_PARENTESI",
-  PARENTESI_MENYS: "PAS_PARENTESI",
-  REDUIR_SIGNES: "PAS_REDUIR",
-  AILLAR_SIGNE: "PAS_TRANSPOSAR",
-  DIVIDIR_SIGNE: "PAS_AILLAR",
-  DEN_UN_TERME: "PAS_DENOMINADOR",
-  DEN_SUMA: "PAS_DENOMINADOR",
-  DEN_DIVIDEIX: "PAS_DENOMINADOR",
-  DEN_SIGNE: "PAS_DENOMINADOR",
-};
 const nomErrada = (t) => NOMS_ERRADA[t] || (NOMS_PAS[t] ? `s'equivoca en ${NOMS_PAS[t]}` : null);
 
 /** A student's samples, newest first, each with its day. */
