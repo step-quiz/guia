@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=65";
-import { desplaca } from "../engine/dies.js?v=65";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=65";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=65";
-import { entre } from "../engine/dies.js?v=65";
-import { mateixAlumne } from "../engine/model.js?v=65";
+import { minutsSessio } from "../engine/temps.js?v=66";
+import { desplaca } from "../engine/dies.js?v=66";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=66";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=66";
+import { entre } from "../engine/dies.js?v=66";
+import { mateixAlumne } from "../engine/model.js?v=66";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -432,6 +432,66 @@ function onSEquivoca(sessions, darrer) {
 }
 
 /**
+ * «Per comentar a classe» (D2, with the samples of A3): the class's most repeated slips in operacions' equations,
+ * by slip, each with how many students made it and one real example, never a name. A slip is a sample's tag: the
+ * most specific one the sibling found (NOMS_ERRADA), else the step's (NOMS_PAS). Window: the last DIES_ON days
+ * before the class's newest session, as «Errors de la classe». The analyser's only.
+ */
+export const PER_COMENTAR = 5;
+export const NOMS_ERRADA = {
+  PARENTESI_UN_TERME: "no multiplica tots els termes del parèntesi",
+  PARENTESI_SUMA: "suma el número de fora en lloc de multiplicar",
+  PARENTESI_SIGNE: "s'equivoca de signe en treure el parèntesi",
+  PARENTESI_MENYS: "no canvia els signes amb un menys davant del parèntesi",
+  REDUIR_SIGNES: "suma els termes sense tenir en compte els signes",
+  AILLAR_SIGNE: "no canvia el signe en passar un terme a l'altre membre",
+  DIVIDIR_SIGNE: "s'equivoca de signe en dividir per aïllar la incògnita",
+  ...NOMS_DEN,
+};
+const nomErrada = (t) => NOMS_ERRADA[t] || (NOMS_PAS[t] ? `s'equivoca en ${NOMS_PAS[t]}` : null);
+
+/** A student's samples, newest first, each with its day. */
+function mostresDe(sessions) {
+  const r = [];
+  for (const s of sessions) {
+    if (s.resum || !s.day) continue;
+    for (const d of s.done || [])
+      for (const p of d.preguntes || []) for (const m of p.mostres || []) r.push({ ...m, dia: s.day });
+  }
+  return r.sort((a, b) => (a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0));
+}
+
+export function perComentar(files) {
+  const darrer = files
+    .map((f) => f.inf.darrer)
+    .filter(Boolean)
+    .sort()
+    .at(-1);
+  if (!darrer) return [];
+  const per = new Map();
+  for (const f of files)
+    for (const m of f.inf.mostres || []) {
+      const nom = nomErrada(m.etiqueta);
+      if (!nom || entre(m.dia, darrer) >= DIES_ON) continue;
+      const g =
+        per.get(m.etiqueta) ||
+        per.set(m.etiqueta, { etiqueta: m.etiqueta, nom, alumnes: new Set(), vegades: 0, exemple: m }).get(m.etiqueta);
+      g.alumnes.add(f.nom);
+      g.vegades++;
+    }
+  return [...per.values()]
+    .map((g) => ({
+      etiqueta: g.etiqueta,
+      nom: g.nom,
+      alumnes: g.alumnes.size,
+      vegades: g.vegades,
+      exemple: { eq: g.exemple.eq, escrit: g.exemple.escrit, bo: g.exemple.bo },
+    }))
+    .sort((a, b) => b.alumnes - a.alumnes || b.vegades - a.vegades || a.nom.localeCompare(b.nom))
+    .slice(0, PER_COMENTAR);
+}
+
+/**
  * Stuck on one level of the ladder (D3), sooner than `encallat` (4 sessions): ENCALLAT_EQUACIONS equations of the
  * same level, since the student last got ENCALLAT_SEGUIDES of that level well done in a row, without getting them.
  * Only the equations a sibling marked with their level. → { nivell, equacions, pas } (pas: the step that failed most
@@ -543,6 +603,7 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
     encallat: encalla,
     encallatNivell: encallatNivell(sessions),
     onSEquivoca: onSEquivoca(sessions, darrer),
+    mostres: mostresDe(sessions),
     acabat: model.acabat && model.acabat.tema ? model.acabat : null,
     temporades,
     temporada: temporades.length ? temporades[temporades.length - 1] : null, // the last one: under way, or the last closed

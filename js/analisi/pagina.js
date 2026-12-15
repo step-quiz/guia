@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=65";
-import { descodificaRic } from "../io/codiric.js?v=65";
-import { nouModel } from "../engine/model.js?v=65";
+import { diaDe } from "../io/rellotge.js?v=66";
+import { descodificaRic } from "../io/codiric.js?v=66";
+import { nouModel } from "../engine/model.js?v=66";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -15,11 +15,12 @@ import {
   errorsDeClasse,
   informe,
   perADilluns,
+  perComentar,
   resolCodis,
   resumCsv,
   trobaCodis,
-} from "./informe.js?v=65";
-import { esc } from "../voice/narrator.js?v=65";
+} from "./informe.js?v=66";
+import { esc } from "../voice/narrator.js?v=66";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -225,6 +226,26 @@ function errorsClasse() {
   );
 }
 
+// D2: the class's most repeated slips in the equations, each with one real example and no names, to project
+const signe = (v) => String(v).replace("-", "−");
+function comentar() {
+  const llista = perComentar(files);
+  if (!llista.length)
+    return `<p class="mut">Encara no hi ha exemples d'errades: arriben de les equacions obertes per la Maryam.</p>`;
+  return (
+    `<div class="taula-wrap"><table><thead><tr><th>Errada</th><th class="n">Alumnes</th><th class="n">Vegades</th><th>Exemple</th></tr></thead><tbody>` +
+    llista
+      .map(
+        (e) =>
+          `<tr><td>${esc(e.nom)}</td><td class="n">${num(e.alumnes)}</td><td class="n">${num(e.vegades)}</td>` +
+          `<td>${esc(e.exemple.eq)}: hi ha escrit ${esc(signe(e.exemple.escrit))} (era ${esc(signe(e.exemple.bo))})</td></tr>`
+      )
+      .join("") +
+    `</tbody></table></div>` +
+    `<p class="mut">Les errades més repetides dels darrers 14 dies, sense noms, per projectar-les i comentar-les a classe.</p>`
+  );
+}
+
 // D3: who needs the teacher this week, with the reason and one thing to do
 function dilluns() {
   const llista = perADilluns(files);
@@ -396,7 +417,9 @@ function pinta(dolents) {
     (dolents.length
       ? `<p class="illegibles">No es poden llegir: ${dolents.map((d) => esc(d.nom) + (d.error === "versio" ? " (d'una versió més nova de la Maryam)" : " (tallat o modificat)")).join(", ")}.</p>`
       : "") +
-    (files.length ? `<h2>Errors de la classe</h2>${errorsClasse()}<h2>Fitxes</h2>${files.map(fitxa).join("")}` : "");
+    (files.length
+      ? `<h2>Errors de la classe</h2>${errorsClasse()}<h2>Per comentar a classe</h2>${comentar()}<h2>Fitxes</h2>${files.map(fitxa).join("")}`
+      : "");
 }
 
 $("analitza").addEventListener("click", analitza);

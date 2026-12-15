@@ -5,11 +5,12 @@
  * payload = base64url (no padding) of the UTF-8 JSON
  *   { tk, act, durada, visible, pauses: [s…],
  *     preguntes: [{ encert, intents, ajuda?, segons?, errors?: [ETIQUETA…], id?, nivell?, pistes?, opcions?,
- *                   resolucio? }] }
+ *                   resolucio?, mostres? }] }
  *     (nivell: the level of Maryam's ladder, 1–9: in step-quiz.net's level test and in every equations set it opens,
  *     whose questions mix earlier levels; pistes, 0–20: hints opened; opcions: «Mostra'm les opcions» asked;
- *     resolucio: the worked solution opened — repas. These three are for the teacher's analyser only, never for a
- *     decision; ARCHITECTURE §4.1, §7.2)
+ *     resolucio: the worked solution opened — repas; mostres: up to 2 samples of a failed answer, { eq, etiqueta,
+ *     escrit, bo } — operacions' equations. These are for the teacher's analyser only, never for a decision;
+ *     ARCHITECTURE §4.1, §7.2)
  * The siblings send facts in their own vocabulary; turning them into Maryam's codes is done here.
  *
  *   llegeix(hash)       → null (the address is not a return) | { error } | the return, checked and normalised
@@ -21,8 +22,8 @@
  *                                               preguntes: [{ …, bona, codis }] }
  *   accepta(model, actual, R, ret) → { ok: true, obre } | { motiu }   whether Maryam takes this result (below)
  */
-import { PAUSES_MAX } from "./rellotge.js?v=65";
-import { WEBS } from "../webs.js?v=65";
+import { PAUSES_MAX } from "./rellotge.js?v=66";
+import { WEBS } from "../webs.js?v=66";
 
 /** The apps that send results back (js/webs.js). */
 export const APPS = WEBS.filter((w) => w.retorna).map((w) => w.app);
@@ -87,6 +88,27 @@ function b64De(bytes) {
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+// A failed answer's sample, for the teacher's analyser only («Per comentar a classe»): the equation as plain text,
+// the slip's tag (the most specific one: PARENTESI_SUMA, DEN_SIGNE… else the step's PAS_*), the value written and the expected one. At most 2 per question; Maryam never decides by it.
+const MOSTRES_MAX = 2;
+const TEXT_EQ = /^[^\u0000-\u001f<>]{1,80}$/;
+const valor = (v) => enter(v, -1e6, 1e6);
+const mostresBones = (ms) =>
+  Array.isArray(ms) &&
+  ms.length <= MOSTRES_MAX &&
+  ms.every(
+    (m) =>
+      m &&
+      typeof m === "object" &&
+      typeof m.eq === "string" &&
+      TEXT_EQ.test(m.eq) &&
+      typeof m.etiqueta === "string" &&
+      ETIQUETA.test(m.etiqueta) &&
+      valor(m.escrit) &&
+      valor(m.bo) &&
+      Object.keys(m).length === 4
+  );
+
 /** The first thing wrong with a payload, or null. Anything unexpected rejects the whole return. */
 function falla(d) {
   if (!d || typeof d !== "object" || Array.isArray(d)) return "forma";
@@ -105,6 +127,7 @@ function falla(d) {
     if (p.pistes !== undefined && !enter(p.pistes, 0, 20)) return "preguntes";
     if (p.opcions !== undefined && typeof p.opcions !== "boolean") return "preguntes";
     if (p.resolucio !== undefined && typeof p.resolucio !== "boolean") return "preguntes";
+    if (p.mostres !== undefined && !mostresBones(p.mostres)) return "preguntes";
     if (
       p.errors !== undefined &&
       !(
@@ -151,6 +174,7 @@ export function llegeix(hash) {
       ...(p.pistes ? { pistes: p.pistes } : {}),
       ...(p.opcions ? { opcions: true } : {}),
       ...(p.resolucio ? { resolucio: true } : {}),
+      ...(p.mostres && p.mostres.length ? { mostres: p.mostres.map((m) => ({ ...m })) } : {}),
     })),
   };
 }

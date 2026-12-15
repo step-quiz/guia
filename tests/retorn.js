@@ -55,6 +55,9 @@ module.exports = (async () => {
     assert.strictEqual(pn.preguntes[0].nivell, 3, "la prova de nivell: cada pregunta porta el seu nivell");
     const pr = T.llegeix(T.escriu("repas", { ...bo, preguntes: [{ encert: true, intents: 1, pistes: 2, opcions: true }, { encert: false, intents: 3, pistes: 0, opcions: false, resolucio: true }] }));
     assert.deepStrictEqual(pr.preguntes.map((p) => [p.pistes, p.opcions, p.resolucio]), [[2, true, undefined], [undefined, undefined, true]], "repas: només es guarda el que hi és");
+    const mo = { eq: "3(x − 2) = x + 4", etiqueta: "PARENTESI_SUMA", escrit: 1, bo: -6 };
+    const pm = T.llegeix(T.escriu("operacions", { ...bo, preguntes: [{ encert: false, intents: 3, mostres: [mo] }, { encert: true, intents: 1, mostres: [] }] }));
+    assert.deepStrictEqual(pm.preguntes.map((p) => p.mostres), [[mo], undefined], "els exemples d'errades: només si n'hi ha");
   });
 
   check("no és un retorn", () => {
@@ -93,6 +96,11 @@ module.exports = (async () => {
       [amb({ preguntes: [{ ...p0, pistes: 21 }] }), "preguntes"],
       [amb({ preguntes: [{ ...p0, pistes: 1.5 }] }), "preguntes"],
       [amb({ preguntes: [{ ...p0, opcions: 1 }] }), "preguntes"],
+      [amb({ preguntes: [{ ...p0, mostres: Array(3).fill({ eq: "x = 2", etiqueta: "PAS_AILLAR", escrit: 1, bo: 2 }) }] }), "preguntes"],
+      [amb({ preguntes: [{ ...p0, mostres: [{ eq: "x = 2", etiqueta: "PAS_AILLAR", escrit: 1.5, bo: 2 }] }] }), "preguntes"],
+      [amb({ preguntes: [{ ...p0, mostres: [{ eq: "", etiqueta: "PAS_AILLAR", escrit: 1, bo: 2 }] }] }), "preguntes"],
+      [amb({ preguntes: [{ ...p0, mostres: [{ eq: "x".repeat(81), etiqueta: "PAS_AILLAR", escrit: 1, bo: 2 }] }] }), "preguntes"],
+      [amb({ preguntes: [{ ...p0, mostres: [{ eq: "x = 2", etiqueta: "pas", escrit: 1, bo: 2 }] }] }), "preguntes"],
       [amb({ preguntes: [{ ...p0, resolucio: "sí" }] }), "preguntes"],
     ];
     for (const [h, e] of casos) assert.deepStrictEqual(T.llegeix(h), { error: e }, h.slice(0, 40));

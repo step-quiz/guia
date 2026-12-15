@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv, errorsDeClasse, encallatNivell, perADilluns } from "../js/analisi/informe.js";
+import { trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv, errorsDeClasse, encallatNivell, perADilluns, perComentar, PER_COMENTAR } from "../js/analisi/informe.js";
 import * as Tp from "../js/engine/temporada.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
 import { nouModel } from "../js/engine/model.js";
@@ -250,6 +250,19 @@ n++;
   assert.match(llista[1].motiu, /fa 14 dies/);
   assert.equal(perADilluns(Array.from({ length: 9 }, (_, k) => ({ nom: "A" + k, inf: encallada }))).length, 6);
   assert.ok(Number.isInteger(be.temps.perSetmana));
+  // «Per comentar a classe» (D2): by slip, students counted once, one example, no names; the last 14 days of the class
+  const amb = (eq, etiqueta, escrit, bo) => ({ ...eqp(false, 3, []), mostres: [{ eq, etiqueta, escrit, bo }] });
+  const a = inf([tanda("2027-03-24", [amb("3(x + 2) = 11", "PARENTESI_SUMA", 5, 6), amb("2(x − 1) = 4", "PARENTESI_SUMA", 1, -2)])]);
+  const b = inf([tanda("2027-03-23", [amb("5x − 2x = 9", "REDUIR_SIGNES", 7, 3), amb("4(x + 1) = 8", "PARENTESI_SUMA", 5, 4)])]);
+  const c = inf([tanda("2027-03-22", [amb("x/2 = 3", "PAS_AILLAR", 3, 6)]), tanda("2027-03-01", [amb("x = 1", "DEN_SIGNE", 1, -1)])]);
+  const pc = perComentar([{ nom: "Anna", inf: a }, { nom: "Biel", inf: b }, { nom: "Cesc", inf: c }]);
+  assert.deepEqual(pc.map((e) => [e.etiqueta, e.alumnes, e.vegades]), [["PARENTESI_SUMA", 2, 3], ["PAS_AILLAR", 1, 1], ["REDUIR_SIGNES", 1, 1]], "per alumnes, i el DEN_SIGNE de fa 23 dies és fora");
+  assert.equal(pc[1].nom, "s'equivoca en aïllar la x");
+  assert.deepEqual(Object.keys(pc[0].exemple).sort(), ["bo", "eq", "escrit"], "l'exemple no porta cap nom");
+  assert.ok(!JSON.stringify(pc).match(/Anna|Biel|Cesc/), "cap nom d'alumne");
+  assert.deepEqual(perComentar([{ nom: "Cesc", inf: be }]), [], "sense exemples, res");
+  const moltes = inf([tanda("2027-03-24", ["PAS_AILLAR", "PAS_REDUIR", "PAS_PARENTESI", "PAS_TRANSPOSAR", "PAS_DENOMINADOR", "REDUIR_SIGNES"].map((t) => amb("x = 1", t, 2, 1)))]);
+  assert.equal(perComentar([{ nom: "Dina", inf: moltes }]).length, PER_COMENTAR);
   n++;
 }
 console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis enganxats de qualsevol manera, els fets d'un alumne, el CSV, les temporades i el darrer codi).`);

@@ -742,6 +742,12 @@ repas's hints, options and worked solutions; absent when the codes carry none of
 minutes a week (first day to today). The class table's «Avís» says «encallat al nivell N». These read only what the
 student did; the student never sees them.
 
+**Since page version 66** (A3 + D2): **«Per comentar a classe»**, after «Errors de la classe»
+(`informe.perComentar`): the class's `PER_COMENTAR` = 5 most repeated slips in the equations' samples (§7.2
+`mostres`) of the last `DIES_ON` = 14 days before the newest code, by slip (`NOMS_ERRADA`, else «s'equivoca en» + the
+step's `NOMS_PAS`), with the students who made it (counted once), the times, and one real example (equation, value
+written, expected value) — never a name, so that it can be projected in class.
+
 Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`). Steps: 1, the model and the engine (page
 version 25, nothing visible); 2, profile, vocabulary and start of season (topic, chapter 0 with a provisional test);
 3, the level test in step-quiz.net (operacions, guia mode); 4, the chapter conversation (header, planner by level,
@@ -904,7 +910,12 @@ section first, then the three repos.
                                 //   2 two steps, 1 one step; a set mixes earlier levels)
       pistes: 2,                // repas: hints opened, 0–20 (optional; since 65)
       opcions: true,            // repas: «Mostra'm les opcions» asked (optional; since 65)
-      resolucio: true } ] }     // repas: the worked solution opened (optional; since 65)
+      resolucio: true,          // repas: the worked solution opened (optional; since 65)
+      mostres: [ { eq: "3(x − 2) = x + 4", etiqueta: "PARENTESI_SUMA", escrit: 1, bo: -6 } ] } ] }
+                                // operacions' equations in guia mode: up to 2 samples of a wrong answer, the first
+                                //   ones (optional; since 66): the equation as shown, in plain text; the slip's most
+                                //   specific tag (the A4 or sign tag, else the DEN_ one, else the step's PAS_); the
+                                //   value written; the expected one
 ```
 
 - **For the analyser only (page version 65, David's decisions A1, A2, A5 of the pedagogy review).** In guia mode
@@ -916,14 +927,16 @@ section first, then the three repos.
   These tags map to no code of `content/errors.json`: Maryam keeps them as they come and decides nothing with them
   (no «Superació», no detour). The same for `nivell` outside the level test (the engine reads a level only where a
   dialog result asks for it: the level tests' nodes; `tests/engine.js` checks that a marked set leads to the same
-  place) and for `pistes`, `opcions`, `resolucio`. The analyser reads them: «On s'equivoca» and «Per a dilluns»
+  place) and for `pistes`, `opcions`, `resolucio`, `mostres` (A3, version 66). The analyser reads them: «On s'equivoca» and «Per a dilluns»
   (§10, js/analisi/informe.js). In guia mode and outside the level test, operacions also makes the 1st, 3rd and 5th
   equation of each set of the set's own level (B1: a level-4 set of 5 has at least 3 with brackets).
 
 - `llegeix` (`js/io/retorn.js`) rejects the whole result on anything unexpected: token `[0-9A-Z]{8}`, `act`
   `[\w.-]{1,40}`, `durada`, `visible`, `segons` integers 0–86 400, at most 1000 pauses, at most 100 questions,
   `intents` 1–20, at most 20 tags of `[A-Z][A-Z0-9_]{0,39}`, `id` `[\w.-]{1,40}`, `nivell` an integer 1–9, `pistes`
-an integer 0–20, `opcions` and `resolucio` booleans (only `true` and non-zero `pistes` are kept). `escriu(app, dades)` is the
+an integer 0–20, `opcions` and `resolucio` booleans (only `true` and non-zero `pistes` are kept), `mostres` at most 2
+  objects with exactly `eq` (1–80 characters, no control characters, no `<` `>`), `etiqueta` (a tag), `escrit` and `bo`
+  (integers, |v| ≤ 10⁶); an empty list is dropped. `escriu(app, dades)` is the
   reference encoder; in a sibling: `btoa` over the UTF-8 bytes of `JSON.stringify(dades)`, then `+` → `-`, `/` → `_`,
   no `=`.
 - Maryam (`js/app.js`): a `#r1.` address is read once and removed at once (`history.replaceState`: a reload or the
@@ -1031,7 +1044,11 @@ Since version 12 the page makes only rich codes; short version-1 codes are still
   strings; not the vocabulary). The analyser escapes every value it prints, numbers included, and its CSV prefixes
   `'` to cells a spreadsheet would read as a formula. Questions travel as arrays `[encert, intents, ajuda, segons, errors,
   id, codis, nivell]` (nivell: the ladder's level, 0 = none; codes made before version 27 have 7 elements), and
-  since version 65 `[…, pistes, flags]` (flags: 1 opcions + 2 resolucio) only when a repas question has any of them; `bona` is worked out again on reading (`retorn.bona`), so a change of `INTENTS_BONA` re-reads all history.
+  since version 65 `[…, pistes, flags]` (flags: 1 opcions + 2 resolucio) only when a repas question has any of them;
+  since version 66 `[…, pistes, flags, mostres]` (each sample `[eq, etiqueta, escrit, bo]`) when a question has
+  samples, but only those of the last `MOSTRES_DIES` = 14 days before the student's latest session and at most
+  `MOSTRES_CODI` = 20, the newest (`limitaMostres`, David's decision: a whole season's would add about 5 000
+  characters; the cap, about 300). The browser's own model keeps them all until the season closes; `bona` is worked out again on reading (`retorn.bona`), so a change of `INTENTS_BONA` re-reads all history.
 - **Size:** a whole course (179 school days × 3 activities × 10 questions, random data) ≈ 37–43 KB.
 - **On screen:** never shown (A1). The final view and «El meu codi» show «Copia el codi», enabled once the code is
   made (async `CompressionStream`); the code is shown, selected, only if the browser refuses to copy.

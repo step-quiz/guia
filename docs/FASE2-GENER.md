@@ -93,11 +93,16 @@ very badly), B4 (redo the equations that failed), C2 («No ho entenc»: the stud
 Maryam decided each thing, for the teacher); A4 (operacions' messages for the brackets and like-terms steps) waits
 for David's sentence review, then an operacions ZIP. **C3** (David proposes removing the weekly «Com creus que t'ha
 anat?»; Claude agrees): remove it in phase 2 together with C2, and drop the analyser's «Falsa seguretat» and «Es
-valora per sota» then. **Later, not now:** A3 (operacions' «Informe» for the teacher: the teacher could feel
-overwhelmed). **Discarded — do not propose again:** C4 (the class's current topic driving the content: guia is
-timeless, for students who want to reinforce what they have not mastered), F2 (an AI narrator: the strategy stays
-deterministic, no AI), B5 (find-the-error items: too demanding for these students), D2 (the class's most frequent
-errors as a feature: only about 15 % of a class will use guia), D5 (a teacher's code sent to Maryam).
+valora per sota» then. **Re-decided by David on 2026-12-15 (supersedes the earlier entries for these three):** **A3 yes, before the
+pilot**: with `?guia=`, operacions sends samples of failed answers (equation in short text, step, value written,
+expected value); the rich code keeps only the last 14 days, at most 20 samples per student (measured: a whole heavy
+season would add about 5,000 characters, this cap about 300). **D2 yes, with A3**: an analyser section «Per comentar
+a classe» with the 3–5 most repeated slips, grouped by slip type, each with one real example and no names («Sumen en
+lloc de multiplicar — 7 alumnes. Exemple: 3(x + 2) → 5»). **F2 direction approved** for phase 2: if there is AI, it
+is not Maryam's voice but a help inside operacions at the failing step, buttons only («Una pista», «Un pas semblant
+resolt», «Ja ho tinc»), no free chat, enabled by the teacher; nothing is built now. **Discarded — do not propose
+again:** C4 (the class's current topic driving the content: guia is timeless, for students who want to reinforce
+what they have not mastered), B5 (find-the-error items: too demanding for these students), D5 (a teacher's code sent to Maryam).
 
 ## 4. Phase 2 — late January, with the pilot's data
 

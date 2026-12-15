@@ -4,7 +4,15 @@ Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` s
 
 ## 0. START HERE — state on 2026-12-15, page version 65 (written for a brand-new session)
 
-**Newest (version 65): the pedagogy review, first batch** (CHANGELOG; review artifact «Maryam · Pedagogia i
+**Newest (version 66, not yet uploaded): A3 + D2** (CHANGELOG v66; decisions in `docs/FASE2-GENER.md` §3): operacions'
+equations send, in guia mode, up to 2 samples of each wrong answer (`mostres`: equation text, slip tag, value written,
+expected); the rich code keeps those of the last 14 days, at most 20; the analyser shows «Per comentar a classe» (the
+5 most repeated slips, one example each, no names). Delivered as `GUIA-v66.zip` then `OPERACIONS-mostres.zip`
+(operacions also gets `tests/navegador/prova-mostres.js` and the updated contract; repas only needs the new
+`tests/contracte-guia.json`: `REPAS-contracte.zip`). New analyser texts (`NOMS_ERRADA`, the section's lines) are in
+the sentence review artifact «Maryam · Textos de la versió 66».
+
+**Before (version 65): the pedagogy review, first batch** (CHANGELOG; review artifact «Maryam · Pedagogia i
 acompanyament», https://claude.ai/artifact/TApmEnvNWcyheGAJCR2W9f, slug `d3ecbbe1-a921-4096-b28d-114bd67f0a52`, db
 `respostes/<id>` {decisio, comentari, quan} by David, `replica/<id>` {text} by Claude — 21 points, all answered;
 decisions summarised in `docs/FASE2-GENER.md` §3). Delivered as three ZIPs, uploaded in this order: `GUIA-v65.zip`,
