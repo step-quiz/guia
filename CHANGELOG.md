@@ -3,6 +3,14 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 67 (2026-12-15) — «On s'equivoca» names the slips
+
+- **Analyser** (`js/analisi/informe.js` `onSEquivoca`, `PAS_DE_ERRADA`; `pagina.js`): the known slips of every step,
+  not only the denominators', each under its step: «En treure parèntesis: suma el número de fora en lloc de multiplicar
+  2 · …». The names are `NOMS_ERRADA`, approved by David in version 66; the line follows the approved «En treure
+  denominadors:» one, so no new sentence. `onSEquivoca` returns `errades` (grouped by step) in place of `denominadors`.
+- **Tests:** `tests/informe.mjs`.
+
 ## Version 66 (2026-12-15) — samples of failed answers (A3) and «Per comentar a classe» (D2)
 
 David's decisions of 2026-12-15 (`docs/FASE2-GENER.md` §3). Goes with an operacions ZIP (the samples).

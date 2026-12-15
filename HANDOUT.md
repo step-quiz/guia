@@ -4,7 +4,8 @@ Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` s
 
 ## 0. START HERE — state on 2026-12-15, page version 65 (written for a brand-new session)
 
-**Newest (version 66, not yet uploaded): A3 + D2** (CHANGELOG v66; decisions in `docs/FASE2-GENER.md` §3): operacions'
+**Newest (version 67, not yet uploaded):** «On s'equivoca» names the known slips of every step, under its step
+(CHANGELOG v67). **Version 66 (live): A3 + D2** (CHANGELOG v66; decisions in `docs/FASE2-GENER.md` §3): operacions'
 equations send, in guia mode, up to 2 samples of each wrong answer (`mostres`: equation text, slip tag, value written,
 expected); the rich code keeps those of the last 14 days, at most 20; the analyser shows «Per comentar a classe» (the
 5 most repeated slips, one example each, no names). Delivered as `GUIA-v66.zip` then `OPERACIONS-mostres.zip`
@@ -25,9 +26,9 @@ approved as it is; the 5 A4 messages (4 changed by David, applied verbatim) went
 `OPERACIONS-missatges.zip`** (tags `PARENTESI_UN_TERME`, `PARENTESI_SUMA`, `PARENTESI_SIGNE`, `PARENTESI_MENYS`,
 `REDUIR_SIGNES`, messages only with `?guia=`; David's later rules: typographic «−»; no SUMA under a bare minus; when
 SUMA and SIGNE give the same value, only SIGNE, worded «Sembla ser que t'has equivocat quan has multiplicat (−2)·(−2).»
-with the case's numbers; operacions README «Equacions amb la Maryam»). Maryam keeps those tags
-raw; «On s'equivoca» does not name them yet (it shows the step type, `PAS_PARENTESI`/`PAS_REDUIR`, which comes with
-them): naming them needs `NOMS_*` in `js/analisi/informe.js`, a text review and a bump. **The review artifact
+with the case's numbers; operacions README «Equacions amb la Maryam»). Maryam decides nothing
+with those tags; the analyser names them (`NOMS_ERRADA`, version 66) in «Per comentar a classe» and, since 67, in «On
+s'equivoca». **The review artifact
 (done):** «Maryam · Textos de la versió 65»,
 https://claude.ai/artifact/RJCAwcc7SHsi9srDWJm6Ae, slug `c4c1db47-2059-46a3-b54f-2faefbd63773` (33 sentences; db
 `canvis/<id>` {clau, grup, original, nou, quan} only for changed ones, `<id>` = `clau` with `.` → `_`;
