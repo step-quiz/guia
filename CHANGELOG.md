@@ -3,6 +3,19 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 66 (2026-12-15) — samples of failed answers (A3) and «Per comentar a classe» (D2)
+
+David's decisions of 2026-12-15 (`docs/FASE2-GENER.md` §3). Goes with an operacions ZIP (the samples).
+- **Returns** (`js/io/retorn.js`, ARCHITECTURE §7.2): a question may carry `mostres`, up to 2 `{ eq, etiqueta,
+  escrit, bo }`, strictly checked. For the analyser only.
+- **Rich code** (`js/io/codiric.js`, §8.2): `[…, pistes, flags, mostres]`; `limitaMostres` keeps only the last 14
+  days before the student's latest session, at most 20, the newest.
+- **Analyser** (`js/analisi/informe.js` `perComentar`, `NOMS_ERRADA`, `mostres` in each report; `pagina.js`): «Per
+  comentar a classe», the 5 most repeated slips with an example and no names. New texts: to David's review.
+- **Contract:** one more return (samples) and three more rejected (3 samples, an extra field, HTML in `eq`); copied
+  to operacions and repas.
+- **Tests:** `tests/retorn.js`, `tests/codiric.mjs` (2e), `tests/informe.mjs`.
+
 ## Version 65 (2026-12-15) — the pedagogy review, first batch: richer returns, «On s'equivoca», «Per a dilluns», «Força» by weeks
 
 Review artifact «Maryam · Pedagogia i acompanyament», https://claude.ai/artifact/TApmEnvNWcyheGAJCR2W9f (David's

@@ -176,6 +176,29 @@ const RETORNS = [
     },
   },
   {
+    nom: "exemples d'errades per a l'analitzador: l'equació, l'etiqueta, el valor escrit i el bo",
+    dades: {
+      tk: "M3QX7K2P",
+      act: "equacions",
+      durada: 240,
+      visible: 236,
+      pauses: [],
+      preguntes: [
+        pregunta(false, 2, {
+          ajuda: false,
+          segons: 110,
+          errors: ["PAS_PARENTESI", "PARENTESI_SUMA"],
+          nivell: 3,
+          mostres: [
+            { eq: "3(x − 2) = x + 4", etiqueta: "PARENTESI_SUMA", escrit: 1, bo: -6 },
+            { eq: "3(x − 2) = x + 4", etiqueta: "PAS_PARENTESI", escrit: -2, bo: -6 },
+          ],
+        }),
+        pregunta(true, 1, { ajuda: false, segons: 40, nivell: 2 }),
+      ],
+    },
+  },
+  {
     nom: "un bloc de repas per a l'analitzador: pistes, opcions i resolució",
     dades: {
       tk: "P2W8M4RZ",
@@ -221,6 +244,18 @@ const REBUTJATS = [
   ["el nivell 10", { ...bo, preguntes: [pregunta(true, 1, { nivell: 10 })] }],
   ["21 pistes", { ...bo, preguntes: [pregunta(true, 1, { pistes: 21 })] }],
   ["opcions que no és sí o no", { ...bo, preguntes: [pregunta(true, 1, { opcions: 1 })] }],
+  [
+    "3 exemples en una pregunta",
+    { ...bo, preguntes: [pregunta(false, 1, { mostres: Array(3).fill({ eq: "x = 2", etiqueta: "PAS_AILLAR", escrit: 1, bo: 2 }) })] },
+  ],
+  [
+    "un exemple amb un camp de més",
+    { ...bo, preguntes: [pregunta(false, 1, { mostres: [{ eq: "x = 2", etiqueta: "PAS_AILLAR", escrit: 1, bo: 2, nom: "x" }] })] },
+  ],
+  [
+    "un exemple amb HTML",
+    { ...bo, preguntes: [pregunta(false, 1, { mostres: [{ eq: "<b>x</b> = 2", etiqueta: "PAS_AILLAR", escrit: 1, bo: 2 }] })] },
+  ],
   ["101 preguntes", { ...bo, preguntes: Array(101).fill(pregunta(true, 1)) }],
 ];
 

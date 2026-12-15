@@ -18,7 +18,8 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=65";
+import { bona } from "./retorn.js?v=66";
+import { entre } from "../engine/dies.js?v=66";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -42,9 +43,11 @@ function compactaPreguntes(done) {
         Number.isInteger(p.nivell) ? p.nivell : 0, // the ladder's level (§4.1); 0: none (older codes lack it)
         // repas, for the analyser only: hints opened, then 1 «Mostra'm les opcions» + 2 the worked solution opened;
         // left out when both are 0 (most questions), so older codes and short ones read the same
-        ...(p.pistes || p.opcions || p.resolucio
+        ...(p.pistes || p.opcions || p.resolucio || (p.mostres && p.mostres.length)
           ? [Number.isInteger(p.pistes) ? p.pistes : 0, (p.opcions ? 1 : 0) + (p.resolucio ? 2 : 0)]
           : []),
+        // operacions, for the analyser only: samples of a failed answer [eq, etiqueta, escrit, bo] (limitaMostres)
+        ...(p.mostres && p.mostres.length ? [p.mostres.map((x) => [x.eq, x.etiqueta, x.escrit, x.bo])] : []),
       ]);
 }
 
@@ -60,6 +63,11 @@ function expandeixPreguntes(done) {
         if (Number.isInteger(a[8]) && a[8] > 0) p.pistes = a[8];
         if (Number.isInteger(a[9]) && a[9] & 1) p.opcions = true;
         if (Number.isInteger(a[9]) && a[9] & 2) p.resolucio = true;
+        if (Array.isArray(a[10]) && a[10].length)
+          p.mostres = a[10].map((x) => {
+            if (!Array.isArray(x)) throw new Error("mostra");
+            return { eq: x[0], etiqueta: x[1], escrit: x[2], bo: x[3] };
+          });
         p.bona = bona(p);
         return p;
       });
@@ -109,6 +117,29 @@ export function escurca(model) {
   return { ...model, sessions: ss.map((s) => (tancada(model.historial, s) ? resumSessio(s) : s)) };
 }
 
+// Samples of failed answers travel only from the last 14 days before the student's latest session, and at most 20,
+// the newest (David's decision): the whole season's would add about 5,000 characters to the code.
+export const MOSTRES_DIES = 14;
+export const MOSTRES_CODI = 20;
+
+/** Drops, in place, the samples outside that window (the sessions as the code carries them, before compacting). */
+export function limitaMostres(sessions) {
+  const ss = (sessions || []).filter((s) => s && typeof s.day === "string" && Array.isArray(s.done));
+  if (!ss.length) return;
+  const darrer = ss.reduce((a, s) => (s.day > a ? s.day : a), ss[0].day);
+  let queden = MOSTRES_CODI;
+  for (const s of [...ss].sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : 0))) {
+    const dins = entre(s.day, darrer) < MOSTRES_DIES;
+    for (const d of [...s.done].reverse())
+      for (const p of [...(d.preguntes || [])].reverse()) {
+        if (!p || !p.mostres) continue;
+        if (!dins || queden <= 0) delete p.mostres;
+        else if (p.mostres.length > queden) p.mostres = p.mostres.slice(0, queden);
+        if (p.mostres) queden -= p.mostres.length;
+      }
+  }
+}
+
 /** The part of the model that travels. */
 export function compacta(model) {
   const m = copia(model);
@@ -117,6 +148,7 @@ export function compacta(model) {
   delete m.ofertes; // the links drawn on this computer (js/io/retorn.js, accepta): they do not travel
   if (m.avui && !m.avui.fi) m.avui = null; // a session halfway through does not travel (as with version 1)
   m.sessions = escurca(m).sessions || [];
+  limitaMostres([...m.sessions, ...(m.avui ? [m.avui] : [])]);
   for (const s of m.sessions) compactaPreguntes(s.done);
   if (m.avui) compactaPreguntes(m.avui.done);
   return { v: VERSIO_RIC, m };
@@ -163,6 +195,8 @@ const cadena = (v, max = 300) => typeof v === "string" && v.length <= max;
 const opc = (v, f) => v === undefined || v === null || f(v);
 const llistaDe = (v, f, max = 100000) => Array.isArray(v) && v.length <= max && v.every(f);
 
+const mostraBona = (m) => esObj(m) && cadena(m.eq, 80) && cadena(m.etiqueta, 60) && esEnter(m.escrit) && esEnter(m.bo);
+
 function preguntaBona(p) {
   return (
     esObj(p) &&
@@ -174,6 +208,7 @@ function preguntaBona(p) {
     opc(p.pistes, esEnter) &&
     opc(p.opcions, (x) => typeof x === "boolean") &&
     opc(p.resolucio, (x) => typeof x === "boolean") &&
+    opc(p.mostres, (x) => llistaDe(x, mostraBona, 2)) &&
     opc(p.id, (x) => cadena(x, 60)) &&
     llistaDe(p.errors, (x) => cadena(x, 60), 50) &&
     llistaDe(p.codis, (x) => cadena(x, 60), 50)

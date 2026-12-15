@@ -91,6 +91,22 @@ for (const s of [0, 1, 5, 40]) {
   assert.deepEqual(model.sessions[0].done[0].preguntes.map(tria), ps.map(tria), "pistes, opcions i resolució fan anada i tornada");
   n++;
 }
+// 2e. Samples of failed answers (A3): they travel as they went, only from the last 14 days, at most 20, the newest
+{
+  const mo = (k) => ({ eq: `${k}(x − 2) = x + 4`, etiqueta: "PARENTESI_SUMA", escrit: k + 2, bo: -2 * k });
+  const ses = (day, k) => ({ day, inici: k + 1, minutes: 15, done: [{ resource: "op.equacions.n3", app: "operacions", act: "equacions", preguntes: [{ encert: false, intents: 3, ajuda: false, errors: [], codis: [], mostres: [mo(k), mo(k + 100)] }] }] });
+  const m = nouModel();
+  // 12 sessions, 2 samples each: one 20 days before the newest (out), then 11 inside the window (22 samples)
+  m.sessions = [ses("2027-01-01", 0), ...Array.from({ length: 11 }, (_, k) => ses(`2027-01-${String(11 + k).padStart(2, "0")}`, k + 1))];
+  const { model } = await descodificaRic(await codificaRic(m), nouModel);
+  const totes = model.sessions.flatMap((s) => s.done[0].preguntes[0].mostres || []);
+  assert.equal(totes.length, 20, "com a màxim 20");
+  assert.equal(model.sessions[0].done[0].preguntes[0].mostres, undefined, "les de fa més de 14 dies no viatgen");
+  assert.equal(model.sessions[1].done[0].preguntes[0].mostres, undefined, "les més antigues de la finestra cauen primer");
+  assert.deepEqual(model.sessions[11].done[0].preguntes[0].mostres, [mo(11), mo(111)], "fan anada i tornada");
+  assert.equal(m.sessions[0].done[0].preguntes[0].mostres.length, 2, "el model del navegador no es toca");
+  n++;
+}
 // 3. Pasting forgives spaces, line breaks and a lower-case prefix
 {
   const c = await codificaRic(curs(3));
