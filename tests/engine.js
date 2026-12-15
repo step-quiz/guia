@@ -155,6 +155,12 @@ module.exports = (async () => {
     assert.deepStrictEqual([m.convo.node, it.resource, it.label], ["practica", "op.equacions.n2", "Equacions amb la x als dos costats · 5 equacions · uns 8 minuts"]);
     const be = C.retorn(DC, R, C.obre(DC, R, m, "T"), tandaDe(5, 4), dia);
     assert.ok(be.avui.done[1].minut >= 8, "quan s'ha acabat, en minuts actius de la sessió (la barra de progrés)");
+    // operacions marks every equation of a set with its level in guia mode, and repas sends hints: for the analyser
+    // only, the same set must take Maryam to exactly the same place
+    const marcada = tandaDe(5, 4);
+    marcada.preguntes.forEach((p, i) => Object.assign(p, { nivell: [3, 1, 3, 2, 3][i], pistes: i, opcions: i > 2, errors: i > 3 ? ["PAS_PARENTESI"] : [] }));
+    const beMarcada = C.retorn(DC, R, C.obre(DC, R, m, "T"), marcada, dia);
+    assert.deepStrictEqual([beMarcada.convo, beMarcada.skills, beMarcada.temporada], [be.convo, be.skills, be.temporada], "el nivell de cada equació no decideix res");
     assert.deepStrictEqual([be.convo.node, be.skills["alg.eq1.dos-membres"].ev.map((e) => e.r)], ["be", ["ok"]], "4 de 5: evidència ok sobre les destreses del nivell");
     const seg = C.tria(DC, be, 0, dia);
     assert.deepStrictEqual([seg.convo.node, C.torn(DC, R, seg).resource], ["seguent", "op.equacions.n3"], "després, el pas següent");

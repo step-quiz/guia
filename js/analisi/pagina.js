@@ -5,20 +5,21 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=64";
-import { descodificaRic } from "../io/codiric.js?v=64";
-import { nouModel } from "../engine/model.js?v=64";
+import { diaDe } from "../io/rellotge.js?v=65";
+import { descodificaRic } from "../io/codiric.js?v=65";
+import { nouModel } from "../engine/model.js?v=65";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
   detallCsv,
   errorsDeClasse,
   informe,
+  perADilluns,
   resolCodis,
   resumCsv,
   trobaCodis,
-} from "./informe.js?v=64";
-import { esc } from "../voice/narrator.js?v=64";
+} from "./informe.js?v=65";
+import { esc } from "../voice/narrator.js?v=65";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -152,7 +153,7 @@ function avis(f) {
     .at(-1);
   const enrere = nou && f.inf.darrer ? Math.round((Date.parse(nou) - Date.parse(f.inf.darrer)) / 864e5) : 0;
   return [
-    f.inf.encallat ? "encallat" : "",
+    f.inf.encallatNivell ? `encallat al nivell ${f.inf.encallatNivell.nivell}` : f.inf.encallat ? "encallat" : "",
     enrere >= 7 ? `codi de fa ${enrere} dies` : "",
     f.inf.acabat ? "tema acabat" : "",
   ]
@@ -204,7 +205,7 @@ function taula() {
       );
     })
     .join("");
-  return `<div class="taula-wrap"><table><thead><tr>${cap}</tr></thead><tbody>${files_}</tbody></table></div>`;
+  return `<div class="taula-wrap" id="taula-classe"><table><thead><tr>${cap}</tr></thead><tbody>${files_}</tbody></table></div>`;
 }
 
 // The class's errors in the last two weeks: each code by its name, with the students who had it
@@ -220,7 +221,51 @@ function errorsClasse() {
       )
       .join("") +
     `</tbody></table></div>` +
-    `<p class="mut">Els 14 dies abans de la sessió més recent de tots els codis enganxats. Ara les equacions només envien dos tipus d'error.</p>`
+    `<p class="mut">Els 14 dies abans de la sessió més recent de tots els codis enganxats. El pas de les equacions on falla cada alumne és a la seva fitxa («On s'equivoca»).</p>`
+  );
+}
+
+// D3: who needs the teacher this week, with the reason and one thing to do
+function dilluns() {
+  const llista = perADilluns(files);
+  if (!llista.length) return `<p class="mut">Ningú no necessita res especial aquesta setmana.</p>`;
+  return (
+    `<div class="taula-wrap"><table><thead><tr><th>Alumne</th><th>Què passa</th><th>Què pots fer</th></tr></thead><tbody>` +
+    llista
+      .map(
+        (a) =>
+          `<tr><td><a href="#a-${a.index}">${esc(a.nom)}</a></td><td>${esc(a.motiu)}</td><td>${esc(a.accio)}</td></tr>`
+      )
+      .join("") +
+    `</tbody></table></div>`
+  );
+}
+
+// D1: the equations' steps that fail, the equations of each level, and repas's hints (last two weeks)
+function onSEquivoca(i) {
+  const o = i.onSEquivoca;
+  if (!o) return "";
+  const parts = [];
+  if (o.passos.length)
+    parts.push(
+      `<p>Pas de les equacions on falla: ${o.passos.map((p) => `${esc(p.nom)} <b>${num(p.n)}</b>`).join(" · ")}</p>`
+    );
+  if (o.denominadors.length)
+    parts.push(
+      `<p>En treure denominadors: ${o.denominadors.map((p) => `${esc(p.nom)} <b>${num(p.n)}</b>`).join(" · ")}</p>`
+    );
+  if (o.perNivell.length)
+    parts.push(
+      `<p>Equacions ben fetes per nivell: ${o.perNivell.map((n) => `nivell ${num(n.nivell)}: <b>${num(n.bones)}</b> de ${num(n.fetes)}`).join(" · ")}</p>`
+    );
+  if (o.repas)
+    parts.push(
+      `<p>Repàs: ${num(o.repas.preguntes)} preguntes · ${num(o.repas.pistes)} pistes en ${num(o.repas.ambPistes)} preguntes · ` +
+        `${num(o.repas.opcions)} amb les opcions · ${num(o.repas.resolucio)} amb la resolució</p>`
+    );
+  return (
+    `<div class="bloc ample"><h3>On s'equivoca</h3>${parts.join("")}` +
+    `<p class="mut">Els ${num(o.dies)} dies fins a la seva darrera sessió. Ben feta: a la primera o a la segona, sense ajuda.</p></div>`
   );
 }
 
@@ -308,7 +353,7 @@ function fitxa(f, k) {
     `<details class="fitxa" id="a-${k}"><summary>${esc(f.nom)} <span>${num(i.sessions)} sessions · ${num(i.dies)} dies · ${num(i.preguntes.bones, "%")} ben fetes</span></summary><div class="cos">` +
     `<div class="bloc"><h3>Regularitat</h3><p>Ha vingut ${num(r.fets)} dels ${num(r.lectius)} dies de classe des del ${dataCurta(i.primer)} (${num(r.pct, "%")}).</p>` +
     `<p>Dies seguits ara: <b>${num(r.ratxa)}</b> · rècord: ${num(r.record)}</p><p class="mut">Primer dia ${dataCurta(i.primer)} · darrer ${dataCurta(i.darrer)}</p></div>` +
-    `<div class="bloc"><h3>Temps de feina</h3><p><b>${num(i.temps.total)}</b> minuts en total · ${num(i.temps.mitjana)} per sessió</p>` +
+    `<div class="bloc"><h3>Temps de feina</h3><p><b>${num(i.temps.total)}</b> minuts en total · ${num(i.temps.mitjana)} per sessió · ${num(i.temps.perSetmana)} per setmana</p>` +
     `<p class="mut">Temps que triava: ${i.temps.triat ? num(Math.round(i.temps.triat)) + " min de mitjana" : "—"} · Com se sentia: ${sent}</p></div>` +
     `<div class="bloc"><h3>Preguntes</h3><p><b>${num(i.preguntes.total)}</b> preguntes · encertades ${num(i.preguntes.encert, "%")} · ben fetes (a la primera o a la segona, sense ajuda) ${num(i.preguntes.bones, "%")} · amb ajuda ${num(i.preguntes.ajuda, "%")}</p>` +
     (i.preguntes.dites
@@ -330,6 +375,7 @@ function fitxa(f, k) {
       ? `<div class="bloc ample"><h3>Nivells de la temporada en marxa</h3>${nivells(i)}</div>`
       : "") +
     `<div class="bloc ample"><h3>Per activitat</h3>${act}</div>` +
+    onSEquivoca(i) +
     `<div class="bloc ample"><h3>Errors</h3>${errs}</div>` +
     `<div class="bloc ample"><h3>Destreses</h3>${dest}</div>` +
     `<div class="bloc ample"><h3>El seu codi</h3><p>${f.de > 1 ? `N'has enganxat ${num(f.de)}; aquest informe és el del més recent. ` : ""}Si l'alumne perd les dades del navegador, dona-li aquest codi i que l'enganxi a «Ja he parlat amb la Maryam en un altre ordinador».</p>` +
@@ -342,6 +388,7 @@ function pinta(dolents) {
   const res = $("resultat");
   res.hidden = false;
   res.innerHTML =
+    (files.length ? `<h2>Per a dilluns</h2>${dilluns()}` : "") +
     `<h2>La classe</h2>${files.length ? taula() : `<p class="mut">Cap codi llegible.</p>`}` +
     (files.length
       ? `<div class="botons"><button type="button" id="csv">Descarrega el resum (CSV)</button><button type="button" id="csv-detall">Descarrega el detall per sessió (CSV)</button><button type="button" id="obre">Obre totes les fitxes</button></div>`
@@ -365,7 +412,8 @@ $("resultat").addEventListener("click", (e) => {
   if (o) {
     const camp = o.dataset.ordre;
     ordre = { camp, amunt: ordre.camp === camp ? !ordre.amunt : camp === "nom" || camp === "error" };
-    const wrap = $("resultat").querySelector(".taula-wrap");
+    // the class table, not «Per a dilluns» above it
+    const wrap = $("taula-classe");
     wrap.outerHTML = taula();
     $("resultat").querySelector(`[data-ordre="${camp}"]`).focus();
     return;

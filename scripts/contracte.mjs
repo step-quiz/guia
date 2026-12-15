@@ -160,6 +160,37 @@ const RETORNS = [
     },
   },
   {
+    nom: "una tanda d'equacions: el nivell de l'escala i el pas que falla a cada pregunta",
+    dades: {
+      tk: "K7PX3M2Q",
+      act: "equacions",
+      durada: 380,
+      visible: 371,
+      pauses: [],
+      preguntes: [
+        pregunta(true, 1, { ajuda: false, segons: 52, nivell: 4 }),
+        pregunta(true, 2, { ajuda: false, segons: 71, errors: ["PAS_PARENTESI"], nivell: 2 }),
+        pregunta(false, 2, { ajuda: false, segons: 98, errors: ["PAS_PARENTESI", "PAS_TRANSPOSAR", "AILLAR_SIGNE"], nivell: 4 }),
+        pregunta(false, 2, { ajuda: false, segons: 120, errors: ["PAS_DENOMINADOR", "DEN_UN_TERME"], nivell: 5 }),
+      ],
+    },
+  },
+  {
+    nom: "un bloc de repas per a l'analitzador: pistes, opcions i resolució",
+    dades: {
+      tk: "P2W8M4RZ",
+      act: "full5.primer_grau",
+      durada: 900,
+      visible: 860,
+      pauses: [],
+      preguntes: [
+        pregunta(true, 1, { ajuda: true, pistes: 2, opcions: true, id: "f5-b2-06" }),
+        pregunta(false, 3, { ajuda: false, resolucio: true, id: "f5-b2-07" }),
+        pregunta(true, 1, { ajuda: false, id: "f5-b2-08" }),
+      ],
+    },
+  },
+  {
     nom: "una resolució vista: cap pregunta",
     dades: { tk: "ZZZZ9999", act: "resolucio", durada: 61, visible: 58, pauses: [], preguntes: [] },
   },
@@ -188,6 +219,8 @@ const REBUTJATS = [
   ["21 intents", { ...bo, preguntes: [pregunta(false, 21)] }],
   ["una etiqueta en minúscules", { ...bo, preguntes: [pregunta(false, 1, { errors: ["signe"] })] }],
   ["el nivell 10", { ...bo, preguntes: [pregunta(true, 1, { nivell: 10 })] }],
+  ["21 pistes", { ...bo, preguntes: [pregunta(true, 1, { pistes: 21 })] }],
+  ["opcions que no és sí o no", { ...bo, preguntes: [pregunta(true, 1, { opcions: 1 })] }],
   ["101 preguntes", { ...bo, preguntes: Array(101).fill(pregunta(true, 1)) }],
 ];
 

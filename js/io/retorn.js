@@ -4,8 +4,12 @@
  * The button opens https://guia.step-quiz.net/#r1.<app>.<payload>, with app = operacions | repas and
  * payload = base64url (no padding) of the UTF-8 JSON
  *   { tk, act, durada, visible, pauses: [s…],
- *     preguntes: [{ encert, intents, ajuda?, segons?, errors?: [ETIQUETA…], id?, nivell? }] }
- *     (nivell: the level of the ladder of step-quiz.net's level test, 1–9; ARCHITECTURE §4.1)
+ *     preguntes: [{ encert, intents, ajuda?, segons?, errors?: [ETIQUETA…], id?, nivell?, pistes?, opcions?,
+ *                   resolucio? }] }
+ *     (nivell: the level of Maryam's ladder, 1–9: in step-quiz.net's level test and in every equations set it opens,
+ *     whose questions mix earlier levels; pistes, 0–20: hints opened; opcions: «Mostra'm les opcions» asked;
+ *     resolucio: the worked solution opened — repas. These three are for the teacher's analyser only, never for a
+ *     decision; ARCHITECTURE §4.1, §7.2)
  * The siblings send facts in their own vocabulary; turning them into Maryam's codes is done here.
  *
  *   llegeix(hash)       → null (the address is not a return) | { error } | the return, checked and normalised
@@ -17,8 +21,8 @@
  *                                               preguntes: [{ …, bona, codis }] }
  *   accepta(model, actual, R, ret) → { ok: true, obre } | { motiu }   whether Maryam takes this result (below)
  */
-import { PAUSES_MAX } from "./rellotge.js?v=64";
-import { WEBS } from "../webs.js?v=64";
+import { PAUSES_MAX } from "./rellotge.js?v=65";
+import { WEBS } from "../webs.js?v=65";
 
 /** The apps that send results back (js/webs.js). */
 export const APPS = WEBS.filter((w) => w.retorna).map((w) => w.app);
@@ -98,6 +102,9 @@ function falla(d) {
     if (p.segons !== undefined && !enter(p.segons, 0, DIA)) return "preguntes";
     if (p.id !== undefined && (typeof p.id !== "string" || !ID.test(p.id))) return "preguntes";
     if (p.nivell !== undefined && !enter(p.nivell, 1, 9)) return "preguntes";
+    if (p.pistes !== undefined && !enter(p.pistes, 0, 20)) return "preguntes";
+    if (p.opcions !== undefined && typeof p.opcions !== "boolean") return "preguntes";
+    if (p.resolucio !== undefined && typeof p.resolucio !== "boolean") return "preguntes";
     if (
       p.errors !== undefined &&
       !(
@@ -141,6 +148,9 @@ export function llegeix(hash) {
       errors: (p.errors || []).slice(),
       ...(p.id === undefined ? {} : { id: p.id }),
       ...(p.nivell === undefined ? {} : { nivell: p.nivell }),
+      ...(p.pistes ? { pistes: p.pistes } : {}),
+      ...(p.opcions ? { opcions: true } : {}),
+      ...(p.resolucio ? { resolucio: true } : {}),
     })),
   };
 }

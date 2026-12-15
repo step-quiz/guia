@@ -76,6 +76,29 @@ it runs**. Claude prepares a one-page plan (group, calendar, class test, what to
 student, levels gained, self-reports, random sets, stuck students, teacher's time). With its data, phase 2 is decided
 and the personas are calibrated (M5).
 
+**Added by the pedagogy review (F1, David 2026-12-15;** review artifact «Maryam · Pedagogia i acompanyament»,
+https://claude.ai/artifact/TApmEnvNWcyheGAJCR2W9f, slug `d3ecbbe1-a921-4096-b28d-114bd67f0a52`, db `respostes/<id>`
+by David, `replica/<id>` by Claude):
+- **Before the pilot starts:** guia 65 and the two sibling ZIPs live: operacions (A1 the wrong step's type and the
+  denominators' slips, A2 the level of every equation, B1 1st/3rd/5th equation of the set's level) and repas (A5
+  hints, options, worked solution). Without them «On s'equivoca» and «Per a dilluns» stay nearly empty.
+- **The class test** (start and end): one equation per level of the ladder (1–5), the same form as the ladder's
+  levels, so a level gained in Maryam can be compared with a level gained on paper.
+- **What to read in the analyser** each Friday: minutes a week per student («Temps de feina»; the assigned work is
+  about 3 × 15 = 45), «Per a dilluns» (who needs the teacher), «On s'equivoca» (which step), the levels gained.
+
+**Points of that review for phase 2 (decided: yes, after the pilot):** B2 (decide by the step that fails: map the
+step tags to Maryam's codes so that detours and «Superació» use them), B3 (worked examples that fade when a set goes
+very badly), B4 (redo the equations that failed), C2 («No ho entenc»: the student can flag it during a set), D4 (why
+Maryam decided each thing, for the teacher); A4 (operacions' messages for the brackets and like-terms steps) waits
+for David's sentence review, then an operacions ZIP. **C3** (David proposes removing the weekly «Com creus que t'ha
+anat?»; Claude agrees): remove it in phase 2 together with C2, and drop the analyser's «Falsa seguretat» and «Es
+valora per sota» then. **Later, not now:** A3 (operacions' «Informe» for the teacher: the teacher could feel
+overwhelmed). **Discarded — do not propose again:** C4 (the class's current topic driving the content: guia is
+timeless, for students who want to reinforce what they have not mastered), F2 (an AI narrator: the strategy stays
+deterministic, no AI), B5 (find-the-error items: too demanding for these students), D2 (the class's most frequent
+errors as a feature: only about 15 % of a class will use guia), D5 (a teacher's code sent to Maryam).
+
 ## 4. Phase 2 — late January, with the pilot's data
 
 Each point as in the artifact: what happens · proposal · question. Decision: none yet unless noted.

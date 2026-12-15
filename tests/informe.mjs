@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv, errorsDeClasse } from "../js/analisi/informe.js";
+import { trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv, errorsDeClasse, encallatNivell, perADilluns } from "../js/analisi/informe.js";
 import * as Tp from "../js/engine/temporada.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
 import { nouModel } from "../js/engine/model.js";
@@ -214,6 +214,42 @@ n++;
   const b = informe({ ...nouModel(), sessions: [ses("2027-03-16", null, 3, 5, [E])] }, { cal, R, errors, skills, temes, avui: "2027-03-20" });
   const c = informe({ ...nouModel(), sessions: [ses("2027-03-10", null, 5)] }, { cal, R, errors, skills, temes, avui: "2027-03-20" });
   assert.deepEqual(errorsDeClasse([{ nom: "Anna", inf: a }, { nom: "Biel", inf: b }, { nom: "Cesc", inf: c }], errors), [{ codi: E, nom: errors[E].nom, alumnes: ["Biel"] }], "l'1 de març és fora dels 14 dies");
+  n++;
+}
+// 7. «On s'equivoca» (D1): the raw tags of the last 14 days, the equations of each level, repas's hints
+{
+  const eqp = (bona, nivell, errors = []) => ({ encert: bona, intents: bona ? 1 : 3, ajuda: false, errors, codis: [], bona, nivell });
+  const rp = (bona, extra = {}) => ({ encert: bona, intents: bona ? 1 : 3, ajuda: false, errors: [], codis: [], bona, ...extra });
+  const tanda = (day, ps) => ({ day, done: [{ resource: "op.equacions.n3", app: "operacions", act: "equacions", preguntes: ps }] });
+  const m = nouModel();
+  m.sessions = [
+    tanda("2027-03-01", [eqp(false, 4, ["PAS_AILLAR"])]), // more than 14 days before the last session: left out
+    tanda("2027-03-20", [eqp(true, 4), eqp(false, 4, ["PAS_PARENTESI", "AILLAR_SIGNE"]), eqp(false, 5, ["PAS_DENOMINADOR", "DEN_UN_TERME"]), eqp(true, 2)]),
+    { day: "2027-03-22", done: [{ resource: "rp.x", app: "repas", act: "full5.primer_grau", preguntes: [rp(true, { pistes: 2, opcions: true }), rp(false, { resolucio: true }), rp(true)] }] },
+  ];
+  const o = informe(m, { cal, R, errors, skills, temes, avui: "2027-03-25" }).onSEquivoca;
+  assert.deepEqual(o.passos.map((p) => [p.tag, p.n]), [["PAS_DENOMINADOR", 1], ["PAS_PARENTESI", 1]], "el PAS_AILLAR de l'1 de març és fora");
+  assert.deepEqual(o.denominadors.map((p) => [p.tag, p.n]), [["DEN_UN_TERME", 1]]);
+  assert.deepEqual(o.perNivell, [{ nivell: 2, fetes: 1, bones: 1 }, { nivell: 4, fetes: 2, bones: 1 }, { nivell: 5, fetes: 1, bones: 0 }]);
+  assert.deepEqual(o.repas, { preguntes: 3, pistes: 2, ambPistes: 1, opcions: 1, resolucio: 1 });
+  assert.equal(informe({ ...nouModel(), sessions: [tanda("2027-03-10", [rp(true), rp(false)])] }, { cal, R, errors, skills, temes, avui: "2027-03-20" }).onSEquivoca, null, "sense aquestes dades, res");
+  // stuck on a level: 10 equations of level 4 since the last 3 in a row; a third good one in a row clears it
+  const fils = (bones) => bones.map((b) => eqp(b, 4, b ? [] : ["PAS_PARENTESI"]));
+  const nou = [true, true, true, false, true, true, false, true, false, false, true, false, true];
+  assert.deepEqual(encallatNivell([tanda("2027-03-20", fils(nou))]), { nivell: 4, equacions: 10, pas: "treure parèntesis" });
+  assert.equal(encallatNivell([tanda("2027-03-20", fils(nou.slice(0, 12)))]), null, "9 equacions encara no");
+  assert.equal(encallatNivell([tanda("2027-03-20", fils([...nou, true, true]))]), null, "3 de bones seguides: ja no");
+  // «Per a dilluns» (D3): stuck first, then no code for 7 days; at most 6; nobody with nothing to say
+  const inf = (sessions) => informe({ ...nouModel(), sessions }, { cal, R, errors, skills, temes, avui: "2027-03-25" });
+  const encallada = inf([tanda("2027-03-24", fils(nou))]);
+  const absent = inf([tanda("2027-03-10", [eqp(true, 1)])]);
+  const be = inf([tanda("2027-03-24", [eqp(true, 1)])]);
+  const llista = perADilluns([{ nom: "Biel", inf: absent }, { nom: "Anna", inf: encallada }, { nom: "Cesc", inf: be }]);
+  assert.deepEqual(llista.map((a) => [a.nom, a.tipus, a.index]), [["Anna", "encallat", 1], ["Biel", "absent", 0]]);
+  assert.match(llista[0].motiu, /nivell 4: 10 equacions/);
+  assert.match(llista[1].motiu, /fa 14 dies/);
+  assert.equal(perADilluns(Array.from({ length: 9 }, (_, k) => ({ nom: "A" + k, inf: encallada }))).length, 6);
+  assert.ok(Number.isInteger(be.temps.perSetmana));
   n++;
 }
 console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis enganxats de qualsevol manera, els fets d'un alumne, el CSV, les temporades i el darrer codi).`);

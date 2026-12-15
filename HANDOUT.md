@@ -2,7 +2,25 @@
 
 Read this first, then `ARCHITECTURE.md`. Talk to David in Catalan; every `.md` stays in English.
 
-## 0. START HERE — state on 2026-12-15, page version 64 (written for a brand-new session)
+## 0. START HERE — state on 2026-12-15, page version 65 (written for a brand-new session)
+
+**Newest (version 65): the pedagogy review, first batch** (CHANGELOG; review artifact «Maryam · Pedagogia i
+acompanyament», https://claude.ai/artifact/TApmEnvNWcyheGAJCR2W9f, slug `d3ecbbe1-a921-4096-b28d-114bd67f0a52`, db
+`respostes/<id>` {decisio, comentari, quan} by David, `replica/<id>` {text} by Claude — 21 points, all answered;
+decisions summarised in `docs/FASE2-GENER.md` §3). Delivered as three ZIPs, uploaded in this order: `GUIA-v65.zip`,
+`OPERACIONS-passos.zip` (A1 step tags `PAS_*`/`DEN_*`, A2 the level of every equation, B1 1st/3rd/5th equation of the
+set's level — all only with `?guia=`), `REPAS-pistes.zip` (A5 `pistes`/`opcions`/`resolucio`, only in guia mode). In
+guia: the returns accept the new fields, the rich code keeps them, the analyser shows «Per a dilluns» (D3) and «On
+s'equivoca» (D1) and minutes a week, «Força» counts weeks (C1). The step tags map to no Maryam code (B2, phase 2):
+they decide nothing. **To review (David):** «Maryam · Textos de la versió 65»,
+https://claude.ai/artifact/RJCAwcc7SHsi9srDWJm6Ae, slug `c4c1db47-2059-46a3-b54f-2faefbd63773` (33 sentences; db
+`canvis/<id>` {clau, grup, original, nou, quan} only for changed ones, `<id>` = `clau` with `.` → `_`;
+`comentaris/<grup>`; `replica/<id>` for Claude's answers). Keys: `T.exForcaAra|exForcaRecord|exObjectiu`
+(`js/voice/templates.ca.js`, live drafts), `D.*` (`perADilluns` in `js/analisi/informe.js` and `dilluns`/`avis` in
+`pagina.js`), `O.*` (`NOMS_PAS`, `NOMS_DEN` in `informe.js`; line labels and note in `pagina.js` `onSEquivoca`), `A4.*`
+(drafts for operacions' distribute/simplify messages, not in code: once approved, an operacions ZIP that adds them,
+ask David whether they show for everyone, like the denominators' messages, or only with `?guia=`). **Parallel work:** version 64 (Percentatges) came from another
+session; check `js/versio.js` before bumping again.
 
 **Newest (version 64): «Percentatges», block B** — the topic is offered in «Quin tema vols millorar?» with its own
 level test, the menu has «Canviar de tema», and the maintenance visits offer the other topic (CHANGELOG; ARCHITECTURE
