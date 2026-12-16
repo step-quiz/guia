@@ -3,6 +3,11 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 73 (2026-12-16) — «simulador», a quarter of the speed
+
+`simulació.html` is now `simulador.html` (David; he deletes the old file by hand) and says «Simulador»; every time on
+screen is 4 times longer (`LENT` in `js/simulacio/pagina.js`).
+
 ## Version 72 (2026-12-16) — `simulació.html`: the five Aran, live, for the teacher
 
 David's request: a page where the teacher picks a topic and watches the five Aran (`tools/aran/`, «Maryam i els cinc
@@ -10,7 +15,7 @@ Aran») live with the real Maryam, day after day, each exercise of step-quiz.net
 2026-12-16): until each one finishes the **first season** (or the 18th of June); with **Sistemes**, the five already
 master Equacions up to level 4; each exercise with its **real statement** (step-quiz.net's generators, copied);
 **five columns** on the same day (one at a time on a phone).
-- `simulació.html` + `js/simulacio/pagina.js` + `css/simulacio.css`: the topic as post-its, then five phones; each
+- `simulador.html` + `js/simulacio/pagina.js` + `css/simulacio.css`: the topic as post-its, then five phones; each
   shows the very screen the student sees (`js/vistes.js` → `js/ui/screen.js`), the answer pressed marked; an activity
   shows step-quiz.net's tab, each exercise with its statement, then how it went (attempts, seconds, the solution); the
   level test stops where it stops. Above each phone, for the teacher only: season and chapter, the level Maryam
@@ -32,8 +37,8 @@ master Equacions up to level 4; each exercise with its **real statement** (step-
   activity's is inside its page).
 - Tests: `tests/simulacio.mjs` (5 topics × 5 Aran × 2 seeds to the end, the same seed the same walk, every
   step-quiz.net exercise with a statement, the copies as the script makes them); `tests/ui.js` checks
-  `simulació.html` (its modules preloaded, versions, CSP) and that imports into `vendor/` carry no `?v=`;
-  `scripts/bump.mjs` also bumps `simulació.html`.
+  `simulador.html` (its modules preloaded, versions, CSP) and that imports into `vendor/` carry no `?v=`;
+  `scripts/bump.mjs` also bumps `simulador.html`.
 
 ## Two attempts, always (2026-12-16; content only, page version unchanged)
 

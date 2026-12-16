@@ -1,6 +1,6 @@
 /**
  * js/simulacio/aran.js — one simulated student (js/simulacio/alumne.js) walking Maryam's REAL engine, day after day,
- * as the frames simulació.html shows one after another. Only the student is simulated: every turn, plan, level test
+ * as the frames simulador.html shows one after another. Only the student is simulated: every turn, plan, level test
  * and text is Maryam's own, reached exactly as js/app.js reaches it —
  *   · the screen is js/vistes.js's (prepara, vista: the view the student's screen draws, js/ui/screen.js);
  *   · each step is js/engine/conversation.js's (inicia, tria, obre, retorn, rebutja) or temporada.demanaRepte;
@@ -23,15 +23,15 @@
  *   exercici { act, k, n, enunciat, nivell?, res: { encert, intents, segons }, bona, atzar, atura }
  *   abandona   the student closes Maryam's tab · absent   not today · fi   the day is over · acabada   the season ended
  */
-import * as C from "../engine/conversation.js?v=72";
-import { aplica, nouModel } from "../engine/model.js?v=72";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=72";
-import { lectiu } from "../engine/exits.js?v=72";
-import { desplaca } from "../engine/dies.js?v=72";
-import { ANAT, prepara, vista } from "../vistes.js?v=72";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=72";
-import { Alumne, atzar, pesa } from "./alumne.js?v=72";
-import * as E from "./enunciats.js?v=72";
+import * as C from "../engine/conversation.js?v=73";
+import { aplica, nouModel } from "../engine/model.js?v=73";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=73";
+import { lectiu } from "../engine/exits.js?v=73";
+import { desplaca } from "../engine/dies.js?v=73";
+import { ANAT, prepara, vista } from "../vistes.js?v=73";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=73";
+import { Alumne, atzar, pesa } from "./alumne.js?v=73";
+import * as E from "./enunciats.js?v=73";
 
 /** The term simulated (the audit's): from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";

@@ -6,13 +6,13 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 72 (2026-12-16)
+## 0. State — page version 73 (2026-12-16)
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
   Not yet announced to students: `BETA = true` in `js/versio.js` (the footer shows «Versió N»; false for the final
   version).
-- **Version 72** (`VERSIO` in `js/versio.js`): `simulació.html`, the five Aran live for the teacher (CHANGELOG v72).
+- **Version 72** (`VERSIO` in `js/versio.js`): `simulador.html`, the five Aran live for the teacher (CHANGELOG v72).
   Version 69 (a topic is only data, three new topics, the course not asked) needed operacions' ZIP of the same day.
 - **Topics** (`content/temes.json`; one season = one topic):
 
@@ -36,7 +36,7 @@ is ground truth: where a document disagrees with it, fix the document.
 5. **Older open points:** a 4t ladder (2nd-degree equations) once step-quiz.net has them; cb (return protocol) and calc
    (worksheets), `TODO.md` §D; browser suites in automation; ESLint warnings; one clock (this computer's) for the day
    and for the school year, and `HORES_CONTINUA` = 4 h (to confirm); the known limitation of ARCHITECTURE §4.
-6. **`simulació.html`** (version 72): its own texts (the page's, not Maryam's: the topic screen, the persona
+6. **`simulador.html`** (version 72): its own texts (the page's, not Maryam's: the topic screen, the persona
    labels `nom`/`descripcio` of `js/simulacio/persones.js`, the teacher's lines above each phone, the step-quiz.net
    tab) were never put to David's sentence review. When operacions changes a generator, refresh the copies:
    `node scripts/operacions.mjs ../operacions` (then a guia ZIP; `vendor/operacions/` is never edited by hand).
@@ -68,7 +68,7 @@ is ground truth: where a document disagrees with it, fix the document.
 | `tests/` | `node tests/run-all.js`; browser walks in `tests/navegador/`. |
 | `scripts/` | `bump.mjs` (versions), `contracte.mjs` (the contract with the siblings), `germans.mjs` + `recu.mjs` (nightly check, workflow `germans.yml`). |
 | `tools/aran/` | The five simulated students of the audit «Maryam i els cinc Aran» (its README); the personas live in `js/simulacio/persones.js`. |
-| `simulació.html`, `js/simulacio/`, `css/simulacio.css` | The teacher's simulation: the five Aran live on the real engine (ARCHITECTURE §13). |
+| `simulador.html`, `js/simulacio/`, `css/simulacio.css` | The teacher's simulation: the five Aran live on the real engine (ARCHITECTURE §13). |
 | `vendor/operacions/`, `scripts/operacions.mjs` | Verbatim copies of step-quiz.net's exercise generators (the simulation's statements) and the script that refreshes them. |
 | `docs/` | `temes/` (decision records), `percentatges/`, `FASE2-GENER.md` (the pilot), `arxiu/` (closed; the former handout and architecture). |
 

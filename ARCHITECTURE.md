@@ -41,7 +41,7 @@ primary-level roots (e.g. dividing by 1000, km↔cm) because deep gaps are real 
   of them, and **every import between modules carries `?v=N` too** (a phone that ignored an import map once used a
   stale cached module). `_headers` keeps `/js/*` and `/css/*` for good (`immutable`: a new version is a new address)
   and sends `no-cache` for the rest (HTML, JSON). No import map; `index.html` lists every module as `modulepreload`;
-  `simulació.html` too (§13). Imports into `vendor/` carry no `?v=`: it is served `no-cache`, and the copies there
+  `simulador.html` too (§13). Imports into `vendor/` carry no `?v=`: it is served `no-cache`, and the copies there
   import one another without it (one address, one module).
 - Security headers: `_headers` sends a `Content-Security-Policy` (only the site's own
   scripts, plus the four inline scripts of `index.html` by their `sha256` hash; no inline handlers), `nosniff` and a
@@ -117,7 +117,7 @@ js/ui/                                                     ← one thing at a ti
 js/app.js            wires the layers, keeps the model, saves after every step (§12)      [done]
 js/versio.js         VERSIO (§1)                                                          [done]
 
-simulació.html, js/simulacio/ (the teacher's simulation of the five Aran, §13), vendor/operacions/ (step-quiz.net's
+simulador.html, js/simulacio/ (the teacher's simulation of the five Aran, §13), vendor/operacions/ (step-quiz.net's
 generators, verbatim copies)                                                              [done]
 ```
 
@@ -1180,7 +1180,7 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   the siblings have their step-4 ZIPs). The same files are also published as a claude.ai artifact («Guia: la Maryam (previsualització)»,
   `HANDOUT.md` §4).
 
-## 13. The simulation — `simulació.html` (for the teacher)
+## 13. The simulation — `simulador.html` (for the teacher)
 
 David's request and decisions (2026-12-16; CHANGELOG v72): the teacher picks a topic, and the five Aran of the audit
 (`tools/aran/`, «Maryam i els cinc Aran») start it the same day with the real Maryam, live, day after day, **until each

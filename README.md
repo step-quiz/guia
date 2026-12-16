@@ -24,8 +24,8 @@ python3 -m http.server
 and open http://localhost:8000. Add `#prova` at the end of the address to choose, in a violet box, what each activity
 returned (to walk every branch of the conversation).
 
-**For the teacher: [`simulació.html`](simulació.html)** (http://localhost:8000/simulació.html, published at
-guia.step-quiz.net/simulació.html). Pick a topic and watch five simulated students (the five Aran of `tools/aran/`)
+**For the teacher: [`simulador.html`](simulador.html)** (http://localhost:8000/simulador.html, published at
+guia.step-quiz.net/simulador.html). Pick a topic and watch five simulated students (the five Aran of `tools/aran/`)
 with the real Maryam, day after day until each one finishes the first season: the screens they see, what they press,
 and each exercise of step-quiz.net with its real statement. `?tema=equacions&llavor=7` repeats a simulation.
 
@@ -48,7 +48,7 @@ codes exist, the conversation never leaves the prerequisites of its top skills) 
 the conversation and its map are up to date) and the engine in `js/engine/` (pure; every path of the conversation
 walked to the end), `js/io/` (the continuation code survives a round trip for 400 simulated students; the browser
 memory never loses what it cannot read; which returns count), the analyser, the achievements, the seasons and
-chapters, the days, the simulation of `simulació.html` (`tests/simulacio.mjs`), and that no served file changed
+chapters, the days, the simulation of `simulador.html` (`tests/simulacio.mjs`), and that no served file changed
 without a new version (`tests/versions.js`). The browser suites
 (Playwright, by hand: `tests/navegador/`) walk the page itself; see `HANDOUT.md`. Lint and format: `npm run lint`,
 `npm run format` (dev-only, through npx). A new version: `node scripts/bump.mjs`.

@@ -1,6 +1,6 @@
 /**
  * scripts/operacions.mjs — refreshes vendor/operacions/: verbatim copies of step-quiz.net's pure exercise generators
- * (repository step-quiz/operacions), which simulació.html uses to show each exercise the simulated students do
+ * (repository step-quiz/operacions), which simulador.html uses to show each exercise the simulated students do
  * (David's decision: «amb un enunciat real»). Nothing of Maryam's own page uses them.
  *
  *   node scripts/operacions.mjs <operacions checkout>      copies ENTRADES and every module they import, unchanged

@@ -1,4 +1,4 @@
-// simulació.html's walk (js/simulacio/: the five Aran on Maryam's real engine, step-quiz.net's statements from
+// simulador.html's walk (js/simulacio/: the five Aran on Maryam's real engine, step-quiz.net's statements from
 // vendor/operacions/): every student on every topic of content/temes.json, to the end of the first season or of the
 // term, without the engine refusing a step or Maryam refusing a result; the same seed gives the same walk; every
 // exercise of step-quiz.net has its real statement; the copies of vendor/operacions/ are what scripts/operacions.mjs

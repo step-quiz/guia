@@ -1,5 +1,5 @@
 /**
- * js/simulacio/alumne.js — a simulated student, one of the five Aran of js/simulacio/persones.js, for simulació.html
+ * js/simulacio/alumne.js — a simulated student, one of the five Aran of js/simulacio/persones.js, for simulador.html
  * (js/simulacio/aran.js walks it through Maryam's real engine). Only the student is simulated here: what they can do
  * (a hidden probability per family of exercises), how they learn and forget, which days they come. Pure: chance comes
  * in as `U` (a seeded generator), so the same seed gives the same student.
@@ -13,8 +13,8 @@
  * p = the probability of a right first attempt; a second attempt succeeds with 0.5·p (two attempts: maxintents=2);
  * «well done» (pb) = right at the first or second attempt.
  */
-import { PERSONES, VEL } from "./persones.js?v=72";
-import { diaSetmana, entre, numero } from "../engine/dies.js?v=72";
+import { PERSONES, VEL } from "./persones.js?v=73";
+import { diaSetmana, entre, numero } from "../engine/dies.js?v=73";
 
 /** A seeded generator of numbers in [0, 1) (mulberry32): the same seed, the same sequence. */
 export function atzar(llavor) {

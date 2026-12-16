@@ -1,6 +1,6 @@
 /**
  * js/simulacio/persones.js — the five Aran-k student personas (David, 2026-12-14), as data the simulators read: the
- * audit's (tools/aran/aran.mjs, through tools/aran/persones.mjs, which re-exports this file) and simulació.html's
+ * audit's (tools/aran/aran.mjs, through tools/aran/persones.mjs, which re-exports this file) and simulador.html's
  * (js/simulacio/alumne.js). One place for both.
  *
  * Every number here is INVENTED (no real student data yet): the simulator is valid for structural findings (which

@@ -197,10 +197,10 @@ module.exports = (async () => {
     assert.ok(an.includes(`js/analisi/pagina.js?v=${VERSIO}"`) && an.includes(`css/analitzador.css?v=${VERSIO}"`), "analitzador: ?v=");
   });
 
-  // simulació.html (the five Aran, for the teacher): its own tree of modules, every one preloaded, the version of now
+  // simulador.html (the five Aran, for the teacher): its own tree of modules, every one preloaded, the version of now
   // on its own and vendor/'s without it; the footer's version (js/simulacio/pagina.js writes it again)
-  check("simulació.html: els mòduls, la versió i el peu", () => {
-    const html = fs.readFileSync(path.join(ROOT, "simulació.html"), "utf8");
+  check("simulador.html: els mòduls, la versió i el peu", () => {
+    const html = fs.readFileSync(path.join(ROOT, "simulador.html"), "utf8");
     const tots = [];
     const segueix = (f) => {
       if (tots.includes(f)) return;
@@ -212,13 +212,13 @@ module.exports = (async () => {
     segueix("js/simulacio/pagina.js");
     const pre = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
     const esperat = tots.map((f) => (f.startsWith("vendor/") ? f : `${f}?v=${VERSIO}`));
-    assert.deepEqual(pre.slice().sort(), esperat.sort(), "simulació.html: modulepreload ≠ els mòduls de js/simulacio/pagina.js");
+    assert.deepEqual(pre.slice().sort(), esperat.sort(), "simulador.html: modulepreload ≠ els mòduls de js/simulacio/pagina.js");
     for (const [, f, v] of html.matchAll(/(?:src|href)="([^"]+)\?v=(\d+)"/g)) {
-      assert.strictEqual(+v, VERSIO, `simulació.html: ${f}?v=${v}`);
-      assert.ok(fs.existsSync(path.join(ROOT, f)), `simulació.html: ${f} no existeix`);
+      assert.strictEqual(+v, VERSIO, `simulador.html: ${f}?v=${v}`);
+      assert.ok(fs.existsSync(path.join(ROOT, f)), `simulador.html: ${f} no existeix`);
     }
-    assert.ok(html.includes(`js/simulacio/pagina.js?v=${VERSIO}"></script>`), "simulació.html: el mòdul de la pàgina");
-    assert.ok(html.includes(`Versió ${VERSIO}<`), `simulació.html: el peu ha de dir «Versió ${VERSIO}»`);
+    assert.ok(html.includes(`js/simulacio/pagina.js?v=${VERSIO}"></script>`), "simulador.html: el mòdul de la pàgina");
+    assert.ok(html.includes(`Versió ${VERSIO}<`), `simulador.html: el peu ha de dir «Versió ${VERSIO}»`);
   });
 
   // Version 38 (audit S2): the Content-Security-Policy of _headers lets in only the site's own scripts and the inline
@@ -230,7 +230,7 @@ module.exports = (async () => {
     const scriptSrc = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("script-src ")) || "";
     assert.ok(scriptSrc.includes("'self'") && !scriptSrc.includes("unsafe-inline"), "script-src: 'self' i hashes, mai 'unsafe-inline'");
     for (const linia of cap.split("\n")) assert.ok(!/^\s+#/.test(linia), "un comentari dins d'un bloc de _headers: " + linia);
-    for (const f of ["index.html", "analitzador.html", "simulació.html"]) {
+    for (const f of ["index.html", "analitzador.html", "simulador.html"]) {
       const html = fs.readFileSync(path.join(ROOT, f), "utf8");
       for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
         const h = `'sha256-${crypto.createHash("sha256").update(m[1], "utf8").digest("base64")}'`;

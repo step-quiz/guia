@@ -1,5 +1,5 @@
 /**
- * js/simulacio/pagina.js — simulació.html: the teacher watches the five Aran (js/simulacio/persones.js) live, each
+ * js/simulacio/pagina.js — simulador.html: the teacher watches the five Aran (js/simulacio/persones.js) live, each
  * walking Maryam's real engine (js/simulacio/aran.js), on the same school days (David's decisions, 2026-12-16):
  *   · first the topic; then the five start together on the first day, and the days go on until each one has finished
  *     the first season (or the 18th of June);
@@ -11,14 +11,14 @@
  * one student at a time (tabs). The address keeps the topic and the seed (?tema=…&llavor=…): the same simulation again.
  * The page writes nothing anywhere (no storage: a teacher who also uses Maryam in this browser keeps their own work).
  */
-import { VERSIO } from "../versio.js?v=72";
-import { index } from "../io/retorn.js?v=72";
-import { vistaHTML } from "../ui/screen.js?v=72";
-import { esc } from "../voice/narrator.js?v=72";
-import { postits } from "../ui/postit.js?v=72";
-import { festa } from "../ui/festa.js?v=72";
-import { PERSONES } from "./persones.js?v=72";
-import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=72";
+import { VERSIO } from "../versio.js?v=73";
+import { index } from "../io/retorn.js?v=73";
+import { vistaHTML } from "../ui/screen.js?v=73";
+import { esc } from "../voice/narrator.js?v=73";
+import { postits } from "../ui/postit.js?v=73";
+import { festa } from "../ui/festa.js?v=73";
+import { PERSONES } from "./persones.js?v=73";
+import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=73";
 
 const arrel = document.getElementById("sim");
 const NOMS = Object.keys(PERSONES);
@@ -76,6 +76,8 @@ const ordinal = (n) => (n === 1 ? "1r" : n === 2 ? "2n" : `${n}`);
 
 // ------------------------------------------------------------------------------------------------ timings
 // How long each thing stays on screen at speed ×1 (ms): long enough to read it.
+/** Every time on screen, slower than ×1's first version (David: a quarter of the speed). */
+const LENT = 4;
 const LLEGIR = (v) => Math.min(4500, 1100 + 25 * String(v.text || v.label || "").length);
 function durades(f) {
   switch (f.t) {
@@ -276,7 +278,7 @@ function avanca(car, ara) {
   if (f && car.fase === 0 && durades(f)[1] > 0) {
     car.fase = 1;
     pinta(car, f, 1);
-    car.prox = ara + durades(f)[1] / S.vel;
+    car.prox = ara + (LENT * durades(f)[1]) / S.vel;
     return true;
   }
   const g = seguent(car);
@@ -287,7 +289,7 @@ function avanca(car, ara) {
   car.k++;
   car.fase = 0;
   pinta(car, g, 0);
-  car.prox = ara + durades(g)[0] / S.vel;
+  car.prox = ara + (LENT * durades(g)[0]) / S.vel;
   return true;
 }
 
@@ -335,7 +337,7 @@ function nouDia() {
     car.cua = frames;
     car.k = -1;
     car.fase = 1;
-    car.prox = performance.now() + 500 / S.vel; // a breath between two days
+    car.prox = performance.now() + (LENT * 500) / S.vel; // a breath between two days
     car.gen = car.c.acabat ? null : car.c.dia(day);
     car.buit = !car.gen;
   }
