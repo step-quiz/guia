@@ -48,6 +48,28 @@ is ground truth: where a document disagrees with it, fix the document.
    `T.retornIgnorat`, `T.exVictoria`; the analyser's two notices in `#estat`; `progres`, `progresEtiqueta`,
    `progresMarca`. Also not asked yet: Maryam's sets end with operacions' usual red «Intents esgotats».
 
+### 1b. Session of 2026-12-16/17 (versions 72–74) — what was done, what is open
+
+- **Done.** `simulador.html` (v72, renamed and slowed to a quarter in v73): the teacher picks a topic and watches the
+  five Aran live on Maryam's real engine, five columns, day by day until each finishes the first season; each
+  step-quiz.net exercise with its real statement (`vendor/operacions/`). Design: ARCHITECTURE §13; how: CHANGELOG
+  v72–v74. David deletes the old `simulació.html` by hand in GitHub. **v74**: Percentatges' level test asks two
+  problems at steps 2 and 3 (`provaEscala.perPas` may be a list), with `OPERACIONS-prova-percentatges.zip` first.
+- **Lesson:** run the whole `node tests/run-all.js` on the final tree before every ZIP (v74's first ZIP failed the
+  upload gate on `tests/canvi-tema.mjs`).
+- **Open question (David, 2026-12-17), to think through before phase 2:** «Actualment tenim `analitzador.html`, que
+  serà una eina per al professor per analitzar com han après els alumnes reals. Podríem utilitzar la pròpia eina
+  `analitzador.html` per comprendre fins a quin punt l'eina ha funcionat correctament? És a dir, `analitzador.html`
+  ens pot donar informació sobre la qualitat de l'acompanyament tutorial de la Maryam, si la diagnosi de la Maryam
+  s'ha anat confirmant i si tot ha sortit segons estava previst, malgrat que els alumnes de vegades tenen
+  comportaments no previsibles?» Starting points for the answer (not decided): the codes already carry every session
+  in detail, so the analyser could compare the level test's placement with what the sets showed afterwards
+  (`corregit`, «baixa», first-attempt reviews), the final test against the levels mastered by sets, self-reports
+  («M'ha anat bé») against scores, detours that ended in mastery or by the 3-day limit, stalls and «Ho deixem per
+  avui» runs, and random or self-reported sets; and the simulator's runs (whose hidden real level is known) could
+  calibrate those indicators before trusting them on real students: export the simulated students as continuation
+  codes and paste them into `analitzador.html`.
+
 ## 2. Where things are
 
 | Path | What |
