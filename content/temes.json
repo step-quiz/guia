@@ -276,7 +276,7 @@
         "unesComPrimerDia": "uns sistemes com els del primer dia",
         "alguna": "algun sistema",
         "provaTotes": "Els 4 sistemes bé",
-        "provaIntro": "Et proposo uns quants sistemes. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "provaIntro": "Et proposo uns quants sistemes d'equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més?",
         "prioritatTema": "Sistemes d'equacions",
         "prioritatAltre": "Una altra cosa"
@@ -322,13 +322,13 @@
         },
         {
           "n": 3,
-          "nom": "problemes perquè saps plantejar un sistema a partir d'un enunciat",
+          "nom": "resolució de problemes on planteges un sistema d'equacions",
           "skills": [
             "alg.sis.problemes"
           ],
           "practica": "repas.full5.problemes",
           "prerequisit": "op.llenguatge-algebraic",
-          "pregunta": "Ja resols sistemes pel mètode de reducció. Vols que fem problemes amb sistemes?"
+          "pregunta": "Ja domines el mètode de reducció. Vols practicar la resolució de problemes amb sistemes d'equacions?"
         }
       ],
       "consolida": {

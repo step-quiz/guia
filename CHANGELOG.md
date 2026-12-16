@@ -3,6 +3,15 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Texts of version 69 reviewed (2026-12-16; content only, page version unchanged)
+
+David's sentence-by-sentence review «Maryam · Textos nous de la versió 69» (slug
+`4156c2a7-a24e-4cb7-a432-892c778ae329`): 45 of 49 sentences approved as they were; four applied verbatim. `primer-dia`
+`docent`: «Una pregunta, per començar: tens un professor o una professora de Matemàtiques?». Sistemes: `provaIntro`
+«Et proposo uns quants sistemes d'equacions. …», level 3's `nom` «resolució de problemes on planteges un sistema
+d'equacions», level 3's `pregunta` «Ja domines el mètode de reducció. Vols practicar la resolució de problemes amb
+sistemes d'equacions?». Mock rebuilt; `docs/temes/TOPIC-SISTEMES.md` updated.
+
 ## Version 69 (2026-12-16) — a topic is only data; three new topics; no course question
 
 David's review «Maryam · Valoració, Fraccions i Sistemes» (https://claude.ai/artifact/1bwajuNcdJSGAz34egaM3b, slug

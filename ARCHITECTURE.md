@@ -660,7 +660,7 @@ A i B»).
 - *Voice* (C7): Maryam always speaks as «jo» (no «creiem», «ja ho veiem», «t'explicarem»: what a sibling page
   explains, she says the page explains); she says once, in the first greeting, that she is a program («Hola! Sóc un
   programa informàtic i m'han posat com a nom Maryam.», David's words). The first day asks who teaches the student
-  first («Una pregunta, per començar: a classe de Matemàtiques, tens un professor o una professora?», `docent` →
+  first («Una pregunta, per començar: tens un professor o una professora de Matemàtiques?», `docent` →
   `profile.docent`);
   a season's student who began before is asked once at the next chapter (`D.startDocent` = `docentAra`, then «hola»).
   `{docent}` in a text, and `conversation.docent(model)`: «el teu professor», «la teva professora», or both while

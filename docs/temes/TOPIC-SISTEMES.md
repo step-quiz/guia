@@ -3,7 +3,7 @@
 Audience: a cold-start Claude. David talks Catalan; all student-facing text is Catalan. Method: [`README.md`](README.md).
 
 **State:** built in page version 69 (guia) with operacions' ZIP of 2026-12-16 (CHANGELOG v69). Offered from page version 69 on, so operacions' ZIP must be live first (D1: every
-level has a verified activity). Student texts to be reviewed by David, sentence by sentence, in
+level has a verified activity). Student texts reviewed by David, sentence by sentence (closed; §1 «Texts»), in
 «Maryam · Textos nous de la versió 69», https://claude.ai/artifact/94xrPqEewNPq7oPmqGtcs2, slug `4156c2a7-a24e-4cb7-a432-892c778ae329`
 (db `textos/<id>` = `{original, nou, quan}` written by David, only the changed ones; `comentaris/<group>`;
 `replica/<id>` = Claude's answer). The code is ground truth.
@@ -35,6 +35,8 @@ level has a verified activity). Student texts to be reviewed by David, sentence 
 | S3 | `repas.full5.sistemes` whole: none of its 27 items asks for a given method. |
 | S4 | `repas.full5.problemes` is shared with Equacions level 6: accepted for now; later, ask `repas` for a systems-only block. |
 | M1 | Every activity Maryam opens hides «Codi», «Mira com es resol» and «Sessió 1 de 1» (operacions, all pages; David: «Ho voldré SEMPRE»). |
+
+| Texts | Reviewed sentence by sentence (2026-12-16, «Maryam · Textos nous de la versió 69»): every sentence approved as it was but three, applied verbatim: `provaIntro` «Et proposo uns quants sistemes d'equacions. …»; level 3's `nom` «resolució de problemes on planteges un sistema d'equacions»; level 3's `pregunta` «Ja domines el mètode de reducció. Vols practicar la resolució de problemes amb sistemes d'equacions?». |
 
 ## 2. What was built
 

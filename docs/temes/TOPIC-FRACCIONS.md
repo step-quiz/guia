@@ -3,7 +3,7 @@
 Audience: a cold-start Claude. David talks Catalan; all student-facing text is Catalan. Method: [`README.md`](README.md).
 
 **State:** built in page version 69 (guia) with operacions' ZIP of 2026-12-16 (CHANGELOG v69). Offered from page version 69 on, so operacions' ZIP must be live first (D1: every
-level has a verified activity). Student texts to be reviewed by David, sentence by sentence, in
+level has a verified activity). Student texts reviewed by David, sentence by sentence (closed: every sentence approved as it was), in
 «Maryam · Textos nous de la versió 69», https://claude.ai/artifact/94xrPqEewNPq7oPmqGtcs2, slug `4156c2a7-a24e-4cb7-a432-892c778ae329`
 (db `textos/<id>` = `{original, nou, quan}` written by David, only the changed ones; `comentaris/<group>`;
 `replica/<id>` = Claude's answer). The code is ground truth.

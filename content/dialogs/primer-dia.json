@@ -43,7 +43,7 @@
     },
     "docent": {
       "type": "choose",
-      "text": "Una pregunta, per començar: a classe de Matemàtiques, tens un professor o una professora?",
+      "text": "Una pregunta, per començar: tens un professor o una professora de Matemàtiques?",
       "options": [
         {
           "text": "Un professor",

@@ -26,7 +26,7 @@ is ground truth: where a document disagrees with it, fix the document.
 
 ## 1. Open — to do with David (propose first; he decides)
 
-1. **Review open:** «Maryam · Textos nous de la versió 69» (§3): the new student texts of version 69.
+1. **No review open.** The texts of version 69 were reviewed and applied (CHANGELOG, «Texts of version 69 reviewed»).
 2. **15–20 topics are coming** (David). «Quin tema vols millorar?» lists every topic open to the student on one screen:
    with many topics it needs a design (grouping, or fewer at a time) that keeps «never overwhelming».
 3. **Later, per the decision records:** suggest «Sumar i restar fraccions» when Equacions stalls (F5); a systems-only
@@ -80,7 +80,7 @@ level tests `?prova=nivell`), `repas` (worksheets with error feedback), and, rea
   topics it touched (`docs/temes/README.md`).
 - **The page's code** never names an identifier `claude` (`window["claude"]`); test it with `window.claude` stubbed
   before publishing.
-- **Open now:** «Maryam · Textos nous de la versió 69», https://claude.ai/artifact/94xrPqEewNPq7oPmqGtcs2, slug
+- **Last closed (template for the next text review):** «Maryam · Textos nous de la versió 69», https://claude.ai/artifact/94xrPqEewNPq7oPmqGtcs2, slug
   `4156c2a7-a24e-4cb7-a432-892c778ae329`. Ids → places: `dia-docent` (`primer-dia` `docent`); with `p` = `sis`
   (sistemes), `fs` (fraccions-suma), `fp` (fraccions-producte): `p-titol`, `p-intro` (`paraules.provaIntro`),
   `p-<word>` (`paraules.<word>`), `p-n<n>` (level n's `nom`), `sis-pregunta` (level 3's `pregunta`); `sis-pre1`,
