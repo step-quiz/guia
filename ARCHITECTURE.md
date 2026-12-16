@@ -516,7 +516,7 @@ optional but `provaEscala`.
 - `provaEscala: { passos, perPas }`: its level test tests only those levels, `perPas` questions each
   (`nivellDeProva(preguntes, provaEscala)`, called by `conversation.ajuntaPreguntes` with the season's topic). A level
   left untested counts as passed once the next tested one passes; the first tested level not all well done stops it.
-  Equacions `[1–5]`, 3 each; Percentatges `[2, 3, 5, 6]`, one problem each (operacions' «Aquest no el sé» ends the
+  Equacions `[1–5]`, 3 each; Percentatges `[2, 3, 5, 6]` with `perPas` `[2, 2, 1, 1]` (a list: one count per step; David's decision of 2026-12-16, a single lucky or unlucky problem placed the student) (operacions' «Aquest no el sé» ends the
   test, so what came back is what was answered); Sistemes `[1, 2]`, 2 each; the fraction sums `[1, 2, 3]` and products
   `[1]`, 3 each. `nivellDeProva` without a scale tests every level from 1, `PER_NIVELL_PROVA` = 3 each (the contract
   vectors' rule, §7.5).

@@ -64,12 +64,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=73";
-import { estat as estatDe } from "./mastery.js?v=73";
-import { entre } from "./dies.js?v=73";
+import { copia } from "./model.js?v=74";
+import { estat as estatDe } from "./mastery.js?v=74";
+import { entre } from "./dies.js?v=74";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=73";
-export { minutsSessio } from "./temps.js?v=73";
+export { cursEscolarDe } from "./dies.js?v=74";
+export { minutsSessio } from "./temps.js?v=74";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -140,13 +140,19 @@ export function nivellDeProva(preguntes, provaEscala) {
     per.get(p.nivell).push(p);
   }
   const passos = provaEscala && Array.isArray(provaEscala.passos) ? provaEscala.passos : null;
-  const perPas = passos ? provaEscala.perPas || 1 : PER_NIVELL_PROVA;
+  // perPas: one number for every level tested, or one per level (Percentatges: 2 for steps 2 and 3, David's decision)
+  const quants = (i) =>
+    !passos
+      ? PER_NIVELL_PROVA
+      : Array.isArray(provaEscala.perPas)
+        ? provaEscala.perPas[i] || 1
+        : provaEscala.perPas || 1;
   let n = 0;
   // a level passes with its questions all well done, at least perPas of them
   for (let i = 0; passos ? i < passos.length : per.has(i + 1); i++) {
     const l = passos ? passos[i] : i + 1;
     const del = per.get(l) || [];
-    if (del.length < perPas || !del.every((p) => p.bona)) break;
+    if (del.length < quants(i) || !del.every((p) => p.bona)) break;
     n = l;
   }
   return n;

@@ -23,14 +23,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=73";
-import { exits } from "./engine/exits.js?v=73";
-import { cursEscolarDe } from "./engine/dies.js?v=73";
-import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=73";
-import { adreca } from "./io/launch.js?v=73";
-import { diaDe } from "./io/rellotge.js?v=73";
-import { T } from "./voice/templates.ca.js?v=73";
-import { posaVars } from "./voice/narrator.js?v=73";
+import * as C from "./engine/conversation.js?v=74";
+import { exits } from "./engine/exits.js?v=74";
+import { cursEscolarDe } from "./engine/dies.js?v=74";
+import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=74";
+import { adreca } from "./io/launch.js?v=74";
+import { diaDe } from "./io/rellotge.js?v=74";
+import { T } from "./voice/templates.ca.js?v=74";
+import { posaVars } from "./voice/narrator.js?v=74";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -66,7 +66,13 @@ export const simula = (w) =>
 const provaFinsEscala = (k, { passos, perPas }) => [
   ...passos
     .filter((l) => l <= k)
-    .flatMap((l) => Array.from({ length: perPas }, () => ({ bona: true, codis: [], nivell: l }))),
+    .flatMap((l) =>
+      Array.from({ length: Array.isArray(perPas) ? perPas[passos.indexOf(l)] : perPas }, () => ({
+        bona: true,
+        codis: [],
+        nivell: l,
+      }))
+    ),
   ...passos
     .filter((l) => l > k)
     .slice(0, 1)

@@ -108,14 +108,15 @@ function prova(t, { fail, recurs }) {
   const e = t.provaEscala;
   const passos = (e && e.passos) || [];
   const ultim = (t.nivells || []).length - 1;
-  if (!e || !Array.isArray(passos) || !passos.length || !Number.isInteger(e.perPas) || e.perPas < 1)
+  if (!e || !Array.isArray(passos) || !passos.length || !(Number.isInteger(e.perPas) ? e.perPas >= 1 : Array.isArray(e.perPas) && e.perPas.length === passos.length && e.perPas.every((x) => Number.isInteger(x) && x >= 1)))
     return fail("«provaEscala» { passos, perPas } says which levels the test tests");
   if (passos.some((n, i) => !Number.isInteger(n) || n < 1 || n > ultim || (i && n <= passos[i - 1])))
     fail("provaEscala.passos: levels of the ladder, from the lowest up");
   // the sibling's test asks perPas questions of each level tested: as many as its address lets it ask
   const m = p && /[?&]totaloperations=(\d+)/.exec(p.url);
-  if (p && (!m || +m[1] !== passos.length * e.perPas))
-    fail(`prova: ${t.prova} must ask ${passos.length * e.perPas} questions (totaloperations), ${e.perPas} for each level tested`);
+  const total = Array.isArray(e.perPas) ? e.perPas.reduce((a, b) => a + b, 0) : passos.length * e.perPas;
+  if (p && (!m || +m[1] !== total))
+    fail(`prova: ${t.prova} must ask ${total} questions (totaloperations), ${JSON.stringify(e.perPas)} for the levels tested`);
 }
 
 /** What goes with the ladder (D2), the review worksheet, the topic's own rules, the prerequisites' words. */

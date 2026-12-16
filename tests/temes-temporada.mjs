@@ -39,7 +39,7 @@ function respon(t, be) {
       const { passos, perPas } = t.provaEscala;
       // chapter 0 always badly (the whole ladder is walked); the final test as the student is
       const fins = be && it.node !== "provaNivell" ? passos : [];
-      return torna([...fins.flatMap((n) => Array.from({ length: perPas }, () => q(true, n))), ...(fins.length < passos.length ? [q(false, passos[fins.length])] : [])]);
+      return torna([...fins.flatMap((n) => Array.from({ length: Array.isArray(perPas) ? perPas[passos.indexOf(n)] : perPas }, () => q(true, n))), ...(fins.length < passos.length ? [q(false, passos[fins.length])] : [])]);
     }
     return torna(Array.from({ length: r.repas ? 3 : 5 }, () => q(be)));
   };

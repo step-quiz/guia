@@ -609,7 +609,7 @@
     {
       "id": "op.pct.prova",
       "app": "operacions",
-      "url": "https://step-quiz.net/percentatges.html?prova=nivell&totaloperations=4&maxintents=2&totalsessions=1",
+      "url": "https://step-quiz.net/percentatges.html?prova=nivell&totaloperations=6&maxintents=2&totalsessions=1",
       "act": "percentatges",
       "skills": [
         "pct.calcul",

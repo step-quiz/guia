@@ -3,6 +3,14 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 74 (2026-12-16) — Percentatges' level test: two problems at steps 2 and 3
+
+David's decision: with one problem a step, one lucky or unlucky answer placed the student (the simulator: Aran-3
+tested 6, final 2, really 4). `provaEscala.perPas` may now be a list, one count per step tested
+(`temporada.nivellDeProva`, `vistes` test box, `tests/temes.js`, `tests/temes-temporada.mjs`, `tests/canvi-tema.mjs`); Percentatges
+`[2, 2, 1, 1]`, `op.pct.prova` `totaloperations=6`. Needs `OPERACIONS-prova-percentatges.zip` live first
+(`js/percentatges/prova-nivell.js` `PER_PAS`); the contract is unchanged; `vendor/operacions/` refreshed.
+
 ## Version 73 (2026-12-16) — «simulador», a quarter of the speed
 
 `simulació.html` is now `simulador.html` (David; he deletes the old file by hand) and says «Simulador»; every time on

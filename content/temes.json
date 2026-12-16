@@ -252,7 +252,12 @@
           5,
           6
         ],
-        "perPas": 1
+        "perPas": [
+          2,
+          2,
+          1,
+          1
+        ]
       },
       "repeteixDarrer": true,
       "centesimes": {

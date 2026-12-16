@@ -1,6 +1,6 @@
 /**
  * tests/percentatges.mjs — what the percentatges topic adds to the engine (docs/percentatges/GUIA-percentatges-plan.md):
- *   · its level test tests steps 2, 3, 5 and 6 with one problem each (temes.json provaEscala; «Aquest no el sé» ends it);
+ *   · its level test tests steps 2 and 3 with two problems each, 5 and 6 with one (David's decision) (temes.json provaEscala; «Aquest no el sé» ends it);
  *   · the season's first chapter repeats the step the test placed (repeteixDarrer);
  *   · a set with the ÷100 code twice starts the detour to «les centèsimes» at once (centesimes);
  *   · a calc worksheet after a step mastered, «Encara no» once more and then dropped (calc).
@@ -82,12 +82,14 @@ check("la prova de nivell: passos 2, 3, 5 i 6, un problema cadascun (B1)", () =>
   const e = pct.provaEscala;
   assert.equal(T.nivellDeProva([], e), 0, "«Aquest no el sé» al primer problema");
   assert.equal(T.nivellDeProva([P(2, false)], e), 0);
-  assert.equal(T.nivellDeProva([P(2, true)], e), 2, "el pas 1 va implícit");
-  assert.equal(T.nivellDeProva([P(2, true), P(3, false)], e), 2);
-  assert.equal(T.nivellDeProva([P(2, true), P(3, true)], e), 3, "«no el sé» al tercer");
-  assert.equal(T.nivellDeProva([P(2, true), P(3, true), P(5, true)], e), 5, "el pas 4 va implícit");
-  assert.equal(T.nivellDeProva([P(2, true), P(3, true), P(5, true), P(6, false)], e), 5);
-  assert.equal(T.nivellDeProva([P(2, true), P(3, true), P(5, true), P(6, true)], e), 6);
+  assert.equal(T.nivellDeProva([P(2, true)], e), 0, "el pas 2 en demana dos");
+  assert.equal(T.nivellDeProva([P(2, true), P(2, true)], e), 2, "el pas 1 va implícit");
+  assert.equal(T.nivellDeProva([P(2, true), P(2, false)], e), 0, "una de sort no n'hi ha prou");
+  assert.equal(T.nivellDeProva([P(2, true), P(2, true), P(3, true), P(3, false)], e), 2);
+  assert.equal(T.nivellDeProva([P(2, true), P(2, true), P(3, true), P(3, true)], e), 3, "«no el sé» al cinquè");
+  assert.equal(T.nivellDeProva([P(2, true), P(2, true), P(3, true), P(3, true), P(5, true)], e), 5, "el pas 4 va implícit");
+  assert.equal(T.nivellDeProva([P(2, true), P(2, true), P(3, true), P(3, true), P(5, true), P(6, false)], e), 5);
+  assert.equal(T.nivellDeProva([P(2, true), P(2, true), P(3, true), P(3, true), P(5, true), P(6, true)], e), 6);
   assert.equal(T.nivellDeProva([P(3, true), P(5, true)], e), 0, "sense el pas 2, cap");
   // the equations' test, as before: every level, PER_NIVELL_PROVA questions each
   const k = T.PER_NIVELL_PROVA;
