@@ -18,7 +18,7 @@ const temes = llegeix("content", "temes.json").temes;
 
 // The fields of a topic and of a level, and nothing else: a field the engine does not read is a mistake (a typo, or a
 // rule nobody wrote). Optional ones are checked only when present.
-const CAMPS = new Set(["id", "titol", "paraules", "cursos", "requereix", "nivells", "acompanya", "consolida", "prova",
+const CAMPS = new Set(["id", "titol", "exemple", "paraules", "cursos", "requereix", "nivells", "acompanya", "consolida", "prova",
   "provaEscala", "repeteixDarrer", "centesimes", "prerequisits"]);
 const NIVELL = new Set(["n", "nom", "skills", "practica", "resolucio", "prerequisit", "repas", "pregunta", "calc"]);
 const CURSOS = new Set(["1eso", "2eso", "3eso", "4eso"]);
@@ -50,6 +50,10 @@ function identitat(t, { fail, text }, PARAULES_TEMA) {
   // ids travel in the rich code (codiric: at most 40 characters) and in saved models
   if (typeof t.id !== "string" || !/^[a-z][a-z0-9-]{1,39}$/.test(t.id)) fail("bad id");
   text("titol", t.titol);
+  // the example on its post-it (js/ui/postit.js exempleBo, the same grammar): no mark left once read
+  const ex = t.exemple;
+  const llegit = typeof ex === "string" ? ex.replace(/\\frac\{[^{}]*\}\{[^{}]*\}/g, "").replace(/\\cdots|\\cdot|\\br/g, "") : "";
+  if (typeof ex !== "string" || !ex.trim() || /[\\{}]/.test(llegit)) fail("«exemple» must be an exercise in the post-it's handwriting (js/ui/postit.js)");
   // its words in the dialogs' texts (conversation.PARAULES_TEMA): every one, and no other
   for (const k of PARAULES_TEMA) text(`paraules.${k}`, t.paraules && t.paraules[k]);
   for (const k of Object.keys(t.paraules || {})) if (!PARAULES_TEMA.includes(k)) fail(`paraules.${k}: no dialog says it`);

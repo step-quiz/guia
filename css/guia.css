@@ -177,6 +177,31 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+/* «Quin tema vols millorar?»: a cloud of post-its (js/ui/postit.js; David's decision). Reading order is the grid's;
+   each note is moved and turned a little (--gir, --dx, --dy, from the day). Orange and green alternate (the day's
+   --postit-a, --postit-b, set on the cloud). The notes are paper: the same in the dark theme. */
+.opcions.nuvol { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 26px 24px; align-items: stretch; width: 100%; max-width: 760px; padding: 6px 10px; }
+@media (max-width: 560px) { .opcions.nuvol { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; padding: 4px; } }
+.postit {
+  --postit: var(--postit-a);
+  display: flex; flex-direction: column; gap: 6px; min-height: 124px; padding: 14px 16px 16px; border: 0; border-radius: 2px 2px 14px 2px;
+  text-align: left; font: inherit; color: #16131C; cursor: pointer; background: var(--postit);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, .12), 3px 6px 10px -4px rgba(80, 50, 10, .35);
+  transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--gir, 0));
+}
+.postit:nth-child(even) { --postit: var(--postit-b); }
+.postit:hover, .postit:focus-visible { background: linear-gradient(rgba(211, 211, 211, .35), rgba(211, 211, 211, .35)), var(--postit); }
+.postit:focus-visible { outline: 3px solid var(--v); outline-offset: 3px; }
+.postit .titol { font-size: 1.15rem; font-weight: 600; line-height: 1.2; }
+.postit .ma { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; font-family: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive; color: #1F2F86; font-size: 1.55rem; line-height: 1.25; }
+@media (max-width: 560px) { .postit .titol { font-size: 1rem; } .postit .ma { font-size: 1.25rem; } }
+.postit .lin { display: block; white-space: nowrap; line-height: 1.5; }
+.postit .fr { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1; }
+.postit .fr > span:first-child { border-bottom: 2px solid currentColor; padding: 0 2px 1px; }
+.postit .fr > span:last-child { padding-top: 1px; }
+.postit .sis { display: inline-flex; align-items: center; }
+.postit .clau { font-size: 2.3em; line-height: 1; margin-right: 4px; font-weight: 300; }
+.postit .ll { display: flex; flex-direction: column; }
 .opcio.primari { justify-content: center; text-align: center; background: var(--v); border-color: var(--primary-edge); color: #FFFFFF; font-weight: 500; }
 .opcio { transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .opcio::after { transition: background-color .18s ease; }
@@ -319,6 +344,9 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 @keyframes guia-entra-amunt { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes guia-surt-avall { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(4px); } }
 #torn .surt { animation: guia-surt-avall .6s ease-in both; pointer-events: none; }
+/* a post-it keeps its turn while it goes; the chosen one is ringed with the accent */
+#torn .postit.surt { animation-name: guia-surt; }
+#torn .postit.triada { outline: 3px solid var(--v); outline-offset: 3px; }
 /* the whole turn leaves together (0.3 s): the question and the chosen answer; Maryam's icon and name stay */
 #torn.marxa > :not(.maryam), #torn.marxa .maryam > :not(.qui) { animation: guia-surt .3s ease-in both; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

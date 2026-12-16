@@ -23,14 +23,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=69";
-import { exits } from "./engine/exits.js?v=69";
-import { cursEscolarDe } from "./engine/dies.js?v=69";
-import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=69";
-import { adreca } from "./io/launch.js?v=69";
-import { diaDe } from "./io/rellotge.js?v=69";
-import { T } from "./voice/templates.ca.js?v=69";
-import { posaVars } from "./voice/narrator.js?v=69";
+import * as C from "./engine/conversation.js?v=70";
+import { exits } from "./engine/exits.js?v=70";
+import { cursEscolarDe } from "./engine/dies.js?v=70";
+import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=70";
+import { adreca } from "./io/launch.js?v=70";
+import { diaDe } from "./io/rellotge.js?v=70";
+import { T } from "./voice/templates.ca.js?v=70";
+import { posaVars } from "./voice/narrator.js?v=70";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -233,7 +233,9 @@ export function vista(model, e) {
       oferta: { token, resource: it.resource, node: it.node },
     };
   }
-  return { tipus: "torn", text: it.text, opcions: it.options, enrere };
+  // the topics' choice is a cloud of post-its, coloured by the session's day (js/ui/postit.js)
+  const nuvol = it.options.length > 0 && it.options.every((o) => o.exemple);
+  return { tipus: "torn", text: it.text, opcions: it.options, enrere, ...(nuvol ? { nuvol: e.avui || "" } : {}) };
 }
 
 export function vistaExits(model, e) {

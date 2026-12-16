@@ -3,6 +3,23 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 70 (2026-12-16) — «Quin tema vols millorar?» as a cloud of post-its
+
+David's design, decided in «Maryam · El núvol de temes» (https://claude.ai/artifact/KGyDRY1a1baDFmUJKh8wKR, slug
+`93ff4bb0-0f0e-4dce-95ee-76dbb8b2865c`; db `exemples/<topic>`, `comentaris/<topic|general>`, `replica/…`), for the
+15–20 topics to come.
+- Each topic is a post-it: its title and its example in handwriting (Patrick Hand). The notes keep reading order (a
+  grid: rows on a computer, two columns on a phone), each moved ≤ 8 px and turned ≤ 3° at random, the same all day.
+  Two colours alternate topic by topic, orange and green; both shift a little every day (the session's day). Hover or
+  keyboard focus: light grey at 35 % over the note. Topics not yet open are not shown (as before).
+- New field `exemple` in `content/temes.json` (required; David's choices: «3x + 5 = 20», «El 20% de 80 =\br
+  \frac{20 \cdot 80}{100} = \cdots», «2x + y = 7 ; x − y = 2», «2/3 + 1/4», «2/3 · 5/7»). Handwriting marks: `\br`
+  new line, `\frac{a}{b}` or `a/b` fraction, `\cdot` ·, `\cdots` ⋯, «;» between a system's equations.
+- Code: `js/ui/postit.js` (new, pure: `escriuMa`, `colors`, `postits`), `conversation.opcions`/`torn` carry
+  `exemple`, `vistes` gives the turn `nuvol` (the day) when every option is a topic, `screen.js` draws it, `app.js`
+  lets the other notes go when one is chosen; styles in `css/guia.css`. Tests: `tests/postit.mjs` (new),
+  `tests/temes.js` (`exemple`), the browser walk (`escenaris.py`: the post-its and their titles).
+
 ## Texts of version 69 reviewed (2026-12-16; content only, page version unchanged)
 
 David's sentence-by-sentence review «Maryam · Textos nous de la versió 69» (slug

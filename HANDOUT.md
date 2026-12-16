@@ -6,7 +6,7 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 69 (2026-12-16)
+## 0. State — page version 70 (2026-12-16)
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -27,8 +27,8 @@ is ground truth: where a document disagrees with it, fix the document.
 ## 1. Open — to do with David (propose first; he decides)
 
 1. **No review open.** The texts of version 69 were reviewed and applied (CHANGELOG, «Texts of version 69 reviewed»).
-2. **15–20 topics are coming** (David). «Quin tema vols millorar?» lists every topic open to the student on one screen:
-   with many topics it needs a design (grouping, or fewer at a time) that keeps «never overwhelming».
+2. **15–20 topics are coming** (David). «Quin tema vols millorar?» is a cloud of post-its since version 70 (CHANGELOG);
+   with many more topics, check on a phone that it still reads at a glance (the mock-up's «Com amb 15 temes»).
 3. **Later, per the decision records:** suggest «Sumar i restar fraccions» when Equacions stalls (F5); a systems-only
    problems block in repas (S4); word problems with fractions (E6); Sistemes' pair check, graph and special systems
    (A4); Percentatges step 1's «Mira com es resol» once David publishes his board (`op.resolucio.fdp2`).
@@ -47,6 +47,7 @@ is ground truth: where a document disagrees with it, fix the document.
 | Path | What |
 |---|---|
 | `index.html`, `css/guia.css`, `js/main.js` → `js/app.js` | The page and its wiring (state, views, actions). `js/vistes.js`: pure views; `js/pestanyes.js`: which tab is Maryam. |
+| `js/ui/postit.js` | The topics' choice as a cloud of post-its (§12 of ARCHITECTURE). |
 | `js/engine/` | The pure engine (no DOM, tested with node): `conversation.js` (turns), `temporada.js` (seasons, the plan), `model.js`, `mastery.js`, `exits.js`, `dies.js` (dates, only here), `temps.js` (active minutes, only here). |
 | `js/io/` | `store.js` (`localStorage` «guia:v1»), `codiric.js` (the continuation code), `launch.js`, `retorn.js` (the return from the siblings), `rellotge.js`. |
 | `js/ui/`, `js/voice/` | The screen, menu, progress bar; `templates.ca.js`: the screen's texts; `narrator.js`. |

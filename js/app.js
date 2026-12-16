@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=69";
-import * as C from "./engine/conversation.js?v=69";
-import { creaStore } from "./io/store.js?v=69";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=69";
-import { token } from "./io/launch.js?v=69";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=69";
-import * as P from "./pestanyes.js?v=69";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=69";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=69";
-import { vistaHTML } from "./ui/screen.js?v=69";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=69";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=69";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=70";
+import * as C from "./engine/conversation.js?v=70";
+import { creaStore } from "./io/store.js?v=70";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=70";
+import { token } from "./io/launch.js?v=70";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=70";
+import * as P from "./pestanyes.js?v=70";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=70";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=70";
+import { vistaHTML } from "./ui/screen.js?v=70";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=70";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=70";
 import {
   LS,
   VOCABS,
@@ -39,15 +39,15 @@ import {
   pintaTema,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=69";
-import { pintaProgres } from "./ui/progres.js?v=69";
-import { imant, vigila } from "./ui/imant.js?v=69";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=69";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=69";
-import { festa } from "./ui/festa.js?v=69";
-import { T } from "./voice/templates.ca.js?v=69";
-import { omple } from "./voice/narrator.js?v=69";
-import { BETA, VERSIO } from "./versio.js?v=69";
+} from "./ui/menu.js?v=70";
+import { pintaProgres } from "./ui/progres.js?v=70";
+import { imant, vigila } from "./ui/imant.js?v=70";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=70";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=70";
+import { festa } from "./ui/festa.js?v=70";
+import { T } from "./voice/templates.ca.js?v=70";
+import { omple } from "./voice/narrator.js?v=70";
+import { BETA, VERSIO } from "./versio.js?v=70";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -637,7 +637,7 @@ function clic(e) {
     // The chosen answer looks chosen (a tint of the accent and a tick); the others go; then the whole turn (question
     // and answer) leaves together, and Maryam's icon and name stay.
     el.classList.add("triada");
-    const altres = [...arrel.querySelectorAll(".opcio")].filter((o) => o !== el);
+    const altres = [...arrel.querySelectorAll(".opcio, .postit")].filter((o) => o !== el);
     for (const o of altres) o.classList.add("surt");
     const abans = altres.length ? SURT_ALTRES : 0;
     setTimeout(() => arrel.classList.add("marxa"), abans);

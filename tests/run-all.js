@@ -147,6 +147,10 @@ import("./vistes.mjs").catch((e) => {
   console.error("✗ vistes: " + (e && e.message));
   process.exit(1);
 });
+import("./postit.mjs").catch((e) => {
+  console.error("✗ núvol de temes: " + (e && e.message));
+  process.exit(1);
+});
 import("./germans.mjs").catch((e) => {
   console.error("✗ germans: " + (e && e.message));
   process.exit(1);

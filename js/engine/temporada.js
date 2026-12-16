@@ -64,12 +64,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=69";
-import { estat as estatDe } from "./mastery.js?v=69";
-import { entre } from "./dies.js?v=69";
+import { copia } from "./model.js?v=70";
+import { estat as estatDe } from "./mastery.js?v=70";
+import { entre } from "./dies.js?v=70";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=69";
-export { minutsSessio } from "./temps.js?v=69";
+export { cursEscolarDe } from "./dies.js?v=70";
+export { minutsSessio } from "./temps.js?v=70";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;

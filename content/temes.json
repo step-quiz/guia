@@ -1,9 +1,10 @@
 {
-  "note": "The topics Maryam offers (one season = one topic; ARCHITECTURE.md §4.1). A topic is only data: the dialogs name none, «Quin tema vols millorar?» lists them in this order, and tests/temes.js checks every field below, tests/temes-temporada.mjs lives a whole season of each. To add one: its entry here, its resources in content/resources.json (URLs checked in the sibling's code), new skills in content/skills.json if needed, and the student's texts to David's sentence review. Fields: `id` (kept once used: models and codes name it); `titol` (the student's choice, the header); `paraules` (its words in the dialogs' texts, conversation.PARAULES_TEMA: `provaIntro` is the level test's first words, `provaTotes` a test-box label); `cursos` (offered only to them once the course is known; the first day no longer asks it, David's C1); `requereix` {tema, nivell} (offered only once that topic is reached that far, temporada.nivellAssolit); `nivells`: 0 = the prerequisites (skills only), then each step with `nom` («Ara ja resols …»), `skills` (its own: never another level's), `practica` (a set that returns), `resolucio` («Mira com es resol», no return), `prerequisit` (checked when the level stalls, with its words in `prerequisits`), `repas` (its spaced review; every level but the last), `pregunta` (started only after the student's yes), `calc` (a calc worksheet once mastered); `acompanya` (a skill worked beside the ladder, D2); `consolida` {recurs, desDe, minuts} (a review worksheet once a season); `prova` (the level test, chapter 0 and the season's last chapter) and `provaEscala` {passos, perPas} (the levels it tests and the questions of each, = the sibling's totaloperations); `repeteixDarrer`, `centesimes` (Percentatges' own rules, ARCHITECTURE §4.1). David's decisions behind each topic: docs/temes/.",
+  "note": "The topics Maryam offers (one season = one topic; ARCHITECTURE.md §4.1). A topic is only data: the dialogs name none, «Quin tema vols millorar?» lists them in this order, and tests/temes.js checks every field below, tests/temes-temporada.mjs lives a whole season of each. To add one: its entry here, its resources in content/resources.json (URLs checked in the sibling's code), new skills in content/skills.json if needed, and the student's texts to David's sentence review. Fields: `id` (kept once used: models and codes name it); `titol` (the student's choice, the header); `exemple` (required: a typical exercise, in handwriting on the topic's post-it of «Quin tema vols millorar?», js/ui/postit.js: `\\br` new line, `\\frac{a}{b}` or `a/b` a fraction, `\\cdot` ·, `\\cdots` ⋯, «;» between a system's equations; David's choice); `paraules` (its words in the dialogs' texts, conversation.PARAULES_TEMA: `provaIntro` is the level test's first words, `provaTotes` a test-box label); `cursos` (offered only to them once the course is known; the first day no longer asks it, David's C1); `requereix` {tema, nivell} (offered only once that topic is reached that far, temporada.nivellAssolit); `nivells`: 0 = the prerequisites (skills only), then each step with `nom` («Ara ja resols …»), `skills` (its own: never another level's), `practica` (a set that returns), `resolucio` («Mira com es resol», no return), `prerequisit` (checked when the level stalls, with its words in `prerequisits`), `repas` (its spaced review; every level but the last), `pregunta` (started only after the student's yes), `calc` (a calc worksheet once mastered); `acompanya` (a skill worked beside the ladder, D2); `consolida` {recurs, desDe, minuts} (a review worksheet once a season); `prova` (the level test, chapter 0 and the season's last chapter) and `provaEscala` {passos, perPas} (the levels it tests and the questions of each, = the sibling's totaloperations); `repeteixDarrer`, `centesimes` (Percentatges' own rules, ARCHITECTURE §4.1). David's decisions behind each topic: docs/temes/.",
   "temes": [
     {
       "id": "equacions",
       "titol": "Equacions",
+      "exemple": "3x + 5 = 20",
       "paraules": {
         "tema": "equacions",
         "elTema": "les equacions",
@@ -133,6 +134,7 @@
     {
       "id": "percentatges",
       "titol": "Percentatges",
+      "exemple": "El 20% de 80 =\\br \\frac{20 \\cdot 80}{100} = \\cdots",
       "paraules": {
         "tema": "percentatges",
         "elTema": "els percentatges",
@@ -267,6 +269,7 @@
     {
       "id": "sistemes",
       "titol": "Sistemes d'equacions",
+      "exemple": "2x + y = 7 ; x − y = 2",
       "paraules": {
         "tema": "sistemes",
         "elTema": "els sistemes d'equacions",
@@ -353,6 +356,7 @@
     {
       "id": "fraccions-suma",
       "titol": "Sumar i restar fraccions",
+      "exemple": "2/3 + 1/4",
       "paraules": {
         "tema": "sumes i restes de fraccions",
         "elTema": "les sumes i restes de fraccions",
@@ -427,6 +431,7 @@
     {
       "id": "fraccions-producte",
       "titol": "Multiplicar i dividir fraccions",
+      "exemple": "2/3 · 5/7",
       "paraules": {
         "tema": "productes i divisions de fraccions",
         "elTema": "els productes i les divisions de fraccions",

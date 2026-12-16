@@ -42,8 +42,8 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=69";
-import { entre } from "./dies.js?v=69";
+import { aplica, copia, skill } from "./model.js?v=70";
+import { entre } from "./dies.js?v=70";
 import {
   aLAtzar,
   jaSap,
@@ -79,7 +79,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=69";
+} from "./temporada.js?v=70";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -138,6 +138,7 @@ export function opcions(n, temes) {
   if (!n.temes) return n.options || [];
   return [...((temes && temes.values()) || [])].map((t) => ({
     text: t.titol,
+    exemple: t.exemple,
     to: n.temes.to,
     effects: { temporada: { comenca: t.id } },
   }));
@@ -592,7 +593,11 @@ export function torn(D, R, model, temes) {
     t: n.type,
     node: id,
     text: diu(model, n, escala),
-    options: visibles(n, model, temes).map((i) => ({ text: diu(model, os[i], escala), apart: !!os[i].apart })),
+    options: visibles(n, model, temes).map((i) => ({
+      text: diu(model, os[i], escala),
+      apart: !!os[i].apart,
+      ...(os[i].exemple ? { exemple: os[i].exemple } : {}),
+    })),
   };
   if (n.type === "self") intent.skill = n.skill;
   return intent;

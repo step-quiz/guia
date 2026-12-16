@@ -446,7 +446,8 @@ David's metaphor of a streaming series is the structure of the whole product:
     `paraulesTema`; `torn(D, R, model, temes)` fills them from the season's topic; tomorrow's plan is stored already
     filled). `tests/dialogs.js` refuses a dialog that names a topic or an unknown placeholder;
   - **its choice**: «Quin tema vols millorar?» (`primer-dia` `triaTema`) is a turn with `temes: { to }`, whose answers
-    are the topics, in the file's order (`conversation.opcions`: the topic's `titol`, on to `to`, starting its season);
+    are the topics, in the file's order (`conversation.opcions`: the topic's `titol` and `exemple`, on to `to`,
+    starting its season); the screen draws them as a cloud of post-its (§12);
   - **its level test**: chapter 0 is the plan step `"prova"` (`primer-dia` `provaNivell`), which opens the season's
     topic's `prova` (as the final test, pas `"final"`), read with the topic's `provaEscala` { passos, perPas }; the
     sibling's test asks `perPas` questions of each level tested, each returning its `nivell`;
@@ -1114,6 +1115,11 @@ copy of them lives here (§3, §4.1). Every student-facing text is David's to ap
 HTML), `js/voice/` (marks, sentences).
 It needs a web server (ES modules and `fetch` do not work from `file://`): Cloudflare Pages, or locally
 `python3 -m http.server` in the repository root and http://localhost:8000.
+
+- **The topics' choice is a cloud of post-its** (David's decision; `js/ui/postit.js`, `css/guia.css` `.nuvol`,
+  `.postit`): a turn whose options all carry an `exemple` gets `nuvol` (the session's day) from `vistes`. Each note
+  shows the title and the example in handwriting; reading order is the grid's, each note moved ≤ `MOU` px and turned
+  ≤ `GIR`° from the day (the same all day); orange and green alternate, their shades from the day (`colors`).
 
 - **One thing at a time.** Each view is Maryam's message (avatar «M», her name, the text with its marks) and what the
   student can do: buttons for the options (an `apart` option below a dashed rule), an activity card, the code.

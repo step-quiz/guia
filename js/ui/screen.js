@@ -3,7 +3,8 @@
  * Pure: a view (a plain object built by js/app.js) in, an HTML string out; tests/ui.js renders every kind.
  * Clickable elements carry data-acc (the action) and data-i (which option); js/app.js listens to them.
  *
- * Views: carregant · error {detall} · torn {text, opcions[{text, apart}], enrere}
+ * Views: carregant · error {detall} · torn {text, opcions[{text, apart, exemple}], enrere, nuvol?}: with nuvol (the
+ *        session's day) the options are topics, drawn as post-its (js/ui/postit.js)
  *        activitat {text, label, href, returns, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
  *        final {text} · codi {} · exits {exits, estetica, nomError} · entraCodi {error, valor} · segur
  *        codiAntic {codi, local, diferent}: the last day of the code typed and of this computer's work, when the code
@@ -14,10 +15,11 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=69";
-import { T } from "../voice/templates.ca.js?v=69";
-import { ESTETIQUES } from "./estetiques.js?v=69";
-import { TIPUS } from "../engine/exits.js?v=69";
+import { esc, html, omple } from "../voice/narrator.js?v=70";
+import { T } from "../voice/templates.ca.js?v=70";
+import { ESTETIQUES } from "./estetiques.js?v=70";
+import { TIPUS } from "../engine/exits.js?v=70";
+import { postits } from "./postit.js?v=70";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -114,7 +116,9 @@ export function vistaHTML(v) {
       return missatge(tx("errorCarrega")) + (v.detall ? `<p class="detall">${esc(v.detall)}</p>` : "");
     case "torn":
       // «Carregar un codi» is in the menu, not under the question
-      return missatge(html(v.text), enrere(v)) + opcions(v.opcions, "tria");
+      return (
+        missatge(html(v.text), enrere(v)) + ("nuvol" in v ? postits(v.opcions, v.nuvol) : opcions(v.opcions, "tria"))
+      );
     case "activitat":
       return (
         missatge(html(v.text), enrere(v)) +
