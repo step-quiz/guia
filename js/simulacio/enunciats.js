@@ -1,0 +1,256 @@
+/**
+ * js/simulacio/enunciats.js — the statement of each exercise a simulated student does at step-quiz.net (David's
+ * decision: «amb un enunciat real»), made by step-quiz.net's own generators: the copies in vendor/operacions/
+ * (scripts/operacions.mjs; never edited here). Each activity is generated as its page does with the parameters of its
+ * address in content/resources.json (?nivell=, ?formes=, ?tipus=, ?metode=, ?prova=nivell…), and in guia mode (Maryam
+ * opens it with ?guia=). Only the wording of a statement as plain text is ours (the pages draw it with HTML or KaTeX).
+ * The repas worksheets and calc have no statement here (their items live in other repositories).
+ *
+ *   nouEstat()                              → what one visit of an activity remembers (questions already asked)
+ *   enunciat(r, i, n, estat, U)             → { text, mates, solucio?, nivell?, nivellEq? } | null   question i of n
+ *   exemple(r, U)                           → { text, mates, solucio? } | null   the example of «Mira com es resol»
+ *   continua(r, preguntes)                  → bool   a level test goes on after these questions (the page's own rule)
+ * `U`: the chance to use (step-quiz.net's generators call Math.random: it is lent to them while they run).
+ * nivell: the level the page sends with the question to Maryam (level tests; every equation of a set); nivellEq: the
+ * equation's level on Maryam's ladder (what the student really faced, for js/simulacio/aran.js).
+ */
+import { MathEngine } from "../../vendor/operacions/js/equacions/math-engine.js";
+import { Renderer } from "../../vendor/operacions/js/equacions/renderer.js";
+import { Resolucio as ResolucioEQ } from "../../vendor/operacions/js/equacions/resolucio.js";
+import * as ProvaEQ from "../../vendor/operacions/js/equacions/prova-nivell.js";
+import { generateExpression } from "../../vendor/operacions/js/enters/math-engine.js";
+import { generaPreguntaEA, tipusEA } from "../../vendor/operacions/js/expressions-algebraiques/math-engine.js";
+import { QuestionBank } from "../../vendor/operacions/js/llenguatge-algebraic/question-bank.js";
+import { computeMCD, computeMCM, generatePair } from "../../vendor/operacions/js/mcd-mcm/math-engine.js";
+import { primeFactorization } from "../../vendor/operacions/js/factoritzar/math-engine.js";
+import { Resolucio as ResolucioFR } from "../../vendor/operacions/js/fraccions/resolucio.js";
+import * as ProvaFR from "../../vendor/operacions/js/fraccions/prova-nivell.js";
+import { generaPreguntaFD } from "../../vendor/operacions/js/fraccio-decimal-percentatge/math-engine.js";
+import { generaPreguntaPE, tipusPE } from "../../vendor/operacions/js/percentatges/math-engine.js";
+import { ResolucioPE } from "../../vendor/operacions/js/percentatges/resolucio.js";
+import * as ProvaPE from "../../vendor/operacions/js/percentatges/prova-nivell.js";
+import { genRepte1, genRepte2 } from "../../vendor/operacions/js/sistemes-equacions/math-engine.js";
+import { ResolucioSE } from "../../vendor/operacions/js/sistemes-equacions/resolucio.js";
+import * as ProvaSE from "../../vendor/operacions/js/sistemes-equacions/prova-nivell.js";
+import { nivellProgressiu } from "../../vendor/operacions/js/utils.js";
+
+/** step-quiz.net's generators use Math.random: `U` is lent to them while `fer` runs (the same seed, the same text). */
+function ambAtzar(U, fer) {
+  const abans = Math.random;
+  Math.random = U;
+  try {
+    return fer();
+  } finally {
+    Math.random = abans;
+  }
+}
+
+const MENYS = "\u2212";
+const signe = (s) => String(s).replace(/-/g, MENYS);
+const param = (r, k) => new URL(r.url).searchParams.get(k);
+
+/** An equation of step-quiz.net as the page shows it: «b = ax» forms the other way round. */
+function textEquacio(eq) {
+  const [e, d] = eq.swapInitial ? [eq.dispRight, eq.dispLeft] : [eq.dispLeft, eq.dispRight];
+  return `${Renderer.textTerms(e)} = ${Renderer.textTerms(d)}`;
+}
+
+/** An expression of integers as enters.html shows it: a negative number in brackets except the first. */
+function textEnters(tokens) {
+  return tokens
+    .map((t, i) =>
+      t.type === "op" ? ` ${t.val === "-" ? MENYS : t.val} ` : t.val < 0 && i > 0 ? `(${signe(t.val)})` : signe(t.val)
+    )
+    .join("");
+}
+/** Its value, by the order of operations (products and quotients first). */
+function valorEnters(tokens) {
+  const nums = [tokens[0].val];
+  const ops = [];
+  for (let i = 1; i < tokens.length; i += 2) {
+    const op = tokens[i].val;
+    const b = tokens[i + 1].val;
+    if (op === "·") nums.push(nums.pop() * b);
+    else if (op === ":") nums.push(nums.pop() / b);
+    else {
+      ops.push(op);
+      nums.push(b);
+    }
+  }
+  return ops.reduce((s, op, i) => (op === "+" ? s + nums[i + 1] : s - nums[i + 1]), nums[0]);
+}
+
+/** a·x + b·y = c as sistemes-equacions.html writes it (eqTex), with a real minus sign. */
+function equacioSistema(a, b, c) {
+  let s = a === 0 ? "" : a === 1 ? "x" : a === -1 ? `${MENYS}x` : `${signe(a)}x`;
+  if (b !== 0) {
+    const y = `${Math.abs(b) === 1 ? "" : Math.abs(b)}y`;
+    s = s === "" ? (b < 0 ? MENYS : "") + y : `${s} ${b < 0 ? MENYS : "+"} ${y}`;
+  }
+  return `${s || "0"} = ${signe(c)}`;
+}
+const textSistema = (p) => `${equacioSistema(p.a1, p.b1, p.c1)} ; ${equacioSistema(p.a2, p.b2, p.c2)}`;
+const solucioSistema = (p) => `x = ${signe(p.x0)}, y = ${signe(p.y0)}`;
+
+const fraccio = (f) => `${f.n}/${f.d}`;
+const textFraccions = (ex) => `${fraccio(ex.a)} ${ex.op === "-" ? MENYS : ex.op} ${fraccio(ex.b)}`;
+function solucioFraccions(ex) {
+  const r = ResolucioFR.resultat(ex);
+  return r.d === 1 ? signe(r.n) : `${signe(r.n)}/${r.d}`;
+}
+
+/** The plain text of a little TeX (fdp's line, llenguatge's answers): fractions, decimal commas, percent signs. */
+const deTex = (s) =>
+  String(s)
+    .replace(/\\d?frac\{([^}]*)\}\{([^}]*)\}/g, "$1/$2")
+    .replace(/\{,\}/g, ",")
+    .replace(/\\,\\%/g, " %")
+    .replace(/\\%/g, "%")
+    .replace(/\\,/g, " ")
+    .replace(/<[^>]*>/g, "");
+
+export const nouEstat = () => ({ usades: [], sistemes: new Set() });
+
+/** The level test of an activity (?prova=nivell): its own rule of when it stops. */
+const esProva = (r) => param(r, "prova") === "nivell";
+
+export function enunciat(r, i, n, estat, U) {
+  return ambAtzar(U, () => {
+    const prova = esProva(r);
+    switch (r.act) {
+      case "equacions": {
+        const eq = MathEngine.generateEquation(i, {
+          nivell: Number(param(r, "nivell")) || 0,
+          leftToRight: false,
+          totalOperations: n,
+          prova,
+          formes: param(r, "formes"),
+          pur: !prova && i % 2 === 0, // guia mode: the 1st, 3rd and 5th equation of the set's own level
+        });
+        const nivellEq = MathEngine.nivellEscala(eq);
+        return {
+          text: textEquacio(eq),
+          mates: true,
+          solucio: `x = ${signe(eq.xSol)}`,
+          nivell: prova ? ProvaEQ.nivellDe(i) : nivellEq,
+          nivellEq,
+        };
+      }
+      case "enters": {
+        const t = generateExpression(i);
+        return { text: textEnters(t), mates: true, solucio: signe(valorEnters(t)) };
+      }
+      case "expressions-algebraiques": {
+        const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
+        const q = generaPreguntaEA(tipusEA(param(r, "tipus") || "", i, n), nivell, param(r, "lletres") === "2");
+        return { text: q.text, mates: true };
+      }
+      case "llenguatge-algebraic": {
+        const q = QuestionBank.pick(estat.usades);
+        estat.usades.push(q.index);
+        return { text: deTex(q.question.text), mates: false, solucio: signe(deTex(q.question.answer)) };
+      }
+      case "mcd-mcm": {
+        const [a, b] = generatePair(i);
+        const [fa, fb] = [primeFactorization(a), primeFactorization(b)];
+        return {
+          text: `m.c.d. i m.c.m. de ${a} i ${b}`,
+          mates: true,
+          solucio: `m.c.d. = ${computeMCD(fa, fb)}, m.c.m. = ${computeMCM(fa, fb)}`,
+        };
+      }
+      case "fraccions": {
+        // the activity's own generator is inside its page (fraccions.js); «Mira com es resol» has the same, pure
+        // (js/fraccions/resolucio.js exercici: «com l'activitat»): 1–3 sums and differences, 4 products and quotients
+        const tipus = (param(r, "tipus") || "suma").toLowerCase();
+        const nivell = prova ? ProvaFR.nivellDe(tipus, i) : Number(param(r, "nivell")) || 3;
+        const ex = ResolucioFR.exercici(tipus === "producte" ? 4 : nivell);
+        return {
+          text: textFraccions(ex),
+          mates: true,
+          solucio: solucioFraccions(ex),
+          ...(prova ? { nivell } : {}),
+        };
+      }
+      case "fraccio-decimal-percentatge": {
+        const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
+        const q = generaPreguntaFD(nivell, param(r, "modalitat") === "b" ? "b" : "a");
+        const pas = q.passos[0];
+        return {
+          text: `${deTex(pas.enunciat)} ${q.donada === "dibuix" ? `(un dibuix de ${q.valor[0]}/${q.valor[1]})` : deTex(q.text)}`,
+          mates: false,
+          solucio: deTex(pas.linia),
+        };
+      }
+      case "percentatges": {
+        if (prova) {
+          const q = generaPreguntaPE(ProvaPE.tipusDe(i), ProvaPE.NIVELL);
+          return { text: q.enunciat, mates: false, nivell: ProvaPE.pasDe(i) };
+        }
+        const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
+        const tipus = tipusPE(param(r, "tipus") || "", nivell);
+        const q = generaPreguntaPE(tipus, nivell, { unaXifra: i === Math.min(1, n - 1) });
+        return { text: q.enunciat, mates: false };
+      }
+      case "sistemes-equacions": {
+        const genera = () => {
+          if (prova) {
+            const x = ProvaSE.repteDe(i);
+            return x.repte === 1 ? genRepte1(i) : genRepte2(i, { tipus: x.tipus });
+          }
+          if (param(r, "metode") === "substitucio") return genRepte1(i);
+          return genRepte2(i, (param(r, "tipus") || "") === "multiplica" ? { tipus: "multiply" } : undefined);
+        };
+        // the page never repeats a system in a session (usedProblems)
+        let p;
+        for (let k = 0; k < 30; k++) {
+          p = genera();
+          if (!estat.sistemes.has(textSistema(p))) break;
+        }
+        estat.sistemes.add(textSistema(p));
+        return {
+          text: textSistema(p),
+          mates: true,
+          solucio: solucioSistema(p),
+          ...(prova ? { nivell: ProvaSE.nivellDe(i) } : {}),
+        };
+      }
+      default:
+        return null; // repas, calc: no statement here
+    }
+  });
+}
+
+export function exemple(r, U) {
+  if (r.act !== "resolucio") return null;
+  return ambAtzar(U, () => {
+    const nivell = Number(param(r, "nivell")) || 1;
+    switch (param(r, "activitat")) {
+      case "equacions": {
+        const eq = ResolucioEQ.exercici(nivell);
+        return { text: textEquacio(eq), mates: true, solucio: `x = ${signe(eq.xSol)}` };
+      }
+      case "fraccions": {
+        const ex = ResolucioFR.exercici(nivell);
+        return { text: textFraccions(ex), mates: true, solucio: solucioFraccions(ex) };
+      }
+      case "percentatges":
+        return { text: ResolucioPE.exercici(nivell).enunciat, mates: false };
+      case "sistemes-equacions": {
+        const p = ResolucioSE.exercici(nivell);
+        return { text: textSistema(p), mates: true, solucio: solucioSistema(p) };
+      }
+      default:
+        return null;
+    }
+  });
+}
+
+/** Whether a level test goes on after `preguntes` ({ encert, intents, ajuda }, in order): the page's own rule. */
+export function continua(r, preguntes) {
+  if (r.act === "equacions") return ProvaEQ.continua(preguntes);
+  if (r.act === "percentatges") return ProvaPE.continua(preguntes);
+  if (r.act === "sistemes-equacions") return ProvaSE.continua(preguntes);
+  if (r.act === "fraccions") return ProvaFR.continua((param(r, "tipus") || "suma").toLowerCase(), preguntes);
+  return true;
+}

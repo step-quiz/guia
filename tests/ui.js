@@ -166,8 +166,13 @@ module.exports = (async () => {
     recorre("js");
     for (const f of tots) {
       const src = fs.readFileSync(path.join(ROOT, f), "utf8");
-      for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g))
-        assert.ok(m[1].endsWith(`.js?v=${VERSIO}`), `${f}: ${m[1]} sense ?v=${VERSIO}`);
+      for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"']+)["']/g)) {
+        // step-quiz.net's generators (vendor/operacions/, js/simulacio/enunciats.js) are served «no-cache», never
+        // immutable, and import one another without ?v=: the same address here, or the browser loads them twice
+        if (path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])).startsWith("vendor/"))
+          assert.ok(!m[1].includes("?"), `${f}: ${m[1]} no ha de portar ?v= (vendor/ es demana sempre de nou)`);
+        else assert.ok(m[1].endsWith(`.js?v=${VERSIO}`), `${f}: ${m[1]} sense ?v=${VERSIO}`);
+      }
     }
   });
   // No import map (every import names its version itself, so a map would never match
@@ -192,6 +197,30 @@ module.exports = (async () => {
     assert.ok(an.includes(`js/analisi/pagina.js?v=${VERSIO}"`) && an.includes(`css/analitzador.css?v=${VERSIO}"`), "analitzador: ?v=");
   });
 
+  // simulació.html (the five Aran, for the teacher): its own tree of modules, every one preloaded, the version of now
+  // on its own and vendor/'s without it; the footer's version (js/simulacio/pagina.js writes it again)
+  check("simulació.html: els mòduls, la versió i el peu", () => {
+    const html = fs.readFileSync(path.join(ROOT, "simulació.html"), "utf8");
+    const tots = [];
+    const segueix = (f) => {
+      if (tots.includes(f)) return;
+      tots.push(f);
+      const src = fs.readFileSync(path.join(ROOT, f), "utf8");
+      for (const m of src.matchAll(/^\s*import\s[^;]*?from\s+["'](\.{1,2}\/[^"'?]+)/gms))
+        segueix(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
+    };
+    segueix("js/simulacio/pagina.js");
+    const pre = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
+    const esperat = tots.map((f) => (f.startsWith("vendor/") ? f : `${f}?v=${VERSIO}`));
+    assert.deepEqual(pre.slice().sort(), esperat.sort(), "simulació.html: modulepreload ≠ els mòduls de js/simulacio/pagina.js");
+    for (const [, f, v] of html.matchAll(/(?:src|href)="([^"]+)\?v=(\d+)"/g)) {
+      assert.strictEqual(+v, VERSIO, `simulació.html: ${f}?v=${v}`);
+      assert.ok(fs.existsSync(path.join(ROOT, f)), `simulació.html: ${f} no existeix`);
+    }
+    assert.ok(html.includes(`js/simulacio/pagina.js?v=${VERSIO}"></script>`), "simulació.html: el mòdul de la pàgina");
+    assert.ok(html.includes(`Versió ${VERSIO}<`), `simulació.html: el peu ha de dir «Versió ${VERSIO}»`);
+  });
+
   // Version 38 (audit S2): the Content-Security-Policy of _headers lets in only the site's own scripts and the inline
   // scripts of the pages by their hash; an inline handler (onclick=…) would be blocked, so none may exist.
   check("_headers: la CSP té el hash de cada script en línia; cap onclick=… a l'HTML", () => {
@@ -201,7 +230,7 @@ module.exports = (async () => {
     const scriptSrc = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("script-src ")) || "";
     assert.ok(scriptSrc.includes("'self'") && !scriptSrc.includes("unsafe-inline"), "script-src: 'self' i hashes, mai 'unsafe-inline'");
     for (const linia of cap.split("\n")) assert.ok(!/^\s+#/.test(linia), "un comentari dins d'un bloc de _headers: " + linia);
-    for (const f of ["index.html", "analitzador.html"]) {
+    for (const f of ["index.html", "analitzador.html", "simulació.html"]) {
       const html = fs.readFileSync(path.join(ROOT, f), "utf8");
       for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
         const h = `'sha256-${crypto.createHash("sha256").update(m[1], "utf8").digest("base64")}'`;

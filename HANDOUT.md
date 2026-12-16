@@ -6,14 +6,14 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 70 (2026-12-16)
+## 0. State — page version 72 (2026-12-16)
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
   Not yet announced to students: `BETA = true` in `js/versio.js` (the footer shows «Versió N»; false for the final
   version).
-- **Version 69** (`VERSIO` in `js/versio.js`): a topic is only data, three new topics, the course is not asked
-  (CHANGELOG v69). It needs operacions' ZIP of the same day (the new topics' activities and level tests), live first.
+- **Version 72** (`VERSIO` in `js/versio.js`): `simulació.html`, the five Aran live for the teacher (CHANGELOG v72).
+  Version 69 (a topic is only data, three new topics, the course not asked) needed operacions' ZIP of the same day.
 - **Topics** (`content/temes.json`; one season = one topic):
 
 | Topic (`id`) | Levels | Notes | Decisions |
@@ -36,7 +36,13 @@ is ground truth: where a document disagrees with it, fix the document.
 5. **Older open points:** a 4t ladder (2nd-degree equations) once step-quiz.net has them; cb (return protocol) and calc
    (worksheets), `TODO.md` §D; browser suites in automation; ESLint warnings; one clock (this computer's) for the day
    and for the school year, and `HORES_CONTINUA` = 4 h (to confirm); the known limitation of ARCHITECTURE §4.
-6. **Texts never put to David** (approve or change): `repasAra`; «Avui comencem amb una mica de {acompanyaNom}.»,
+6. **`simulació.html`** (version 72): its own texts (the page's, not Maryam's: the topic screen, the persona
+   labels `nom`/`descripcio` of `js/simulacio/persones.js`, the teacher's lines above each phone, the step-quiz.net
+   tab) were never put to David's sentence review. When operacions changes a generator, refresh the copies:
+   `node scripts/operacions.mjs ../operacions` (then a guia ZIP; `vendor/operacions/` is never edited by hand).
+   Known: `tools/aran/aran.mjs` (the audit's) still answers the weekly close with a 4th answer that no longer exists
+   (Aran-1/2 then fall on «Ho he trobat massa difícil»); `js/simulacio/aran.js` uses the end screen's button.
+7. **Texts never put to David** (approve or change): `repasAra`; «Avui comencem amb una mica de {acompanyaNom}.»,
    «Encara tenim temps: ara una mica de {acompanyaNom}.», tomorrow's «el primer capítol de la teva temporada»;
    `serieSerie`, `serieSimple`; `T.codiDiferent`, `T.memoriaTrencada`, `T.memoriaNova`, `T.senseCodi`,
    `T.retornIgnorat`, `T.exVictoria`; the analyser's two notices in `#estat`; `progres`, `progresEtiqueta`,
@@ -61,7 +67,9 @@ is ground truth: where a document disagrees with it, fix the document.
 | `prototip/` | The clickable mock, built: `python3 prototip/construeix.py` (needs Graphviz `dot`) after any dialog or topic change. |
 | `tests/` | `node tests/run-all.js`; browser walks in `tests/navegador/`. |
 | `scripts/` | `bump.mjs` (versions), `contracte.mjs` (the contract with the siblings), `germans.mjs` + `recu.mjs` (nightly check, workflow `germans.yml`). |
-| `tools/aran/` | The five simulated students of the audit «Maryam i els cinc Aran» (its README). |
+| `tools/aran/` | The five simulated students of the audit «Maryam i els cinc Aran» (its README); the personas live in `js/simulacio/persones.js`. |
+| `simulació.html`, `js/simulacio/`, `css/simulacio.css` | The teacher's simulation: the five Aran live on the real engine (ARCHITECTURE §13). |
+| `vendor/operacions/`, `scripts/operacions.mjs` | Verbatim copies of step-quiz.net's exercise generators (the simulation's statements) and the script that refreshes them. |
 | `docs/` | `temes/` (decision records), `percentatges/`, `FASE2-GENER.md` (the pilot), `arxiu/` (closed; the former handout and architecture). |
 
 Sibling repositories (`step-quiz/<name>` on GitHub; clone them beside this one): `operacions` (step-quiz.net: sets with step-by-step resolution;

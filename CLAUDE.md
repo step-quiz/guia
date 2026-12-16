@@ -77,6 +77,9 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   Never a dialog edit, never a topic's name in a dialog. `tests/temes.js` checks the data, `tests/temes-temporada.mjs`
   lives a whole season of each topic. A new rule of a topic is a new field: first in `tests/temes.js`, documented in
   the note, read by the engine for every topic.
+- **`simulació.html`** (the teacher's simulation of the five Aran, ARCHITECTURE §13) drives the real engine; it must
+  never write the student's storage. `vendor/operacions/` holds verbatim copies of step-quiz.net's generators: never
+  edit them, refresh them with `node scripts/operacions.mjs <operacions checkout>`.
 - **Decisions live in the repository** (David, V4, «sempre ho farem així»): every review artifact ends by updating the
   decision record of each topic it touched, `docs/temes/TOPIC-*.md`, in the same ZIP (method: `docs/temes/README.md`).
 

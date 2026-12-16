@@ -155,3 +155,7 @@ import("./germans.mjs").catch((e) => {
   console.error("✗ germans: " + (e && e.message));
   process.exit(1);
 });
+import("./simulacio.mjs").catch((e) => {
+  console.error("✗ simulació: " + (e && e.message));
+  process.exit(1);
+});

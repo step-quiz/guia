@@ -3,6 +3,38 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 72 (2026-12-16) — `simulació.html`: the five Aran, live, for the teacher
+
+David's request: a page where the teacher picks a topic and watches the five Aran (`tools/aran/`, «Maryam i els cinc
+Aran») live with the real Maryam, day after day, each exercise of step-quiz.net one by one. His decisions (dialog of
+2026-12-16): until each one finishes the **first season** (or the 18th of June); with **Sistemes**, the five already
+master Equacions up to level 4; each exercise with its **real statement** (step-quiz.net's generators, copied);
+**five columns** on the same day (one at a time on a phone).
+- `simulació.html` + `js/simulacio/pagina.js` + `css/simulacio.css`: the topic as post-its, then five phones; each
+  shows the very screen the student sees (`js/vistes.js` → `js/ui/screen.js`), the answer pressed marked; an activity
+  shows step-quiz.net's tab, each exercise with its statement, then how it went (attempts, seconds, the solution); the
+  level test stops where it stops. Above each phone, for the teacher only: season and chapter, the level Maryam
+  believes and the simulated student's real level, today's active minutes and questions. Controls: pause, step by
+  step, next day, to the end, speed ×1–×20; the days lived can be watched again (a chip per day, a dot per student).
+  `?tema=…&llavor=…` repeats a simulation. No storage, no inline script (the CSP).
+- `js/simulacio/aran.js`: one student walking the real engine as `js/app.js` does (prepara, vista, tria, obre,
+  retorn, rebutja, demanaRepte); every activity comes back through the return protocol (`escriu` → `llegeix` →
+  `accepta` → `tradueix`), as step-quiz.net sends it. Pure, seeded: the same seed, the same walk.
+- `js/simulacio/alumne.js`: the audit's student model, for every topic without a number per topic: level n of a topic
+  is the point `posicio` of the persona's curve L1..L6 (Equacions as before; Percentatges' 6 levels spread over
+  L1..L5; problems L6). On today's dialogs: «Necessito uns altres reptes» and «Vull fer una mica més» are the end
+  screen's buttons (`tools/aran/aran.mjs` still picks an answer 4 at the weekly close that no longer exists).
+- `js/simulacio/persones.js`: the personas, moved from `tools/aran/persones.mjs` (which now re-exports it), with
+  `nom`, `descripcio` and Aran-5's `reinicia` written out; the numbers are unchanged.
+- `js/simulacio/enunciats.js` + `vendor/operacions/` (28 modules, verbatim, operacions `c8f6d23`):
+  step-quiz.net's own generators with each activity's parameters; `scripts/operacions.mjs <operacions>` refreshes
+  the copies. repas and calc have no statement here. Fractions use the generator of their «Mira com es resol» (the
+  activity's is inside its page).
+- Tests: `tests/simulacio.mjs` (5 topics × 5 Aran × 2 seeds to the end, the same seed the same walk, every
+  step-quiz.net exercise with a statement, the copies as the script makes them); `tests/ui.js` checks
+  `simulació.html` (its modules preloaded, versions, CSP) and that imports into `vendor/` carry no `?v=`;
+  `scripts/bump.mjs` also bumps `simulació.html`.
+
 ## Two attempts, always (2026-12-16; content only, page version unchanged)
 
 Llenguatge algebraic opened by Maryam gave 4 attempts (its address had no `maxintents`). David: always two, for every

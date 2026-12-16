@@ -1,7 +1,7 @@
 /**
  * scripts/bump.mjs — a new version of the site in one command (audit v39 P3).
  *
- *   node scripts/bump.mjs              VERSIO N → N+1: every ?v=N in index.html, analitzador.html and js/ (imports
+ *   node scripts/bump.mjs              VERSIO N → N+1: every ?v=N in index.html, analitzador.html, simulació.html and js/ (imports
  *                                      included), the footer «Versió N», js/versio.js and tests/navegador/escenaris.py;
  *                                      then the fingerprints of tests/versions.json.
  *   node scripts/bump.mjs --empremtes  only the fingerprints, for the version under way (files changed after the bump,
@@ -24,7 +24,7 @@ const versio = +llegeix("js/versio.js").match(/export const VERSIO = (\d+);/)[1]
 let n = versio;
 if (!process.argv.includes("--empremtes")) {
   n = versio + 1;
-  const tots = ["index.html", "analitzador.html"];
+  const tots = ["index.html", "analitzador.html", "simulació.html"];
   const recorre = (d) => {
     for (const f of fs.readdirSync(path.join(ROOT, d), { withFileTypes: true })) {
       const r = `${d}/${f.name}`;

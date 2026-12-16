@@ -16,8 +16,8 @@
  * answer the activity goes on to the #r1 address (plan B). On the GitHub copy one origin, step-quiz.github.io, serves
  * every sibling, so either app is heard from it.
  */
-import { llegeix } from "./io/retorn.js?v=71";
-import { WEBS, MIRALL } from "./webs.js?v=71";
+import { llegeix } from "./io/retorn.js?v=72";
+import { WEBS, MIRALL } from "./webs.js?v=72";
 
 export const CLAU = "guia:pestanya";
 
