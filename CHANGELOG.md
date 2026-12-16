@@ -3,6 +3,13 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Two attempts, always (2026-12-16; content only, page version unchanged)
+
+Llenguatge algebraic opened by Maryam gave 4 attempts (its address had no `maxintents`). David: always two, for every
+topic now or to come. `content/resources.json`: `maxintents=2` on `op.llenguatge-algebraic`, its `.repas`,
+`op.enters`, `op.expressions.distributiva`; `tests/resources.js` refuses an operacions activity that returns without
+it; operacions forces 2 with `?guia=` (its ZIP of the same day, `js/config.js` `INTENTS_GUIA`). `CLAUDE.md` says the rule.
+
 ## Version 71 (2026-12-16) — only the version number
 
 Version 70 showed no post-its in Barcelona, on a computer and on a phone: Cloudflare served the old

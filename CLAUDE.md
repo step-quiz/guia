@@ -69,7 +69,9 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   a light-grey background, without moving anything (a 1–1.5 px `box-shadow` over the border).
 - **Sibling sites** are changed only behind `?guia=` (return protocol, `ARCHITECTURE.md` §7): without that parameter
   they must behave exactly as before. Every activity Maryam opens hides «Codi», «Mira com es resol» and «Sessió 1 de
-  1» (David, always: operacions `js/guia.js` + `css/shared.css`, its CLAUDE.md).
+  1» (David, always: operacions `js/guia.js` + `css/shared.css`, its CLAUDE.md). And **always two attempts a question** (David, «SEMPRE», every topic now or to come): every operacions
+  activity that returns has `maxintents=2` in `content/resources.json` (`tests/resources.js`), and operacions forces 2
+  with `?guia=` whatever the address says (`js/config.js` `INTENTS_GUIA`).
 - **Topics are only data** (David: 15–20 to come): a topic is its entry in `content/temes.json` (the schema is its
   `note`), its resources in `content/resources.json` (URLs checked in the sibling's code) and, if needed, new skills.
   Never a dialog edit, never a topic's name in a dialog. `tests/temes.js` checks the data, `tests/temes-temporada.mjs`

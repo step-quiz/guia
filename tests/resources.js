@@ -29,6 +29,9 @@ for (const r of R) {
   try { u = new URL(r.url); } catch { fail("url is not a valid address"); continue; }
   if (u.protocol !== "https:" || u.hostname !== HOST[r.app]) fail(`url must be on https://${HOST[r.app]}`);
   for (const k of ["guia", "tutor"]) if (u.searchParams.has(k)) fail(`the url must not carry ${k}= (launch adds guia=)`);
+  // Two attempts a question, always (David's decision, for every activity now or to come): operacions also forces it
+  // with ?guia= (its js/config.js), and the address says it too, so the activity never offers more.
+  if (r.app === "operacions" && r.returns && u.searchParams.get("maxintents") !== "2") fail("an operacions activity that returns needs maxintents=2");
   if (!Array.isArray(r.skills) || !r.skills.length) fail("needs at least one skill");
   for (const s of r.skills || []) if (!skills.has(s)) fail(`unknown skill ${s}`);
   if (!ROLES.has(r.role)) fail(`unknown role ${r.role}`);

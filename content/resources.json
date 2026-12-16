@@ -7,7 +7,7 @@
       "id": "op.llenguatge-algebraic",
       "minim": 3,
       "app": "operacions",
-      "url": "https://step-quiz.net/llenguatge-algebraic.html?totaloperations=5&totalsessions=1",
+      "url": "https://step-quiz.net/llenguatge-algebraic.html?totaloperations=5&totalsessions=1&maxintents=2",
       "act": "llenguatge-algebraic",
       "skills": [
         "alg.traduir"
@@ -23,7 +23,7 @@
       "id": "op.llenguatge-algebraic.repas",
       "minim": 3,
       "app": "operacions",
-      "url": "https://step-quiz.net/llenguatge-algebraic.html?totaloperations=3&totalsessions=1",
+      "url": "https://step-quiz.net/llenguatge-algebraic.html?totaloperations=3&totalsessions=1&maxintents=2",
       "act": "llenguatge-algebraic",
       "skills": [
         "alg.traduir"
@@ -107,7 +107,7 @@
       "id": "op.enters",
       "minim": 3,
       "app": "operacions",
-      "url": "https://step-quiz.net/enters.html?totaloperations=5&totalsessions=1",
+      "url": "https://step-quiz.net/enters.html?totaloperations=5&totalsessions=1&maxintents=2",
       "act": "enters",
       "skills": [
         "ent.suma-resta",
@@ -124,7 +124,7 @@
       "id": "op.expressions.distributiva",
       "minim": 3,
       "app": "operacions",
-      "url": "https://step-quiz.net/expressions-algebraiques.html?tipus=distributiva&nivell=2&totaloperations=5&totalsessions=1",
+      "url": "https://step-quiz.net/expressions-algebraiques.html?tipus=distributiva&nivell=2&totaloperations=5&totalsessions=1&maxintents=2",
       "act": "expressions-algebraiques",
       "skills": [
         "alg.parentesis"
