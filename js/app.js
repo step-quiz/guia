@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=70";
-import * as C from "./engine/conversation.js?v=70";
-import { creaStore } from "./io/store.js?v=70";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=70";
-import { token } from "./io/launch.js?v=70";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=70";
-import * as P from "./pestanyes.js?v=70";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=70";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=70";
-import { vistaHTML } from "./ui/screen.js?v=70";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=70";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=70";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=71";
+import * as C from "./engine/conversation.js?v=71";
+import { creaStore } from "./io/store.js?v=71";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=71";
+import { token } from "./io/launch.js?v=71";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=71";
+import * as P from "./pestanyes.js?v=71";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=71";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=71";
+import { vistaHTML } from "./ui/screen.js?v=71";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=71";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=71";
 import {
   LS,
   VOCABS,
@@ -39,15 +39,15 @@ import {
   pintaTema,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=70";
-import { pintaProgres } from "./ui/progres.js?v=70";
-import { imant, vigila } from "./ui/imant.js?v=70";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=70";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=70";
-import { festa } from "./ui/festa.js?v=70";
-import { T } from "./voice/templates.ca.js?v=70";
-import { omple } from "./voice/narrator.js?v=70";
-import { BETA, VERSIO } from "./versio.js?v=70";
+} from "./ui/menu.js?v=71";
+import { pintaProgres } from "./ui/progres.js?v=71";
+import { imant, vigila } from "./ui/imant.js?v=71";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=71";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=71";
+import { festa } from "./ui/festa.js?v=71";
+import { T } from "./voice/templates.ca.js?v=71";
+import { omple } from "./voice/narrator.js?v=71";
+import { BETA, VERSIO } from "./versio.js?v=71";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");

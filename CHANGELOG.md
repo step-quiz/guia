@@ -3,6 +3,15 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 71 (2026-12-16) — only the version number
+
+Version 70 showed no post-its in Barcelona, on a computer and on a phone: Cloudflare served the old
+`js/engine/conversation.js` under the new address `?v=70` (the options without `exemple`), while `screen.js` and
+`vistes.js` were new. Cloudflare Pages ignores the query string, and `_headers` lets `/js/*` be kept for a year, so a
+request for `?v=70` answered with the old file, probably while the deployment was still spreading, stayed in that
+city's cache. New addresses (`?v=71`) end it. If it happens again: Cloudflare → step-quiz.net → Caching → Purge
+Everything, or one more version.
+
 ## Version 70 (2026-12-16) — «Quin tema vols millorar?» as a cloud of post-its
 
 David's design, decided in «Maryam · El núvol de temes» (https://claude.ai/artifact/KGyDRY1a1baDFmUJKh8wKR, slug
