@@ -86,7 +86,7 @@ check("E2: una temporada nova no torna a fer la prova si les tandes ja han mostr
   assert.deepEqual([m.temporada.n, m.temporada.nivellInicial, T.nivellActual(m, eq)], [2, 3, 4]);
   // a new student still takes it
   let n = C.inicia(DS["primer-dia"], nouModel(), cx("2027-02-01"));
-  for (const i of [0, 0, 0, 0]) n = C.tria(DS["primer-dia"], n, i, cx("2027-02-01")); // the profile, «Equacions»
+  for (const i of [0, 0, 0]) n = C.tria(DS["primer-dia"], n, i, cx("2027-02-01")); // inici, the teacher, «Equacions»
   assert.equal(C.torn(DS["primer-dia"], R, n, temes).resource, eq.prova);
 });
 

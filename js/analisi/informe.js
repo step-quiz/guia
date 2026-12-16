@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=68";
-import { desplaca } from "../engine/dies.js?v=68";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=68";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=68";
-import { entre } from "../engine/dies.js?v=68";
-import { mateixAlumne } from "../engine/model.js?v=68";
+import { minutsSessio } from "../engine/temps.js?v=69";
+import { desplaca } from "../engine/dies.js?v=69";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=69";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=69";
+import { entre } from "../engine/dies.js?v=69";
+import { mateixAlumne } from "../engine/model.js?v=69";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -775,11 +775,15 @@ export const NOMS_ESTAT_TEMPORADA = {
   "canvi-tema": "tancada per canvi de tema",
 };
 
-/** The class summary as CSV («;» as separator, as a Catalan spreadsheet expects). */
+/**
+ * The class summary as CSV («;» as separator, as a Catalan spreadsheet expects). «Curs» only when some student's code
+ * says it: the first day does not ask the course (David's decision), and older codes may.
+ */
 export function resumCsv(files) {
+  const ambCurs = files.some(({ inf }) => inf.curs);
   const cap = [
     "Alumne",
-    "Curs",
+    ...(ambCurs ? ["Curs"] : []),
     "Sessions",
     "Dies",
     "Regularitat %",
@@ -809,7 +813,7 @@ export function resumCsv(files) {
     const t = inf.temporada || {};
     return [
       nom,
-      inf.curs,
+      ...(ambCurs ? [inf.curs] : []),
       inf.sessions,
       inf.dies,
       inf.regularitat.pct,

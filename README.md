@@ -5,10 +5,12 @@ A guide for students to all the Step Quiz resources for practising Mathematics (
 **Status:** the first day works end to end on [`index.html`](index.html), published at
 [guia.step-quiz.net](https://guia.step-quiz.net) (not yet announced to students).
 The sibling sites (step-quiz.net, repas) send their results back with «Torna a la Maryam»; for the others (the
-book, the calculator) the student says how each activity went. The design is in
-[`ARCHITECTURE.md`](ARCHITECTURE.md); the skill graph in [`content/skills.json`](content/skills.json); the first-day
-conversation in [`content/dialogs/primer-dia.json`](content/dialogs/primer-dia.json); a clickable mock for reviewing
-it in [`prototip/maqueta.html`](prototip/maqueta.html) (rebuild it with `python3 prototip/construeix.py`, which needs
+book, the calculator) the student says how each activity went. Maryam offers five topics, each only data in
+[`content/temes.json`](content/temes.json): Equacions, Percentatges, Sistemes d'equacions, Sumar i restar fraccions
+and Multiplicar i dividir fraccions. The design is in [`ARCHITECTURE.md`](ARCHITECTURE.md); the skill graph in
+[`content/skills.json`](content/skills.json); the conversations in [`content/dialogs/`](content/dialogs/) (the first
+day, the chapters, the visits after a topic); a clickable mock for reviewing them in
+[`prototip/maqueta.html`](prototip/maqueta.html) (rebuild it with `python3 prototip/construeix.py`, which needs
 Graphviz). AI briefing: [`HANDOUT.md`](HANDOUT.md).
 
 ## See it on your computer
@@ -34,7 +36,8 @@ node tests/run-all.js
 ```
 
 Checks the skill graph (unique ids, at least two checks per skill, existing prerequisites, no cycles), the error
-catalog, the screen (texts, views, versions), the resource catalog `content/resources.json` (one host per site, existing skills), every conversation in
+catalog, the screen (texts, views, versions), the resource catalog `content/resources.json` (one host per site, existing skills), the topics'
+data (`tests/temes.js`) and a whole season of every topic (`tests/temes-temporada.mjs`), every conversation in
 `content/dialogs/` (schema, every turn reachable, every path ends, skills and error
 codes exist, the conversation never leaves the prerequisites of its top skills) and the mock (its embedded copy of
 the conversation and its map are up to date) and the engine in `js/engine/` (pure; every path of the conversation

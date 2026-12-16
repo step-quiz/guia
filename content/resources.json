@@ -770,6 +770,372 @@
       "returns": false,
       "label": "La calculadora: dues rebaixes seguides · uns 10 minuts",
       "verified": "calc js/nucli/motor.js: fitxa.html?id=<id> opens one worksheet (the calculator model the student chose, or the default). calc returns nothing: Maryam asks «Ho has fet?» (David, C4). exercicis/eso/percentatges.js ll4a-2-17 «L'abric rebaixat»: −40 % and then −10 % are not −50 %. After step 6."
+    },
+    {
+      "id": "op.sistemes.substitucio",
+      "minim": 2,
+      "app": "operacions",
+      "act": "sistemes-equacions",
+      "url": "https://step-quiz.net/sistemes-equacions.html?metode=substitucio&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.sis.substitucio"
+      ],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "label": "Sistemes pel mètode de substitució · 3 sistemes · uns 10 minuts",
+      "verified": "js/sistemes-equacions/sistemes-equacions.js: ?metode= skips the menu (substitucio → repte 1; reduccio → repte 2); a mistake costs no attempt but 2 of the question's 10 points, the 5th gives the solution, and recordResult says 1 (no mistake), 2 (one), 3 (more) or 4 (solved by the page), which is what returns as `intents`: «well done» = one mistake at most. maxintents does not apply. Guia mode through game-core.js (js/guia.js). 3 systems a set: one system is 5–6 steps, so a set of 5 (about 15 minutes) would not fit in a 15-minute session (conversation noHiCap)."
+    },
+    {
+      "id": "op.sistemes.substitucio.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "sistemes-equacions",
+      "url": "https://step-quiz.net/sistemes-equacions.html?metode=substitucio&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.sis.substitucio"
+      ],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: sistemes pel mètode de substitució · 3 sistemes · uns 10 minuts",
+      "verified": "as op.sistemes.substitucio: the spaced review of a mastered level (3 questions, only a first attempt counts); `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.sistemes.reduccio",
+      "minim": 2,
+      "app": "operacions",
+      "act": "sistemes-equacions",
+      "url": "https://step-quiz.net/sistemes-equacions.html?metode=reduccio&tipus=multiplica&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.sis.reduccio"
+      ],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "label": "Sistemes pel mètode de reducció · 3 sistemes · uns 10 minuts",
+      "verified": "As op.sistemes.substitucio, with ?metode=reduccio&tipus=multiplica: in guia mode only (without guia= the parameter does nothing) every system is one where an equation is multiplied first (math-engine.js genRepte2(opIdx, { tipus: 'multiply' }); David's decision E3, «sempre reducció multiplicant»)."
+    },
+    {
+      "id": "op.sistemes.reduccio.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "sistemes-equacions",
+      "url": "https://step-quiz.net/sistemes-equacions.html?metode=reduccio&tipus=multiplica&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.sis.reduccio"
+      ],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: sistemes pel mètode de reducció · 3 sistemes · uns 10 minuts",
+      "verified": "as op.sistemes.reduccio: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.sistemes.prova",
+      "app": "operacions",
+      "act": "sistemes-equacions",
+      "url": "https://step-quiz.net/sistemes-equacions.html?prova=nivell&totaloperations=4&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.sis.substitucio",
+        "alg.sis.reduccio"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/sistemes-equacions/prova-nivell.js: ?prova=nivell, the level test of chapter 0: 2 levels (substitution; reduction multiplying an equation), PER_NIVELL = 2 systems each, 4 in all (David, S2), starts without the menu, stops at the first system not well done (one mistake at most, no «Mira com es resol», which the test does not show). Each question returns its `nivell`. With Maryam no points or session; the final screen shows no mark. temes.json provaEscala { passos: [1, 2], perPas: 2 }."
+    },
+    {
+      "id": "op.resolucio.sistemes1",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=sistemes-equacions&nivell=1",
+      "skills": [
+        "alg.sis.substitucio"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: sistemes-equacions, nivells 1–3 (1 substitution, 2 reduction with opposite coefficients, 3 reduction multiplying an equation); nivell=1. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.sistemes3",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=sistemes-equacions&nivell=3",
+      "skills": [
+        "alg.sis.reduccio"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: sistemes-equacions, nivells 1–3 (1 substitution, 2 reduction with opposite coefficients, 3 reduction multiplying an equation); nivell=3. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "repas.full5.sistemes",
+      "minim": 3,
+      "app": "repas",
+      "act": "full5.sistemes",
+      "url": "https://repas.step-quiz.net/full.html?full=5&bloc=sistemes",
+      "skills": [
+        "alg.sis.substitucio",
+        "alg.sis.reduccio"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "label": "Full de repàs: sistemes d'equacions · uns 12 minuts",
+      "verified": "Full 5 block sistemes (data/full5-sistemes.js): 27 items, none asking for a given method («Resol pel mètode més adequat» or like it; 2 «Comprova si el parell és solució»), some with parentheses and denominators: the review worksheet of the Sistemes season from level 2 (David, E5 and S3). repas cannot limit the number of questions."
+    },
+    {
+      "id": "op.mcd-mcm",
+      "minim": 2,
+      "app": "operacions",
+      "act": "mcd-mcm",
+      "url": "https://step-quiz.net/mcd-mcm.html?totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "div.mcd-mcm"
+      ],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 3,
+      "label": "Màxim comú divisor i mínim comú múltiple · 3 parelles · uns 10 minuts",
+      "verified": "js/mcd-mcm/mcd-mcm.js: no menu and no levels (the primes grow with the question: 2, 3, 5; also 7; also 11 and 13); each question asks the g.c.d. and then the l.c.m. of two numbers with their factor trees. Attempts: maxintents. Guia mode through game-core.js. The prerequisite of Sumar i restar fraccions level 3 (TOPIC-FRACCIONS E3)."
+    },
+    {
+      "id": "op.fraccions.suma1",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=suma&nivell=1&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.suma-mateix"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Sumes i restes de fraccions amb el mateix denominador · 5 operacions · uns 8 minuts",
+      "verified": "js/fraccions/fraccions.js: ?tipus=suma&nivell=N skips the menu (1 same denominator, 2 one denominator a multiple of the other, 3 any, with the l.c.m.; without nivell, 3) and ?tipus=producte (products and divisions, mixed). Attempts: maxintents (2: «well done» at the 1st or 2nd attempt). Guia mode through game-core.js (js/guia.js)."
+    },
+    {
+      "id": "op.fraccions.suma1.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=suma&nivell=1&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.suma-mateix"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: sumes i restes de fraccions amb el mateix denominador · 3 operacions · uns 4 minuts",
+      "verified": "as op.fraccions.suma1 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.fraccions.suma2",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=suma&nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.suma-multiple"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Sumes i restes de fraccions amb un denominador múltiple de l'altre · 5 operacions · uns 8 minuts",
+      "verified": "js/fraccions/fraccions.js: ?tipus=suma&nivell=N skips the menu (1 same denominator, 2 one denominator a multiple of the other, 3 any, with the l.c.m.; without nivell, 3) and ?tipus=producte (products and divisions, mixed). Attempts: maxintents (2: «well done» at the 1st or 2nd attempt). Guia mode through game-core.js (js/guia.js)."
+    },
+    {
+      "id": "op.fraccions.suma2.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=suma&nivell=2&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.suma-multiple"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: sumes i restes de fraccions amb un denominador múltiple de l'altre · 3 operacions · uns 4 minuts",
+      "verified": "as op.fraccions.suma2 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.fraccions.suma3",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=suma&nivell=3&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.comu-denominador"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Sumes i restes de fraccions amb denominadors diferents · 5 operacions · uns 8 minuts",
+      "verified": "js/fraccions/fraccions.js: ?tipus=suma&nivell=N skips the menu (1 same denominator, 2 one denominator a multiple of the other, 3 any, with the l.c.m.; without nivell, 3) and ?tipus=producte (products and divisions, mixed). Attempts: maxintents (2: «well done» at the 1st or 2nd attempt). Guia mode through game-core.js (js/guia.js)."
+    },
+    {
+      "id": "op.fraccions.suma3.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=suma&nivell=3&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.comu-denominador"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: sumes i restes de fraccions amb denominadors diferents · 3 operacions · uns 4 minuts",
+      "verified": "as op.fraccions.suma3 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.fraccions.producte",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=producte&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.mult-div"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Productes i divisions de fraccions · 5 operacions · uns 8 minuts",
+      "verified": "js/fraccions/fraccions.js: ?tipus=suma&nivell=N skips the menu (1 same denominator, 2 one denominator a multiple of the other, 3 any, with the l.c.m.; without nivell, 3) and ?tipus=producte (products and divisions, mixed). Attempts: maxintents (2: «well done» at the 1st or 2nd attempt). Guia mode through game-core.js (js/guia.js)."
+    },
+    {
+      "id": "op.fraccions.producte.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=producte&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.mult-div"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: productes i divisions de fraccions · 3 operacions · uns 4 minuts",
+      "verified": "as op.fraccions.producte with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.fraccions.suma.prova",
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?prova=nivell&tipus=suma&totaloperations=9&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.suma-mateix",
+        "fra.suma-multiple",
+        "fra.comu-denominador"
+      ],
+      "role": "measure",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/fraccions/prova-nivell.js: ?prova=nivell&tipus=suma, the level test of chapter 0 of «Sumar i restar fraccions»: 3 levels (same denominator; a multiple; any), 3 operations each, 9 in all (David, F4), stops at the first operation not well done (1st or 2nd attempt, no «Mira com es resol», which the test does not show). Each question returns its `nivell`. temes.json provaEscala { passos: [1, 2, 3], perPas: 3 }."
+    },
+    {
+      "id": "op.fraccions.producte.prova",
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?prova=nivell&tipus=producte&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.mult-div"
+      ],
+      "role": "measure",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/fraccions/prova-nivell.js: ?prova=nivell&tipus=producte, the level test of «Multiplicar i dividir fraccions»: one level, 3 operations (products and divisions), stops at the first not well done. Each question returns `nivell` 1. temes.json provaEscala { passos: [1], perPas: 3 }."
+    },
+    {
+      "id": "op.resolucio.fraccions1",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=fraccions&nivell=1",
+      "skills": [
+        "fra.suma-mateix"
+      ],
+      "role": "explain",
+      "minutes": 1,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · 1 minut",
+      "verified": "js/resolucio/activitats.js: fraccions, nivells 1–4 (1 same denominator, 2 a multiple, 3 different denominators, 4 product and division); nivell=1. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.fraccions2",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=fraccions&nivell=2",
+      "skills": [
+        "fra.suma-multiple"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: fraccions, nivells 1–4 (1 same denominator, 2 a multiple, 3 different denominators, 4 product and division); nivell=2. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.fraccions3",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=fraccions&nivell=3",
+      "skills": [
+        "fra.comu-denominador"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: fraccions, nivells 1–4 (1 same denominator, 2 a multiple, 3 different denominators, 4 product and division); nivell=3. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.fraccions4",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=fraccions&nivell=4",
+      "skills": [
+        "fra.mult-div"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: fraccions, nivells 1–4 (1 same denominator, 2 a multiple, 3 different denominators, 4 product and division); nivell=4. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
     }
   ]
 }

@@ -364,7 +364,7 @@ teacher's detailed CSV, from the codes pasted while the season was under way. **
 
 ```js
 { schema: 2,                             // 2 (2026-12-11): the series, §4.1; js/io/store.js migrates 1 → 2
-  profile: { curs: "3eso" | "4eso", calc: "si" | "cap" | null, itinerari: null | "A" | "B",   // itinerari: 4t only
+  profile: { curs: null | "3eso" | "4eso", calc: "si" | "cap" | null, itinerari: null | "A" | "B",   // curs: not asked since v69
              docent: null | "professor" | "professora" },   // C7, page version 49: who teaches the student
   vocab: "serie" | "simple",              // the words the student sees (§4.1)
   temporada: null | { n, tema, inici, zero, capitols, nivellInicial, nivellFinal, maxim, fets: [{ day, minuts, talls }] },
@@ -391,8 +391,17 @@ teacher's detailed CSV, from the codes pasted while the season was under way. **
 
 - Goal kinds: `examen` (topic + date: the planner concentrates on that topic and its prerequisites) and `obert`
   («el que em calgui»: discovered through conversations). No "recover a pending course" goal [D2].
-- `profile.curs` is required; `unitat` is optional and may be free text because most classes do not use the textbook
-  [D3].
+- `profile.curs` is not asked since page version 69 (below); `unitat` is optional and may be free text because most
+  classes do not use the textbook [D3].
+- **Not asked any more: `curs`** (David's decision C1 of 2026-12-16, page version 69: «deixa la funcionalitat
+  preparada per si alguna vegada vull recuperar-ho»). The answer decided nothing (every topic is of 3r and 4t) and the
+  teacher knows the course. Kept ready: `profile.curs` stays in the model (null for a new student; older students keep
+  theirs, and the rich code carries it), the topics' `cursos` still filter the offer when it is known
+  (`conversation.obert`), and the summary CSV shows «Curs» when a code says it. To bring it back: put the turn `curs`
+  of git (page version 68, `content/dialogs/primer-dia.json`: «Una pregunta, per començar: quin curs fas?», «3r
+  d'ESO» → `{ profile: { curs: "3eso" } }`, «4t d'ESO» → `"4eso"`, both → `docent`) back, point `inici`, `cursNou`
+  and `startNoSeason` to it, restore `docent`'s text («I a classe de Matemàtiques, tens un professor o una
+  professora?»), run `python3 prototip/construeix.py`, and walk it in `tests/primer-dia.mjs` and the browser suites.
 - **Not asked any more: `calc` and `itinerari`** (David's decision, technical audit of version 57, N6: nothing read
   them). The first day asked «Tens calculadora per fer els exercicis?» (`calc`: «Sí, en tinc» → `"si"`, «No en tinc» →
   `"cap"`) and, in 4t only, «Fas Matemàtiques A (aplicades) o Matemàtiques B (acadèmiques)?» (`itinerari`: `"A"` |
@@ -431,21 +440,28 @@ David's metaphor of a streaming series is the structure of the whole product:
   · Equacions · Capítol 4 de 9») and plain ones (objectiu, tema, sessió), in the menu's «Aparença» group; series
   words by default, Maryam never asks (David, chat of 2026-12-11). The «Esports» avatar's «TEMPORADA 2026-27»
   becomes «CURS 2026-27» (A1).
-- **Topics as data** (D1): `content/temes.json` gives each topic a ladder of levels over skills (level 0 = the
-  prerequisites). Three generic conversations (start of season, chapter, end of season) will replace the single
-  first-day dialog; a topic is offered only when every level has activities. «Equacions» and, since version 64, «Percentatges»; 4t uses the 3r
-  ladder until step-quiz.net has 2nd-degree equations.
-  **Since page version 51 the chapters name no topic** (David, 2026-12-13: the step before a second topic,
-  «Percentatges»): each topic gives its `paraules` (`tema` «equacions», `elTema` «les equacions», `aElTema` «a les
-  equacions», `deTema` «d'equacions», `unesQuantes` «unes quantes equacions», `unesComPrimerDia` «unes equacions com
-  les del primer dia», `alguna` «alguna equació», `provaTotes` «Les 10 equacions bé» since version 52), and `content/dialogs/capitol.json`
-  says `{tema}`, `{elTema}`… (`conversation.paraulesTema`; `torn(D, R, model, temes)` fills them from the season's
-  topic; tomorrow's plan is stored already filled; the mock buttons too, `js/app.js` `sim`). «Prefereixo tornar a
-  començar» restarts the season's own topic (`{ comenca: "@tema" }`). With Equacions every one of the 318 texts reads
-  exactly as in version 50 (checked once by rendering them). `tests/dialogs.js` refuses a chapter text that names a
-  topic or an unknown placeholder, and a topic without all its words. Still tied to Equacions: the first-day dialog
-  (`primer-dia.json`, its chapter 0 and the old diagnosis) and the level test (only step-quiz.net's equations send each
-  question's level).
+- **Topics as data** (D1; since page version 69 wholly, David's V2: 15–20 topics to come). A topic is its entry in
+  `content/temes.json` (the file's `note` is the schema), its resources in `content/resources.json` and, if needed,
+  skills in `content/skills.json`; no dialog names a topic, and adding one touches no code. The topics now:
+  «Equacions», «Percentatges», «Sistemes d'equacions», «Sumar i restar fraccions», «Multiplicar i dividir fraccions»
+  (decision records: `docs/temes/`). What makes it data:
+  - **its words** (`paraules`): every placeholder of the dialogs about the topic, `{tema}`, `{elTema}`, `{aElTema}`,
+    `{deTema}`, `{unesQuantes}`, `{unesComPrimerDia}`, `{alguna}`, `{provaTotes}` (a test-box label), `{provaIntro}`
+    (the first words of its level test) and the priority question's three (`conversation.PARAULES_TEMA`,
+    `paraulesTema`; `torn(D, R, model, temes)` fills them from the season's topic; tomorrow's plan is stored already
+    filled). `tests/dialogs.js` refuses a dialog that names a topic or an unknown placeholder;
+  - **its choice**: «Quin tema vols millorar?» (`primer-dia` `triaTema`) is a turn with `temes: { to }`, whose answers
+    are the topics, in the file's order (`conversation.opcions`: the topic's `titol`, on to `to`, starting its season);
+  - **its level test**: chapter 0 is the plan step `"prova"` (`primer-dia` `provaNivell`), which opens the season's
+    topic's `prova` (as the final test, pas `"final"`), read with the topic's `provaEscala` { passos, perPas }; the
+    sibling's test asks `perPas` questions of each level tested, each returning its `nivell`;
+  - **its rules**: optional fields read by the engine for every topic (`acompanya`, `consolida`, `pregunta`,
+    `prerequisit`, `requereix`, `repeteixDarrer`, `centesimes`, `calc`). A new rule is a new field, first in
+    `tests/temes.js`, then in the note.
+  `tests/temes.js` checks every topic's data (every field known; resources of the right kind; each level ≥ 1 with skills
+  of its own, since two levels sharing a skill would be mastered together; `repas` on every level but the last;
+  `provaEscala` = the sibling's totaloperations; `requereix` without circles), and `tests/temes-temporada.mjs` lives a
+  whole season of each topic from its data. 4t uses the 3r ladders until step-quiz.net has 2nd-degree equations.
 - **Measuring progress** (B1–B5): the level test is a ladder (≈ 2 questions per level, from low up, stops at the first
   level not passed) run inside step-quiz.net in one trip, with fresh but equivalent items (the seed). The starting
   level is never below what Maryam already knew (`nivellConegut`: the defence against a test done badly on purpose,
@@ -462,39 +478,20 @@ David's metaphor of a streaming series is the structure of the whole product:
   (C4: no). No migration of students' data needed (C5: nobody has used it yet). No exam dates, no season history
   screen and no season achievements (E1, E2: no).
 
-**The first day since page version 52** (review «Mates-PRO · Versió 52», https://claude.ai/artifact/5mbiANSVA1atwPfg2hGuon,
-slug `269eabce-9c92-4e43-a6d0-a198aab34721`; David's principle: «that Maryam gets to work ASAP with the student, so that
-she doesn't lose his/her attention and motivation»). `primer-dia.json` is chapter 0 only: the profile, the topic, the
-season's turn, then the level test (`actZero`, label «Situació actual», David's words «Et proposo unes quantes
-equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.», no number of equations; the
-node flag `sensAraNo` draws no «Ara no», since without the test the tutoring makes no sense: a student who leaves
-comes back to it, `startSeason`). The test is 2 equations a level, up to 10, opened with `maxintents=2` (P1; well done
-= 1st or 2nd attempt). After it, node `seguim`: «Gràcies! Ja sé per on començar. Continuem ara?» — «Sí, continuem»
-hands over to chapter 1's plan **in the same session** (the option's `dialeg: "capitol"`, to its `temps`, reached
-through the same `ves` as any turn, with the dialogs in `ctx.dialegs`; the new conversation starts with `avui.usats = 0` and `avui.desDe` = the activities already done, so the level test spends
-neither the chapter's minutes nor its sets: `tandesAvui` counts from `desDe`); «Ho deixem per avui» closes, with
-«el primer capítol de la teva temporada» for tomorrow. Both set the season to 6 sessions (S1); its length is changed in
-the menu (§12), never asked. Gone from the first day: the length question and its recommendation (`recomana` is still
-used by `{capitols}`), «Quant de temps…» before the test, «Què esteu fent ara a classe de matemàtiques?» and the old
-diagnosis («Quan veus una equació com 3x − 4 = x + 6…», z6 and the rest; level 5 at the test now gives zero 5, and
-the word problems come later, D3). The old dialog is kept as `tests/fixtures/primer-dia-v51.json` for the engine's
-whole-path walk (`tests/engine.js`); `tests/primer-dia.mjs` walks the new one (540 paths).
-
-**Version 53** (David, the same day): «Quin tema vols millorar?» has `saltaSiUna` (a turn with one answer only is not
-asked: `ves` takes it), the season's turn is gone (`startSeason` = `actZero`), and the end screen of the season's
-first day says what the series is (`serieSerie` «Ho farem com en una sèrie: avui ha començat la teva temporada {n}, de
-{de} capítols. Cada sessió serà un capítol.», `serieSimple`; js/app.js, by `temporada.zero.day`).
-
-**Version 54**: the level test's card has no label (neither `actZero` nor `op.equacions.prova` has one), and
-operacions shows the test opened by Maryam with only the equation and «Intents», ending in «Torna a la Maryam» at once.
-
-**Version 55**: no «Continuem ara?»: `seguim` keeps only «Sí, continuem» and has `saltaSiUna`, so the level test's
-result goes straight on to chapter 1 («Quanta estona…»); «Ho deixem per avui» is gone (David).
-
-**Version 57**: the first day is chapter 1 when its session counts (the zero day is no longer skipped by
-`registra`, `tancaSessio`, `capitolDe`); the end screen says «La sessió d'avui s'ha acabat, moltes gràcies!» and
-«Portes fetes n de m sessions» (`compteSimple`/`compteSerie` «episodis»); a further set depends on the minutes left
-(`quedenTandes`), not on a number of sets per minutes chosen.
+**The first day** (versions 52–57 and 69; David's principle: «that Maryam gets to work ASAP with the student, so that
+she doesn't lose his/her attention and motivation»). `primer-dia.json` is chapter 0 only: «Hola!», who teaches the
+student (`docent`; the course is not asked since version 69), the topic (`triaTema`; with one topic open it is taken
+by itself, `saltaSiUna`), then the topic's level test (`provaNivell`, the plan step `"prova"`, with no label and no
+number of questions; `sensAraNo`: no «Ara no», since without the test the tutoring makes no sense, and a student who
+leaves comes back to it, `startSeason`). The test is opened with `maxintents=2` (well done = 1st or 2nd attempt). Its
+result goes on at once, the same session, to chapter 1's plan (`seguim`, one answer and `saltaSiUna`, hands over with
+`dialeg: "capitol"` to its `temps`: «Quanta estona…»), with `avui.usats = 0` and `avui.desDe`, so the level test spends
+neither the chapter's minutes nor its sets (`tandesAvui` counts from `desDe`). The season has 6 sessions (S1); its
+length is changed in the menu (§12), never asked. The end screen of a season's first day says what the series is
+(`serieSerie`, `serieSimple`); the first day is chapter 1 when its session counts. A new school year (`cursNou`) asks
+who teaches the student again; a season just finished goes straight to the topic's choice (`startNoSeason`). The old
+first day (with the diagnosis) is kept as `tests/fixtures/primer-dia-v51.json` for the engine's whole-path walk
+(`tests/engine.js`); `tests/primer-dia.mjs` walks the current one.
 
 **What goes with the topic (D2, version 52).** A topic may give `acompanya`: a skill practised beside its ladder
 (Equacions: the algebraic language, `alg.traduir`, `op.llenguatge-algebraic`, its review `…repas`). At the start of
@@ -537,18 +534,18 @@ Optional fields of a topic in `content/temes.json`; a topic without them behaves
 
 **Choosing and changing topic (Percentatges block B, version 64; David's decisions E1, B1 of the audit «Maryam i els
 cinc Aran»).**
-- «Quin tema vols millorar?» (`primer-dia.json` `triaTema`, a `choose` node named by the dialog's `startTema`) has one
-  option per topic of `content/temes.json` (`tests/dialogs.js` checks it): an option is a topic's when its
-  `effects.temporada.comenca` names one. `conversation.visibles` shows a topic's option only while
-  `temaOfert(model, id, temes)`: the topic's `cursos` include `profile.curs`, the topic is not mastered
-  (`totDominat`), and, with no season under way, it is not the topic of the last season if that one closed as
-  `canvi-tema`. If that leaves no topic, every topic of the course is shown (and if still none, all). `torn` and `tria`
-  use the same filter (an option's index is its index among those shown), and `saltaSiUna` counts the options shown:
-  with one topic left it is taken by itself.
-- A topic's level test is its own node (Percentatges: `actZeroPct`, `op.pct.prova`, the approved text «Et proposo uns
-  quants problemes de percentatges…»). A node may say `perTema: { topic: node }` (`actZero`): `ves` and `inicia` go to
-  the season's topic's node instead (`conversation.delTema`), so `startSeason` (chapter 0 left halfway) and «Prefereixo
-  tornar a començar» (`reinici` → `actZero` of the first day) open the right test.
+- «Quin tema vols millorar?» (`primer-dia.json` `triaTema`, named by the dialog's `startTema`) has one answer per
+  topic of `content/temes.json` (`temes: { to }`, `conversation.opcions`). `conversation.visibles` shows a topic's
+  answer only while `temaOfert(model, id, temes)`: the topic is open to the student (`obert`: its `cursos` include
+  `profile.curs` when the course is known; what it `requereix` of another topic is reached, `temporada.nivellAssolit`),
+  it is not mastered (`totDominat`), and, with no season under way, it is not the topic of the last season if that one
+  closed as `canvi-tema`. If that leaves no topic, every topic open to the student is shown (and if still none, all).
+  `torn` and `tria` use the same filter (an answer's index is its index among those shown), and `saltaSiUna` counts
+  the answers shown: with one topic left it is taken by itself.
+- Every topic's level test is the same turn, `provaNivell` (the plan step `"prova"`), with the topic's own resource
+  (`prova`) and words (`paraules.provaIntro`): so `startSeason` (chapter 0 left halfway) and «Prefereixo tornar a
+  començar» (`reinici` → `provaNivell` of the first day) open the right test. `conversation.inicia` reaches its first
+  turn through `ves`, as any other turn.
 - A new season after a finished topic clears `model.acabat` (its maintenance visits stop; its levels stay mastered).
 - **«Canviar de tema»** (the menu, group «Dades»): shown only while `conversation.altreTema(model, temes)` (there is a
   topic, the season's or the finished one, and another topic is `temaOfert`). It asks first, on a screen of its own
@@ -705,7 +702,7 @@ is no evidence on the levels (until page version 46 a weak final test wiped the 
 level in temes.json). The turn `acabada` says «Ara ja resols {novetats}» (with nothing new, its `senseNovetats`: only
 effort, never a failure, B4; no level number ever, B1). When that session ends, its chapter is counted and the season
 goes to the history as `acabada` (with `novetats`; the teacher's figures: levels, gain, chapters, minutes). The next
-session confirms the profile and asks the topic (`primer-dia` `startNoSeason` → `curs`), and season n + 1 starts with
+session asks the topic (`primer-dia` `startNoSeason` → `triaTema`), and season n + 1 starts with
 its chapter 0.
 
 **The analyser since page version 34** (step 6; `js/analisi/informe.js`, `pagina.js`). For each student: the seasons

@@ -36,6 +36,8 @@
  *   repren(model, day)                     → model   after a stop the student goes on: the 14 days count again
  *   nivellActual(model, escala)            → n       the level a chapter works on: the first one not yet known
  *                                                    (above the starting level and every level mastered); > maxim: all
+ *   nivellAssolit(model, escala)           → n       the highest level of a topic Maryam knows the student reached, in
+ *                                                    any season (a topic's `requereix` asks it of another topic)
  *   planifica(model, pas, escala, R)       → plan | null   the activity of a step of the chapter's plan (David's
  *                                                    review «Pla del capítol»): { resource, nivell, skills,
  *                                                    label, minutes, returns }; null when that step has nothing to offer
@@ -62,12 +64,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=68";
-import { estat as estatDe } from "./mastery.js?v=68";
-import { entre } from "./dies.js?v=68";
+import { copia } from "./model.js?v=69";
+import { estat as estatDe } from "./mastery.js?v=69";
+import { entre } from "./dies.js?v=69";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=68";
-export { minutsSessio } from "./temps.js?v=68";
+export { cursEscolarDe } from "./dies.js?v=69";
+export { minutsSessio } from "./temps.js?v=69";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -297,6 +299,22 @@ export function nivellActual(model, escala) {
   return Math.max(nivellConegut(model, escala), nivellConegut(model, escala, nivellPartida(model.temporada))) + 1;
 }
 
+/**
+ * The highest level of topic `escala` that Maryam knows the student reached, whichever season it was in: its levels
+ * mastered by sets (from level 1), the start of a season of it (its level test, or the start «baixa» corrected) and
+ * the levels mastered above it, and the level a closed season of it reached at its end. 0 if none. A topic's
+ * `requereix` (content/temes.json: Sistemes once the equations with parentheses, Equacions level 4) asks it.
+ */
+export function nivellAssolit(model, escala) {
+  if (!escala) return 0;
+  const nivells = [nivellConegut(model, escala)];
+  const t = model.temporada;
+  if (t && t.tema === escala.id && t.zero) nivells.push(nivellConegut(model, escala, nivellPartida(t)));
+  for (const h of model.historial || [])
+    if (h.tema === escala.id) nivells.push(nivellPartida(h), Number.isInteger(h.nivellFinal) ? h.nivellFinal : 0);
+  return Math.max(...nivells);
+}
+
 /** Whether a resource was done in this season (since its first day), today included. */
 function fet(model, resource) {
   const des = (model.temporada && model.temporada.inici) || "";
@@ -375,6 +393,8 @@ const darrera = (model, s) => {
  *   practica   a set of the level
  *   seguent    a set of the next level (after a set that went well)
  *   consolida  the topic's review worksheet, once a season, from level `desDe` on, in sessions of `minuts`
+ *   prova      the level test of the topic (`prova`) at chapter 0, before any chapter: where the season starts
+ *              (content/dialogs/primer-dia.json; no skills: it measures the level, `zero`)
  *   final      the level test of the topic (`prova`) in the season's last chapter, or once every level is mastered:
  *              the end of the season (step 5)
  *   desvia     a set of the prerequisite while a detour is under way (desviacio)
@@ -440,6 +460,8 @@ const PASSOS = {
     t.prioritat && t.prioritat.r === "acompanya" ? acompanyant(model, escala, tanda, pla) : null,
   acompanyaDespres: ({ model, t, escala, tanda, pla }) =>
     !t.prioritat || t.prioritat.r !== "acompanya" ? acompanyant(model, escala, tanda, pla) : null,
+  // chapter 0: the topic's level test, its starting level (no skills: it measures, as the final test does)
+  prova: ({ escala, pla }) => (escala.prova ? pla(escala.prova, 0, []) : null),
   // the season's last chapter, or every level already mastered: the level test again, once
   final: ({ model, t, escala, n, pla }) => {
     const c = capitolDe(t, (model.avui && model.avui.day) || t.inici);

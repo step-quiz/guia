@@ -3,6 +3,48 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 69 (2026-12-16) — a topic is only data; three new topics; no course question
+
+David's review «Maryam · Valoració, Fraccions i Sistemes» (https://claude.ai/artifact/1bwajuNcdJSGAz34egaM3b, slug
+`04e0ece4-5ca7-4617-a6d5-98e75c85a2de`; 15 points, all answered). Decision records: `docs/temes/`. Goes with
+`OPERACIONS-temes.zip`, which must be live first (the topics' activities).
+- **V2, topics as data** (David: «absolutament prioritària», 15–20 topics to come). No dialog names a topic any more:
+  - «Quin tema vols millorar?» (`primer-dia` `triaTema`) has `temes: { to }`: one answer per topic of
+    `content/temes.json`, in its order (`conversation.opcions`; `visibles`, `torn`, `tria` use it).
+  - Chapter 0's level test is a plan step, pas `"prova"` (`primer-dia` `provaNivell`, `temporada.planifica`), as the
+    final test (pas `"final"`): the season's topic's `prova`. Its first words are the topic's `paraules.provaIntro`
+    (the approved texts of the old nodes, verbatim). `actZero`, `actZeroPct` and `perTema` are gone; «Prefereixo
+    tornar a començar» goes to `provaNivell`. Both level tests are never «at random» sets (`PASSOS_PROVA`).
+  - `conversation.inicia` reaches its first turn through `ves`, as any other turn (a plan step, a `cal`, `siJaSap`,
+    `saltaSiUna`); `sessioNova` is the new session, also for «Canviar de tema».
+  - Every topic gives `provaEscala` (Equacions `{ passos: [1–5], perPas: 3 }`; its `provaTotes` box label said 10, it
+    is 15). The test box (#prova) of a level test has one button per level the topic's test can reach
+    (`vistes.caixaProva`).
+  - The mock embeds `content/temes.json` (topic answers, the test step, `{provaIntro}`); `prototip/mapa.py` too.
+- **V3, the topics' data checked:** `tests/temes.js` (every field known, every resource of the right kind, levels with
+  skills of their own, `repas` on every level but the last, `provaEscala` = the sibling's totaloperations,
+  `requereix` without circles); `tests/temes-temporada.mjs` lives a whole season of every topic from its data (all
+  right to «tema acabat»; all wrong, 30 visits). `tests/dialogs.js`: no dialog names a topic.
+- **Topics:** «Sistemes d'equacions» (`sistemes`, `docs/temes/TOPIC-SISTEMES.md`), «Sumar i restar fraccions»
+  (`fraccions-suma`) and «Multiplicar i dividir fraccions» (`fraccions-producte`, option B: two independent topics,
+  `docs/temes/TOPIC-FRACCIONS.md`); 23 resources; skill `fra.suma-multiple` (levels 2 and 3 of the sums had one skill
+  and would have been mastered together). Equacions level 5's prerequisite: `op.fraccions.suma3` (T3).
+- **`requereix: { tema, nivell }`** (S1): Sistemes only once Equacions level 4 is reached
+  (`temporada.nivellAssolit`: mastered by sets, placed by a level test, or reached in a closed season); in
+  `conversation.temaOfert` and in the fallback of `visibles`.
+- **C1, the course is not asked** (David: «deixa la funcionalitat preparada»): turn `curs` gone; «Hola!» → who teaches
+  the student (its text now opens «Una pregunta, per començar: …», to David's review); after a finished season,
+  straight to the topic's choice; a new school year asks who teaches again. `profile.curs` stays in the model (null for
+  a new student), and the topics' `cursos` filter it when known; the summary CSV has «Curs» only when a code says it.
+  How to bring the question back: ARCHITECTURE §4 «Not asked any more».
+- **Tests:** the walks of `tests/primer-dia.mjs`, `canvi-tema.mjs` (the gate, every topic's test), `vistes.mjs` (the
+  box), `capitols.mjs` (a stalled level 5 goes to the fraction sums), `acabat.mjs`, `retorn.js`, `io.js`,
+  `informe.mjs`; the browser walks `tests/navegador/escenaris.py`, `paraules.py`; `tools/aran`.
+- **New texts** (the three topics, the first question, the cards of the new activities): to David's review, sentence
+  by sentence, in «Maryam · Textos nous de la versió 69», https://claude.ai/artifact/94xrPqEewNPq7oPmqGtcs2, slug `4156c2a7-a24e-4cb7-a432-892c778ae329` (db `textos/<id>` = `{original, nou, quan}`, only the changed ones).
+- **Docs:** `docs/temes/` (V4: a decision record per topic, updated at the end of every review), `CLAUDE.md`
+  (the method; topics as data; Maryam's activities), the notes of `content/temes.json` and `content/skills.json`.
+
 ## Version 68 (2026-12-15) — the analyser counts the «Ara no»
 
 David's decision (after the review on student choices: a «no» that postpones is fine, the teacher should see it).

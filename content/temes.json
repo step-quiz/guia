@@ -1,5 +1,5 @@
 {
-  "note": "Topics (seasons) Maryam offers: each one is a ladder of levels over skills of content/skills.json (ARCHITECTURE.md §4.1; David, 2026-12-11, B1). Levels are internal: the teacher sees them, the student only sees relative signs of improvement. Level 0 = the prerequisites. A topic is offered to a course only if every level has activities (D1). 4t uses the 3r ladder until step-quiz.net has 2nd-degree equations. Each level ≥ 1 names its activities for the chapters' plan (page version 32, David 2026-12-12): `practica` (a set of questions that returns) and, if there is one, `resolucio` («Mira com es resol», step-quiz.net/resolucio.html, no return). `consolida`: a review worksheet once level `desDe` is reached, in sessions of `minuts` or more, once a season. Step 5 (page version 33): each level's `nom` is how the student hears it at the end of a season («Ara ja resols …»); the topic's `prova` is its level test, at chapter 0 and in the last chapter. Pedagogy track, page version 48 (David 2026-12-13; PEDAGOGY-TRACK.md step 2): a level's `prerequisit` is the activity of a skill below it (content/skills.json) that Maryam checks when the level stalls (TANDES_FLUIXES sets below 80 % in a row) and practises for a few days if it goes badly (js/engine/temporada.js); `prerequisits` gives each of those activities the words the student hears ({prerequisit} in content/dialogs/capitol.json). Level 5 has none yet: fractions and the l.c.m. have no verified activity. Same version (step 4): a level's `repas` is a short set of it (3 equations) for the spaced review of a mastered level at the end of a chapter (ARCHITECTURE §5.2); level 6 (a repas worksheet) has none yet. Page version 51: a topic's `paraules` are the words the chapters' texts say about it ({tema}, {elTema}, {aElTema}, {deTema}, {unesQuantes}, {unesComPrimerDia}, {alguna}, {provaTotes} in content/dialogs/capitol.json; conversation.paraulesTema), so the chapters serve any topic; every topic must give them all (tests/dialogs.js). Page version 52 (David, 2026-12-14): `acompanya` is a skill worked beside the ladder in the same season (the algebraic language with the equations: D2; which one goes first, the student's priority, asked now and then); a level with `pregunta` is started only after Maryam asks it (D3: the problems), and «Encara no» keeps the student on the level below for 3 chapters; paraules prioritatPregunta, prioritatTema, prioritatAltre say the priority question.",
+  "note": "The topics Maryam offers (one season = one topic; ARCHITECTURE.md §4.1). A topic is only data: the dialogs name none, «Quin tema vols millorar?» lists them in this order, and tests/temes.js checks every field below, tests/temes-temporada.mjs lives a whole season of each. To add one: its entry here, its resources in content/resources.json (URLs checked in the sibling's code), new skills in content/skills.json if needed, and the student's texts to David's sentence review. Fields: `id` (kept once used: models and codes name it); `titol` (the student's choice, the header); `paraules` (its words in the dialogs' texts, conversation.PARAULES_TEMA: `provaIntro` is the level test's first words, `provaTotes` a test-box label); `cursos` (offered only to them once the course is known; the first day no longer asks it, David's C1); `requereix` {tema, nivell} (offered only once that topic is reached that far, temporada.nivellAssolit); `nivells`: 0 = the prerequisites (skills only), then each step with `nom` («Ara ja resols …»), `skills` (its own: never another level's), `practica` (a set that returns), `resolucio` («Mira com es resol», no return), `prerequisit` (checked when the level stalls, with its words in `prerequisits`), `repas` (its spaced review; every level but the last), `pregunta` (started only after the student's yes), `calc` (a calc worksheet once mastered); `acompanya` (a skill worked beside the ladder, D2); `consolida` {recurs, desDe, minuts} (a review worksheet once a season); `prova` (the level test, chapter 0 and the season's last chapter) and `provaEscala` {passos, perPas} (the levels it tests and the questions of each, = the sibling's totaloperations); `repeteixDarrer`, `centesimes` (Percentatges' own rules, ARCHITECTURE §4.1). David's decisions behind each topic: docs/temes/.",
   "temes": [
     {
       "id": "equacions",
@@ -12,7 +12,8 @@
         "unesQuantes": "unes quantes equacions",
         "unesComPrimerDia": "unes equacions com les del primer dia",
         "alguna": "alguna equació",
-        "provaTotes": "Les 10 equacions bé",
+        "provaTotes": "Les 15 equacions bé",
+        "provaIntro": "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més: resoldre equacions o llenguatge algebraic?",
         "prioritatTema": "Resoldre equacions",
         "prioritatAltre": "Llenguatge algebraic"
@@ -83,6 +84,7 @@
           ],
           "practica": "op.equacions.n4",
           "resolucio": "op.resolucio.equacions4",
+          "prerequisit": "op.fraccions.suma3",
           "repas": "op.equacions.n4.repas"
         },
         {
@@ -111,10 +113,21 @@
         "minuts": 30
       },
       "prova": "op.equacions.prova",
+      "provaEscala": {
+        "passos": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "perPas": 3
+      },
       "prerequisits": {
         "op.enters": "les operacions amb nombres negatius",
         "op.expressions.distributiva": "com es treuen els parèntesis",
-        "op.llenguatge-algebraic": "com es passa una frase a l'àlgebra"
+        "op.llenguatge-algebraic": "com es passa una frase a l'àlgebra",
+        "op.fraccions.suma3": "com se sumen fraccions amb denominadors diferents"
       }
     },
     {
@@ -129,6 +142,7 @@
         "unesComPrimerDia": "uns problemes com els del primer dia",
         "alguna": "algun problema de percentatges",
         "provaTotes": "Els 4 problemes bé",
+        "provaIntro": "Et proposo uns quants problemes de percentatges. Si n'hi ha un que no saps fer, prem «Aquest no el sé». Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més?",
         "prioritatTema": "Percentatges",
         "prioritatAltre": "Una altra cosa"
@@ -249,6 +263,215 @@
         "op.fdp.b1": "com es passa una fracció a percentatge",
         "op.equacions.un-pas": "les equacions d'un pas"
       }
+    },
+    {
+      "id": "sistemes",
+      "titol": "Sistemes d'equacions",
+      "paraules": {
+        "tema": "sistemes",
+        "elTema": "els sistemes d'equacions",
+        "aElTema": "als sistemes d'equacions",
+        "deTema": "de sistemes",
+        "unesQuantes": "uns quants sistemes",
+        "unesComPrimerDia": "uns sistemes com els del primer dia",
+        "alguna": "algun sistema",
+        "provaTotes": "Els 4 sistemes bé",
+        "provaIntro": "Et proposo uns quants sistemes. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "prioritatPregunta": "Aquests dies, què vols treballar més?",
+        "prioritatTema": "Sistemes d'equacions",
+        "prioritatAltre": "Una altra cosa"
+      },
+      "cursos": [
+        "3eso",
+        "4eso"
+      ],
+      "requereix": {
+        "tema": "equacions",
+        "nivell": 4
+      },
+      "nivells": [
+        {
+          "n": 0,
+          "skills": [
+            "alg.eq1.dos-membres",
+            "alg.eq1.parentesis",
+            "alg.reduir"
+          ]
+        },
+        {
+          "n": 1,
+          "nom": "sistemes pel mètode de substitució",
+          "skills": [
+            "alg.sis.substitucio"
+          ],
+          "practica": "op.sistemes.substitucio",
+          "resolucio": "op.resolucio.sistemes1",
+          "prerequisit": "op.equacions.n3",
+          "repas": "op.sistemes.substitucio.repas"
+        },
+        {
+          "n": 2,
+          "nom": "sistemes pel mètode de reducció",
+          "skills": [
+            "alg.sis.reduccio"
+          ],
+          "practica": "op.sistemes.reduccio",
+          "resolucio": "op.resolucio.sistemes3",
+          "prerequisit": "op.enters",
+          "repas": "op.sistemes.reduccio.repas"
+        },
+        {
+          "n": 3,
+          "nom": "problemes perquè saps plantejar un sistema a partir d'un enunciat",
+          "skills": [
+            "alg.sis.problemes"
+          ],
+          "practica": "repas.full5.problemes",
+          "prerequisit": "op.llenguatge-algebraic",
+          "pregunta": "Ja resols sistemes pel mètode de reducció. Vols que fem problemes amb sistemes?"
+        }
+      ],
+      "consolida": {
+        "recurs": "repas.full5.sistemes",
+        "desDe": 2,
+        "minuts": 30
+      },
+      "prova": "op.sistemes.prova",
+      "provaEscala": {
+        "passos": [
+          1,
+          2
+        ],
+        "perPas": 2
+      },
+      "prerequisits": {
+        "op.equacions.n3": "les equacions amb parèntesis",
+        "op.enters": "les operacions amb nombres negatius",
+        "op.llenguatge-algebraic": "com es passa una frase a l'àlgebra"
+      }
+    },
+    {
+      "id": "fraccions-suma",
+      "titol": "Sumar i restar fraccions",
+      "paraules": {
+        "tema": "sumes i restes de fraccions",
+        "elTema": "les sumes i restes de fraccions",
+        "aElTema": "a les sumes i restes de fraccions",
+        "deTema": "de sumes i restes de fraccions",
+        "unesQuantes": "unes quantes sumes i restes de fraccions",
+        "unesComPrimerDia": "unes operacions com les del primer dia",
+        "alguna": "alguna operació amb fraccions",
+        "provaTotes": "Les 9 operacions bé",
+        "provaIntro": "Et proposo unes quantes sumes i restes de fraccions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "prioritatPregunta": "Aquests dies, què vols treballar més?",
+        "prioritatTema": "Sumar i restar fraccions",
+        "prioritatAltre": "Una altra cosa"
+      },
+      "cursos": [
+        "3eso",
+        "4eso"
+      ],
+      "nivells": [
+        {
+          "n": 0,
+          "skills": [
+            "fra.concepte",
+            "fra.equivalents"
+          ]
+        },
+        {
+          "n": 1,
+          "nom": "sumes i restes de fraccions amb el mateix denominador",
+          "skills": [
+            "fra.suma-mateix"
+          ],
+          "practica": "op.fraccions.suma1",
+          "resolucio": "op.resolucio.fraccions1",
+          "repas": "op.fraccions.suma1.repas"
+        },
+        {
+          "n": 2,
+          "nom": "sumes i restes de fraccions quan un denominador és múltiple de l'altre",
+          "skills": [
+            "fra.suma-multiple"
+          ],
+          "practica": "op.fraccions.suma2",
+          "resolucio": "op.resolucio.fraccions2",
+          "repas": "op.fraccions.suma2.repas"
+        },
+        {
+          "n": 3,
+          "nom": "sumes i restes de fraccions amb denominadors diferents",
+          "skills": [
+            "fra.comu-denominador"
+          ],
+          "practica": "op.fraccions.suma3",
+          "resolucio": "op.resolucio.fraccions3",
+          "prerequisit": "op.mcd-mcm",
+          "repas": "op.fraccions.suma3.repas"
+        }
+      ],
+      "prova": "op.fraccions.suma.prova",
+      "provaEscala": {
+        "passos": [
+          1,
+          2,
+          3
+        ],
+        "perPas": 3
+      },
+      "prerequisits": {
+        "op.mcd-mcm": "com es calcula el mínim comú múltiple"
+      }
+    },
+    {
+      "id": "fraccions-producte",
+      "titol": "Multiplicar i dividir fraccions",
+      "paraules": {
+        "tema": "productes i divisions de fraccions",
+        "elTema": "els productes i les divisions de fraccions",
+        "aElTema": "als productes i les divisions de fraccions",
+        "deTema": "de productes i divisions de fraccions",
+        "unesQuantes": "uns quants productes i divisions de fraccions",
+        "unesComPrimerDia": "unes operacions com les del primer dia",
+        "alguna": "alguna operació amb fraccions",
+        "provaTotes": "Les 3 operacions bé",
+        "provaIntro": "Et proposo uns quants productes i divisions de fraccions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "prioritatPregunta": "Aquests dies, què vols treballar més?",
+        "prioritatTema": "Multiplicar i dividir fraccions",
+        "prioritatAltre": "Una altra cosa"
+      },
+      "cursos": [
+        "3eso",
+        "4eso"
+      ],
+      "nivells": [
+        {
+          "n": 0,
+          "skills": [
+            "fra.concepte",
+            "fra.equivalents"
+          ]
+        },
+        {
+          "n": 1,
+          "nom": "productes i divisions de fraccions",
+          "skills": [
+            "fra.mult-div"
+          ],
+          "practica": "op.fraccions.producte",
+          "resolucio": "op.resolucio.fraccions4",
+          "repas": "op.fraccions.producte.repas"
+        }
+      ],
+      "prova": "op.fraccions.producte.prova",
+      "provaEscala": {
+        "passos": [
+          1
+        ],
+        "perPas": 3
+      },
+      "prerequisits": {}
     }
   ]
 }

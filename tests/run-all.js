@@ -85,6 +85,7 @@ console.log(`Tot correcte: ${skills.length} destreses, graf sense cicles, els ${
     );
 }
 require("./resources.js");
+require("./temes.js");
 require("./dialogs.js");
 require("./maqueta.js");
 require("./engine.js");
@@ -136,6 +137,10 @@ import("./percentatges.mjs").catch((e) => {
 });
 import("./canvi-tema.mjs").catch((e) => {
   console.error("✗ canvi de tema: " + (e && e.message));
+  process.exit(1);
+});
+import("./temes-temporada.mjs").catch((e) => {
+  console.error("✗ temporades de cada tema: " + (e && e.message));
   process.exit(1);
 });
 import("./vistes.mjs").catch((e) => {

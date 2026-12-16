@@ -1,0 +1,56 @@
+# Topic «Sistemes d'equacions» (`sistemes`) — decision record
+
+Audience: a cold-start Claude. David talks Catalan; all student-facing text is Catalan. Method: [`README.md`](README.md).
+
+**State:** built in page version 69 (guia) with operacions' ZIP of 2026-12-16 (CHANGELOG v69). Offered from page version 69 on, so operacions' ZIP must be live first (D1: every
+level has a verified activity). Student texts to be reviewed by David, sentence by sentence, in
+«Maryam · Textos nous de la versió 69», https://claude.ai/artifact/94xrPqEewNPq7oPmqGtcs2, slug `4156c2a7-a24e-4cb7-a432-892c778ae329`
+(db `textos/<id>` = `{original, nou, quan}` written by David, only the changed ones; `comentaris/<group>`;
+`replica/<id>` = Claude's answer). The code is ground truth.
+
+**Sources.** Review «Maryam · Tema Sistemes d'equacions» (https://claude.ai/artifact/WtDsnsKyLbcJVUsjKjMtVA, slug
+`f1ffe36a-84dd-4752-bb35-4aa990529c0d`) and review «Maryam · Valoració, Fraccions i Sistemes»
+(https://claude.ai/artifact/1bwajuNcdJSGAz34egaM3b, slug `04e0ece4-5ca7-4617-a6d5-98e75c85a2de`). In both, db
+`respostes/<id>` = David's `{decisio, comentari, quan}`, `replica/<id>` = Claude's `{text}`.
+
+## 1. Decisions
+
+| Id | Decision |
+|---|---|
+| E1 | Level 0 = `alg.eq1.dos-membres`, `alg.eq1.parentesis`, `alg.reduir`. |
+| E2 | Level 1 = substitution. |
+| E3 | One reduction level only, **always multiplying an equation first** («sempre reducció multiplicant»); no level with opposite coefficients. |
+| E4 | Equalisation (`igualacio`) is out of the ladder. |
+| E5 | `repas.full5.sistemes` is **only the `consolida`** (systems with parentheses and denominators are no level). |
+| E6 | Last level = word problems, `repas.full5.problemes`, after the student's yes (`pregunta`), prerequisite `op.llenguatge-algebraic`. |
+| T1 | `cursos: ["3eso","4eso"]`; offered only once Equacions level 4 is reached. |
+| T2 | No `acompanya`. |
+| T3 | The `paraules` of the handoff, verbatim (`prioritat*` copy Percentatges: never said, since there is no `acompanya`). |
+| A1 | `sistemes-equacions.html?metode=reduccio&tipus=multiplica`, guia mode only. |
+| A2 | `sistemes-equacions.html?prova=nivell`. |
+| A3 | Verify the return protocol; add the resources. |
+| A4 | `alg.sis.solucio` / `alg.sis.grafic` activities: later. |
+| S1 | The gate of T1 as data: `requereix: { tema: "equacions", nivell: 4 }`, read by `conversation.temaOfert` through `temporada.nivellAssolit` («reached» = known by sets, placed there by a level test, or reached in a closed season). |
+| S2 | Level test: **2 systems a level, 4 in all** (a system is 5–6 steps); `provaEscala: { passos: [1, 2], perPas: 2 }`. |
+| S3 | `repas.full5.sistemes` whole: none of its 27 items asks for a given method. |
+| S4 | `repas.full5.problemes` is shared with Equacions level 6: accepted for now; later, ask `repas` for a systems-only block. |
+| M1 | Every activity Maryam opens hides «Codi», «Mira com es resol» and «Sessió 1 de 1» (operacions, all pages; David: «Ho voldré SEMPRE»). |
+
+## 2. What was built
+
+- **guia** `content/temes.json` entry `sistemes`: levels 1 substitution (`op.sistemes.substitucio`, «Mira com es
+  resol» `op.resolucio.sistemes1`, prerequisite `op.equacions.n3`), 2 reduction multiplying (`op.sistemes.reduccio`,
+  `op.resolucio.sistemes3`, prerequisite `op.enters`), 3 problems (`repas.full5.problemes`, `pregunta`); `consolida`
+  `repas.full5.sistemes` from level 2 in sessions of 30 minutes; `prova` `op.sistemes.prova`. Resources in
+  `content/resources.json` (each with `verified`).
+- **Sets of 3 systems, about 10 minutes** (not 5 as the handoff suggested): a set of 5 (about 15 minutes) would never
+  fit in a 15-minute session (`conversation.noHiCap`). Reviews are 3 systems too (3 of 3 / 2 of 3 / ≤ 1: §5.2).
+- **operacions** `js/sistemes-equacions/prova-nivell.js` (pure), `sistemes-equacions.js` (`PROVA`, `NOMES_MULTIPLICA`),
+  `math-engine.js` (`genRepte2(opIdx, { tipus })`); tests `tests/sistemes-guia.test.js`. In this activity a mistake
+  costs no attempt: «well done» = one mistake at most (`recordResult` code 1 or 2).
+
+## 3. Later
+
+- A4 (check a pair; the graph and the special systems) when operacions has activities that return.
+- A systems-only problems block in `repas` (S4).
+- Equalisation stays out (E4).

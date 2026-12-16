@@ -9,15 +9,25 @@ PAGE = os.path.join(ROOT, "prototip", "maqueta.html")
 
 DIALEG = os.path.join(ROOT, "content", "dialogs", "primer-dia.json")
 
+TEMES = os.path.join(ROOT, "content", "temes.json")
+
+def opcions(n):
+    """A turn's answers: a turn with `temes` has one per topic of content/temes.json (js/engine/conversation.js opcions)."""
+    if "temes" in n:
+        return [{"text": t["titol"], "to": n["temes"]["to"]} for t in json.load(open(TEMES, encoding="utf8"))["temes"]]
+    return n.get("options", [])
+
 def graf():
-    """The conversation graph in the simple shape used below: {id: {t, x, o: [[text, to]], act: {l, r: [[sim, to]]}}}."""
+    """The conversation graph in the simple shape used below: {id: {t, x, o: [[text, to]], act: {l, r: [[sim, to]]}}}.
+    A plan step (the level test, pas "prova") is drawn as an activity: the chosen topic's."""
     D = json.load(open(DIALEG, encoding="utf8"))
     G = {}
     for k, n in D["nodes"].items():
-        if n["type"] == "activity":
-            G[k] = {"t": "act", "x": n["text"], "act": {"l": n["activity"].get("label", ""), "r": [[r["sim"], r["to"]] for r in n["results"]]}}
+        if n["type"] in ("activity", "pla"):
+            l = n["activity"].get("label", "") if n["type"] == "activity" else "La prova del tema triat"
+            G[k] = {"t": "act", "x": n["text"], "act": {"l": l, "r": [[r["sim"], r["to"]] for r in n["results"]]}}
         else:
-            G[k] = {"t": n["type"], "x": n["text"], "o": [[o["text"], o["to"]] for o in n.get("options", [])]}
+            G[k] = {"t": n["type"], "x": n["text"], "o": [[o["text"], o["to"]] for o in opcions(n)]}
     return G
 
 def net(t):
@@ -38,7 +48,7 @@ def talla(t, ample, linies):
 
 # Branches (clusters). A node not listed falls into «Altres».
 BRANQUES = [
-    ("Començament", ["inici", "curs", "temps", "tema", "altra"]),
+    ("Començament", ["inici", "docent", "triaTema", "provaNivell", "seguim", "cursNou"]),
     ("Llenguatge algebraic", ["lletres", "actTraduir", "retTraduir"]),
     ("Problemes", ["prob", "actProb", "probBe", "probQue", "probPlant", "probRes"]),
     ("Equacions", ["eq", "actEq", "eqBe", "eqFalsa", "actRepas", "repasBe", "diagT", "diagS", "diagP", "actTransp", "transpMal",

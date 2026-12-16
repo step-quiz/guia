@@ -54,13 +54,13 @@ check("una conversa que cap diàleg coneix s'oblida; amb feina d'abans, «Hola d
 });
 
 let m = V.prepara(nouModel(), e()).model;
-for (const i of [0, 0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un professor, Equacions: the level test
+for (const i of [0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, un professor, Equacions: the level test
 
 check("una activitat: l'enllaç amb el testimoni, i l'oferta per apuntar", () => {
   const v = V.vista(m, e({ enrere: true }));
   assert.deepStrictEqual([v.tipus, v.sensAraNo, v.returns, v.enrere], ["activitat", true, true, true]);
   assert.ok(/[?&]guia=ABCD2345(&|#|$)/.test(v.href) && v.href.startsWith("https://step-quiz.net/"), v.href);
-  assert.deepStrictEqual(v.oferta, { token: "ABCD2345", resource: "op.equacions.prova", node: "actZero" });
+  assert.deepStrictEqual(v.oferta, { token: "ABCD2345", resource: "op.equacions.prova", node: "provaNivell" });
   const g = V.vista(m, e({ host: "step-quiz.github.io" }));
   assert.ok(g.href.startsWith("https://step-quiz.github.io/operacions/"), g.href);
 });
@@ -91,6 +91,17 @@ check("una tanda oberta: «Com t'ha anat?» només al cap de ESPERA_ANAT", () =>
   assert.deepStrictEqual([ja.opcions.map((x) => x.text), ja.aviat], [V.ANAT.map((a) => a.text), null]);
 });
 
+check("la caixa de prova d'una prova de nivell: un botó per nivell que pot assolir, sigui quin sigui el tema", () => {
+  for (const t of temes.values()) {
+    const m = C.inicia(D, T.comenca(nouModel(), t.id, DIA), ctx); // chapter 0 of the topic: its level test
+    assert.equal(m.convo.node, "provaNivell", t.id);
+    const b = V.caixaProva(C.obre(D, R, m, "ABCD2345"), e());
+    assert.equal(b.length, t.provaEscala.passos.length + 1, t.id);
+    // each button gives the level it says, read as the engine reads it
+    b.forEach((x, i) => assert.equal(T.nivellDeProva(x.res.preguntes, t.provaEscala), [0, ...t.provaEscala.passos][i], `${t.id} ${x.text}`));
+  }
+});
+
 check("el resultat que simula cada botó de la caixa de prova", () => {
   assert.deepStrictEqual(V.simula({ answer: "si" }), { answer: "si" });
   assert.deepStrictEqual(V.simula({ score: { min: 0.8 } }), { score: 0.8 });
@@ -101,7 +112,8 @@ check("el resultat que simula cada botó de la caixa de prova", () => {
 
 check("el final: el dia que s'acaba la sessió; un altre dia, «Hola de nou!»", () => {
   const u = { id: "u", start: "a", defaults: {}, nodes: { a: { type: "end", text: "Fins demà!" } } };
-  const fet = C.inicia(u, { ...nouModel(), nSessions: 1 }, { ...ctx, dialegs: { u } });
+  // on its end turn, the session not closed yet (C.inicia would close it at once: an end turn closes the session)
+  const fet = { ...nouModel(), nSessions: 1, convo: { dialog: "u", node: "a", path: ["a"] }, avui: { day: DIA, inici: 1, minutes: null, feeling: null, challenge: null, done: [], usats: 0, repetides: [] } };
   const E = (x) => e({ DS: { u, capitol: DS.capitol }, ...x });
   const v = V.vista(fet, E());
   assert.deepStrictEqual([v.tipus, v.text, v.festa], ["final", "Fins demà!", null]);

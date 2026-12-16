@@ -68,7 +68,15 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
 - **Hover (UI rule, as in the siblings):** every clickable control reacts on hover with a thick pure-black border and
   a light-grey background, without moving anything (a 1–1.5 px `box-shadow` over the border).
 - **Sibling sites** are changed only behind `?guia=` (return protocol, `ARCHITECTURE.md` §7): without that parameter
-  they must behave exactly as before.
+  they must behave exactly as before. Every activity Maryam opens hides «Codi», «Mira com es resol» and «Sessió 1 de
+  1» (David, always: operacions `js/guia.js` + `css/shared.css`, its CLAUDE.md).
+- **Topics are only data** (David: 15–20 to come): a topic is its entry in `content/temes.json` (the schema is its
+  `note`), its resources in `content/resources.json` (URLs checked in the sibling's code) and, if needed, new skills.
+  Never a dialog edit, never a topic's name in a dialog. `tests/temes.js` checks the data, `tests/temes-temporada.mjs`
+  lives a whole season of each topic. A new rule of a topic is a new field: first in `tests/temes.js`, documented in
+  the note, read by the engine for every topic.
+- **Decisions live in the repository** (David, V4, «sempre ho farem així»): every review artifact ends by updating the
+  decision record of each topic it touched, `docs/temes/TOPIC-*.md`, in the same ZIP (method: `docs/temes/README.md`).
 
 Tests (from the repository root):
 

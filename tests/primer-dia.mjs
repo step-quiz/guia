@@ -1,8 +1,9 @@
 /**
- * tests/primer-dia.mjs — the first day since page version 52 (David, 2026-12-14): only chapter 0. The profile, the
- * level test (no label since version 54, no «Ara no»), and then (since version 55, at once) chapter 1's plan in the same session
- * (the chapters' dialog) or the end. Every path is walked; none reaches the old diagnosis (gone), and the season is
- * always of 6 sessions (S1: the length is in the menu).
+ * tests/primer-dia.mjs — the first day: only chapter 0. Who teaches the student (the course is not asked: David's
+ * decision), the topic (from content/temes.json), the
+ * topic's own level test (a plan step, pas "prova"; no label, no «Ara no»), and then, at once, chapter 1's plan in the
+ * same session (the chapters' dialog) or the end. Every path is walked; none reaches the old diagnosis (gone), and the
+ * season is always of 6 sessions (S1: the length is in the menu).
  * ÚS: node tests/primer-dia.mjs (també des de tests/run-all.js)
  */
 import assert from "node:assert/strict";
@@ -29,14 +30,28 @@ const prova = (k) => ({ font: "web", preguntes: Array.from({ length: Math.min(3 
 const r = R.get(eq.prova);
 assert.ok(/[?&]maxintents=2(&|$)/.test(r.url) && /[?&]totaloperations=15(&|$)/.test(r.url), r.url);
 let m = C.inicia(D, nouModel(), ctx);
-// «Quin tema vols millorar?» is asked since version 64 (two topics; with one it would be skipped, `saltaSiUna`), and
-// the season's turn is gone (the series is said on the first day's end screen, js/app.js)
-for (const i of [0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, 3r, un professor
-assert.deepEqual(C.torn(D, R, m, temes).options.map((o) => o.text), ["Equacions", "Percentatges"], "els dos temes");
+// no «Quin curs fas?»: from the greeting to who teaches the student
+assert.equal(C.torn(D, R, C.tria(D, m, 0, ctx), temes).node, "docent");
+assert.ok(!D.nodes.curs, "la pregunta del curs ja no hi és");
+// «Quin tema vols millorar?» (with one topic it would be skipped, `saltaSiUna`): the topics of content/temes.json, in
+// their order, those open to a new student (Sistemes waits for the equations with parentheses: `requereix`)
+for (const i of [0, 0]) m = C.tria(D, m, i, ctx); // inici, un professor
+const oberts = [...temes.values()].filter((t) => !t.requereix).map((t) => t.titol);
+assert.deepEqual(C.torn(D, R, m, temes).options.map((o) => o.text), oberts, "els temes oberts");
+assert.ok(oberts.includes("Equacions") && !oberts.includes("Sistemes d'equacions"));
 m = C.tria(D, m, 0, ctx); // Equacions
 assert.deepEqual([m.convo.path.includes("triaTema"), m.temporada && m.temporada.tema], [true, "equacions"]);
 const it = C.torn(D, R, m, temes);
-assert.deepEqual([it.node, it.label, it.sensAraNo, it.text], ["actZero", undefined, true, "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar."]);
+assert.deepEqual([it.node, it.resource, it.label, it.sensAraNo, it.text], ["provaNivell", eq.prova, null, true, eq.paraules.provaIntro]);
+assert.equal(it.text, "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.");
+// every topic: its own test, with its own words (temes.json `prova`, `paraules.provaIntro`)
+for (const t of temes.values()) {
+  const x = C.tria(D, C.tria(D, C.inicia(D, nouModel(), ctx), 0, ctx), 0, ctx);
+  const k = [...temes.values()].filter((y) => !y.requereix).indexOf(t);
+  if (k < 0) continue; // a topic that waits for another: tests/canvi-tema.mjs
+  const p = C.torn(D, R, C.tria(D, x, k, ctx), temes);
+  assert.deepEqual([p.node, p.resource, p.text], ["provaNivell", t.prova, t.paraules.provaIntro], t.id);
+}
 // 2. After it, straight on to the chapters' dialog, the same session, 6 sessions: «Quanta estona…» (version 55, David:
 // no «Continuem ara?», so no «Ho deixem per avui»; `seguim` has one answer and `saltaSiUna`)
 const zero = C.retorn(D, R, C.obre(D, R, m, "ABCD2345"), prova(3), ctx);
@@ -58,7 +73,7 @@ assert.deepEqual([web.convo.node, web.avui.usats, web.avui.done.at(-1).answer, "
 s = C.retorn(DC, R, C.obre(DC, R, s, "ABCD2346"), { answer: "fet" }, ctx);
 assert.deepEqual([C.torn(DC, R, s, temes).node, s.avui.desDe], ["practica", 1], "la prova del capítol 0 no gasta la tanda");
 // 4. Every path of the first day: it ends or goes on in the chapters; no old diagnosis node is left
-const vells = ["tema", "eq", "z6", "durada", "unpas", "prob", "lletres", "temps", "temporada"];
+const vells = ["tema", "eq", "z6", "durada", "unpas", "prob", "lletres", "temps", "temporada", "curs", "actZero", "actZeroPct"];
 for (const v of vells) assert.ok(!D.nodes[v], `${v} ja no hi és`);
 let camins = 0;
 function camina(x, pas) {

@@ -11,8 +11,9 @@ const temes = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "tem
 const resources = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8")).resources.map((r) => [r.id, r]));
 
 const TYPES = new Set(["say", "choose", "self", "activity", "pla", "end"]);
-// a "pla" node (the chapters, page version 32): the plan of js/engine/temporada.js chooses its activity
-const PASSOS = new Set(["resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra", "acompanyaAbans", "acompanyaDespres", "mRepas", "mProblemes", "calc"]);
+// a "pla" node (the chapters, page version 32): the plan of js/engine/temporada.js chooses its activity (also chapter 0's
+// level test, pas "prova": the season's topic's own)
+const PASSOS = new Set(["prova", "resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra", "acompanyaAbans", "acompanyaDespres", "mRepas", "mProblemes", "calc"]);
 const SENSE_TORNADA = new Set(["resolucio", "reveure", "calc"]); // «Mira com es resol» and calc: no return, the student says fet/no
 const PURPOSES = new Set(["check", "practice", "review", "explain"]);
 const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
@@ -119,7 +120,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(extra)
     : n.type === "pla" ? (n.results || []).map((r) => r.to).concat(extra, [n.buit], n.buitTandes ? [n.buitTandes] : [])
     : (n.options || []).flatMap((o) => (o.dialeg ? [] : o.siBe ? [o.to, o.siBe.to] : [o.to])))
-    .concat(n.cal ? [n.sino] : [], n.araNo ? [n.araNo] : [], Object.values(n.perTema || {}))
+    .concat(n.cal ? [n.sino] : [], n.araNo ? [n.araNo] : [], n.temes ? [n.temes.to] : [])
     .filter((t) => t !== "@activitat");
   for (const [id, n] of Object.entries(N)) {
     if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
@@ -129,8 +130,6 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     for (const k of ["senseNovetats", "simpleSenseNovetats"]) if (k in n) { text(`${id} ${k}`, n[k]); if (n[k].includes("{novetats}")) fail(`${id} ${k}: no {novetats} there`); }
     if (/\{novetats\}/.test(n.text) && !("senseNovetats" in n)) fail(`${id}: {novetats} needs «senseNovetats» (the words when there is nothing new)`);
     if (n.type === "end") { if (n.options || n.results) fail(`${id}: an end node has no way out`); continue; }
-    // `perTema` (page version 64): the node stands for one per topic (the level test), the same type
-    for (const [t, to] of Object.entries(n.perTema || {})) if (!temes.has(t) || !N[to] || N[to].type !== n.type) fail(`${id}: «perTema» ${t} → ${to} must be a topic and a node of the same type`);
     if (n.type === "pla") {
       if (!PASSOS.has(n.pas)) fail(`${id}: unknown pas ${n.pas}`);
       if (!N[n.buit]) fail(`${id}: «buit» (where to go when the plan has nothing) must name an existing node`);
@@ -141,7 +140,11 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       (n.results || []).forEach((r, i) => {
         const w = r.when || {}, where = `${id} result ${i + 1}`;
         if (SENSE_TORNADA.has(n.pas)) { if (w.answer !== "fet" && w.answer !== "no") fail(`${where}: «Mira com es resol» branches on answer fet/no`); }
-        else if (n.pas === "final") {
+        else if (n.pas === "prova") {
+          // chapter 0's level test: its return gives the starting level, { temporada: { zero: "prova" } }
+          if (!("nivell" in w)) fail(`${where}: the level test branches on nivell`);
+          if (!(r.effects && r.effects.temporada && r.effects.temporada.zero === "prova")) fail(`${where}: the level test sets { temporada: { zero: "prova" } }`);
+        } else if (n.pas === "final") {
           // the season's final test (step 5): the level test's return, or the student's report
           if (!("nivell" in w) && w.font !== "alumne") fail(`${where}: the final test branches on nivell (or font: alumne)`);
           if (!(r.effects && r.effects.temporada && r.effects.temporada.final === "prova")) fail(`${where}: the final test sets { temporada: { final: "prova" } }`);
@@ -190,7 +193,10 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     } else {
       const o = n.options || [];
       const [lo, hi] = n.type === "say" ? [1, 1] : [2, 5];
-      if (o.length < lo || o.length > hi) fail(`${id}: a ${n.type} node has ${lo === hi ? lo : lo + "–" + hi} options, not ${o.length}`);
+      // `temes`: the answers are the topics of content/temes.json, one each (conversation.opcions)
+      if (n.temes) {
+        if (n.type !== "choose" || "options" in n || !N[n.temes.to]) fail(`${id}: «temes» is on a choose node with no options of its own, and «temes.to» names a node`);
+      } else if (o.length < lo || o.length > hi) fail(`${id}: a ${n.type} node has ${lo === hi ? lo : lo + "–" + hi} options, not ${o.length}`);
       if (n.type === "self") {
         skill(id, n.skill);
         if (o.some((x) => !REPORTS.has(x.report))) fail(`${id}: every self-report option needs report domino/oblidat/no_entes/mai`);
@@ -202,7 +208,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         // `dialeg` (page version 52): the talk goes on at node `to` of another dialog, the same session
         if (x.dialeg) {
           const altre = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "dialogs", `${x.dialeg}.json`), "utf8"));
-          if (!altre.nodes[x.to] || !["choose", "activity"].includes(altre.nodes[x.to].type)) fail(`${id} option ${i + 1}: «dialeg» ${x.dialeg} has no choose or activity node ${x.to}`);
+          if (!altre.nodes[x.to] || !["choose", "activity", "pla"].includes(altre.nodes[x.to].type)) fail(`${id} option ${i + 1}: «dialeg» ${x.dialeg} has no choose, activity or pla node ${x.to}`);
         }
         if (x.siBe && (!N[x.siBe.to] || !(x.siBe.min > 0 && x.siBe.min <= 1) || !Number.isInteger(x.siBe.preguntes))) fail(`${id} option ${i + 1}: «siBe» needs to, min (0–1] and preguntes`);
         text(`${id} option ${i + 1}`, x.text);
@@ -231,36 +237,32 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   summary.push(`${D.id} (${Object.keys(N).length} torns)`);
 }
 
-// Page version 51: the chapters say no topic by name. Every {placeholder} in content/dialogs/capitol.json is one the
-// engine fills, and every topic gives every word of the topic's (conversation.PARAULES_TEMA, temes.json `paraules`)
+// The dialogs say no topic by name (page version 51 for the chapters, 69 for all): every {placeholder} is one the
+// engine fills, and a topic's words come from its `paraules` (conversation.PARAULES_TEMA; tests/temes.js checks that
+// every topic gives them all). So a new topic is only data.
 {
-  const PARAULES = ["tema", "elTema", "aElTema", "deTema", "unesQuantes", "unesComPrimerDia", "alguna", "provaTotes", "prioritatPregunta", "prioritatTema", "prioritatAltre"];
+  const PARAULES = ["tema", "elTema", "aElTema", "deTema", "unesQuantes", "unesComPrimerDia", "alguna", "provaTotes", "provaIntro", "prioritatPregunta", "prioritatTema", "prioritatAltre"];
   const ALTRES = ["capitols", "temporada", "docent", "bones", "total", "prerequisit", "novetats", "dema", "acompanyaNom", "preguntaNivell"];
-  const cru = fs.readFileSync(path.join(ROOT, "content", "dialogs", "capitol.json"), "utf8");
-  for (const [, k] of cru.matchAll(/\{(\w+)\}/g)) if (!PARAULES.includes(k) && !ALTRES.includes(k)) errors.push(`capitol: unknown placeholder {${k}}`);
-  for (const t of JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes)
-    for (const k of PARAULES)
-      if (!(t.paraules && typeof t.paraules[k] === "string" && t.paraules[k].trim())) errors.push(`temes.json ${t.id}: «paraules» has no ${k}`);
-  // the chapters never name a topic (a word of a topic's own, in a text the student sees)
-  const noms = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes.flatMap((t) => [t.paraules && t.paraules.tema].filter(Boolean));
-  for (const nom of noms) if (cru.toLowerCase().includes(nom.toLowerCase())) errors.push(`capitol: names the topic «${nom}»; use the topic's words ({tema}, {elTema}…)`);
+  const tots = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes;
+  const noms = tots.flatMap((t) => [t.titol, t.paraules && t.paraules.tema].filter(Boolean));
+  for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
+    const cru = fs.readFileSync(path.join(dir, file), "utf8");
+    for (const [, k] of cru.matchAll(/\{(\w+)\}/g)) if (!PARAULES.includes(k) && !ALTRES.includes(k)) errors.push(`${file}: unknown placeholder {${k}}`);
+    // a word of a topic's own, in a text the student sees
+    for (const nom of noms) if (cru.toLowerCase().includes(nom.toLowerCase())) errors.push(`${file}: names the topic «${nom}»; use the topic's words ({tema}, {elTema}…)`);
+  }
 }
 
-// Page version 64: every topic is offered in «Quin tema vols millorar?» (primer-dia startTema), by an option that starts
-// its season, and its level test (the option's node, or the one `perTema` gives for it) opens the topic's own `prova`.
+// «Quin tema vols millorar?» (primer-dia startTema) offers the topics of content/temes.json
+// (`temes`), and goes on to chapter 0's level test, a plan step (pas "prova"), where chapter 0 left halfway goes too.
 {
   const D = JSON.parse(fs.readFileSync(path.join(dir, "primer-dia.json"), "utf8"));
   const N = D.nodes, tt = N[D.startTema];
-  const tots = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes;
-  if (!tt || tt.type !== "choose") errors.push("primer-dia: startTema must name a choose node («Quin tema vols millorar?»)");
-  else for (const t of tots) {
-    const o = tt.options.find((x) => x.effects && x.effects.temporada && x.effects.temporada.comenca === t.id);
-    if (!o) { errors.push(`primer-dia ${D.startTema}: no option starts ${t.id}`); continue; }
-    const to = (N[o.to] && N[o.to].perTema && N[o.to].perTema[t.id]) || o.to;
-    if (!N[to] || N[to].type !== "activity" || N[to].activity.resource !== t.prova) errors.push(`primer-dia: ${t.id}'s level test (${to}) must open ${t.prova}`);
-    const az = N[D.startSeason];
-    const re = (az && az.perTema && az.perTema[t.id]) || D.startSeason;
-    if (re !== to) errors.push(`primer-dia: chapter 0 left halfway (startSeason ${D.startSeason}) must lead ${t.id} to ${to}, not ${re}`);
+  if (!tt || tt.type !== "choose" || !tt.temes) errors.push("primer-dia: startTema must name a choose node with «temes» («Quin tema vols millorar?»)");
+  else {
+    const z = N[tt.temes.to];
+    if (!z || z.type !== "pla" || z.pas !== "prova") errors.push(`primer-dia: the topic's choice must go on to its level test (a pla node, pas "prova"), not ${tt.temes.to}`);
+    if (D.startSeason !== tt.temes.to) errors.push(`primer-dia: chapter 0 left halfway (startSeason) must go to the level test ${tt.temes.to}`);
   }
 }
 

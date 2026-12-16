@@ -317,13 +317,17 @@ const ok = (d) => ({ day: d, r: "ok" });
   v = [];
   unDia(m, 15, enters(5), {}, dia("2027-02-16"), v);
   assert.equal(primer(v).node, "practica", "un nivell es comprova un cop per temporada");
-  // not stalled, or no prerequisite (level 5): never
+  // not stalled: never
   v = [];
   unDia(temporada(1), 15, enters(5), {}, dia("2027-02-15"), v);
   assert.ok(!v.some((it) => it.node === "comprova"));
+  // level 5 stalled: its prerequisite is the sums of fractions with different denominators (David's decision)
   v = [];
   unDia(temporada(4, { fluix: true, provat: true }), 15, enters(5), {}, dia("2027-02-15"), v);
-  assert.equal(primer(v).node, "practica", "nivell 5 encallat, sense prerequisit: com abans");
+  assert.deepEqual([primer(v).node, primer(v).resource], ["comprova", "op.fraccions.suma3"], "nivell 5 encallat: les sumes de fraccions");
+  // a level with no prerequisite (level 6, the problems, has one: a made-up ladder without it): as before
+  const sensePre = { ...eq, nivells: eq.nivells.map((l) => (l.n === 5 ? { ...l, prerequisit: undefined } : l)) };
+  assert.equal(T.planifica({ ...temporada(4, { fluix: true, provat: true }), avui: { day: "2027-02-15", minutes: 15, done: [], usats: 0 } }, "comprova", sensePre, R), null, "sense prerequisit: cap comprovació");
   casos++;
 }
 // Step 3 with B3: the level below a stalled one, known only from the test, is checked; the start is corrected apart
@@ -695,7 +699,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   m = C.tria(DC, m, 1, cx("2027-02-15"));
   assert.equal(torn(DC, R, m).node, "reinici");
   m = C.tria(DC, m, 0, cx("2027-02-15"));
-  assert.deepEqual([m.convo.dialog, m.convo.node, m.temporada.n, m.historial.at(-1).estat], ["primer-dia", "actZero", 2, "no-acabada"]);
+  assert.deepEqual([m.convo.dialog, m.convo.node, m.convo.pla && m.convo.pla.resource, m.temporada.n, m.historial.at(-1).estat], ["primer-dia", "provaNivell", eq.prova, 2, "no-acabada"]);
   // B3: a set the student only reported: the turn after it says that it is noted, no praise; the next turn as usual
   const r = unDia(temporada(1), 30, (it) => (it.returns ? { score: 1, font: "alumne" } : vistRes), {}, cx("2027-02-15"), []);
   const v = [];

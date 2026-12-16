@@ -1,0 +1,56 @@
+# Topics «Sumar i restar fraccions» (`fraccions-suma`) and «Multiplicar i dividir fraccions» (`fraccions-producte`) — decision record
+
+Audience: a cold-start Claude. David talks Catalan; all student-facing text is Catalan. Method: [`README.md`](README.md).
+
+**State:** built in page version 69 (guia) with operacions' ZIP of 2026-12-16 (CHANGELOG v69). Offered from page version 69 on, so operacions' ZIP must be live first (D1: every
+level has a verified activity). Student texts to be reviewed by David, sentence by sentence, in
+«Maryam · Textos nous de la versió 69», https://claude.ai/artifact/94xrPqEewNPq7oPmqGtcs2, slug `4156c2a7-a24e-4cb7-a432-892c778ae329`
+(db `textos/<id>` = `{original, nou, quan}` written by David, only the changed ones; `comentaris/<group>`;
+`replica/<id>` = Claude's answer). The code is ground truth.
+
+**Sources.** Review «Maryam · Tema Fraccions» (https://claude.ai/artifact/Aet5kqrFRipWfEX5Vj11vF, slug
+`4e2c3f71-c70e-46cf-aabb-7dee9eb1a730`) and review «Maryam · Valoració, Fraccions i Sistemes»
+(https://claude.ai/artifact/1bwajuNcdJSGAz34egaM3b, slug `04e0ece4-5ca7-4617-a6d5-98e75c85a2de`). In both, db
+`respostes/<id>` = David's `{decisio, comentari, quan}`, `replica/<id>` = Claude's `{text}`.
+
+**Purpose.** A base topic (1r–2n ESO content) for 3r/4t students who fail at fractions, and the missing prerequisite
+of Equacions level 5 (denominators).
+
+## 1. Decisions
+
+| Id | Decision |
+|---|---|
+| E2 / F1 | Adding/subtracting and multiplying/dividing are **two absolutely independent** things (a global activity mixing them is a pedagogical error, David). **Option B: two topics.** As `acompanya` (option A) multiplying/dividing would be in no level test, never in «Ara ja resols…», and would not count to finish the topic. |
+| E3 | Add/subtract: 3 levels (same denominator; one denominator a multiple of the other; any, with the l.c.m.); level 3's prerequisite = `op.mcd-mcm`. |
+| E4 | Multiply/divide: one activity, products and divisions together. |
+| E5 | No combined operations with fractions; `repas.full1.fraccions` is not used. |
+| E6 | Word problems with fractions: later. |
+| T1 | `cursos: ["3eso","4eso"]`. |
+| T2 | No g.c.d./l.c.m. as `acompanya`: `mcd-mcm.html` is only level 3's prerequisite. |
+| T3 | Once verified, add level 3 is the prerequisite of Equacions level 5: done (`op.fraccions.suma3`, «com se sumen fraccions amb denominadors diferents»). |
+| T4 | Maryam never proposes «Ara busca l'errada»: `resolucio.html` already hides it with `guia=` (operacions `js/resolucio/resolucio.js`). |
+| T5 | The handoff's `paraules` were for one topic; with two topics each has its own (to the text review). |
+| F2 | Levels 2 and 3 had the same skill, so mastering level 2 would master level 3 too: new skill **`fra.suma-multiple`** for level 2; `fra.comu-denominador` stays for level 3. `tests/temes.js` now refuses two levels with a skill in common. |
+| F3 | Level 0 = `fra.concepte`, `fra.equivalents` (no `nat.prioritat`: combined operations are out). |
+| F4 | Level tests: add/subtract 3 a level (9); multiply/divide 3 operations. |
+| F5 | Suggesting Fraccions when Equacions stalls on denominators: later (T3's detour covers the case). |
+| A1 | `fraccions.html?tipus=suma&nivell=1\|2\|3` and `?tipus=producte` skip the menu (public). |
+| A2 | `fraccions.html?prova=nivell&tipus=suma\|producte`. |
+| A3 | Verify the return protocol; add the resources. |
+| M1 | Every activity Maryam opens hides «Codi», «Mira com es resol» and «Sessió 1 de 1» (operacions; «Ho voldré SEMPRE»). |
+
+## 2. What was built
+
+- **guia** `content/temes.json`: `fraccions-suma` (levels 1–3: `op.fraccions.suma1..3`, «Mira com es resol»
+  `op.resolucio.fraccions1..3`, reviews `….repas`, level 3's prerequisite `op.mcd-mcm`; `prova`
+  `op.fraccions.suma.prova`, `provaEscala { passos: [1, 2, 3], perPas: 3 }`) and `fraccions-producte` (level 1:
+  `op.fraccions.producte`, `op.resolucio.fraccions4`, review; `prova` `op.fraccions.producte.prova`, `provaEscala
+  { passos: [1], perPas: 3 }`). `content/skills.json`: `fra.suma-multiple` (and a prerequisite of
+  `fra.comu-denominador`). Equacions level 5: `prerequisit: "op.fraccions.suma3"`.
+- **operacions** `js/fraccions/prova-nivell.js` (pure), `fraccions.js` (A1 routing, `PROVA`; a failed operation in the
+  test does not show the solution: «Ja està, gràcies!» as in the equations' test); tests `tests/fraccions-guia.test.js`.
+
+## 3. Later
+
+- Word problems with fractions (`fra.dun-nombre`, E6), when an activity with return exists.
+- Suggesting Fraccions from Equacions (F5): it needs the engine to offer a topic from another one.

@@ -512,7 +512,8 @@ function resumAlumne(a) {
     lloaSense,
     promesaBuida,
     aturades: compta(/capitol:aturada$/),
-    cursDeNou: compta(/primer-dia:curs$/) - 1,
+    // the profile asked again (who teaches the student: a new school year), beyond the first day's
+    cursDeNou: compta(/primer-dia:docent$/) - 1,
     acabadaMissatges: compta(/capitol:acabada$/),
     parlaPerVisita: mitjana(ss.map((s) => s.parla)),
     actsPerVisita: mitjana(ss.map((s) => s.acts.length)),
@@ -527,12 +528,13 @@ function resumAlumne(a) {
     // a whole season in one visit: the level test of chapter 0 and the final test, the same day
     bucle: ss.filter(
       (s) =>
-        s.pantalles.some((p) => p.clau === "primer-dia:actZero") && s.pantalles.some((p) => p.clau === "capitol:final")
+        s.pantalles.some((p) => p.clau === "primer-dia:provaNivell") &&
+        s.pantalles.some((p) => p.clau === "capitol:final")
     ).length,
     primerBucle: (() => {
       const i = ss.findIndex(
         (s) =>
-          s.pantalles.some((p) => p.clau === "primer-dia:actZero") &&
+          s.pantalles.some((p) => p.clau === "primer-dia:provaNivell") &&
           s.pantalles.some((p) => p.clau === "capitol:final")
       );
       return i < 0 ? null : Math.round((entre(INICI, ss[i].day) / 7) * 10) / 10;

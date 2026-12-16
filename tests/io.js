@@ -38,7 +38,7 @@ module.exports = (async () => {
       const D = (m.convo && DS[m.convo.dialog]) || DS[Object.keys(DS)[0]];
       // every state the engine makes passes the rich code's strict check (so a code can be made at any moment)
       if (!modelValid({ ...nouModel(), ...m })) throw new Error(`un model de l'engine no passa modelValid (${day}, pas ${k})`);
-      const it = C.torn(D, R, m);
+      const it = C.torn(D, R, m, temes);
       if (it.t === "end") return m;
       if (it.t === "activity") {
         const rs = D.nodes[it.node].results;

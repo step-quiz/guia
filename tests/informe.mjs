@@ -80,6 +80,10 @@ n++;
 const csv = resumCsv([{ nom: 'Anna "la; gran"', inf: i }]);
 assert.equal(csv.split("\n").length, 2);
 assert.ok(csv.split("\n")[1].startsWith('"Anna ""la; gran"""'));
+// «Curs» only when a code says it (the first day does not ask it): this one does
+assert.ok(csv.startsWith("Alumne;Curs;Sessions;") && csv.split("\n")[1].includes(";4eso;"));
+const senseCurs = resumCsv([{ nom: "Biel", inf: { ...i, curs: null } }]);
+assert.ok(senseCurs.startsWith("Alumne;Sessions;") && senseCurs.split("\n")[0].split(";").length === csv.split("\n")[0].split(";").length - 1);
 n++;
 // 4. The seasons (step 6): a closed one and the one under way, levels and gain in absolute figures
 {

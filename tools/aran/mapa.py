@@ -12,9 +12,8 @@ ETIQ = {
     "benvinguda": "Hola de nou!",
     "espera": "Espera · «Les he\\nfet totes bé»",
     "primer-dia:inici": "Hola! Sóc\\nla Maryam",
-    "primer-dia:curs": "Quin curs fas?",
     "primer-dia:docent": "Professor o\\nprofessora?",
-    "primer-dia:actZero": "Prova de nivell\\n(fins a 10 eq.)",
+    "primer-dia:provaNivell": "Prova de nivell\\n(la del tema)",
     "primer-dia:z": "Autoavaluació\\nz1–z5",
     "primer-dia:tancament": "Com t'ha anat?\\n(primer dia)",
     "primer-dia:fi": "Fi (primer dia)",
@@ -66,8 +65,8 @@ ETIQ = {
     "capitol:fi": "Fi de la sessió",
 }
 GRUPS = [
-    ("arribada", "Arribada", ["benvinguda", "primer-dia:inici", "primer-dia:curs", "primer-dia:docent", "capitol:hola", "capitol:aturada", "capitol:reinici", "capitol:fiReinici", "capitol:temps"]),
-    ("prova", "Prova de nivell", ["primer-dia:actZero", "primer-dia:z", "espera", "capitol:final", "capitol:acabada"]),
+    ("arribada", "Arribada", ["benvinguda", "primer-dia:inici", "primer-dia:docent", "primer-dia:triaTema", "capitol:hola", "capitol:aturada", "capitol:reinici", "capitol:fiReinici", "capitol:temps"]),
+    ("prova", "Prova de nivell", ["primer-dia:provaNivell", "espera", "capitol:final", "capitol:acabada"]),
     ("tria", "Preguntes del dia", ["capitol:triaDia", "capitol:repasAra", "capitol:repasAraBe", "capitol:repasAraMig", "capitol:repasAraMal", "capitol:prioritat", "capitol:problemes", "capitol:acompanyaAbans"]),
     ("desvia", "Quan un pas s'encalla", ["capitol:desvia", "capitol:desviaBe", "capitol:desviaMal", "capitol:desvia2", "capitol:baixa", "capitol:baixaBe", "capitol:baixaMal", "capitol:comprova", "capitol:comprovaBe", "capitol:comprovaMal"]),
     ("pas", "El pas del dia", ["capitol:veure", "capitol:practica", "capitol:be", "capitol:seguent", "capitol:beSeguent", "capitol:provat", "capitol:consolida", "capitol:practica2", "capitol:reveure", "capitol:malament", "capitol:repeteix", "capitol:deixem", "capitol:rapida"]),

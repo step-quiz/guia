@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "note": "Skill graph. Order is append-only: the old continuation code (version 1) encodes skills by their index in this list, and reads only the first 20 (js/io/codec.js, SKILLS_V1). 'title' is shown to the student verbatim; 'checks' are internal: each one says what mastering the skill means, and sibling activities (content/resources.json) must cover it (only for the skills Maryam already works on). 'recu': the sabers of recu's curricular map (content/recu.json) the skill belongs to; every saber from 1r to 4t except reading comprehension has at least one skill (2026-12-11).",
+  "note": "Skill graph. Ids are kept once used (the rich code and saved models name skills by id); the first 20 keep their place (tests/run-all.js, PRIMERES), the others may be ordered freely. 'title' is shown to the student verbatim; 'checks' are internal: each one says what mastering the skill means, and sibling activities (content/resources.json) must cover it (only for the skills Maryam already works on). 'recu': the sabers of recu's curricular map (content/recu.json) the skill belongs to; every saber from 1r to 4t except reading comprehension has at least one skill (2026-12-11). A level of a topic (content/temes.json) has skills of its own: two levels with a skill in common would be mastered together (tests/temes.js).",
   "skills": [
     {
       "id": "ent.recta",
@@ -615,6 +615,25 @@
       ]
     },
     {
+      "id": "fra.suma-multiple",
+      "domain": "aritmetica",
+      "curs": "1eso",
+      "sentit": "numeric",
+      "recu": [
+        "1eso-num-fraccions",
+        "2eso-num-fraccions"
+      ],
+      "prereq": [
+        "fra.suma-mateix",
+        "fra.equivalents"
+      ],
+      "title": "Sumar i restar fraccions quan un denominador és múltiple de l'altre",
+      "checks": [
+        "Sumar i restar dues fraccions quan un denominador és múltiple de l'altre, ampliant només la fracció del denominador més petit.",
+        "Simplificar el resultat d'una suma o d'una resta de fraccions."
+      ]
+    },
+    {
       "id": "fra.dun-nombre",
       "domain": "aritmetica",
       "curs": "1eso",
@@ -979,6 +998,7 @@
       ],
       "prereq": [
         "fra.suma-mateix",
+        "fra.suma-multiple",
         "fra.equivalents",
         "div.mcd-mcm"
       ],

@@ -13,6 +13,8 @@
  *   vistaExits(model, e)  → view                      «La meva evolució» (js/engine/exits.js)
  *   ANAT                                              «Com t'ha anat?»: what the student may say an activity gave
  *   simula(when)                                      the result a mock button (#prova) stands for
+ *   caixaProva(model, e)  → [{ text, res }]           the test box (#prova) of the activity on screen: each button
+ *                                                     and the result it stands for
  *
  * e = { DS, R, temes, ctx, avui, ara, host, prova, enrere, celebrat, testimoni }
  *   DS the dialogs by id; R the resources (Map); temes the topics (Map); ctx the engine's context (with dialegs);
@@ -21,14 +23,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=68";
-import { exits } from "./engine/exits.js?v=68";
-import { cursEscolarDe } from "./engine/dies.js?v=68";
-import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=68";
-import { adreca } from "./io/launch.js?v=68";
-import { diaDe } from "./io/rellotge.js?v=68";
-import { T } from "./voice/templates.ca.js?v=68";
-import { posaVars } from "./voice/narrator.js?v=68";
+import * as C from "./engine/conversation.js?v=69";
+import { exits } from "./engine/exits.js?v=69";
+import { cursEscolarDe } from "./engine/dies.js?v=69";
+import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=69";
+import { adreca } from "./io/launch.js?v=69";
+import { diaDe } from "./io/rellotge.js?v=69";
+import { T } from "./voice/templates.ca.js?v=69";
+import { posaVars } from "./voice/narrator.js?v=69";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -56,6 +58,40 @@ export const simula = (w) =>
         : "score" in w
           ? { score: w.score.min }
           : { codes: { [w.code]: 2 } };
+
+/**
+ * A level test that reached level k, read with the topic's `provaEscala` (temes.json): every level tested up to k
+ * with its questions well done, then one not well done of the next level tested (if any).
+ */
+const provaFinsEscala = (k, { passos, perPas }) => [
+  ...passos
+    .filter((l) => l <= k)
+    .flatMap((l) => Array.from({ length: perPas }, () => ({ bona: true, codis: [], nivell: l }))),
+  ...passos
+    .filter((l) => l > k)
+    .slice(0, 1)
+    .map((l) => ({ bona: false, codis: [], nivell: l })),
+];
+
+/**
+ * The test box (#prova, for the teacher who walks the branches) of the activity on screen: what each button says and
+ * the result it stands for. A level test (pas "prova", chapter 0, and "final", the season's last) has one button per
+ * level its topic's test can reach (0: none), whatever the topic, and then its results that are not a level (the
+ * student's own report); any other activity, one per result of its turn (simula).
+ */
+export function caixaProva(model, e) {
+  const n = e.DS[model.convo.dialog].nodes[model.convo.node];
+  const escala = model.temporada && e.temes.get(model.temporada.tema);
+  const boto = (x) => ({ text: C.paraulesTema(x.sim, escala), res: simula(x.when) });
+  if (n.type !== "pla" || !["prova", "final"].includes(n.pas) || !escala || !escala.provaEscala)
+    return n.results.map(boto);
+  return [0, ...escala.provaEscala.passos]
+    .map((k) => ({
+      text: k ? `Supera la prova fins al nivell ${k}` : "No supera cap nivell de la prova",
+      res: { preguntes: provaFinsEscala(k, escala.provaEscala) },
+    }))
+    .concat(n.results.filter((x) => !("nivell" in (x.when || {}))).map(boto));
+}
 
 /**
  * «Com t'ha anat?» while waiting for an activity that returns: only once it has been open ESPERA_ANAT ms (David's
@@ -181,7 +217,7 @@ export function vista(model, e) {
             : r.returns
               ? ANAT.map((a) => ({ text: a.text }))
               : results.map((x) => ({ text: sim(x) })),
-        prova: e.prova && r.returns ? results.map((x) => ({ text: sim(x) })) : null,
+        prova: e.prova && r.returns ? caixaProva(model, e).map((b) => ({ text: b.text })) : null,
         enrere,
       };
     }

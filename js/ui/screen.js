@@ -14,10 +14,10 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=68";
-import { T } from "../voice/templates.ca.js?v=68";
-import { ESTETIQUES } from "./estetiques.js?v=68";
-import { TIPUS } from "../engine/exits.js?v=68";
+import { esc, html, omple } from "../voice/narrator.js?v=69";
+import { T } from "../voice/templates.ca.js?v=69";
+import { ESTETIQUES } from "./estetiques.js?v=69";
+import { TIPUS } from "../engine/exits.js?v=69";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
