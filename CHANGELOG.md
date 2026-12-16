@@ -44,6 +44,11 @@ David's review «Maryam · Valoració, Fraccions i Sistemes» (https://claude.ai
   by sentence, in «Maryam · Textos nous de la versió 69», https://claude.ai/artifact/94xrPqEewNPq7oPmqGtcs2, slug `4156c2a7-a24e-4cb7-a432-892c778ae329` (db `textos/<id>` = `{original, nou, quan}`, only the changed ones).
 - **Docs:** `docs/temes/` (V4: a decision record per topic, updated at the end of every review), `CLAUDE.md`
   (the method; topics as data; Maryam's activities), the notes of `content/temes.json` and `content/skills.json`.
+- **V1, the documents slimmed** (a ZIP of its own, `GUIA-docs.zip`, after this version's; no code): `HANDOUT.md`
+  rewritten as the current state, where things are and what is open (124 lines, from 582; «one fact, one place»);
+  `ARCHITECTURE.md` says only how things work today (the version numbers, dates and audit ids of its paragraphs are
+  gone: they are this file's), with the schema of the dialogs and topics brought up to date; `CLAUDE.md` points to
+  the reviews of `HANDOUT.md` §3. The former files: `docs/arxiu/HANDOUT-v68.md`, `docs/arxiu/ARCHITECTURE-v69-historia.md`.
 
 ## Version 68 (2026-12-15) — the analyser counts the «Ara no»
 

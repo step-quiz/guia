@@ -1,10 +1,9 @@
-# ARCHITECTURE — `guia` (tutor: Maryam), draft 0
+# ARCHITECTURE — `guia` (tutor: Maryam)
 
-Cold-start technical reference for the daily tutor at `guia.step-quiz.net`. Status: **first working version of the first day**: the screen (`index.html`, §12), the engine (`js/engine/`), the
-memory and continuation code (`js/io/`), and Maryam's side of the return protocol (§7, version 3; `operacions`
-and `repas` add theirs in their own step-4 ZIPs). Planner, review and epochs (§5) are still design.
-Every decision below traces to David's review (artifact «Tutor Step Quiz: decisions de disseny», point ids in
-brackets, e.g. [D1]). When code exists, the code is ground truth and this file must follow it.
+How the site works today: the cold-start technical reference. The code is ground truth and this file follows it.
+What each page version changed is `CHANGELOG.md`; the state, open work and where things are, `HANDOUT.md`; David's
+decisions per topic, `docs/temes/`. Bracketed ids ([D1], [A4]…) are the decisions of David's first design review
+(«Tutor Step Quiz: decisions de disseny»); other decisions say «David's decision».
 
 ## 0. Purpose
 
@@ -19,8 +18,7 @@ Design axioms (non-negotiable):
 2. **Deterministic core, replaceable voice.** The engine decides *what* happens; a narrator decides *how it is said*.
    Phase 1: template narrator. Phase 2: LLM narrator through a Cloudflare Worker, swapped in without touching the
    engine (pattern taken from `step-quiz2/tutor-div`: Python decides the control flow, the model only talks). [P4]
-   **Rules for any AI voice** (David, 2026-12-13, review «Mates-PRO · Versió 49», I8 with D1), binding before phase 2
-   starts: (1) the AI only puts words to the engine's facts and decisions, and takes none; (2) it never gives the
+   **Rules for any AI voice** (David's decision), binding before phase 2 starts: (1) the AI only puts words to the engine's facts and decisions, and takes none; (2) it never gives the
    answer to an exercise nor solves it, only hints the sibling site already has; (3) it is off by default, the teacher
    switches it on for each group and can switch it off; (4) no free chat: the student only chooses among options;
    (5) everything it says can be read afterwards in the student's code. Why: in Bastani et al. (2024), free access to a
@@ -30,33 +28,31 @@ Design axioms (non-negotiable):
 5. **The engine is pure.** No DOM, no `fetch`, no `Date.now()` inside engine modules: inputs in, decisions out. All of
    it runs under `node tests/`.
 
-Scope of version 1: 3r–4t ESO [Q4 of the first dialog], prototype path = algebraic language → linear equation
-(prerequisites: integers, distributive property) → linear systems [P3]. The graph may descend to 1r–2n ESO and to
+Scope: 3r–4t ESO students; the topics are `content/temes.json` (§4.1). The skill graph may descend to 1r–2n ESO and to
 primary-level roots (e.g. dividing by 1000, km↔cm) because deep gaps are real [S1].
 
 ## 1. Repository and deployment [A1]
 
-- Repo `step-quiz/guia` (created by David; the review artifact still says `tutor`), Cloudflare Pages on every `main` commit, domain `guia.step-quiz.net`.
+- Repo `step-quiz/guia`, Cloudflare Pages on every `main` commit, domain `guia.step-quiz.net`.
 - Same conventions as siblings: static HTML/CSS/JS, `_uploads/` + `unzip-upload.yml`, `CLAUDE.md` with the common
   Step Quiz block, no `[skip ci]` in any commit message.
 - Versioning (as in `calc`): `VERSIO` in `js/versio.js`; `index.html` loads `css/guia.css?v=N` and `js/app.js?v=N`
   and its footer says «Versió N» (`tests/ui.js` checks they agree). Any change to a served `.js`/`.css` bumps all
-  of them, and **every import between modules carries `?v=N` too** (since version 36: a phone that ignored the import
-  map used a stale cached module). `_headers` keeps `/js/*` and `/css/*` for good (`immutable`: a new version is a new
-  address) and sends `no-cache` for the rest (HTML, JSON). No import map since version 38 (it never matched an import
-  any more); `index.html` still lists every module as `modulepreload`.
-- Security headers (version 38, audit S2): `_headers` sends a `Content-Security-Policy` (only the site's own
+  of them, and **every import between modules carries `?v=N` too** (a phone that ignored an import map once used a
+  stale cached module). `_headers` keeps `/js/*` and `/css/*` for good (`immutable`: a new version is a new address)
+  and sends `no-cache` for the rest (HTML, JSON). No import map; `index.html` lists every module as `modulepreload`.
+- Security headers: `_headers` sends a `Content-Security-Policy` (only the site's own
   scripts, plus the four inline scripts of `index.html` by their `sha256` hash; no inline handlers), `nosniff` and a
   referrer policy. `tests/ui.js` checks every inline script's hash and that no HTML has an `on…=` attribute.
 - No request to any other server (no web fonts, no CDN), as in `calc`: the page only loads its own files.
-- **The GitHub Pages copies** (page version 50, David 2026-12-13). When Cloudflare does not serve step-quiz.net (the
+- **The GitHub Pages copies** (David's decision). When Cloudflare does not serve step-quiz.net (the
   Spanish football league's dispute with Cloudflare), David uses the sites from GitHub Pages: `https://step-quiz.github.io/guia/`,
   `/operacions/`, `/repas/`, `/llibre/`. A Maryam served from `step-quiz.github.io` opens the siblings there
   (`js/io/launch.js` `mirall`: `https://step-quiz.net/` → `…github.io/operacions/`, `repas.` → `/repas/`, `llibre.` →
   `/llibre/`) and accepts results from the origin `https://step-quiz.github.io` from either sibling, by the `app` the
   result names (`js/pestanyes.js` `ORIGENS`; every address of the siblings and their copies is in `js/webs.js`); everywhere else the addresses are those of `content/resources.json`. The
   siblings send the result back to the Maryam of their own domain (operacions `js/guia-pur.js` `destiDe`/`origenDe`,
-  repas `js/guia.js` the same, since 2026-12-13), never to an address taken from the link. `_headers` (the CSP) does
+  repas `js/guia.js` the same), never to an address taken from the link. `_headers` (the CSP) does
   not apply on GitHub Pages. The two copies keep separate memories (a browser keeps one per site): a student who
   changes copy carries the work with «El meu codi» / «Carregar un codi».
 
@@ -64,10 +60,12 @@ primary-level roots (e.g. dividing by 1000, km↔cm) because deep gaps are real 
 
 ```
 content/   (JSON, hand-authored, reviewed by David)      ← what exists
+  temes.json         the topics: ladders of levels, words, level tests, rules (§4.1); its `note` is the schema
   skills.json        skill graph (nodes + prerequisite edges)
   resources.json     catalog of activities in sibling sites, per skill [R2]
   errors.json        error-code catalog (shared vocabulary) [A3]
-  dialogs/*.json     conversation graph: the tutor's own content [D1]
+  dialogs/*.json     conversation graph: the tutor's own content [D1]: primer-dia (chapter 0), capitol, manteniment
+  calendari.json     the school years (§4); recu.json: the curriculum map's skills (scripts/recu.mjs)
 
 js/engine/ (pure ES modules, no DOM)                      ← what to do
   model.js           learner model + effects of the dialogs on it (aplica), calibration   [done]
@@ -81,7 +79,7 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
   epochs.js          decides when to open a "new conversation" (re-check goals) [D1]      (later)
   (js/package.json marks js/ as ES modules for node; the browser ignores it)
 
-js/main.js           the page's entry point: imports js/app.js and calls arrenca() (page version 46)
+js/main.js           the page's entry point: imports js/app.js and calls arrenca()
 js/app.js            the wiring: the tab's state (one block at its top), actions, start-up (arrenca), and the side
                      effects of a view (vistaDe: save, the token of the activity on screen, its offer noted)
 js/vistes.js         what the screen shows for a model: prepara, vista, vistaExits, ANAT, simula — pure, every
@@ -148,20 +146,20 @@ checks its imports). `app.js` wires them.
 
 - `recu`: the backbone is `recu/assets/js/mapa.js` (the departmental *Repartiment de continguts ESO 2025-26*,
   course → sentit → saber). A tutor skill is a **finer** node inside one saber; every skill points to its saber(s), so
-  course-level reports and the teacher analyser [P2, later] can aggregate. **Since page version 22 (2026-12-11) the
-  graph covers recu's whole map from 1r to 4t**: 128 skills, 2–4 per saber, every saber except reading comprehension
+  course-level reports and the teacher analyser can aggregate. **The graph covers recu's whole map from 1r to 4t**:
+  133 skills, 2–4 per saber, every saber except reading comprehension
   (sentit «lectora», transversal) has at least one. `content/recu.json` is a snapshot of the map's sabers (id, curs,
   sentit, titol); `tests/run-all.js` checks both directions. 4t: a skill shared by Matemàtiques A and B points to both
   sabers (`4eso-apl-…` and `4eso-aca-…`); logarithms, trigonometry, variance, variations and Newton's binomial are B
-  only. Only the first 20 skills have resources and dialogs so far; the rest are the map Maryam will grow into.
+  only. Only the skills of the topics' ladders have resources so far; the rest are the map Maryam will grow into.
 - `domain`: coarse entry areas used by the first conversation ("aritmètica", "àlgebra", "mesura", "geometria",
   "estadística"…). The first diagnostic only chooses a domain and a starting node, never the whole map [D1].
 - Edges point to prerequisites. The graph is a DAG (test). Roots may be primary-level skills.
 
 ### 3.2 Resource catalog — `content/resources.json` [R2, S4]
 
-Implemented (8 resources, checked by `tests/resources.js`). Every URL parameter was verified in the sibling's code;
-`verified` records what it does there.
+71 resources, checked by `tests/resources.js` (and, per topic, `tests/temes.js`). Every URL parameter is verified in
+the sibling's code; `verified` records what it does there.
 
 ```json
 { "id": "op.equacions.n2",
@@ -177,8 +175,8 @@ Implemented (8 resources, checked by `tests/resources.js`). Every URL parameter 
 
 `pausa` (minutes, every resource that returns): the scale of active time, §7.3. `minim` (optional, repas): fewer
 questions than this say too little, so Maryam asks for some more once (decision C2). Top level: `pausaConversa`, the
-scale of Maryam's own page. The URL never carries `guia=` (launch adds it). Facts found in the siblings' code (2026-12-10), which shape the
-dialogs: `operacions` reads `totaloperations` (1–10) and `totalsessions` (1–5) everywhere; `equacions` has
+scale of Maryam's own page. The URL never carries `guia=` (launch adds it). Facts of the siblings' code that shape the
+dialogs (each topic's own: its `verified` fields and its decision record): `operacions` reads `totaloperations` (1–10) and `totalsessions` (1–5) everywhere; `equacions` has
 `nivell` 1–5 (1 = x on one side, including ax + b = c; 2 = x on both sides; 3 parentheses; 4–5 denominators) and
 no pure one-step level; `enters` has no levels (difficulty grows with the question); `expressions-algebraiques` needs
 `tipus=distributiva` to practise only parentheses; the worked-example mode `esvaiment=1` exists only in
@@ -214,11 +212,11 @@ Codes `<AREA>_<misconception>` (`ENT_`, `ALG_`, `EQ_`, `SIS_`, `GEN_`), in the s
 and three mapping lists, `repas` (tags of `repas/tools/tax`), `operacions` and `cb` (codes of `cb/errors.json`), so
 that results coming back from those sites land in the same vocabulary (`js/io/retorn.js`, `index`/`tradueix`).
 `operacions` entries are `"<page>:<TAG>"` because each activity of step-quiz.net has its own catalogue
-(`expressions-algebraiques`: `js/expressions-algebraiques/errors.js`, mapped 2026-12-11: `DIST_MENYS` →
+(`expressions-algebraiques`: `js/expressions-algebraiques/errors.js`: `DIST_MENYS` →
 `ENT_MENYS_PARENTESI`, `SIGNE_TERME` → `ENT_DISTRIB_SIGNE`, `SIGNE_PRODUCTE` → `ENT_REGLA_SIGNES`, `DIST_NOMES_PRIMER`
 → `ALG_DISTRIB_INCOMPLETA`, `SEMBLANTS_NO` → `ALG_TERMES_NO_SEMBLANTS`, `EXP_NO_SUMA` → `ALG_POTENCIA_PRODUCTE`;
 `equacions:AILLAR_SIGNE`/`DIVIDIR_SIGNE`, `enters:RESTA_NEGATIU`, `llenguatge-algebraic:TRADUCCIO_ORDRE`/
-`TRADUCCIO_OPERACIO` are the tags the step-4 ZIP of operacions adds, §7.4). A tag may stand for two codes
+`TRADUCCIO_OPERACIO` are the tags operacions adds in guia mode, §7.4). A tag may stand for two codes
 (repas `PARENTESI_NO_DISTRIBUIT`, `SIGNE_QUOCIENT`, `DISTRIBUCIO_INCOMPLETA`): it counts for both, and the dialog
 decides (§3.5, `code`). `tests/retorn.js` checks that every code a dialog branches on can come back from the site
 its activity opens. A gap is stored as **(skill, error code)**, not just "skill failed".
@@ -270,33 +268,36 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
   nodes: { "<id>": {
     type: "say" | "choose" | "self" | "activity" | "pla" | "end",
     text,                                   // Maryam's words; marks \n (line break), \b…\b (bold), \u…\u (underline),
-                                            // \m…\m (maths on squared paper, span.quad; version 23);
+                                            // \m…\m (maths on squared paper, span.quad);
                                             // in the end node, {dema} = tomorrow's plan
     skill,                                  // self only: the skill the self-report is about
     options: [{ text, to, apart?, report?, effects? }],   // say: 1; choose/self: 2–5; self: report ∈ domino/oblidat/no_entes/mai
     activity: { resource, label, minutes, purpose },   // activity only; resource = id in resources.json, which
                                                         // holds url and returns; label says «uns <minutes> minuts»
     results: [{ when, to, sim, effects? }],               // activity and pla only; first match wins
-    pas, buit, buitTandes? } } }            // pla only (page version 32): the step of the chapter's plan and where to
-                                            // go when it has nothing to offer; buitTandes (version 38): where to go
-                                            // when only today's sets are used up (P5), instead of buit; pas ∈
+    pas, buit, buitTandes? } } }            // pla only: the step of the chapter's plan and where to go when it has
+                                            // nothing to offer; buitTandes: where to go when only today's sets are
+                                            // used up (P5), instead of buit; pas ∈ prova (chapter 0's level test),
                                             // resolucio, reveure, practica, seguent, consolida, final, desvia, baixa,
-                                            // comprova, repas (the last four: page version 48), repasAra (49), calc (63);
-                                            // araNo? (49): where «Ara no» goes instead of defaults.decline
-// page version 49: a choose node may carry `cal` ("tria") and `sino`: it is shown only when the condition holds,
-// else the talk goes on at `sino`; an option may carry `siBe: { to, min, preguntes }` (go to `to` first when today's
-// questions are ≥ min well done, at least `preguntes`); D.startDocent: the turn a season's student who was never
-// asked who teaches them starts at, once
+                                            // comprova, repas, repasAra, calc; araNo?: where «Ara no» goes instead of
+                                            // defaults.decline; sensAraNo: no «Ara no» at all
+// a choose node may carry `cal` ("tria") and `sino`: it is shown only when the condition holds, else the talk goes on
+// at `sino`; `temes: { to }` in place of options: one answer per topic of content/temes.json (§4.1); `saltaSiUna`:
+// with one answer shown, it is taken by itself; `siJaSap`: where to go when the student already masters what it
+// offers; an option may carry `siBe: { to, min, preguntes }` (go to `to` first when today's questions are ≥ min well
+// done, at least `preguntes`) and `dialeg` (its `to` is a turn of another dialog, same session); D.startDocent: the
+// turn a season's student who was never asked who teaches them starts at, once; D.startTema, startSeason,
+// startNoSeason, startNewYear: the turns a conversation starts at
 ```
 
-A **`pla`** node (the chapters, `content/dialogs/capitol.json`, page version 32) has no activity of its own: when the
+A **`pla`** node (the chapters, `content/dialogs/capitol.json`; chapter 0's level test) has no activity of its own: when the
 conversation reaches it, `temporada.planifica(model, pas, escala, R)` chooses one from `content/temes.json` (each level
 names its `practica` and, if any, its `resolucio`; the topic its `consolida`), kept in `model.convo.pla`; with nothing
 to offer, the conversation goes on to `buit` (and on, while those are `pla` too), or to `buitTandes` when the only
 thing missing is time for another set today (`temporada.quedenTandes`). «Sí, en faig més» (`pocs`) and «Practiquem-ho»
 (`obert`) reopen the very activity the plan had chosen (`convo.plaActivitat`), never a new plan; a visit that brought
 too few questions is marked `parcial` in `avui.done` and is not a set of its own, and finishing it is not stopped by
-the time guard (audit B1, version 38; `tests/capitols.mjs` walks every path of `capitol.json`). Its results branch on `answer`
+the time guard (`tests/capitols.mjs` walks every path of `capitol.json`). Its results branch on `answer`
 (`resolucio`, `reveure`: «Mira com es resol», no return) or `score` (a set of questions); a set of the plan is evidence
 on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the student only said how it went).
 
@@ -309,8 +310,8 @@ on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the
 - `effects`: `hyp` `{skill: "suspect" | "claims"}`; `ev` `{skill: "ok" | "learn" | "gap:<CODE>"}` (the engine also writes
   "hold" for a spaced review of 2 of 3, never a dialog; calibration is
   not an effect: the engine works it out, §5.1); `tomorrow` (a noun phrase that fits «La propera sessió treballarem …»);
-  `sessionMinutes` (15/30/45); `profile` `{curs, docent}` (`calc` and `itinerari` are still in the model but no
-  longer asked: see «Not asked any more» below); `feeling` (be/encallat/dificil/facil); `challenge: "up"`.
+  `sessionMinutes` (15/30/45); `profile` `{docent}` (`curs`, `calc` and `itinerari` are in the model but not
+  asked: §4 «Not asked any more»); `feeling` (be/encallat/dificil/facil); `challenge: "up"`.
 - `apart`: UI only; the option is shown set apart (the fourth close answer asks for a change of strategy, not a
   degree of difficulty).
 - `defaults.noMatch { to, tomorrow }`: where a return that matches no `when` goes: the turn `obert` («Ho tinc
@@ -322,38 +323,34 @@ on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the
   chooses how many) goes to the turn `pocs` («Amb tan pocs exercicis no puc saber com t'ha anat. En fas alguns
   més?», decision C2), whose «Sí, en faig més» (`@activitat`) reopens the activity; the second visit adds its questions
   to the first. Still too few after that, or no question at all: as «Ara no».
-- Since step 4: `actRepas` (the diagnosis of «Ho he fet a classe, però no ho recordo massa bé») has a first result
-  «totes ben fetes» → `repasBe` («Bona feina!», David: no patronizing phrase); `actProb` has no error-code branches
-  (repas tags nothing about setting up a problem) but «totes ben fetes» → `probBe` and anything else → `probQue`
-  («Què t'ha costat més?» (1) escriure l'equació, (2) resoldre-la, (3) les dues coses) → `probPlant` / `probRes` /
-  `probPlant` with both suspicions (decision C3; the third answer, David 2026-12-11).
+- A spaced review all well done is praised plainly («Encara te'n recordes. Molt bé!», `repasBe`; David's decision: no
+  patronizing phrase).
 - No sample numbers in the texts («Totes bé!», «Algunes no t'han sortit»). «La propera
   sessió», never «Demà»: the student may not come back the next day. Each result may only record evidence on the resource's skills or
   their prerequisites (test).
 
 **Clickable mock (validation, not production code):** `prototip/maqueta.html` embeds this file (and the skill titles)
 and builds its own compact graph `G` from it; `prototip/construeix.py` does the embedding and redraws the SVG map. It
-is published as a claude.ai artifact so David can walk paths, edit texts and comment on each turn (`HANDOUT.md` §4).
+can be published as a claude.ai artifact so David can walk paths, edit texts and comment on each turn.
 
-Hard stop after N nodes (default 8) or ~12 minutes; the rest is deferred to the next day (design: not applied yet,
-and a first-day path can reach 12 turns). The student may close at any time; the conversation resumes where it was
-(implemented, §12). Phase 2 lets the student also write free text, which an LLM maps onto the
+The student may close at any time; the conversation resumes where it was (§12). (A hard stop after N turns was designed
+and never applied.) Phase 2 lets the student also write free text, which an LLM maps onto the
 same edges; the graph structure stays.
 
 ## 4. Learner model (the memory)
 
 One JSON object, key `guia:v1` in `localStorage`, with `schema` for migrations. What cannot be read is never written
-over (page version 44, audit v39 B6): broken JSON or a wrong frame (`store.usable`, lenient: containers only, so that
+over: broken JSON or a wrong frame (`store.usable`, lenient: containers only, so that
 work saved by older versions is never taken for broken) is copied once to `guia:v1:bak` and the page starts afresh
 with `T.memoriaTrencada`; what loads is the model checked, over a blank one (a field no older version saved comes
 with its blank value); a newer `schema` (a deploy rolled back) is not written over at all (`T.memoriaNova`).
 A browser without `CompressionStream` (Safari < 16.4, Firefox < 113) cannot make a code: `T.senseCodi` at start-up
-(B8; no uncompressed fallback, David). Fields of a code outside a model's own are dropped (`codiric`, B7).
-**A conversation left halfway on an earlier day** (`conversation.tancaDiaAnterior`, page version 46, audit v39 D1):
+(no uncompressed fallback: David's decision). Fields of a code outside a model's own are dropped (`codiric`).
+**A conversation left halfway on an earlier day** (`conversation.tancaDiaAnterior`):
 with no activity open and its clock stopped at least `HORES_CONTINUA` (4) hours ago, the old session is closed on its
 own day (its chapter, minutes and day count) and today starts as usual (school year rollover, 14-day stop); with
 nothing done in it, it is dropped. A session that crosses midnight while the student works goes on to its end screen.
-**Closed seasons in short, in the browser too** (David's decision, technical audit of version 57, A4): `store.desa`
+**Closed seasons in short, in the browser too** (David's decision): `store.desa`
 saves the model with the sessions of its closed seasons in short (`codiric.escurca`, the same `resumSessio` as the
 code), and the season under way whole; the page's own model is not touched (it is shortened on the next load).
 Measured with three activities of ten questions every school day: two years of whole sessions are ~1.25 M
@@ -363,20 +360,20 @@ teacher's detailed CSV, from the codes pasted while the season was under way. **
 «Enrere», memory only) is uncapped. If `store.desa` ever returns false, only a notice is shown (the code still works).
 
 ```js
-{ schema: 2,                             // 2 (2026-12-11): the series, §4.1; js/io/store.js migrates 1 → 2
-  profile: { curs: null | "3eso" | "4eso", calc: "si" | "cap" | null, itinerari: null | "A" | "B",   // curs: not asked since v69
-             docent: null | "professor" | "professora" },   // C7, page version 49: who teaches the student
+{ schema: 2,                             // 2: the series, §4.1; js/io/store.js migrates 1 → 2
+  profile: { curs: null | "3eso" | "4eso", calc: "si" | "cap" | null, itinerari: null | "A" | "B",   // not asked (below)
+             docent: null | "professor" | "professora" },   // who teaches the student
   vocab: "serie" | "simple",              // the words the student sees (§4.1)
   temporada: null | { n, tema, inici, zero, capitols, nivellInicial, nivellFinal, maxim, fets: [{ day, minuts, talls }] },
-  historial: [{ n, tema, inici, fi, estat, capitols, fets, talls, minuts, nivellInicial, nivellFinal, maxim, guany }],  // [D3]; calc not asked on the first day; unitat (null | "llibre:3eso-ud3" | free text): later
+  historial: [{ n, tema, inici, fi, estat, capitols, fets, talls, minuts, nivellInicial, nivellFinal, maxim, guany }],  // [D3]; unitat (null | "llibre:3eso-ud3" | free text): later
   goal: { kind: "obert" },                // [D2]; { kind: "examen", skills: [...], date } comes with the planner
   skills: { "<skillId>": { st: "unknown"|"gap"|"learning"|"mastered", hyp: "suspect"|"claims"|null,
                            self: lastSelfReport, ev: [{ day, r: "ok"|"learn"|"hold"|"gap", code? }], errs: {code: n} } },
-                                          // "hold": a spaced review of 2 of 3 (page version 48, §5.2); the review's
+                                          // "hold": a spaced review of 2 of 3 (§5.2); the review's
                                           // schedule is derived from ev (temporada.repasDe), no due/step fields
   calib: { agree: 0, total: 0 },          // self-report vs. accuracy [S3]
   sessions: [{ day, inici, fi, minutes, feeling, challenge, done: [...], rellotge, dialog, dema, minutsActius?, capitol?, temporada }],
-                                          // temporada: the season number it belongs to, 0 = none (version 38)
+                                          // temporada: the season number it belongs to, 0 = none
                                           // inici/fi: ms; done: what each activity returned (§7.2), raw;
                                           // rellotge: the conversation's own { visible, pauses } (§7.3); (later: compacted)
   nSessions: 0,                           // sessions finished, ever (the code keeps only the last one in detail)
@@ -391,10 +388,9 @@ teacher's detailed CSV, from the codes pasted while the season was under way. **
 
 - Goal kinds: `examen` (topic + date: the planner concentrates on that topic and its prerequisites) and `obert`
   («el que em calgui»: discovered through conversations). No "recover a pending course" goal [D2].
-- `profile.curs` is not asked since page version 69 (below); `unitat` is optional and may be free text because most
-  classes do not use the textbook [D3].
-- **Not asked any more: `curs`** (David's decision C1 of 2026-12-16, page version 69: «deixa la funcionalitat
-  preparada per si alguna vegada vull recuperar-ho»). The answer decided nothing (every topic is of 3r and 4t) and the
+- `unitat` is optional and may be free text because most classes do not use the textbook [D3].
+- **Not asked any more: `curs`** (David's decision: «deixa la funcionalitat preparada per si alguna vegada vull
+  recuperar-ho»). The answer decided nothing (every topic is of 3r and 4t) and the
   teacher knows the course. Kept ready: `profile.curs` stays in the model (null for a new student; older students keep
   theirs, and the rich code carries it), the topics' `cursos` still filter the offer when it is known
   (`conversation.obert`), and the summary CSV shows «Curs» when a code says it. To bring it back: put the turn `curs`
@@ -402,33 +398,32 @@ teacher's detailed CSV, from the codes pasted while the season was under way. **
   d'ESO» → `{ profile: { curs: "3eso" } }`, «4t d'ESO» → `"4eso"`, both → `docent`) back, point `inici`, `cursNou`
   and `startNoSeason` to it, restore `docent`'s text («I a classe de Matemàtiques, tens un professor o una
   professora?»), run `python3 prototip/construeix.py`, and walk it in `tests/primer-dia.mjs` and the browser suites.
-- **Not asked any more: `calc` and `itinerari`** (David's decision, technical audit of version 57, N6: nothing read
-  them). The first day asked «Tens calculadora per fer els exercicis?» (`calc`: «Sí, en tinc» → `"si"`, «No en tinc» →
+- **Not asked any more: `calc` and `itinerari`** (David's decision: nothing read them). The first day asked «Tens calculadora per fer els exercicis?» (`calc`: «Sí, en tinc» → `"si"`, «No en tinc» →
   `"cap"`) and, in 4t only, «Fas Matemàtiques A (aplicades) o Matemàtiques B (acadèmiques)?» (`itinerari`: `"A"` |
   `"B"`), in turns `calc`, `itinerari` and `docent4` of `content/dialogs/primer-dia.json` (git history up to page
   version 58). Both fields stay in the model (`null` for a new student; older students keep their answers) and travel
   in the rich code, so they can come back without a migration. **David: it may be useful to ask them at the start
   again some day.** Where they would be used: `calc` to offer or skip the calculator fitxes of `calc.step-quiz.net`
   (§3.2) and the activities that need one; `itinerari` to choose a 4t ladder (Matemàtiques A or B) once a topic has
-  one. To bring them back: restore the turns from git (curs → docent / docent4 → itinerari → calc → triaTema), then
+  one. To bring them back: restore the turns from git (docent / docent4 → itinerari → calc → triaTema), then
   `python3 prototip/construeix.py`, and update the browser walks of `tests/navegador/escenaris.py` (`INICI`, `INICI4`)
   and `paraules.py`.
 
-### 4.1 The series: seasons and chapters (David, 2026-12-11; review artifact https://claude.ai/artifact/3jozCKHyEnw9LwuBZdWFaG)
+### 4.1 The series: seasons and chapters
 
 David's metaphor of a streaming series is the structure of the whole product:
 
 - **The series** = the student: profile and every skill's evidence (`skills`, `calib`). It never ends and nothing in it
-  is erased: a new season restarts the *conversation* («gairebé de zero»: profile confirmed, topic chosen again), not
-  what Maryam knows (A2). The profile is confirmed at the start of every season; 4t adds «Matemàtiques A (aplicades)
-  o B (acadèmiques)?» (D2).
+  is erased: a new season restarts the *conversation* («gairebé de zero»: the topic chosen again), not what Maryam
+  knows (A2). Who teaches the student is asked on the first day and at a new school year (§4 «Not asked any more»).
 - **A season** (`model.temporada`) = one topic of `content/temes.json`, of 6, 9 or 12 chapters. One at a time;
-  starting it again closes it as `no-acabada` (A3), «Canviar de tema» (version 64) as `canvi-tema`. It opens with **chapter 0** (the level test, «el capítol promo»;
-  not one of the 6/9/12, A7); after it Maryam recommends a length from the levels still missing (`recomana`: 1–2 → 6,
-  3–4 → 9, ≥ 5 → 12) and the student chooses. Its last chapter ends with the same level test (B2). ≥ 14 days without
+  starting it again closes it as `no-acabada` (A3), «Canviar de tema» as `canvi-tema`. It opens with **chapter 0** (the
+  level test, «el capítol promo»; not one of the 6/9/12, A7). It has 6 chapters (S1); the student may change it to 9
+  or 12 in the menu (§12), never asked (`recomana`, 1–2 levels missing → 6, 3–4 → 9, ≥ 5 → 12, only words
+  `{capitols}`). Its last chapter ends with the same level test (B2). ≥ 14 days without
   a chapter: Maryam asks whether to go on or start another (A6); a new school year closes it (`curs-nou`).
 - **A chapter** = a day's session with ≥ 15 active minutes (`temps.js` with the pause scale) and ≥ 1 activity
-  finished (A4: David asked for 15), **or today's plan done** (since page version 47, David 2026-12-13:
+  finished (A4: David asked for 15), **or today's plan done** (David's decision:
   `temporada.planFet`: ≥ 1 set of questions finished with its `minim` questions, not answered at random — `aLAtzar`:
   median < 10 s a question and ≤ 2 of 5 well done — and the plan not left by the student: `model.avui.plantat`, set by
   «Ara no», by leaving at `obert`/`pocs`/`rapida`, or by a set back with too few questions, or at random, twice; never
@@ -438,9 +433,9 @@ David's metaphor of a streaming series is the structure of the whole product:
   chapter: its minutes add to the chapter's effort, it is not a new chapter (A5, David's words).
 - **Vocabulary** (`model.vocab`, David's general comment): the student chooses between the series words («Temporada 1
   · Equacions · Capítol 4 de 9») and plain ones (objectiu, tema, sessió), in the menu's «Aparença» group; series
-  words by default, Maryam never asks (David, chat of 2026-12-11). The «Esports» avatar's «TEMPORADA 2026-27»
+  words by default, Maryam never asks. The «Esports» avatar's «TEMPORADA 2026-27»
   becomes «CURS 2026-27» (A1).
-- **Topics as data** (D1; since page version 69 wholly, David's V2: 15–20 topics to come). A topic is its entry in
+- **Topics as data** (D1; David's decision, with 15–20 topics to come). A topic is its entry in
   `content/temes.json` (the file's `note` is the schema), its resources in `content/resources.json` and, if needed,
   skills in `content/skills.json`; no dialog names a topic, and adding one touches no code. The topics now:
   «Equacions», «Percentatges», «Sistemes d'equacions», «Sumar i restar fraccions», «Multiplicar i dividir fraccions»
@@ -462,25 +457,25 @@ David's metaphor of a streaming series is the structure of the whole product:
   of its own, since two levels sharing a skill would be mastered together; `repas` on every level but the last;
   `provaEscala` = the sibling's totaloperations; `requereix` without circles), and `tests/temes-temporada.mjs` lives a
   whole season of each topic from its data. 4t uses the 3r ladders until step-quiz.net has 2nd-degree equations.
-- **Measuring progress** (B1–B5): the level test is a ladder (≈ 2 questions per level, from low up, stops at the first
-  level not passed) run inside step-quiz.net in one trip, with fresh but equivalent items (the seed). The starting
+- **Measuring progress** (B1–B5): the level test is a ladder (the topic's `perPas` questions a level, from low up,
+  stops at the first level not passed) run inside the sibling site in one trip, with fresh but equivalent items (the seed). The starting
   level is never below what Maryam already knew (`nivellConegut`: the defence against a test done badly on purpose,
   B5). Progress «proportional to effort» = the **normalized gain** (final − initial) / (max − initial) next to the
   effort (chapters, active minutes, questions); what counts as proportional will be calibrated from the first year's
   data, not invented (B3). **Levels and gain are for the teacher only** (absolute figures in the analyser); the
   student sees only relative signs of improvement, never a level number or a failure (B1, B4): at the end of a
-  season, **the new things they can do**, by the skills' plain names («Ara ja resols equacions amb parèntesis»;
-  David, chat of 2026-12-11). The measure is
+  season, **the new things they can do**, by the levels' plain names («Ara ja resols equacions amb parèntesis»). The
+  measure is
   formative: it does not grade (B5); if it ever does, the final test is taken in class.
-- **Data** (C1–C3): still no server and no personal data. The backup is the teacher's: each chapter's code goes to
-  the teacher, and the analyser will offer «Copia el darrer codi» to give it back (C2). Closed seasons will be kept in
-  short in the code (C3), once the teacher's spreadsheet keeps the whole detail. No «No sóc jo» for shared computers
+- **Data** (C1–C3): no server and no personal data. The backup is the teacher's: each chapter's code goes to the
+  teacher, and the analyser offers «Copia el darrer codi» to give it back (C2). Closed seasons are kept in short in the
+  code and in the browser (C3; their detail is in the teacher's detailed CSV). No «No sóc jo» for shared computers
   (C4: no). No migration of students' data needed (C5: nobody has used it yet). No exam dates, no season history
   screen and no season achievements (E1, E2: no).
 
-**The first day** (versions 52–57 and 69; David's principle: «that Maryam gets to work ASAP with the student, so that
+**The first day** (David's principle: «that Maryam gets to work ASAP with the student, so that
 she doesn't lose his/her attention and motivation»). `primer-dia.json` is chapter 0 only: «Hola!», who teaches the
-student (`docent`; the course is not asked since version 69), the topic (`triaTema`; with one topic open it is taken
+student (`docent`; the course is not asked), the topic (`triaTema`; with one topic open it is taken
 by itself, `saltaSiUna`), then the topic's level test (`provaNivell`, the plan step `"prova"`, with no label and no
 number of questions; `sensAraNo`: no «Ara no», since without the test the tutoring makes no sense, and a student who
 leaves comes back to it, `startSeason`). The test is opened with `maxintents=2` (well done = 1st or 2nd attempt). Its
@@ -493,7 +488,7 @@ who teaches the student again; a season just finished goes straight to the topic
 first day (with the diagnosis) is kept as `tests/fixtures/primer-dia-v51.json` for the engine's whole-path walk
 (`tests/engine.js`); `tests/primer-dia.mjs` walks the current one.
 
-**What goes with the topic (D2, version 52).** A topic may give `acompanya`: a skill practised beside its ladder
+**What goes with the topic (D2).** A topic may give `acompanya`: a skill practised beside its ladder
 (Equacions: the algebraic language, `alg.traduir`, `op.llenguatge-algebraic`, its review `…repas`). At the start of
 chapter 2, and then every `PRIORITAT_CADA` = 4 chapters while it is not mastered, the chapter asks «Aquests dies, què
 vols treballar més: resoldre equacions o llenguatge algebraic?» (node `prioritat`, `cal: "prioritat"`,
@@ -503,20 +498,22 @@ allow: when it is not the priority, the ladder's further sets (the next step, th
 level) leave the day's last set to it (`reserva` in temporada.js). It is mastered like a level and has its spaced
 reviews (`repasPendent`). Not before chapter 2: on chapter 1 it is the ladder first and the algebraic language after.
 
-**A level that waits for the student's yes (D3, version 52).** A level may give `pregunta` (Equacions, level 6: «Ja
+**A level that waits for the student's yes (D3).** A level may give `pregunta` (Equacions, level 6: «Ja
 resols equacions amb denominadors. Vols que fem problemes amb equacions?»). Until the student says «Sí» the level is
 paused (`enPausa`: the plan stays one level below, and `seguent` never offers it); the question comes (node
 `problemes`, `cal: "pregunta"`) the first day the level is due, and after «Encara no» again `PREGUNTA_PAUSA` = 3
 chapters later (`temporada.preguntats[n] = { r: "si" | "no", day }`).
 
-**A topic's own rules (Percentatges, version 63; `docs/percentatges/GUIA-percentatges-plan.md`, David's decisions).**
-Optional fields of a topic in `content/temes.json`; a topic without them behaves as Equacions always did.
+**A topic's own rules** (David's decisions; the first ones for Percentatges,
+`docs/percentatges/GUIA-percentatges-plan.md`). Fields of a topic in `content/temes.json`, read for every topic; all
+optional but `provaEscala`.
 - `provaEscala: { passos, perPas }`: its level test tests only those levels, `perPas` questions each
   (`nivellDeProva(preguntes, provaEscala)`, called by `conversation.ajuntaPreguntes` with the season's topic). A level
   left untested counts as passed once the next tested one passes; the first tested level not all well done stops it.
-  Percentatges: `[2, 3, 5, 6]`, one problem each (at most 4, B1); operacions' «Aquest no el sé» ends the test, so
-  what came back is what was answered. Without it: every level from 1, `PER_NIVELL_PROVA` = 3 each (the contract
-  vectors are unchanged).
+  Equacions `[1–5]`, 3 each; Percentatges `[2, 3, 5, 6]`, one problem each (operacions' «Aquest no el sé» ends the
+  test, so what came back is what was answered); Sistemes `[1, 2]`, 2 each; the fraction sums `[1, 2, 3]` and products
+  `[1]`, 3 each. `nivellDeProva` without a scale tests every level from 1, `PER_NIVELL_PROVA` = 3 each (the contract
+  vectors' rule, §7.5).
 - `repeteixDarrer: true`: chapter 1 works on the level the test placed (`nivellPartida`) rather than the one above it
   (`temporada.repetit`): its set, then «el pas següent», with no «Mira com es resol» of the repeated level; only on
   chapter 1 and while that level's set was not done on an earlier day of the season.
@@ -532,8 +529,7 @@ Optional fields of a topic in `content/temes.json`; a topic without them behaves
   answers «Sí, ja l'he fet» (`answer: "fet"`) or «Encara no» (`"no"`); after `CALC_VEGADES` = 2 «Encara no» it is not
   offered again. It is no set (`planFet` ignores it) and needs no `tanda`, only the minutes (`noHiCap`).
 
-**Choosing and changing topic (Percentatges block B, version 64; David's decisions E1, B1 of the audit «Maryam i els
-cinc Aran»).**
+**Choosing and changing topic** (David's decisions).
 - «Quin tema vols millorar?» (`primer-dia.json` `triaTema`, named by the dialog's `startTema`) has one answer per
   topic of `content/temes.json` (`temes: { to }`, `conversation.opcions`). `conversation.visibles` shows a topic's
   answer only while `temaOfert(model, id, temes)`: the topic is open to the student (`obert`: its `cursos` include
@@ -558,32 +554,29 @@ cinc Aran»).**
 - **The maintenance visits offer the other topic** (B1): `manteniment.json` starts at `nouTema` («Ja domines tot el
   que tinc {deTema}. Vols començar un tema nou?», «Sí, un tema nou» → `triaTema` of the first day by `dialeg`; «Avui
   no: fem un repàs» → `mRepas`), a `choose` with `cal: "altreTema"`, `sino: "hola"`: every visit while another topic
-  can be chosen. `inicia` now honours a `cal` on the first node too.
+  can be chosen (`inicia` reaches the first node through `ves`, so its `cal` holds).
 
-In the dialogs (page version 26): `startSeason` / `startChapter` (where a returning student starts: chapter 0 left
-halfway, or a season under way: profile and season are not asked again; `conversation.inicia`); a node's or an
-option's `simple` (its text in the plain vocabulary); `"{capitols}"` (the recommended length, `recomana`); and
-`effects.temporada`: `{ comenca: topic }` (a season already under way is closed as `no-acabada` first),
-`{ zero: level }`, `{ durada: 6 | 9 | 12 }` (ctx.temes carries content/temes.json). **Chapter 0 is measured since
-version 27**: the activity `actZero` opens step-quiz.net's level test (`op.equacions.prova`,
-`equacions.html?prova=nivell&totaloperations=15&maxintents=2&totalsessions=1` since page version 62: 5 levels × 3 equations; operacions' `config.js` allows 15 only with `?prova=nivell`, it stops at the first equation not well done and a level passes with its three well done; operacions
-`js/equacions/prova-nivell.js`, `OPERACIONS_pedagogy.ZIP`; `nivellDeProva` reads both tests; why 3: «Fair placement»
-below), each returned question carries `nivell` (§7.2), and
-`nivellDeProva` (temporada.js) gives the level reached. Its results use two conditions of their own: `{ nivell:
-{ min } }` (the level reached) and `{ font: "alumne" }` (no return, the student said how it went); the effect
-`{ temporada: { zero: "prova" } }` takes the test's level. All five levels → `z6` (the word problem, level 6, which
-step-quiz.net does not test, is still a self-check); (until page version 61) a student-reported return → the self-check ladder z1–z6 («Sí» =
-hyp claims, «No, o no n'estic segur» = hyp suspect and the level reached). «Ara no» leaves chapter 0 for next time
-(`startSeason`). The test's minutes count in today's time. The day then goes on as before.
+In the dialogs: `startSeason` / `startChapter` (where a returning student starts: chapter 0 left halfway, or a season
+under way: nothing is asked again; `conversation.inicia`); a node's or an option's `simple` (its text in the plain
+vocabulary); `"{capitols}"` (`recomana`); and `effects.temporada`: `{ comenca: topic }` (a season under way is closed
+as `no-acabada` first), `{ zero: level }`, `{ durada: 6 | 9 | 12 }` (ctx.temes carries content/temes.json).
+**Chapter 0 is measured**: the plan step `prova` opens the season's topic's level test (its `prova`; Equacions:
+`op.equacions.prova`, `equacions.html?prova=nivell&totaloperations=15&maxintents=2&totalsessions=1`, 5 levels × 3
+equations; operacions' `config.js` allows 15 only with `?prova=nivell`; it stops at the first equation not well done,
+and a level passes with its three well done; why 3: «Fair placement» below). Each returned question carries `nivell`
+(§7.2), and `nivellDeProva` (temporada.js) gives the level reached. Its results use a condition of their own,
+`{ nivell: { min } }`, and the effect `{ temporada: { zero: "prova" } }` takes the test's level. A result's
+`{ font: "alumne" }` matches a return the student only reported. The test offers no «Ara no» (`sensAraNo`); a student
+who leaves finds chapter 0 again (`startSeason`). Its minutes count in today's time.
 
-**Chapters since page version 30** (step 4; David, 2026-12-12). When a session ends (`conversation.ves` reaches an end
+**Chapters.** When a session ends (`conversation.ves` reaches an end
 node) with a season under way, its active minutes are worked out (`minutsSessio`: Maryam's page with
 `pausaConversa`, every activity with its `pausa`; ctx carries `R` and `pausaConversa`) and kept in the session record
 (`minutsActius`), and `tancaSessio` decides what it was, left in `model.avui.capitol` = `{ estat, n, de }`:
 `"nou"` (a new chapter: ≥ 15 active minutes and ≥ 1 activity, counting every session of that day together, so 10 + 10
 minutes make a chapter; or this session's plan done, `planFet`), `"tall"` (the day already has its chapter: the director's cut, its minutes add to it) or
 `"no"` (not a chapter yet); nothing on the day of chapter 0 (that day is chapter 0, never one of the 6/9/12, A7) nor
-once all the chapters are done (the end of the season is step 5). The end screen says it first
+once all the chapters are done (the end of the season, below). The end screen says it first
 (templates `fetNou…`, `fetTall…`, `fetNo…`, in either vocabulary) and, for a new chapter only, plays the avatar's
 little animation once (`js/ui/festa.js`: notes, popcorn, sparkles and a comet, a swinging medal, «SUGOI!», coins;
 under 3 s, no sound, `pointer-events: none`, just below Maryam's words; never with reduced motion; not again after a
@@ -593,28 +586,25 @@ closed (`curs-nou`) and the talk starts at `D.startNewYear` (node `cursNou`, the
 with ≥ 14 days without a chapter starts at `D.startStopped` (node `aturada`): «Continuem» (`{ temporada: { repren:
 true } }`: the 14 days count from that day, `temporada.represa`) or «Prefereixo tornar a començar» (`triaTema`: the
 season is closed `no-acabada` and the next one starts, with its number: `{temporada}` in the node `temporada`).
-**The chapter's plan since page version 32** (David's review artifact «Mates-PRO · Pla del capítol», slug
-`e9118901-8885-4479-ac86-cc85550e11be`: P1–P8, P10, P11 yes, P9 no). A season under way of this school year talks with
+**The chapter's plan** (David's decisions P1–P11 of the review «Mates-PRO · Pla del capítol»; P9 no). A season under way of this school year talks with
 `content/dialogs/capitol.json` (`conversation.triaDialeg`; the first day, chapter 0 and a new school year keep
 `primer-dia`): «Continuem…» → the minutes → the plan. The level of the day is `nivellActual` = the first one above the
 starting level and every mastered level (P1; mastered = 80 % on two days, §5.1): `nivellConegut(model, escala,
-nivellInicial)`, which takes the levels up to the start as known (they are never practised). Until page version 46 it
-counted from level 1, so a student who started at level ≥ 1 never got past the level just above the start. A level never worked on starts with
-«Mira com es resol» (step-quiz.net `resolucio.html`, P3), then a set of the level; well done (≥ 4 of 5) → a set of the
-next level; badly → «Mira com es resol» again and a second set; badly again → the next session (P4). One set per 15
-minutes chosen (P5). Levels → activities (P6): 1 `equacions.html?nivell=1&formes=un-pas`, 2 `&formes=dos-passos`
-(operacions ZIP «OPERACIONS-formes», guia mode only), 3 `nivell=2`, 4 `nivell=3`, 5 `nivell=4`, 6 repàs full 5
-problemes; step-quiz.net's own mix of earlier levels is kept (P7, «barreja»). From level 5, in sessions of 30 minutes
+nivellInicial)`, which takes the levels up to the start as known (they are never practised). A level never worked on
+starts with «Mira com es resol» (step-quiz.net `resolucio.html`, P3), then a set of the level; well done (80 %) → a set
+of the next level; badly → «Mira com es resol» again and a second set; badly again → the next session (P4). A further
+set depends on the minutes left (`temporada.quedenTandes`). Equacions' levels → activities (P6): 1
+`equacions.html?nivell=1&formes=un-pas`, 2 `&formes=dos-passos` (guia mode only), 3 `nivell=2`, 4 `nivell=3`, 5
+`nivell=4`, 6 repàs full 5 problemes; step-quiz.net's own mix of earlier levels is kept (P7, «barreja»). From level 5, in sessions of 30 minutes
 or more, once a season: the repàs full 5 worksheet (P8); below 80 % it is evidence `learn` on its skills, never
-`gap` (page version 47: it mixes levels the student mostly mastered, and one weak sheet took the known level from 5
+`gap` (it mixes levels the student mostly mastered, and one weak sheet took the known level from 5
 to 1). Every level mastered → «Ja domines tots els passos…» (P11;
-the final test is step 5). The aturada turn lives in `capitol.json`; «Prefereixo tornar a començar» closes the season
+then the final test, «The end of the season» below). The aturada turn lives in `capitol.json`; «Prefereixo tornar a començar» closes the season
 and the next session starts the new one at chapter 0 (`primer-dia`, `startSeason`). No error-specific advice in the
 chapters (P9: no).
 
-**The rest of the pedagogy track since page version 48** (`docs/arxiu/PEDAGOGY-TRACK.md` steps 2–5, written by another session
-on version 39 and ported by hand, with David's decisions of 2026-12-13 in the review artifact «Mates-PRO · Agents A i
-B»). The order of the steps at the start of a chapter is `final` → `desvia` → `baixa` → `comprova` → `veure`, and every
+**The rest of the pedagogy track** (`docs/arxiu/PEDAGOGY-TRACK.md` steps 2–5, with David's decisions of the review
+«Mates-PRO · Agents A i B»). The order of the steps at the start of a chapter is `final` → `desvia` → `baixa` → `comprova` → `veure`, and every
 end of the day's plan (`practica`'s `buitTandes`, `practica2`, `deixem`, `desvia2`, and `defaults.noTime`) goes to the
 spaced review `repas` before the close `tancament`.
 
@@ -650,10 +640,10 @@ one level each time.
 *The spaced review at the end of the chapter* (step 4 with B1, B2, C3, C4, I5; §5.2 has the rule). Pas `repas`
 (`planifica`: `repasPendent`, at most one a session) stands after the day's plan, so the session ends with something
 the student already knows (I5: «Acabem amb un repàs ràpid d'una cosa que ja domines, perquè no se t'oblidi.»), and
-**whenever one is due**: neither the day's sets nor the minutes chosen stop it (David, 2026-12-13: «sempre que toqui»;
+**whenever one is due**: neither the day's sets nor the minutes chosen stop it (David: «sempre que toqui»;
 `conversation.noHiCap` skips it, and `defaults.noTime` goes to `repas`). Not after «Ara no», «Ho deixem aquí» or the
 final test (those go straight to `tancament`). «Ara no» at the review only skips it: no `plantat`, the chapter still
-counts, and the review stays due (B1; before, at the start of the chapter, it ended the whole session). Outcomes:
+counts, and the review stays due (B1). Outcomes:
 `repasBe` (3 of 3: «Encara te'n recordes. Molt bé!»), `repasMig` (2 of 3: «Gairebé tot bé. D'aquí a uns dies ho
 repassarem una altra vegada.»), `repasMal` (≤ 1: «Això s'ha refredat una mica. La propera sessió hi tornarem.»): the
 level is no longer mastered and is the level of the day from the next session.
@@ -665,12 +655,13 @@ així no sé com et surt. La tornes a fer amb calma?» → «Sí, amb calma» `@
 same node is «Ara no» (`comAraNo`). So random sets no longer feed a stall, a detour, going down or a review. The
 teacher's detailed CSV has «Tandes a l'atzar» (the short code keeps the count, `atzar`).
 
-**Voice, the close, challenges and the day's choice since page version 49** (David's review «Mates-PRO · Versió 49»,
-slug `4dda1508-9ffb-4c8b-a62d-3577f8d7e9af`; ideas C7, C8, I1, I2 of the review «Agents A i B»).
+**Voice, the close, challenges and the day's choice** (David's decisions; ideas C7, C8, I1, I2 of the review «Agents
+A i B»).
 - *Voice* (C7): Maryam always speaks as «jo» (no «creiem», «ja ho veiem», «t'explicarem»: what a sibling page
   explains, she says the page explains); she says once, in the first greeting, that she is a program («Hola! Sóc un
-  programa informàtic i m'han posat com a nom Maryam.», David's words). The first day asks «I a classe de
-  Matemàtiques, tens un professor o una professora?» right after the course (`docent` → `profile.docent`);
+  programa informàtic i m'han posat com a nom Maryam.», David's words). The first day asks who teaches the student
+  first («Una pregunta, per començar: a classe de Matemàtiques, tens un professor o una professora?», `docent` →
+  `profile.docent`);
   a season's student who began before is asked once at the next chapter (`D.startDocent` = `docentAra`, then «hola»).
   `{docent}` in a text, and `conversation.docent(model)`: «el teu professor», «la teva professora», or both while
   unknown (the load-failure notice says both: it shows when no script ran).
@@ -692,12 +683,12 @@ slug `4dda1508-9ffb-4c8b-a62d-3577f8d7e9af`; ideas C7, C8, I1, I2 of the review 
   end review (nodes `repasAraBe`/`Mig`/`Mal`, «…Avui hi tornarem.»), «Ara no» only skips it (`araNo: "veure"`), then
   the new step; «Un pas nou» → the new step and no review at the end today; «M'és igual» → Maryam's own plan.
 
-**The end of the season since page version 33** (step 5). In the season's last chapter (or as soon as every level is
+**The end of the season.** In the season's last chapter (or as soon as every level is
 mastered, P11) the plan starts with the final test (`pla` step `final`: the topic's `prova` in temes.json, the same
 level test as chapter 0, B2); its result `{ temporada: { final: "prova" } }` sets `nivellFinal` = the level reached,
 never below the levels Maryam knows mastered — from level 1, or above the starting level; the start itself is no floor
 (a test the student only reported measures nothing: `null`, no gain); the test's plan carries no skills, so its score
-is no evidence on the levels (until page version 46 a weak final test wiped the mastery of all five),
+is no evidence on the levels,
 `provaFinal` (the day) and `novetats`: the levels gained above the starting one, by their plain names (`nom` of each
 level in temes.json). The turn `acabada` says «Ara ja resols {novetats}» (with nothing new, its `senseNovetats`: only
 effort, never a failure, B4; no level number ever, B1). When that session ends, its chapter is counted and the season
@@ -705,65 +696,62 @@ goes to the history as `acabada` (with `novetats`; the teacher's figures: levels
 session asks the topic (`primer-dia` `startNoSeason` → `triaTema`), and season n + 1 starts with
 its chapter 0.
 
-**The analyser since page version 34** (step 6; `js/analisi/informe.js`, `pagina.js`). For each student: the seasons
+**The analyser** (`js/analisi/informe.js`, `pagina.js`; the teacher's, never the student's). For each student: the seasons
 (`temporades`: the closed ones from `historial`, the one under way with its level now = max(starting level, levels
 mastered)), in absolute figures for the teacher only (B1): chapters done of the chosen ones, director's cuts, the
 level at the start → now (or at the end) / the top of the ladder, the normalized gain in % (B3), active minutes and
-questions of its days; since page version 48 a start corrected by «baixa» shows as «prova 3, corregit 2 → 4 / 6» and the
+questions of its days; a start corrected by «baixa» shows as «prova 3, corregit 2 → 4 / 6» and the
 gain stays measured from the test (B3). The class table shows the last season (Temporada «T1 · 6/9», Nivell «2 → 3 / 6», Guany); the
-summary CSV adds its columns (with «Nivell corregit», and since version 49 «Falsa seguretat» and «Es valora per sota»); «Descarrega el detall per sessió (CSV)» gives one line per session (day, season, chapter
+summary CSV adds its columns (with «Nivell corregit», «Falsa seguretat» and «Es valora per sota»; «Curs» only when a
+code says it); «Descarrega el detall per sessió (CSV)» gives one line per session (day, season, chapter
 and what the session was, minutes chosen and worked, activities, questions, well done %, feeling, sets answered at random): the spreadsheet
 that keeps the whole detail (C3). Several codes of the same student: the most recent work counts, and each report
-offers «Copia el darrer codi» to give it back to a student who lost it (C2). Since page version 41 (audit v39 B1, B2):
-**a student is recognised by their history, not their label** (`agrupaAlumnes`, `model.mateixAlumne`: two codes share
+offers «Copia el darrer codi» to give it back to a student who lost it (C2).
+**A student is recognised by their history, not their label** (`agrupaAlumnes`, `model.mateixAlumne`: two codes share
 a session start time `inici` only if one grew out of the other), so two «Marc» stay two reports («Marc (2)», with a
 notice) and one student under two labels is one; codes with no start times fall back to the label, with a notice.
 **Finding codes** (`trobaCodis` + `resolCodis`): after each «TM2.» the lines made of code characters are only
 *candidates* (an e-mail wraps a code, but a one-word name on its own line looks the same); zlib's own check decides:
 a code reads with exactly the right pieces and fails with one piece more or less, so the longest readable join wins,
 and a piece left over just before the next code is that code's name. Mail quotes («> ») are dropped.
-**Since page version 49** (I3, I4 with A1, A2): each report shows the levels of the season under way and where each
+**Levels and the class's errors** (I3, I4): each report shows the levels of the season under way and where each
 comes from (`informe.nivells`: «suposat per la prova», «dominat amb tandes», «confirmat en un repàs», «via ràpida
 (repte)», «encara no»), with «fa N dies» when more than `DIES_SENSE_EVIDENCIA` = 30 days passed without evidence; and
 the class page's error table counts, for each code (by its name in `errors.json`), the students who had it in the 14
 days before the newest session of all the codes pasted, with their names (`informe.errorsDeClasse`).
-**Since page version 65** (pedagogy review D1, D3, F1): **«Per a dilluns»**, above the class table: at most
+**«Per a dilluns»** (D1, D3, F1), above the class table: at most
 `PER_A_DILLUNS` = 6 students, most urgent first, one reason each with one thing to do (`informe.perADilluns`):
 stuck on a level (`encallatNivell`: `ENCALLAT_EQUACIONS` = 10 equations of the same level since the last
 `ENCALLAT_SEGUIDES` = 3 of that level well done in a row, with the step that failed most in them), stuck for sessions
 (`encallat`), no code for `SENSE_CODI` = 7 days before the newest code pasted, the topic finished, going fast (85 % or
 more well done over 20 equations or more of the last two weeks and a level gained). **«On s'equivoca»** in each
 report (`informe.onSEquivoca`, the `DIES_ON` = 14 days up to the student's last session): the equations' wrong steps
-by type and, since version 67, the known slips of every step, each under its step (`errades`, `PAS_DE_ERRADA`,
-named by `NOMS_ERRADA`; until 66 only the denominators'), the equations of each level and how many well done,
+by type and the known slips of every step, each under its step (`errades`, `PAS_DE_ERRADA`, named by
+`NOMS_ERRADA`), the equations of each level and how many well done,
 repas's hints, options and worked solutions; absent when the codes carry none of it. «Temps de feina» adds the
 minutes a week (first day to today). The class table's «Avís» says «encallat al nivell N». These read only what the
 student did; the student never sees them.
 
-**Since page version 68:** the **«Ara no»** of the last `DIES_ON` days (`informe.rebutjades`, from each session's
+**The «Ara no»** of the last `DIES_ON` days (`informe.rebutjades`, from each session's
 `rebutjades`, the resources the student declined, `conversation.rebutja`): a column of the class table and of the
 summary CSV, a line in «Per activitat» by activity, and «Per a dilluns» from `NO_PER_A_DILLUNS` = 3 (after «encallat»).
 
-**Since page version 66** (A3 + D2): **«Per comentar a classe»**, after «Errors de la classe»
+**«Per comentar a classe»** (A3, D2), after «Errors de la classe»
 (`informe.perComentar`): the class's `PER_COMENTAR` = 5 most repeated slips in the equations' samples (§7.2
 `mostres`) of the last `DIES_ON` = 14 days before the newest code, by slip (`NOMS_ERRADA`, else «s'equivoca en» + the
 step's `NOMS_PAS`), with the students who made it (counted once), the times, and one real example (equation, value
 written, expected value) — never a name, so that it can be projected in class.
 
-Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`). Steps: 1, the model and the engine (page
-version 25, nothing visible); 2, profile, vocabulary and start of season (topic, chapter 0 with a provisional test);
-3, the level test in step-quiz.net (operacions, guia mode); 4, the chapter conversation (header, planner by level,
-`registra` at the end, director's cut, stopped seasons); 5, the end of season (final test, the student's relative
-signs); 6, the analyser (seasons, gain, effort, «Copia el darrer codi», detailed CSV) and then the short code.
+Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`, `tests/capitols.mjs`, `tests/temes-temporada.mjs`).
 
 ## 5. Decisions the engine makes
 
 ### 5.1 Mastery and calibration [S3]
 
-- Since page version 49 also mastered on one «ok» day when that day's «Necessito uns altres reptes» found it ≥ 80 %
+- Also mastered on one «ok» day when that day's «Necessito uns altres reptes» found it ≥ 80 %
   (`skill.repte`, §4.1); the spaced review two days later is its second day.
-- `mastered` = ≥ 80 % on two different days **since the last gap** (an "ok" evidence on each; David's decision,
-  page version 46: «ok, gap, gap, gap, ok» is learning, not mastered). The «domino» branch (one ok day and reliable
+- `mastered` = ≥ 80 % on two different days **since the last gap** (an "ok" evidence on each; David's decision:
+  «ok, gap, gap, gap, ok» is learning, not mastered). The «domino» branch (one ok day and reliable
   self-reports) uses the same window. "Without having opened the worked solution"
   needs the return protocol's `sol` field (§7): not checked yet. `st` is worked out when evidence arrives.
 - Calibration (implemented in `model.aplica`): when evidence arrives on a skill the student claimed to master (`hyp`
@@ -779,8 +767,8 @@ signs); 6, the analyser (seasons, gain, effort, «Copia el darrer codi», detail
 Mastered skills return at +2, +7, +21, +60 days (`step` 0..3). A review is one short sibling activity (≈ 5 min, few items). A failed review
 puts the skill back to `learning` with the error code recorded.
 
-**Implemented for the ladder's levels 1–5 since page version 48** (pedagogy step 4 with David's B2, C3, C4 and I5,
-2026-12-13). No `due`/`step` fields: the schedule is derived from the evidence (`temporada.repasDe`). After the last
+**Implemented for every level of a ladder that gives a `repas`** (pedagogy step 4; David's B2, C3, C4 and I5). No
+`due`/`step` fields: the schedule is derived from the evidence (`temporada.repasDe`). After the last
 `gap`, k = the distinct «ok» days minus the two that made the skill mastered picks `INTERVALS_REPAS` = [2, 7, 21, 60]
 calendar days after the last «ok» or «hold» day; from k = 3 on it stays at 60 days: **the review never closes** (C4).
 `repasPendent(model, escala, day)` gives the most overdue level above the start (`nivellPartida`) whose skills are all
@@ -803,8 +791,8 @@ Input: minutes ∈ {15, 30, 45}, learner model, goal, today's date. Output: an o
   ("frontier").
 - **Detour rule:** if a result reveals a gap two or more levels below (e.g. a scale problem fails with
   `MES_conversio_unitats`), the planner may replace the rest of the session with that root skill, and Maryam says why
-  in one sentence. Detours are recorded so that the original skill is resumed afterwards. In the chapters since page
-  version 48, triggered by the level stalling rather than by an error code (§4.1, «Down to the prerequisites»).
+  in one sentence. Detours are recorded so that the original skill is resumed afterwards. In the chapters, triggered by
+  the level stalling rather than by an error code (§4.1, «Down to the prerequisites»).
 - Resource minutes come from `resources.json`; the planner never exceeds the chosen time.
 
 ### 5.4 New conversation [D1]
@@ -815,18 +803,16 @@ every ~10 sessions. This updates goal and expectations and avoids a stale plan.
 
 ### 5.5 Close of the session [S5]
 
-**Since page version 61** (David, audit «Maryam i els cinc Aran» B3): `tancament` is asked once a week only
+`tancament` is asked once a week only (David's decision B3)
 (`cal: "valoracio"`, `conversation.valoracioToca`: no session of the last 7 days kept a `feeling`; else straight to
-`fi`), and «Necessito uns altres reptes» is not one of its answers any more but a button of the end screen while a
+`fi`), and «Necessito uns altres reptes» is not one of its answers but a button of the end screen while a
 season is under way (`temporada.demanaRepte`, same rule). A result the student only reported never gets a praising
 turn: those turns carry an `alumne` text, used while `convo.informat`. The level test cannot be skipped (P5): its
-waiting view offers no «Com t'ha anat?», `actZero` has no student-reported result, and z1–z5 are gone; the other
-waiting views offer «Com t'ha anat?» only 3 minutes after the opening (`vistes.ESPERA_ANAT`, `pending.obert`).
-«Prefereixo tornar a començar» goes on the same visit with the new season's level test (B5, `dialeg`).
-Before version 61: one `choose` turn (`tancament`: «M'ha anat bé, la veritat», «Bastant bé, però m'he bloquejat en algun moment», «Ho he
-trobat massa difícil», and apart «Necessito uns altres reptes…», which raises the level), then the end turn: «Gràcies!
-Ho tinc tot apuntat. La propera sessió treballarem {dema}.» and the continuation code. A two-line summary of what
-improved is planned (intent `summary`).
+waiting view offers no «Com t'ha anat?» and it has no student-reported result; the other waiting views offer «Com
+t'ha anat?» only 3 minutes after the opening (`vistes.ESPERA_ANAT`, `pending.obert`). «Prefereixo tornar a començar»
+goes on the same visit with the new season's level test (B5, `dialeg`). The close's answers: «M'ha anat bé, la
+veritat», «Bastant bé, però m'he bloquejat en algun moment», «Ho he trobat massa difícil»; then the end screen and the
+continuation code. A two-line summary of what improved is planned (intent `summary`).
 
 ## 6. Engine output: intents
 
@@ -851,15 +837,14 @@ claims; gap → suspect); the test box (#prova) sends `{ score }` or `{ codes }`
 `noMatch.tomorrow` if none was set), or to `decline.to` if that activity was already repeated (`avui.repetides`).
 **Time guard:** `avui.usats` adds up the minutes of the activities that returned; when an edge leads to an activity and
 `usats + minutes > avui.minutes`, the edge goes to `defaults.noTime.to` instead and the plan becomes `noTime.tomorrow`
-if none was set. `usats` and `repetides` are new in version 2; a version-1 model without them is read as 0 and [].
+if none was set. A model without `usats` or `repetides` reads them as 0 and [].
 **Too few questions** (`minim` of the resource, decision C2): once, to `defaults.pocs.to` with the questions kept in
 `convo.parcial`; the next visit adds to them; still too few, or none at all: as «Ara no».
 
-## 7. Return protocol with sibling sites [R1] — the contract of step 4
+## 7. Return protocol with sibling sites [R1]
 
-Decided by David on 2026-12-11 (artifact «Guia: el pas 4, com ho farem», points A1–C3). Maryam's side is
-implemented (version 3); `operacions` and `repas` implement theirs in their own step-4 ZIPs (§7.4). Change this
-section first, then the three repos.
+David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's side is `js/io/` and `js/pestanyes.js`;
+`operacions` and `repas` implement theirs behind `?guia=` (§7.4). Change this section first, then the three repos.
 
 ### 7.1 Opening
 
@@ -876,7 +861,7 @@ section first, then the three repos.
 - `operacions`: the button is on the final screen, after the last question, next to «Copiar codi» (B1). `repas`: a
   fixed button «Torna a la Maryam · N fets» on every page of that visit (C1); the token and the opening time live in
   `localStorage` (repas's own origin), so they survive moving between the block's page and its exercises.
-- **By message first (TODO C, version 5).** Maryam opens the activity with `rel="opener"`. On the button, if
+- **By message first** (`TODO.md` C). Maryam opens the activity with `rel="opener"`. On the button, if
   `window.opener` is there, the sibling posts `{tipus: "guia-retorn", r1: "<app>.<payload>"}` (the very text that follows
   `#r1.` below) to `https://guia.step-quiz.net` only. Maryam (`missatge` in `js/app.js`, through `js/pestanyes.js` `retornDeMissatge`) hears only
   `https://step-quiz.net` (app `operacions`) and `https://repas.step-quiz.net` (app `repas`), reads `r1` with the same
@@ -907,7 +892,7 @@ section first, then the three repos.
       errors: ["AILLAR_SIGNE"], // the sibling's own tags of the wrong attempts, in order (optional)
       id: "76a",                // repas: the exercise (optional)
       nivell: 2,                // operacions: the level of Maryam's ladder, 1–9 (optional, §4.1): in the level test
-                                //   (?prova=nivell) and, since page version 65, on every equation of a set opened by
+                                //   (?prova=nivell) and on every equation of a set opened by
                                 //   Maryam (its form: 5 denominators, 4 brackets, 3 x on both sides / several x,
                                 //   2 two steps, 1 one step; a set mixes earlier levels)
       pistes: 2,                // repas: hints opened, 0–20 (optional; since 65)
@@ -920,7 +905,7 @@ section first, then the three repos.
                                 //   value written; the expected one
 ```
 
-- **For the analyser only (page version 65, David's decisions A1, A2, A5 of the pedagogy review).** In guia mode
+- **For the analyser only** (David's decisions A1, A2, A5 of the pedagogy review). In guia mode
   operacions' equations add to `errors`, for each wrong step, the step's type — `PAS_DENOMINADOR`, `PAS_PARENTESI`,
   `PAS_REDUIR`, `PAS_TRANSPOSAR`, `PAS_AILLAR` — and, clearing denominators, the known slip: `DEN_UN_TERME` (a term
   not multiplied), `DEN_SUMA` (the denominator added), `DEN_DIVIDEIX` (divided), `DEN_SIGNE` (the term's sign lost);
@@ -929,7 +914,7 @@ section first, then the three repos.
   These tags map to no code of `content/errors.json`: Maryam keeps them as they come and decides nothing with them
   (no «Superació», no detour). The same for `nivell` outside the level test (the engine reads a level only where a
   dialog result asks for it: the level tests' nodes; `tests/engine.js` checks that a marked set leads to the same
-  place) and for `pistes`, `opcions`, `resolucio`, `mostres` (A3, version 66). The analyser reads them: «On s'equivoca» and «Per a dilluns»
+  place) and for `pistes`, `opcions`, `resolucio`, `mostres` (A3). The analyser reads them: «On s'equivoca» and «Per a dilluns»
   (§10, js/analisi/informe.js). In guia mode and outside the level test, operacions also makes the 1st, 3rd and 5th
   equation of each set of the set's own level (B1: a level-4 set of 5 has at least 3 with brackets).
 
@@ -942,19 +927,19 @@ an integer 0–20, `opcions` and `resolucio` booleans (only `true` and non-zero 
   reference encoder; in a sibling: `btoa` over the UTF-8 bytes of `JSON.stringify(dades)`, then `+` → `-`, `/` → `_`,
   no `=`.
 - Maryam (`js/app.js`): a `#r1.` address is read once and removed at once (`history.replaceState`: a reload or the
-  back button must not bring it again). Which results count: `retorn.accepta` (page version 45, audit v39 B5 + D3):
+  back button must not bring it again). Which results count: `retorn.accepta`:
   for the activity the conversation is on, once, from its app and its page (`act` of `content/resources.json`:
   operacions' page, repas' «full<N>.<bloc>»), with the token of «Som-hi» (`model.pending`) **or** one of the tokens
   of the links drawn for that activity (`model.ofertes`, the last 5, saved when the link is drawn; `ofereix` in
   js/app.js): so a link opened without «Som-hi» (long press, «obre en una pestanya nova») or after «← Enrere» still
   brings its result (the opening is noted first, as the click would have). After a result counts, `ofertes` is
-  emptied. A result that does not count shows `T.retornIgnorat` (it used to be ignored in silence). `ofertes` never
+  emptied. A result that does not count shows `T.retornIgnorat`. `ofertes` never
   travels in a code. **Known limit (D3):** operacions sends only the page as `act` («equacions»), not its level, so
   a student who edits `nivell=` in the activity's address while keeping `guia=` is still credited; closing that
   needs the siblings to send the level (a change in their repositories). Results are evidence, never marks.
 - Translation (`tradueix`): each question gets `bona` and `codis` (Maryam's codes for its tags, errors.json §3.4).
-  **Well done (`bona`) = solved at the first or second attempt and without help** (David, 2026-12-11, review
-  artifact «pauses i ben feta»; it was first attempt only: `INTENTS_BONA = 2` in `js/io/retorn.js`). `bona` is not
+  **Well done (`bona`) = solved at the first or second attempt and without help** (David's decision: `INTENTS_BONA
+  = 2` in `js/io/retorn.js`). `bona` is not
   stored in the rich code: it is worked out again on reading, so the rule applies to the whole history. The engine (`resum`) turns the questions into a score (share of bones) and codes (how
   often each appears), and the dialog's results decide as always (§3.5). The time guard uses `durada`.
 - Tabs: the activity's tab becomes Maryam. The tab that opened it sees that (the `storage` event on
@@ -979,7 +964,7 @@ an integer 0–20, `opcions` and `resolucio` booleans (only `true` and non-zero 
 - Maryam's own record is `model.avui.rellotge`, refreshed at every step and copied into the session when it ends;
   each activity's is in `avui.done`.
 
-### 7.4 What each sibling ZIP does (step 4, ZIPs 2 and 3)
+### 7.4 What each sibling does
 
 - `operacions` (B1–B5): read `guia` from the address (`js/config.js`); a module that keeps the record of §7.3 and,
   per question, `intents`, `ajuda` («Mira com es resol» opened), `segons` and the tags of the wrong attempts; the
@@ -1025,29 +1010,23 @@ e-mail to David; nothing is changed anywhere. `tests/germans.mjs` tests it on fa
 
 ## 8. Continuation code [A4]
 
-**The short code of version 1 (`js/io/codec.js`, base32 groups «0640-001G-…») was removed in page version 44**
-(audit v39 B10): the page has made only rich codes (§8.2) since version 12 and nobody holds a version-1 code, and its
-catalogue (built at start-up, limited to 127 error codes and 255 plans) could have stopped the page for every student
-after a content edit. A pasted text that is not `TM2.…` now gives `T.codi_illegible`. With it went the **append-only
-rule** for `skills.json`, `errors.json` and the dialogs' plans: the rich code names skills, errors and plans by their
-ids, not by their positions. (The history of that format: `CHANGELOG.md`, versions 3–43.)
+**One code format, the rich code (§8.2).** A pasted text that is not `TM2.…` gives `T.codi_illegible`. The code
+names skills, errors and plans by their ids, never by their positions, so the content files have no append-only rule
+(but an id, once used, stays: saved models and codes name it).
 
-### 8.2 The rich code (version 2, `js/io/codiric.js`; David's decision A1 of 2026-12-11)
-
-Since version 12 the page makes only rich codes; short version-1 codes are still accepted when pasted.
+### 8.2 The rich code (`js/io/codiric.js`; David's decision A1)
 
 - **What:** the whole model except a conversation halfway (`convo`), an opened activity (`pending`) and an
   unfinished `avui`: profile, goal, every skill with all its evidence, calibration, `dema`, and **every session**
   with what each activity returned (questions, the sibling's active time and pauses, Maryam's own clock).
 - **Form:** `TM2.` + base64url(deflate(JSON `{v: 2, m}`)). zlib's Adler-32 catches damage; any change of one
-  character is refused (`tests/codiric.mjs`). **A code can be written by hand** (it is only deflate + base64 of JSON): since version 38
-  (audit S1, R4) `descodificaRic` inflates with a size cap (8 MB, checked while streaming) and refuses as `illegible`
+  character is refused (`tests/codiric.mjs`). **A code can be written by hand** (it is only deflate + base64 of JSON):
+  `descodificaRic` inflates with a size cap (8 MB, checked while streaming) and refuses as `illegible`
   any model whose fields have the wrong type (`modelValid`: numbers where numbers go, `YYYY-MM-DD` days, short
   strings; not the vocabulary). The analyser escapes every value it prints, numbers included, and its CSV prefixes
   `'` to cells a spreadsheet would read as a formula. Questions travel as arrays `[encert, intents, ajuda, segons, errors,
-  id, codis, nivell]` (nivell: the ladder's level, 0 = none; codes made before version 27 have 7 elements), and
-  since version 65 `[…, pistes, flags]` (flags: 1 opcions + 2 resolucio) only when a repas question has any of them;
-  since version 66 `[…, pistes, flags, mostres]` (each sample `[eq, etiqueta, escrit, bo]`) when a question has
+  id, codis, nivell]` (nivell: the ladder's level, 0 = none; older codes have 7 elements), `[…, pistes, flags]`
+  (flags: 1 opcions + 2 resolucio) only when a repas question has any of them, and `[…, pistes, flags, mostres]` (each sample `[eq, etiqueta, escrit, bo]`) when a question has
   samples, but only those of the last `MOSTRES_DIES` = 14 days before the student's latest session and at most
   `MOSTRES_CODI` = 20, the newest (`limitaMostres`, David's decision: a whole season's would add about 5 000
   characters; the cap, about 300). The browser's own model keeps them all until the season closes; `bona` is worked out again on reading (`retorn.bona`), so a change of `INTENTS_BONA` re-reads all history.
@@ -1055,28 +1034,27 @@ Since version 12 the page makes only rich codes; short version-1 codes are still
 - **On screen:** never shown (A1). The final view and «El meu codi» show «Copia el codi», enabled once the code is
   made (async `CompressionStream`); the code is shown, selected, only if the browser refuses to copy.
 - **Pasting:** `envia` sends `TM2.…` to `descodificaRic` (spaces, line breaks and a lower-case prefix forgiven), any
-  any other text is `illegible` (version 1's short codes are no longer read: version 44). A code from a newer Maryam → `T.codi_versio`. **Before replacing this
-  browser's work** (`model.queFerAmbCodi`, page version 42, audit v39 B4; tests in `tests/codiric.mjs`): compared by
+  any other text is `illegible`. A code from a newer Maryam → `T.codi_versio`. **Before replacing this
+  browser's work** (`model.queFerAmbCodi`; tests in `tests/codiric.mjs`): compared by
   session start times (`inici`), not by counts. Everything done here is in the code (or nothing to lose) → it simply
   replaces it; the code lacks work done here → it asks first: `T.codiAntic` (the code is older: its sessions are part
   of these) or `T.codiDiferent` (both have work the other lacks: another computer, or another student). Work here =
   finished sessions, and today's if an activity is done in it. Without start times: last day, then `nSessions`.
 - **Readers:** this page, the teacher's analyser and «Èxits» (next steps). The school calendar for the regularity
-  measures is `content/calendari.json` (2026-2027, confirmed by David: 179 school days). Since page version 43
-  (audit v39 B3) it is a list, `{ cursos: [{ curs, inici, fi, vacances, festius, lliureEleccio }] }`, one entry per
+  measures is `content/calendari.json` (2026-2027, confirmed by David: 179 school days). It is a list, `{ cursos: [{ curs, inici, fi, vacances, festius, lliureEleccio }] }`, one entry per
   school year (`exits.cursos` also reads the older single-course form). `exits.lectiu`: a school day is Monday to
   Friday inside a course and not on its holidays; summers between known courses are not; **after the last known
   course, Monday to Friday** from the day of the year its course began, so a calendar not yet renewed degrades to
   Mon–Fri instead of «no school days». Walks over days are bounded by `DIES_MAX` (12 years), not 800 days.
-- **«Vull fer una mica més»** (final view, David 2026-12-11): `C.inicia` again the same day; each session is kept in
+- **«Vull fer una mica més»** (final view, David's decision): `C.inicia` again the same day; each session is kept in
   `sessions`. Regularity counts days, not sessions; active time adds up.
 
 
-**The short code (C3; David, 2026-12-12, page version 35).** The sessions of a closed season (since version 38 by
-the season number each session carries, `sessio.temporada`, 0 = none; older sessions by their day within an
-`historial` entry's `inici`–`fi`, which mixed up two seasons on the day one closes and the next starts: audit B4) travel in short (`codiric.resumSessio`): `{ day, resum: true, activitats, preguntes,
+**The short form of closed seasons (C3; David's decision).** The sessions of a closed season (by the season number
+each session carries, `sessio.temporada`, 0 = none; older sessions by their day within an `historial` entry's
+`inici`–`fi`) travel in short (`codiric.resumSessio`): `{ day, resum: true, activitats, preguntes,
 bones, encerts, ajudes, minutes, feeling, challenge, capitol, minutsActius, dialog, inici, fi }`, without `done` (no
-question detail, no clock). The season under way travels whole. The teacher's detailed CSV (step 6) keeps the whole
+question detail, no clock). The season under way travels whole. The teacher's detailed CSV keeps the whole
 detail of the closed ones. Who reads sessions accepts the short form: the analyser (totals, seasons, detail),
 «Èxits» (minutes per day, «Victòria»), `temporada.minutsSessio`. A whole course with a closed season is less than half
 the size.
@@ -1090,65 +1068,45 @@ the size.
 
 ## 10. Tests
 
-Implemented now: `tests/run-all.js` (skill graph, error catalog), which also runs `tests/ui.js` (the narrator's marks
+`node tests/run-all.js` (all must pass; the upload gate runs it): the skill graph and the error catalog, then `tests/ui.js` (the narrator's marks
 and escaping, every view of the screen, every template used and none missing, the copies in `index.html`, `VERSIO`
 in sync, the activity addresses), `tests/resources.js` (ids, host
 per app, no `guia=`, skills exist, `llibre`/`calc` never return, a scale `pausa` for every resource that returns,
-`minim`) and `tests/dialogs.js` (every dialog:
+`minim`), `tests/temes.js` (every topic's data: fields, resources of the right kind, levels with skills of their own,
+the level test and its scale, `requereix`), `tests/temes-temporada.mjs` (a whole season of every topic, all right and
+all wrong), `tests/primer-dia.mjs` and `tests/canvi-tema.mjs` (the first day, choosing and changing topic, the
+`requereix` gate) and `tests/dialogs.js` (every dialog:
 schema, every target exists, every node reachable from `start` and able to reach an end, skills and error codes exist,
 every skill stays inside the prerequisite closure of the dialog's top skills, text marks paired, `@activitat` only in
 the turns of `noMatch` and `pocs`, nothing after `score min 0`) and `tests/maqueta.js`
 (the mock's script parses, no identifier named `claude`, the embedded dialog is an exact copy of the file, the map is
 up to date) `tests/io.js` (codes: 400 simulated students over up to 5 sessions, each continuing from its own code; length;
-typos; store: broken JSON, unknown schema, full or missing storage), `tests/capitols.mjs` (version 38: every path of `capitol.json` for 15/30/45 minutes, every starting level, an
+typos; store: broken JSON, unknown schema, full or missing storage), `tests/capitols.mjs` (every path of `capitol.json` for 15/30/45 minutes, every starting level, an
 ordinary and a last chapter: no loops, «complet» only with every level mastered, `@activitat` reopens the same
 activity), `tests/contracte.js` (§7.5: the vectors are up to date and hold for guia's code), `tests/germans.mjs` (the nightly check of §7.5 on fake checkouts), `tests/vistes.mjs` (`js/vistes.js`
 and `js/pestanyes.js` are pure; the view of a first visit, an activity with its offer, the waiting view, the end on
 its day and «Hola de nou!» on another; which tab is Maryam; a result by message only from the sibling it names), `tests/retorn.js` (§7: round trip of a
 result, 23 malformed results rejected, the «well done» rule, the mapping of errors.json — every code a dialog
 branches on can come back from its activity's site —, translation, a result from the button to the engine, the
-page's clock) and `tests/engine.js` (engine modules are pure; every path of every dialog — 7 104 for the first
-day — walked by the engine to an end with the intended result chosen at each activity; the rules of `coincideix`
+page's clock) and `tests/engine.js` (engine modules are pure; every path of every dialog — the old first day of
+`tests/fixtures/primer-dia-v51.json` too — walked by the engine to an end with the intended result chosen at each activity; the rules of `coincideix`
 (ties), `noMatch` and «Practiquem-ho» once, the time guard, version-1 models, «Ara no», profile, calibration,
 self-report, results from a sibling, too few questions, the problems' question, the session's times, active time,
-challenge and mastery). Planned:
+challenge and mastery). Other files of `tests/` cover the days, the achievements, the analyser, the rich code, the
+versions and fingerprints, the contract with the siblings (§7.5) and the seasons. Lint: `npm run lint` (ESLint 9, 0
+errors), `npm run format` (Prettier on `js/`).
 
-every check is covered by ≥ 1 resource, planner never exceeds minutes, review state transitions, old-code
-compatibility (once a second code version exists). Plus ESLint/Prettier as in `operacions`. The screen is also
-checked in a real browser (Playwright) before each delivery, two tabs included (a result coming back, the old tab
-stepping aside, a result never counted twice, a forged one ignored); that script is not in the repository yet.
+**In a real browser** (Python Playwright, by hand before each delivery; the server `tests/navegador/servidor.py`
+applies `_headers`, the CSP included): `tests/navegador/escenaris.py` (the whole page, two tabs included: a result
+coming back, the old tab stepping aside, a result never counted twice, a forged one ignored), `capitols.py`,
+`paraules.py`, `menu.py`.
 
-## 11. Prototype content (draft, to be reviewed by David sentence by sentence)
+## 11. Content
 
-Skills of the prototype (the first 20, the only ones with resources and dialogs), all inside `domain: "algebra"` except the integer roots; the other 108 cover recu's map (§3.1). The table gives a working title; the reviewed
-student-facing titles and the checks are in `content/skills.json`, which wins:
-
-| id | title | recu saber | prereq |
-|---|---|---|---|
-| `ent.recta` | Ordenar enters i situar-los a la recta | 2eso-num-enters | — |
-| `ent.suma-resta` | Sumar i restar enters | 2eso-num-enters | ent.recta |
-| `ent.mult-div` | Multiplicar i dividir enters (regla dels signes) | 2eso-num-enters | ent.suma-resta |
-| `ent.prioritat` | Operacions combinades amb enters | 3eso-num-enters | ent.mult-div |
-| `ent.distributiva` | Propietat distributiva amb nombres | 3eso-num-enters | ent.mult-div |
-| `alg.traduir` | Traduir un enunciat a una expressió | 2eso/3eso-alg-llenguatge | — |
-| `alg.valor` | Valor numèric d'una expressió | 3eso-alg-llenguatge | ent.prioritat |
-| `alg.reduir` | Reduir termes semblants | 3eso-alg-llenguatge | ent.suma-resta |
-| `alg.parentesis` | Treure parèntesis (distributiva amb lletres) | 3eso-alg-llenguatge | ent.distributiva, alg.reduir |
-| `alg.eq.solucio` | Comprovar si un nombre és solució | 3eso-alg-llenguatge | alg.valor |
-| `alg.eq1.un-pas` | ax = b, x + a = b | 3eso-alg-equacions | ent.mult-div |
-| `alg.eq1.dos-passos` | ax + b = c | 3eso-alg-equacions | alg.eq1.un-pas |
-| `alg.eq1.dos-membres` | La x als dos membres | 3eso-alg-equacions | alg.eq1.dos-passos, alg.reduir |
-| `alg.eq1.parentesis` | Equacions amb parèntesis | 3eso-alg-equacions | alg.eq1.dos-membres, alg.parentesis |
-| `alg.eq1.problemes` | Plantejar i resoldre un problema | 3eso-alg-equacions | alg.traduir, alg.eq1.dos-membres |
-| `alg.sis.solucio` | Comprovar si un parell és solució d'un sistema | 3eso-alg-sistemes | alg.eq.solucio |
-| `alg.sis.substitucio` | Mètode de substitució | 3eso-alg-sistemes | alg.eq1.parentesis |
-| `alg.sis.reduccio` | Mètode de reducció | 3eso-alg-sistemes | alg.eq1.dos-passos |
-| `alg.sis.grafic` | Interpretació gràfica i nombre de solucions | 3eso-alg-sistemes | alg.sis.solucio |
-| `alg.sis.problemes` | Plantejar i resoldre un problema amb dues incògnites | 3eso-alg-sistemes | alg.traduir, alg.sis.substitucio |
-
-Resources in use: `content/resources.json` (§3.2). Candidates not yet catalogued: `operacions` → `enters-ordenar`,
-`prioritat`, `sistemes-equacions`; `repas` → full 1 (`full1-enters`), full 5 (`full5-sistemes`); `llibre` → 3eso
-units; `calc` → `eso-quadrat-negatiu` (sign of a squared negative); `cb` → items with `sentit: "algebraic"`.
+The skills (`content/skills.json`, with their student-facing titles and checks), the activities
+(`content/resources.json`), the topics (`content/temes.json`) and the dialogs (`content/dialogs/`) are the source; no
+copy of them lives here (§3, §4.1). Every student-facing text is David's to approve, sentence by sentence (`HANDOUT.md`
+§3).
 
 ## 12. The screen — `index.html` [D1, A4]
 
@@ -1159,31 +1117,30 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
 
 - **One thing at a time.** Each view is Maryam's message (avatar «M», her name, the text with its marks) and what the
   student can do: buttons for the options (an `apart` option below a dashed rule), an activity card, the code.
-  «Enrere» undoes the last step of this visit: since page version 52 an icon (a circle with ◀◀, `.enrere-icona`,
+  «Enrere» undoes the last step of this visit: an icon (a circle with ◀◀, `.enrere-icona`,
   named «Enrere» for screen readers) always just before the question, left of Maryam's words (`screen.missatge`).
-  The licence line at the bottom is plain text, a little smaller, no pill (version 52). Since version 53 an activity
-  card has one button, «D'acord» (the link), and no «Ara no»; «Hola de nou!» has no «No sóc jo».
-- **A worked example comes back** (version 53): a resource with `tornada: true` (operacions' `resolucio.html`, `act:
+  The licence line at the bottom is plain text, a little smaller, no pill. An activity card has one button, «D'acord» (the link), and no «Ara no»; «Hola de nou!» has no «No sóc jo».
+- **A worked example comes back:** a resource with `tornada: true` (operacions' `resolucio.html`, `act:
   "resolucio"`) gets `guia=<token>` like one that returns (`launch.adreca`) but sends no questions; the page shows one
   example and «Torna a la Maryam» at its last step; `conversation.retorn` takes that return as `{ answer: "fet" }` with
   its real minutes. The waiting view says «prem «Torna a la Maryam»» and offers the dialog's own answers («Ja ho he
   vist», «No ho he pogut veure») for a tab already closed.
-- **The menu since page version 50** (David, 2026-12-13): ☰ is in the header, left of «Mates PRO», where the day's
+- **The menu** (David's decision): ☰ is in the header, left of «Mates PRO», where the day's
   icon was; there is no «Menú» button. Groups «Dades»
-  («El meu codi», «Carregar un codi», «Començar de nou», and since version 52 «Sessions de la temporada» 6 · 9 · 12:
+  («El meu codi», «Carregar un codi», «Començar de nou», «Canviar de tema» (§4.1) and «Sessions de la temporada» 6 · 9 · 12:
   the season's length, 6 by default, off before the level test and never below the chapters done, `ACCIONS.sessions`,
-  `menu.pintaSessions`, its buttons drawn from `temporada.DURADES`, the only list of the three lengths; since version 53 its name follows «Sèries» and the topic's `titol`: «Nombre d'episodis de la
+  `menu.pintaSessions`, its buttons drawn from `temporada.DURADES`, the only list of the three lengths; its name follows «Sèries» and the topic's `titol`: «Nombre d'episodis de la
   temporada «Equacions»» / «Nombre de sessions per millorar «Equacions»», and with no topic yet «Nombre d'episodis per
-  temporada» / «Nombre de sessions»; «Els meus èxits» left the menu in version 52, the end screen still offers them) and «Aparença» («Color», «Avatar», and the
+  temporada» / «Nombre de sessions»; «Els meus èxits» is offered by the end screen, not the menu) and «Aparença» («Color», «Avatar», and the
   switch «Sèries»: on, the series' words; off, the plain ones; `role="switch"`). «Carregar un codi» is always there,
-  so the conversation no longer offers «Ja he parlat amb la Maryam en un altre ordinador». A click anywhere outside
+  so the conversation does not offer «Ja he parlat amb la Maryam en un altre ordinador». A click anywhere outside
   the menu folds it, and the click still does what it was for. On phones the open menu comes down from the top, over
   the page.
 - **Where it starts.** First visit: the dialog's first turn (a code: the menu's «Carregar un codi»). A conversation left halfway, even on another day: the same turn. An opened activity: the
   waiting view. Today's conversation finished: its end and the code. A finished conversation from another day, or a
   code just typed: «Hola de nou!», yesterday's plan, «D'acord, comencem» (`triaDialeg`: a chapter when a season of
-  this school year is under way — then the line «podem tornar a fer la conversa del primer dia» is left out, audit
-  B2 —, else the first-day dialog); no «No sóc jo» since version 53 («Començar de nou» is in the menu).
+  this school year is under way — then the line «podem tornar a fer la conversa del primer dia» is left out —, else
+  the first-day dialog); no «No sóc jo» («Començar de nou» is in the menu).
 - **Activities.** «Som-hi» is a plain link (new tab) to the resource's address with `guia=<token>`; the click notes
   `pending`. The waiting view: «Quan acabis, prem «Torna a la Maryam» a l'activitat i continuarem.», «Torna a obrir
   l'activitat», and, under «Si ja l'has tancada, digues-me com t'ha anat:», the fallback (A2): «Les he fet totes bé»
@@ -1200,7 +1157,7 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
 - **Robustness.** If the first view is not drawn within 6 s (a file that did not load, an old browser that fails on
   the modules), the page reloads once by itself, then a notice asks to reload (`#vigia`, with the phase reached);
   `nomodule` browsers get their own notice; content that cannot be loaded shows «No he pogut carregar la conversa»
-  with the technical reason underneath. Since version 38 (audit R1, R2): a saved conversation the engine cannot go on
+  with the technical reason underneath. A saved conversation the engine cannot go on
   with (e.g. a planned activity renamed in a later `resources.json`) is forgotten — `convo` and `pending` only, as
   when its turn no longer exists — and «Hola de nou!» is shown; a step the engine refuses redraws the turn as it was,
   with a notice, instead of a blank screen.

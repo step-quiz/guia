@@ -55,8 +55,8 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   `js/ui/` holds the screen (`screen.js`), menu, progress bar, answers' widths and choreography; dates are in
   `js/engine/dies.js` only, active minutes in `js/engine/temps.js` only.
 - **Student texts:** the dialog's in `content/dialogs/`, the screen's in `js/voice/templates.ca.js` (and the three
-  copies in `index.html` that must show without JavaScript). Every text Claude changes on its own goes to David's
-  «Per revisar» list (`HANDOUT.md` §4).
+  copies in `index.html` that must show without JavaScript). Every text Claude writes or changes on its own goes to
+  David's sentence-by-sentence review (`HANDOUT.md` §3).
 
 - **Axioms:** never overwhelming (one question per screen); Maryam converses and routes, she never asks maths
   questions of her own: every measurement happens in a sibling site and comes back (`ARCHITECTURE.md` §3.3, §3.5);
