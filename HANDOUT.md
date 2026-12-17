@@ -6,7 +6,7 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 75 (2026-12-17)
+## 0. State — page version 78 (2026-12-17)
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -82,7 +82,8 @@ Simulator → CSV → `analitzador.html`, Equacions and Percentatges, each Aran 
 | 4 Poca base | 1 / 0 | 1 / 0 | 56–60 %, Guany 14–17 % — **no warning** that it is stuck |
 | 5 Inconstant | 0 / 1 | **5 / 2** | pct: «0 → 5», Guany 71 % — **false**: the final test was only self-reported |
 
-Findings (to decide; nothing changed yet):
+Findings (state at v78: 2 done in v76 — the gain from `corregit`; the feedback paragraph per student in v78;
+1 and 3 still open, see TASK-audit-maryam.md and PREGUNTES-auditoria.md):
 1. **Diagnosis mostly confirmed**: Maryam's final level is the real one ± 1 in 9 of 10 cases. The exception is
    Aran-5: a final test answered only with «Les he fet totes bé» still closes the season, and the analyser shows its
    level as measured. Proposal: a column/flag «autoinformat» (share of results the student only reported), and the

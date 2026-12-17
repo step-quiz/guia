@@ -3,6 +3,22 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 78 (2026-12-17) — the analyser: a feedback paragraph per student
+
+`informe.retorn`: steadiness, level, questions well done and one action, by fixed rules; `analitzador.html` shows it
+first, editable, with «Copia»; the cards («Fitxes») keep the details. Texts not yet reviewed by David; edits are not
+saved.
+
+## Version 77 (2026-12-17) — the simulator: a new standard speed
+
+`LENT` 2 (the standard x1 is the former ×2); speeds x0,5, x1, x3, x5, x20; a screen stays at most 3.5 s at x1 (Maryam's
+introduction stayed 18 s).
+
+## Version 76 (2026-12-17) — the gain from the corrected start
+
+`temporada.tanca` and `informe.js`: the gain is measured from `corregit` when «baixa» corrected the level test
+(it gave −300 % to a student placed too high). Tests `informe.mjs`, `capitols.mjs` updated; ARCHITECTURE B3.
+
 ## Version 75 (2026-12-17) — the five Aran send their codes; the analyser reads a Form's spreadsheet
 
 David's idea, for his open question (HANDOUT §1b: can the analyser judge Maryam's own work?). `simulador.html` keeps
