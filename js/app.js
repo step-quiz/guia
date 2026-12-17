@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=78";
-import * as C from "./engine/conversation.js?v=78";
-import { creaStore } from "./io/store.js?v=78";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=78";
-import { token } from "./io/launch.js?v=78";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=78";
-import * as P from "./pestanyes.js?v=78";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=78";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=78";
-import { vistaHTML } from "./ui/screen.js?v=78";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=78";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=78";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=79";
+import * as C from "./engine/conversation.js?v=79";
+import { creaStore } from "./io/store.js?v=79";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=79";
+import { token } from "./io/launch.js?v=79";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=79";
+import * as P from "./pestanyes.js?v=79";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=79";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=79";
+import { vistaHTML } from "./ui/screen.js?v=79";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=79";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=79";
 import {
   LS,
   VOCABS,
@@ -39,15 +39,16 @@ import {
   pintaTema,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=78";
-import { pintaProgres } from "./ui/progres.js?v=78";
-import { imant, vigila } from "./ui/imant.js?v=78";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=78";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=78";
-import { festa } from "./ui/festa.js?v=78";
-import { T } from "./voice/templates.ca.js?v=78";
-import { omple } from "./voice/narrator.js?v=78";
-import { BETA, VERSIO } from "./versio.js?v=78";
+} from "./ui/menu.js?v=79";
+import { pintaProgres } from "./ui/progres.js?v=79";
+import { imant, vigila } from "./ui/imant.js?v=79";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=79";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=79";
+import { festa } from "./ui/festa.js?v=79";
+import { gest, marcaAvatar } from "./ui/gest.js?v=79";
+import { T } from "./voice/templates.ca.js?v=79";
+import { omple } from "./voice/narrator.js?v=79";
+import { BETA, VERSIO } from "./versio.js?v=79";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -334,6 +335,8 @@ function pinta(v, { focus = true } = {}) {
       Math.max(0, v.aviat - Date.now()) + 500
     );
   progres();
+  // never on top of the chapter's animation
+  gest(arrel, { mou: mou && !(v.festa && celebrat !== v.festa) });
   if (v.festa && celebrat !== v.festa) {
     // the chapter's little animation, over the top of Maryam's column; nothing can be clicked on it
     celebrat = v.festa;
@@ -486,7 +489,7 @@ const ACCIONS = {
   },
   menu: () => (document.getElementById("menu").hidden ? obreMenu() : plegaMenu()),
   estil: (i) => {
-    desaEstetica(ESTETIQUES[i][0], LS);
+    marcaAvatar(desaEstetica(ESTETIQUES[i][0], LS));
     pintaEstils();
     const b = document.querySelector(`#estils [data-i="${i}"]`);
     if (b) b.focus();
@@ -689,6 +692,7 @@ export async function arrenca() {
   document.getElementById("g-feina").textContent = T.grupFeina;
   document.getElementById("g-aparenca").textContent = T.grupAparenca;
   if (!BETA) document.querySelector(".versio").hidden = true; // the final version shows no number
+  marcaAvatar(llegeixEstetica(LS));
   aplicaColor(llegeixColor(LS), document.documentElement, LS); // an unknown stored value → violet
   document.title = T.titol;
   document.addEventListener("click", clic);

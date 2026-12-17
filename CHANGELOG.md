@@ -3,6 +3,12 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 79 (2026-12-17) — the avatar's gesture and footer motif
+
+When Maryam's message has a «?», one time in three a short CSS animation of the chosen avatar plays after her name
+(`js/ui/gest.js`); none with reduced motion or during the chapter's animation. A still motif of the avatar precedes
+«Versió N» (CSS only, `html[data-avatar]`); it is hidden with the version number outside beta.
+
 ## Version 78 (2026-12-17) — the analyser: a feedback paragraph per student
 
 `informe.retorn`: steadiness, level, questions well done and one action, by fixed rules; `analitzador.html` shows it

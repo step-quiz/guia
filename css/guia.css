@@ -326,6 +326,47 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 @media (max-width: 560px) { .llicencia { gap: 8px; padding-right: 12px; } .llic-dept { display: none; } }
 @media print { .llicencia { position: static; transform: none; box-shadow: none; margin: 12px auto; } }
 .versio { font-size: var(--f-menu); margin-left: auto; }
+
+/* The avatar's gesture (js/ui/gest.js), after Maryam's name; it waits for her words to fade in (0.4 s) */
+.gest { position: relative; flex: none; width: 40px; height: 42px; margin-block: -6px; pointer-events: none; color: var(--v); }
+.gest i { position: absolute; opacity: 0; font-style: normal; line-height: 1; }
+[data-avatar="escenari"] .gest i { left: 6px; top: 16px; font-size: 20px; animation: gest-nota 1.2s .4s ease-out; }
+[data-avatar="escenari"] .gest i::before { content: "♪"; }
+/* clapperboard: the slate is the element, its arm ::before */
+[data-avatar="cinema"] .gest i { left: 6px; top: 20px; width: 24px; height: 11px; background: var(--v); animation: gest-viu 1.2s .4s; }
+[data-avatar="cinema"] .gest i::before { content: ""; position: absolute; left: 0; bottom: 12px; width: 24px; height: 5px;
+  background: repeating-linear-gradient(115deg, var(--v) 0 4px, transparent 4px 8px); transform-origin: left bottom; animation: gest-clac 1.2s .4s both; }
+[data-avatar="magia"] .gest i { left: 4px; top: 4px; font-size: 18px; animation: gest-guspira 1s .4s ease-in-out; }
+[data-avatar="magia"] .gest i + i { left: 20px; top: 24px; font-size: 12px; animation-delay: .65s; }
+[data-avatar="magia"] .gest i::before { content: "✦"; }
+[data-avatar="esports"] .gest i { left: 10px; top: 24px; width: 13px; height: 13px; border-radius: 50%; background: var(--v); animation: gest-bota 1.2s .4s; }
+[data-avatar="manga"] .gest i { left: 2px; top: 8px; width: 12px; height: 3px; background: var(--v); rotate: -50deg; animation: gest-ratlla .9s .4s ease-out; }
+[data-avatar="manga"] .gest i:nth-child(2) { left: 8px; top: 18px; width: 14px; rotate: -25deg; }
+[data-avatar="manga"] .gest i:nth-child(3) { left: 10px; top: 30px; rotate: none; }
+[data-avatar="videojocs"] .gest i { left: 8px; top: 20px; width: 20px; font: 500 15px/20px ui-monospace, monospace; text-align: center;
+  background: var(--v); color: #fff; animation: gest-bloc 1.2s .4s steps(6); }
+[data-avatar="videojocs"] .gest i::before { content: "?"; }
+@keyframes gest-nota { 20% { opacity: 1; } to { opacity: 0; transform: translate(12px, -22px) rotate(12deg); } }
+@keyframes gest-viu { 15%, 80% { opacity: 1; } }
+@keyframes gest-clac { 0%, 25% { transform: rotate(-28deg); } 45%, 100% { transform: rotate(0); } }
+@keyframes gest-guspira { 50% { opacity: 1; transform: scale(1.2) rotate(45deg); } }
+@keyframes gest-bota { 0% { opacity: 0; transform: translateY(-24px); } 25% { opacity: 1; transform: none; animation-timing-function: ease-out; }
+  45% { opacity: 1; transform: translateY(-12px); } 65% { opacity: 1; transform: none; } 80% { opacity: 1; transform: translateY(-4px); } 100% { opacity: 0; } }
+@keyframes gest-ratlla { 25%, 60% { opacity: 1; } to { opacity: 0; } }
+@keyframes gest-bloc { 20% { opacity: 1; transform: translateY(-12px); } 40% { opacity: 1; transform: translateY(-6px); } 80% { opacity: 1; } }
+
+/* The avatar's still motif, left of «Versió N» */
+[data-avatar] .versio::before { content: ""; display: inline-block; margin-right: 8px; vertical-align: -1px; }
+[data-avatar="escenari"] .versio::before { --b: linear-gradient(var(--v), var(--v)); width: 18px; height: 11px;
+  background: var(--b) 0 100% / 3px 5px, var(--b) 5px 100% / 3px 11px, var(--b) 10px 100% / 3px 7px, var(--b) 15px 100% / 3px 9px; background-repeat: no-repeat; }
+[data-avatar="cinema"] .versio::before { width: 44px; height: 8px; border-block: 1px solid var(--v);
+  background: repeating-linear-gradient(90deg, var(--v) 0 3px, transparent 3px 8px) center / 100% 4px no-repeat; }
+[data-avatar="magia"] .versio::before { content: "✦ · ·"; color: var(--v); vertical-align: baseline; }
+[data-avatar="esports"] .versio::before { width: 40px; height: 12px;
+  background: radial-gradient(circle, transparent 4px, var(--v) 4.5px 5.5px, transparent 6px), linear-gradient(var(--v), var(--v)) center / 100% 1px no-repeat; }
+[data-avatar="manga"] .versio::before { width: 40px; height: 12px; background: radial-gradient(var(--v) 1.3px, transparent 1.6px) 0 0 / 6px 6px; }
+[data-avatar="videojocs"] .versio::before { --b: linear-gradient(var(--v), var(--v)); width: 27px; height: 7px; box-sizing: border-box;
+  background: var(--b) 0 0 / 7px 7px, var(--b) 10px 0 / 7px 7px, var(--b) 20px 0 / 7px 1px, var(--b) 20px 100% / 7px 1px, var(--b) 20px 0 / 1px 7px, var(--b) 100% 0 / 1px 7px; background-repeat: no-repeat; }
 .colors { flex-basis: 100%; display: grid; grid-template-columns: repeat(8, 36px); gap: 10px; padding: 12px 0 4px; }
 .colors[hidden] { display: none; }
 .mostra {
