@@ -11,15 +11,15 @@
  * one student at a time (tabs). The address keeps the topic and the seed (?tema=…&llavor=…): the same simulation again.
  * The page writes nothing anywhere (no storage: a teacher who also uses Maryam in this browser keeps their own work).
  */
-import { VERSIO } from "../versio.js?v=76";
-import { index } from "../io/retorn.js?v=76";
-import { vistaHTML } from "../ui/screen.js?v=76";
-import { esc } from "../voice/narrator.js?v=76";
-import { postits } from "../ui/postit.js?v=76";
-import { festa } from "../ui/festa.js?v=76";
-import { codificaRic } from "../io/codiric.js?v=76";
-import { PERSONES } from "./persones.js?v=76";
-import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=76";
+import { VERSIO } from "../versio.js?v=77";
+import { index } from "../io/retorn.js?v=77";
+import { vistaHTML } from "../ui/screen.js?v=77";
+import { esc } from "../voice/narrator.js?v=77";
+import { postits } from "../ui/postit.js?v=77";
+import { festa } from "../ui/festa.js?v=77";
+import { codificaRic } from "../io/codiric.js?v=77";
+import { PERSONES } from "./persones.js?v=77";
+import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=77";
 
 const arrel = document.getElementById("sim");
 const NOMS = Object.keys(PERSONES);
@@ -78,8 +78,8 @@ const ordinal = (n) => (n === 1 ? "1r" : n === 2 ? "2n" : `${n}`);
 // ------------------------------------------------------------------------------------------------ timings
 // How long each thing stays on screen at speed ×1 (ms): long enough to read it.
 /** Every time on screen, slower than ×1's first version (David: a quarter of the speed). */
-const LENT = 4;
-const LLEGIR = (v) => Math.min(4500, 1100 + 25 * String(v.text || v.label || "").length);
+const LENT = 2; // David, 2026-12-17: the standard (×1) is v73's ×2
+const LLEGIR = (v) => Math.min(3500, 1100 + 25 * String(v.text || v.label || "").length);
 function durades(f) {
   switch (f.t) {
     case "pantalla":
@@ -574,7 +574,7 @@ function comenca(tema, llavor) {
     `<button type="button" class="boto" data-acc="seguent">Dia següent</button>` +
     `<button type="button" class="boto" data-acc="final">Fins al final</button>` +
     `<button type="button" class="boto" data-acc="viu" hidden>Torna al dia d'ara</button>` +
-    `<span class="velocitat" role="group" aria-label="Velocitat">${[1, 2, 5, 20].map((v) => `<button type="button" class="boto petit" data-acc="vel" data-v="${v}">×${v}</button>`).join("")}</span></div>` +
+    `<span class="velocitat" role="group" aria-label="Velocitat">${[0.5, 1, 3, 5, 20].map((v) => `<button type="button" class="boto petit" data-acc="vel" data-v="${v}">x${String(v).replace(".", ",")}</button>`).join("")}</span></div>` +
     `</div><nav class="dies" aria-label="Dies"></nav>` +
     `<div class="pestanyes" role="tablist">${NOMS.map((n, k) => `<button type="button" class="boto petit" role="tab" data-acc="focus" data-i="${k}" aria-selected="${k === S.focus}">${esc(n)}</button>`).join("")}</div>` +
     `<section class="codis-aran" hidden></section>` +
