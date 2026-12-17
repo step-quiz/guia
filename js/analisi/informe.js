@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=77";
-import { desplaca } from "../engine/dies.js?v=77";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=77";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=77";
-import { entre } from "../engine/dies.js?v=77";
-import { mateixAlumne } from "../engine/model.js?v=77";
+import { minutsSessio } from "../engine/temps.js?v=78";
+import { desplaca } from "../engine/dies.js?v=78";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=78";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=78";
+import { entre } from "../engine/dies.js?v=78";
+import { mateixAlumne } from "../engine/model.js?v=78";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -963,4 +963,51 @@ export function agrupaAlumnes(trobats, models) {
       "Alguns codis sense historial s'han ajuntat només pel nom: no he pogut comprovar que siguin del mateix alumne."
     );
   return { alumnes, avisos };
+}
+
+/**
+ * retorn(inf, nom) → a short paragraph of feedback for one student (David, 2026-12-17: the teacher should not have to
+ * read between the lines): steadiness, level, questions well done and one thing to do, by fixed rules (no AI). The
+ * page shows it editable, with «Copia»; the details stay below. Texts not yet put to David's sentence review.
+ */
+export function retorn(inf, nom) {
+  const f = [];
+  const reg = inf.regularitat ? inf.regularitat.pct : null;
+  if (reg !== null && reg !== undefined)
+    f.push(
+      reg >= 80
+        ? `${nom} hi treballa amb molta constància (${reg} % dels dies de classe).`
+        : reg >= 50
+          ? `${nom} hi treballa amb força regularitat (${reg} % dels dies de classe).`
+          : `${nom} hi entra poc (${reg} % dels dies de classe).`
+    );
+  const t = inf.temporada;
+  const quiet = t && Number.isInteger(t.guany) && t.guany < 25 && inf.sessions >= 5;
+  if (t && Number.isInteger(t.nivell))
+    f.push(
+      ((t.corregit ?? t.nivellInicial) === t.nivell
+        ? `A ${t.tema} es manté al nivell ${t.nivell} (de ${t.maxim})`
+        : `A ${t.tema} ha passat del nivell ${t.corregit ?? t.nivellInicial} al ${t.nivell} (de ${t.maxim})`) +
+        (t.estat === "acabada" ? " i ha acabat la temporada" : "") +
+        (quiet ? ", però gairebé no avança." : ".")
+    );
+  const b = inf.preguntes && inf.preguntes.bones;
+  if (Number.isInteger(b))
+    f.push(
+      b >= 80
+        ? `Fa bé la gran majoria de preguntes (${b} %).`
+        : b >= 60
+          ? `Encerta el ${b} % de les preguntes.`
+          : `Només fa bé el ${b} % de les preguntes: li costa.`
+    );
+  f.push(
+    t && t.nivell === t.maxim
+      ? "Ja pot passar a un tema nou o a problemes més difícils."
+      : quiet
+        ? "Proposa-li repassar el seu nivell amb tu i fer sessions curtes cada dia."
+        : reg !== null && reg < 50
+          ? "Recorda-li que n'hi ha prou amb 15 minuts, tres dies per setmana."
+          : "Que continuï així."
+  );
+  return f.join(" ");
 }

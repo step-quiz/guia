@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=77";
-import { descodificaRic } from "../io/codiric.js?v=77";
-import { nouModel } from "../engine/model.js?v=77";
+import { diaDe } from "../io/rellotge.js?v=78";
+import { descodificaRic } from "../io/codiric.js?v=78";
+import { nouModel } from "../engine/model.js?v=78";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -19,8 +19,9 @@ import {
   resolCodis,
   resumCsv,
   trobaCodis,
-} from "./informe.js?v=77";
-import { esc } from "../voice/narrator.js?v=77";
+  retorn,
+} from "./informe.js?v=78";
+import { esc } from "../voice/narrator.js?v=78";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -421,6 +422,15 @@ function pinta(dolents) {
   const res = $("resultat");
   res.hidden = false;
   res.innerHTML =
+    (files.length
+      ? `<h2>Retorn a cada alumne</h2><p class="mut">Un paràgraf per alumne, fet amb les seves dades: canvia'l si cal i copia'l. Els detalls són a «Fitxes», a sota.</p>` +
+        files
+          .map(
+            (f, k) =>
+              `<div class="retorn"><p><strong>${esc(f.nom)}</strong> <button type="button" data-copia="${k}">Copia</button></p><textarea id="ret-${k}" rows="4">${esc(retorn(f.inf, f.nom))}</textarea></div>`
+          )
+          .join("")
+      : "") +
     (files.length ? `<h2>Per a dilluns</h2>${dilluns()}` : "") +
     `<h2>La classe</h2>${files.length ? taula() : `<p class="mut">Cap codi llegible.</p>`}` +
     (files.length
@@ -443,6 +453,15 @@ $("esborra").addEventListener("click", () => {
   $("codis").focus();
 });
 $("resultat").addEventListener("click", (e) => {
+  const cr = e.target.closest("[data-copia]");
+  if (cr) {
+    const t = $(`ret-${cr.dataset.copia}`).value;
+    navigator.clipboard.writeText(t).then(
+      () => (cr.textContent = "Copiat ✓"),
+      () => (cr.textContent = "No s'ha pogut copiar")
+    );
+    return;
+  }
   const o = e.target.closest("[data-ordre]");
   if (o) {
     const camp = o.dataset.ordre;

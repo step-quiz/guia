@@ -56,3 +56,8 @@ tbody tr:last-child td { border-bottom: 0; }
 @media print { body::before, .entrada { display: none; } .fitxa { break-inside: avoid; } details { open: true; } }
 .copiat { align-self: center; color: var(--ok); font-weight: 500; } /* «Copia el darrer codi» (step 6) */
 td.n { white-space: nowrap; } /* «2 → 3 / 6» on one line */
+
+/* the feedback paragraph of each student (v78) */
+.retorn { margin: 0 0 14px; }
+.retorn p { margin: 0 0 4px; display: flex; gap: 10px; align-items: center; }
+.retorn textarea { width: 100%; box-sizing: border-box; font: inherit; line-height: 1.45; padding: 8px 10px; }
