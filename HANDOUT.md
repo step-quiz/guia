@@ -71,6 +71,33 @@ is ground truth: where a document disagrees with it, fix the document.
   codes and paste them into `analitzador.html` (done in v75: the simulator's end offers the Friday and final codes
   and a Form-like CSV; next step: read those reports against each Aran's known real level, persona by persona).
 
+### 1c. First reading: the analyser against the five Aran's known real level (2026-12-17, v75, seed 3)
+
+Simulator → CSV → `analitzador.html`, Equacions and Percentatges, each Aran to the end of its first season.
+| Aran | Equacions: Maryam / real | Percentatges: Maryam / real | What the analyser said |
+|---|---|---|---|
+| 1 Ho sap tot | 6 / 6 | 7 / 7 | right (95 %, 86 % well done; season in 2–4 sessions) |
+| 2 Ho ha oblidat | 5 / 5 | 3 / 4 | pct: «prova 6, corregit 0 → 3», **Guany −300 %** |
+| 3 Insegur | 4 / 5 | 5 / 4 | regular (100 %), 80–84 % well done |
+| 4 Poca base | 1 / 0 | 1 / 0 | 56–60 %, Guany 14–17 % — **no warning** that it is stuck |
+| 5 Inconstant | 0 / 1 | **5 / 2** | pct: «0 → 5», Guany 71 % — **false**: the final test was only self-reported |
+
+Findings (to decide; nothing changed yet):
+1. **Diagnosis mostly confirmed**: Maryam's final level is the real one ± 1 in 9 of 10 cases. The exception is
+   Aran-5: a final test answered only with «Les he fet totes bé» still closes the season, and the analyser shows its
+   level as measured. Proposal: a column/flag «autoinformat» (share of results the student only reported), and the
+   level marked «sense mesura» when the final test was self-reported.
+2. **Bug**: Guany goes negative (−300 %) when the level test is corrected downwards («corregit 0»): the formula
+   should start from the corrected level.
+3. **«Per a dilluns»** only said «codi de fa N dies» for everyone: «fa N dies» is counted from the newest code of the
+   whole paste, and the simulated students end on different dates. With real students (same Friday) this is right;
+   but it hid the real signals: Aran-4 stuck (low gain, many sessions) and Aran-5's false progress get no line.
+   Proposal: a «stuck» reason (≥ 5 sessions, gain < 25 %) and a «self-reported» reason.
+4. Limits of the simulation, not of Maryam: no student ever opens «Mira com es resol» during a set (Amb ajuda 0 %),
+   never says «Ara no», and sends almost no error tags, so «Errors de la classe» stays empty. Adding them to the
+   personas would let these parts of the analyser be checked too.
+Next step: decide 1–3 (analyser, `js/analisi/informe.js`), then rerun this table on several seeds.
+
 ## 2. Where things are
 
 | Path | What |
