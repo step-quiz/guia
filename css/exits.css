@@ -106,7 +106,8 @@
 .estils[hidden] { display: none; }
 .estil { display: flex; align-items: center; gap: 7px; min-height: 36px; padding: 4px 8px 4px 4px; font: inherit; font-size: 14px; color: var(--ink);
   background: var(--pill); border: 1.5px solid var(--soft); border-radius: 12px; cursor: pointer; text-align: left; }
-.estil:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); }
+@media (hover: hover) { .estil:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); } }
+.estil:active { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); }
 .estil[aria-pressed="true"] { border-color: var(--frame); box-shadow: 0 0 0 2px var(--frame); }
 .estil .mini { width: 28px; height: 28px; border-radius: 7px; flex: none; display: grid; place-items: center; font-size: 14px; line-height: 1; }
 .estil .mini.kp { background: radial-gradient(120% 80% at 50% 0, #3B0A5E, #12061F); color: #FF5FC8; }

@@ -2,11 +2,11 @@
  * js/ui/menu.js — the menu: «Color», «Avatar», the «Sèries» switch (☰ in the header).
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
-import { T } from "../voice/templates.ca.js?v=81";
-import { COLORS, llegeixColor, aplicaColor } from "./colors.js?v=81";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=81";
-import { posaVars } from "../voice/narrator.js?v=81";
-import { DURADES } from "../engine/temporada.js?v=81";
+import { T } from "../voice/templates.ca.js?v=82";
+import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=82";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=82";
+import { posaVars } from "../voice/narrator.js?v=82";
+import { DURADES } from "../engine/temporada.js?v=82";
 
 let vocab = () => null;
 let temporada = () => null;
@@ -69,6 +69,28 @@ export function pintaEstils() {
   ).join("");
 }
 
+// ---- Light, dark or the system's (js/ui/colors.js, review UX/UI v81, E6): «Mode» Auto · Clar · Fosc ----
+export function pintaMode() {
+  const fila = document.getElementById("mode");
+  if (!fila) return;
+  const actual = llegeixMode(LS);
+  fila.innerHTML =
+    `<span class="nom-sessions" id="nom-mode">${T.modeNom}</span><span class="tria-sessions">` +
+    MODES.map(
+      (m, i) =>
+        `<button type="button" class="enllac" data-acc="mode" data-i="${i}" aria-pressed="${m === actual}">` +
+        `${T["mode_" + m]}</button>`
+    ).join("") +
+    "</span>";
+  fila.setAttribute("aria-labelledby", "nom-mode");
+}
+export function triaMode(i) {
+  aplicaMode(MODES[i], document.documentElement, LS);
+  pintaMode();
+  const b = document.querySelector(`#mode [data-i="${i}"]`);
+  if (b) b.focus();
+}
+
 // ---- The student's colour (js/ui/colors.js) ----
 export const LS = (() => {
   try {
@@ -104,6 +126,7 @@ export function obreMenu() {
   pintaTema();
   pintaSeries();
   pintaSessions();
+  pintaMode();
   document.getElementById("menu").hidden = false;
   document.querySelector(".peu").classList.add("obert");
   document.querySelector("[data-acc=menu]").setAttribute("aria-expanded", "true");

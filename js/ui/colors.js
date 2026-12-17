@@ -7,6 +7,34 @@
  */
 export const CLAU = "guia:color";
 
+/**
+ * Light or dark (review UX/UI v81, E6): «Auto» follows the system (the school's Chromebooks are managed, usually light,
+ * and the student cannot change them), «Clar» and «Fosc» set html[data-theme] (css/guia.css has both). localStorage
+ * "guia:mode"; index.html applies it before the first paint, as the colour.
+ */
+export const CLAU_MODE = "guia:mode";
+export const MODES = ["auto", "clar", "fosc"];
+export function llegeixMode(ls) {
+  try {
+    const m = ls.getItem(CLAU_MODE);
+    return MODES.includes(m) ? m : "auto";
+  } catch {
+    return "auto";
+  }
+}
+export function aplicaMode(mode, arrel, ls) {
+  if (!MODES.includes(mode)) mode = "auto";
+  if (mode === "auto") arrel.removeAttribute("data-theme");
+  else arrel.setAttribute("data-theme", mode === "fosc" ? "dark" : "light");
+  try {
+    if (mode === "auto") ls.removeItem(CLAU_MODE);
+    else ls.setItem(CLAU_MODE, mode);
+  } catch {
+    /* no storage: the mode lasts until the page closes */
+  }
+  return mode;
+}
+
 // [id, hex]: the name the student hears is T["color_" + id] (js/voice/templates.ca.js).
 export const COLORS = [
   ["violeta", "#6D28D9"],

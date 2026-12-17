@@ -6,7 +6,7 @@
  * Views: carregant · error {detall} · torn {text, opcions[{text, apart, exemple}], enrere, nuvol?}: with nuvol (the
  *        session's day) the options are topics, drawn as post-its (js/ui/postit.js)
  *        activitat {text, label, href, returns, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
- *        final {text} · codi {} · exits {exits, estetica, nomError} · entraCodi {error, valor} · segur
+ *        final {text, episodi?{tema, n, de, simple, estetica}} · codi {} · exits {exits, estetica, nomError} · entraCodi {error, valor} · segur
  *        codiAntic {codi, local, diferent}: the last day of the code typed and of this computer's work, when the code
  *        lacks work done here (diferent: it also has work this computer lacks: another computer's)
  *        benvinguda {dema, capitol}: capitol = the next session is a chapter (then «we will do the first-day talk again»
@@ -15,11 +15,11 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=81";
-import { T } from "../voice/templates.ca.js?v=81";
-import { ESTETIQUES } from "./estetiques.js?v=81";
-import { TIPUS } from "../engine/exits.js?v=81";
-import { postits } from "./postit.js?v=81";
+import { esc, html, omple } from "../voice/narrator.js?v=82";
+import { T } from "../voice/templates.ca.js?v=82";
+import { ESTETIQUES } from "./estetiques.js?v=82";
+import { TIPUS } from "../engine/exits.js?v=82";
+import { postits } from "./postit.js?v=82";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -46,6 +46,19 @@ const opcions = (llista, acc) =>
 // «Enrere» as an icon before the question (David's decision): a circle with ◀◀; its name for screen readers
 const ICONA_ENRERE =
   '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11.6 8.2v7.6L6.4 12zM17.6 8.2v7.6L12.4 12z" fill="currentColor"/></svg>';
+// The end of an episode (review UX/UI v81, E5): a card in the look of the student's world (css/guia.css .fi-ep): the
+// topic, «Episodi N completat» («Sessió N completada» with «Sèries» off) and one mark per episode of the season.
+const fiEpisodi = (ep) => {
+  if (!ep) return "";
+  const cls = (ESTETIQUES.find(([e]) => e === ep.estetica) || ESTETIQUES[0])[1];
+  const marques = Array.from({ length: ep.de }, (_, k) => `<i${k < ep.n ? ' class="f"' : ""}></i>`).join("");
+  const titol = ep.simple ? tx("fiSessio", { n: ep.n }) : tx("fiEpisodi", { n: ep.n });
+  return (
+    `<section class="fi-ep ${cls}" aria-label="${titol}">` +
+    `<p class="k">${esc(ep.tema)}</p><p class="t">${titol}</p>` +
+    `<div class="eps" aria-hidden="true">${marques}</div></section>`
+  );
+};
 const etiqueta = (label) => (label ? `<p class="etiqueta">${esc(label)}</p>` : "");
 const nomEnrere = () => tx("enrere").replace(/^←\s*/, "");
 const enrere = (v) =>
@@ -123,7 +136,7 @@ export function vistaHTML(v) {
       return (
         missatge(html(v.text), enrere(v)) +
         // no label on the level test's card (David: the card says nothing but «D'acord»)
-        `<div class="activitat">${etiqueta(v.label)}` +
+        `<div class="activitat${v.label ? "" : " nua"}">${etiqueta(v.label)}` +
         // one button only (David: «massa opcions per dir que ara no»): «D'acord», no «Ara no» on any card. The
         // engine's `rebutja` and the dialogs' «Ara no» paths stay: «No l'he pogut fer», while waiting, still uses them
         `<div class="fila">${obre("obre", v.href, tx("somHi"), v.returns)}</div></div>`
@@ -147,8 +160,9 @@ export function vistaHTML(v) {
       // achievements, the next session today
       return (
         missatge(html(v.text)) +
+        fiEpisodi(v.episodi) +
         codi(true) +
-        `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>` +
+        `<div class="opcions final">${boto("exits", tx("veureExits"), v.episodi ? { cls: "opcio primari" } : {})}${boto("unaMes", tx("unaMicaMes"))}</div>` +
         (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { docent: v.recorda.docent })}</p>` : "") +
         (v.encallat ? `<p class="nota">${tx("encallat", { docent: v.encallat })}</p>` : "") +
         (v.repte === "pot"

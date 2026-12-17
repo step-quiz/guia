@@ -3,6 +3,37 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 82 (2026-12-17) — the review UX/UI of version 81
+
+David's review «Mates-PRO · Revisió UX/UI (versió 81)» (https://claude.ai/artifact/4wekZfGrQGxzkf9LkgSZPC, slug
+`1fecd830-cb20-487b-ae83-d7568e85317f`; db `respostes/<id>`, `replica/<id>`): 18 points, 15 yes, E3 and E4 no (no
+bubble, no sticker shadow on the answers), E2 «en parlem» (the footer motif off, its code kept as a comment), E7 a
+font mock-up first (in the artifact; no font added).
+- **B1** «Necessito uns altres reptes» (`cls: "apart"`) had no style at all: a quiet pill with a dashed edge.
+- **B2 + K3** the progress bar and the topic (v80, fixed top right) are now one line at the top of Maryam's column,
+  in the page's flow (`#linia` in `index.html`, `js/ui/progres.js`): «EQUACIONS · EPISODI 1 DE 6», the bar and
+  «12 de 30 min» (`T.progres`, as the aria text). On a phone it no longer covers the text when scrolling.
+- **B3** every `:hover` inside `@media (hover: hover)`, the same look on `:active` (no sticky hover on touch).
+- **B4** `@media (pointer: coarse)`: ☰, ◀◀, the menu's pills and the swatches at 44 px.
+- **T1** tablets held upright under 1024 px (taller than 5:4): the header above and Maryam's column centred, a bit
+  lower; the menu comes down over the page. A square window keeps the computer's layout (`tests/navegador/menu.py`).
+- **K1** keys 1–9 choose an answer, Enter the only one; the numbers show once the keyboard has chosen (`js/app.js`
+  `tecla`, `numera`).
+- **K2** the choreography 0.25 · 0.2 · 0.25 s in, 0.3 · 0.15 s out (`js/ui/coreografia.js`, `css/guia.css`, the
+  avatar's gesture waits 0.25 s).
+- **K4** from 1100 px the cloud of topics takes four notes a row, out of Maryam's column.
+- **E1** the world (`html[data-avatar]`) tints Maryam's circle, the bar and the main button (six looks).
+- **E5** the end of a session: a card «Episodi N completat» in the world's look, with the topic and one mark per
+  episode; «Vull veure els objectius aconseguits» is the main button (`vistes` `episodi`, `screen.fiEpisodi`).
+- **E6** «Mode» Auto · Clar · Fosc in «Aparença» (`colors.llegeixMode`/`aplicaMode`, localStorage `guia:mode`,
+  `index.html`'s first inline script, so its hash in `_headers` changed).
+- **P1** «Sèries» on takes the student's colour; «Torna» and «No» lose the forward chevron; the level test's card
+  without a label is the button alone (`.activitat.nua`).
+- **M1** phones: the licence line at the end of the page.
+- **New texts** (to David's sentence review): `fiEpisodi` «Episodi {n} completat», `fiSessio` «Sessió {n} completada»,
+  `modeNom` «Mode», `mode_auto` «Auto», `mode_clar` «Clar», `mode_fosc` «Fosc».
+- Tests: `tests/ui.js` knows the `mode_` keys; all of `run-all.js` and the browser walks pass.
+
 ## Version 81 (2026-12-17) — the footer motifs, richer and in slow motion
 
 The still motif that precedes «Versió N» is redrawn for each avatar and now moves very slowly (CSS only, `css/guia.css`,

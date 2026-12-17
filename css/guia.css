@@ -8,8 +8,12 @@
    in dark mode the card lightened 20%) and keep their text colour (David's decision),
    the small pills a light one, nothing moves
    (the extra thickness is a box-shadow over the border).
-   Turn choreography (js/ui/coreografia.js; David's timings): message 0.4 s in, 0.5 s idle, options 0.4 s
-   in; on a choice the other options 0.6 s out, then the chosen one 0.3 s out; a single option («D'acord») 0.3 s out. Reduced motion: nothing moves. */
+   The hover rule lives inside @media (hover: hover): a touch screen keeps :hover after a tap («sticky hover»), so
+   there the same look shows only while the finger presses (:active). Touch screens also get 44 px targets
+   (@media (pointer: coarse)). (Review UX/UI of version 81, B3, B4.)
+   Turn choreography (js/ui/coreografia.js; David's timings, shortened in version 82, K2): message 0.25 s in, 0.2 s
+   idle, options 0.25 s in; on a choice the other options 0.3 s out, then the chosen one 0.15 s out; a single option
+   («D'acord») 0.15 s out. Reduced motion: nothing moves. */
 :root {
   /* Type scale (David's decision): four sizes, each with one job. Every text of the page uses one of them
      (the achievements window, css/exits.css, keeps its own: each look is a world of its own).
@@ -64,7 +68,7 @@ body {
 /* The bar at the top: fixed to the window, so it never scrolls away halfway (David saw it «irregular»), and 3 px
    (David's decision). Above everything; nothing can be clicked through it. */
 body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--bar); z-index: 50; pointer-events: none; }
-.cap, main, .peu, .avis { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
+.cap, .linia, main, .peu, .avis { width: 100%; max-width: 680px; margin-left: auto; margin-right: auto; padding-left: 20px; padding-right: 20px; }
 .cap { padding-top: 22px; padding-bottom: 0; display: flex; align-items: baseline; gap: 10px; }
 .cap { align-items: center; }
 /* The header: design «Adhesiu» (David's decision): a sticker with a thick
@@ -77,7 +81,8 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .hamburguesa { width: 36px; height: 36px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px;
   background: transparent; color: var(--ink); cursor: pointer; }
 .hamburguesa .hamb { width: 26px; height: 26px; }
-.hamburguesa:hover { background: var(--soft); }
+@media (hover: hover) { .hamburguesa:hover { background: var(--soft); } }
+.hamburguesa:active { background: var(--soft); }
 .hamburguesa[aria-expanded="true"] { background: var(--soft); }
 .hamburguesa[aria-expanded="true"] .hamb path { stroke-width: 2.6; }
 /* «Sèries»: an on/off switch, the series' words (on) or the plain ones (off) */
@@ -86,7 +91,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .interruptor .pista { position: relative; width: 42px; height: 24px; flex: none; border-radius: 999px; background: #B9B4BE; transition: background .2s; }
 .interruptor .bola { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: #FFFFFF;
   box-shadow: 0 1px 2px rgba(0,0,0,.35); transition: transform .2s; }
-.interruptor[aria-checked="true"] .pista { background: #34C759; }
+.interruptor[aria-checked="true"] .pista { background: var(--v); }
 .interruptor[aria-checked="true"] .bola { transform: translateX(18px); }
 .marca { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
 .marca-nom { font-weight: 800; font-size: var(--f-conversa); letter-spacing: -0.02em; }
@@ -99,13 +104,21 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .bandera.discreta { opacity: 0.6; border-color: var(--soft); box-shadow: 4px 4px 0 var(--soft); }
 .amb { color: var(--mut); font-size: var(--f-secundari); }
 main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
-/* The session's progress bar: top right, quiet; time over the minutes chosen, a mark at 15 minutes (a
-   chapter counts from there), a dot per activity finished. */
-.progres { position: fixed; top: 22px; right: 24px; z-index: 6; display: flex; align-items: center; gap: 8px; color: var(--mut);
-  pointer-events: none; }
+/* The day's line (review v81, K3): at the top of Maryam's column, in the page's flow (it scrolls with the page, B2):
+   the topic and the episode, the bar of today's active minutes over the minutes chosen (a mark at 15 minutes, a
+   dot per activity finished, as a video's timeline), and the minutes. Hidden while it has nothing to show. */
+.linia { display: flex; align-items: center; gap: 12px; padding-top: 26px; color: var(--mut); font-size: var(--f-peu); line-height: 1.3; }
+.linia:not(:has(> :not([hidden]))) { display: none; }
+.linia:has(> :not([hidden])) + main { padding-top: 22px; }
+.tema-ara { margin: 0; flex: none; max-width: 55%; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: opacity 1.2s ease; }
+.tema-ara span + span:not(:empty)::before { content: " · "; }
+.tema-ara.discreta { opacity: 0.6; }
+.tema-ara[hidden] { display: none; }
+.progres { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; pointer-events: none; }
 .progres-icona { display: block; flex: none; }
 .progres[hidden] { display: none; }
-.progres-barra { position: relative; width: 150px; height: 8px; border-radius: 999px; background: var(--soft); }
+.progres-barra { position: relative; flex: 1; min-width: 60px; height: 8px; border-radius: 999px; background: var(--soft); }
 .progres-ple { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 999px; background: var(--v); transition: width 0.6s ease; }
 .progres-marca { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--ink); opacity: 0.55; }
 .progres-marca[hidden] { display: none; }
@@ -113,16 +126,8 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .progres-punts { position: absolute; inset: 0; }
 .progres-punts .pp { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
   background: #FFD23F; border: 2px solid var(--bg); box-sizing: border-box; }
-@media (max-width: 759px) { .progres { top: 38px; right: 16px; gap: 6px; } .progres-barra { width: 90px; } }
-
-/* Under the bar: topic and episode. Quiet, and dimmed like the header after 10 s. */
-.tema-ara { position: fixed; top: 38px; right: 24px; z-index: 6; margin: 0; max-width: 170px; text-align: right;
-  font-size: var(--f-peu); line-height: 1.35; color: var(--mut); pointer-events: none; transition: opacity 1.2s ease; }
-.tema-ara span { display: block; }
-.tema-ara span:first-child { color: var(--ink); font-weight: 700; }
-.tema-ara.discreta { opacity: 0.6; }
-.tema-ara[hidden] { display: none; }
-@media (max-width: 759px) { .tema-ara { top: 52px; right: 16px; max-width: 120px; } }
+.progres-min { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 520px) { .linia { flex-wrap: wrap; gap: 6px 8px; padding-top: 18px; } .tema-ara { flex-basis: 100%; max-width: 100%; } }
 
 /* The chapter's little animation (js/ui/festa.js): over the top of the turn, never in the way of a click. */
 #torn { position: relative; }
@@ -145,7 +150,8 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .pregunta .text { flex: 1; min-width: 0; }
 .enrere-icona { flex: none; display: grid; place-items: center; width: 40px; height: 40px; font-size: var(--f-conversa); margin-top: calc(14px + (1.38em - 40px) / 2);
   padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
-.enrere-icona:hover { background: var(--soft); }
+@media (hover: hover) { .enrere-icona:hover { background: var(--soft); } }
+.enrere-icona:active { background: var(--soft); }
 .avatar {
   flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center;
   background: var(--v); border: 2px solid var(--frame);
@@ -186,6 +192,8 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
+/* «Torna» and «No» go back: no forward chevron (review v81, P1b) */
+.opcions > .opcio[data-acc="torna"]::after { content: none; }
 /* «Quin tema vols millorar?»: a cloud of post-its (js/ui/postit.js; David's decision). Reading order is the grid's;
    each note is moved and turned a little (--gir, --dx, --dy, from the day). Orange and green alternate (the day's
    --postit-a, --postit-b, set on the cloud). The notes are paper: the same in the dark theme. */
@@ -199,7 +207,8 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
   transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--gir, 0));
 }
 .postit:nth-child(even) { --postit: var(--postit-b); }
-.postit:hover, .postit:focus-visible { background: linear-gradient(rgba(211, 211, 211, .35), rgba(211, 211, 211, .35)), var(--postit); }
+.postit:focus-visible, .postit:active { background: linear-gradient(rgba(211, 211, 211, .35), rgba(211, 211, 211, .35)), var(--postit); }
+@media (hover: hover) { .postit:hover { background: linear-gradient(rgba(211, 211, 211, .35), rgba(211, 211, 211, .35)), var(--postit); } }
 .postit:focus-visible { outline: 3px solid var(--v); outline-offset: 3px; }
 .postit .titol { font-size: 1.15rem; font-weight: 600; line-height: 1.2; }
 .postit .ma { margin-top: auto; display: flex; flex-direction: column; align-items: flex-start; font-family: "Patrick Hand", "Segoe Print", "Comic Sans MS", cursive; color: #1F2F86; font-size: 1.55rem; line-height: 1.25; }
@@ -214,20 +223,32 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .opcio.primari { justify-content: center; text-align: center; background: var(--v); border-color: var(--primary-edge); color: #FFFFFF; font-weight: 500; }
 .opcio { transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .opcio::after { transition: background-color .18s ease; }
-.opcio:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover-opcio); color: var(--ink); }
-/* a new turn: no hover under a still mouse (js/app.js removes .quiet-hover on the first move) */
-#torn.quiet-hover .opcio:not(.primari):hover { border-color: var(--line); box-shadow: none; background: var(--card); color: var(--ink); }
-#torn.quiet-hover .opcio:not(.primari):hover::after { background: var(--chev); }
+.opcio:active { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover-opcio); color: var(--ink); }
+@media (hover: hover) {
+  .opcio:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover-opcio); color: var(--ink); }
+  /* a new turn: no hover under a still mouse (js/app.js removes .quiet-hover on the first move) */
+  #torn.quiet-hover .opcio:not(.primari):hover { border-color: var(--line); box-shadow: none; background: var(--card); color: var(--ink); }
+  #torn.quiet-hover .opcio:not(.primari):hover::after { background: var(--chev); }
+}
 /* the chosen answer: a tint of the accent and a tick instead of the chevron (no dark block) */
 #torn .opcio.triada, #torn .opcio.triada:hover { background: color-mix(in srgb, var(--v) 14%, var(--card)); color: var(--ink);
   border-color: var(--v); box-shadow: 0 0 0 1.5px var(--v); }
 #torn .opcio.triada::after { background: var(--v);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-.enllac:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); color: var(--ink); }
-.opcio.primari:hover { background: var(--v); color: #FFFFFF; filter: brightness(0.86); } /* «Som-hi»: only darker, never grey */
+@media (hover: hover) { .enllac:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); color: var(--ink); } }
+.enllac:active { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); color: var(--ink); }
+@media (hover: hover) { .opcio.primari:hover { background: var(--v); color: #FFFFFF; filter: brightness(0.86); } } /* «Som-hi»: only darker, never grey */
+.opcio.primari:active { background: var(--v); color: #FFFFFF; filter: brightness(0.86); }
 :focus-visible { outline: 3px solid var(--frame); outline-offset: 3px; }
 hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4px 0; }
+/* «Necessito uns altres reptes» (js/ui/screen.js, cls "apart"): apart from the three buttons, a quiet pill with a
+   dashed edge, as the dashed line above (review v81, B1) */
+#torn button.apart { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 9px 18px; font: inherit;
+  font-size: var(--f-secundari); line-height: 1.3; text-align: left; color: var(--ink); background: transparent;
+  border: 2px dashed var(--soft); border-radius: 999px; cursor: pointer; }
+#torn button.apart:active { border-style: solid; border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); }
+@media (hover: hover) { #torn button.apart:hover { border-style: solid; border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); } }
 /* Secondary actions (David's decision): small pills with a soft edge, no underline: clearly clickable,
    lighter than an answer. */
 .enllac {
@@ -238,10 +259,11 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 
 /* A sibling activity */
 .activitat { margin: 32px 0 0; padding: 18px 20px; background: var(--card); border-radius: 18px; border: 2px solid var(--line); }
+/* a card with no label (the level test): the button alone, no empty white box (review v81, P1c) */
+.activitat.nua { padding: 0; background: none; border: 0; border-radius: 0; }
 .etiqueta { margin: 0 0 12px; font-weight: 600; font-size: var(--f-conversa); }
 .activitat .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .activitat .fila .opcio { justify-content: center; text-align: center; }
-.enllac:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); color: var(--ink); }
 .activitat .enllac { margin-top: 12px; }
 /* «Si ja l'has tancada, digues-me com t'ha anat:», above the answers of the waiting view */
 .nota { margin: 28px 0 0; color: var(--mut); font-size: var(--f-secundari); }
@@ -291,7 +313,7 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 /* The footer menu (David's decision): ☰ + «Versió» in one line; below, when open, two groups and the choices */
 .peu .menu { gap: 8px; }
 /* phones: ☰ is at the top, so the open menu comes down from there, over the page */
-@media (max-width: 759px) { footer.peu.obert { position: fixed; top: 76px; left: 10px; right: 10px; width: auto; z-index: 7; padding: 10px;
+@media (max-width: 759px), (max-width: 1023px) and (max-aspect-ratio: 4/5) { footer.peu.obert { position: fixed; top: 76px; left: 10px; right: 10px; width: auto; z-index: 7; padding: 10px;
   max-height: calc(100svh - 96px); overflow-y: auto; background: var(--bg); box-shadow: 0 6px 18px rgba(0,0,0,.18); } }
 .hamb { width: 18px; height: 18px; flex: none; }
 .menu-cos { flex-basis: 100%; display: grid; gap: 14px; padding: 12px 0 4px; }
@@ -336,24 +358,24 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 @media print { .llicencia { position: static; transform: none; box-shadow: none; margin: 12px auto; } }
 .versio { position: relative; font-size: var(--f-menu); margin-left: auto; }
 
-/* The avatar's gesture (js/ui/gest.js), after Maryam's name; it waits for her words to fade in (0.4 s) */
+/* The avatar's gesture (js/ui/gest.js), after Maryam's name; it waits for her words to fade in (0.25 s) */
 .gest { position: relative; flex: none; width: 40px; height: 42px; margin-block: -6px; pointer-events: none; color: var(--v); }
 .gest i { position: absolute; opacity: 0; font-style: normal; line-height: 1; }
-[data-avatar="escenari"] .gest i { left: 6px; top: 16px; font-size: 20px; animation: gest-nota 1.2s .4s ease-out; }
+[data-avatar="escenari"] .gest i { left: 6px; top: 16px; font-size: 20px; animation: gest-nota 1.2s .25s ease-out; }
 [data-avatar="escenari"] .gest i::before { content: "♪"; }
 /* clapperboard: the slate is the element, its arm ::before */
-[data-avatar="cinema"] .gest i { left: 6px; top: 20px; width: 24px; height: 11px; background: var(--v); animation: gest-viu 1.2s .4s; }
+[data-avatar="cinema"] .gest i { left: 6px; top: 20px; width: 24px; height: 11px; background: var(--v); animation: gest-viu 1.2s .25s; }
 [data-avatar="cinema"] .gest i::before { content: ""; position: absolute; left: 0; bottom: 12px; width: 24px; height: 5px;
-  background: repeating-linear-gradient(115deg, var(--v) 0 4px, transparent 4px 8px); transform-origin: left bottom; animation: gest-clac 1.2s .4s both; }
-[data-avatar="magia"] .gest i { left: 4px; top: 4px; font-size: 18px; animation: gest-guspira 1s .4s ease-in-out; }
-[data-avatar="magia"] .gest i + i { left: 20px; top: 24px; font-size: 12px; animation-delay: .65s; }
+  background: repeating-linear-gradient(115deg, var(--v) 0 4px, transparent 4px 8px); transform-origin: left bottom; animation: gest-clac 1.2s .25s both; }
+[data-avatar="magia"] .gest i { left: 4px; top: 4px; font-size: 18px; animation: gest-guspira 1s .25s ease-in-out; }
+[data-avatar="magia"] .gest i + i { left: 20px; top: 24px; font-size: 12px; animation-delay: .5s; }
 [data-avatar="magia"] .gest i::before { content: "✦"; }
-[data-avatar="esports"] .gest i { left: 10px; top: 24px; width: 13px; height: 13px; border-radius: 50%; background: var(--v); animation: gest-bota 1.2s .4s; }
-[data-avatar="manga"] .gest i { left: 2px; top: 8px; width: 12px; height: 3px; background: var(--v); rotate: -50deg; animation: gest-ratlla .9s .4s ease-out; }
+[data-avatar="esports"] .gest i { left: 10px; top: 24px; width: 13px; height: 13px; border-radius: 50%; background: var(--v); animation: gest-bota 1.2s .25s; }
+[data-avatar="manga"] .gest i { left: 2px; top: 8px; width: 12px; height: 3px; background: var(--v); rotate: -50deg; animation: gest-ratlla .9s .25s ease-out; }
 [data-avatar="manga"] .gest i:nth-child(2) { left: 8px; top: 18px; width: 14px; rotate: -25deg; }
 [data-avatar="manga"] .gest i:nth-child(3) { left: 10px; top: 30px; rotate: none; }
 [data-avatar="videojocs"] .gest i { left: 8px; top: 20px; width: 20px; font: 500 15px/20px ui-monospace, monospace; text-align: center;
-  background: var(--v); color: #fff; animation: gest-bloc 1.2s .4s steps(6); }
+  background: var(--v); color: #fff; animation: gest-bloc 1.2s .25s steps(6); }
 [data-avatar="videojocs"] .gest i::before { content: "?"; }
 @keyframes gest-nota { 20% { opacity: 1; } to { opacity: 0; transform: translate(12px, -22px) rotate(12deg); } }
 @keyframes gest-viu { 15%, 80% { opacity: 1; } }
@@ -364,15 +386,18 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 @keyframes gest-ratlla { 25%, 60% { opacity: 1; } to { opacity: 0; } }
 @keyframes gest-bloc { 20% { opacity: 1; transform: translateY(-12px); } 40% { opacity: 1; transform: translateY(-6px); } 80% { opacity: 1; } }
 
-/* The avatar's still motif, left of «Versió N». Each one is drawn in CSS only (no image: the CSP allows data: images
+/* ---- OFF since version 82 (David, review UX/UI v81, E2: «no m'acaba de convèncer; comenta el codi, no el borris»).
+   The avatar's still motif left of «Versió N»: to bring it back, remove this comment's first and last lines and
+   turn every «(*» «*)» back into CSS comment marks.
+(* The avatar's still motif, left of «Versió N». Each one is drawn in CSS only (no image: the CSP allows data: images
    for the favicon only) and moves very slowly; with reduced motion the global rule below stops every animation and
-   the base state of each stays as a still drawing. ::before is the motif, ::after (absolute) a second moving piece. */
+   the base state of each stays as a still drawing. ::before is the motif, ::after (absolute) a second moving piece. *)
 [data-avatar] .versio { display: inline-flex; align-items: center; gap: 10px; }
 [data-avatar] .versio::before, [data-avatar] .versio::after { content: ""; flex: none; }
 [data-avatar] .versio::after { position: absolute; left: 0; top: 50%; translate: 0 -50%; pointer-events: none; }
 
-/* escenari — a six-bar equaliser in two groups of three (::before, ::after) whose height breathes out of step: only `scale`
-   (compositor) moves, no repaint */
+(* escenari — a six-bar equaliser in two groups of three (::before, ::after) whose height breathes out of step: only `scale`
+   (compositor) moves, no repaint *)
 [data-avatar="escenari"] .versio::before, [data-avatar="escenari"] .versio::after { width: 22px; height: 13px; transform-origin: 50% 100%; background-repeat: no-repeat; }
 [data-avatar="escenari"] .versio::before { --b: linear-gradient(var(--v), var(--v));
   background-image: var(--b), var(--b), var(--b); background-position: 0 100%, 8px 100%, 16px 100%; background-size: 2px 5px, 2px 7px, 2px 6px;
@@ -382,8 +407,8 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   animation: versio-eq 3.4s -1.2s ease-in-out infinite alternate; }
 @keyframes versio-eq { from { scale: 1 .5; } to { scale: 1 1.08; } }
 
-/* cinema — a film strip: ::before is a 57 px strip (static sprocket pattern) that slides 7 px (one period) with `translate`;
-   ::after is a still overlay in the page colour that fades both ends and hides the strip's overflow */
+(* cinema — a film strip: ::before is a 57 px strip (static sprocket pattern) that slides 7 px (one period) with `translate`;
+   ::after is a still overlay in the page colour that fades both ends and hides the strip's overflow *)
 [data-avatar="cinema"] .versio::before { --t: linear-gradient(90deg, var(--v) 0 2px, transparent 2px);
   width: 57px; margin-right: -7px; height: 12px; border-block: 1px solid color-mix(in srgb, var(--v) 70%, transparent);
   background: var(--t) 0 2px / 7px 2px repeat-x, var(--t) 0 calc(100% - 2px) / 7px 2px repeat-x;
@@ -392,22 +417,22 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   background: linear-gradient(90deg, var(--bg) 8px, transparent 19px, transparent 47px, var(--bg) 58px); }
 @keyframes versio-pellicula { to { translate: -7px; } }
 
-/* magia — a star and a smaller one that twinkle out of step */
+(* magia — a star and a smaller one that twinkle out of step *)
 [data-avatar="magia"] .versio { gap: 28px; }
 [data-avatar="magia"] .versio::before { content: "✦"; color: var(--v); font-size: 13px; line-height: 1; animation: versio-brilla 4.4s ease-in-out infinite; }
 [data-avatar="magia"] .versio::after { content: "✧"; left: 19px; color: var(--v); font-size: 10px; line-height: 1; opacity: .7;
   animation: versio-brilla 4.4s -2.2s ease-in-out infinite; }
 @keyframes versio-brilla { 50% { opacity: 1; scale: 1.14; rotate: 20deg; } 0%, 100% { opacity: .5; scale: .86; rotate: 0deg; } }
 
-/* esports — the pitch seen from above (border, halfway line, centre circle) and a ball rolling across it */
+(* esports — the pitch seen from above (border, halfway line, centre circle) and a ball rolling across it *)
 [data-avatar="esports"] .versio::before { width: 44px; height: 12px; border: 1px solid color-mix(in srgb, var(--v) 45%, transparent); border-radius: 2px;
   background: radial-gradient(circle at 50% 50%, transparent 3.5px, var(--v) 4px 5px, transparent 5.5px), linear-gradient(var(--v), var(--v)) 50% 0 / 1px 100% no-repeat; }
 [data-avatar="esports"] .versio::after { left: 6px; width: 4px; height: 4px; border-radius: 50%; background: var(--v);
   animation: versio-pilota 4.2s ease-in-out infinite alternate; }
 @keyframes versio-pilota { to { translate: 34px -50%; } }
 
-/* manga — a halftone screentone: ::before is a 56 px layer that drifts 6 px (one period) with `translate`; ::after is a
-   still overlay in the page colour that fades the right end and hides the overflow */
+(* manga — a halftone screentone: ::before is a 56 px layer that drifts 6 px (one period) with `translate`; ::after is a
+   still overlay in the page colour that fades the right end and hides the overflow *)
 [data-avatar="manga"] .versio { gap: 14px; }
 [data-avatar="manga"] .versio::before { width: 56px; height: 14px; margin-inline: -6px;
   background: radial-gradient(var(--v) 1.4px, transparent 1.8px) 0 0 / 6px 6px, radial-gradient(color-mix(in srgb, var(--v) 55%, transparent) .8px, transparent 1.2px) 3px 3px / 6px 6px;
@@ -416,34 +441,36 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   background: linear-gradient(90deg, var(--bg) 8px, transparent 15px, var(--bg) 52px); }
 @keyframes versio-tona { to { translate: 6px; } }
 
-/* videojocs — three pixel hearts (box-shadow pixels of 2 px); the last life blinks softly now and then */
+(* videojocs — three pixel hearts (box-shadow pixels of 2 px); the last life blinks softly now and then *)
 [data-avatar="videojocs"] .versio::before { width: 2px; height: 2px; margin-right: 44px; translate: 0 -5px; box-shadow: 2px 0px var(--v), 4px 0px var(--v), 8px 0px var(--v), 10px 0px var(--v), 0px 2px var(--v), 2px 2px var(--v), 4px 2px var(--v), 6px 2px var(--v), 8px 2px var(--v), 10px 2px var(--v), 12px 2px var(--v), 0px 4px var(--v), 2px 4px var(--v), 4px 4px var(--v), 6px 4px var(--v), 8px 4px var(--v), 10px 4px var(--v), 12px 4px var(--v), 2px 6px var(--v), 4px 6px var(--v), 6px 6px var(--v), 8px 6px var(--v), 10px 6px var(--v), 4px 8px var(--v), 6px 8px var(--v), 8px 8px var(--v), 6px 10px var(--v), 18px 0px var(--v), 20px 0px var(--v), 24px 0px var(--v), 26px 0px var(--v), 16px 2px var(--v), 18px 2px var(--v), 20px 2px var(--v), 22px 2px var(--v), 24px 2px var(--v), 26px 2px var(--v), 28px 2px var(--v), 16px 4px var(--v), 18px 4px var(--v), 20px 4px var(--v), 22px 4px var(--v), 24px 4px var(--v), 26px 4px var(--v), 28px 4px var(--v), 18px 6px var(--v), 20px 6px var(--v), 22px 6px var(--v), 24px 6px var(--v), 26px 6px var(--v), 20px 8px var(--v), 22px 8px var(--v), 24px 8px var(--v), 22px 10px var(--v); }
 [data-avatar="videojocs"] .versio::after { left: 32px; width: 2px; height: 2px; translate: 0 -6px; box-shadow: 2px 0px var(--v), 4px 0px var(--v), 8px 0px var(--v), 10px 0px var(--v), 0px 2px var(--v), 2px 2px var(--v), 4px 2px var(--v), 6px 2px var(--v), 8px 2px var(--v), 10px 2px var(--v), 12px 2px var(--v), 0px 4px var(--v), 2px 4px var(--v), 4px 4px var(--v), 6px 4px var(--v), 8px 4px var(--v), 10px 4px var(--v), 12px 4px var(--v), 2px 6px var(--v), 4px 6px var(--v), 6px 6px var(--v), 8px 6px var(--v), 10px 6px var(--v), 4px 8px var(--v), 6px 8px var(--v), 8px 8px var(--v), 6px 10px var(--v);
   animation: versio-batec 2.8s steps(1, end) infinite; }
 @keyframes versio-batec { 0%, 100% { opacity: 1; } 72% { opacity: .35; } 84% { opacity: 1; } }
+---- end of the motif (OFF) */
 .colors { flex-basis: 100%; display: grid; grid-template-columns: repeat(8, 36px); gap: 10px; padding: 12px 0 4px; }
 .colors[hidden] { display: none; }
 .mostra {
   width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--frame); background: var(--c); cursor: pointer; padding: 0;
 }
 .mostra[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--frame); }
-.mostra:hover { transform: none; filter: brightness(0.9); }
+@media (hover: hover) { .mostra:hover { transform: none; filter: brightness(0.9); } }
+.mostra:active { filter: brightness(0.9); }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* Turn choreography (js/ui/coreografia.js). js/app.js sets data-anim on #torn only when motion is allowed. */
 @keyframes guia-entra { from { opacity: 0; } to { opacity: 1; } }
 @keyframes guia-surt { from { opacity: 1; } to { opacity: 0; } }
-#torn[data-anim="entra"]:not([data-mateixa]) .qui, #torn[data-anim="entra"] .text { animation: guia-entra .4s ease-out both; }
-#torn[data-anim="entra"] > :not(.maryam) { animation: guia-entra-amunt .4s ease-out .9s both; }
+#torn[data-anim="entra"]:not([data-mateixa]) .qui, #torn[data-anim="entra"] .text { animation: guia-entra .25s ease-out both; }
+#torn[data-anim="entra"] > :not(.maryam) { animation: guia-entra-amunt .25s ease-out .45s both; }
 @keyframes guia-entra-amunt { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @keyframes guia-surt-avall { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(4px); } }
-#torn .surt { animation: guia-surt-avall .6s ease-in both; pointer-events: none; }
+#torn .surt { animation: guia-surt-avall .3s ease-in both; pointer-events: none; }
 /* a post-it keeps its turn while it goes; the chosen one is ringed with the accent */
 #torn .postit.surt { animation-name: guia-surt; }
 #torn .postit.triada { outline: 3px solid var(--v); outline-offset: 3px; }
-/* the whole turn leaves together (0.3 s): the question and the chosen answer; Maryam's icon and name stay */
-#torn.marxa > :not(.maryam), #torn.marxa .maryam > :not(.qui) { animation: guia-surt .3s ease-in both; pointer-events: none; }
+/* the whole turn leaves together (0.15 s): the question and the chosen answer; Maryam's icon and name stay */
+#torn.marxa > :not(.maryam), #torn.marxa .maryam > :not(.qui) { animation: guia-surt .15s ease-in both; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 @media (max-width: 520px) {
@@ -456,9 +483,11 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   .mostra { width: 32px; height: 32px; }
 }
 
-/* PC, laptop and tablet (David's decision): «Mates-PRO» at the top-left of the window and «Menú» just below it, in a
-   left column; Maryam's column keeps its place to the right of it. Phones keep header above and menu below. */
-@media (min-width: 760px) {
+/* PC, laptop and tablet lying flat (David's decision): «Mates-PRO» at the top-left of the window and «Menú» just below
+   it, in a left column; Maryam's column keeps its place to the right of it. Phones, and tablets held upright under
+   1024 px (taller than 5:4, review v81, T1: the left column left Maryam's column narrow there), keep the header
+   above. A square window keeps the computer's layout. */
+@media (min-width: 1024px), (min-width: 760px) and (min-aspect-ratio: 801/1000) {
   .cap { position: fixed; top: 22px; left: 24px; width: auto; max-width: 250px; padding: 0; margin: 0; z-index: 5; }
   /* 10 px of room on every side: a pressed ring (5 px) or a hover shadow is never cut by the scrolling box */
   .peu { position: fixed; top: 92px; left: 14px; width: 274px; max-height: calc(100vh - 140px); max-height: calc(100svh - 140px); overflow-y: auto; padding: 10px;
@@ -470,6 +499,99 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   .mostra { width: 32px; height: 32px; }
   .estil { font-size: var(--f-menu); }
   .estil .mini { width: 24px; height: 24px; font-size: 12px; }
-  main, .avis { margin-left: max(290px, calc((100vw - 680px) / 2)); margin-right: 0; width: min(680px, calc(100vw - 310px)); }
+  main, .avis, .linia { margin-left: max(290px, calc((100vw - 680px) / 2)); margin-right: 0; width: min(680px, calc(100vw - 310px)); }
   main { padding-top: 40px; padding-bottom: calc(24px + var(--llic-reserva)); }
 }
+
+/* A tablet held upright (760–1023 px, review v81, T1): the phone's layout at a computer's size, Maryam's column a little
+   lower, so that the screen is not all at the top. */
+@media (min-width: 760px) and (max-width: 1023px) and (max-aspect-ratio: 4/5) {
+  .cap { padding-top: 28px; }
+  .linia { padding-top: 7vh; }
+  main { padding-top: 7vh; }
+  .linia:has(> :not([hidden])) + main { padding-top: 24px; }
+}
+
+/* Phones (review v81, M1): the licence line at the end of the page, not fixed over the last lines. */
+@media (max-width: 759px) {
+  :root { --llic-reserva: 0px; }
+  .llicencia { position: static; transform: none; margin: 0 auto 14px; }
+}
+
+/* Touch screens (review v81, B4): every control at least 44 px for a finger; with a mouse nothing changes. */
+@media (pointer: coarse) {
+  .hamburguesa { width: 44px; height: 44px; }
+  .enrere-icona { width: 44px; height: 44px; margin-top: calc(14px + (1.38em - 44px) / 2); }
+  .peu .enllac, .interruptor, .estil { min-height: 44px; }
+  .grup .sessions .enllac { min-width: 48px; }
+  .mostra { position: relative; }
+  .mostra::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; }
+}
+
+/* Wide screens (review v81, K4): the cloud of topics leaves Maryam's column and uses the free width, four notes a
+   row, so that 15–20 topics are mostly seen without scrolling. */
+@media (min-width: 1100px) {
+  #torn .opcions.nuvol { width: min(1000px, calc(100vw - max(290px, calc((100vw - 680px) / 2)) - 48px)); max-width: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 18px; }
+  #torn .opcions.nuvol .postit { min-height: 104px; }
+}
+
+/* Keys 1–9 choose an answer (js/app.js, review v81, K1): its number shows only once the keyboard has been used. */
+#torn.teclat .opcions > [data-n]::before { content: attr(data-n); flex: none; display: inline-grid; place-items: center;
+  width: 22px; height: 22px; margin-right: -6px; border: 1.5px solid currentColor; border-radius: 6px;
+  font-size: 12px; font-weight: 600; line-height: 1; opacity: 0.7; }
+#torn.teclat .postit[data-n] { position: relative; }
+#torn.teclat .postit[data-n]::before { position: absolute; top: 10px; right: 12px; margin: 0; }
+
+/* The student's world (js/ui/estetiques.js, html[data-avatar]) tints three things of the conversation (review v81, E1):
+   Maryam's circle, the bar of the day and the main button. Nothing else: the words and the answers stay as they are. */
+[data-avatar="escenari"] .avatar { background: linear-gradient(135deg, #FF5FC8, var(--v)); box-shadow: 0 0 14px -3px #FF5FC8; }
+[data-avatar="escenari"] .progres-ple { background: linear-gradient(90deg, #FF5FC8, var(--v), #5FE3FF); }
+[data-avatar="escenari"] .opcio.primari { background: linear-gradient(90deg, color-mix(in srgb, #C026D3 55%, var(--v)), var(--v)); }
+[data-avatar="cinema"] .avatar { background: #0E0C0A; border-color: #E2B85C; box-shadow: 0 0 0 2px #0E0C0A; }
+[data-avatar="cinema"] .progres-ple { background: #E2B85C; }
+[data-avatar="cinema"] .opcio.primari { background: #0E0C0A; color: #F5ECD8; border-color: #E2B85C; letter-spacing: 0.04em; }
+[data-avatar="magia"] .avatar { background: radial-gradient(circle at 35% 30%, #C0392B, #7B1414); border-color: #5B0E0E; }
+[data-avatar="magia"] .progres-ple { background: linear-gradient(90deg, #7B1414, #C0392B, #E2B85C); }
+[data-avatar="magia"] .opcio.primari { background: radial-gradient(120% 140% at 30% 20%, #C0392B, #7B1414); color: #FBE9C6; border-color: #5B0E0E; }
+[data-avatar="esports"] .avatar { background: #0F5132; border-color: #FFD23F; }
+[data-avatar="esports"] .progres-ple { background: repeating-linear-gradient(90deg, #0F5132 0 14px, #17714A 14px 28px); }
+[data-avatar="esports"] .opcio.primari { background: #0F5132; color: #FFFFFF; border-color: #FFD23F; }
+[data-avatar="manga"] .avatar { background: #111111 radial-gradient(#FFFFFF33 1px, transparent 1.4px) 0 0 / 5px 5px; }
+[data-avatar="manga"] .progres-ple { background: repeating-linear-gradient(45deg, #111111 0 3px, #FFFFFF 3px 6px); box-shadow: inset 0 0 0 1.5px #111111; }
+[data-avatar="manga"] .opcio.primari { background: #111111; color: #FFFFFF; border-color: var(--frame); box-shadow: 4px 4px 0 var(--v); }
+[data-avatar="videojocs"] .avatar { border-radius: 8px; background: #14122B; border-color: var(--frame); box-shadow: 3px 3px 0 #7CFFB2; }
+[data-avatar="videojocs"] .progres-barra, [data-avatar="videojocs"] .progres-ple { border-radius: 0; }
+[data-avatar="videojocs"] .progres-ple { background: repeating-linear-gradient(90deg, #7CFFB2 0 10px, #4AD98A 10px 12px); }
+[data-avatar="videojocs"] .opcio.primari { border-radius: 6px; background: #14122B; color: #7CFFB2; border-color: #111111;
+  box-shadow: 4px 4px 0 #7CFFB2; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+@media (hover: hover) { [data-avatar] .opcio.primari:hover { filter: brightness(1.12); } }
+[data-avatar] .opcio.primari:active { filter: brightness(1.12); }
+
+/* The end of a session as the end of an episode (review v81, E5): the topic, «Episodi N completat» and the season's
+   episodes, in the look of the student's world (css/exits.css has the same six). */
+.fi-ep { margin: 26px 0 0; max-width: 390px; padding: 16px 20px 18px; border-radius: 18px; }
+.fi-ep .k { margin: 0; font-size: var(--f-peu); letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.85; }
+.fi-ep .t { margin: 4px 0 12px; font-size: 23px; line-height: 1.15; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; }
+.fi-ep .eps { display: flex; flex-wrap: wrap; gap: 7px; }
+.fi-ep .eps i { width: 30px; height: 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); }
+.fi-ep + .codi.nu { margin-top: 18px; }
+.fi-ep.kp { background: radial-gradient(120% 90% at 50% -20%, #3B0A5E 0%, #12061F 70%); color: #FFF4FB; }
+.fi-ep.kp .t { background: linear-gradient(90deg, #FF5FC8, #B78CFF, #5FE3FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.fi-ep.kp .eps i.f { background: linear-gradient(90deg, #FF5FC8, #5FE3FF); box-shadow: 0 0 10px #FF5FC8; }
+.fi-ep.ci { background: #0E0C0A; color: #EFE6D2; border-radius: 6px; border-top: 10px solid #000; border-bottom: 10px solid #000; }
+.fi-ep.ci .t { font-family: Georgia, "Times New Roman", serif; font-weight: 400; letter-spacing: 0.2em; color: #E2B85C; font-size: 20px; }
+.fi-ep.ci .eps i { border-radius: 2px; background: #2A241B; } .fi-ep.ci .eps i.f { background: #E2B85C; }
+.fi-ep.ma { background: #F3E7C9 radial-gradient(90% 70% at 50% 40%, #FBF3DC, #EAD8AE); color: #2E1F12; border: 3px double #7A4E1F; }
+.fi-ep.ma .t { font-family: Georgia, "Times New Roman", serif; color: #7B1414; }
+.fi-ep.ma .eps i { background: #DCC594; } .fi-ep.ma .eps i.f { background: linear-gradient(90deg, #1E5B3A, #2E7D4F); }
+.fi-ep.es { background: #0F5132 repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 40px, transparent 40px 80px); color: #FFFFFF; border-top: 4px solid #FFD23F; }
+.fi-ep.es .t { font-weight: 900; letter-spacing: 0.06em; }
+.fi-ep.es .eps i.f { background: #FFD23F; }
+.fi-ep.mg { background: #FFFFFF radial-gradient(#0002 1px, transparent 1.4px) 0 0 / 7px 7px; color: #111111; border: 3px solid #111111; border-radius: 6px; box-shadow: 5px 5px 0 #111111; }
+.fi-ep.mg .t { font-weight: 900; font-style: italic; }
+.fi-ep.mg .eps i { border-radius: 0; height: 10px; background: #FFFFFF; border: 2px solid #111111; } .fi-ep.mg .eps i.f { background: #111111; }
+.fi-ep.vj { background: #14122B; color: #E6F1FF; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; border-radius: 6px; box-shadow: 0 0 0 3px #2D2A5A, 5px 5px 0 3px #0B0A1C; }
+.fi-ep.vj .t { color: #7CFFB2; text-shadow: 3px 3px 0 #0A3D24; font-size: 21px; }
+.fi-ep.vj .t::before { content: "> "; }
+.fi-ep.vj .eps i { border-radius: 0; height: 12px; background: #2D2A5A; } .fi-ep.vj .eps i.f { background: #FFD447; }

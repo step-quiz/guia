@@ -4,15 +4,17 @@ UX work requested by David (2026-12-11). **A and B: done in version 4** (with th
 
 ## A — Turn choreography (timings are exact, as requested; revised by David on 2026-12-11, version 17) — DONE v4 (`js/app.js`, `css/guia.css`)
 
-1. Maryam's message appears: fade-in **0.4 s**.
-2. Idle **0.5 s**.
-3. All answer options appear **at once**: fade-in **0.4 s**.
-4. On click, the non-selected options fade out: **0.6 s**.
-5. Then the selected option fades out: **0.3 s** (starts after step 4 ends). A turn with a single option («D'acord»): it fades out in **0.3 s**, nothing before.
+(Shortened in version 82, review UX/UI v81 K2: 0.25 · 0.2 · 0.25 s in, 0.3 · 0.15 s out.)
+
+1. Maryam's message appears: fade-in **0.25 s**.
+2. Idle **0.2 s**.
+3. All answer options appear **at once**: fade-in **0.25 s**.
+4. On click, the non-selected options fade out: **0.3 s**.
+5. Then the selected option fades out: **0.15 s** (starts after step 4 ends). A turn with a single option («D'acord»): it fades out in **0.15 s**, nothing before.
 
 Notes:
 - Ignore clicks during the animations (no double submit); the options are `inert` meanwhile (no keyboard either).
-  (Number keys `(1)`, `(2)`… to choose were planned but do not exist.)
+  Number keys 1–9 choose an answer since version 82 (Enter: the only one).
 - `prefers-reduced-motion: reduce` → no animation (instant), same order.
 - The Playwright scenarios (`tests/navegador/escenaris.py`) must wait for the options or disable animations.
 

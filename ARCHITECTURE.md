@@ -1128,6 +1128,23 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   shows the title and the example in handwriting; reading order is the grid's, each note moved ≤ `MOU` px and turned
   ≤ `GIR`° from the day (the same all day); orange and green alternate, their shades from the day (`colors`).
 
+- **The layout** (review UX/UI v81, version 82). From 1024 px, or from 760 px when the window is not taller than 5:4
+  (computers, tablets lying flat): «Mates PRO» and the menu in a left column, Maryam's column (680 px) to its right.
+  Phones, and tablets held upright under 1024 px: the header above and Maryam's column centred; the open menu comes
+  down over the page. At the top of Maryam's column, the **day's line** (`#linia`, `js/ui/progres.js`): the topic and
+  the episode («EQUACIONS · EPISODI 1 DE 6»), the bar of today's minutes (a mark at 15 minutes, a yellow dot per
+  activity finished, as a video's timeline) and «12 de 30 min»; it scrolls with the page. From 1100 px the cloud of
+  post-its leaves the column and takes four notes a row. On phones the licence line is at the end of the page, not
+  fixed. The hover rule works only with a real pointer (`@media (hover: hover)`); a finger gets the same look while it
+  presses (`:active`), and touch screens get 44 px targets (`@media (pointer: coarse)`). Keys 1–9 choose the n-th
+  answer, post-it or activity button, Enter the only one; the numbers show once the keyboard has chosen
+  (`#torn.teclat`, `data-n`). The turn's choreography: message 0.25 s, 0.2 s idle, options 0.25 s; a choice: the
+  others 0.3 s out, the chosen one 0.15 s.
+- **The student's world** (`html[data-avatar]`, «Avatar» in the menu) tints three things of the conversation: Maryam's
+  circle, the day's bar and the main button; the end of a session shows a card «Episodi N completat» («Sessió N
+  completada» with «Sèries» off) with the topic and one mark per episode, in the world's look (`.fi-ep`), and «Vull
+  veure els objectius aconseguits» is the main button. The avatar's footer motif is off since version 82 (David),
+  kept commented in `css/guia.css`.
 - **One thing at a time.** Each view is Maryam's message (avatar «M», her name, the text with its marks) and what the
   student can do: buttons for the options (an `apart` option below a dashed rule), an activity card, the code.
   «Enrere» undoes the last step of this visit: an icon (a circle with ◀◀, `.enrere-icona`,
@@ -1145,7 +1162,8 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   `menu.pintaSessions`, its buttons drawn from `temporada.DURADES`, the only list of the three lengths; its name follows «Sèries» and the topic's `titol`: «Nombre d'episodis de la
   temporada «Equacions»» / «Nombre de sessions per millorar «Equacions»», and with no topic yet «Nombre d'episodis per
   temporada» / «Nombre de sessions»; «Els meus èxits» is offered by the end screen, not the menu) and «Aparença» («Color», «Avatar», and the
-  switch «Sèries»: on, the series' words; off, the plain ones; `role="switch"`). «Carregar un codi» is always there,
+  switch «Sèries»: on, the series' words; off, the plain ones; `role="switch"`; «Mode» Auto · Clar · Fosc: light, dark or
+  the system's, localStorage `guia:mode`, applied before the first paint by `index.html`, `colors.aplicaMode`). «Carregar un codi» is always there,
   so the conversation does not offer «Ja he parlat amb la Maryam en un altre ordinador». A click anywhere outside
   the menu folds it, and the click still does what it was for. On phones the open menu comes down from the top, over
   the page.
@@ -1175,7 +1193,7 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   when its turn no longer exists — and «Hola de nou!» is shown; a step the engine refuses redraws the turn as it was,
   with a notice, instead of a blank screen.
 - **Accessibility.** Real buttons and links, 44 px+ targets, visible focus, focus moved to Maryam's message after each
-  step, light and dark themes (`prefers-color-scheme`, or `data-theme` set by a host page), reduced motion respected.
+  step, light and dark themes (`prefers-color-scheme`, or `data-theme` from the menu's «Mode» or a host page), reduced motion respected.
 - **Published** at `guia.step-quiz.net` (Cloudflare Pages, set up by David), not yet announced to students (until
   the siblings have their step-4 ZIPs). The same files are also published as a claude.ai artifact («Guia: la Maryam (previsualització)»,
   `HANDOUT.md` §4).

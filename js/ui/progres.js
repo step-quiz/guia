@@ -1,18 +1,19 @@
 /**
- * js/ui/progres.js — the header's progress bar and chapter line. What they show
+ * js/ui/progres.js — the day's line at the top of Maryam's column (review UX/UI v81, K3): the topic and the episode,
+ * the progress bar and the minutes. What they show
  * comes in as arguments; they read no state of their own.
  */
-import { T } from "../voice/templates.ca.js?v=81";
-import { posaVars } from "../voice/narrator.js?v=81";
-import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=81";
-import { minutsSessio } from "../engine/temps.js?v=81";
+import { T } from "../voice/templates.ca.js?v=82";
+import { posaVars } from "../voice/narrator.js?v=82";
+import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=82";
+import { minutsSessio } from "../engine/temps.js?v=82";
 
 /**
- * The session's progress bar, top right: it fills with today's active minutes (Maryam's
+ * The session's progress bar: it fills with today's active minutes (Maryam's
  * page and every activity, each with its pause scale: temporada.minutsSessio) over the minutes the student chose; a
  * small mark at 15 minutes when the session can be a chapter (past it, the chapter counts, with an activity done);
  * a highlight on the bar where each activity finished (as a video's timeline: `minut` of each done item),
- * a stopwatch icon instead of words. Hidden until the minutes are chosen.
+ * a stopwatch icon, and «12 de 30 min» after it. Hidden until the minutes are chosen.
  */
 export function pintaProgres({ model, R, pausaConversa, avui, passiva, anotaTemps, temes }) {
   pintaTemaAra(model, temes, avui, passiva);
@@ -45,11 +46,14 @@ export function pintaProgres({ model, R, pausaConversa, avui, passiva, anotaTemp
   p.setAttribute("aria-valuemax", String(a.minutes));
   p.setAttribute("aria-valuenow", String(Math.min(n, a.minutes)));
   p.setAttribute("aria-valuetext", posaVars(T.progres, { n, de: a.minutes }));
+  const mins = p.querySelector(".progres-min");
+  if (mins) mins.textContent = posaVars(T.progres, { n: Math.min(n, a.minutes), de: a.minutes });
   p.hidden = false;
 }
 
 /**
- * Under the bar: the season's topic and, once its length is chosen, the episode (session, with «Sèries» off).
+ * Before the bar, on the same line: the season's topic and, once its length is chosen, the episode (session, with
+ * «Sèries» off): «EQUACIONS · EPISODI 1 DE 6».
  * Full strength when it first shows; 10 s later it steps back, as the header does.
  */
 let apagat = false;

@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=81";
-import * as C from "./engine/conversation.js?v=81";
-import { creaStore } from "./io/store.js?v=81";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=81";
-import { token } from "./io/launch.js?v=81";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=81";
-import * as P from "./pestanyes.js?v=81";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=81";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=81";
-import { vistaHTML } from "./ui/screen.js?v=81";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=81";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=81";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=82";
+import * as C from "./engine/conversation.js?v=82";
+import { creaStore } from "./io/store.js?v=82";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=82";
+import { token } from "./io/launch.js?v=82";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=82";
+import * as P from "./pestanyes.js?v=82";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=82";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=82";
+import { vistaHTML } from "./ui/screen.js?v=82";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=82";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=82";
 import {
   LS,
   VOCABS,
@@ -39,16 +39,17 @@ import {
   pintaTema,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=81";
-import { pintaProgres } from "./ui/progres.js?v=81";
-import { imant, vigila } from "./ui/imant.js?v=81";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=81";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=81";
-import { festa } from "./ui/festa.js?v=81";
-import { gest, marcaAvatar } from "./ui/gest.js?v=81";
-import { T } from "./voice/templates.ca.js?v=81";
-import { omple } from "./voice/narrator.js?v=81";
-import { BETA, VERSIO } from "./versio.js?v=81";
+  triaMode,
+} from "./ui/menu.js?v=82";
+import { pintaProgres } from "./ui/progres.js?v=82";
+import { imant, vigila } from "./ui/imant.js?v=82";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=82";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=82";
+import { festa } from "./ui/festa.js?v=82";
+import { gest, marcaAvatar } from "./ui/gest.js?v=82";
+import { T } from "./voice/templates.ca.js?v=82";
+import { omple } from "./voice/narrator.js?v=82";
+import { BETA, VERSIO } from "./versio.js?v=82";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -265,6 +266,7 @@ function vistaDe() {
     testimoni: () => (tk = tk || token()),
     copiat: llegeixLS("guia:copiat"),
     recordat: llegeixLS("guia:recordat"),
+    estetica: llegeixEstetica(LS),
   });
   if (v.oferta) ofereix(v.oferta);
   // a reminder to send the code (audit E4): noted once, for the session it is shown in
@@ -324,6 +326,7 @@ function pinta(v, { focus = true } = {}) {
   // An answer that appears under a still mouse is not «chosen»: no hover until the mouse moves
   arrel.classList.add("quiet-hover");
   arrel.addEventListener("pointermove", () => arrel.classList.remove("quiet-hover"), { once: true });
+  numera(); // before imant: a number shown by the keyboard is part of the answer's width
   imant(arrel);
   if (v.tipus === "final" || v.tipus === "codi") ompleCodi(v);
   // the answers of «Com t'ha anat?» come a few minutes after the activity was opened
@@ -660,6 +663,34 @@ const DISCRETA_MS = 10000; // then the header dims (css/guia.css .discreta)
 
 ACCIONS.colors = () => desplega("colors");
 ACCIONS.color = triaColor;
+ACCIONS.mode = triaMode;
+
+// ---- Keys 1–9 choose an answer, Enter the only one (review UX/UI v81, K1) ----
+// What can be chosen in the turn, in reading order: the answers, the post-its, the activity's button; never the mock
+// box of #prova. Each one is numbered (data-n); the numbers show only once the keyboard has chosen (#torn.teclat).
+const triables = () =>
+  [...arrel.querySelectorAll(".opcions > [data-acc], .activitat .fila > [data-acc]")].filter(
+    (el) => !el.closest(".prova") && !el.disabled
+  );
+function numera() {
+  triables().forEach((el, k) => {
+    if (k < 9) el.dataset.n = String(k + 1);
+  });
+}
+function tecla(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.repeat) return;
+  if (!document.getElementById("menu").hidden) return; // the menu has its own keys
+  const t = e.target;
+  if (t && t.closest && t.closest("input, textarea, select, [contenteditable], .peu, form")) return;
+  const ops = triables();
+  let el = null;
+  if (/^[1-9]$/.test(e.key)) el = ops[Number(e.key) - 1];
+  else if (e.key === "Enter" && (t === document.body || (t && t.id === "missatge")) && ops.length === 1) el = ops[0];
+  if (!el) return;
+  e.preventDefault();
+  arrel.classList.add("teclat");
+  el.click();
+}
 
 /** The page starts here: js/main.js calls it once every module has been read. */
 export async function arrenca() {
@@ -778,6 +809,9 @@ export async function arrenca() {
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") plegaMenu();
   });
+  document.addEventListener("keydown", tecla);
+  // a mouse or a finger: the numbers of the answers go away again
+  document.addEventListener("pointerdown", () => arrel.classList.remove("teclat"), { passive: true });
   // a click anywhere outside the menu (and outside ☰) folds it, and still does what it was for
   document.addEventListener(
     "click",

@@ -45,6 +45,11 @@ export const T = {
   triaEstil: "Tria el teu avatar",
   // the words of the series (temporada, capítol) on, or plain ones (tema, sessió) off: a switch
   series: "Sèries",
+  // light or dark (review UX/UI v81, E6; to David's sentence review)
+  modeNom: "Mode",
+  mode_auto: "Auto",
+  mode_clar: "Clar",
+  mode_fosc: "Fosc",
   // The session's progress bar, top right: active minutes of the minutes chosen
   progres: "{n} de {de} min",
   progresEtiqueta: "Temps de feina d'avui",
@@ -57,6 +62,9 @@ export const T = {
   // the end of a session (David's decision): how many of the season's sessions are done, today's included
   compteSerie: "Portes fets {n} de {de} episodis.",
   compteSimple: "Portes fetes {n} de {de} sessions.",
+  // the end-of-episode card of the end screen (review UX/UI v81, E5; to David's sentence review)
+  fiEpisodi: "Episodi {n} completat",
+  fiSessio: "Sessió {n} completada",
   exTitol: "La meva evolució",
   exMissatge: "Aquí tens tot el que ja has aconseguit",
   ex_forca: "Força",

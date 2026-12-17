@@ -23,14 +23,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=81";
-import { exits } from "./engine/exits.js?v=81";
-import { cursEscolarDe } from "./engine/dies.js?v=81";
-import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=81";
-import { adreca } from "./io/launch.js?v=81";
-import { diaDe } from "./io/rellotge.js?v=81";
-import { T } from "./voice/templates.ca.js?v=81";
-import { posaVars } from "./voice/narrator.js?v=81";
+import * as C from "./engine/conversation.js?v=82";
+import { exits } from "./engine/exits.js?v=82";
+import { cursEscolarDe } from "./engine/dies.js?v=82";
+import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=82";
+import { adreca } from "./io/launch.js?v=82";
+import { diaDe } from "./io/rellotge.js?v=82";
+import { T } from "./voice/templates.ca.js?v=82";
+import { posaVars } from "./voice/narrator.js?v=82";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -200,6 +200,11 @@ export function vista(model, e) {
           ? { des: Number.isFinite(e.copiat) ? e.copiat : primer, sessio: model.avui.inici, docent }
           : null,
         encallat: encalla ? docent : null,
+        // the end of an episode (review UX/UI v81, E5): the topic, the episode just done and the season's episodes,
+        // in the look of the student's world
+        episodi: compte && escala
+          ? { tema: escala.titol, n: t.fets.length, de: t.capitols, simple: model.vocab === "simple", estetica: e.estetica }
+          : null,
       };
     }
     return benvinguda(model, e);
