@@ -3,6 +3,14 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 81 (2026-12-17) — the footer motifs, richer and in slow motion
+
+The still motif that precedes «Versió N» is redrawn for each avatar and now moves very slowly (CSS only, `css/guia.css`,
+`html[data-avatar]`; `::before` is the motif, `::after` a second piece): escenari an equaliser, cinema a sliding film
+strip, magia two stars twinkling out of step, esports a pitch with a rolling ball, manga a drifting screentone with a
+speed line, videojocs three pixel hearts (the last one blinks). With reduced motion every animation stops and the base
+state stays as a still drawing.
+
 ## Version 80 (2026-12-17) — topic and episode under the bar
 
 Top right, under the progress bar: the topic and «Episodi N de M» («Sessió» with «Sèries» off), dimmed to 60% after 10 s.

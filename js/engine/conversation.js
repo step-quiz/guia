@@ -42,8 +42,8 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=80";
-import { entre } from "./dies.js?v=80";
+import { aplica, copia, skill } from "./model.js?v=81";
+import { entre } from "./dies.js?v=81";
 import {
   aLAtzar,
   jaSap,
@@ -79,7 +79,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=80";
+} from "./temporada.js?v=81";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
