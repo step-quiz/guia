@@ -11,14 +11,15 @@
  * one student at a time (tabs). The address keeps the topic and the seed (?tema=…&llavor=…): the same simulation again.
  * The page writes nothing anywhere (no storage: a teacher who also uses Maryam in this browser keeps their own work).
  */
-import { VERSIO } from "../versio.js?v=74";
-import { index } from "../io/retorn.js?v=74";
-import { vistaHTML } from "../ui/screen.js?v=74";
-import { esc } from "../voice/narrator.js?v=74";
-import { postits } from "../ui/postit.js?v=74";
-import { festa } from "../ui/festa.js?v=74";
-import { PERSONES } from "./persones.js?v=74";
-import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=74";
+import { VERSIO } from "../versio.js?v=75";
+import { index } from "../io/retorn.js?v=75";
+import { vistaHTML } from "../ui/screen.js?v=75";
+import { esc } from "../voice/narrator.js?v=75";
+import { postits } from "../ui/postit.js?v=75";
+import { festa } from "../ui/festa.js?v=75";
+import { codificaRic } from "../io/codiric.js?v=75";
+import { PERSONES } from "./persones.js?v=75";
+import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=75";
 
 const arrel = document.getElementById("sim");
 const NOMS = Object.keys(PERSONES);
@@ -324,11 +325,13 @@ function atura() {
 /** The next school day: every student starts it (or stays finished). → false at the end of the simulation. */
 function nouDia() {
   if (S.carrils.every((c) => c.c.acabat) || S.idia + 1 >= DIES.length) {
+    desaCodis(DIES[S.idia], true);
     S.fi = true;
     atura();
     pintaDia();
     return false;
   }
+  desaCodis(DIES[S.idia]);
   S.idia++;
   const day = DIES[S.idia];
   for (const car of S.carrils) {
@@ -343,6 +346,69 @@ function nouDia() {
   }
   pintaDia();
   return true;
+}
+
+// ---- The codes for the analyser (David, 2026-12-17): each Friday, as the class routine asks, and at the end ----
+/** What each student would send on `day` (a Friday, or the end): their model then, if they have worked at all. */
+function desaCodis(day, final = false) {
+  if (!day) return;
+  const [y, m, d] = day.split("-").map(Number);
+  if (!final && new Date(Date.UTC(y, m - 1, d)).getUTCDay() !== 5) return;
+  for (const car of S.carrils) {
+    if (!(car.c.m.nSessions > 0)) continue;
+    const darrer = car.codis.at(-1);
+    if (darrer && darrer.n === car.c.m.nSessions) continue; // nothing new since the last code
+    car.codis.push({ day, n: car.c.m.nSessions, model: structuredClone(car.c.m), final });
+  }
+}
+
+/** Every code, as a Google Form would collect them: [{ day, nom, codi }], by day. */
+async function codis(nomesFinals) {
+  const files = [];
+  for (const car of S.carrils) {
+    const ll = nomesFinals ? car.codis.slice(-1) : car.codis;
+    for (const x of ll) files.push({ day: x.day, nom: car.nom, codi: await codificaRic(x.model) });
+  }
+  return files.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : 0));
+}
+
+const marca = (day) => `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)} 18:00:00`;
+async function copiaCodis(nomesFinals, el) {
+  const text = (await codis(nomesFinals)).map((f) => `${f.nom}\n${f.codi}`).join("\n\n");
+  try {
+    await navigator.clipboard.writeText(text);
+    el.textContent = "Copiats ✓";
+  } catch {
+    el.textContent = "No s'han pogut copiar";
+  }
+}
+async function baixaCSV() {
+  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const files = await codis(false);
+  const csv = [["Marca de temps", "Nom", "Codi"], ...files.map((f) => [marca(f.day), f.nom, f.codi])]
+    .map((r) => r.map(q).join(","))
+    .join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" }));
+  a.download = `codis-aran-${S.tema}-${S.llavor}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+/** The panel of the codes, once the simulation is over. */
+function pintaCodis() {
+  const el = document.querySelector(".codis-aran");
+  if (!el) return;
+  el.hidden = !S.fi;
+  if (!S.fi) return;
+  const n = S.carrils.reduce((x, c) => x + c.codis.length, 0);
+  el.innerHTML =
+    `<p><strong>Els codis dels cinc Aran</strong> per a <a href="analitzador.html" target="_blank" rel="noopener">l'analitzador</a>: ` +
+    `el de cada divendres (la rutina de classe) i el del final, ${n} en total, com si els haguessin enviat amb un formulari de Google fictici.</p>` +
+    `<p class="controls-codis"><button type="button" class="boto" data-acc="copiaFinals">Copia els 5 codis finals</button>` +
+    `<button type="button" class="boto" data-acc="copiaTots">Copia tots els codis</button>` +
+    `<button type="button" class="boto" data-acc="csv">Baixa el full de càlcul (CSV, com Google Forms)</button></p>`;
 }
 
 /** The rest of today at once (every column's last frame on screen). */
@@ -410,7 +476,8 @@ function pintaDia() {
     cap.innerHTML =
       (S.revisio !== null ? `<span class="revisio">Tornes a veure</span> ` : "") +
       `<span class="dia-n">Dia ${i + 1}</span> <span class="dia-data">${esc(dataDe(day))}</span>` +
-      (S.fi && S.revisio === null ? ` <span class="fet">· Fi de la simulació</span>` : "");
+      (S.fi && S.revisio === null ? ` <span class="fet">· Fi del simulador</span>` : "");
+  pintaCodis();
   const xips = document.querySelector(".dies");
   if (!xips) return;
   const marca = (car, d) => {
@@ -510,6 +577,7 @@ function comenca(tema, llavor) {
     `<span class="velocitat" role="group" aria-label="Velocitat">${[1, 2, 5, 20].map((v) => `<button type="button" class="boto petit" data-acc="vel" data-v="${v}">×${v}</button>`).join("")}</span></div>` +
     `</div><nav class="dies" aria-label="Dies"></nav>` +
     `<div class="pestanyes" role="tablist">${NOMS.map((n, k) => `<button type="button" class="boto petit" role="tab" data-acc="focus" data-i="${k}" aria-selected="${k === S.focus}">${esc(n)}</button>`).join("")}</div>` +
+    `<section class="codis-aran" hidden></section>` +
     `<div class="carrils">${NOMS.map(columna).join("")}</div>`;
   S.carrils = NOMS.map((nom, k) => ({
     nom,
@@ -524,6 +592,7 @@ function comenca(tema, llavor) {
     buit: true,
     gen: null,
     festes: new Set(),
+    codis: [], // what the student would have sent: [{ day, n, model, final }]
   }));
   nouDia();
   juga();
@@ -564,6 +633,9 @@ const ACCIONS = {
     S.carrils.forEach((c, k) => c.el.classList.toggle("actiu", k === i));
   },
   canvia: pintaTria,
+  copiaFinals: (i, el) => copiaCodis(true, el),
+  copiaTots: (i, el) => copiaCodis(false, el),
+  csv: () => baixaCSV(),
   altra: () => comenca(S.tema, 1 + Math.floor(Math.random() * 999999)),
 };
 

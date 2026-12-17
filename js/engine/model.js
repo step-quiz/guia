@@ -3,7 +3,7 @@
  * Pure: no DOM, no storage, no clock. Every function returns a new model and never changes the one it gets.
  * The day of the session always comes from outside (ctx.day, "YYYY-MM-DD").
  */
-import { estat } from "./mastery.js?v=74";
+import { estat } from "./mastery.js?v=75";
 
 export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial)
 

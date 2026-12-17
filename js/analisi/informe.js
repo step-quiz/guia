@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=74";
-import { desplaca } from "../engine/dies.js?v=74";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=74";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=74";
-import { entre } from "../engine/dies.js?v=74";
-import { mateixAlumne } from "../engine/model.js?v=74";
+import { minutsSessio } from "../engine/temps.js?v=75";
+import { desplaca } from "../engine/dies.js?v=75";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=75";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=75";
+import { entre } from "../engine/dies.js?v=75";
+import { mateixAlumne } from "../engine/model.js?v=75";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -70,7 +70,15 @@ export function trobaCodis(text) {
   }
   return trobats;
 }
-const netejaNom = (t) => t.replace(/[\s:;,|=\-–—]+$/, "").trim();
+const netejaNom = (t) => {
+  const s = t.replace(/[\s:;,|=\-–—"]+$/, "").trim();
+  // a row of a spreadsheet (a Google Form's CSV, cells copied with tabs): the last cell before the code is the name
+  const cel = s
+    .split(/\t|"\s*[,;]\s*"?/)
+    .map((x) => x.replace(/^"|"$/g, "").trim())
+    .filter(Boolean);
+  return cel.length > 1 ? cel[cel.length - 1] : s.replace(/^"/, "");
+};
 
 /**
  * How much of what follows a code is the code. zlib is self-delimiting and checksummed: the code reads with exactly

@@ -3,6 +3,15 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 75 (2026-12-17) — the five Aran send their codes; the analyser reads a Form's spreadsheet
+
+David's idea, for his open question (HANDOUT §1b: can the analyser judge Maryam's own work?). `simulador.html` keeps
+each student's code every simulated Friday (the class routine) and at the end, and offers at the end «Copia els 5
+codis finals», «Copia tots els codis» and «Baixa el full de càlcul (CSV, com Google Forms)» (Marca de temps, Nom,
+Codi; `codificaRic`, the real code). `js/analisi/informe.js` `netejaNom`: a row of a spreadsheet (a Form's CSV, cells
+with tabs) gives its last cell before the code as the name, so a real Form's export pasted whole is read too.
+Checked end to end: the CSV of a simulation pasted into `analitzador.html` gives the five Aran.
+
 ## Version 74 (2026-12-16) — Percentatges' level test: two problems at steps 2 and 3
 
 David's decision: with one problem a step, one lucky or unlucky answer placed the student (the simulator: Aran-3

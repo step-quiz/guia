@@ -130,3 +130,9 @@ main#sim { width: 100%; max-width: none; margin: 0; padding: 14px 16px 28px; }
   .sim-barra { position: static; }
 }
 @media (prefers-reduced-motion: reduce) { .festa { display: none; } }
+
+/* the codes for the analyser, at the end */
+.codis-aran { margin: 12px 0 4px; padding: 12px 14px; background: var(--card); border: 2px solid var(--line); border-radius: 14px; }
+.codis-aran p { margin: 0; }
+.controls-codis { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px !important; }
+.codis-aran[hidden] { display: none; }

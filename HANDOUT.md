@@ -6,7 +6,7 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 74 (2026-12-16)
+## 0. State — page version 75 (2026-12-17)
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -68,7 +68,8 @@ is ground truth: where a document disagrees with it, fix the document.
   («M'ha anat bé») against scores, detours that ended in mastery or by the 3-day limit, stalls and «Ho deixem per
   avui» runs, and random or self-reported sets; and the simulator's runs (whose hidden real level is known) could
   calibrate those indicators before trusting them on real students: export the simulated students as continuation
-  codes and paste them into `analitzador.html`.
+  codes and paste them into `analitzador.html` (done in v75: the simulator's end offers the Friday and final codes
+  and a Form-like CSV; next step: read those reports against each Aran's known real level, persona by persona).
 
 ## 2. Where things are
 

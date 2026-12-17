@@ -1220,3 +1220,8 @@ exercise of step-quiz.net **with its real statement**.
   today's active minutes by `minutsSessio`, questions well done). Frames are kept per day, so every day lived can be
   watched again. `?tema=&llavor=` in the address: the same simulation again (each student's seed from it). No storage
   at all; no inline script (`tests/ui.js`).
+- **The codes for the analyser** (v75, David): each student's model is kept every simulated Friday and at the end
+  (`desaCodis`, only when there is a new session), and the end of the simulation offers them, made by `codificaRic`,
+  to copy (names on the line before each code) or as a CSV like a Google Form's export (Marca de temps, Nom, Codi),
+  which `analitzador.html` reads as it is (`informe.netejaNom`: a spreadsheet row's last cell is the name). Since each
+  Aran's real level is known, this is how the analyser's indicators can be checked before real students (HANDOUT §1b).
