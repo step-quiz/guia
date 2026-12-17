@@ -119,16 +119,16 @@ n++;
   const fa = informe(ambAtzar, { cal, R, errors, skills, temes, avui: "2026-11-30" });
   assert.equal(fa.detall.at(-1).atzar, ambAtzar.sessions.at(-1).done.length);
   assert.equal(informe({ ...ms, sessions: [{ day: "2026-10-05", resum: true, activitats: 2, preguntes: 4, bones: 1, atzar: 1 }] }, { cal, R, errors, skills, temes, avui: "2026-11-30" }).detall[0].atzar, 1);
-  // B3 (page version 48): «baixa» corrected the start from 4 to 3; the teacher sees both, the gain stays from the test,
+  // B3 (page version 48): «baixa» corrected the start from 4 to 3; the teacher sees both, the gain is from the corrected start (David, 2026-12-17),
   // and «ara» counts from the corrected start (level 4 is no longer assumed: with 4 and 5 mastered, it is 5)
   const corr = JSON.parse(JSON.stringify(ms));
   corr.temporada.corregit = 3;
   const fc = informe(corr, { cal, R, errors, skills, temes, avui: "2026-11-30" });
-  assert.deepEqual([fc.temporada.nivellInicial, fc.temporada.corregit, fc.temporada.nivell, fc.temporada.guany], [4, 3, 5, 50]);
+  assert.deepEqual([fc.temporada.nivellInicial, fc.temporada.corregit, fc.temporada.nivell, fc.temporada.guany], [4, 3, 5, 67]);
   delete corr.skills["alg.eq1.parentesis"];
   const fc2 = informe(corr, { cal, R, errors, skills, temes, avui: "2026-11-30" });
-  assert.deepEqual([fc2.temporada.nivell, fc2.temporada.guany], [3, -50], "el 4 no dominat: ara 3, guany des de la prova");
-  assert.ok(resumCsv([{ nom: "Anna", inf: fc }]).split("\n")[1].endsWith(";4;3;5;6;50;0;0;0"));
+  assert.deepEqual([fc2.temporada.nivell, fc2.temporada.guany], [3, 0], "el 4 no dominat: ara 3, guany 0 des del nivell corregit (abans, -50)");
+  assert.ok(resumCsv([{ nom: "Anna", inf: fc }]).split("\n")[1].endsWith(";4;3;5;6;67;0;0;0"));
   // several codes of the same student: the most recent work counts
   const vell = { ...ms, sessions: ms.sessions.slice(0, 1), nSessions: 1 };
   const nomsDe = (g) => g.alumnes.map((a) => [a.nom, a.index, a.de]);

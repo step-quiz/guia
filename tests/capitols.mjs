@@ -364,7 +364,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   m.temporada.fets = Array.from({ length: 5 }, (_, i) => ({ day: `2027-01-${12 + i}`, minuts: 20, talls: 0 }));
   const f = unDia(m, 15, (it) => (it.resource === eq.prova ? prova(4) : vistRes), {}, dia("2027-03-05"));
   const h = f.historial.at(-1);
-  assert.deepEqual([h.nivellInicial, h.corregit, h.nivellFinal, h.guany], [3, 1, 4, 1 / 3], "guany des de la prova: (4 − 3) / (6 − 3)");
+  assert.deepEqual([h.nivellInicial, h.corregit, h.nivellFinal, h.guany], [3, 1, 4, 3 / 5], "guany des del nivell corregit: (4 − 1) / (6 − 1)");
   casos++;
 }
 // Step 4 with B1, B2, C3, C4 and I5: the spaced review comes at the END of the chapter, whenever it is due

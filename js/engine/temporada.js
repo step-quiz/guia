@@ -64,12 +64,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=75";
-import { estat as estatDe } from "./mastery.js?v=75";
-import { entre } from "./dies.js?v=75";
+import { copia } from "./model.js?v=76";
+import { estat as estatDe } from "./mastery.js?v=76";
+import { entre } from "./dies.js?v=76";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=75";
-export { minutsSessio } from "./temps.js?v=75";
+export { cursEscolarDe } from "./dies.js?v=76";
+export { minutsSessio } from "./temps.js?v=76";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -989,7 +989,8 @@ export function tanca(model, estat, day) {
       ...(Number.isInteger(t.corregit) ? { corregit: t.corregit } : {}), // «baixa» corrected the start
       nivellFinal: t.nivellFinal,
       maxim: t.maxim,
-      guany: guany(t.nivellInicial, t.nivellFinal, t.maxim),
+      // from the corrected start when «baixa» corrected it (David, 2026-12-17: a test placed too high gave −300 %)
+      guany: guany(Number.isInteger(t.corregit) ? t.corregit : t.nivellInicial, t.nivellFinal, t.maxim),
       ...(t.novetats ? { novetats: t.novetats } : {}), // what the student saw at the end (step 5)
     },
   ];

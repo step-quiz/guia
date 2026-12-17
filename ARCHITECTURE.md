@@ -639,8 +639,8 @@ and the prerequisite check follows; below → `baixaMal`, `{ temporada: { baixa:
 «Mira com es resol». **B3:** the corrected start is kept apart, `temporada.corregit`; `nivellInicial` stays the test's
 figure. `nivellPartida(t)` = `corregit` if set, else `nivellInicial`: it is what `nivellActual`, the final level's
 floor, `novetats` and the spaced review use. The teacher sees both («prova 3, corregit 2» in the analyser; the summary
-CSV's «Nivell corregit») and **the gain is measured from the test**, never from the corrected start (with the corrected
-one it grew: simulated, +0.1 to +0.2 for an affected student). The history keeps `corregit` too. It may go down again,
+CSV's «Nivell corregit») and **the gain is measured from the corrected start** (David, 2026-12-17; it was from the
+test until v75, which gave −300 % to a student placed too high: test 6, corrected 0, final 3 of 7). The history keeps `corregit` too. It may go down again,
 one level each time.
 
 *The spaced review at the end of the chapter* (step 4 with B1, B2, C3, C4, I5; §5.2 has the rule). Pas `repas`
