@@ -371,24 +371,26 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 [data-avatar] .versio::before, [data-avatar] .versio::after { content: ""; flex: none; }
 [data-avatar] .versio::after { position: absolute; left: 0; top: 50%; translate: 0 -50%; pointer-events: none; }
 
-/* escenari — a six-bar equaliser; the bars are gradient layers whose heights glide (background-size is interpolable) */
-[data-avatar="escenari"] .versio::before { --b: linear-gradient(var(--v), var(--v)); --s: linear-gradient(color-mix(in srgb, var(--v) 50%, transparent), color-mix(in srgb, var(--v) 50%, transparent));
-  width: 22px; height: 13px; background: var(--b) 0 100% / 2px 5px, var(--s) 4px 100% / 2px 11px, var(--b) 8px 100% / 2px 7px,
-  var(--s) 12px 100% / 2px 12px, var(--b) 16px 100% / 2px 6px, var(--s) 20px 100% / 2px 9px; background-repeat: no-repeat;
-  animation: versio-eq 3.2s ease-in-out infinite; }
-@keyframes versio-eq {
-  33% { background-size: 2px 10px, 2px 6px, 2px 12px, 2px 7px, 2px 11px, 2px 5px; }
-  66% { background-size: 2px 7px, 2px 12px, 2px 5px, 2px 9px, 2px 8px, 2px 11px; } }
+/* escenari — a six-bar equaliser in two groups of three (::before, ::after) whose height breathes out of step: only `scale`
+   (compositor) moves, no repaint */
+[data-avatar="escenari"] .versio::before, [data-avatar="escenari"] .versio::after { width: 22px; height: 13px; transform-origin: 50% 100%; background-repeat: no-repeat; }
+[data-avatar="escenari"] .versio::before { --b: linear-gradient(var(--v), var(--v));
+  background-image: var(--b), var(--b), var(--b); background-position: 0 100%, 8px 100%, 16px 100%; background-size: 2px 5px, 2px 7px, 2px 6px;
+  animation: versio-eq 2.6s ease-in-out infinite alternate; }
+[data-avatar="escenari"] .versio::after { --s: linear-gradient(color-mix(in srgb, var(--v) 50%, transparent), color-mix(in srgb, var(--v) 50%, transparent));
+  background-image: var(--s), var(--s), var(--s); background-position: 4px 100%, 12px 100%, 20px 100%; background-size: 2px 11px, 2px 12px, 2px 9px;
+  animation: versio-eq 3.4s -1.2s ease-in-out infinite alternate; }
+@keyframes versio-eq { from { scale: 1 .5; } to { scale: 1 1.08; } }
 
-/* cinema — a film strip that slides by, with sprocket holes and faded ends */
+/* cinema — a film strip: ::before is a 57 px strip (static sprocket pattern) that slides 7 px (one period) with `translate`;
+   ::after is a still overlay in the page colour that fades both ends and hides the strip's overflow */
 [data-avatar="cinema"] .versio::before { --t: linear-gradient(90deg, var(--v) 0 2px, transparent 2px);
-  width: 50px; height: 12px; border-block: 1px solid color-mix(in srgb, var(--v) 70%, transparent);
+  width: 57px; margin-right: -7px; height: 12px; border-block: 1px solid color-mix(in srgb, var(--v) 70%, transparent);
   background: var(--t) 0 2px / 7px 2px repeat-x, var(--t) 0 calc(100% - 2px) / 7px 2px repeat-x;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
   animation: versio-pellicula 2.4s linear infinite; }
-@keyframes versio-pellicula {
-  from { background-position: 0 2px, 0 calc(100% - 2px); }
-  to { background-position: -7px 2px, -7px calc(100% - 2px); } }
+[data-avatar="cinema"] .versio::after { left: -8px; width: 66px; height: 16px;
+  background: linear-gradient(90deg, var(--bg) 8px, transparent 19px, transparent 47px, var(--bg) 58px); }
+@keyframes versio-pellicula { to { translate: -7px; } }
 
 /* magia — a star and a smaller one that twinkle out of step */
 [data-avatar="magia"] .versio { gap: 28px; }
@@ -404,15 +406,15 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   animation: versio-pilota 4.2s ease-in-out infinite alternate; }
 @keyframes versio-pilota { to { translate: 34px -50%; } }
 
-/* manga — a halftone screentone that fades out and drifts, and a speed line that crosses now and then */
-[data-avatar="manga"] .versio::before { width: 44px; height: 14px;
+/* manga — a halftone screentone: ::before is a 56 px layer that drifts 6 px (one period) with `translate`; ::after is a
+   still overlay in the page colour that fades the right end and hides the overflow */
+[data-avatar="manga"] .versio { gap: 14px; }
+[data-avatar="manga"] .versio::before { width: 56px; height: 14px; margin-inline: -6px;
   background: radial-gradient(var(--v) 1.4px, transparent 1.8px) 0 0 / 6px 6px, radial-gradient(color-mix(in srgb, var(--v) 55%, transparent) .8px, transparent 1.2px) 3px 3px / 6px 6px;
-  -webkit-mask-image: linear-gradient(90deg, #000 15%, transparent); mask-image: linear-gradient(90deg, #000 15%, transparent);
   animation: versio-tona 9s linear infinite; }
-@keyframes versio-tona { to { background-position: 6px 6px, 9px 9px; } }
-[data-avatar="manga"] .versio::after { left: -4px; width: 18px; height: 1px; background: linear-gradient(90deg, transparent, var(--v)); opacity: 0;
-  animation: versio-ratlla-v 7s ease-in-out infinite; }
-@keyframes versio-ratlla-v { 0%, 72% { opacity: 0; translate: -6px -50%; } 80% { opacity: .9; } 100% { opacity: 0; translate: 40px -50%; } }
+[data-avatar="manga"] .versio::after { left: -8px; width: 64px; height: 18px;
+  background: linear-gradient(90deg, var(--bg) 8px, transparent 15px, var(--bg) 52px); }
+@keyframes versio-tona { to { translate: 6px; } }
 
 /* videojocs — three pixel hearts (box-shadow pixels of 2 px); the last life blinks softly now and then */
 [data-avatar="videojocs"] .versio::before { width: 2px; height: 2px; margin-right: 44px; translate: 0 -5px; box-shadow: 2px 0px var(--v), 4px 0px var(--v), 8px 0px var(--v), 10px 0px var(--v), 0px 2px var(--v), 2px 2px var(--v), 4px 2px var(--v), 6px 2px var(--v), 8px 2px var(--v), 10px 2px var(--v), 12px 2px var(--v), 0px 4px var(--v), 2px 4px var(--v), 4px 4px var(--v), 6px 4px var(--v), 8px 4px var(--v), 10px 4px var(--v), 12px 4px var(--v), 2px 6px var(--v), 4px 6px var(--v), 6px 6px var(--v), 8px 6px var(--v), 10px 6px var(--v), 4px 8px var(--v), 6px 8px var(--v), 8px 8px var(--v), 6px 10px var(--v), 18px 0px var(--v), 20px 0px var(--v), 24px 0px var(--v), 26px 0px var(--v), 16px 2px var(--v), 18px 2px var(--v), 20px 2px var(--v), 22px 2px var(--v), 24px 2px var(--v), 26px 2px var(--v), 28px 2px var(--v), 16px 4px var(--v), 18px 4px var(--v), 20px 4px var(--v), 22px 4px var(--v), 24px 4px var(--v), 26px 4px var(--v), 28px 4px var(--v), 18px 6px var(--v), 20px 6px var(--v), 22px 6px var(--v), 24px 6px var(--v), 26px 6px var(--v), 20px 8px var(--v), 22px 8px var(--v), 24px 8px var(--v), 22px 10px var(--v); }
