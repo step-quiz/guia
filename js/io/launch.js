@@ -5,7 +5,7 @@
  * David's («mode guia»): with any guia= the siblings show their extra help; only a token Maryam made brings a
  * result back. A resource that does not return (llibre, calc) opens as it is.
  */
-import { WEBS, MIRALL } from "../webs.js?v=79";
+import { WEBS, MIRALL } from "../webs.js?v=80";
 
 const ALFABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 

@@ -2,10 +2,10 @@
  * js/ui/progres.js — the header's progress bar and chapter line. What they show
  * comes in as arguments; they read no state of their own.
  */
-import { T } from "../voice/templates.ca.js?v=79";
-import { posaVars } from "../voice/narrator.js?v=79";
-import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=79";
-import { minutsSessio } from "../engine/temps.js?v=79";
+import { T } from "../voice/templates.ca.js?v=80";
+import { posaVars } from "../voice/narrator.js?v=80";
+import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=80";
+import { minutsSessio } from "../engine/temps.js?v=80";
 
 /**
  * The session's progress bar, top right: it fills with today's active minutes (Maryam's
@@ -14,7 +14,8 @@ import { minutsSessio } from "../engine/temps.js?v=79";
  * a highlight on the bar where each activity finished (as a video's timeline: `minut` of each done item),
  * a stopwatch icon instead of words. Hidden until the minutes are chosen.
  */
-export function pintaProgres({ model, R, pausaConversa, avui, passiva, anotaTemps }) {
+export function pintaProgres({ model, R, pausaConversa, avui, passiva, anotaTemps, temes }) {
+  pintaTemaAra(model, temes, avui, passiva);
   const p = document.getElementById("progres");
   if (!p) return;
   const a = model && model.avui;
@@ -45,4 +46,27 @@ export function pintaProgres({ model, R, pausaConversa, avui, passiva, anotaTemp
   p.setAttribute("aria-valuenow", String(Math.min(n, a.minutes)));
   p.setAttribute("aria-valuetext", posaVars(T.progres, { n, de: a.minutes }));
   p.hidden = false;
+}
+
+/**
+ * Under the bar: the season's topic and, once its length is chosen, the episode (session, with «Sèries» off).
+ * Full strength when it first shows; 10 s later it steps back, as the header does.
+ */
+let apagat = false;
+function pintaTemaAra(model, temes, avui, passiva) {
+  const el = document.getElementById("tema-ara");
+  if (!el) return;
+  const t = model && model.temporada;
+  const tema = t && temes && temes.get(t.tema);
+  el.hidden = !tema || passiva;
+  if (el.hidden) return;
+  const a = model.avui;
+  const c = capitolDe(t, a && a.day === avui ? a.day : avui);
+  const [nom, num] = el.children;
+  nom.textContent = tema.titol;
+  num.textContent = c.n && c.de ? `${model.vocab === "simple" ? "Sessió" : "Episodi"} ${c.n} de ${c.de}` : "";
+  if (!apagat) {
+    apagat = true;
+    setTimeout(() => el.classList.add("discreta"), 10000);
+  }
 }

@@ -3,6 +3,10 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 80 (2026-12-17) — topic and episode under the bar
+
+Top right, under the progress bar: the topic and «Episodi N de M» («Sessió» with «Sèries» off), dimmed to 60% after 10 s.
+
 ## Version 79 (2026-12-17) — the avatar's gesture and footer motif
 
 When Maryam's message has a «?», one time in three a short CSS animation of the chosen avatar plays after her name

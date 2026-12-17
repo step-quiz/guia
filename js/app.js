@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=79";
-import * as C from "./engine/conversation.js?v=79";
-import { creaStore } from "./io/store.js?v=79";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=79";
-import { token } from "./io/launch.js?v=79";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=79";
-import * as P from "./pestanyes.js?v=79";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=79";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=79";
-import { vistaHTML } from "./ui/screen.js?v=79";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=79";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=79";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=80";
+import * as C from "./engine/conversation.js?v=80";
+import { creaStore } from "./io/store.js?v=80";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=80";
+import { token } from "./io/launch.js?v=80";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=80";
+import * as P from "./pestanyes.js?v=80";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=80";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=80";
+import { vistaHTML } from "./ui/screen.js?v=80";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=80";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=80";
 import {
   LS,
   VOCABS,
@@ -39,16 +39,16 @@ import {
   pintaTema,
   plegaMenu,
   triaColor,
-} from "./ui/menu.js?v=79";
-import { pintaProgres } from "./ui/progres.js?v=79";
-import { imant, vigila } from "./ui/imant.js?v=79";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=79";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=79";
-import { festa } from "./ui/festa.js?v=79";
-import { gest, marcaAvatar } from "./ui/gest.js?v=79";
-import { T } from "./voice/templates.ca.js?v=79";
-import { omple } from "./voice/narrator.js?v=79";
-import { BETA, VERSIO } from "./versio.js?v=79";
+} from "./ui/menu.js?v=80";
+import { pintaProgres } from "./ui/progres.js?v=80";
+import { imant, vigila } from "./ui/imant.js?v=80";
+import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=80";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=80";
+import { festa } from "./ui/festa.js?v=80";
+import { gest, marcaAvatar } from "./ui/gest.js?v=80";
+import { T } from "./voice/templates.ca.js?v=80";
+import { omple } from "./voice/narrator.js?v=80";
+import { BETA, VERSIO } from "./versio.js?v=80";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -92,7 +92,7 @@ const avui = () => diaDe(Date.now());
 // chapter: its active minutes), and the dialogs (an option may go on in another one)
 const ctx = () => ({ day: avui(), ara: Date.now(), temes, R, pausaConversa, dialegs: DS });
 // the progress bar with what it shows (js/ui/progres.js)
-const progres = () => pintaProgres({ model, R, pausaConversa, avui: avui(), passiva, anotaTemps });
+const progres = () => pintaProgres({ model, R, pausaConversa, avui: avui(), passiva, anotaTemps, temes });
 
 /** D is the dialog of the conversation on screen (model.convo.dialog). */
 function sinc() {

@@ -115,6 +115,15 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
   background: #FFD23F; border: 2px solid var(--bg); box-sizing: border-box; }
 @media (max-width: 759px) { .progres { top: 38px; right: 16px; gap: 6px; } .progres-barra { width: 90px; } }
 
+/* Under the bar: topic and episode. Quiet, and dimmed like the header after 10 s. */
+.tema-ara { position: fixed; top: 38px; right: 24px; z-index: 6; margin: 0; max-width: 170px; text-align: right;
+  font-size: var(--f-peu); line-height: 1.35; color: var(--mut); pointer-events: none; transition: opacity 1.2s ease; }
+.tema-ara span { display: block; }
+.tema-ara span:first-child { color: var(--ink); font-weight: 700; }
+.tema-ara.discreta { opacity: 0.6; }
+.tema-ara[hidden] { display: none; }
+@media (max-width: 759px) { .tema-ara { top: 52px; right: 16px; max-width: 120px; } }
+
 /* The chapter's little animation (js/ui/festa.js): over the top of the turn, never in the way of a click. */
 #torn { position: relative; }
 .festa { position: absolute; left: 0; right: 0; top: 0; height: 200px; overflow: hidden; pointer-events: none; z-index: 3; }
