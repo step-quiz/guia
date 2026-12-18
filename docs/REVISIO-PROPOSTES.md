@@ -63,16 +63,28 @@ Pending: E9, David's review of the draft list of questions per level; Percentatg
 repas tag of its questions maps to a Maryam code); levels with fewer than 3 fitting questions have none (Equacions 3,
 Percentatges 6, Fraccions-suma 1, Fraccions-producte).
 
-## Handoff (2026-12-18, session paused for tokens) — state for a cold start
+## State at the end of the session of 2026-12-18 (version 92) — for a cold start
 
-- Remote `main` = version 88 (David uploaded). Version 89 ZIP delivered (review «Coherència de la conversa»,
-  https://claude.ai/artifact/Cz2yCUg6A6kqc3bmqWHUxB, replies written). Version 90 is in the working tree, NOT yet
-  delivered: pilot (no Sèries, plan of 6), golden window, E11 in closed seasons, simulator MCQ, tests/navegador/eines.py.
-- To finish v90: run `node tests/run-all.js` and `python3 tests/navegador/{escenaris,capitols,menu,eines}.py` (server:
-  `python3 tests/navegador/servidor.py . 8765`), then ZIP the changed files (root = repo root) as GUIA-v90.zip.
-- Answer David: analitzador.html and simulador.html work after v90 (checked by eines.py: 5 topics simulated, codes
-  read, «Preguntes d'opcions» shown); the simulator did not know the multiple-choice questions until v90.
-- Pending: E9 review artifact (https://claude.ai/artifact/ThxE7CWVcpy3dQzPZvw2p5); texts to David's sentence review:
-  triaUna, noTanca, the warm-up line, premiKanjiText, premiMaryamText, the percentages level-8 question, ackXifra;
-  first review's pending items (P2, D1–D4, T3–T5, F2, X5, X6, A1, A4, doc edits R1–R3).
-- repas: `preguntes.html` delivered (REPAS-preguntes.zip).
+Every version below was delivered as a ZIP and uploaded by David (remote `main` = version 91 when this was written;
+version 92 delivered). repas: `preguntes.html` uploaded. Reviews of the day, all answered and applied:
+- «Propostes de canvis» https://claude.ai/artifact/CrgVjvxuC1HXTQGvC7RGAC (slug 60044f5a…): see above; its replies
+  (`replica/<id>`) were never written in that artifact.
+- «Encaix de repas» https://claude.ai/artifact/4UuDQ7hUNarmvcMvQZpMsU: E1–E11 (E7 no), versions 87, 90.
+- «Coherència de la conversa» https://claude.ai/artifact/Cz2yCUg6A6kqc3bmqWHUxB: F1–F2, C1–C8, versions 88–89.
+- «Textos nous per revisar» https://claude.ai/artifact/6zPtCvpbt5jmEkDGTdfZ5W: version 92.
+
+### Pending
+
+- **E9** (David): which repas questions go to each level — artifact «Preguntes de repas per nivell»
+  https://claude.ai/artifact/ThxE7CWVcpy3dQzPZvw2p5 (slug d84563e2…; answers in `respostes/<level>` with `tria`).
+  On «Revisa artifact»: write the chosen ids into `content/resources.json` (`repas.q.<topic>.<n>` and `.escalfa`,
+  `ids=` of the url; a level with fewer than 3 has no `opcions` in `content/temes.json`), check them against repas's
+  `data/fullN-index.js` (`tests/preguntes.test.js` of repas does it when both checkouts sit side by side).
+- Percentatges has no `errorsOpcions` (no repas tag of its questions maps to a Maryam code in `content/errors.json`).
+- The first review's postponed points: P2 (iframe overlay, before the pilot), D1 (teacher's instruction codes, human
+  in the loop), D2 (heat map), D3 (exam goal), D4 («Envia-ho a {docent}», measure it), A1, A4, T3, T4 (a common
+  per-activity interface in operacions), T5, F2, X5, X6; the comparison doc's edits R1–R3 (Claude Doc 5b19475c…).
+- Offered, not asked: a 0.2 s fade-in on the sibling pages (operacions, repas) behind `?guia=`.
+- Texts never put to David: see HANDOUT §1 item 7.
+- After the pilot: `PILOT_SIMPLE = false` and uncomment «Sèries» and 6/9/12 in `index.html` (and the checks commented
+  in `tests/navegador/menu.py`, in git history up to version 89).

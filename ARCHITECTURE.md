@@ -421,7 +421,8 @@ David's metaphor of a streaming series is the structure of the whole product:
 - **The series** = the student: profile and every skill's evidence (`skills`, `calib`). It never ends and nothing in it
   is erased: a new season restarts the *conversation* («gairebé de zero»: the topic chosen again), not what Maryam
   knows (A2). Who teaches the student is asked on the first day and at a new school year (§4 «Not asked any more»).
-- **A season** (`model.temporada`) = one topic of `content/temes.json`, of 6, 9 or 12 chapters. One at a time;
+- **A season** (`model.temporada`) = one topic of `content/temes.json`, of 6, 9 or 12 chapters (the pilot: 6, no choice,
+  version 90). One at a time;
   starting it again closes it as `no-acabada` (A3), «Canviar de tema» as `canvi-tema`. It opens with **chapter 0** (the
   level test, «el capítol promo»; not one of the 6/9/12, A7). It has 6 chapters (S1); the student may change it to 9
   or 12 in the menu (§12), never asked (`recomana`, 1–2 levels missing → 6, 3–4 → 9, ≥ 5 → 12, only words
@@ -1037,7 +1038,8 @@ names skills, errors and plans by their ids, never by their positions, so the co
   `MOSTRES_CODI` = 20, the newest (`limitaMostres`, David's decision: a whole season's would add about 5 000
   characters; the cap, about 300). The browser's own model keeps them all until the season closes; `bona` is worked out again on reading (`retorn.bona`), so a change of `INTENTS_BONA` re-reads all history.
 - **Size:** a whole course (179 school days × 3 activities × 10 questions, random data) ≈ 37–43 KB.
-- **On screen:** never shown (A1). The final view and «El meu codi» show «Copia el codi», enabled once the code is
+- **On screen:** never shown (A1). «El meu codi» shows «Copia el codi» (the end of a session only with the reminder to
+  send it to the teacher, version 89), enabled once the code is
   made (async `CompressionStream`); the code is shown, selected, only if the browser refuses to copy.
 - **Pasting:** `envia` sends `TM2.…` to `descodificaRic` (spaces, line breaks and a lower-case prefix forgiven), any
   any other text is `illegible`. A code from a newer Maryam → `T.codi_versio`. **Before replacing this
@@ -1143,16 +1145,23 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
 - **The student's world** (`html[data-avatar]`, «Avatar» in the menu) tints three things of the conversation: Maryam's
   circle, the day's bar and the main button (only «on»: hover, pressed, chosen; at rest every answer, the main one
   included, is a 10 % light grey with an edge in the student's colour); the end of a session shows a card «Episodi N completat» («Sessió N
-  completada» with «Sèries» off) with the topic and one mark per episode, in the world's look (`.fi-ep`), and «Vull
-  veure els objectius aconseguits» is the main button. The avatar's footer motif is off since version 82 (David),
+  completada» with «Sèries» off) with the topic and one mark per episode, in the world's look (`.fi-ep`). Since
+  version 89 the end offers three answers alike, on the right: «Vull veure els meus objectius», «Vull fer la següent
+  sessió, avui», «Vull tancar aquesta pestanya: ja hem acabat» (`tancaPestanya`: a browser closes only a tab a
+  script opened; when it refuses, `noTanca`). The avatar's footer motif is off since version 82 (David),
   kept commented in `css/guia.css`.
 - **Maryam writes in chat bubbles** (David's review «Bombolles i acusaments», 2026-12-17; version 83). Her text is
   split at each line break into WhatsApp-like bubbles (`screen.bombolles`, `css/guia.css` `.text .b`): white on the
   page's ground, the first with a tail, at most 85 % of the column and as wide as its words; between two bubbles
   «escrivint…» (three dots) for 0.3 s, each bubble 0.55 s after the one before, the options 0.2 s after the last
   (`coreografia.entraOpcions`, `#torn[data-bombolles]`, at most 6 timed). Above the question, the last exchange,
-  faded to 40 % and never clickable (`.hist`): Maryam's last bubble and the answer the student chose, on the right in the
-  accent colour (`app.js` `anterior`, in memory only). Answers, cards, post-its and the code stay out of the bubbles.
+  faded to 20 % (`--hist-opacitat`, on the bubbles: the turn's entrance animation would undo a fade on `.hist`) and
+  never clickable (`.hist`): Maryam's last bubble and the answer the student chose, on the right in the accent colour
+  (`app.js` `anterior`, in memory only). **Left is Maryam's, right is the student's** (review «Coherència de la
+  conversa», version 89): every answer button on the right, one weight (400), one corner (12 px), no chevrons (the
+  chosen one shows ✓); a question with 2–4 answers is a **poll** as in WhatsApp (`screen.esEnquesta`,
+  `.opcions.enquesta`: a white card on Maryam's side, a row with a circle for each answer; `aria-label` «Tria'n una»,
+  no visible caption); a single answer («D'acord») and longer lists stay buttons on the right.
 - **The acknowledgement** (same review, A1–A4; `js/voice/acusament.js`). Coming back from an activity, Maryam's next
   message starts with one line in bold (so a bubble of its own): by the share of questions done well (80 %, 50 %),
   «Mira com es resol» seen, a sheet done, the student's own answer, or «No l'he pogut fer»; two variants alternate by
@@ -1162,8 +1171,15 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
 - **One thing at a time.** Each view is Maryam's message (avatar «M», her name, the text with its marks) and what the
   student can do: buttons for the options (an `apart` option below a dashed rule), an activity card, the code.
   «Enrere» undoes the last step of this visit: an icon (a circle with ◀◀, `.enrere-icona`,
-  named «Enrere» for screen readers) always just before the question, left of Maryam's words (`screen.missatge`).
-  The licence line at the bottom is plain text, a little smaller, no pill. An activity card has one button, «D'acord» (the link), and no «Ara no»; «Hola de nou!» has no «No sóc jo».
+  named «Enrere» for screen readers) at the right end of Maryam's name line (version 89; still just before the
+  question in the DOM, `screen.missatge`).
+  The licence line at the bottom is plain text, a little smaller, no pill. An activity has one button, «D'acord» (the link), and no «Ara no»: its label is a bubble of Maryam's on the left and
+  «D'acord» an answer on the right (version 89, no card). Opening it in this tab: no waiting screen, the page fades to
+  80 % black in 0.3 s and goes; Maryam's pages come in from 80 % black in 0.2 s (version 91, `.vel`, `body::after`;
+  reduced motion: none). «Hola de nou!» has no «No sóc jo». **The golden buttons** of the menu (力, «Maryam») open a
+  modal window in the middle, about a quarter of the screen, black and gold in the avatar's look, the page behind at
+  15 % (version 90, `menu.triaPremi`, `#premi-finestra`). **Pilot** (version 90): no «Sèries» switch and no choice of
+  6/9/12 in the menu (commented out in `index.html`); every student sees the plain words (`PILOT_SIMPLE`).
 - **A worked example comes back:** a resource with `tornada: true` (operacions' `resolucio.html`, `act:
   "resolucio"`) gets `guia=<token>` like one that returns (`launch.adreca`) but sends no questions; the page shows one
   example and «Torna a la Maryam» at its last step; `conversation.retorn` takes that return as `{ answer: "fet" }` with
@@ -1198,7 +1214,7 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
 - **`#prova`** (or `?prova=1`): the waiting view adds the mock's violet box with every result's `sim`, sent as a
   measured result, to walk every branch. Not visible without it.
 - **Memory.** The model is saved after every step (`store.js`); without storage, a notice says so and the day still
-  works. Codes: shown at the end and under «El meu codi», with «Copia el codi».
+  works. Codes: under «El meu codi», with «Copia el codi» (at the end of a session only with the reminder).
 - **Robustness.** If the first view is not drawn within 6 s (a file that did not load, an old browser that fails on
   the modules), the page reloads once by itself, then a notice asks to reload (`#vigia`, with the phase reached);
   `nomodule` browsers get their own notice; content that cannot be loaded shows «No he pogut carregar la conversa»

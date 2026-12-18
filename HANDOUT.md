@@ -6,7 +6,16 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 84 (2026-12-18)
+## 0. State — page version 92 (2026-12-18)
+
+- **Versions 85–92 (2026-12-18, one long session):** read CHANGELOG v85–v92 and `docs/REVISIO-PROPOSTES.md` (every
+  review of that day: David's answers, what was done, what is pending, with the artifacts' links). In short:
+  same-tab activities (v85, fade to 80 % black since v91); percentages in David's order (v86); repas's
+  multiple-choice questions in the chapters (v87: reviews alternating with operacions, warm-up, error detector, the
+  analyser's «Preguntes d'opcions»; repas's new `preguntes.html`); the conversation made coherent (v89: the student's
+  answers on the right, no chevrons, a question with 2–4 answers is a WhatsApp poll, the activity's label a bubble,
+  «Enrere» on the name line, the last exchange at 20 %); the pilot (v90: no «Sèries», a plan of 6 sessions, both
+  commented out, `PILOT_SIMPLE` in `js/app.js`); the golden buttons' window (v90); texts reviewed (v92).
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -29,7 +38,11 @@ is ground truth: where a document disagrees with it, fix the document.
 
 ## 1. Open — to do with David (propose first; he decides)
 
-1. **No review open.** The texts of version 69 were reviewed and applied (CHANGELOG, «Texts of version 69 reviewed»).
+1. **Open with David** (details and links: `docs/REVISIO-PROPOSTES.md`, «Pending»): E9, which repas questions go to
+   each level (artifact https://claude.ai/artifact/ThxE7CWVcpy3dQzPZvw2p5, a draft is live meanwhile); the first
+   review's postponed points (P2, D1–D4, T3–T5, F2, X5, X6, A1, A4) and the comparison doc's edits R1–R3; a fade-in on
+   the sibling pages too (operacions and repas, behind `?guia=`), offered, not asked yet. After the pilot: undo the
+   pilot's simplifications (`PILOT_SIMPLE = false`, uncomment «Sèries» and 6/9/12 in `index.html`).
 2. **15–20 topics are coming** (David). «Quin tema vols millorar?» is a cloud of post-its since version 70 (CHANGELOG);
    with many more topics, check on a phone that it still reads at a glance (the mock-up's «Com amb 15 temes»).
 3. **Later, per the decision records:** suggest «Sumar i restar fraccions» when Equacions stalls (F5); a systems-only
