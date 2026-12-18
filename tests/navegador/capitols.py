@@ -1,4 +1,5 @@
-"""Browser checks of the series, step 4 (page version 30): no chapter line since version 52, the end of a session (new chapter,
+"""(PILOT, version 90: the plain words for everyone, so the texts below are the plain ones.)
+Browser checks of the series, step 4 (page version 30): no chapter line since version 52, the end of a session (new chapter,
 director's cut, not a chapter), the chapter's animation per avatar (once; never with reduced motion), a stopped
 season. Serve the repo at http://127.0.0.1:8765/ first."""
 import os
@@ -51,7 +52,7 @@ with sync_playwright() as p:
     ok("cap rètol de resum (versió 52)", pg.locator("#capitol").count() == 0)
     acaba(pg)
     pg.wait_for_timeout(700)
-    ok("capítol nou: el text final (versió 57)", pg.text_content("#missatge") == "La sessió d'avui s'ha acabat, moltes gràcies!Portes fets 4 de 9 episodis.", pg.text_content("#missatge")[:90])
+    ok("capítol nou: el text final (versió 57)", pg.text_content("#missatge") == "La sessió d'avui s'ha acabat, moltes gràcies!Portes fetes 4 de 9 sessions.", pg.text_content("#missatge")[:90])
     ok("capítol nou: l'animació", pg.locator(".festa .an").count() > 0, str(pg.locator(".festa .an").count()))
     pg.screenshot(path=OUT + "c1-capitol-nou.png")
     m = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
@@ -66,7 +67,7 @@ with sync_playwright() as p:
     m2 = model(fets=4, ultim=0)
     ctx, pg, errs = obre(b, m2)
     acaba(pg); pg.wait_for_timeout(700)
-    ok("director's cut: el mateix recompte", "Portes fets 4 de 9 episodis." in pg.text_content("#missatge"), pg.text_content("#missatge")[:110])
+    ok("director's cut: el mateix recompte", "Portes fetes 4 de 9 sessions." in pg.text_content("#missatge"), pg.text_content("#missatge")[:110])
     ok("director's cut: sense animació", pg.locator(".festa").count() == 0)
     ctx.close()
     # 3. Too short
@@ -77,7 +78,7 @@ with sync_playwright() as p:
     # 4. Reduced motion: no animation
     ctx, pg, errs = obre(b, model(), reduce=True)
     acaba(pg); pg.wait_for_timeout(500)
-    ok("menys moviment: sense animació", pg.locator(".festa").count() == 0 and "4 de 9 episodis" in pg.text_content("#missatge"))
+    ok("menys moviment: sense animació", pg.locator(".festa").count() == 0 and "4 de 9 sessions" in pg.text_content("#missatge"))
     ctx.close()
     # 5. Every avatar, desktop and phone
     for est, t in [("escenari", 900), ("cinema", 1000), ("magia", 700), ("esports", 1400), ("manga", 600), ("videojocs", 800)]:
@@ -95,7 +96,7 @@ with sync_playwright() as p:
     ctx.add_init_script(f"if (!sessionStorage.getItem('x')) {{ sessionStorage.setItem('x','1'); localStorage.setItem('guia:v1', {json.dumps(json.dumps(m6))}); }}")
     pg = ctx.new_page(); pg.goto(BASE); pg.wait_for_selector("#torn .opcio"); pg.wait_for_timeout(1000)
     pg.click("#torn .opcio"); pg.wait_for_timeout(1500)
-    ok("temporada aturada: la Maryam pregunta", "Fa dies que no fem cap capítol" in pg.text_content("#missatge"), pg.text_content("#missatge")[:80])
+    ok("temporada aturada: la Maryam pregunta", "Fa dies que no treballem" in pg.text_content("#missatge"), pg.text_content("#missatge")[:80])
     pg.screenshot(path=OUT + "c6-aturada.png")
     ctx.close()
     # 7. The chapter's plan (page version 32): another day, a season under way at level 2 → level 3
@@ -110,7 +111,7 @@ with sync_playwright() as p:
     pg.goto(BASE + "#prova"); pg.wait_for_selector("#torn .opcio"); pg.wait_for_timeout(1000)
     pas = lambda sel: (pg.click(sel), pg.wait_for_timeout(2600))
     pas("#torn .opcio")  # «Hola de nou» → continue
-    ok("pla: el capítol comença amb «Continuem…»", "Continuem la temporada" in pg.text_content("#missatge"), pg.text_content("#missatge")[:60])
+    ok("pla: el capítol comença amb «Continuem…»", "Continuem amb" in pg.text_content("#missatge"), pg.text_content("#missatge")[:60])
     pas("#torn [data-acc=tria][data-i='0']")  # Som-hi
     pas("#torn [data-acc=tria][data-i='1']")  # 30 minuts
     ok("pla: un pas nou comença amb «Mira com es resol»", "Mira com es resol" in pg.text_content("#torn .etiqueta") and "resolucio.html?activitat=equacions&nivell=2" in pg.get_attribute("#torn [data-acc=obre]", "href"), pg.get_attribute("#torn [data-acc=obre]", "href"))
@@ -144,7 +145,7 @@ with sync_playwright() as p:
     pg.goto(BASE + "#prova"); pg.wait_for_selector("#torn .opcio"); pg.wait_for_timeout(1000)
     pas = lambda sel: (pg.click(sel), pg.wait_for_timeout(2600))
     pas("#torn .opcio"); pas("#torn [data-acc=tria][data-i='0']"); pas("#torn [data-acc=tria][data-i='1']")
-    ok("final: la prova final", "Últim capítol" in pg.text_content("#missatge") and "prova=nivell" in pg.get_attribute("#torn [data-acc=obre]", "href"), pg.text_content("#torn")[:80])
+    ok("final: la prova final", "Última sessió" in pg.text_content("#missatge") and "prova=nivell" in pg.get_attribute("#torn [data-acc=obre]", "href"), pg.text_content("#torn")[:80])
     ok("final: la targeta de la prova, sense rètol (versió 54)", pg.locator("#torn .etiqueta").count() == 0)
     with ctx.expect_page() as nova:
         pg.click("#torn [data-acc=obre]")
