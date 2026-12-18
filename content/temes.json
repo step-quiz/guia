@@ -1,5 +1,5 @@
 {
-  "note": "The topics Maryam offers (one season = one topic; ARCHITECTURE.md §4.1). A topic is only data: the dialogs name none, «Quin tema vols millorar?» lists them in this order, and tests/temes.js checks every field below, tests/temes-temporada.mjs lives a whole season of each. To add one: its entry here, its resources in content/resources.json (URLs checked in the sibling's code), new skills in content/skills.json if needed, and the student's texts to David's sentence review. Fields: `id` (kept once used: models and codes name it); `titol` (the student's choice, the header); `exemple` (required: a typical exercise, in handwriting on the topic's post-it of «Quin tema vols millorar?», js/ui/postit.js: `\\br` new line, `\\frac{a}{b}` or `a/b` a fraction, `\\cdot` ·, `\\cdots` ⋯, «;» between a system's equations; David's choice); `paraules` (its words in the dialogs' texts, conversation.PARAULES_TEMA: `provaIntro` is the level test's first words, `provaTotes` a test-box label); `cursos` (offered only to them once the course is known; the first day no longer asks it, David's C1); `requereix` {tema, nivell} (offered only once that topic is reached that far, temporada.nivellAssolit); `nivells`: 0 = the prerequisites (skills only), then each step with `nom` («Ara ja resols …»), `skills` (its own: never another level's), `practica` (a set that returns), `resolucio` («Mira com es resol», no return), `prerequisit` (checked when the level stalls, with its words in `prerequisits`), `repas` (its spaced review; every level but the last), `pregunta` (started only after the student's yes), `calc` (a calc worksheet once mastered); `acompanya` (a skill worked beside the ladder, D2); `consolida` {recurs, desDe, minuts} (a review worksheet once a season); `prova` (the level test, chapter 0 and the season's last chapter) and `provaEscala` {passos, perPas} (the levels it tests and the questions of each, = the sibling's totaloperations); `repeteixDarrer`, `centesimes` (Percentatges' own rules, ARCHITECTURE §4.1). David's decisions behind each topic: docs/temes/.",
+  "note": "The topics Maryam offers (one season = one topic; ARCHITECTURE.md §4.1). A topic is only data: the dialogs name none, «Quin tema vols millorar?» lists them in this order, and tests/temes.js checks every field below, tests/temes-temporada.mjs lives a whole season of each. To add one: its entry here, its resources in content/resources.json (URLs checked in the sibling's code), new skills in content/skills.json if needed, and the student's texts to David's sentence review. Fields: `id` (kept once used: models and codes name it); `titol` (the student's choice, the header); `exemple` (required: a typical exercise, in handwriting on the topic's post-it of «Quin tema vols millorar?», js/ui/postit.js: `\\br` new line, `\\frac{a}{b}` or `a/b` a fraction, `\\cdot` ·, `\\cdots` ⋯, «;» between a system's equations; David's choice); `paraules` (its words in the dialogs' texts, conversation.PARAULES_TEMA: `provaIntro` is the level test's first words, `provaTotes` a test-box label); `cursos` (offered only to them once the course is known; the first day no longer asks it, David's C1); `requereix` {tema, nivell} (offered only once that topic is reached that far, temporada.nivellAssolit); `nivells`: 0 = the prerequisites (skills only), then each step with `nom` («Ara ja resols …»), `skills` (its own: never another level's), `practica` (a set that returns), `resolucio` («Mira com es resol», no return), `prerequisit` (checked when the level stalls, with its words in `prerequisits`), `repas` (its spaced review; every level but the last), `pregunta` (started only after the student's yes), `calc` (a calc worksheet once mastered); `acompanya` (a skill worked beside the ladder, D2); `consolida` {recurs, desDe, minuts} (a review worksheet once a season); `prova` (the level test, chapter 0 and the season's last chapter) and `provaEscala` {passos, perPas} (the levels it tests and the questions of each, = the sibling's totaloperations); `repeteixDarrer`, `centesimes` (Percentatges' own rules, ARCHITECTURE §4.1). A level's `opcions` { repas, escalfa }: its multiple-choice questions of repas (repas/preguntes.html, 3 and 2 of them, ONE attempt; David's review «Encaix de repas», 2026-12-18): the spaced reviews alternate with operacions, and the warm-up takes them; they never make a level mastered (temporada.recursRepas, escalfament). A topic's `errorsOpcions` { minim, prerequisits: { Maryam's code: resource } }: that code in `minim` questions of a season starts the detour to the resource (temporada.errorOpcions). David's decisions behind each topic: docs/temes/.",
   "temes": [
     {
       "id": "equacions",
@@ -42,7 +42,11 @@
           "practica": "op.equacions.un-pas",
           "resolucio": "op.resolucio.equacions1",
           "prerequisit": "op.enters",
-          "repas": "op.equacions.un-pas.repas"
+          "repas": "op.equacions.un-pas.repas",
+          "opcions": {
+            "repas": "repas.q.equacions.1",
+            "escalfa": "repas.q.equacions.1.escalfa"
+          }
         },
         {
           "n": 2,
@@ -53,7 +57,11 @@
           "practica": "op.equacions.dos-passos",
           "resolucio": "op.resolucio.equacions1",
           "prerequisit": "op.enters",
-          "repas": "op.equacions.dos-passos.repas"
+          "repas": "op.equacions.dos-passos.repas",
+          "opcions": {
+            "repas": "repas.q.equacions.2",
+            "escalfa": "repas.q.equacions.2.escalfa"
+          }
         },
         {
           "n": 3,
@@ -75,7 +83,11 @@
           "practica": "op.equacions.n3",
           "resolucio": "op.resolucio.equacions3",
           "prerequisit": "op.expressions.distributiva",
-          "repas": "op.equacions.n3.repas"
+          "repas": "op.equacions.n3.repas",
+          "opcions": {
+            "repas": "repas.q.equacions.4",
+            "escalfa": "repas.q.equacions.4.escalfa"
+          }
         },
         {
           "n": 5,
@@ -86,7 +98,11 @@
           "practica": "op.equacions.n4",
           "resolucio": "op.resolucio.equacions4",
           "prerequisit": "op.fraccions.suma3",
-          "repas": "op.equacions.n4.repas"
+          "repas": "op.equacions.n4.repas",
+          "opcions": {
+            "repas": "repas.q.equacions.5",
+            "escalfa": "repas.q.equacions.5.escalfa"
+          }
         },
         {
           "n": 6,
@@ -123,6 +139,15 @@
           5
         ],
         "perPas": 3
+      },
+      "errorsOpcions": {
+        "minim": 2,
+        "prerequisits": {
+          "ENT_SIGNE_SUMA": "op.enters",
+          "ENT_REGLA_SIGNES": "op.enters",
+          "ENT_MENYS_PARENTESI": "op.expressions.distributiva",
+          "ALG_DISTRIB_INCOMPLETA": "op.expressions.distributiva"
+        }
       },
       "prerequisits": {
         "op.enters": "les operacions amb nombres negatius",
@@ -170,7 +195,11 @@
           "practica": "op.pct.calcul2",
           "resolucio": "op.resolucio.pct1",
           "prerequisit": "op.pct.decimal",
-          "repas": "op.pct.calcul2.repas"
+          "repas": "op.pct.calcul2.repas",
+          "opcions": {
+            "repas": "repas.q.percentatges.1",
+            "escalfa": "repas.q.percentatges.1.escalfa"
+          }
         },
         {
           "n": 2,
@@ -182,7 +211,11 @@
           "resolucio": "op.resolucio.pct2",
           "prerequisit": "op.pct.decimal",
           "repas": "op.pct.augment.repas",
-          "calc": "calc.pct.fotos"
+          "calc": "calc.pct.fotos",
+          "opcions": {
+            "repas": "repas.q.percentatges.2",
+            "escalfa": "repas.q.percentatges.2.escalfa"
+          }
         },
         {
           "n": 3,
@@ -193,7 +226,11 @@
           "practica": "op.pct.rebaixa",
           "resolucio": "op.resolucio.pct2",
           "prerequisit": "op.pct.decimal",
-          "repas": "op.pct.rebaixa.repas"
+          "repas": "op.pct.rebaixa.repas",
+          "opcions": {
+            "repas": "repas.q.percentatges.3",
+            "escalfa": "repas.q.percentatges.3.escalfa"
+          }
         },
         {
           "n": 4,
@@ -205,7 +242,11 @@
           "resolucio": "op.resolucio.pct5",
           "prerequisit": "op.pct.decimal",
           "repas": "op.pct.encadenats.repas",
-          "calc": "calc.pct.abric"
+          "calc": "calc.pct.abric",
+          "opcions": {
+            "repas": "repas.q.percentatges.4",
+            "escalfa": "repas.q.percentatges.4.escalfa"
+          }
         },
         {
           "n": 5,
@@ -216,7 +257,11 @@
           "practica": "op.pct.part",
           "resolucio": "op.resolucio.pct4",
           "prerequisit": "op.fdp.b1",
-          "repas": "op.pct.part.repas"
+          "repas": "op.pct.part.repas",
+          "opcions": {
+            "repas": "repas.q.percentatges.5",
+            "escalfa": "repas.q.percentatges.5.escalfa"
+          }
         },
         {
           "n": 6,
@@ -238,7 +283,11 @@
           "resolucio": "op.resolucio.pct3",
           "prerequisit": "op.equacions.un-pas",
           "repas": "op.pct.preu.repas",
-          "calc": "calc.pct.iva"
+          "calc": "calc.pct.iva",
+          "opcions": {
+            "repas": "repas.q.percentatges.7",
+            "escalfa": "repas.q.percentatges.7.escalfa"
+          }
         },
         {
           "n": 8,
@@ -326,7 +375,11 @@
           "practica": "op.sistemes.substitucio",
           "resolucio": "op.resolucio.sistemes1",
           "prerequisit": "op.equacions.n3",
-          "repas": "op.sistemes.substitucio.repas"
+          "repas": "op.sistemes.substitucio.repas",
+          "opcions": {
+            "repas": "repas.q.sistemes.1",
+            "escalfa": "repas.q.sistemes.1.escalfa"
+          }
         },
         {
           "n": 2,
@@ -337,7 +390,11 @@
           "practica": "op.sistemes.reduccio",
           "resolucio": "op.resolucio.sistemes3",
           "prerequisit": "op.enters",
-          "repas": "op.sistemes.reduccio.repas"
+          "repas": "op.sistemes.reduccio.repas",
+          "opcions": {
+            "repas": "repas.q.sistemes.2",
+            "escalfa": "repas.q.sistemes.2.escalfa"
+          }
         },
         {
           "n": 3,
@@ -362,6 +419,13 @@
           2
         ],
         "perPas": 2
+      },
+      "errorsOpcions": {
+        "minim": 2,
+        "prerequisits": {
+          "ENT_SIGNE_SUMA": "op.enters",
+          "ENT_REGLA_SIGNES": "op.enters"
+        }
       },
       "prerequisits": {
         "op.equacions.n3": "les equacions amb parèntesis",
@@ -417,7 +481,11 @@
           ],
           "practica": "op.fraccions.suma2",
           "resolucio": "op.resolucio.fraccions2",
-          "repas": "op.fraccions.suma2.repas"
+          "repas": "op.fraccions.suma2.repas",
+          "opcions": {
+            "repas": "repas.q.fraccions-suma.2",
+            "escalfa": "repas.q.fraccions-suma.2.escalfa"
+          }
         },
         {
           "n": 3,
@@ -428,7 +496,11 @@
           "practica": "op.fraccions.suma3",
           "resolucio": "op.resolucio.fraccions3",
           "prerequisit": "op.mcd-mcm",
-          "repas": "op.fraccions.suma3.repas"
+          "repas": "op.fraccions.suma3.repas",
+          "opcions": {
+            "repas": "repas.q.fraccions-suma.3",
+            "escalfa": "repas.q.fraccions-suma.3.escalfa"
+          }
         }
       ],
       "prova": "op.fraccions.suma.prova",

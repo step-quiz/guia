@@ -42,8 +42,8 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=86";
-import { entre } from "./dies.js?v=86";
+import { aplica, copia, skill } from "./model.js?v=87";
+import { entre } from "./dies.js?v=87";
 import {
   aLAtzar,
   jaSap,
@@ -53,6 +53,7 @@ import {
   baixat,
   comenca,
   centesimes,
+  errorOpcions,
   comprovat,
   fetAvui,
   nivellActual,
@@ -79,7 +80,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=86";
+} from "./temporada.js?v=87";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -245,7 +246,9 @@ const PASSOS_REPAS = new Set(["repas", "repasAra", "mRepas"]);
 // the topic's level test: chapter 0's (pas "prova") and the season's last (pas "final"); it stops at the first question
 // not well done, by design, so it is never a set answered at random
 const PASSOS_PROVA = new Set(["prova", "final"]);
-const esRepas = (D, id) => !!(id && D.nodes[id] && PASSOS_REPAS.has(D.nodes[id].pas));
+// the warm-up (pas "escalfa", E5) is on top of the day's plan as a review is: leaving it leaves nothing, time never stops it
+const PASSOS_DE_MES = new Set([...PASSOS_REPAS, "escalfa"]);
+const esRepas = (D, id) => !!(id && D.nodes[id] && PASSOS_DE_MES.has(D.nodes[id].pas));
 
 /**
  * Who teaches the student, as Maryam says it: «el teu professor», «la teva professora», or both
@@ -810,7 +813,13 @@ export function retorn(D, R, model, res, ctx) {
     if (res.font === "alumne") m.convo.informat = true;
     else delete m.convo.informat;
   }
-  if (hit) return ves(D, centesimesDe(aplicaTot(m, efectesDe(hit, n, a, r, res, m), ctx), n, a, r, ctx), hit.to, ctx);
+  if (hit)
+    return ves(
+      D,
+      errorOpcionsDe(centesimesDe(aplicaTot(m, efectesDe(hit, n, a, r, res, m), ctx), n, a, r, ctx), n, a, ctx),
+      hit.to,
+      ctx
+    );
   return senseCoincidencia(D, m, id, ctx);
 }
 
@@ -821,6 +830,12 @@ const PASSOS_CENTESIMES = new Set(["practica", "seguent", "baixa", "comprova"]);
 function centesimesDe(m, n, a, r, ctx) {
   if (n.type !== "pla" || !PASSOS_CENTESIMES.has(n.pas) || !r.codes || !m.temporada || !ctx || !ctx.temes) return m;
   return centesimes(m, ctx.temes.get(m.temporada.tema), ctx.R, r.codes, a.nivell, ctx.day);
+}
+
+/** After multiple-choice questions (E8): the detour to a prerequisite, if one code came often enough this season. */
+function errorOpcionsDe(m, n, a, ctx) {
+  if (n.type !== "pla" || !a.opcions || !m.temporada || !ctx || !ctx.temes) return m;
+  return errorOpcions(m, ctx.temes.get(m.temporada.tema), ctx.R, a.nivell, ctx.day);
 }
 
 /**
@@ -845,7 +860,8 @@ function ajuntaPreguntes(D, m, id, recurs, res, ctx) {
   // A chapter's set answered at random (pedagogy step 5, aLAtzar): no evidence, not one of the day's sets; once Maryam
   // offers to do it again calmly (defaults.rapida, as «pocs»), then as «Ara no». Not a level test (pas prova, final).
   const n = D.nodes[id];
-  if (n.type === "pla" && !PASSOS_PROVA.has(n.pas) && recurs.returns && res.font !== "alumne" && D.defaults.rapida) {
+  // not multiple-choice questions (`opcions`): four options in view are answered in seconds by design
+  if (n.type === "pla" && !PASSOS_PROVA.has(n.pas) && recurs.returns && !recurs.opcions && res.font !== "alumne" && D.defaults.rapida) {
     if (aLAtzar(preguntes, res.durada)) {
       if (m.avui) m.avui.done[m.avui.done.length - 1].atzar = true;
       if (!repetida(m, id)) {
@@ -882,12 +898,16 @@ function efectesDe(hit, n, a, r, res, m) {
     // the spaced review (pas "repas"): 3 of 3 "ok" (the next interval), 2 of 3 "hold" (still
     // mastered, the same interval again), ≤ 1 "gap" (the level of the day again)
     const repas = r.score >= 1 - 1e-9 ? "ok" : r.score >= 2 / 3 - 1e-9 ? "hold" : "gap";
-    for (const s of a.skills) ev[s] = PASSOS_REPAS.has(n.pas) ? repas : r.score >= 0.8 ? "ok" : fluix;
+    // multiple-choice questions (`opcions`, E4): they confirm a level, never make it mastered nor take it away: all
+    // well done "hold", anything else "learn" (temporada.recursRepas: the level stays due, operacions comes next)
+    const opcions = a.opcions ? (r.score >= 1 - 1e-9 ? "hold" : "learn") : null;
+    for (const s of a.skills) ev[s] = opcions || (PASSOS_REPAS.has(n.pas) ? repas : r.score >= 0.8 ? "ok" : fluix);
     e = { ...(e || {}), ev };
     // the check of a level the test only assumed (audit E2), done badly: the start goes down below it, as «baixa»
     const t = m && m.temporada;
     if (
       PASSOS_REPAS.has(n.pas) &&
+      !opcions &&
       repas === "gap" &&
       t &&
       Number.isInteger(a.nivell) &&

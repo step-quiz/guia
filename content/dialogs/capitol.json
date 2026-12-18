@@ -111,29 +111,56 @@
       "options": [
         {
           "text": "15 minuts",
-          "to": "final",
+          "to": "escalfa",
           "effects": {
             "sessionMinutes": 15
           }
         },
         {
           "text": "30 minuts",
-          "to": "final",
+          "to": "escalfa",
           "effects": {
             "sessionMinutes": 30
           }
         },
         {
           "text": "45 minuts",
-          "to": "final",
+          "to": "escalfa",
           "effects": {
             "sessionMinutes": 45
           }
         }
       ]
     },
+    "escalfa": {
+      "type": "pla",
+      "valora": false,
+      "pas": "escalfa",
+      "text": "Per escalfar, dues preguntes ràpides d'una cosa que ja saps.",
+      "buit": "final",
+      "araNo": "final",
+      "results": [
+        {
+          "when": {
+            "font": "alumne"
+          },
+          "to": "final",
+          "sim": "No ha tornat: l'alumne diu com li ha anat"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "final",
+          "sim": "Preguntes fetes"
+        }
+      ]
+    },
     "final": {
       "type": "pla",
+      "valora": false,
       "pas": "final",
       "text": "Últim capítol de la temporada! Et poso {unesComPrimerDia}: endavant!",
       "simple": "Última sessió d'aquest tema! Et poso {unesComPrimerDia}: endavant!",

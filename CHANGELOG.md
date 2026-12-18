@@ -3,6 +3,28 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 87 (2026-12-18) — repas's multiple-choice questions in the chapters
+
+David's review «Encaix de repas» https://claude.ai/artifact/4UuDQ7hUNarmvcMvQZpMsU (decisions: `docs/REVISIO-PROPOSTES.md`).
+- **E2** (repas, behind `?guia=`): `preguntes.html?f=N&ids=…&n=K&guia=…`, one question a screen, the four options in
+  view, no hints, ONE attempt, the chosen option's diagnosis; back with each question's `id` and error tag (act
+  «preguntes»). It never touches repas's own record.
+- **E3** the exception to «two attempts», written in CLAUDE.md and checked by `tests/resources.js`.
+- **E4** a resource with `opcions: true` never makes a level mastered nor takes it away: all well done "hold", else
+  "learn".
+- **E6** a level's spaced reviews alternate: operacions, then 3 of its questions (`opcions.repas`), then operacions.
+  One wrong question leaves the level due: operacions at the next session.
+- **E5** the warm-up (`escalfa`, new step after «Quanta estona…»; new text → David's sentence review): 2 questions of a
+  mastered level that is not due, at most once every 7 days, never the season's first day, its last test, a day with a
+  review due or with the day's choice. No evidence: it never puts a review off. «Ara no» goes on to the plan.
+- **E10** one moment of questions a session (≤ 3).
+- **E8** `errorsOpcions` (Equacions, Sistemes): the same Maryam code in 2 questions of a season → the detour to its
+  prerequisite, as `centesimes`, once a code.
+- **E9** first draft of each level's questions (`opcions` in `content/temes.json`, 28 resources `repas.q.*`): to
+  David's review artifact.
+- **E11** the analyser shows the questions apart («Preguntes d'opcions»: right, errors, the day's sets after them or
+  not) and leaves them out of every other figure.
+
 ## Version 86 (2026-12-18) — percentages in David's order, the menu, «D'acord» on the right
 
 - **Percentages, David's order** (`content/temes.json`): 1 direct %, 2 increases (also +21 % VAT), 3 decreases, 4 chained,

@@ -48,3 +48,17 @@ Percentages in David's order and both methods for increases/decreases; fractions
 (operacions); «D'acord» on the right; the menu (rectangle «Començar de nou» first, sun/moon icons, golden 力 and
 «Maryam» buttons, «Sèries» off for new students); the clock saved on `pagehide`. See CHANGELOG version 86.
 Still asked by David, not done: an artifact on how repas questions (4 options, one attempt) could fit Maryam.
+
+## Review «Encaix de repas» (2026-12-18, https://claude.ai/artifact/4UuDQ7hUNarmvcMvQZpMsU)
+
+David's answers: yes to E1–E6 and E8–E11, no to E7 (no question of another topic at the end of a session).
+E3, his reason: one attempt because with four options a guess is right 25 % of the time (50 % with a second try
+among three is statistical noise). Done in version 87 (CHANGELOG). Design choices made while building it, for David:
+- the warm-up gives no evidence at all (E4 said «confirma … en un escalfament»): a weekly warm-up that renewed the
+  review's clock would keep putting off the operacions review, where the steps are seen;
+- no warm-up on a day with a review due or with the day's choice (one moment of questions, E10);
+- MCQ review: all well done = "hold" (the same interval again), anything else = "learn" (the level stays due, and the
+  alternation makes the next review operacions).
+Pending: E9, David's review of the draft list of questions per level; Percentatges has no `errorsOpcions` yet (no
+repas tag of its questions maps to a Maryam code); levels with fewer than 3 fitting questions have none (Equacions 3,
+Percentatges 6, Fraccions-suma 1, Fraccions-producte).

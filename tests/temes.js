@@ -19,8 +19,8 @@ const temes = llegeix("content", "temes.json").temes;
 // The fields of a topic and of a level, and nothing else: a field the engine does not read is a mistake (a typo, or a
 // rule nobody wrote). Optional ones are checked only when present.
 const CAMPS = new Set(["id", "titol", "exemple", "paraules", "cursos", "requereix", "nivells", "acompanya", "consolida", "prova",
-  "provaEscala", "repeteixDarrer", "centesimes", "prerequisits"]);
-const NIVELL = new Set(["n", "nom", "skills", "practica", "resolucio", "prerequisit", "repas", "pregunta", "calc"]);
+  "provaEscala", "repeteixDarrer", "centesimes", "errorsOpcions", "prerequisits"]);
+const NIVELL = new Set(["n", "nom", "skills", "practica", "resolucio", "prerequisit", "repas", "pregunta", "calc", "opcions"]);
 const CURSOS = new Set(["1eso", "2eso", "3eso", "4eso"]);
 const MARK = /\\(?![nbum])/; // the marks allowed in texts, as in the dialogs
 
@@ -96,6 +96,22 @@ function escala(t, rv) {
     }
     if ("pregunta" in l) text(`${on} pregunta`, l.pregunta);
     if ("calc" in l && !(R.get(l.calc) && R.get(l.calc).role === "calc")) fail(`${on} calc: ${l.calc} must be a calc worksheet (role calc)`);
+    // its multiple-choice questions of repas (E5, E6; David 2026-12-18): { repas: 3 of them, escalfa: 2 }, both
+    // reviews (not the day's sets), `opcions`, with the level's skills; only on a level that has its operacions review
+    // (the questions alternate with it, temporada.recursRepas)
+    if ("opcions" in l) {
+      const o = l.opcions || {};
+      if (!("repas" in l)) fail(`${on} opcions: only on a level with «repas» (they alternate with it)`);
+      if (Object.keys(o).sort().join() !== "escalfa,repas") fail(`${on} opcions: { repas, escalfa }`);
+      for (const [k, n, esc] of [["repas", 3, false], ["escalfa", 2, true]]) {
+        const r = recurs(`${on} opcions.${k}`, o[k], { repas: true });
+        if (!r) continue;
+        const u = new URL(r.url);
+        if (r.opcions !== true || !!r.escalfa !== esc || u.pathname !== "/preguntes.html" || u.searchParams.get("n") !== String(n))
+          fail(`${on} opcions.${k}: ${o[k]} must be repas/preguntes.html with n=${n}, \`opcions\`${esc ? " and `escalfa`" : ""}`);
+        if (JSON.stringify(r.skills) !== JSON.stringify(l.skills)) fail(`${on} opcions.${k}: the level's skills`);
+      }
+    }
   }
   return deNivell;
 }
@@ -144,8 +160,22 @@ function regles(t, { fail, text, recurs }, deNivell) {
     recurs("centesimes.recurs", c.recurs);
     text(`prerequisits.${c.recurs}`, t.prerequisits && t.prerequisits[c.recurs]);
   }
+  // the error detector of the questions (E8): { minim, prerequisits: { Maryam's code: a prerequisite } }
+  if ("errorsOpcions" in t) {
+    const e = t.errorsOpcions || {};
+    if (!(Number.isInteger(e.minim) && e.minim >= 2)) fail("errorsOpcions.minim: how many questions with the code start the detour (≥ 2)");
+    const ps = Object.entries(e.prerequisits || {});
+    if (!ps.length) fail("errorsOpcions.prerequisits: { code: resource }");
+    for (const [codi, id] of ps) {
+      if (!codis.has(codi)) fail(`errorsOpcions: unknown error code ${codi}`);
+      recurs(`errorsOpcions.${codi}`, id);
+      text(`prerequisits.${id}`, t.prerequisits && t.prerequisits[id]);
+    }
+    if (!(t.nivells || []).some((l) => l.opcions)) fail("errorsOpcions: no level has questions (`opcions`)");
+  }
   // the words of the prerequisites: only for activities the topic uses as one
-  const usats = new Set([...(t.nivells || []).map((l) => l.prerequisit), t.centesimes && t.centesimes.recurs].filter(Boolean));
+  const usats = new Set([...(t.nivells || []).map((l) => l.prerequisit), t.centesimes && t.centesimes.recurs,
+    ...Object.values((t.errorsOpcions && t.errorsOpcions.prerequisits) || {})].filter(Boolean));
   for (const k of Object.keys(t.prerequisits || {})) if (!usats.has(k)) fail(`prerequisits.${k}: no level uses it`);
 }
 

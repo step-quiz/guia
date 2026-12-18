@@ -394,7 +394,8 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.ok(!acts(v).some((r) => r.endsWith(".repas")), "6 dies: no");
   v = [];
   unDia(m, 15, respon(3), {}, dia("2027-02-11"), v);
-  assert.equal(acts(v).at(-1), "op.equacions.un-pas.repas", "7 dies: sí");
+  // (E6, David 2026-12-18: the reviews alternate, operacions then multiple-choice questions; tests/opcions.mjs)
+  assert.equal(acts(v).at(-1), "repas.q.equacions.1", "7 dies: sí, ara amb preguntes d'opcions");
   // B2: 2 of 3 holds (still mastered, the same interval again from today); C3: a second attempt does not count
   for (const [bones, segon] of [[2, 0], [3, 1]]) {
     v = [];

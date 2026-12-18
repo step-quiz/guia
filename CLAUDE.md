@@ -71,7 +71,11 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   they must behave exactly as before. Every activity Maryam opens hides «Codi», «Mira com es resol» and «Sessió 1 de
   1» (David, always: operacions `js/guia.js` + `css/shared.css`, its CLAUDE.md). And **always two attempts a question** (David, «SEMPRE», every topic now or to come): every operacions
   activity that returns has `maxintents=2` in `content/resources.json` (`tests/resources.js`), and operacions forces 2
-  with `?guia=` whatever the address says (`js/config.js` `INTENTS_GUIA`).
+  with `?guia=` whatever the address says (`js/config.js` `INTENTS_GUIA`). **The one exception** (David, 2026-12-18,
+  review «Encaix de repas» E3): repas's **multiple-choice questions** (`repas/preguntes.html`, resources with
+  `opcions: true`) have ONE attempt, since with four options a second try is a guess among three (25 % vs 50 % by
+  chance). They never make a level mastered nor take it away (only "hold"/"learn", `conversation.efectesDe`); the
+  tests are `tests/opcions.mjs` and `tests/resources.js`.
 - **Topics are only data** (David: 15–20 to come): a topic is its entry in `content/temes.json` (the schema is its
   `note`), its resources in `content/resources.json` (URLs checked in the sibling's code) and, if needed, new skills.
   Never a dialog edit, never a topic's name in a dialog. `tests/temes.js` checks the data, `tests/temes-temporada.mjs`

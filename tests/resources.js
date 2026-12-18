@@ -56,8 +56,22 @@ for (const r of R) {
   // «full<N>.<bloc>» of repas, as each sibling sends it (ARCHITECTURE §7)
   if (r.returns) {
     const u = new URL(r.url);
-    const esperat = r.app === "repas" ? `full${u.searchParams.get("full")}.${u.searchParams.get("bloc")}` : u.pathname.split("/").pop().replace(/\.html$/, "");
+    // repas/preguntes.html (E2): its questions one by one, act «preguntes»
+    const esperat = r.app === "repas" ? (u.pathname === "/preguntes.html" ? "preguntes" : `full${u.searchParams.get("full")}.${u.searchParams.get("bloc")}`) : u.pathname.split("/").pop().replace(/\.html$/, "");
     if (r.act !== esperat) fail(`act must be «${esperat}» (what the sibling sends for this address)`);
+    // multiple-choice questions (E2–E4, David 2026-12-18): ONE attempt each, the exception to «two attempts» (four
+    // options: a second try would be a guess among three); `opcions` makes the engine count them so (they never make a
+    // level mastered); n of the listed ids, all of one full
+    if ((u.pathname === "/preguntes.html") !== (r.opcions === true)) fail("«opcions» is repas/preguntes.html, and only it");
+    if (r.opcions) {
+      const ids = (u.searchParams.get("ids") || "").split(",");
+      const n = Number(u.searchParams.get("n"));
+      if (!/^([1-9]|1[0-2])$/.test(u.searchParams.get("f") || "")) fail("preguntes.html needs f=1–12 (the full)");
+      if (!(Number.isInteger(n) && n >= 1 && n <= 5 && ids.length >= n && ids.every((x) => /^[\w.-]{1,40}$/.test(x)) && new Set(ids).size === ids.length))
+        fail("preguntes.html needs n=1–5 and at least n different ids");
+      if (r.repas !== true) fail("multiple-choice questions are on top of the day's sets: `repas: true`");
+    }
+    if ("escalfa" in r && !(r.escalfa === true && r.opcions)) fail("«escalfa» is only for multiple-choice questions");
   } else if (r.tornada) { if (r.act !== "resolucio") fail("a resource that only brings the student back says act «resolucio» (the page it is)"); }
   else if ("act" in r) fail("a resource that does not return has no act");
 }
@@ -70,7 +84,7 @@ if (!(Number.isInteger(CAT.pausaConversa) && CAT.pausaConversa >= 1 && CAT.pausa
 // version 48).
 const perId = new Map(R.map((r) => [r.id, r]));
 for (const t of JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes) {
-  const usats = [t.prova, t.consolida && t.consolida.recurs, ...t.nivells.flatMap((l) => [l.practica, l.resolucio, l.prerequisit, l.repas])].filter(Boolean);
+  const usats = [t.prova, t.consolida && t.consolida.recurs, ...t.nivells.flatMap((l) => [l.practica, l.resolucio, l.prerequisit, l.repas, ...(l.opcions ? [l.opcions.repas, l.opcions.escalfa] : [])])].filter(Boolean);
   for (const l of t.nivells.filter((l) => l.repas)) {
     const r = perId.get(l.repas);
     if (!r || !r.returns || r.repas !== true) errors.push(`temes.json ${t.id} level ${l.n}: «repas» must be an activity that returns, with "repas": true`);

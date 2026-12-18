@@ -291,3 +291,20 @@ console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis eng
   assert.deepEqual(vocabulari(undefined), { nomPas: {}, nomErrada: {}, pasDe: {}, ordre: [] }, "sense dades, cap nom");
   assert.equal(vocabulari(passos).ordre[0], "PAS_DENOMINADOR", "l'ordre dels passos és el de les dades");
 }
+
+{
+  // E11 (David, 2026-12-18): the multiple-choice questions of repas apart from every other figure, and the day's
+  // operacions sets after them against the others
+  const pq = (encert, codis = []) => ({ encert, intents: 1, ajuda: false, errors: [], codis, bona: encert });
+  const op = (bones, n = 5) => ({ resource: "op.equacions.dos-passos", app: "operacions", act: "equacions", visible: 300, pauses: [], preguntes: Array.from({ length: n }, (_, k) => pq(k < bones)) });
+  const ms = { ...nouModel(), sessions: [
+    { day: "2027-02-08", done: [{ resource: "repas.q.equacions.1.escalfa", app: "repas", act: "preguntes", preguntes: [pq(true), pq(false, ["ENT_SIGNE_SUMA"])] }, op(5)] },
+    { day: "2027-02-09", done: [op(3), { resource: "repas.q.equacions.1", app: "repas", act: "preguntes", preguntes: [pq(true), pq(true), pq(false, ["ENT_SIGNE_SUMA"])] }] },
+  ] };
+  const io = informe(ms, { cal, R, errors, passos, skills, temes, avui: "2027-02-10" });
+  assert.deepEqual([io.opcions.preguntes, io.opcions.encert, io.opcions.escalfaments, io.opcions.repassos], [5, 60, 1, 1]);
+  assert.deepEqual(io.opcions.errors.map((e) => [e.codi, e.n]), [["ENT_SIGNE_SUMA", 2]]);
+  assert.deepEqual(io.opcions.tandes, { despres: { n: 5, bones: 100 }, sense: { n: 5, bones: 60 } });
+  assert.deepEqual([io.preguntes.total, io.preguntes.bones], [10, 80], "les altres xifres, sense les preguntes d'opcions");
+  assert.equal(informe({ ...ms, sessions: [{ day: "2027-02-09", done: [op(3)] }] }, { cal, R, errors, passos, skills, temes, avui: "2027-02-10" }).opcions, null);
+}

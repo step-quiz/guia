@@ -1202,6 +1202,496 @@
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
       "verified": "js/resolucio/activitats.js: fraccions, nivells 1–4 (1 same denominator, 2 a multiple, 3 different denominators, 4 product and division); nivell=4. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "repas.q.equacions.1",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=350a,350b,76a,76b,76e&n=3",
+      "skills": [
+        "alg.eq1.un-pas"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: equacions d'un pas · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.equacions.1.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=350a,350b,76a,76b,76e&n=2",
+      "skills": [
+        "alg.eq1.un-pas"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: equacions d'un pas · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.equacions.2",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=76c,76d,76f,77a,77b&n=3",
+      "skills": [
+        "alg.eq1.dos-passos"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: equacions de dos passos · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.equacions.2.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=76c,76d,76f,77a,77b&n=2",
+      "skills": [
+        "alg.eq1.dos-passos"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: equacions de dos passos · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.equacions.4",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=75a,75b,75c,75d,75e,75f&n=3",
+      "skills": [
+        "alg.eq1.parentesis"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: equacions amb parèntesis · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.equacions.4.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=75a,75b,75c,75d,75e,75f&n=2",
+      "skills": [
+        "alg.eq1.parentesis"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: equacions amb parèntesis · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.equacions.5",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=77c,77d,78a,78b,78c,78d&n=3",
+      "skills": [
+        "alg.eq1.denominadors"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: equacions amb denominadors · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.equacions.5.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=77c,77d,78a,78b,78c,78d&n=2",
+      "skills": [
+        "alg.eq1.denominadors"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: equacions amb denominadors · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.percentatges.1",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=6&ids=355a,355b,110&n=3",
+      "skills": [
+        "pct.calcul"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: tant per cent d'una quantitat · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.percentatges.1.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=6&ids=355a,355b,110&n=2",
+      "skills": [
+        "pct.calcul"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: tant per cent d'una quantitat · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.percentatges.2",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=6&ids=356a,275a,275c,276a,276c&n=3",
+      "skills": [
+        "pct.augments"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: augments percentuals · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.percentatges.2.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=6&ids=356a,275a,275c,276a,276c&n=2",
+      "skills": [
+        "pct.augments"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: augments percentuals · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.percentatges.3",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=6&ids=356b,275b,275d,276b,276d&n=3",
+      "skills": [
+        "pct.rebaixes"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: rebaixes · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.percentatges.3.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=6&ids=356b,275b,275d,276b,276d&n=2",
+      "skills": [
+        "pct.rebaixes"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: rebaixes · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.percentatges.4",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=6&ids=113,115,280a,280b&n=3",
+      "skills": [
+        "pct.encadenats"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: percentatges encadenats · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.percentatges.4.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=6&ids=113,115,280a,280b&n=2",
+      "skills": [
+        "pct.encadenats"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: percentatges encadenats · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.percentatges.5",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=6&ids=278a,278b,278c,278d,109&n=3",
+      "skills": [
+        "pct.part"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: trobar el tant per cent · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.percentatges.5.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=6&ids=278a,278b,278c,278d,109&n=2",
+      "skills": [
+        "pct.part"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: trobar el tant per cent · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.percentatges.7",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=6&ids=277a,277b,277c,111&n=3",
+      "skills": [
+        "pct.invers"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: el preu original · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.percentatges.7.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=6&ids=277a,277b,277c,111&n=2",
+      "skills": [
+        "pct.invers"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: el preu original · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.sistemes.1",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=85a,85c,85e,85g,86d&n=3",
+      "skills": [
+        "alg.sis.substitucio"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: sistemes d'equacions · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.sistemes.1.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=85a,85c,85e,85g,86d&n=2",
+      "skills": [
+        "alg.sis.substitucio"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: sistemes d'equacions · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.sistemes.2",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=85b,85f,85h,86b,86e&n=3",
+      "skills": [
+        "alg.sis.reduccio"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: sistemes d'equacions · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.sistemes.2.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=85b,85f,85h,86b,86e&n=2",
+      "skills": [
+        "alg.sis.reduccio"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: sistemes d'equacions · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.fraccions-suma.2",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=1&ids=22a,22b,22c,22d,22e,22f&n=3",
+      "skills": [
+        "fra.suma-multiple"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: sumes d'enters i fraccions · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.fraccions-suma.2.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=1&ids=22a,22b,22c,22d,22e,22f&n=2",
+      "skills": [
+        "fra.suma-multiple"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: sumes d'enters i fraccions · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.fraccions-suma.3",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=1&ids=23a,23b,23c,23d&n=3",
+      "skills": [
+        "fra.comu-denominador"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: sumes i restes de fraccions · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review."
+    },
+    {
+      "id": "repas.q.fraccions-suma.3.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=1&ids=23a,23b,23c,23d&n=2",
+      "skills": [
+        "fra.comu-denominador"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: sumes i restes de fraccions · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. The ids are the draft of E9 for this level, to David's review.",
+      "escalfa": true
     }
   ]
 }

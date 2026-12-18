@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=86";
-import { desplaca } from "../engine/dies.js?v=86";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=86";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=86";
-import { entre } from "../engine/dies.js?v=86";
-import { mateixAlumne } from "../engine/model.js?v=86";
+import { minutsSessio } from "../engine/temps.js?v=87";
+import { desplaca } from "../engine/dies.js?v=87";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=87";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=87";
+import { entre } from "../engine/dies.js?v=87";
+import { mateixAlumne } from "../engine/model.js?v=87";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -130,8 +130,10 @@ function regularitat(dies, cal, avui) {
   return { lectius, lectiusFets };
 }
 
-/** The questions, by activity and in order (with their progress), the totals, and the errors (with «superat»). */
-function preguntesIErrors(sessions, errors) {
+/** The questions, by activity and in order (with their progress), the totals, and the errors (with «superat»).
+ * Multiple-choice questions (`opcions` resources, E11) are left out: one attempt among four options is another
+ * measure (opcionsDe). */
+function preguntesIErrors(sessions, errors, R) {
   const perAct = new Map();
   const errs = new Map(); // codi → { n, darrera (index in its activity), act, total of that activity }
   let preguntes = 0,
@@ -148,6 +150,7 @@ function preguntesIErrors(sessions, errors) {
     }
   for (const s of sessions)
     for (const d of s.done || []) {
+      if (esOpcions(R, d)) continue;
       if (!Array.isArray(d.preguntes)) {
         semblaFet++;
         continue;
@@ -202,6 +205,63 @@ function preguntesIErrors(sessions, errors) {
     .sort((x, y) => y.n - x.n);
 
   return { activitats, errors_, preguntes, encerts, bones, ajudes, semblaFet };
+}
+
+const esOpcions = (R, d) => !!(R && R.get && d && d.resource && R.get(d.resource) && R.get(d.resource).opcions);
+
+/**
+ * The multiple-choice questions of repas (David's review «Encaix de repas», E11, for the pilot): how many, how many
+ * right (one attempt: 25 % by guessing), the errors their wrong options diagnose, and whether the day's set went
+ * better after them. → null when the student never had one, else
+ *   { preguntes, encert (%), escalfaments, repassos, errors: [{ codi, nom, n }],
+ *     tandes: { despres: { n, bones }, sense: { n, bones } } }
+ * `tandes`: the day's operacions sets (not a review, the level test, a worksheet of repas, at random) of the sessions
+ * where questions came before the first set (`despres`: a warm-up, or a review chosen at the start) and of the others
+ * (`sense`), % well done. A first look, not a proof: the two groups are not the same days nor the same levels.
+ */
+function opcionsDe(sessions, R, errors, prova) {
+  let preguntes = 0,
+    encerts = 0,
+    escalfaments = 0,
+    repassos = 0;
+  const errs = new Map();
+  const despres = [],
+    sense = [];
+  for (const s of sessions) {
+    const done = s.done || [];
+    let vistes = false,
+      abans = null; // were there questions before the day's first set
+    for (const d of done) {
+      if (esOpcions(R, d)) {
+        vistes = true;
+        if (R.get(d.resource).escalfa) escalfaments++;
+        else repassos++;
+        for (const p of d.preguntes || []) {
+          preguntes++;
+          if (p.encert) encerts++;
+          for (const c of p.codis || []) errs.set(c, (errs.get(c) || 0) + 1);
+        }
+        continue;
+      }
+      const r = R && R.get && R.get(d.resource);
+      const tanda = Array.isArray(d.preguntes) && d.preguntes.length && r && r.returns && !r.repas && r.app === "operacions" && !d.atzar && d.resource !== prova;
+      if (!tanda) continue;
+      if (abans === null) abans = vistes;
+      (abans ? despres : sense).push(...d.preguntes);
+    }
+  }
+  if (!preguntes) return null;
+  const resum = (xs) => ({ n: xs.length, bones: pct(xs.filter((p) => p.bona).length, xs.length) });
+  return {
+    preguntes,
+    encert: pct(encerts, preguntes),
+    escalfaments,
+    repassos,
+    errors: [...errs]
+      .map(([codi, n]) => ({ codi, nom: (errors && errors[codi] && errors[codi].nom) || codi, n }))
+      .sort((x, y) => y.n - x.n),
+    tandes: { despres: resum(despres), sense: resum(sense) },
+  };
 }
 
 /**
@@ -576,7 +636,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
   // Time: Maryam's page and every sibling activity, each with its scale
   const minutsDeSessio = sessions.map((s) => minutsSessio(s, R, pausaConversa));
 
-  const { activitats, errors_, preguntes, encerts, bones, ajudes, semblaFet } = preguntesIErrors(sessions, errors);
+  const { activitats, errors_, preguntes, encerts, bones, ajudes, semblaFet } = preguntesIErrors(sessions, errors, R);
   // audit E4: stuck (the last sessions with sets, none ≥ 80 %), and «tema acabat» (audit B1)
   const tema = (model.temporada && model.temporada.tema) || (model.acabat && model.acabat.tema);
   const escalaT = temes && tema && (temes.get ? temes.get(tema) : null);
@@ -632,6 +692,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
       dites: semblaFet,
     },
     activitats,
+    opcions: opcionsDe(sessions, R, errors, escalaT && escalaT.prova),
     errors: errors_,
     destreses,
     calibracio: model.calib && model.calib.total ? { encerta: model.calib.agree, de: model.calib.total } : null,

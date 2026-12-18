@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=86";
-import { descodificaRic } from "../io/codiric.js?v=86";
-import { nouModel } from "../engine/model.js?v=86";
+import { diaDe } from "../io/rellotge.js?v=87";
+import { descodificaRic } from "../io/codiric.js?v=87";
+import { nouModel } from "../engine/model.js?v=87";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -20,8 +20,8 @@ import {
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=86";
-import { esc } from "../voice/narrator.js?v=86";
+} from "./informe.js?v=87";
+import { esc } from "../voice/narrator.js?v=87";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -277,6 +277,21 @@ function araNo(i) {
   );
 }
 
+// E11 (David, 2026-12-18): the multiple-choice questions of repas, apart from every other figure
+function opcions(i) {
+  const o = i.opcions;
+  if (!o) return "";
+  const t = o.tandes;
+  const tanda = (x) => (x.n ? `<b>${num(x.bones, "%")}</b> ben fetes (${num(x.n)} preguntes)` : "—");
+  return (
+    `<div class="bloc ample"><h3>Preguntes d'opcions</h3>` +
+    `<p><b>${num(o.preguntes)}</b> preguntes · encertades ${num(o.encert, "%")} · ${num(o.escalfaments)} escalfaments · ${num(o.repassos)} repassos</p>` +
+    (o.errors.length ? `<p>Errors de l'opció triada: ${o.errors.map((e) => `${esc(e.nom)} <b>${num(e.n)}</b>`).join(" · ")}</p>` : "") +
+    `<p>Tandes d'operacions del dia, després de preguntes d'opcions: ${tanda(t.despres)} · sense: ${tanda(t.sense)}</p>` +
+    `<p class="mut">Un sol intent entre quatre opcions: a l'atzar se n'encerta una de cada quatre. No compten a les altres xifres de l'informe.</p></div>`
+  );
+}
+
 // D1: the equations' steps that fail, the equations of each level, and repas's hints (last two weeks)
 function onSEquivoca(i) {
   const o = i.onSEquivoca;
@@ -411,6 +426,7 @@ function fitxa(f, k) {
       : "") +
     `<div class="bloc ample"><h3>Per activitat</h3>${act}${araNo(i)}</div>` +
     onSEquivoca(i) +
+    opcions(i) +
     `<div class="bloc ample"><h3>Errors</h3>${errs}</div>` +
     `<div class="bloc ample"><h3>Destreses</h3>${dest}</div>` +
     `<div class="bloc ample"><h3>El seu codi</h3><p>${f.de > 1 ? `N'has enganxat ${num(f.de)}; aquest informe és el del més recent. ` : ""}Si l'alumne perd les dades del navegador, dona-li aquest codi i que l'enganxi a «Ja he parlat amb la Maryam en un altre ordinador».</p>` +

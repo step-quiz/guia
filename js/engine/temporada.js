@@ -49,6 +49,9 @@
  *   comprovat(model, pla, desvia, day)     → model   the prerequisite was checked: a detour starts if `desvia`
  *   baixat(model, pla, baixa)              → model   the level below was checked: the start is corrected if `baixa`
  *   centesimes(model, escala, R, codes, nivell, day) → model   a set with the topic's ÷100 code starts its detour
+ *   errorOpcions(model, escala, R, nivell, day) → model   the same code twice in multiple-choice questions: its detour
+ *   recursRepas(model, escala, rev, R)    → id      a review's resource: operacions or its questions, by turns
+ *   escalfament(model, escala, R, day)     → { nivell, recurs } | null   the warm-up's questions today
  *   repetit(model, escala, n0)             → n | 0   the level the season's first chapter repeats (repeteixDarrer)
  *   repasDe(skill)                         → { darrer, interval } | null   a mastered skill's spaced review
  *   repasPendent(model, escala, day)       → review | null   the level due for review today
@@ -64,12 +67,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=86";
-import { estat as estatDe } from "./mastery.js?v=86";
-import { entre } from "./dies.js?v=86";
+import { copia } from "./model.js?v=87";
+import { estat as estatDe } from "./mastery.js?v=87";
+import { entre } from "./dies.js?v=87";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=86";
-export { minutsSessio } from "./temps.js?v=86";
+export { cursEscolarDe } from "./dies.js?v=87";
+export { minutsSessio } from "./temps.js?v=87";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -428,9 +431,9 @@ export const MANTENIMENT = new Set(["mRepas", "mProblemes"]);
 export const DIES_PROBLEMES = 7;
 const PASSOS = {
   mRepas: ({ model, escala, pla, R }) => {
-    if (((model.avui && model.avui.done) || []).some((d) => R.get(d.resource) && R.get(d.resource).repas)) return null;
+    if (repasFetAvui(model, R)) return null;
     const r = repasPendent(model, escala, model.avui && model.avui.day);
-    return r ? pla(r.recurs, r.nivell, r.skills) : null;
+    return r ? plaRepas(model, escala, r, pla, R) : null;
   },
   mProblemes: ({ model, escala, pla }) => {
     const l = escala.nivells.find((x) => x.n === maxim(escala));
@@ -486,17 +489,26 @@ const PASSOS = {
   },
   repas: ({ model, t, escala, pla, R }) => {
     const dia = (model.avui && model.avui.day) || t.inici;
-    if (((model.avui && model.avui.done) || []).some((d) => R.get(d.resource) && R.get(d.resource).repas)) return null;
+    if (repasFetAvui(model, R)) return null;
     if (t.tria && t.tria.day === dia && t.tria.r === "nou") return null; // «Un pas nou»: no review today
     const r = repasPendent(model, escala, dia);
-    // `suposat`: the check of a level the level test only assumed (audit E2)
-    return r ? { ...pla(r.recurs, r.nivell, r.skills), ...(r.suposat ? { suposat: true } : {}) } : null;
+    // `suposat`: the check of a level the level test only assumed (audit E2): always operacions
+    if (!r) return null;
+    return r.suposat ? { ...pla(r.recurs, r.nivell, r.skills), suposat: true } : plaRepas(model, escala, r, pla, R);
   },
   // «Un repàs» at the day's choice: a review now, at the start, even if none is due yet
   repasAra: ({ model, t, escala, pla, R }) => {
-    if (((model.avui && model.avui.done) || []).some((d) => R.get(d.resource) && R.get(d.resource).repas)) return null;
+    if (repasFetAvui(model, R)) return null;
     const r = repasPendent(model, escala, (model.avui && model.avui.day) || t.inici, true);
-    return r ? pla(r.recurs, r.nivell, r.skills) : null;
+    return r ? plaRepas(model, escala, r, pla, R) : null;
+  },
+  // the warm-up (escalfament, E5): 2 multiple-choice questions of a mastered level before the day's plan, now and then
+  escalfa: (args) => {
+    const { model, t, escala, pla, R } = args;
+    // not before the season's last level test: that chapter is the test
+    if (PASSOS.final(args)) return null;
+    const e = escalfament(model, escala, R, (model.avui && model.avui.day) || t.inici);
+    return e ? { ...pla(e.recurs, e.nivell, []), escalfa: true } : null;
   },
   baixa: ({ model, t, escala, n, nivell, tanda, pla }) => {
     // the level stalls and the one below was only assumed from the start: check that one first
@@ -569,6 +581,7 @@ export function planifica(model, pas, escala, R) {
       resource: id,
       nivell: nv,
       skills: skills || r.skills,
+      ...(r.opcions ? { opcions: true } : {}),
       label: r.label || null, // the level test has none: its card says only «D'acord»
       minutes: r.minutes,
       returns: !!r.returns,
@@ -732,6 +745,118 @@ export function repasPendent(model, escala, day, totsElsDominats = false) {
     if (l.repas && l.skills.length && l.skills.every((s) => !((model.skills[s] && model.skills[s].ev) || []).length))
       return { nivell: l.n, recurs: l.repas, skills: l.skills, retard: -1, suposat: true };
   return null;
+}
+
+/**
+ * Multiple-choice questions of repas (David's review «Encaix de repas», 2026-12-18: E3–E6, E8, E10). A level may list
+ * `opcions` { repas, escalfa } in content/temes.json: two resources of repas/preguntes.html with `opcions: true`
+ * (3 and 2 of the level's questions, one attempt each, the four options in view). They never make a level mastered:
+ * all well done is "hold" (still mastered, the same interval again), anything else "learn" (no effect on mastery);
+ * never "ok", never "gap" (conversation.efectesDe). With four options a guess is right 25 % of the time.
+ *   · the spaced review alternates (E6): operacions, then the questions, then operacions… The first review after a
+ *     level is mastered is operacions; one wrong question leaves the level due, so the next review (operacions, by
+ *     the alternation) comes the next session.
+ *   · the warm-up (E5): 2 questions of a mastered level that is not due, before the day's plan; at most once every
+ *     DIES_ESCALFA days, never the season's first day. No evidence at all: recall practice only, so that it never
+ *     puts off a review (and with it the operacions sets where the steps are seen).
+ *   · at most one moment of questions a session (E10: ≤ OPCIONS_SESSIO): no warm-up on a day a review is due (the
+ *     review is that day's recall); a review is operacions when there were questions today already.
+ */
+export const DIES_ESCALFA = 7;
+export const OPCIONS_SESSIO = 3;
+
+/** A spaced review done today (the warm-up is no review: it never takes today's review away). */
+export function repasFetAvui(model, R) {
+  return ((model.avui && model.avui.done) || []).some((d) => {
+    const r = R.get(d.resource);
+    return r && r.repas && !r.escalfa;
+  });
+}
+
+/** The multiple-choice questions that came back today. */
+export function opcionsAvui(model, R) {
+  return ((model.avui && model.avui.done) || [])
+    .filter((d) => R.get(d.resource) && R.get(d.resource).opcions)
+    .reduce((k, d) => k + (Array.isArray(d.preguntes) ? d.preguntes.length : 0), 0);
+}
+
+/** Every activity done, the earlier sessions' and today's, oldest first. */
+const totsFets = (model) =>
+  (model.sessions || [])
+    .concat(model.avui ? [model.avui] : [])
+    .flatMap((s) => (s.done || []).map((d) => ({ ...d, day: s.day })));
+
+/** The resource of a level's review due (repasPendent's): operacions or its questions, by turns (E6, E10). */
+export function recursRepas(model, escala, rev, R) {
+  const l = escala.nivells.find((x) => x.n === rev.nivell);
+  const q = l && l.opcions && l.opcions.repas;
+  if (!q || !R.get(q) || opcionsAvui(model, R)) return rev.recurs;
+  const darrer = totsFets(model)
+    .filter((d) => (d.resource === rev.recurs || d.resource === q) && Array.isArray(d.preguntes) && !d.parcial)
+    .at(-1);
+  return darrer && darrer.resource === rev.recurs ? q : rev.recurs;
+}
+function plaRepas(model, escala, rev, pla, R) {
+  return pla(recursRepas(model, escala, rev, R), rev.nivell, rev.skills);
+}
+
+/** The warm-up's level today: { nivell, recurs } or null (E5). */
+export function escalfament(model, escala, R, day) {
+  const t = model.temporada;
+  if (!t || !escala || day === t.inici || opcionsAvui(model, R)) return null;
+  const escalfes = new Set(escala.nivells.map((l) => l.opcions && l.opcions.escalfa).filter(Boolean));
+  if (totsFets(model).some((d) => escalfes.has(d.resource) && d.day && dies(d.day, day) < DIES_ESCALFA)) return null;
+  // a review due today is the day's recall already (E10: one moment of questions at most): no warm-up
+  if (repasPendent(model, escala, day)) return null;
+  // nor on a day of the day's choice («Un repàs o un pas nou?»): the student chooses the recall then
+  if (triaToca(model, escala, R)) return null;
+  let millor = null;
+  for (const l of escala.nivells.filter((x) => x.n > nivellPartida(t))) {
+    const q = l.opcions && l.opcions.escalfa;
+    if (!q || !R.get(q) || !l.skills.length) continue;
+    const rs = l.skills.map((s) => repasDe(model.skills[s]));
+    if (rs.some((r) => r === null)) continue;
+    // none is due: the mastered level closest to its review (the most likely to have faded), the lowest one on a tie
+    const retard = Math.max(...rs.map((r) => dies(r.darrer, day) - r.interval));
+    if (!millor || retard > millor.retard) millor = { nivell: l.n, recurs: q, retard };
+  }
+  return millor && { nivell: millor.nivell, recurs: millor.recurs };
+}
+
+/**
+ * The error detector of the questions (E8; a topic's `errorsOpcions` { minim, prerequisits: { CODE: resource } }):
+ * the same Maryam code in at least `minim` multiple-choice questions this season starts the detour to its
+ * prerequisite at once, as `centesimes` does: once a code a season, never while another detour is under way, never
+ * when the prerequisite is mastered already. The model as it was if not.
+ */
+export function errorOpcions(model, escala, R, nivell, day) {
+  const t = model.temporada;
+  const c = escala && escala.errorsOpcions;
+  if (!t || !c || !R || desviacio(model)) return model;
+  const vistos = {};
+  for (const d of totsFets(model)) {
+    const r = R.get(d.resource);
+    if (!r || !r.opcions || !d.day || d.day < t.inici || !Array.isArray(d.preguntes)) continue;
+    for (const p of d.preguntes) for (const k of new Set(p.codis || [])) vistos[k] = (vistos[k] || 0) + 1;
+  }
+  const fets = t.errorsOpcions || [];
+  for (const [codi, recurs] of Object.entries(c.prerequisits || {})) {
+    const r = R.get(recurs);
+    if ((vistos[codi] || 0) < c.minim || fets.includes(codi) || !r) continue;
+    if (r.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered")) continue;
+    const m = copia(model);
+    m.temporada.errorsOpcions = [...fets, codi];
+    m.temporada.desviacio = {
+      nivell,
+      recurs,
+      skills: r.skills,
+      nom: (escala.prerequisits || {})[recurs] || "",
+      des: day,
+      codi,
+    };
+    return m;
+  }
+  return model;
 }
 
 /**

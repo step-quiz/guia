@@ -127,6 +127,10 @@ import("./capitols.mjs").catch((e) => {
   console.error("✗ capítols: " + (e && e.message));
   process.exit(1);
 });
+import("./opcions.mjs").catch((e) => {
+  console.error("✗ preguntes d'opcions: " + (e && e.message));
+  process.exit(1);
+});
 import("./acabat.mjs").catch((e) => {
   console.error("✗ tema acabat: " + (e && e.message));
   process.exit(1);
