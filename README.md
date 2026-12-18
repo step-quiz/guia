@@ -42,7 +42,7 @@ node tests/run-all.js
 
 Checks the skill graph (unique ids, at least two checks per skill, existing prerequisites, no cycles), the error
 catalog, the screen (texts, views, versions), the resource catalog `content/resources.json` (one host per site, existing skills), the topics'
-data (`tests/temes.js`) and a whole season of every topic (`tests/temes-temporada.mjs`), every conversation in
+data (`tests/temes.js`), that they fit together (`tests/coherencia.mjs`: the ladder against the skill graph, the worked examples, the review worksheets, the next step) and a whole season of every topic (`tests/temes-temporada.mjs`), every conversation in
 `content/dialogs/` (schema, every turn reachable, every path ends, skills and error
 codes exist, the conversation never leaves the prerequisites of its top skills) and the mock (its embedded copy of
 the conversation and its map are up to date) and the engine in `js/engine/` (pure; every path of the conversation

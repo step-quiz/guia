@@ -187,8 +187,10 @@ module.exports = (async () => {
     x = C.retorn(DC, R, C.obre(DC, R, x, "T"), tandaDe(5, 1), dia);
     assert.strictEqual(x.convo.node, "deixem");
     assert.strictEqual(C.tria(DC, x, 0, dia).dema, "les equacions on t'has encallat avui");
-    // 15 minuts: una sola tanda; el nivell ja vist: sense «Mira com es resol»
-    let q = comenca(be, 15);
+    // 15 minuts: una sola tanda; el nivell ja vist: sense «Mira com es resol» (since review «Coherència» R1 «vist» is
+    // the worked example seen this season, so the earlier session is closed first, as the end screen does)
+    const tancada = { ...be, sessions: [...be.sessions, { ...be.avui, fi: 1 }], avui: null };
+    let q = comenca(tancada, 15);
     assert.strictEqual(q.convo.node, "practica", "ja l'ha treballat: directament a practicar");
     q = C.retorn(DC, R, C.obre(DC, R, q, "T"), tandaDe(5, 5), dia);
     // (since page version 62 the end of the day checks a level the test only assumed: audit E2)

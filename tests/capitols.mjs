@@ -97,6 +97,9 @@ function temporada(inicial, { darrer = false, dominats = 0, fluix = false, desvi
   const nivell = eq.nivells.find((l) => l.n === T.nivellActual(m, eq));
   if ((fluix || desviat) && nivell)
     for (const s of nivell.skills) m.skills[s] = { st: "gap", hyp: null, self: null, ev: Array.from({ length: T.TANDES_FLUIXES }, (_, i) => ({ day: `2027-01-0${2 + i}`, r: "gap" })), errs: {} };
+  // a level that stalled was worked on: its «Mira com es resol» was seen (review «Coherència» R1: the rule is «seen»)
+  if ((fluix || desviat) && nivell && nivell.resolucio)
+    m.sessions.push({ day: "2027-01-11", done: [{ resource: nivell.resolucio, answer: "fet" }], temporada: m.temporada.n });
   if (desviat && nivell && nivell.prerequisit) {
     const r = R.get(nivell.prerequisit);
     m = T.comprovat(m, { nivell: nivell.n, resource: r.id, skills: r.skills, nom: eq.prerequisits[r.id] }, true, "2027-01-11");
@@ -394,8 +397,9 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.ok(!acts(v).some((r) => r.endsWith(".repas")), "6 dies: no");
   v = [];
   unDia(m, 15, respon(3), {}, dia("2027-02-11"), v);
-  // (E6, David 2026-12-18: the reviews alternate, operacions then multiple-choice questions; tests/opcions.mjs)
-  assert.equal(acts(v).at(-1), "repas.q.equacions.1", "7 dies: sí, ara amb preguntes d'opcions");
+  // (E6, David 2026-12-18: the reviews alternate, operacions then multiple-choice questions, tests/opcions.mjs; since
+  // the review «Coherència» P2 level 1 has none, since no repas question is of its form: operacions again)
+  assert.equal(acts(v).at(-1), "op.equacions.un-pas.repas", "7 dies: sí (el pas 1 no té preguntes d'opcions)");
   // B2: 2 of 3 holds (still mastered, the same interval again from today); C3: a second attempt does not count
   for (const [bones, segon] of [[2, 0], [3, 1]]) {
     v = [];

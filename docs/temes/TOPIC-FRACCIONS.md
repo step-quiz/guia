@@ -54,3 +54,10 @@ of Equacions level 5 (denominators).
 
 - Word problems with fractions (`fra.dun-nombre`, E6), when an activity with return exists.
 - Suggesting Fraccions from Equacions (F5): it needs the engine to offer a topic from another one.
+
+## Review «Coherència de les tres webs germanes» (2026-12-18, artifact https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip, version 95)
+
+- P2 (E9 again): Sumar i restar fraccions' levels 2 and 3 have no multiple-choice questions: repas's (`22a–f`,
+  `23a–d`) add integers, negatives and brackets, and operacions only adds or subtracts two positive fractions; a
+  level needs 3 questions of its set's form.
+- R1, S1, S2 (engine, every topic), as in TOPIC-SISTEMES.md.

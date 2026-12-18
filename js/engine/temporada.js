@@ -67,12 +67,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=94";
-import { estat as estatDe } from "./mastery.js?v=94";
-import { entre } from "./dies.js?v=94";
+import { copia } from "./model.js?v=95";
+import { estat as estatDe } from "./mastery.js?v=95";
+import { entre } from "./dies.js?v=95";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=94";
-export { minutsSessio } from "./temps.js?v=94";
+export { cursEscolarDe } from "./dies.js?v=95";
+export { minutsSessio } from "./temps.js?v=95";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -397,7 +397,7 @@ const darrera = (model, s) => {
 
 /**
  * The steps of a chapter (content/dialogs/capitol.json, nodes of type "pla"):
- *   resolucio  «Mira com es resol» of the level, only the first time the level is worked on
+ *   resolucio  «Mira com es resol» of the level, the first time the level is the level of the day (not seen yet)
  *   reveure    «Mira com es resol» of the level, again (after a set that went badly)
  *   practica   a set of the level
  *   seguent    a set of the next level (after a set that went well)
@@ -451,8 +451,9 @@ const PASSOS = {
   resolucio: ({ model, n, nivell, pla, repetit }) => {
     // the level repeated at the season's start (repeteixDarrer) was passed in the test: no «Mira com es resol»
     if (!nivell || !nivell.resolucio || repetit) return null;
-    if (fet(model, nivell.resolucio) || nivell.skills.some((s) => model.skills[s] && (model.skills[s].ev || []).length))
-      return null;
+    // shown the first time the level is the level of the day, even if «el pas següent» already tried it: the
+    // condition is «this worked example not seen this season», not «no evidence yet» (review «Coherència», R1)
+    if (fet(model, nivell.resolucio)) return null;
     return pla(nivell.resolucio, n, nivell.skills);
   },
   reveure: ({ n, nivell, pla }) => (nivell && nivell.resolucio ? pla(nivell.resolucio, n, nivell.skills) : null),
@@ -565,15 +566,40 @@ export function repetit(model, escala, n0) {
   return p;
 }
 
+/**
+ * A quiet day (David's decision, review «Coherència», S2): the student's latest answer to «Com t'ha anat?» was «Ho he
+ * trobat massa difícil», at most DIES_TRANQUIL days ago. Then a session keeps to two steps, the level of the day and
+ * the review at the end: no «el pas següent» (the new step comes the next day, with its worked example), no review
+ * worksheet, no calc worksheet and no warm-up. The analyser's «Es valora per sota» is the same answer with 80 % well done.
+ */
+export const DIES_TRANQUIL = 14;
+const TREU_TRANQUIL = new Set(["seguent", "consolida", "calc", "escalfa"]);
+export function diaTranquil(model) {
+  const dia = model.avui && model.avui.day;
+  const s = [...(model.sessions || [])].reverse().find((x) => x && x.feeling);
+  return !!(dia && s && s.day && s.feeling === "dificil" && dies(s.day, dia) <= DIES_TRANQUIL);
+}
+
 export function planifica(model, pas, escala, R) {
   const t = model.temporada;
   // the maintenance visits of «tema acabat» (audit B1) have no season
   if ((!t && !MANTENIMENT.has(pas)) || !escala || !R) return null;
   if (!Object.hasOwn(PASSOS, pas)) throw new Error(`temporada: pas desconegut ${pas}`);
+  if (TREU_TRANQUIL.has(pas) && diaTranquil(model)) return null;
   // a level that waits for the student's yes («Encara no» to its `pregunta`): the level below meanwhile
   const n0 = nivellActual(model, escala);
   const rep = t ? repetit(model, escala, n0) : 0;
-  const n = rep ? rep : t && enPausa(t, escala, n0) ? n0 - 1 : n0;
+  // the session's level of the day (conversation.ves keeps it at its first set): a set that has just mastered it does
+  // not move the next step or the second set one level further (review «Coherència», S1)
+  const dia = model.avui && Number.isInteger(model.avui.nivellDia) ? model.avui.nivellDia : null;
+  const n =
+    dia && (pas === "seguent" || pas === "practica")
+      ? dia
+      : rep
+        ? rep
+        : t && enPausa(t, escala, n0)
+          ? n0 - 1
+          : n0;
   const pla = (id, nv, skills) => {
     const r = R.get(id);
     if (!r) return null;

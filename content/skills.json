@@ -979,7 +979,7 @@
         "2eso-num-percentatges"
       ],
       "prereq": [
-        "pct.concepte",
+        "pct.centesimes",
         "fra.dun-nombre"
       ],
       "title": "Calcular percentatges",
@@ -1074,7 +1074,7 @@
         "3eso-num-enters"
       ],
       "prereq": [
-        "pot.enteres"
+        "nat.potencies"
       ],
       "title": "Propietats de les potències",
       "checks": [
@@ -2372,7 +2372,7 @@
         "2eso-num-percentatges"
       ],
       "prereq": [
-        "pct.concepte"
+        "pct.centesimes"
       ],
       "title": "Quin percentatge és una part",
       "checks": [
@@ -2395,7 +2395,7 @@
       ],
       "title": "El preu d'abans d'un augment o d'una rebaixa",
       "checks": [
-        "Trobar la quantitat inicial a partir de la final, dividint per l'índex de variació: 68 : 0,85 = 80.",
+        "Trobar la quantitat inicial a partir de la final, dividint pel factor multiplicador: 68 : 0,85 = 80.",
         "Trobar el preu sense IVA a partir del preu amb l'IVA inclòs: 242 : 1,21 = 200."
       ]
     },
@@ -2414,7 +2414,7 @@
       ],
       "title": "Percentatges encadenats",
       "checks": [
-        "Encadenar dos augments o rebaixes multiplicant els índexs: 1,20 · 0,90 = 1,08.",
+        "Encadenar dos augments o rebaixes multiplicant els factors multiplicadors: 1,20 · 0,90 = 1,08.",
         "Dir la variació total de dos canvis seguits, i saber que no és la suma dels percentatges: +20 % i després −10 % es resumeix com: +8 %."
       ]
     },
@@ -2427,12 +2427,12 @@
         "2eso-num-percentatges"
       ],
       "prereq": [
-        "pct.concepte"
+        "fra.decimal"
       ],
       "title": "El percentatge com a centèsimes",
       "checks": [
         "Escriure un percentatge com a decimal dividint per 100, també els d'una xifra: 4 % = 0,04.",
-        "Passar d'un augment o una rebaixa a l'índex."
+        "Passar d'un augment o una rebaixa al seu factor multiplicador."
       ]
     },
     {

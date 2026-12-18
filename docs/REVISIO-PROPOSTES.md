@@ -107,3 +107,23 @@ https://claude.ai/artifact/165a136VbJQLiFsvjPNfGU (slug `00b588da-57fa-43d5-b2eb
 (`prerequisits["op.fraccions.producte"]`); `r-<resource id, «.» → «-»>` (`content/resources.json` `label`);
 `sk-geo-pitagores-catet`, `sk-geo-pitagores-arrels` (`content/skills.json` `title`). A live check of the layer on a
 phone is pending.
+
+## Review «Coherència de les tres webs germanes» (2026-12-18, version 95)
+
+Artifact https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip (slug `92896633-cc7f-4335-9a11-8137b49b67a9`; db
+`respostes/<id>` = {decisio, comentari, quan} by David, `replica/<id>` = {text} by Claude). The question: do operacions,
+its «Mira com es resol» and repas teach in the same order and the same way? Finding: mostly the way Maryam chains them
+(100 simulated Percentatges seasons: 79 % of the new steps practised without their worked example, 38 % of the next
+steps skipping a level, 36 % of the sessions on 3 steps or more), plus the sites' own differences (methods, words,
+repas questions of other steps).
+
+David's answers: yes to O2, R1, R2, M1, M2, M3 («Factor multiplicador»), M4, P1, P2, P3, S1, S2, T1, T2; O1 «En parlem»:
+«No entenc per què fracció-percentatge és necessari per a calcular percentatges. En quant a decimal-percentatge,
+m'agradaria que fos sempre en el context de calcular un percentatge o una variació percentual, i no en abstracte».
+Then, in the chat: the abstract step out of the ladder; the ÷100 reinforcement in context; delivery in two blocks.
+
+**Block 1, done in version 95** (CHANGELOG v95): S1, R1, S2, O1 + O2, P1, P2, M3 (Maryam's texts), T1, T2; OPERACIONS ZIP
+for the level test's steps (`PASSOS` 1, 3, 4, 6).
+
+**Block 2, pending** (OPERACIONS then GUIA): R2, M1, M2, M4 (in context), P3, M3 in operacions' own texts. HANDOUT §1
+item 00 has the details.

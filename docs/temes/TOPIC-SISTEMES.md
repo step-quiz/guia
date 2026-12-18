@@ -56,3 +56,11 @@ level has a verified activity). Student texts reviewed by David, sentence by sen
 - A4 (check a pair; the graph and the special systems) when operacions has activities that return.
 - A systems-only problems block in `repas` (S4).
 - Equalisation stays out (E4).
+
+## Review «Coherència de les tres webs germanes» (2026-12-18, artifact https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip, version 95)
+
+- P2 (E9 again): level 1's multiple-choice questions are those repas solves by substitution (`85e, 85h, 86b, 86e`),
+  level 2's those it solves by reduction, multiplying an equation (`85c, 85g, 86d`): before they were swapped, and the
+  diagnoses of a substitution review spoke of adding the equations.
+- R1, S1, S2 (engine, every topic): the worked example the first day a level is the level of the day; the next step is
+  the level right after the set done; the quiet day after «Ho he trobat massa difícil».

@@ -3,6 +3,43 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 95 (2026-12-18) — the review «Coherència de les tres webs germanes», block 1
+
+David's review https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip (slug `92896633-cc7f-4335-9a11-8137b49b67a9`; db
+`respostes/<id>`, `replica/<id>`): 14 points yes, O1 «En parlem», then decided in the chat (record:
+`docs/REVISIO-PROPOSTES.md`). Block 1 (this version, and a small OPERACIONS ZIP first); block 2 (operacions + guia:
+R2, M1, M2, M4 in context, P3) is still to do.
+- **S1** the level of the day is fixed for the session (`avui.nivellDia`, `conversation.ves`; read by
+  `temporada.planifica` for `seguent` and `practica`): a set that masters the level no longer sends «el pas següent» two
+  levels up, nor «una altra tanda del teu pas» to another step (simulated: 20–38 % of the next steps skipped one).
+- **R1** «Mira com es resol» the first time a level is the level of the day unless already seen this season, even if
+  «el pas següent» tried it (the rule was «no evidence on its skills»).
+- **S2** a quiet day (`temporada.diaTranquil`, `DIES_TRANQUIL` = 14): after «Ho he trobat massa difícil», no `seguent`,
+  `consolida`, `calc` nor `escalfa`.
+- **O1 + O2** Percentatges in 7 steps: 1 calcular el %, 2 quin % és, 3 augments, 4 rebaixes, 5 preu d'abans,
+  6 encadenats, 7 problemes. The abstract step «passar d'una fracció a un decimal i a un percentatge» is out (David:
+  decimal ↔ % only inside a percentage or a variation); `op.fdp.b1`, `op.fdp.b2(.repas)` removed; step 2's prerequisite
+  is `op.pct.decimal`. The graph agrees (`pct.calcul` and `pct.part` need `pct.centesimes`, which needs `fra.decimal`;
+  also `pot.propietats` needs `nat.potencies`, not `pot.enteres`). Level test: `provaEscala` `[1, 3, 4, 6]` (operacions
+  `js/percentatges/prova-nivell.js` `PASSOS`, its ZIP first). A season of percentatges started before keeps its
+  `nivellInicial` number, which now names another step (no students yet).
+  `content/errors.json`: the tags of `fraccio-decimal-percentatge` are no longer mapped (no resource opens that page);
+  `FDP_DIBUIX` and `FDP_PERIODE` stay, with no source.
+- **P1** the review worksheet from step 5, the price before (`consolida.desDe` = 5 of the new ladder; its resource's
+  skills are now its blocks' own); the calc worksheet «un descompte» on step 4, the decreases.
+- **P2** E9 again, one rule: a level's multiple-choice questions have the form of its operacions set; fewer than 3 →
+  none. Equacions 1–2 and Fraccions-suma 2–3: none; Equacions 4 `75c–f`, 5 `76c, 76d, 77a, 77b`; Sistemes 1 (repas
+  solves them by substitution) `85e, 85h, 86b, 86e`, 2 (reduction, multiplying) `85c, 85g, 86d`; Percentatges: ids by
+  name (`repas.q.percentatges.calcul|part|augments|rebaixes|preu|encadenats`), the price before without 111, the
+  chained ones `114, 280b, 115`. `tests/opcions.mjs` tests the mechanism on fixture levels.
+- **M3** Maryam's words: «factor multiplicador», not «índex de variació» (`content/errors.json` names, `skills.json`
+  checks; operacions' own texts in block 2).
+- **T1** the simulator's percentage statements take `signe` and the level test's sign (`js/simulacio/enunciats.js`).
+- **T2** `tests/coherencia.mjs` (in `run-all`): the ladder against the graph, shared worked examples (the two of R2
+  listed until block 2), the review worksheet's levels, calc's level, the next step, the quiet day.
+- Tests updated for the new ladder and rules: `engine.js`, `capitols.mjs`, `opcions.mjs`, `percentatges.mjs`,
+  `canvi-tema.mjs`, `simulacio.mjs`. Mock rebuilt.
+
 ## Version 94 (2026-12-18) — «Començar de nou» in «Dades»
 
 David: «Començar de nou» looks again like «El meu codi» (`.enllac`), right after «Canviar de tema» in «Dades», on a 10 %

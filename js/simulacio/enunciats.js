@@ -215,13 +215,19 @@ export function enunciat(r, i, n, estat, U) {
         };
       }
       case "percentatges": {
+        // as the page does with guia=: the level test's sign of each step, a set's ?signe= (increases or decreases
+        // only) and only the final amount (review «Coherència», T1: the simulator showed decreases in the increases' sets)
         if (prova) {
-          const q = generaPreguntaPE(ProvaPE.tipusDe(i), ProvaPE.NIVELL);
+          const q = generaPreguntaPE(ProvaPE.tipusDe(i), ProvaPE.NIVELL, { signe: ProvaPE.signeDe(i), dosCamins: true });
           return { text: q.enunciat, mates: false, nivell: ProvaPE.pasDe(i) };
         }
         const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
         const tipus = tipusPE(param(r, "tipus") || "", nivell);
-        const q = generaPreguntaPE(tipus, nivell, { unaXifra: i === Math.min(1, n - 1) });
+        const q = generaPreguntaPE(tipus, nivell, {
+          unaXifra: i === Math.min(1, n - 1),
+          signe: Number(param(r, "signe")) || 0,
+          dosCamins: true,
+        });
         return { text: q.enunciat, mates: false };
       }
       case "sistemes-equacions": {

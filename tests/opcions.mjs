@@ -22,6 +22,25 @@ const DC = llegeix("content/dialogs/capitol.json");
 const RJ = llegeix("content/resources.json");
 const R = new Map(RJ.resources.map((r) => [r.id, r]));
 const temes = new Map(llegeix("content/temes.json").temes.map((t) => [t.id, t]));
+// Since the review «Coherència» (P2, 2026-12-18) Equacions' levels 1 and 2 have no multiple-choice questions (no repas
+// item has their form). The mechanism is tested on a copy of the ladder that gives them some: fixtures with the shape
+// of levels 4 and 5's resources.
+for (const [id, de] of [
+  ["repas.q.equacions.1", "repas.q.equacions.4"],
+  ["repas.q.equacions.1.escalfa", "repas.q.equacions.4.escalfa"],
+  ["repas.q.equacions.2", "repas.q.equacions.5"],
+  ["repas.q.equacions.2.escalfa", "repas.q.equacions.5.escalfa"],
+])
+  R.set(id, { ...R.get(de), id });
+{
+  const real = temes.get("equacions");
+  temes.set("equacions", {
+    ...real,
+    nivells: real.nivells.map((l) =>
+      l.n === 1 || l.n === 2 ? { ...l, opcions: { repas: `repas.q.equacions.${l.n}`, escalfa: `repas.q.equacions.${l.n}.escalfa` } } : l
+    ),
+  });
+}
 const eq = temes.get("equacions");
 const ctx = { day: "2027-02-15", ara: 1, temes, R, pausaConversa: RJ.pausaConversa };
 const dia = (d) => ({ ...ctx, day: d, ara: Date.parse(d) });
@@ -94,9 +113,14 @@ const un = (m) => m.skills["alg.eq1.un-pas"];
   v = [];
   m = unDia(m, respon(3), dia("2027-02-18"), v);
   assert.ok(acts(v).includes("op.equacions.dos-passos.repas"), "el nivell 2: el seu primer repàs, d'operacions");
-  v = [];
-  m = unDia(m, respon(3), dia("2027-02-19"), v);
-  assert.ok(acts(v).includes("op.equacions.un-pas.repas") && !acts(v).includes("repas.q.equacions.1"), `el tercer del nivell 1: operacions (${acts(v).join(", ")})`);
+  // the third review of level 1, whichever day it comes (one review a session: the most overdue first): operacions
+  let tercer = null;
+  for (let d = 19; d <= 28 && !tercer; d++) {
+    v = [];
+    m = unDia(m, respon(3), dia(`2027-02-${d}`), v);
+    tercer = acts(v).find((r) => r === "op.equacions.un-pas.repas" || r === "repas.q.equacions.1") || null;
+  }
+  assert.equal(tercer, "op.equacions.un-pas.repas", "el tercer del nivell 1: operacions");
   casos++;
 }
 

@@ -465,7 +465,7 @@ David's metaphor of a streaming series is the structure of the whole product:
   `tests/temes.js` checks every topic's data (every field known; resources of the right kind; each level ≥ 1 with skills
   of its own, since two levels sharing a skill would be mastered together; `repas` on every level but the last;
   `provaEscala` = the sibling's totaloperations; `requereix` without circles), and `tests/temes-temporada.mjs` lives a
-  whole season of each topic from its data. 4t uses the 3r ladders until step-quiz.net has 2nd-degree equations.
+  whole season of each topic from its data. `tests/coherencia.mjs` checks that the data fit together (review «Coherència», T2): no level depends in the skill graph on a later level, no «Mira com es resol» shared by two levels (but the pairs listed until operacions splits them), the review worksheet only reviews levels up to its `desDe`, a calc worksheet belongs to its level, and the engine's next step is the level right after the set just done. 4t uses the 3r ladders until step-quiz.net has 2nd-degree equations.
 - **Measuring progress** (B1–B5): the level test is a ladder (the topic's `perPas` questions a level, from low up,
   stops at the first level not passed) run inside the sibling site in one trip, with fresh but equivalent items (the seed). The starting
   level is never below what Maryam already knew (`nivellConegut`: the defence against a test done badly on purpose,
@@ -519,7 +519,7 @@ optional but `provaEscala`.
 - `provaEscala: { passos, perPas }`: its level test tests only those levels, `perPas` questions each
   (`nivellDeProva(preguntes, provaEscala)`, called by `conversation.ajuntaPreguntes` with the season's topic). A level
   left untested counts as passed once the next tested one passes; the first tested level not all well done stops it.
-  Equacions `[1–5]`, 3 each; Percentatges `[2, 3, 5, 6]` with `perPas` `[2, 2, 1, 1]` (a list: one count per step; David's decision of 2026-12-16, a single lucky or unlucky problem placed the student) (operacions' «Aquest no el sé» ends the
+  Equacions `[1–5]`, 3 each; Percentatges `[1, 3, 4, 6]` with `perPas` `[2, 2, 1, 1]` (a list: one count per step; David's decision of 2026-12-16, a single lucky or unlucky problem placed the student; the steps of the 7-step ladder of the review «Coherència», version 95: 1 calcular, 2 quin % és, 3 augments, 4 rebaixes, 5 preu d'abans, 6 encadenats, 7 problemes) (operacions' «Aquest no el sé» ends the
   test, so what came back is what was answered); Sistemes `[1, 2]`, 2 each; the fraction sums `[1, 2, 3]` and products
   `[1]`, 3 each. `nivellDeProva` without a scale tests every level from 1, `PER_NIVELL_PROVA` = 3 each (the contract
   vectors' rule, §7.5).
@@ -599,10 +599,18 @@ season is closed `no-acabada` and the next one starts, with its number: `{tempor
 `content/dialogs/capitol.json` (`conversation.triaDialeg`; the first day, chapter 0 and a new school year keep
 `primer-dia`): «Continuem…» → the minutes → the plan. The level of the day is `nivellActual` = the first one above the
 starting level and every mastered level (P1; mastered = 80 % on two days, §5.1): `nivellConegut(model, escala,
-nivellInicial)`, which takes the levels up to the start as known (they are never practised). A level never worked on
-starts with «Mira com es resol» (step-quiz.net `resolucio.html`, P3), then a set of the level; well done (80 %) → a set
-of the next level; badly → «Mira com es resol» again and a second set; badly again → the next session (P4). A further
-set depends on the minutes left (`temporada.quedenTandes`). Equacions' levels → activities (P6): 1
+nivellInicial)`, which takes the levels up to the start as known (they are never practised). **The level of the day
+is fixed for the session** by its first set or worked example of the ladder (`avui.nivellDia`, set by
+`conversation.ves`): a set that masters it moves neither «el pas següent» nor «una altra tanda del teu pas» one level
+further (review «Coherència», S1, version 95; before, the next step skipped a level in 20–38 % of the simulated cases).
+The first time a level is the level of the day it starts with «Mira com es resol» (step-quiz.net `resolucio.html`, P3)
+unless that worked example was already seen this season, **even if «el pas següent» tried the level before** (R1,
+version 95: the rule was «no evidence yet», and 79 % of the new steps of simulated Percentatges seasons were practised
+without ever seeing theirs); then a set of the level; well done (80 %) → a set of the next level; badly → «Mira com es
+resol» again and a second set; badly again → the next session (P4). A further set depends on the minutes left
+(`temporada.quedenTandes`). **A quiet day** (S2, `temporada.diaTranquil`): when the student's latest «Com t'ha anat?»
+was «Ho he trobat massa difícil», at most `DIES_TRANQUIL` = 14 days ago, the session keeps to the level of the day and
+the review at the end: no `seguent`, `consolida`, `calc` nor `escalfa`. Equacions' levels → activities (P6): 1
 `equacions.html?nivell=1&formes=un-pas`, 2 `&formes=dos-passos` (guia mode only), 3 `nivell=2`, 4 `nivell=3`, 5
 `nivell=4`, 6 repàs full 5 problemes; step-quiz.net's own mix of earlier levels is kept (P7, «barreja»). From level 5, in sessions of 30 minutes
 or more, once a season: the repàs full 5 worksheet (P8); below 80 % it is evidence `learn` on its skills, never

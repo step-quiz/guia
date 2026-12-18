@@ -42,11 +42,7 @@
           "practica": "op.equacions.un-pas",
           "resolucio": "op.resolucio.equacions1",
           "prerequisit": "op.enters",
-          "repas": "op.equacions.un-pas.repas",
-          "opcions": {
-            "repas": "repas.q.equacions.1",
-            "escalfa": "repas.q.equacions.1.escalfa"
-          }
+          "repas": "op.equacions.un-pas.repas"
         },
         {
           "n": 2,
@@ -57,11 +53,7 @@
           "practica": "op.equacions.dos-passos",
           "resolucio": "op.resolucio.equacions1",
           "prerequisit": "op.enters",
-          "repas": "op.equacions.dos-passos.repas",
-          "opcions": {
-            "repas": "repas.q.equacions.2",
-            "escalfa": "repas.q.equacions.2.escalfa"
-          }
+          "repas": "op.equacions.dos-passos.repas"
         },
         {
           "n": 3,
@@ -197,12 +189,27 @@
           "prerequisit": "op.pct.decimal",
           "repas": "op.pct.calcul2.repas",
           "opcions": {
-            "repas": "repas.q.percentatges.1",
-            "escalfa": "repas.q.percentatges.1.escalfa"
+            "repas": "repas.q.percentatges.calcul",
+            "escalfa": "repas.q.percentatges.calcul.escalfa"
           }
         },
         {
           "n": 2,
+          "nom": "trobar el tant per cent",
+          "skills": [
+            "pct.part"
+          ],
+          "practica": "op.pct.part",
+          "resolucio": "op.resolucio.pct4",
+          "prerequisit": "op.pct.decimal",
+          "repas": "op.pct.part.repas",
+          "opcions": {
+            "repas": "repas.q.percentatges.part",
+            "escalfa": "repas.q.percentatges.part.escalfa"
+          }
+        },
+        {
+          "n": 3,
           "nom": "calcular augments percentuals (també l'IVA)",
           "skills": [
             "pct.augments"
@@ -211,14 +218,13 @@
           "resolucio": "op.resolucio.pct2",
           "prerequisit": "op.pct.decimal",
           "repas": "op.pct.augment.repas",
-          "calc": "calc.pct.fotos",
           "opcions": {
-            "repas": "repas.q.percentatges.2",
-            "escalfa": "repas.q.percentatges.2.escalfa"
+            "repas": "repas.q.percentatges.augments",
+            "escalfa": "repas.q.percentatges.augments.escalfa"
           }
         },
         {
-          "n": 3,
+          "n": 4,
           "nom": "calcular rebaixes i disminucions percentuals",
           "skills": [
             "pct.rebaixes"
@@ -227,54 +233,14 @@
           "resolucio": "op.resolucio.pct2",
           "prerequisit": "op.pct.decimal",
           "repas": "op.pct.rebaixa.repas",
+          "calc": "calc.pct.fotos",
           "opcions": {
-            "repas": "repas.q.percentatges.3",
-            "escalfa": "repas.q.percentatges.3.escalfa"
-          }
-        },
-        {
-          "n": 4,
-          "nom": "encadenar percentatges",
-          "skills": [
-            "pct.encadenats"
-          ],
-          "practica": "op.pct.encadenats",
-          "resolucio": "op.resolucio.pct5",
-          "prerequisit": "op.pct.decimal",
-          "repas": "op.pct.encadenats.repas",
-          "calc": "calc.pct.abric",
-          "opcions": {
-            "repas": "repas.q.percentatges.4",
-            "escalfa": "repas.q.percentatges.4.escalfa"
+            "repas": "repas.q.percentatges.rebaixes",
+            "escalfa": "repas.q.percentatges.rebaixes.escalfa"
           }
         },
         {
           "n": 5,
-          "nom": "trobar el tant per cent",
-          "skills": [
-            "pct.part"
-          ],
-          "practica": "op.pct.part",
-          "resolucio": "op.resolucio.pct4",
-          "prerequisit": "op.fdp.b1",
-          "repas": "op.pct.part.repas",
-          "opcions": {
-            "repas": "repas.q.percentatges.5",
-            "escalfa": "repas.q.percentatges.5.escalfa"
-          }
-        },
-        {
-          "n": 6,
-          "nom": "passar d'una fracció a un decimal i a un percentatge",
-          "skills": [
-            "pct.concepte"
-          ],
-          "practica": "op.fdp.b2",
-          "prerequisit": "op.pct.decimal",
-          "repas": "op.fdp.b2.repas"
-        },
-        {
-          "n": 7,
           "nom": "trobar el preu original (abans d'un augment o d'un descompte)",
           "skills": [
             "pct.invers"
@@ -285,12 +251,28 @@
           "repas": "op.pct.preu.repas",
           "calc": "calc.pct.iva",
           "opcions": {
-            "repas": "repas.q.percentatges.7",
-            "escalfa": "repas.q.percentatges.7.escalfa"
+            "repas": "repas.q.percentatges.preu",
+            "escalfa": "repas.q.percentatges.preu.escalfa"
           }
         },
         {
-          "n": 8,
+          "n": 6,
+          "nom": "encadenar percentatges",
+          "skills": [
+            "pct.encadenats"
+          ],
+          "practica": "op.pct.encadenats",
+          "resolucio": "op.resolucio.pct5",
+          "prerequisit": "op.pct.decimal",
+          "repas": "op.pct.encadenats.repas",
+          "calc": "calc.pct.abric",
+          "opcions": {
+            "repas": "repas.q.percentatges.encadenats",
+            "escalfa": "repas.q.percentatges.encadenats.escalfa"
+          }
+        },
+        {
+          "n": 7,
           "nom": "problemes de percentatges de la vida quotidiana",
           "skills": [
             "pct.iva-interes"
@@ -308,9 +290,9 @@
       "provaEscala": {
         "passos": [
           1,
-          2,
           3,
-          4
+          4,
+          6
         ],
         "perPas": [
           2,
@@ -327,7 +309,6 @@
       },
       "prerequisits": {
         "op.pct.decimal": "com es passa un percentatge a decimal",
-        "op.fdp.b1": "com es passa una fracció a percentatge",
         "op.equacions.un-pas": "les equacions d'un pas"
       }
     },
@@ -481,11 +462,7 @@
           ],
           "practica": "op.fraccions.suma2",
           "resolucio": "op.resolucio.fraccions2",
-          "repas": "op.fraccions.suma2.repas",
-          "opcions": {
-            "repas": "repas.q.fraccions-suma.2",
-            "escalfa": "repas.q.fraccions-suma.2.escalfa"
-          }
+          "repas": "op.fraccions.suma2.repas"
         },
         {
           "n": 3,
@@ -496,11 +473,7 @@
           "practica": "op.fraccions.suma3",
           "resolucio": "op.resolucio.fraccions3",
           "prerequisit": "op.mcd-mcm",
-          "repas": "op.fraccions.suma3.repas",
-          "opcions": {
-            "repas": "repas.q.fraccions-suma.3",
-            "escalfa": "repas.q.fraccions-suma.3.escalfa"
-          }
+          "repas": "op.fraccions.suma3.repas"
         }
       ],
       "prova": "op.fraccions.suma.prova",

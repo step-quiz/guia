@@ -6,8 +6,14 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 94 (2026-12-18)
+## 0. State — page version 95 (2026-12-18)
 
+- **Version 95 (2026-12-18):** the review «Coherència de les tres webs germanes» (artifact
+  https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip; record `docs/REVISIO-PROPOSTES.md`), block 1: the level of the day
+  fixed for the session (S1), «Mira com es resol» the first day a level is the level of the day (R1), the quiet day (S2),
+  Percentatges in 7 steps (O1–O2, the abstract fraction step out), the leftovers of version 86 (P1), E9 redone with one
+  rule (P2), «factor multiplicador» (M3), the simulator's signs (T1), `tests/coherencia.mjs` (T2). Two ZIPs:
+  OPERACIONS (the level test's new steps) first, then GUIA. **Block 2 is open** (§1).
 - **Version 93 (2026-12-18):** the activity opens in a layer over Maryam's page (P2; ARCHITECTURE §7.1, `CAPA` in
   `js/app.js`), and two new topics, **Potències** and **Teorema de Pitàgores** (`docs/temes/TOPIC-POTENCIES.md`,
   `TOPIC-PITAGORES.md`), whose level tests are operacions' new generic module `js/prova-nivell.js` (T3). Delivered as
@@ -44,6 +50,14 @@ is ground truth: where a document disagrees with it, fix the document.
 
 ## 1. Open — to do with David (propose first; he decides)
 
+00. **Block 2 of the review «Coherència»** (approved by David, not built; details in the artifact and
+   `docs/REVISIO-PROPOSTES.md`): an OPERACIONS ZIP then a GUIA ZIP. R2: one worked example per step (percentatges
+   `&signe=`, the step-1 board with the set's numbers, equacions `&formes=`; guia: one resource per step, Potències step 1
+   the three property boards; then empty `PENDENTS_R2` in `tests/coherencia.mjs`). M1: the decimal is the reference
+   method (post-it, the board's order, repas questions). M2: the factor is the method from step 3 (at least one question
+   of each increases/decreases set asks «Per quant es multiplica?»; the instruction matches). M4: the ÷100 reinforcement
+   in context (David: «sempre en el context de calcular un percentatge o una variació percentual»). P3: VAT statements
+   (increases, and «IVA inclòs» for the price before) and step 7's notice of new content. M3 in operacions' texts.
 0. **Version 93's new texts**: reviewed by David the same day (artifact «Mates-PRO · Textos de Potències i
    Pitàgores», https://claude.ai/artifact/165a136VbJQLiFsvjPNfGU): all approved but Pitàgores' post-it, now
    «a² = b² + c²». Still to do: check on a phone, live, that the layer works with the real siblings (no

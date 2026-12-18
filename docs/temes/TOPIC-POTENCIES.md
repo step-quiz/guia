@@ -35,3 +35,11 @@ asked with the poll dialog).
 Artifact «Mates-PRO · Textos de Potències i Pitàgores», https://claude.ai/artifact/165a136VbJQLiFsvjPNfGU: every text
 approved as Claude wrote it (`titol`, `exemple` «2³ · 2⁵», every `paraules` entry, the five level `nom`s, the
 `prerequisits` words, the resources' `label`s).
+
+## Review «Coherència de les tres webs germanes» (2026-12-18, artifact https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip, version 95)
+
+- T2: the skill graph said `pot.propietats` (level 1) needs `pot.enteres` (level 2); it needs `nat.potencies`
+  (repte 1 uses positive bases). `tests/coherencia.mjs` checks every ladder against the graph.
+- R2 (block 2, pending): level 1 practises product, quotient and power of a power, and shows only the product's board;
+  it will show the three boards of the properties.
+- R1, S1, S2 (engine, every topic), as in TOPIC-SISTEMES.md.

@@ -298,8 +298,8 @@ console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis eng
   const pq = (encert, codis = []) => ({ encert, intents: 1, ajuda: false, errors: [], codis, bona: encert });
   const op = (bones, n = 5) => ({ resource: "op.equacions.dos-passos", app: "operacions", act: "equacions", visible: 300, pauses: [], preguntes: Array.from({ length: n }, (_, k) => pq(k < bones)) });
   const ms = { ...nouModel(), sessions: [
-    { day: "2027-02-08", done: [{ resource: "repas.q.equacions.1.escalfa", app: "repas", act: "preguntes", preguntes: [pq(true), pq(false, ["ENT_SIGNE_SUMA"])] }, op(5)] },
-    { day: "2027-02-09", done: [op(3), { resource: "repas.q.equacions.1", app: "repas", act: "preguntes", preguntes: [pq(true), pq(true), pq(false, ["ENT_SIGNE_SUMA"])] }] },
+    { day: "2027-02-08", done: [{ resource: "repas.q.equacions.4.escalfa", app: "repas", act: "preguntes", preguntes: [pq(true), pq(false, ["ENT_SIGNE_SUMA"])] }, op(5)] },
+    { day: "2027-02-09", done: [op(3), { resource: "repas.q.equacions.4", app: "repas", act: "preguntes", preguntes: [pq(true), pq(true), pq(false, ["ENT_SIGNE_SUMA"])] }] },
   ] };
   const io = informe(ms, { cal, R, errors, passos, skills, temes, avui: "2027-02-10" });
   assert.deepEqual([io.opcions.preguntes, io.opcions.encert, io.opcions.escalfaments, io.opcions.repassos], [5, 60, 1, 1]);
@@ -314,7 +314,7 @@ console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis eng
   const { resumSessio } = await import("../js/io/codiric.js");
   const pq = (encert, codis = []) => ({ encert, intents: 1, ajuda: false, errors: [], codis, bona: encert });
   const op = (bones, res = "op.equacions.dos-passos") => ({ resource: res, app: "operacions", act: "equacions", preguntes: Array.from({ length: 5 }, (_, k) => pq(k < bones)) });
-  const s1 = resumSessio({ day: "2027-02-08", done: [{ resource: "repas.q.equacions.1.escalfa", app: "repas", act: "preguntes", preguntes: [pq(true), pq(false, ["ENT_SIGNE_SUMA"])] }, op(5), op(1, "op.equacions.un-pas.repas")] });
+  const s1 = resumSessio({ day: "2027-02-08", done: [{ resource: "repas.q.equacions.4.escalfa", app: "repas", act: "preguntes", preguntes: [pq(true), pq(false, ["ENT_SIGNE_SUMA"])] }, op(5), op(1, "op.equacions.un-pas.repas")] });
   assert.deepEqual([s1.preguntes, s1.bones, s1.opcions, s1.opcionsBe, s1.opcionsEscalfa, s1.opcionsRepas, s1.opcionsAbans, s1.op, s1.opcionsCodis],
     [10, 6, 2, 1, 1, 0, true, [5, 5], { ENT_SIGNE_SUMA: 1 }], "un rep\u00e0s d'operacions no \u00e9s una tanda del dia");
   const s2 = resumSessio({ day: "2027-02-09", done: [op(3)] });

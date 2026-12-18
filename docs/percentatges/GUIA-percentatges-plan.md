@@ -10,6 +10,16 @@ its own skill `pct.centesimes` (with `pct.concepte` it would end at once for a s
 step holds for the whole of chapter 1's day. The code is ground truth: where this plan and the code disagree, re-check
 the code and tell David.
 
+**The ladder since page version 95 (David, review «Coherència de les tres webs germanes», 2026-12-18, artifact
+https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip; it overrides §1–§2 below and version 86's order):** 1 calcular el %
+(`op.pct.calcul2`), 2 quin % és (`op.pct.part`, prerequisite `op.pct.decimal`), 3 augments (`op.pct.augment`), 4 rebaixes
+(`op.pct.rebaixa`, calc «un descompte»), 5 preu d'abans (`op.pct.preu`, calc «IVA inclòs»), 6 encadenats
+(`op.pct.encadenats`, calc «dues rebaixes»), 7 problemes (repas Full 6 aplicacions, with the student's yes). The abstract
+step «fracció ↔ decimal ↔ %» is out (David: «decimal-percentatge … sempre en el context de calcular un percentatge o una
+variació percentual, i no en abstracte»). Level test: steps 1, 3, 4, 6 (2, 2, 1, 1 problems). The review worksheet from
+step 5. Words: «factor multiplicador». Pending (block 2): the worked examples per step, the decimal as the reference
+method, the factor asked in steps 3–4, the ÷100 reinforcement in context, VAT in the statements.
+
 **David's decisions of 2026-12-14, evening (after his own page version 61 landed on `main`: the audit «Maryam i els
 cinc Aran», `docs/FASE2-GENER.md`).** They override the rest of this file where they disagree.
 - The block A commit on branch `claude/vigilant-maxwell-mwc0e2` (a3c8d52, numbered 61) was built on version 60 and is

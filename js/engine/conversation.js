@@ -42,8 +42,8 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=94";
-import { entre } from "./dies.js?v=94";
+import { aplica, copia, skill } from "./model.js?v=95";
+import { entre } from "./dies.js?v=95";
 import {
   aLAtzar,
   jaSap,
@@ -80,7 +80,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=94";
+} from "./temporada.js?v=95";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -383,6 +383,10 @@ function ves(D, model, to, ctx, fix) {
     const p = k === 0 && fix ? copia(fix) : planifica(m, D.nodes[to].pas, escala, ctx && ctx.R);
     if (p) {
       m.convo.pla = p;
+      // the level of the day is fixed by the session's first set (or worked example) of the ladder: a set that masters
+      // it must not move «el pas següent» nor «una altra tanda del teu pas» one level further (review «Coherència», S1)
+      if (m.avui && !Number.isInteger(m.avui.nivellDia) && ["practica", "resolucio"].includes(D.nodes[to].pas) && p.nivell > 0)
+        m.avui.nivellDia = p.nivell;
       break;
     }
     const n = D.nodes[to];

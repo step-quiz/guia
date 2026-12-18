@@ -45,7 +45,7 @@ let ok = 0;
   const eq = K.temes.get("equacions");
   for (const n of [1, 2, 3, 4, 5, 6]) assert.strictEqual(posicio(eq, n), n);
   const pct = K.temes.get("percentatges");
-  assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 7, 8].map((n) => Math.round(posicio(pct, n) * 10) / 10), [1, 1.7, 2.3, 3, 3.7, 4.3, 5, 6]);
+  assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 7].map((n) => Math.round(posicio(pct, n) * 10) / 10), [1, 1.8, 2.6, 3.4, 4.2, 5, 6]);
   assert.strictEqual(posicio(K.temes.get("sistemes"), 3), 6, "els problemes de sistemes, L6");
   const P = PERSONES["Aran-2"];
   assert.strictEqual(perfil(P, "equacions:3", K.temes).p0, P.p0.L3);
