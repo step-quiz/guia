@@ -3,6 +3,19 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 90 (2026-12-18) — the pilot's simplifications, the golden window, the teacher's tools checked
+
+- **Pilot (David)**: «Sèries» commented out in index.html (and its label line in js/app.js); every student sees the
+  plain words (`PILOT_SIMPLE` in js/app.js, also for a code saved with «Sèries» on). The choice of 6/9/12 sessions is
+  commented out in index.html: a plan of 6 (the default). The actions `series` and `sessions` stay, never called.
+- **The golden buttons** open a modal `<dialog id="premi-finestra">` in the middle (about a quarter of the screen),
+  black and gold in the look of the avatar, no animation; × or a click outside closes it; the page behind at 15 %
+  (`::backdrop` rgba(0,0,0,.85)). Escape closes only the window.
+- **E11 in closed seasons**: `codiric.resumSessio` keeps the multiple-choice questions apart (`opcions`, `opcionsBe`,
+  `opcionsCodis`, `opcionsEscalfa`, `opcionsRepas`, `opcionsAbans`, `op`); the analyser reads them.
+- **The simulator** answers repas's multiple-choice questions (one attempt, a guess 1 in 4, an error tag when wrong).
+- New browser test `tests/navegador/eines.py`: simulador.html (5 topics, whole seasons) → its codes → analitzador.html.
+
 ## Version 89 (2026-12-18) — the review «Coherència de la conversa»
 
 David's review https://claude.ai/artifact/Cz2yCUg6A6kqc3bmqWHUxB (all yes; F1 20 %, C7 with his changes).

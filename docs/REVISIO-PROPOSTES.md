@@ -62,3 +62,17 @@ among three is statistical noise). Done in version 87 (CHANGELOG). Design choice
 Pending: E9, David's review of the draft list of questions per level; Percentatges has no `errorsOpcions` yet (no
 repas tag of its questions maps to a Maryam code); levels with fewer than 3 fitting questions have none (Equacions 3,
 Percentatges 6, Fraccions-suma 1, Fraccions-producte).
+
+## Handoff (2026-12-18, session paused for tokens) — state for a cold start
+
+- Remote `main` = version 88 (David uploaded). Version 89 ZIP delivered (review «Coherència de la conversa»,
+  https://claude.ai/artifact/Cz2yCUg6A6kqc3bmqWHUxB, replies written). Version 90 is in the working tree, NOT yet
+  delivered: pilot (no Sèries, plan of 6), golden window, E11 in closed seasons, simulator MCQ, tests/navegador/eines.py.
+- To finish v90: run `node tests/run-all.js` and `python3 tests/navegador/{escenaris,capitols,menu,eines}.py` (server:
+  `python3 tests/navegador/servidor.py . 8765`), then ZIP the changed files (root = repo root) as GUIA-v90.zip.
+- Answer David: analitzador.html and simulador.html work after v90 (checked by eines.py: 5 topics simulated, codes
+  read, «Preguntes d'opcions» shown); the simulator did not know the multiple-choice questions until v90.
+- Pending: E9 review artifact (https://claude.ai/artifact/ThxE7CWVcpy3dQzPZvw2p5); texts to David's sentence review:
+  triaUna, noTanca, the warm-up line, premiKanjiText, premiMaryamText, the percentages level-8 question, ackXifra;
+  first review's pending items (P2, D1–D4, T3–T5, F2, X5, X6, A1, A4, doc edits R1–R3).
+- repas: `preguntes.html` delivered (REPAS-preguntes.zip).

@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=89";
-import { desplaca } from "../engine/dies.js?v=89";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=89";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=89";
-import { entre } from "../engine/dies.js?v=89";
-import { mateixAlumne } from "../engine/model.js?v=89";
+import { minutsSessio } from "../engine/temps.js?v=90";
+import { desplaca } from "../engine/dies.js?v=90";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=90";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=90";
+import { entre } from "../engine/dies.js?v=90";
+import { mateixAlumne } from "../engine/model.js?v=90";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -227,7 +227,21 @@ function opcionsDe(sessions, R, errors, prova) {
   const errs = new Map();
   const despres = [],
     sense = [];
+  const resDespres = [],
+    resSense = []; // [questions, well done] of closed seasons' sessions
   for (const s of sessions) {
+    if (s.resum) {
+      // a closed season's session in short (codiric.resumSessio): its own figures for these questions
+      if (s.opcions) {
+        preguntes += s.opcions;
+        encerts += s.opcionsBe || 0;
+        escalfaments += s.opcionsEscalfa || 0;
+        repassos += s.opcionsRepas || 0;
+        for (const [c, n] of Object.entries(s.opcionsCodis || {})) errs.set(c, (errs.get(c) || 0) + n);
+      }
+      if (s.op) (s.opcionsAbans ? resDespres : resSense).push(s.op);
+      continue;
+    }
     const done = s.done || [];
     let vistes = false,
       abans = null; // were there questions before the day's first set
@@ -251,7 +265,10 @@ function opcionsDe(sessions, R, errors, prova) {
     }
   }
   if (!preguntes) return null;
-  const resum = (xs) => ({ n: xs.length, bones: pct(xs.filter((p) => p.bona).length, xs.length) });
+  const resum = (xs, rs) => {
+    const n = xs.length + rs.reduce((a, [k]) => a + k, 0);
+    return { n, bones: pct(xs.filter((p) => p.bona).length + rs.reduce((a, [, b]) => a + b, 0), n) };
+  };
   return {
     preguntes,
     encert: pct(encerts, preguntes),
@@ -260,7 +277,7 @@ function opcionsDe(sessions, R, errors, prova) {
     errors: [...errs]
       .map(([codi, n]) => ({ codi, nom: (errors && errors[codi] && errors[codi].nom) || codi, n }))
       .sort((x, y) => y.n - x.n),
-    tandes: { despres: resum(despres), sense: resum(sense) },
+    tandes: { despres: resum(despres, resDespres), sense: resum(sense, resSense) },
   };
 }
 
@@ -710,7 +727,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
     temporades,
     temporada: temporades.length ? temporades[temporades.length - 1] : null, // the last one: under way, or the last closed
     detall: sessions.map((s, k) => {
-      const ps = (s.done || []).flatMap((d) => d.preguntes || []);
+      const ps = (s.done || []).filter((d) => !esOpcions(R, d)).flatMap((d) => d.preguntes || []); // E11: apart
       const np = s.resum ? s.preguntes || 0 : ps.length;
       const nb = s.resum ? s.bones || 0 : ps.filter((p) => p.bona).length;
       return {

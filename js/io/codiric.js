@@ -18,8 +18,8 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=89";
-import { entre } from "../engine/dies.js?v=89";
+import { bona } from "./retorn.js?v=90";
+import { entre } from "../engine/dies.js?v=90";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -74,9 +74,13 @@ function expandeixPreguntes(done) {
 }
 
 /** A session of a closed season, in short. */
+// repas's multiple-choice questions (version 87, E11): known by what the sibling said it was, without the catalogue
+const esOpcions = (d) => d && d.app === "repas" && d.act === "preguntes";
 export function resumSessio(s) {
   if (s.resum) return s;
-  const ps = (s.done || []).flatMap((d) => d.preguntes || []);
+  const done = s.done || [];
+  // their own figures, apart: one attempt among four options is another measure (E11)
+  const ps = done.filter((d) => !esOpcions(d)).flatMap((d) => d.preguntes || []);
   const r = {
     day: s.day,
     resum: true,
@@ -86,6 +90,26 @@ export function resumSessio(s) {
     encerts: ps.filter((p) => p.encert).length,
     ajudes: ps.filter((p) => p.ajuda).length,
   };
+  // E11 in short: the multiple-choice questions (how many, right, their codes, warm-ups) and the session's operacions
+  // sets (questions, well done), and whether questions came before the first of those sets
+  const po = done.filter(esOpcions).flatMap((d) => d.preguntes || []);
+  // (a set of the day: not a review nor the level test, whose ids end so: tests/resources.js, tests/temes.js)
+  const tanda = (d) =>
+    d.app === "operacions" && !d.atzar && !/\.(repas|prova)$/.test(d.resource || "") && Array.isArray(d.preguntes) && d.preguntes.length;
+  const op = done.filter(tanda).flatMap((d) => d.preguntes);
+  if (op.length) r.op = [op.length, op.filter((p) => p.bona).length];
+  if (po.length) {
+    r.opcions = po.length;
+    r.opcionsBe = po.filter((p) => p.encert).length;
+    const codis = {};
+    for (const p of po) for (const c of p.codis || []) codis[c] = (codis[c] || 0) + 1;
+    if (Object.keys(codis).length) r.opcionsCodis = codis;
+    const esc = done.filter((d) => esOpcions(d) && /\.escalfa$/.test(d.resource || "")).length;
+    if (esc) r.opcionsEscalfa = esc;
+    r.opcionsRepas = done.filter(esOpcions).length - esc;
+    const t = done.findIndex(tanda);
+    if (t > 0 && done.slice(0, t).some(esOpcions)) r.opcionsAbans = true;
+  }
   const atzar = (s.done || []).filter((d) => d.atzar).length; // sets answered at random
   if (atzar) r.atzar = atzar;
   // activities the student only said how they went («Com t'ha anat?»): the teacher's analyser counts them
@@ -255,9 +279,12 @@ function sessioBona(s) {
   if (s.resum)
     return (
       comuns &&
-      ["activitats", "preguntes", "bones", "encerts", "ajudes", "atzar", "informats"].every((k) =>
+      ["activitats", "preguntes", "bones", "encerts", "ajudes", "atzar", "informats", "opcions", "opcionsBe", "opcionsEscalfa", "opcionsRepas"].every((k) =>
         opc(s[k], esEnter)
       ) &&
+      opc(s.op, (x) => Array.isArray(x) && x.length === 2 && x.every(esEnter)) &&
+      opc(s.opcionsAbans, (x) => x === true) &&
+      opc(s.opcionsCodis, (x) => esObj(x) && Object.keys(x).length <= 40 && Object.entries(x).every(([k, v]) => cadena(k, 40) && esEnter(v))) &&
       opc(s.rebutjades, esEnter)
     );
   return (

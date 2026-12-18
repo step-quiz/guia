@@ -2,11 +2,11 @@
  * js/ui/menu.js — the menu: «Color», «Avatar», the «Sèries» switch (☰ in the header).
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
-import { T } from "../voice/templates.ca.js?v=89";
-import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=89";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=89";
-import { posaVars } from "../voice/narrator.js?v=89";
-import { DURADES } from "../engine/temporada.js?v=89";
+import { T } from "../voice/templates.ca.js?v=90";
+import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=90";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=90";
+import { posaVars } from "../voice/narrator.js?v=90";
+import { DURADES } from "../engine/temporada.js?v=90";
 
 let vocab = () => null;
 let temporada = () => null;
@@ -137,22 +137,61 @@ export function obreMenu() {
   document.querySelector(".peu").classList.add("obert");
   document.querySelector("[data-acc=menu]").setAttribute("aria-expanded", "true");
 }
-/** The two golden buttons: each shows its line below them; the same one again hides it. */
+/**
+ * The two golden buttons (David, 2026-12-18): each opens its line in a window of its own, in the middle of the screen
+ * (a modal <dialog>: the rest dimmed, the focus kept inside, Escape closes it). × or a click outside it closes it too.
+ */
+let premiDe = null; // the golden button that opened the window: the focus goes back to it
 export function triaPremi(i) {
-  const text = document.getElementById("premi-text");
-  const botons = [...document.querySelectorAll("[data-acc=premi]")];
-  const obre = botons[i] && botons[i].getAttribute("aria-expanded") !== "true";
-  botons.forEach((b, k) => b.setAttribute("aria-expanded", String(obre && k === i)));
-  text.textContent = obre ? (i === 0 ? T.premiKanjiText : T.premiMaryamText) : "";
-  text.hidden = !obre;
+  const d = document.getElementById("premi-finestra");
+  const boto = document.querySelector(`[data-acc=premi][data-i="${i}"]`);
+  if (!d || !boto) return;
+  const kanji = i === 0;
+  const titol = document.getElementById("premi-titol");
+  titol.textContent = kanji ? T.premiKanji : T.premiMaryam;
+  titol.lang = kanji ? "ja" : "ca";
+  document.getElementById("premi-cos").textContent = kanji ? T.premiKanjiText : T.premiMaryamText;
+  d.dataset.premi = kanji ? "kanji" : "maryam";
+  premiDe = boto;
+  boto.setAttribute("aria-expanded", "true");
+  if (!d.open) {
+    if (typeof d.showModal === "function") d.showModal();
+    else d.setAttribute("open", "");
+  }
+  document.querySelector(".premi-tanca").focus();
+}
+export function tancaPremi() {
+  const d = document.getElementById("premi-finestra");
+  if (!d || !d.open) return;
+  if (typeof d.close === "function") d.close();
+  else d.removeAttribute("open");
+}
+export const premiObert = () => {
+  const d = document.getElementById("premi-finestra");
+  return !!(d && d.open);
+};
+// once: a click on the dimmed page (the <dialog> itself: its content fills it) closes it; closing, by any way, gives
+// the focus back to the button
+export function connectaPremi() {
+  const d = document.getElementById("premi-finestra");
+  if (!d) return;
+  d.addEventListener("click", (e) => {
+    if (e.target === d) tancaPremi();
+  });
+  d.addEventListener("close", () => {
+    if (premiDe) {
+      premiDe.setAttribute("aria-expanded", "false");
+      premiDe.focus();
+    }
+    premiDe = null;
+  });
 }
 export function plegaMenu({ focus = true } = {}) {
   const menu = document.getElementById("menu");
   if (menu.hidden) return;
   desplega(null);
   menu.hidden = true;
-  const premi = document.getElementById("premi-text");
-  if (premi && !premi.hidden) triaPremi(-1);
+  tancaPremi();
   document.querySelector(".peu").classList.remove("obert");
   const boto = document.querySelector("[data-acc=menu]");
   boto.setAttribute("aria-expanded", "false");

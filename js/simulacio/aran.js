@@ -23,15 +23,15 @@
  *   exercici { act, k, n, enunciat, nivell?, res: { encert, intents, segons }, bona, atzar, atura }
  *   abandona   the student closes Maryam's tab · absent   not today · fi   the day is over · acabada   the season ended
  */
-import * as C from "../engine/conversation.js?v=89";
-import { aplica, nouModel } from "../engine/model.js?v=89";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=89";
-import { lectiu } from "../engine/exits.js?v=89";
-import { desplaca } from "../engine/dies.js?v=89";
-import { ANAT, prepara, vista } from "../vistes.js?v=89";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=89";
-import { Alumne, atzar, pesa } from "./alumne.js?v=89";
-import * as E from "./enunciats.js?v=89";
+import * as C from "../engine/conversation.js?v=90";
+import { aplica, nouModel } from "../engine/model.js?v=90";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=90";
+import { lectiu } from "../engine/exits.js?v=90";
+import { desplaca } from "../engine/dies.js?v=90";
+import { ANAT, prepara, vista } from "../vistes.js?v=90";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=90";
+import { Alumne, atzar, pesa } from "./alumne.js?v=90";
+import * as E from "./enunciats.js?v=90";
 
 /** The term simulated (the audit's): from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
@@ -233,7 +233,9 @@ function familia(c, r, a, i, en) {
   if (en && Number.isInteger(en.nivellEq)) return `equacions:${en.nivellEq}`; // what the equation really is
   if (en && Number.isInteger(en.nivell) && r.id === tema.prova) return `${tema.id}:${en.nivell}`;
   for (const t of [tema, ...c.K.temes.values()]) {
-    const l = t.nivells.find((x) => x.n >= 1 && (x.practica === r.id || x.repas === r.id));
+    const l = t.nivells.find(
+      (x) => x.n >= 1 && (x.practica === r.id || x.repas === r.id || (x.opcions && [x.opcions.repas, x.opcions.escalfa].includes(r.id)))
+    );
     if (l) return `${t.id}:${l.n}`;
   }
   if (tema.acompanya && [tema.acompanya.practica, tema.acompanya.repas].includes(r.id)) return "LLA";
@@ -245,7 +247,9 @@ function familia(c, r, a, i, en) {
 /** The sibling's tab, as the page draws it. */
 function actDe(c, r, a) {
   const prova = r.id === c.escala.prova;
-  const n = Number(new URL(r.url).searchParams.get("totaloperations")) || (r.app === "repas" ? PER_FULL : 0);
+  // repas/preguntes.html (multiple choice, version 87): n= of its ids
+  const u = new URL(r.url).searchParams;
+  const n = r.opcions ? Number(u.get("n")) : Number(u.get("totaloperations")) || (r.app === "repas" ? PER_FULL : 0);
   return {
     app: r.app,
     host: new URL(r.url).host,
@@ -265,6 +269,9 @@ function torna(c, D, day, r, tk, dades) {
   if (!v.ok) throw new Error(`simulació: la Maryam no accepta el retorn de ${r.id} (${v.motiu})`);
   c.m = C.retorn(D, c.K.R, c.m, tradueix(ret, c.K.idx), ctxDe(c, day));
 }
+
+/** The error tags of repas's wrong options the simulated students choose (content/errors.json maps some of them). */
+const ETIQUETES_OPCIONS = ["SIGNE_FINAL", "MENYS_PARENTESI", "ARITMETICA_PAS_INTERMEDI", "TERME_OBLIDAT_OPERACIO"];
 
 /** The ÷100 slips of a percentages problem done wrong (the tags step-quiz.net sends; errors.json PCT_CENTESIMES). */
 const CENTESIMES = ["SENSE_100", "DECIMAL_5", "PER_100", "COMA"];
@@ -295,6 +302,15 @@ function* fesla(c, D, day, tk) {
     const en = E.enunciat(r, i, total, estatAct, c.UE);
     const res = al.resposta(familia(c, r, a, i, en), atzarTanda);
     const p = { encert: res.encert, intents: res.intents, ajuda: false, segons: res.segons };
+    if (r.opcions) {
+      // multiple choice (version 87): one attempt, the four options in view; not known at the first try, a guess
+      // (1 in 4); a wrong option brings its error tag; quicker than writing the steps
+      p.encert = (res.encert && res.intents === 1) || U() < 0.25;
+      p.intents = 1;
+      p.segons = Math.max(5, Math.round(res.segons / 3));
+      p.id = (new URL(r.url).searchParams.get("ids") || "").split(",")[i] || undefined;
+      if (!p.encert) p.errors = [ETIQUETES_OPCIONS[Math.floor(U() * ETIQUETES_OPCIONS.length)]];
+    }
     // the level of the question goes with it where step-quiz.net sends it: the level tests, every equation of a set
     if (en && Number.isInteger(en.nivell)) p.nivell = en.nivell;
     if (r.act === "percentatges" && !res.encert && U() > P.p0.ENT) p.errors = [CENTESIMES[Math.floor(U() * 4)]];

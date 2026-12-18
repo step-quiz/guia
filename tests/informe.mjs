@@ -308,3 +308,17 @@ console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis eng
   assert.deepEqual([io.preguntes.total, io.preguntes.bones], [10, 80], "les altres xifres, sense les preguntes d'opcions");
   assert.equal(informe({ ...ms, sessions: [{ day: "2027-02-09", done: [op(3)] }] }, { cal, R, errors, passos, skills, temes, avui: "2027-02-10" }).opcions, null);
 }
+
+{
+  // E11 also for a closed season: the session in short (codiric.resumSessio) keeps these questions apart
+  const { resumSessio } = await import("../js/io/codiric.js");
+  const pq = (encert, codis = []) => ({ encert, intents: 1, ajuda: false, errors: [], codis, bona: encert });
+  const op = (bones, res = "op.equacions.dos-passos") => ({ resource: res, app: "operacions", act: "equacions", preguntes: Array.from({ length: 5 }, (_, k) => pq(k < bones)) });
+  const s1 = resumSessio({ day: "2027-02-08", done: [{ resource: "repas.q.equacions.1.escalfa", app: "repas", act: "preguntes", preguntes: [pq(true), pq(false, ["ENT_SIGNE_SUMA"])] }, op(5), op(1, "op.equacions.un-pas.repas")] });
+  assert.deepEqual([s1.preguntes, s1.bones, s1.opcions, s1.opcionsBe, s1.opcionsEscalfa, s1.opcionsRepas, s1.opcionsAbans, s1.op, s1.opcionsCodis],
+    [10, 6, 2, 1, 1, 0, true, [5, 5], { ENT_SIGNE_SUMA: 1 }], "un rep\u00e0s d'operacions no \u00e9s una tanda del dia");
+  const s2 = resumSessio({ day: "2027-02-09", done: [op(3)] });
+  const io = informe({ ...nouModel(), sessions: [s1, s2] }, { cal, R, errors, passos, skills, temes, avui: "2027-02-10" });
+  assert.deepEqual([io.opcions.preguntes, io.opcions.encert, io.opcions.escalfaments, io.opcions.tandes], [2, 50, 1, { despres: { n: 5, bones: 100 }, sense: { n: 5, bones: 60 } }]);
+  assert.equal(io.preguntes.total, 15, "les altres xifres, sense les preguntes d'opcions");
+}

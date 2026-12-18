@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=89";
-import * as C from "./engine/conversation.js?v=89";
-import { creaStore } from "./io/store.js?v=89";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=89";
-import { token } from "./io/launch.js?v=89";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=89";
-import * as P from "./pestanyes.js?v=89";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=89";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=89";
-import { vistaHTML } from "./ui/screen.js?v=89";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=89";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=89";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=90";
+import * as C from "./engine/conversation.js?v=90";
+import { creaStore } from "./io/store.js?v=90";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=90";
+import { token } from "./io/launch.js?v=90";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=90";
+import * as P from "./pestanyes.js?v=90";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=90";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=90";
+import { vistaHTML } from "./ui/screen.js?v=90";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=90";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=90";
 import {
   LS,
   VOCABS,
@@ -41,17 +41,20 @@ import {
   triaColor,
   triaMode,
   triaPremi,
-} from "./ui/menu.js?v=89";
-import { pintaProgres } from "./ui/progres.js?v=89";
-import { imant, vigila } from "./ui/imant.js?v=89";
-import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=89";
-import { acusament } from "./voice/acusament.js?v=89";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=89";
-import { festa } from "./ui/festa.js?v=89";
-import { gest, marcaAvatar } from "./ui/gest.js?v=89";
-import { T } from "./voice/templates.ca.js?v=89";
-import { omple } from "./voice/narrator.js?v=89";
-import { BETA, VERSIO } from "./versio.js?v=89";
+  tancaPremi,
+  premiObert,
+  connectaPremi,
+} from "./ui/menu.js?v=90";
+import { pintaProgres } from "./ui/progres.js?v=90";
+import { imant, vigila } from "./ui/imant.js?v=90";
+import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=90";
+import { acusament } from "./voice/acusament.js?v=90";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=90";
+import { festa } from "./ui/festa.js?v=90";
+import { gest, marcaAvatar } from "./ui/gest.js?v=90";
+import { T } from "./voice/templates.ca.js?v=90";
+import { omple } from "./voice/narrator.js?v=90";
+import { BETA, VERSIO } from "./versio.js?v=90";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -258,6 +261,7 @@ function mostraAvis(text) {
  * when its turn is gone — and the rest of what Maryam knows is kept: the page never stays blocked for good.
  */
 function actual(reintent = false) {
+  pilotSimple();
   try {
     return vistaDe();
   } catch (e) {
@@ -333,7 +337,16 @@ function ompleCodi(v) {
   );
 }
 
+// PILOT (David, 2026-12-18): no series, seasons or episodes during the pilot: the plain words («tema», «sessió») for
+// everyone, also for a code saved with «Sèries» on. Back to the student's choice: PILOT_SIMPLE = false (and the
+// switch in index.html).
+const PILOT_SIMPLE = true;
+function pilotSimple() {
+  if (PILOT_SIMPLE && model && model.vocab !== "simple") model = { ...model, vocab: "simple" };
+}
+
 function pinta(v, { focus = true } = {}) {
+  pilotSimple();
   vista = v;
   const mou = MOU();
   if (mou) arrel.setAttribute("data-anim", "entra");
@@ -533,6 +546,7 @@ const ACCIONS = {
   },
   estils: () => desplega("estils"),
   // «Sessions de la temporada»: 6, 9 or 12, never fewer than the chapters already done
+  // PILOT (David, 2026-12-18): a plan of 6 sessions; the menu has no 6/9/12 (index.html), so this is never called.
   sessions: (i) => {
     const t = model.temporada;
     const n = DURADES[i];
@@ -543,6 +557,7 @@ const ACCIONS = {
     const b = document.querySelector(`[data-acc=sessions][data-i="${i}"]`);
     if (b) b.focus();
   },
+  // PILOT (David, 2026-12-18): no «Sèries» switch in the menu (index.html), so this is never called; see pilotSimple.
   series: () => {
     // «Sèries» on: the series' words (sèrie, temporada, capítol); off: plain ones (tema, sessió). Part of the model, so
     // they travel with the code; the turn on screen is said again with them
@@ -742,6 +757,7 @@ ACCIONS.colors = () => desplega("colors");
 ACCIONS.color = triaColor;
 ACCIONS.mode = triaMode;
 ACCIONS.premi = triaPremi;
+ACCIONS.tancaPremi = tancaPremi;
 
 // ---- Keys 1–9 choose an answer, Enter the only one (review UX/UI v81, K1) ----
 // What can be chosen in the turn, in reading order: the answers, the post-its, the activity's button; never the mock
@@ -772,6 +788,7 @@ function tecla(e) {
 
 /** The page starts here: js/main.js calls it once every module has been read. */
 export async function arrenca() {
+  connectaPremi();
   connecta(
     () => model && model.vocab,
     () => model && model.temporada,
@@ -794,7 +811,8 @@ export async function arrenca() {
   document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
   // «Els meus èxits» is not in the menu (David's decision); the end of a session still offers them
   document.querySelector("[data-acc=estils] .nom-estil").textContent = T.estil;
-  document.querySelector("[data-acc=series] .nom-series").textContent = T.series;
+  // PILOT (David, 2026-12-18): no «Sèries» switch in the menu during the pilot (index.html)
+  // document.querySelector("[data-acc=series] .nom-series").textContent = T.series;
   document.querySelector("[data-acc=carregaCodi]").textContent = T.carregaCodi;
   document.querySelector("[data-acc=canviaTema]").textContent = T.canviaTema;
   document.querySelector("[data-acc=menu]").setAttribute("aria-label", T.menu);
@@ -901,7 +919,7 @@ export async function arrenca() {
   window.addEventListener("message", missatge);
   setInterval(() => document.visibilityState === "visible" && model && progres(), 20000); // the time goes on
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") plegaMenu();
+    if (e.key === "Escape" && !premiObert()) plegaMenu(); // Escape on the golden window closes only the window
   });
   document.addEventListener("keydown", tecla);
   // a mouse or a finger: the numbers of the answers go away again

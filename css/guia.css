@@ -664,7 +664,44 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .premi.kanji { min-width: 44px; padding: 6px 12px; font-size: 20px; line-height: 1; }
 @media (hover: hover) { .premi:hover { box-shadow: 0 0 0 1.5px #000, inset 0 1px 0 rgba(255, 255, 255, .6); } }
 .premi[aria-expanded="true"] { outline: 2px solid #8A6516; outline-offset: 2px; }
-.premi-text { margin: 10px 0 0; padding: 10px 12px; font-size: var(--f-secundari); border-left: 3px solid #D9A93B; background: rgba(217, 169, 59, .12); }
+/* The golden buttons' window (David, 2026-12-18; js/ui/menu.js triaPremi): a modal <dialog> in the middle, about a
+   quarter of the screen (half its width, half its height), black and gold, in the look of the avatar; no animation.
+   The rest of the page at 15 % of its light. The same in the light and dark modes. */
+.premi-finestra { box-sizing: border-box; width: clamp(300px, 50vw, 640px); min-height: clamp(260px, 50vh, 480px); max-height: 90vh;
+  max-width: calc(100vw - 24px); margin: auto; padding: 0; border: 0; border-radius: 18px; overflow: auto;
+  color: #F3E3B5; background: #0B0906; font-size: var(--f-conversa);
+  box-shadow: 0 0 0 2px #D9A93B, 0 0 0 6px #0B0906, 0 0 0 7px #8A6516, 0 30px 70px rgba(0, 0, 0, .7); }
+.premi-finestra::backdrop { background: rgba(0, 0, 0, .85); }
+.premi-dins { position: relative; box-sizing: border-box; min-height: inherit; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 18px; padding: 52px 40px 40px; text-align: center; }
+.premi-titol { margin: 0; font-size: 2.6rem; font-weight: 700; line-height: 1.1; letter-spacing: .04em;
+  background: linear-gradient(180deg, #FFF1BF 0%, #E9C25A 45%, #B5852A 70%, #FBE7A1 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.premi-finestra[data-premi="kanji"] .premi-titol { font-size: 5.5rem; letter-spacing: 0; }
+.premi-filet { display: block; width: 120px; height: 2px; background: linear-gradient(90deg, transparent, #D9A93B, transparent); }
+.premi-cos { margin: 0; max-width: 36ch; line-height: 1.55; color: #F3E3B5; }
+.premi-tanca { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+  font: inherit; font-size: 26px; line-height: 1; color: #F3E3B5; background: transparent; border: 1.5px solid #8A6516; border-radius: 50%; cursor: pointer; }
+@media (hover: hover) { .premi-tanca:hover { color: #000; background: #CCCCCC; border-color: #000; box-shadow: 0 0 0 1.5px #000; } }
+.premi-tanca:active { color: #000; background: #CCCCCC; border-color: #000; box-shadow: 0 0 0 1.5px #000; }
+.premi-tanca:focus-visible { outline: 3px solid #D9A93B; outline-offset: 3px; }
+/* the look of each avatar (js/ui/estetiques.js), in gold on black */
+[data-avatar="escenari"] .premi-finestra { background: radial-gradient(120% 75% at 50% 0%, #3A2A0A 0%, #0B0906 62%); }
+[data-avatar="cinema"] .premi-finestra { border-radius: 4px; box-shadow: 0 0 0 2px #E2B85C, 0 0 0 7px #0B0906, 0 0 0 8px #E2B85C, 0 30px 70px rgba(0, 0, 0, .7); }
+[data-avatar="cinema"] .premi-titol, [data-avatar="cinema"] .premi-cos { font-family: Georgia, "Times New Roman", serif; }
+[data-avatar="cinema"] .premi-finestra[data-premi="maryam"] .premi-titol { text-transform: uppercase; letter-spacing: .22em; }
+[data-avatar="magia"] .premi-finestra { background: radial-gradient(90% 90% at 50% 40%, #1F1208, #070504 70%); }
+[data-avatar="magia"] .premi-titol { font-family: Georgia, serif; font-style: italic; }
+[data-avatar="magia"] .premi-dins::before, [data-avatar="magia"] .premi-dins::after { content: "✦"; position: absolute; color: #D9A93B; font-size: 18px; }
+[data-avatar="magia"] .premi-dins::before { left: 18px; bottom: 16px; }
+[data-avatar="magia"] .premi-dins::after { right: 22px; bottom: 16px; }
+[data-avatar="esports"] .premi-finestra { border-radius: 10px; background: repeating-linear-gradient(135deg, rgba(217, 169, 59, .08) 0 14px, transparent 14px 28px), #0B0906; }
+[data-avatar="esports"] .premi-finestra[data-premi="maryam"] .premi-titol { font-style: italic; text-transform: uppercase; font-weight: 800; }
+[data-avatar="manga"] .premi-finestra { border-radius: 6px; background: radial-gradient(rgba(217, 169, 59, .16) 1.2px, transparent 1.6px) 0 0 / 10px 10px, #0B0906;
+  box-shadow: 0 0 0 4px #D9A93B, 8px 8px 0 4px #000, 0 30px 70px rgba(0, 0, 0, .7); }
+[data-avatar="videojocs"] .premi-finestra { border-radius: 0; box-shadow: 0 0 0 4px #D9A93B, 0 0 0 8px #0B0906, 0 0 0 12px #8A6516, 0 30px 70px rgba(0, 0, 0, .7); }
+[data-avatar="videojocs"] .premi-cos { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .92em; }
+[data-avatar="videojocs"] .premi-tanca { border-radius: 0; }
+@media (max-width: 520px) { .premi-finestra { width: calc(100vw - 32px); } .premi-dins { padding: 52px 22px 30px; } .premi-titol { font-size: 2.1rem; } .premi-finestra[data-premi="kanji"] .premi-titol { font-size: 4.4rem; } }
 
 /* A question with 2–4 answers, as a WhatsApp poll (review «Coherència de la conversa» C8, 2026-12-18; js/ui/screen.js
    esEnquesta): a white card on Maryam's side, «Tria'n una», one row with a circle for each answer; the chosen one's
