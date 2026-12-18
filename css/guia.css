@@ -722,3 +722,12 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 #torn .opcions.enquesta > .opcio.triada, #torn .opcions.enquesta > .opcio.triada:hover { background: transparent; box-shadow: none; border-color: var(--soft); }
 #torn .opcions.enquesta > .opcio.triada::before { background: var(--v); border-color: var(--v); }
 #torn .opcions.enquesta > .opcio.triada::after { order: -1; margin: 0 4px 0 -32px; width: 14px; height: 14px; background: #FFFFFF; }
+
+/* Into an activity and back, in the same tab (David, 2026-12-18): the page fades to 80 % black in 0.3 s before it
+   leaves (js/app.js ACCIONS.obre, .vel), and every page of Maryam's comes in from 80 % black in 0.2 s (body::after).
+   With reduced motion neither shows: their resting opacity is 0. */
+.vel { position: fixed; inset: 0; z-index: 2000; background: #000; opacity: 0; pointer-events: none; }
+.vel.fosc { animation: vel-fosc .3s ease-in forwards; }
+@keyframes vel-fosc { to { opacity: .8; } }
+body::after { content: ""; position: fixed; inset: 0; z-index: 2000; background: #000; opacity: 0; pointer-events: none; animation: vel-clar .2s ease-out; }
+@keyframes vel-clar { from { opacity: .8; } to { opacity: 0; } }

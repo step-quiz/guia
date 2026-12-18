@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=90";
-import * as C from "./engine/conversation.js?v=90";
-import { creaStore } from "./io/store.js?v=90";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=90";
-import { token } from "./io/launch.js?v=90";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=90";
-import * as P from "./pestanyes.js?v=90";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=90";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=90";
-import { vistaHTML } from "./ui/screen.js?v=90";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=90";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=90";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=91";
+import * as C from "./engine/conversation.js?v=91";
+import { creaStore } from "./io/store.js?v=91";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=91";
+import { token } from "./io/launch.js?v=91";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=91";
+import * as P from "./pestanyes.js?v=91";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=91";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=91";
+import { vistaHTML } from "./ui/screen.js?v=91";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=91";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=91";
 import {
   LS,
   VOCABS,
@@ -44,17 +44,17 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=90";
-import { pintaProgres } from "./ui/progres.js?v=90";
-import { imant, vigila } from "./ui/imant.js?v=90";
-import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=90";
-import { acusament } from "./voice/acusament.js?v=90";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=90";
-import { festa } from "./ui/festa.js?v=90";
-import { gest, marcaAvatar } from "./ui/gest.js?v=90";
-import { T } from "./voice/templates.ca.js?v=90";
-import { omple } from "./voice/narrator.js?v=90";
-import { BETA, VERSIO } from "./versio.js?v=90";
+} from "./ui/menu.js?v=91";
+import { pintaProgres } from "./ui/progres.js?v=91";
+import { imant, vigila } from "./ui/imant.js?v=91";
+import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=91";
+import { acusament } from "./voice/acusament.js?v=91";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=91";
+import { festa } from "./ui/festa.js?v=91";
+import { gest, marcaAvatar } from "./ui/gest.js?v=91";
+import { T } from "./voice/templates.ca.js?v=91";
+import { omple } from "./voice/narrator.js?v=91";
+import { BETA, VERSIO } from "./versio.js?v=91";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -435,7 +435,7 @@ function pinta(v, { focus = true } = {}) {
 }
 
 /** A step of the conversation: remember the model for «Enrere», apply the step, save, draw. */
-function pas(fer) {
+function pas(fer, { dibuixa = true } = {}) {
   reclama(false);
   anotaTemps(); // so that a session that ends now keeps its time up to now
   const abans = model;
@@ -461,7 +461,7 @@ function pas(fer) {
   sinc();
   tk = null;
   desa();
-  pinta(actual());
+  if (dibuixa) pinta(actual());
 }
 
 // ---- «La meva evolució» (js/engine/exits.js) and its six looks (js/ui/estetiques.js) ----
@@ -480,17 +480,28 @@ const ACCIONS = {
     const href = el && el.getAttribute("href");
     const novaPestanya = !el || el.target === "_blank" || (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1));
     const t = tk;
-    const nota = () =>
-      pas((m) => {
-        const o = C.obre(D, R, m, t);
-        o.pending.obert = Date.now(); // «Com t'ha anat?» only after a few minutes (vistes.ESPERA_ANAT)
-        return o;
-      });
+    const nota = (dibuixa = true) =>
+      pas(
+        (m) => {
+          const o = C.obre(D, R, m, t);
+          o.pending.obert = Date.now(); // «Com t'ha anat?» only after a few minutes (vistes.ESPERA_ANAT)
+          return o;
+        },
+        { dibuixa }
+      );
     if (!novaPestanya && !PROVA) {
       obrint = true; // a second click before the page leaves must not note a token-less opening over this one
       setTimeout(() => (obrint = false), 3000);
-      nota();
-      if (model && model.pending && model.pending.token === t) window.location.assign(href);
+      // the same tab (David, 2026-12-18): no «waiting» screen, which showed for a blink before the page left; the
+      // page fades to 80 % black in 0.3 s and the activity comes (Maryam fades in again, 0.2 s, when it comes back)
+      nota(false);
+      if (!(model && model.pending && model.pending.token === t)) return pinta(actual());
+      if (!MOU()) return void window.location.assign(href);
+      const vel = document.createElement("div");
+      vel.className = "vel fosc";
+      vel.setAttribute("aria-hidden", "true");
+      document.body.appendChild(vel);
+      setTimeout(() => window.location.assign(href), VEL_FOSC);
       return;
     }
     obrint = true;
@@ -785,6 +796,15 @@ function tecla(e) {
   arrel.classList.add("teclat");
   el.click();
 }
+
+// the fade before an activity in this tab (css/guia.css .vel); the page coming back fades in by itself (body::after)
+const VEL_FOSC = 300;
+// back from the activity with the browser's «Enrere» (a page kept whole by the browser): no veil, and the screen of now
+window.addEventListener("pageshow", (e) => {
+  if (!e.persisted) return;
+  for (const v of document.querySelectorAll(".vel")) v.remove();
+  if (model) pinta(actual(), { focus: false });
+});
 
 /** The page starts here: js/main.js calls it once every module has been read. */
 export async function arrenca() {

@@ -3,6 +3,15 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 91 (2026-12-18) — into an activity: a fade, not a «waiting» screen
+
+- An activity that opens in this tab: no «Quan acabis, prem «Torna a la Maryam»…» screen any more (it showed for a
+  blink before the page left). The page fades to 80 % black in 0.3 s (`.vel`, js/app.js `VEL_FOSC`) and then goes;
+  every page of Maryam's comes in from 80 % black in 0.2 s (`body::after`). Reduced motion: no veil, no wait. Back
+  with the browser's «Enrere» (a page kept whole): no veil, the screen of now. `pas(fer, { dibuixa: false })`.
+- Test `tests/navegador/vel.py` (with and without motion).
+- The chapters' browser test speaks the pilot's plain words (v90).
+
 ## Version 90 (2026-12-18) — the pilot's simplifications, the golden window, the teacher's tools checked
 
 - **Pilot (David)**: «Sèries» commented out in index.html (and its label line in js/app.js); every student sees the
