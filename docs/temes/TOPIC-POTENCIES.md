@@ -1,0 +1,37 @@
+# Topic «Potències» (`potencies`) — decision record
+
+Audience: a cold-start Claude. Method: `docs/temes/README.md`. Built in page version 93 (2026-12-18).
+
+## Source
+
+David, 2026-12-18, in the chat: «Proposa'm tres temes nous… fàcilment incorporables» → Claude proposed Potències,
+Teorema de Pitàgores and Equacions de 2n grau → David: «Implementa "Potències" i "Teorema de Pitàgores"». His answers
+to the multiple-choice questions of the same session are the decisions below (no review artifact: the questions were
+asked with the poll dialog).
+
+## Decisions
+
+| Id | Decision | Where |
+|---|---|---|
+| P1 | The ladder in the order **1-2-4-3-5** of operacions' reptes (David: «1-2-4-3-5 (Recomanat)»): 1 properties, 2 negative base, 3 zero and negative exponents, 4 scientific notation, 5 operations in scientific notation. Why: repte 3 (scientific notation) already writes small numbers with negative exponents. | `content/temes.json` `potencies.nivells` |
+| P2 | The level test is the **generic module** of operacions (David: «Mòdul genèric T3 (Recomanat)»): `js/prova-nivell.js`, `?prova=nivell&escala=1,2,4,3,5&per=2`, 10 questions, each level starting as a new repte. | `op.potencies.prova`; `provaEscala { passos: [1–5], perPas: 2 }` |
+
+## The data, and why
+
+- Levels and skills (existing skills, none new): 1 `pot.propietats`, 2 `pot.enteres`, 3 `pot.exponent-negatiu`,
+  4 `num.cientifica`, 5 `num.cientifica-operar`; level 0 `nat.potencies`, `ent.mult-div`.
+- Sets: `potencies.html?repte=N` (new in operacions), 5 questions, 2 attempts; reviews of 3 (`.repas`), every level but
+  the last.
+- «Mira com es resol»: `resolucio.html?activitat=potencies&nivell=` 1 (product), 4, 6, 5, 7 for levels 1–5.
+- Prerequisites when a level stalls: level 2 `op.enters` («les operacions amb nombres negatius»), level 3
+  `op.fraccions.producte` («com es multipliquen i es divideixen fraccions»).
+- Review worksheet (`consolida`): repas full 2 «Combina potències» from level 3, 30 minutes.
+- Courses: 3r and 4t ESO.
+- Not yet: repas multiple-choice questions per level (`opcions`; repas full 2 has them, to choose with David as E9);
+  `errorsOpcions`.
+
+## Texts (David's sentence review, 2026-12-18)
+
+Artifact «Mates-PRO · Textos de Potències i Pitàgores», https://claude.ai/artifact/165a136VbJQLiFsvjPNfGU: every text
+approved as Claude wrote it (`titol`, `exemple` «2³ · 2⁵», every `paraules` entry, the five level `nom`s, the
+`prerequisits` words, the resources' `label`s).

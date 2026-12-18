@@ -163,8 +163,10 @@ checks its imports). `app.js` wires them.
 
 ### 3.2 Resource catalog — `content/resources.json` [R2, S4]
 
-71 resources, checked by `tests/resources.js` (and, per topic, `tests/temes.js`). Every URL parameter is verified in
-the sibling's code; `verified` records what it does there.
+132 resources, checked by `tests/resources.js` (and, per topic, `tests/temes.js`). Every URL parameter is verified in
+the sibling's code; `verified` records what it does there. Two attempts a question with Maryam (`maxintents=2`), but
+for multiple-choice questions: repas' (`opcions: true`, never make a level mastered) and operacions'
+`triangle-rectangle.html` (`tria: true`, page version 93: its sets count as any set), ONE attempt (David).
 
 ```json
 { "id": "op.equacions.n2",
@@ -855,8 +857,24 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
 
 ### 7.1 Opening
 
-- Maryam opens `<resource url>&guia=<token>` in a new tab (`js/io/launch.js`); the token, 8 characters of
-  `0-9A-Z`, is kept in `model.pending` with the activity's node.
+- Maryam opens `<resource url>&guia=<token>` (`js/io/launch.js`); the token, 8 characters of `0-9A-Z`, is kept in
+  `model.pending` with the activity's node. **Where** (page version 93, review «Propostes de canvis» P2, David: «provem-ho
+  ara, abans del pilot»): an activity that returns opens in a **layer over Maryam's page** (`js/app.js` `obreCapa`): a
+  full-screen `<iframe>` with one slim bar above it, «Tanca ✕»; Maryam's page never leaves. While the layer is open the
+  conversation's clock counts no time (the activity keeps its own), the page behind is `inert` (no click, no key: the
+  keys 1–9 do nothing), and one history entry is pushed, so the browser's «Enrere», once the activity has no page of its
+  own to go back to, closes the layer. «Tanca ✕» closes it without a result: the screen of now («Com t'ha anat?» after
+  `vistes.ESPERA_ANAT`). «Obre-la de nou» opens the layer again with the same token. `CAPA = false` in `js/app.js` brings
+  back version 85's way (the activity takes the whole tab, version 91's veil). A new tab still for Ctrl/⌘/Shift/middle
+  click, activities that return nothing, and `#prova`. The CSP's `frame-src` (`_headers`) lists `'self'` and every
+  sibling that returns, by origin and GitHub copy (`tests/ui.js`).
+- **The return inside the layer** (`js/io/marc.js`): the sibling does not know it is framed; its «Torna a la Maryam»
+  finds no `window.opener` and goes to Maryam's `#r1` address (plan B below) inside the frame. That inner Maryam does
+  not start (`js/main.js`: it would share the page's storage): it posts `{tipus: "guia-retorn", r1}` (or
+  `{tipus: "guia-tanca"}` without a result) to the page around, at its origin, and stops. The page around takes it only
+  from its own origin and from its layer's window (`js/pestanyes.js` `retornDeMarc`), closes the layer and applies the
+  result as one sent by the address (`rep`; not awaited → `T.retornIgnorat`). A page framed by another site with no
+  result starts as usual.
 - «Mode guia» in a sibling = `guia` present in its address, whatever its value. In that mode the sibling may show
   its extra help (operacions: the new messages of equacions and enters, B2–B3, only in this mode). «Torna a la Maryam»
   shows only when the value is a token Maryam could have made (`/^[0-9A-Z]{8}$/`): `?guia=1` gives the help

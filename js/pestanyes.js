@@ -11,13 +11,16 @@
  *                                        tab: {tipus: "guia-retorn", r1: "<app>.<payload>"}, the same text as the #r1
  *                                        address, from one of ORIGENS and from an app that origin may speak for
  *
+ *   retornDeMarc(e, finestra, origen)  → null | {tanca: true} | {ret}   a message from Maryam's own activity layer
+ *                                        (js/io/marc.js): only from this page's origin and from the layer's window
+ *
  * By message first: the activity's tab (opened by this one, rel="opener") posts the result; the tab that is Maryam
  * applies it if it is awaited, then answers {tipus: "guia-ack", tk} so that the activity's tab can close. Without that
  * answer the activity goes on to the #r1 address (plan B). On the GitHub copy one origin, step-quiz.github.io, serves
  * every sibling, so either app is heard from it.
  */
-import { llegeix } from "./io/retorn.js?v=92";
-import { WEBS, MIRALL } from "./webs.js?v=92";
+import { llegeix } from "./io/retorn.js?v=93";
+import { WEBS, MIRALL } from "./webs.js?v=93";
 
 export const CLAU = "guia:pestanya";
 
@@ -56,4 +59,17 @@ export function retornDeMissatge(e) {
   const ret = llegeix("#r1." + d.r1);
   if (!ret || ret.error || !ORIGENS[e.origin].includes(ret.app)) return null;
   return ret;
+}
+
+export function retornDeMarc(e, finestra, origen) {
+  if (!e || !finestra || e.source !== finestra || e.origin !== origen) return null;
+  const d = e.data;
+  if (!d) return null;
+  if (d.tipus === "guia-tanca") return { tanca: true };
+  if (d.tipus !== "guia-retorn" || typeof d.r1 !== "string" || d.r1.length > 60000) return null;
+  const ret = llegeix("#r1." + d.r1);
+  // any app that returns may speak through the layer: the token, checked by the page (js/io/retorn.js accepta), says
+  // whether it is the activity awaited
+  if (!ret || ret.error || !TORNEN.some((w) => w.app === ret.app)) return null;
+  return { ret };
 }

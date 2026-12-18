@@ -33,6 +33,14 @@ import { genRepte1, genRepte2 } from "../../vendor/operacions/js/sistemes-equaci
 import { ResolucioSE } from "../../vendor/operacions/js/sistemes-equacions/resolucio.js";
 import * as ProvaSE from "../../vendor/operacions/js/sistemes-equacions/prova-nivell.js";
 import { nivellProgressiu } from "../../vendor/operacions/js/utils.js";
+import * as Prova from "../../vendor/operacions/js/prova-nivell.js";
+import {
+  genRepte1 as potRepte1,
+  genRepte2 as potRepte2,
+  genRepte3 as potRepte3,
+} from "../../vendor/operacions/js/potencies/math-engine.js";
+import { generaRepte4 as potRepte4, generaRepte5 as potRepte5 } from "../../vendor/operacions/js/potencies/reptes-nous.js";
+import { PROBLEMS as PROBLEMES_TR, problemaDeNivell } from "../../vendor/operacions/js/triangle-rectangle/problemes.js";
 
 /** step-quiz.net's generators use Math.random: `U` is lent to them while `fer` runs (the same seed, the same text). */
 function ambAtzar(U, fer) {
@@ -113,6 +121,30 @@ export const nouEstat = () => ({ usades: [], sistemes: new Set() });
 
 /** The level test of an activity (?prova=nivell): its own rule of when it stops. */
 const esProva = (r) => param(r, "prova") === "nivell";
+
+// The generic level test (operacions js/prova-nivell.js: ?escala=&per=): the pages that use it, with their levels
+const NIVELLS_PAGINA = { potencies: [1, 2, 3, 4, 5], "triangle-rectangle": [1, 2, 3] };
+const escalaProva = (r) =>
+  NIVELLS_PAGINA[r.act] ? Prova.escalaDe(new URL(r.url).searchParams, NIVELLS_PAGINA[r.act]) : null;
+
+const SUP = { "-": "⁻", 0: "⁰", 1: "¹", 2: "²", 3: "³", 4: "⁴", 5: "⁵", 6: "⁶", 7: "⁷", 8: "⁸", 9: "⁹" };
+const sup = (n) => [...String(n)].map((c) => SUP[c] || c).join("");
+/** A question of potencies.html as plain text (reptes 4 and 5 bring their own). */
+function textPotencia(p) {
+  if (p.text) return p.text;
+  if (p.type === "prod") return `${p.base}${sup(p.m)} · ${p.base}${sup(p.n)}`;
+  if (p.type === "quot") return `${p.base}${sup(p.m)} : ${p.base}${sup(p.n)}`;
+  if (p.type === "powpow") return `(${p.base}${sup(p.m)})${sup(p.n)}`;
+  if (p.type === "baseneg") return p.hasParen ? `(${MENYS}${p.base})${sup(p.exp)}` : `${MENYS}${p.base}${sup(p.exp)}`;
+  if (p.dir === "to_sci") return `${p.displayVal} en notació científica`;
+  return `${p.mantissaStr} · 10${sup(p.exp)} sense notació científica`;
+}
+const POTENCIES = { 1: potRepte1, 2: potRepte2, 3: potRepte3, 4: potRepte4, 5: potRepte5 };
+/** A triangle of triangle-rectangle.html as plain text (a the hypotenuse, b and c the legs). */
+function textTriangle(p) {
+  const dades = ["a", "b", "c"].filter((k) => p.given[k] !== undefined).map((k) => `${k} = ${p.given[k]}`).join(", ");
+  return `${dades}; ${p.find} = ?`;
+}
 
 export function enunciat(r, i, n, estat, U) {
   return ambAtzar(U, () => {
@@ -215,6 +247,24 @@ export function enunciat(r, i, n, estat, U) {
           ...(prova ? { nivell: ProvaSE.nivellDe(i) } : {}),
         };
       }
+      case "potencies": {
+        const e = prova && escalaProva(r);
+        const repte = e ? Prova.nivellDe(e, i) : Number(param(r, "repte")) || 1;
+        let p;
+        for (let k = 0; k < 30; k++) {
+          p = POTENCIES[repte](e ? Prova.dinsDelNivell(e, i) : i); // as the page: each level of the test starts anew
+          if (!estat.usades.includes(textPotencia(p))) break;
+        }
+        estat.usades.push(textPotencia(p));
+        return { text: textPotencia(p), mates: true, ...(e ? { nivell: Prova.passDe(e, i) } : {}) };
+      }
+      case "triangle-rectangle": {
+        const e = prova && escalaProva(r);
+        const nivell = e ? Prova.nivellDe(e, i) : Number(param(r, "nivell")) || 0;
+        if (!estat.triangles) estat.triangles = new Set();
+        const p = nivell ? problemaDeNivell(nivell, estat.triangles) : PROBLEMES_TR[Math.floor(Math.random() * PROBLEMES_TR.length)];
+        return { text: textTriangle(p), mates: true, solucio: `${p.find} = ${p.answer}`, ...(e ? { nivell: Prova.passDe(e, i) } : {}) };
+      }
       default:
         return null; // repas, calc: no statement here
     }
@@ -252,5 +302,7 @@ export function continua(r, preguntes) {
   if (r.act === "percentatges") return ProvaPE.continua(preguntes);
   if (r.act === "sistemes-equacions") return ProvaSE.continua(preguntes);
   if (r.act === "fraccions") return ProvaFR.continua((param(r, "tipus") || "suma").toLowerCase(), preguntes);
+  const e = escalaProva(r);
+  if (e) return Prova.continua(e, preguntes);
   return true;
 }

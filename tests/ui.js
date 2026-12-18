@@ -20,6 +20,7 @@ module.exports = (async () => {
   const L = await load("io/launch.js");
   const { COLORS, PER_DEFECTE, llegeixColor, aplicaColor } = await load("ui/colors.js");
   const { grups } = await load("ui/imant.js");
+  const { WEBS } = await load("webs.js");
   const D = JSON.parse(read("content", "dialogs", "primer-dia.json"));
   const errors = [];
   const check = (name, fn) => { try { fn(); } catch (e) { errors.push(`${name}: ${e.message}`); } };
@@ -240,6 +241,20 @@ module.exports = (async () => {
       }
       assert.ok(!/<[^>]+\son[a-z]+\s*=/i.test(html), `${f}: un atribut on…= (la CSP no el deixaria funcionar)`);
     }
+  });
+
+  // The activity's layer (P2, js/io/marc.js): the CSP lets frames come only from Maryam herself (the inner page that
+  // hands the result over) and from every sibling that returns, by its own origin and its GitHub copy's
+  check("_headers: frame-src, la Maryam i cada web que torna (la capa de l'activitat)", () => {
+    const cap = fs.readFileSync(path.join(ROOT, "_headers"), "utf8");
+    const csp = (cap.match(/^\s+Content-Security-Policy: (.*)$/m) || [])[1] || "";
+    const fs_ = (csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("frame-src ")) || "").split(/\s+/).slice(1);
+    const esperat = new Set(["'self'"]);
+    for (const w of WEBS.filter((x) => x.retorna)) {
+      esperat.add(w.origen);
+      if (w.mirall) esperat.add(new URL(w.mirall).origin);
+    }
+    assert.deepEqual(fs_.slice().sort(), [...esperat].sort(), "frame-src de _headers ≠ 'self' i els webs que tornen (js/webs.js)");
   });
 
   check("els 16 colors de l'alumne", () => {

@@ -8,6 +8,7 @@ import * as C from "../js/engine/conversation.js";
 import { escriu } from "../js/io/retorn.js";
 import * as V from "../js/vistes.js";
 import * as P from "../js/pestanyes.js";
+import * as M from "../js/io/marc.js";
 
 const llegeix = (f) => JSON.parse(fs.readFileSync(new URL(`../${f}`, import.meta.url), "utf8"));
 const D = llegeix("content/dialogs/primer-dia.json");
@@ -148,6 +149,50 @@ check("pestanyes: el resultat que arriba per missatge", () => {
   assert.strictEqual(P.retornDeMissatge(msg("https://step-quiz.net", { tipus: "altre", r1: r1("operacions") })), null);
   assert.strictEqual(P.retornDeMissatge(msg("https://step-quiz.net", { tipus: "guia-retorn", r1: "x".repeat(60001) })), null);
   assert.strictEqual(P.retornDeMissatge(msg("https://step-quiz.net", { tipus: "guia-retorn", r1: "operacions.!!" })), null);
+});
+
+check("la capa de l'activitat (P2): el que diu la Maryam de dins i el que n'accepta la de fora", () => {
+  const dades = { tk: "ABCD2345", act: "equacions", durada: 60, visible: 50, pauses: [], preguntes: [] };
+  const hash = escriu("operacions", dades);
+  assert.deepStrictEqual(M.missatgeMarc(hash), { tipus: "guia-retorn", r1: hash.slice(4) });
+  assert.deepStrictEqual(M.missatgeMarc(""), { tipus: "guia-tanca" });
+  assert.deepStrictEqual(M.missatgeMarc("#prova"), { tipus: "guia-tanca" });
+  assert.deepStrictEqual(M.missatgeMarc("#r1." + "x".repeat(60001)), { tipus: "guia-tanca" }, "massa llarg");
+  assert.deepStrictEqual(M.destinacions("http://127.0.0.1:8765"), ["https://guia.step-quiz.net", "https://step-quiz.github.io", "http://127.0.0.1:8765"]);
+  assert.deepStrictEqual(M.destinacions("https://guia.step-quiz.net"), ["https://guia.step-quiz.net", "https://step-quiz.github.io"]);
+  const w = {};
+  w.self = w;
+  w.top = w;
+  assert.strictEqual(M.enMarc(w), false);
+  assert.strictEqual(M.reenvia(w), false, "fora d'un marc, la pàgina arrenca");
+  const enviats = [];
+  const pare = { location: { origin: "https://guia.step-quiz.net" }, postMessage: (m, o) => enviats.push([m, o]) };
+  const fill = (h, p = pare) => ({ location: { hash: h, origin: "https://guia.step-quiz.net" }, parent: p, top: p, self: null });
+  const f1 = fill(hash);
+  f1.self = f1;
+  assert.strictEqual(M.reenvia(f1), true, "dins la capa, amb resultat: no arrenca");
+  assert.deepStrictEqual(enviats, [[{ tipus: "guia-retorn", r1: hash.slice(4) }, "https://guia.step-quiz.net"]], "només a l'origen de la pàgina de fora");
+  enviats.length = 0;
+  const f2 = fill("");
+  f2.self = f2;
+  assert.strictEqual(M.reenvia(f2), true, "dins la capa, sense resultat: tampoc no arrenca");
+  assert.strictEqual(enviats[0][0].tipus, "guia-tanca");
+  const estrany = { get location() { throw new Error("cross-origin"); }, postMessage: () => {} };
+  const f3 = fill("", estrany);
+  f3.self = f3;
+  assert.strictEqual(M.reenvia(f3), false, "dins el marc d'un altre web, sense resultat: arrenca com sempre");
+  // the page around: only its own origin, only its layer's window
+  const marc = {};
+  const ev = (data, source = marc, origin = "https://guia.step-quiz.net") => ({ data, source, origin });
+  const o = "https://guia.step-quiz.net";
+  assert.strictEqual(P.retornDeMarc(ev({ tipus: "guia-retorn", r1: hash.slice(4) }), marc, o).ret.tk, "ABCD2345");
+  assert.strictEqual(P.retornDeMarc(ev({ tipus: "guia-retorn", r1: escriu("repas", dades).slice(4) }), marc, o).ret.app, "repas");
+  assert.deepStrictEqual(P.retornDeMarc(ev({ tipus: "guia-tanca" }), marc, o), { tanca: true });
+  assert.strictEqual(P.retornDeMarc(ev({ tipus: "guia-retorn", r1: hash.slice(4) }, {}), marc, o), null, "una altra finestra");
+  assert.strictEqual(P.retornDeMarc(ev({ tipus: "guia-retorn", r1: hash.slice(4) }, marc, "https://step-quiz.net"), marc, o), null, "un altre origen");
+  assert.strictEqual(P.retornDeMarc(ev({ tipus: "guia-retorn", r1: "operacions.!!" }), marc, o), null);
+  assert.strictEqual(P.retornDeMarc(ev({ tipus: "guia-retorn", r1: escriu("llibre", dades).slice(4) }), marc, o), null, "un web que no torna res");
+  assert.strictEqual(P.retornDeMarc(ev({ tipus: "guia-tanca" }), null, o), null, "cap capa oberta");
 });
 
 if (errors.length) {

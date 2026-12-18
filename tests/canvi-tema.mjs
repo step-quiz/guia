@@ -88,7 +88,7 @@ check("els dos temes a 3r i a 4t; un tema d'un altre curs no s'ofereix, i l'úni
 check("els temes de content/temes.json, en el seu ordre; Sistemes només quan s'arriba al nivell 4 d'Equacions", () => {
   const c = cx("2027-02-15", temes);
   const m = finsAlTema(undefined, c);
-  assert.deepEqual(opcions(m, D, temes), ["Equacions", "Percentatges", "Sumar i restar fraccions", "Multiplicar i dividir fraccions"]);
+  assert.deepEqual(opcions(m, D, temes), ["Equacions", "Percentatges", "Sumar i restar fraccions", "Multiplicar i dividir fraccions", "Potències", "Teorema de Pitàgores"]);
   assert.deepEqual([sis.requereix.tema, sis.requereix.nivell], ["equacions", 4]);
   // an Equacions season whose level test placed the student at 4: Sistemes is open (offered after «Canviar de tema»)
   let e4 = temporada("equacions", 4, 1);

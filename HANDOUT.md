@@ -6,8 +6,12 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 92 (2026-12-18)
+## 0. State — page version 93 (2026-12-18)
 
+- **Version 93 (2026-12-18):** the activity opens in a layer over Maryam's page (P2; ARCHITECTURE §7.1, `CAPA` in
+  `js/app.js`), and two new topics, **Potències** and **Teorema de Pitàgores** (`docs/temes/TOPIC-POTENCIES.md`,
+  `TOPIC-PITAGORES.md`), whose level tests are operacions' new generic module `js/prova-nivell.js` (T3). Delivered as
+  two ZIPs: OPERACIONS first, then GUIA. CHANGELOG v93.
 - **Versions 85–92 (2026-12-18, one long session):** read CHANGELOG v85–v92 and `docs/REVISIO-PROPOSTES.md` (every
   review of that day: David's answers, what was done, what is pending, with the artifacts' links). In short:
   same-tab activities (v85, fade to 80 % black since v91); percentages in David's order (v86); repas's
@@ -35,12 +39,19 @@ is ground truth: where a document disagrees with it, fix the document.
 | Sistemes d'equacions (`sistemes`) | 1–3 | offered from Equacions level 4 (`requereix`) | `docs/temes/TOPIC-SISTEMES.md` |
 | Sumar i restar fraccions (`fraccions-suma`) | 1–3 | | `docs/temes/TOPIC-FRACCIONS.md` |
 | Multiplicar i dividir fraccions (`fraccions-producte`) | 1 | | `docs/temes/TOPIC-FRACCIONS.md` |
+| Potències (`potencies`) | 1–5 | generic level test | `docs/temes/TOPIC-POTENCIES.md` |
+| Teorema de Pitàgores (`pitagores`) | 1–4 | multiple choice, one attempt (`tria`) | `docs/temes/TOPIC-PITAGORES.md` |
 
 ## 1. Open — to do with David (propose first; he decides)
 
+0. **Version 93's new texts**: reviewed by David the same day (artifact «Mates-PRO · Textos de Potències i
+   Pitàgores», https://claude.ai/artifact/165a136VbJQLiFsvjPNfGU): all approved but Pitàgores' post-it, now
+   «a² = b² + c²». Still to do: check on a phone, live, that the layer works with the real siblings (no
+   `X-Frame-Options` on Cloudflare Pages expected). Proposed and not chosen: «Equacions de 2n grau» (operacions' page
+   does not return yet) and «Nombres enters».
 1. **Open with David** (details and links: `docs/REVISIO-PROPOSTES.md`, «Pending»): E9, which repas questions go to
    each level (artifact https://claude.ai/artifact/ThxE7CWVcpy3dQzPZvw2p5, a draft is live meanwhile); the first
-   review's postponed points (P2, D1–D4, T3–T5, F2, X5, X6, A1, A4) and the comparison doc's edits R1–R3; a fade-in on
+   review's postponed points (D1–D4, T3 for the four older tests, T4, T5, F2, X5, X6, A1, A4) and the comparison doc's edits R1–R3; a fade-in on
    the sibling pages too (operacions and repas, behind `?guia=`), offered, not asked yet. After the pilot: undo the
    pilot's simplifications (`PILOT_SIMPLE = false`, uncomment «Sèries» and 6/9/12 in `index.html`).
 2. **15–20 topics are coming** (David). «Quin tema vols millorar?» is a cloud of post-its since version 70 (CHANGELOG);
@@ -127,8 +138,8 @@ Next step: decide 1–3 (analyser, `js/analisi/informe.js`), then rerun this tab
 | `js/analisi/`, `analitzador.html` | The teacher's analyser (reports from continuation codes). |
 | `js/webs.js` | The only list of the siblings' addresses. |
 | `content/temes.json` | The topics (its `note` is the schema). |
-| `content/resources.json` | 71 sibling activities, each URL checked in the sibling's code (`verified`). |
-| `content/skills.json`, `content/errors.json`, `content/recu.json` | 133 skills (ids never reused); 48 error codes; the curriculum map. |
+| `content/resources.json` | 132 sibling activities, each URL checked in the sibling's code (`verified`). |
+| `content/skills.json`, `content/errors.json`, `content/recu.json` | 136 skills (ids never reused); 48 error codes; the curriculum map. |
 | `content/dialogs/` | `primer-dia.json` (chapter 0, 11 turns), `capitol.json` (chapters, 50), `manteniment.json` (after a topic, 13). |
 | `content/calendari.json` | School years (holidays do not count as days away). |
 | `prototip/` | The clickable mock, built: `python3 prototip/construeix.py` (needs Graphviz `dot`) after any dialog or topic change. |

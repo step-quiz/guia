@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=92";
-import * as C from "./engine/conversation.js?v=92";
-import { creaStore } from "./io/store.js?v=92";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=92";
-import { token } from "./io/launch.js?v=92";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=92";
-import * as P from "./pestanyes.js?v=92";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=92";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=92";
-import { vistaHTML } from "./ui/screen.js?v=92";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=92";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=92";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=93";
+import * as C from "./engine/conversation.js?v=93";
+import { creaStore } from "./io/store.js?v=93";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=93";
+import { token } from "./io/launch.js?v=93";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=93";
+import * as P from "./pestanyes.js?v=93";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=93";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=93";
+import { vistaHTML } from "./ui/screen.js?v=93";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=93";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=93";
 import {
   LS,
   VOCABS,
@@ -44,17 +44,17 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=92";
-import { pintaProgres } from "./ui/progres.js?v=92";
-import { imant, vigila } from "./ui/imant.js?v=92";
-import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=92";
-import { acusament } from "./voice/acusament.js?v=92";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=92";
-import { festa } from "./ui/festa.js?v=92";
-import { gest, marcaAvatar } from "./ui/gest.js?v=92";
-import { T } from "./voice/templates.ca.js?v=92";
-import { omple } from "./voice/narrator.js?v=92";
-import { BETA, VERSIO } from "./versio.js?v=92";
+} from "./ui/menu.js?v=93";
+import { pintaProgres } from "./ui/progres.js?v=93";
+import { imant, vigila } from "./ui/imant.js?v=93";
+import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=93";
+import { acusament } from "./voice/acusament.js?v=93";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=93";
+import { festa } from "./ui/festa.js?v=93";
+import { gest, marcaAvatar } from "./ui/gest.js?v=93";
+import { T } from "./voice/templates.ca.js?v=93";
+import { omple } from "./voice/narrator.js?v=93";
+import { BETA, VERSIO } from "./versio.js?v=93";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -232,6 +232,10 @@ function rep(ret) {
 // Applied only if this tab is the active Maryam and the result is awaited (rep); then the activity's tab is told
 // ({tipus: "guia-ack", tk}) so that it can close.
 function missatge(e) {
+  if (capa) {
+    const m = P.retornDeMarc(e, capa.marc.contentWindow, location.origin);
+    if (m) return m.tanca ? tancaCapa() : deLaCapa(m.ret);
+  }
   if (!D || !model || passiva) return;
   const ret = P.retornDeMissatge(e);
   if (!ret) return;
@@ -248,6 +252,74 @@ function missatge(e) {
     /* the activity's tab is gone: nothing to tell it */
   }
   window.focus();
+}
+
+// ---- The activity in a layer over the conversation (review «Propostes de canvis» P2; js/io/marc.js) ----
+// David's decision (P2, «provem-ho ara, abans del pilot»): an activity that returns opens over Maryam's page, in a
+// frame, and her page never leaves. false → the activity takes the whole tab again (version 85's way), untouched.
+const CAPA = true;
+let capa = null; // the open layer: { el, marc, inerts }
+
+/** Opens `href` in the layer. While it is open the conversation's clock stops (the activity keeps its own minutes,
+ *  as when it took the whole tab) and the page behind takes no click and no key. */
+function obreCapa(href) {
+  if (capa) tancaCapa({ pinta: false });
+  const el = document.createElement("div");
+  el.className = "capa";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.setAttribute("aria-label", T.capaNom);
+  const barra = document.createElement("div");
+  barra.className = "capa-barra";
+  const tanca = document.createElement("button");
+  tanca.type = "button";
+  tanca.className = "capa-tanca";
+  tanca.dataset.acc = "tancaCapa";
+  tanca.textContent = T.capaTanca;
+  barra.appendChild(tanca);
+  const marc = document.createElement("iframe");
+  marc.className = "capa-marc";
+  marc.title = T.capaNom;
+  marc.src = href;
+  el.append(barra, marc);
+  const inerts = [...document.body.children].filter((c) => c.tagName !== "SCRIPT" && !c.inert);
+  for (const c of inerts) c.inert = true;
+  document.body.appendChild(el);
+  capa = { el, marc, inerts };
+  if (rel) rel.r.visible(Date.now(), false);
+  try {
+    history.pushState({ capa: true }, "", location.pathname + location.search);
+  } catch {
+    /* no history: the browser's «Enrere» leaves the page, as before */
+  }
+  marc.addEventListener("load", () => capa && capa.marc === marc && marc.focus(), { once: true });
+}
+
+/** Closes the layer: the student came back by Maryam's ✕, by the browser's «Enrere», or the result came. */
+function tancaCapa({ pinta: redibuixa = true } = {}) {
+  if (!capa) return;
+  const { el, inerts } = capa;
+  capa = null;
+  el.remove();
+  for (const c of inerts) c.inert = false;
+  for (const v of document.querySelectorAll(".vel")) v.remove();
+  if (rel) rel.r.visible(Date.now(), document.visibilityState === "visible");
+  if (redibuixa && D && model && !passiva) pinta(actual(), { focus: false });
+}
+
+/** A result handed over by the layer (js/io/marc.js): the activity is over either way, so the layer closes; the
+ *  result counts as one sent by the address would (rep). */
+function deLaCapa(ret) {
+  tancaCapa({ pinta: false });
+  if (!D || !model || passiva) return;
+  anotaTemps();
+  if (rep(ret)) {
+    reclama(false);
+    hist = [];
+    tk = null;
+    tornada = null;
+  } else mostraAvis(T.retornIgnorat);
+  pinta(actual());
 }
 
 function mostraAvis(text) {
@@ -496,6 +568,7 @@ const ACCIONS = {
       // page fades to 80 % black in 0.3 s and the activity comes (Maryam fades in again, 0.2 s, when it comes back)
       nota(false);
       if (!(model && model.pending && model.pending.token === t)) return pinta(actual());
+      if (CAPA) return void obreCapa(href);
       if (!MOU()) return void window.location.assign(href);
       const vel = document.createElement("div");
       vel.className = "vel fosc";
@@ -514,7 +587,13 @@ const ACCIONS = {
   },
   // «Necessito uns altres reptes» on the end screen: the same rule as it had at the close (temporada.repte)
   repte: () => pas((m) => demanaRepte(m, m.temporada && temes.get(m.temporada.tema), m.avui.day)),
-  reobre: () => "deixa",
+  // «Obre-la de nou»: in the layer again, when the activity returns (the link opens no new tab) and no new tab is asked
+  reobre: (i, e, el) => {
+    const nova = !el || el.target === "_blank" || (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1));
+    if (!CAPA || nova || PROVA) return "deixa";
+    obreCapa(el.getAttribute("href"));
+  },
+  tancaCapa: () => tancaCapa(),
   // everything read inside the step, so that a failure there is `pas`'s notice, not a blank screen
   anat: (i) =>
     pas((m) => {
@@ -726,6 +805,7 @@ const SURTEN = new Set([
 ]);
 
 function clic(e) {
+  if (capa && e.target.closest("[data-acc=tancaCapa]")) return void tancaCapa();
   if (!D || !model) return; // nothing to act on until the content and the model are there
   const el = e.target.closest("[data-acc]");
   if (!el || el.tagName === "FORM") return;
@@ -784,6 +864,7 @@ function numera() {
 }
 function tecla(e) {
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.repeat) return;
+  if (capa) return; // the layer is on top: the page behind takes no key
   if (!document.getElementById("menu").hidden) return; // the menu has its own keys
   const t = e.target;
   if (t && t.closest && t.closest("input, textarea, select, [contenteditable], .peu, form")) return;
@@ -858,8 +939,10 @@ export async function arrenca() {
   // just typed, has saved since. Every step saves anyway (pas), with the time up to that moment.
   document.addEventListener(
     "visibilitychange",
-    () => rel && rel.r.visible(Date.now(), document.visibilityState === "visible")
+    () => rel && rel.r.visible(Date.now(), document.visibilityState === "visible" && !capa)
   );
+  // the browser's «Enrere» once the activity has no page of its own to go back to: back to the conversation
+  window.addEventListener("popstate", () => capa && tancaCapa());
   // Leaving the page (a reload, closing it, going to an activity): save today's clock, or the minutes worked since
   // the last step would be lost and the bar would go back (6 of 15 min → 5 after a reload). Not a tab that stepped aside.
   // Only the clock is written, into what is saved now, and only for the same session: anything else saved since

@@ -23,15 +23,15 @@
  *   exercici { act, k, n, enunciat, nivell?, res: { encert, intents, segons }, bona, atzar, atura }
  *   abandona   the student closes Maryam's tab · absent   not today · fi   the day is over · acabada   the season ended
  */
-import * as C from "../engine/conversation.js?v=92";
-import { aplica, nouModel } from "../engine/model.js?v=92";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=92";
-import { lectiu } from "../engine/exits.js?v=92";
-import { desplaca } from "../engine/dies.js?v=92";
-import { ANAT, prepara, vista } from "../vistes.js?v=92";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=92";
-import { Alumne, atzar, pesa } from "./alumne.js?v=92";
-import * as E from "./enunciats.js?v=92";
+import * as C from "../engine/conversation.js?v=93";
+import { aplica, nouModel } from "../engine/model.js?v=93";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=93";
+import { lectiu } from "../engine/exits.js?v=93";
+import { desplaca } from "../engine/dies.js?v=93";
+import { ANAT, prepara, vista } from "../vistes.js?v=93";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=93";
+import { Alumne, atzar, pesa } from "./alumne.js?v=93";
+import * as E from "./enunciats.js?v=93";
 
 /** The term simulated (the audit's): from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
@@ -310,6 +310,13 @@ function* fesla(c, D, day, tk) {
       p.segons = Math.max(5, Math.round(res.segons / 3));
       p.id = (new URL(r.url).searchParams.get("ids") || "").split(",")[i] || undefined;
       if (!p.encert) p.errors = [ETIQUETES_OPCIONS[Math.floor(U() * ETIQUETES_OPCIONS.length)]];
+    }
+    if (r.tria) {
+      // an operacions page of multiple-choice questions (triangle-rectangle.html, `tria`): one attempt as well, and a
+      // guess when not known; its sets count as any set
+      p.encert = (res.encert && res.intents === 1) || U() < 0.25;
+      p.intents = 1;
+      p.segons = Math.max(5, Math.round(res.segons / 2));
     }
     // the level of the question goes with it where step-quiz.net sends it: the level tests, every equation of a set
     if (en && Number.isInteger(en.nivell)) p.nivell = en.nivell;

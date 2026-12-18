@@ -31,7 +31,11 @@ for (const r of R) {
   for (const k of ["guia", "tutor"]) if (u.searchParams.has(k)) fail(`the url must not carry ${k}= (launch adds guia=)`);
   // Two attempts a question, always (David's decision, for every activity now or to come): operacions also forces it
   // with ?guia= (its js/config.js), and the address says it too, so the activity never offers more.
-  if (r.app === "operacions" && r.returns && u.searchParams.get("maxintents") !== "2") fail("an operacions activity that returns needs maxintents=2");
+  // The one exception in operacions (David, 2026-12-18, «Teorema de Pitàgores»): a page of multiple-choice questions
+  // (`tria: true`, its APP_CONFIG.opcions) gives ONE attempt with guia=, as repas' questions (four options in view: a
+  // second try would be a guess among three); unlike those, its sets count as any set (they can master a level).
+  if ("tria" in r && !(r.tria === true && r.app === "operacions" && r.returns && /\/triangle-rectangle\.html$/.test(u.pathname))) fail("«tria» is only for operacions' multiple-choice pages (triangle-rectangle.html)");
+  if (r.app === "operacions" && r.returns && u.searchParams.get("maxintents") !== (r.tria ? "1" : "2")) fail(r.tria ? "a multiple-choice page (tria) needs maxintents=1" : "an operacions activity that returns needs maxintents=2");
   if (!Array.isArray(r.skills) || !r.skills.length) fail("needs at least one skill");
   for (const s of r.skills || []) if (!skills.has(s)) fail(`unknown skill ${s}`);
   if (!ROLES.has(r.role)) fail(`unknown role ${r.role}`);

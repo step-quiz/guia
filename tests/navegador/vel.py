@@ -1,6 +1,6 @@
-"""Into an activity in the same tab (David, 2026-12-18): no «waiting» screen before the page leaves; the page fades to
-80 % black in 0.3 s and only then goes; Maryam's page comes in from 80 % black in 0.2 s. With reduced motion, no veil
-and no wait."""
+"""Into an activity (review «Propostes de canvis» P2): it opens in a layer over Maryam's page, which never leaves; the
+layer fades in in 0.25 s. With reduced motion, no fade. (With js/app.js CAPA = false the activity takes the whole tab
+again, with version 91's veil: .vel, body::after.)"""
 import re, time
 from playwright.sync_api import sync_playwright
 B = "http://127.0.0.1:8765/"
@@ -15,27 +15,20 @@ with sync_playwright() as p:
     b = p.chromium.launch()
     for moviment in (True, False):
         ctx = b.new_context(reduced_motion="no-preference" if moviment else "reduce")
-        sortides = []
-        ctx.route(re.compile(r"^https://(?!127).*"), lambda r: (sortides.append(time.time()), r.fulfill(body="<p>germana</p>", content_type="text/html")))
+        ctx.route(re.compile(r"^https://(?!127).*"), lambda r: r.fulfill(body="<p id=g>germana</p>", content_type="text/html"))
         pg = ctx.new_page()
         e = []; pg.on("pageerror", lambda x: e.append(str(x)))
         fins_la_prova(pg)
-        abans = pg.text_content("#torn")
-        t0 = time.time(); pg.click("a[data-acc=obre]")
+        pg.click("a[data-acc=obre]")
+        pg.wait_for_timeout(100)
+        op = pg.evaluate("(() => { const v = document.querySelector('.capa'); return v ? +getComputedStyle(v).opacity : -1; })()")
         if moviment:
-            pg.wait_for_timeout(150)
-            op = pg.evaluate("(() => { const v = document.querySelector('.vel'); return v ? +getComputedStyle(v).opacity : -1; })()")
-            ok("amb moviment: el vel, a mig camí cap al 80 % de negre", 0.1 < op < 0.8, str(op))
-            ok("amb moviment: cap pantalla d'espera abans de marxar", "Torna a la Maryam" not in (pg.text_content("#torn") or ""))
-        pg.wait_for_url(re.compile(r"^https://"), timeout=5000)
-        dt = (sortides[0] - t0) if sortides else 99
-        ok(f"{'amb' if moviment else 'sense'} moviment: marxa {'als 0,3 s' if moviment else 'de seguida'}", (0.25 < dt < 1.0) if moviment else dt < 0.25, f"{dt:.2f} s")
-        # back to Maryam: her page comes in from black
-        pg.goto(B); pg.wait_for_timeout(50)
-        op = pg.evaluate("+getComputedStyle(document.body, '::after').opacity")
-        ok(f"{'amb' if moviment else 'sense'} moviment: la Maryam torna {'des del negre' if moviment else 'sense vel'}", (op > 0.05) if moviment else op == 0, str(op))
-        pg.wait_for_timeout(400)
-        ok("i el vel se'n va", pg.evaluate("+getComputedStyle(document.body, '::after').opacity") == 0 and "Torna a la Maryam" in (pg.text_content("#torn") or ""))
+            ok("amb moviment: la capa, a mig camí d'aparèixer", 0.05 < op < 1, str(op))
+        else:
+            ok("sense moviment: la capa, sencera de seguida", op == 1, str(op))
+        pg.wait_for_timeout(500)
+        ok(f"{'amb' if moviment else 'sense'} moviment: la Maryam no marxa; l'activitat, a la capa", pg.url == B and pg.frame_locator(".capa iframe").locator("#g").count() == 1 and pg.evaluate("+getComputedStyle(document.querySelector('.capa')).opacity") == 1, pg.url)
+        ok("cap vel de negre", pg.locator(".vel").count() == 0)
         ok("cap error", not e, str(e[:2]))
         ctx.close()
     b.close()

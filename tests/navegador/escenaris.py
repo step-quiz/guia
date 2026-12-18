@@ -10,6 +10,9 @@ def peu(pg, acc):
         pg.click("[data-acc=menu]"); pg.wait_for_timeout(40)
     pg.click(f"footer [data-acc={acc}]")
 
+# the activity's layer (7b): the stub of step-quiz.net hands the result to Maryam at 127.0.0.1, which Chromium's
+# Local Network Access would block (a public page reaching a local one); on the real sites both are public
+LNA = ["--disable-features=LocalNetworkAccessChecks"]
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8765/"
 SHOTS = os.environ.get("CAPTURES", "/tmp/guia-captures/")
 results = []
@@ -47,7 +50,7 @@ def text(pg):
 # (the course is not asked: David's decision)
 INICI = ["Sí, comencem", "Una professora", "Equacions", "@prova0"]
 INICI4 = ["Sí, comencem", "Un professor", "Equacions", "@prova0"]
-TEMES = ["Equacions", "Percentatges", "Sumar i restar fraccions", "Multiplicar i dividir fraccions"]  # open to a new student
+TEMES = ["Equacions", "Percentatges", "Sumar i restar fraccions", "Multiplicar i dividir fraccions", "Potències", "Teorema de Pitàgores"]  # open to a new student
 # the test box of a level test: one button per level the topic's test can reach
 def boto_prova(nivell):
     return f"Supera la prova fins al nivell {nivell}" if nivell else "No supera cap nivell de la prova"
@@ -112,7 +115,7 @@ def opcio(pg, acc, frase):
 
 
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(args=LNA)
 
     # 1. First visit and a whole route: equations → repas → «M'he equivocat en bastantes» → close → end and code
     ctx, pg, errs = nova(b, viewport={"width": 1100, "height": 900})
@@ -121,7 +124,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 92")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 93")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -356,7 +359,7 @@ with sync_playwright() as p:
 
 # 7. A double click on «Som-hi» notes the activity once
 with sync_playwright() as p:
-    b = p.chromium.launch()
+    b = p.chromium.launch(args=LNA)
     ctx, pg, errs = nova(b)
     pg.goto(BASE); pg.wait_for_selector("#missatge")
     for f in [*INICI, "15 minuts"]:
@@ -425,8 +428,9 @@ with sync_playwright() as p:
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
 
-    # 7b. The activity opens in this same tab (version 85): the opening is saved before the tab leaves, and the
-    # result coming back by the address counts, with the activity's token kept (the analyser rebuilds the questions)
+    # 7b. The activity opens in a layer over Maryam's page (review «Propostes de canvis» P2): the opening is saved,
+    # the page never leaves, the sibling's «Torna a la Maryam» (its plan B, #r1 inside the frame) hands the result to
+    # the page around, which counts it with the activity's token; Maryam inside the frame writes nothing
     ctx, pg, errs = nova(b)
     pg.goto(BASE); pg.wait_for_selector("#missatge")
     for f in [*INICI, "15 minuts"]:
@@ -435,23 +439,41 @@ with sync_playwright() as p:
         pg.wait_for_timeout(50)
     href = pg.get_attribute("a[data-acc=obre]", "href")
     tk = href.split("guia=")[1][:8]
-    ok("mateixa pestanya: «Som-hi» no obre cap pestanya nova", pg.get_attribute("a[data-acc=obre]", "target") is None)
-    demanades = []
-    pg.on("request", lambda r: demanades.append(r.url))
-    pg.click("a[data-acc=obre]"); pg.wait_for_timeout(500)
-    ok("mateixa pestanya: la pestanya va a l'activitat", any("guia=" + tk in u for u in demanades) and len(ctx.pages) == 1, str(demanades[-1:]))
-    pg.goto(BASE); pg.wait_for_selector("#missatge")
-    ok("mateixa pestanya: l'obertura es va desar abans de marxar", (guardat(pg).get("pending") or {}).get("token") == tk, str(guardat(pg).get("pending")))
-    n = len(guardat(pg)["avui"]["done"])
+    ok("capa: «Som-hi» no obre cap pestanya nova", pg.get_attribute("a[data-acc=obre]", "target") is None)
     veure = "resolucio" in href  # a new level starts with «Mira com es resol», which comes back with no questions
     dades = {"tk": tk, "act": "resolucio" if veure else "equacions", "durada": 300, "visible": 290, "pauses": [],
              "preguntes": [] if veure else bones(4)}
-    pg.goto("about:blank")
-    pg.goto(BASE + "#r1.operacions." + base64.urlsafe_b64encode(json.dumps(dades).encode()).decode().rstrip("="))
-    pg.wait_for_selector("#missatge"); pg.wait_for_timeout(300)
+    torna = BASE + "#r1.operacions." + base64.urlsafe_b64encode(json.dumps(dades).encode()).decode().rstrip("=")
+    estat = {"torna": False}
+    # the sibling's page: «Torna a la Maryam» when the test says so (no opener in a frame: the #r1 address, plan B)
+    germa = ("<!doctype html><title>step-quiz.net</title><p id=g>Activitat de prova</p><script>"
+             "setInterval(function(){fetch('https://step-quiz.net/torna').then(function(r){return r.text()})"
+             ".then(function(t){if(t==='si')location.href=" + json.dumps(torna) + "})},150)</script>")
+    pg.route("https://step-quiz.net/**", lambda r: r.fulfill(status=200, content_type="text/html", body=("si" if estat["torna"] else "no") if r.request.url.endswith("/torna") else germa))
+    n = len(guardat(pg)["avui"]["done"])
+    url = pg.url
+    pg.click("a[data-acc=obre]")
+    jo = json.loads(pg.evaluate("localStorage.getItem('guia:pestanya')"))["id"]
+    pg.wait_for_selector(".capa iframe.capa-marc"); pg.wait_for_timeout(600)
+    marc = pg.frame_locator(".capa iframe.capa-marc")
+    ok("capa: l'activitat, dins la pàgina de la Maryam, que no marxa", pg.url == url and len(ctx.pages) == 1 and marc.locator("#g").count() == 1, pg.url)
+    ok("capa: l'obertura es desa en obrir-la", (guardat(pg).get("pending") or {}).get("token") == tk, str(guardat(pg).get("pending")))
+    ok("capa: la pàgina del darrere no pren tecles ni clics", pg.evaluate("[...document.body.children].filter(c => !c.classList.contains('capa') && c.tagName !== 'SCRIPT').every(c => c.inert)"))
+    pg.keyboard.press("1"); pg.wait_for_timeout(100)
+    ok("capa: una tecla no tria res de darrere", (guardat(pg).get("pending") or {}).get("token") == tk)
+    pg.screenshot(path=SHOTS + "07b-capa.png")
+    # «Tanca ✕» and «Obre-la de nou»: the layer again, with the same token
+    pg.click(".capa-tanca"); pg.wait_for_timeout(300)
+    ok("capa: «Tanca» torna a la conversa, sense resultat", pg.locator(".capa").count() == 0 and len(guardat(pg)["avui"]["done"]) == n and pg.locator("a[data-acc=reobre]").count() == 1, text(pg)[:80])
+    pg.click("a[data-acc=reobre]")
+    pg.wait_for_selector(".capa iframe.capa-marc"); pg.wait_for_timeout(400)
+    ok("capa: «Obre-la de nou» la torna a obrir aquí", pg.url == url and (guardat(pg).get("pending") or {}).get("token") == tk)
+    estat["torna"] = True
+    pg.wait_for_selector(".capa", state="detached", timeout=5000); pg.wait_for_timeout(300)
     d = guardat(pg)["avui"]["done"]
-    ok("mateixa pestanya: el resultat compta, amb el testimoni", len(d) == n + 1 and d[-1].get("tk") == tk, f"{n} → {len(d)}; {tk}; " + json.dumps(d[-1])[:160])
-    ok("mateixa pestanya: cap error a la pàgina", not errs, "; ".join(errs[:3]))
+    ok("capa: el resultat compta, amb el testimoni, i la capa es tanca", len(d) == n + 1 and d[-1].get("tk") == tk, f"{n} → {len(d)}; {tk}; " + json.dumps(d[-1])[:160])
+    ok("capa: la Maryam de dins no ha escrit res (cap pestanya nova reclamada)", json.loads(pg.evaluate("localStorage.getItem('guia:pestanya')"))["id"] == jo and pg.url == url and pg.locator("#missatge").count() == 1)
+    ok("capa: cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
 
     # Page version 64: «Percentatges», its own level test, and «Canviar de tema» in the menu (E1)

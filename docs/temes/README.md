@@ -27,3 +27,5 @@ and where each one lives in the code.
 | Percentatges (`percentatges`) | [`docs/percentatges/GUIA-percentatges-plan.md`](../percentatges/GUIA-percentatges-plan.md) (plan and decisions), [`docs/percentatges/OPERACIONS-percentatges.md`](../percentatges/OPERACIONS-percentatges.md). |
 | Sistemes d'equacions (`sistemes`) | [`TOPIC-SISTEMES.md`](TOPIC-SISTEMES.md) |
 | Sumar i restar fraccions (`fraccions-suma`), Multiplicar i dividir fraccions (`fraccions-producte`) | [`TOPIC-FRACCIONS.md`](TOPIC-FRACCIONS.md) |
+| Potències (`potencies`) | [`TOPIC-POTENCIES.md`](TOPIC-POTENCIES.md) |
+| Teorema de Pitàgores (`pitagores`) | [`TOPIC-PITAGORES.md`](TOPIC-PITAGORES.md) |

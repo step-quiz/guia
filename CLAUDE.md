@@ -75,7 +75,9 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   review «Encaix de repas» E3): repas's **multiple-choice questions** (`repas/preguntes.html`, resources with
   `opcions: true`) have ONE attempt, since with four options a second try is a guess among three (25 % vs 50 % by
   chance). They never make a level mastered nor take it away (only "hold"/"learn", `conversation.efectesDe`); the
-  tests are `tests/opcions.mjs` and `tests/resources.js`.
+  tests are `tests/opcions.mjs` and `tests/resources.js`. **And operacions' multiple-choice page** (David, 2026-12-18, topic «Teorema de
+  Pitàgores»): `triangle-rectangle.html` gives ONE attempt with `?guia=` too (its `APP_CONFIG.opcions`); its resources
+  say `tria: true` and `maxintents=1`, and its sets count as any set.
 - **Pilot (David, 2026-12-18, version 90):** «Sèries» and the choice of 6/9/12 sessions are commented out, not
   deleted (`index.html`, `PILOT_SIMPLE` in `js/app.js`); keep them so until David ends the pilot. Browser suites:
   `tests/navegador/{escenaris,capitols,menu,eines,vel}.py` against `python3 tests/navegador/servidor.py . 8765`.

@@ -2434,6 +2434,41 @@
         "Escriure un percentatge com a decimal dividint per 100, també els d'una xifra: 4 % = 0,04.",
         "Passar d'un augment o una rebaixa a l'índex."
       ]
+    },
+    {
+      "id": "geo.pitagores-catet",
+      "domain": "geometria",
+      "curs": "2eso",
+      "sentit": "espacial",
+      "recu": [
+        "2eso-esp-triangles"
+      ],
+      "prereq": [
+        "geo.pitagores"
+      ],
+      "title": "Calcular un catet amb el teorema de Pitàgores",
+      "checks": [
+        "Aïllar el catet desconegut: el quadrat de la hipotenusa menys el quadrat de l'altre catet.",
+        "No confondre-ho amb la hipotenusa: un catet sempre és més curt que la hipotenusa."
+      ]
+    },
+    {
+      "id": "geo.pitagores-arrels",
+      "domain": "geometria",
+      "curs": "3eso",
+      "sentit": "espacial",
+      "recu": [
+        "2eso-esp-triangles"
+      ],
+      "prereq": [
+        "geo.pitagores-catet",
+        "arr.quadrada"
+      ],
+      "title": "El teorema de Pitàgores quan el costat no és exacte",
+      "checks": [
+        "Deixar com a arrel un costat que no surt exacte: √13.",
+        "Simplificar l'arrel del resultat: √12 = 2√3."
+      ]
     }
   ]
 }

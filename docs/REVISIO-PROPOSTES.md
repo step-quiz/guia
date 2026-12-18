@@ -13,10 +13,12 @@ Answered by David on 2026-12-18. Point texts live in the artifact.
   Ctrl/⌘/Shift/middle click, and `#prova`. Siblings untouched (their plan B returns by `#r1`).
   Browser scenario 7b added.
 
+## Done in version 93
+- **P2** the activity in a layer (iframe) over Maryam's page: ARCHITECTURE §7.1, CHANGELOG v93 (`CAPA` in js/app.js).
+- **T3, in part**: operacions' generic level test `js/prova-nivell.js` (the scale in the address), used by the two new
+  topics; the four older tests (equacions, percentatges, sistemes, fraccions) keep their own modules for now.
+
 ## Approved, still to do (suggested order)
-1. **P2** activity inside an iframe overlay, before the pilot (David: «provem-ho ara»). Inner Maryam at `#r1` inside
-   the frame forwards to the parent with postMessage and writes nothing; add `frame-src` to the CSP in `_headers`;
-   stop the conversation clock while the overlay is open.
 2. **D2** class heat map in the analyser (`mapaClasse`, pure, from `model.skills`; «Sense noms» button).
 3. **D4** «Envia-ho a {docent}» (Web Share API, else copy + open the class form). David: measure whether it really
    helps or only adds noise. New texts → David's sentence review.
@@ -81,10 +83,27 @@ version 92 delivered). repas: `preguntes.html` uploaded. Reviews of the day, all
   `ids=` of the url; a level with fewer than 3 has no `opcions` in `content/temes.json`), check them against repas's
   `data/fullN-index.js` (`tests/preguntes.test.js` of repas does it when both checkouts sit side by side).
 - Percentatges has no `errorsOpcions` (no repas tag of its questions maps to a Maryam code in `content/errors.json`).
-- The first review's postponed points: P2 (iframe overlay, before the pilot), D1 (teacher's instruction codes, human
+- The first review's postponed points: D1 (teacher's instruction codes, human
   in the loop), D2 (heat map), D3 (exam goal), D4 («Envia-ho a {docent}», measure it), A1, A4, T3, T4 (a common
   per-activity interface in operacions), T5, F2, X5, X6; the comparison doc's edits R1–R3 (Claude Doc 5b19475c…).
 - Offered, not asked: a 0.2 s fade-in on the sibling pages (operacions, repas) behind `?guia=`.
 - Texts never put to David: see HANDOUT §1 item 7.
 - After the pilot: `PILOT_SIMPLE = false` and uncomment «Sèries» and 6/9/12 in `index.html` (and the checks commented
   in `tests/navegador/menu.py`, in git history up to version 89).
+
+## Version 93 (2026-12-18) — the layer (P2) and two new topics
+
+David asked (chat): «Proposa'm tres temes nous…» → Potències, Teorema de Pitàgores, Equacions de 2n grau proposed →
+«Implementa "Potències" i "Teorema de Pitàgores"». His poll answers (ladder 1-2-4-3-5; Pitàgores multiple choice with
+one attempt; level 4 repas's problems; the generic level test T3) are in `docs/temes/TOPIC-POTENCIES.md` and
+`TOPIC-PITAGORES.md`. Delivered: `OPERACIONS-potencies-pitagores.zip` (first), `GUIA-v93.zip`.
+
+Done the same day: David's sentence review of the new texts (one change: Pitàgores' post-it «a² = b² + c²»), artifact «Mates-PRO · Textos de Potències i Pitàgores»
+https://claude.ai/artifact/165a136VbJQLiFsvjPNfGU (slug `00b588da-57fa-43d5-b2eb-bdec8ad04c01`; db `frases/<id>` =
+{clau, original, nou, quan} only for changed sentences, `comentaris/<group>`, `replica/<group>`). Ids → places:
+`capaTanca`, `capaNom` (`js/voice/templates.ca.js`); with `p` = `pot` (potencies) or `pit` (pitagores) in
+`content/temes.json`: `p-titol`, `p-exemple`, `p-<word>` (`paraules.<word>`), `p-intro.<k>` (the k-th sentence of
+`paraules.provaIntro`), `p-n<n>` (level n's `nom`), `pit-pregunta4.<k>` (level 4's `pregunta`), `pot-pre-fraccions-producte`
+(`prerequisits["op.fraccions.producte"]`); `r-<resource id, «.» → «-»>` (`content/resources.json` `label`);
+`sk-geo-pitagores-catet`, `sk-geo-pitagores-arrels` (`content/skills.json` `title`). A live check of the layer on a
+phone is pending.

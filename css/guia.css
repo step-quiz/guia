@@ -730,3 +730,17 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 @keyframes vel-fosc { to { opacity: .8; } }
 body::after { content: ""; position: fixed; inset: 0; z-index: 2000; background: #000; opacity: 0; pointer-events: none; animation: vel-clar .2s ease-out; }
 @keyframes vel-clar { from { opacity: .8; } to { opacity: 0; } }
+
+/* The activity's layer over the conversation (js/app.js obreCapa; review «Propostes de canvis» P2): the sibling's page
+   in a frame over the whole of Maryam's page, with one slim bar above it for «Tanca». Under the veil (.vel, 2000). */
+.capa { position: fixed; inset: 0; z-index: 1500; display: flex; flex-direction: column; background: var(--card);
+  animation: capa-entra .25s ease-out; }
+@keyframes capa-entra { from { opacity: 0; } to { opacity: 1; } }
+.capa-barra { display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex: none;
+  padding: 4px 8px; padding-top: max(4px, env(safe-area-inset-top, 0px)); background: var(--bg); border-bottom: 1px solid var(--line); }
+.capa-tanca { font: inherit; font-size: var(--f-menu); color: var(--ink); background: var(--card); border: 1px solid var(--line);
+  border-radius: 8px; padding: 4px 12px; cursor: pointer; }
+@media (hover: hover) { .capa-tanca:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); } }
+.capa-tanca:focus-visible { outline: 2px solid var(--v); outline-offset: 2px; }
+.capa-marc { flex: 1; width: 100%; border: 0; background: #FFFFFF; }
+@media (prefers-reduced-motion: reduce) { .capa { animation: none; } }

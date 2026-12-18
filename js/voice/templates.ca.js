@@ -133,6 +133,9 @@ export const T = {
   // A sibling activity
   somHi: "D'acord",
   pestanyaNova: "(s'obre en una pestanya nova)",
+  // The activity's layer over the conversation (js/app.js obreCapa; P2): its name for screen readers and its button
+  capaNom: "Activitat",
+  capaTanca: "Tanca ✕",
   obreDeNou: "Torna a obrir l'activitat",
   espera: "Quan acabis, prem «Torna a la Maryam» a l'activitat i continuarem.",
   siTancada: "Si ja l'has tancada, digues-me com t'ha anat:",

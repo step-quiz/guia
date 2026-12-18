@@ -3,6 +3,30 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 93 (2026-12-18) — the activity in a layer (P2); two new topics, Potències and Teorema de Pitàgores
+
+- **P2** (review «Propostes de canvis», David: «provem-ho ara, abans del pilot»): an activity that returns opens in a
+  layer over Maryam's page, a full-screen frame with «Tanca ✕» above it (`js/app.js` `obreCapa`, `tancaCapa`,
+  `deLaCapa`; `CAPA = false` brings back the same-tab way). The conversation's clock stops while it is open; the page
+  behind is inert; the browser's «Enrere» closes it; «Obre-la de nou» reopens it. The sibling's «Torna a la Maryam»
+  goes to `#r1` inside the frame; that inner Maryam never starts (`js/main.js`, new `js/io/marc.js`) and hands the
+  result to the page around (`js/pestanyes.js` `retornDeMarc`: only its own origin, only its layer's window). CSP
+  `frame-src 'self'` + the siblings that return (`_headers`, checked in `tests/ui.js`). New texts `T.capaNom`
+  («Activitat»), `T.capaTanca` («Tanca ✕»). Browser: `escenaris.py` 7b rewritten (10 checks; Chromium's Local Network
+  Access off in that suite, `LNA`), `vel.py` checks the layer's fade. ARCHITECTURE §7.1.
+- **Potències** (`potencies`, 5 levels) and **Teorema de Pitàgores** (`pitagores`, 4 levels), only data: David's
+  decisions in `docs/temes/TOPIC-POTENCIES.md`, `TOPIC-PITAGORES.md`. 29 resources (132 in all), 2 skills
+  (`geo.pitagores-catet`, `geo.pitagores-arrels`). Their level tests use operacions' new generic module
+  (`js/prova-nivell.js`, T3); needs the OPERACIONS ZIP of the same day first.
+- **`tria: true`** (resources): an operacions page of multiple-choice questions, ONE attempt (`maxintents=1`, David:
+  «Opcions, 1 intent»); its sets count as any set (`tests/resources.js`).
+- Simulator: statements of both topics (vendor copies of operacions' `js/prova-nivell.js`, potencies' generators,
+  `js/triangle-rectangle/problemes.js`; `scripts/operacions.mjs` ENTRADES), the generic level test's rule, and one
+  attempt with a 1-in-4 guess for `tria` sets. `tests/simulacio.mjs`: 7 topics.
+- The mock rebuilt (`prototip/maqueta.html`).
+- David's sentence review of every new text (https://claude.ai/artifact/165a136VbJQLiFsvjPNfGU): all approved but
+  Pitàgores' post-it, «a² = 3² + 4²» → «a² = b² + c²».
+
 ## Version 92 (2026-12-18) — David's sentence review of the new texts
 
 https://claude.ai/artifact/6zPtCvpbt5jmEkDGTdfZ5W: the warm-up «Per començar, et faig dues preguntes ràpides.»;

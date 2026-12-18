@@ -565,6 +565,196 @@
         "perPas": 3
       },
       "prerequisits": {}
+    },
+    {
+      "id": "potencies",
+      "titol": "Potències",
+      "exemple": "2³ · 2⁵",
+      "paraules": {
+        "tema": "potències",
+        "elTema": "les potències",
+        "aElTema": "a les potències",
+        "deTema": "de potències",
+        "unesQuantes": "uns quants exercicis de potències",
+        "unesComPrimerDia": "uns exercicis com els del primer dia",
+        "alguna": "algun exercici",
+        "provaTotes": "Els 10 exercicis bé",
+        "provaIntro": "Et proposo uns quants exercicis de potències. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "prioritatPregunta": "Aquests dies, què vols treballar més?",
+        "prioritatTema": "Potències",
+        "prioritatAltre": "Una altra cosa"
+      },
+      "cursos": [
+        "3eso",
+        "4eso"
+      ],
+      "nivells": [
+        {
+          "n": 0,
+          "skills": [
+            "nat.potencies",
+            "ent.mult-div"
+          ]
+        },
+        {
+          "n": 1,
+          "nom": "operacions amb les propietats de les potències",
+          "skills": [
+            "pot.propietats"
+          ],
+          "practica": "op.potencies.propietats",
+          "resolucio": "op.resolucio.potencies1",
+          "repas": "op.potencies.propietats.repas"
+        },
+        {
+          "n": 2,
+          "nom": "potències de base negativa",
+          "skills": [
+            "pot.enteres"
+          ],
+          "practica": "op.potencies.base-negativa",
+          "resolucio": "op.resolucio.potencies4",
+          "prerequisit": "op.enters",
+          "repas": "op.potencies.base-negativa.repas"
+        },
+        {
+          "n": 3,
+          "nom": "potències d'exponent zero i negatiu",
+          "skills": [
+            "pot.exponent-negatiu"
+          ],
+          "practica": "op.potencies.exponent-negatiu",
+          "resolucio": "op.resolucio.potencies6",
+          "prerequisit": "op.fraccions.producte",
+          "repas": "op.potencies.exponent-negatiu.repas"
+        },
+        {
+          "n": 4,
+          "nom": "exercicis de notació científica",
+          "skills": [
+            "num.cientifica"
+          ],
+          "practica": "op.potencies.cientifica",
+          "resolucio": "op.resolucio.potencies5",
+          "repas": "op.potencies.cientifica.repas"
+        },
+        {
+          "n": 5,
+          "nom": "operacions en notació científica",
+          "skills": [
+            "num.cientifica-operar"
+          ],
+          "practica": "op.potencies.cientifica-operar",
+          "resolucio": "op.resolucio.potencies7"
+        }
+      ],
+      "consolida": {
+        "recurs": "repas.full2.combinades",
+        "desDe": 3,
+        "minuts": 30
+      },
+      "prova": "op.potencies.prova",
+      "provaEscala": {
+        "passos": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "perPas": 2
+      },
+      "prerequisits": {
+        "op.enters": "les operacions amb nombres negatius",
+        "op.fraccions.producte": "com es multipliquen i es divideixen fraccions"
+      }
+    },
+    {
+      "id": "pitagores",
+      "titol": "Teorema de Pitàgores",
+      "exemple": "a² = b² + c²",
+      "paraules": {
+        "tema": "el teorema de Pitàgores",
+        "elTema": "el teorema de Pitàgores",
+        "aElTema": "al teorema de Pitàgores",
+        "deTema": "del teorema de Pitàgores",
+        "unesQuantes": "uns quants triangles rectangles",
+        "unesComPrimerDia": "uns triangles com els del primer dia",
+        "alguna": "algun triangle",
+        "provaTotes": "Els 9 triangles bé",
+        "provaIntro": "Et proposo uns quants triangles rectangles. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "prioritatPregunta": "Aquests dies, què vols treballar més?",
+        "prioritatTema": "Teorema de Pitàgores",
+        "prioritatAltre": "Una altra cosa"
+      },
+      "cursos": [
+        "3eso",
+        "4eso"
+      ],
+      "nivells": [
+        {
+          "n": 0,
+          "skills": [
+            "arr.quadrada",
+            "geo.triangles"
+          ]
+        },
+        {
+          "n": 1,
+          "nom": "triangles rectangles on cal trobar la hipotenusa",
+          "skills": [
+            "geo.pitagores"
+          ],
+          "practica": "op.pitagores.n1",
+          "resolucio": "op.resolucio.pitagores1",
+          "repas": "op.pitagores.n1.repas"
+        },
+        {
+          "n": 2,
+          "nom": "triangles rectangles on cal trobar un catet",
+          "skills": [
+            "geo.pitagores-catet"
+          ],
+          "practica": "op.pitagores.n2",
+          "resolucio": "op.resolucio.pitagores2",
+          "repas": "op.pitagores.n2.repas"
+        },
+        {
+          "n": 3,
+          "nom": "triangles rectangles on el costat que falta és una arrel",
+          "skills": [
+            "geo.pitagores-arrels"
+          ],
+          "practica": "op.pitagores.n3",
+          "resolucio": "op.resolucio.pitagores3",
+          "repas": "op.pitagores.n3.repas"
+        },
+        {
+          "n": 4,
+          "nom": "problemes amb el teorema de Pitàgores",
+          "skills": [
+            "geo.pitagores-problemes"
+          ],
+          "practica": "repas.full7.problemes",
+          "resolucio": "op.resolucio.pitagores4",
+          "pregunta": "Ja trobes qualsevol costat d'un triangle rectangle. Vols practicar problemes amb el teorema de Pitàgores?"
+        }
+      ],
+      "consolida": {
+        "recurs": "repas.full7.triangles",
+        "desDe": 3,
+        "minuts": 30
+      },
+      "prova": "op.pitagores.prova",
+      "provaEscala": {
+        "passos": [
+          1,
+          2,
+          3
+        ],
+        "perPas": 3
+      },
+      "prerequisits": {}
     }
   ]
 }
