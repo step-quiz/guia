@@ -121,7 +121,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 85")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 86")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -186,7 +186,7 @@ with sync_playwright() as p:
     ok("tancament: tres respostes; «reptes» ja no hi és (versió 61)", pg.locator("#torn hr.apart").count() == 0 and "reptes" not in (pg.text_content("#torn") or ""))
     tria(pg, "Ho he trobat massa difícil")
     # (version 57, David: the end says only that, and the sessions done; the first day is session 1)
-    ok("final: «La sessió d'avui s'ha acabat» i el recompte", text(pg) == "La sessió d'avui s'ha acabat, moltes gràcies!Portes fets 1 de 6 episodis.", text(pg))
+    ok("final: «La sessió d'avui s'ha acabat» i el recompte", text(pg) == "La sessió d'avui s'ha acabat, moltes gràcies!Portes fetes 1 de 6 sessions.", text(pg))
     ok("final: tres botons iguals, sense «›» ni el quadre del codi", pg.locator("#torn .codi h2").count() == 0 and pg.text_content("#copia").strip() == "Vull copiar el codi per canviar de PC"
        and pg.locator("#torn .opcions.final .opcio").all_text_contents() == ["Vull veure els objectius aconseguits", "Vull fer la següent sessió, avui"]
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final .opcio'), '::after').content") == "none")
@@ -203,7 +203,7 @@ with sync_playwright() as p:
     ok("«Mira els teus èxits»: la finestra d'èxits", pg.locator("#torn .ex").count() == 1)
     opcio(pg, "torna", "Torna"); pg.wait_for_timeout(80)
     pg.wait_for_selector("#copia:not([disabled])")
-    ok("«Torna»: de nou al final, amb el codi", "Portes fets 1 de 6" in text(pg) and pg.input_value("#codi") == codi)
+    ok("«Torna»: de nou al final, amb el codi", "Portes fetes 1 de 6" in text(pg) and pg.input_value("#codi") == codi)
     pg.screenshot(path=SHOTS + "04-final.png", full_page=True)
     model = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
     fets = [d["resource"] for d in model["sessions"][0]["done"]]
@@ -227,7 +227,7 @@ with sync_playwright() as p:
     ok("«Hola de nou!»: cap «No sóc jo» (versió 53)", pg.locator("#torn [data-acc=deNou]").count() == 0 and "No sóc jo" not in (pg.text_content("#torn") or ""))
     pg.screenshot(path=SHOTS + "05-hola-de-nou.png")
     opcio(pg, "comencem", "comencem")
-    ok("«D'acord, comencem»: continua la temporada", "Continuem la temporada: equacions" in text(pg), text(pg)[:80])
+    ok("«D'acord, comencem»: continua la temporada", "Continuem amb les equacions" in text(pg), text(pg)[:80])
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
 
@@ -449,10 +449,10 @@ with sync_playwright() as p:
     href = pg.get_attribute("a[data-acc=obre]", "href") or ""
     ok("Percentatges: la seva prova de nivell", "percentatges.html?prova=nivell" in href and "problemes de percentatges" in text(pg) and "Aquest no el sé" in text(pg), href + " " + text(pg)[:80])
     obre(pg)
-    ok("Percentatges #prova: un botó per pas que la seva prova prova (0, 2, 3, 5, 6)", pg.locator(".prova [data-acc=prova]").count() == 5 and pg.locator(".prova [data-acc=prova]", has_text=boto_prova(6)).count() == 1)
-    opcio(pg, "prova", boto_prova(6)); pg.wait_for_timeout(300)
+    ok("Percentatges #prova: un botó per pas que la seva prova prova (0, 1, 2, 3, 4)", pg.locator(".prova [data-acc=prova]").count() == 5 and pg.locator(".prova [data-acc=prova]", has_text=boto_prova(4)).count() == 1)
+    opcio(pg, "prova", boto_prova(4)); pg.wait_for_timeout(300)
     mt = guardat(pg)["temporada"]
-    ok("Percentatges: pas 6, i de seguida el capítol 1", (mt["tema"], mt["nivellInicial"]) == ("percentatges", 6) and "estona" in text(pg), str(mt))
+    ok("Percentatges: pas 4, i de seguida el capítol 1", (mt["tema"], mt["nivellInicial"]) == ("percentatges", 4) and "estona" in text(pg), str(mt))
     peu(pg, "canviaTema"); pg.wait_for_timeout(100)
     ok("«Canviar de tema»: la confirmació, sola a la pantalla", "Segur que vols canviar de tema?" in text(pg) and "de percentatges" in text(pg) and pg.locator("#torn [data-acc=siCanvia]").count() == 1, text(pg)[:100])
     pg.screenshot(path=SHOTS + "20-canvi-tema.png")

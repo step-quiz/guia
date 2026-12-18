@@ -42,3 +42,9 @@ Answered by David on 2026-12-18. Point texts live in the artifact.
 
 ## Rejected
 F1 («a classe, ara»), T6 (version in the path), X1 (.ics reminder), X3 (installable app), X4 (comparison group).
+
+## Done in version 86 (outside the review, David's requests of 2026-12-18)
+Percentages in David's order and both methods for increases/decreases; fractions never simplified with Maryam
+(operacions); «D'acord» on the right; the menu (rectangle «Començar de nou» first, sun/moon icons, golden 力 and
+«Maryam» buttons, «Sèries» off for new students); the clock saved on `pagehide`. See CHANGELOG version 86.
+Still asked by David, not done: an artifact on how repas questions (4 options, one attempt) could fit Maryam.

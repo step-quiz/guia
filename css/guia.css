@@ -646,3 +646,24 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .fi-ep.vj .t { color: #7CFFB2; text-shadow: 3px 3px 0 #0A3D24; font-size: 21px; }
 .fi-ep.vj .t::before { content: "> "; }
 .fi-ep.vj .eps i { border-radius: 0; height: 12px; background: #2D2A5A; } .fi-ep.vj .eps i.f { background: #FFD447; }
+
+/* «D'acord» and «Som-hi» on the student's side, as the answers already chosen (David's decision) */
+.opcions > .opcio.primari { align-self: flex-end; }
+.activitat.nua { display: flex; justify-content: flex-end; }
+.activitat:not(.nua) > a.opcio.primari { margin-left: auto; width: fit-content; }
+
+/* The menu: «Començar de nou» first and apart, a plain rectangle (a decision like no other); the mode as icons;
+   the two golden buttons at the foot (David's decision) */
+.de-nou { display: block; width: 100%; min-height: 44px; margin: 0 0 14px; padding: 8px 14px; font: inherit;
+  font-size: var(--f-peu); color: var(--ink); background: transparent; border: 1.5px solid var(--ink); border-radius: 0; cursor: pointer; }
+@media (hover: hover) { .de-nou:hover { box-shadow: 0 0 0 1.5px #000; background: rgba(0, 0, 0, .06); } }
+.icona-mode { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; }
+.icona-mode svg { display: block; }
+.premis { display: flex; gap: 10px; margin: 14px 0 0; }
+.premi { min-height: 44px; padding: 6px 16px; font: inherit; font-weight: 600; letter-spacing: .02em; color: #3B2A06; cursor: pointer;
+  background: linear-gradient(135deg, #F7E7A6 0%, #D9A93B 45%, #F3D57A 70%, #B8862A 100%); border: 1.5px solid #8A6516;
+  border-radius: 999px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), 0 1px 2px rgba(0, 0, 0, .18); }
+.premi.kanji { min-width: 44px; padding: 6px 12px; font-size: 20px; line-height: 1; }
+@media (hover: hover) { .premi:hover { box-shadow: 0 0 0 1.5px #000, inset 0 1px 0 rgba(255, 255, 255, .6); } }
+.premi[aria-expanded="true"] { outline: 2px solid #8A6516; outline-offset: 2px; }
+.premi-text { margin: 10px 0 0; padding: 10px 12px; font-size: var(--f-secundari); border-left: 3px solid #D9A93B; background: rgba(217, 169, 59, .12); }

@@ -120,10 +120,10 @@ check("«Percentatges»: la seva prova de nivell, sense «Ara no», amb el text 
     ["percentatges", "provaNivell", pct.prova, true, null]
   );
   assert.equal(it.text, "Et proposo uns quants problemes de percentatges. Si n'hi ha un que no saps fer, prem «Aquest no el sé». Només vull saber per on començar a ajudar.");
-  // steps 2 and 3 (two problems each) and 5 right, 6 wrong: placed at 5 (4 counts as passed)
-  const prova = { font: "web", preguntes: [q(true, 2), q(true, 2), q(true, 3), q(true, 3), q(true, 5), q(false, 6)], durada: 300, visible: 290, pauses: [] };
+  // steps 1 and 2 (two problems each) and 3 right, 4 wrong: placed at 3
+  const prova = { font: "web", preguntes: [q(true, 1), q(true, 1), q(true, 2), q(true, 2), q(true, 3), q(false, 4)], durada: 300, visible: 290, pauses: [] };
   m = C.retorn(D, R, C.obre(D, R, m, "ABCD2345"), prova, c);
-  assert.deepEqual([m.convo.dialog, m.convo.node, m.temporada.nivellInicial, m.temporada.capitols], ["capitol", "temps", 5, 6]);
+  assert.deepEqual([m.convo.dialog, m.convo.node, m.temporada.nivellInicial, m.temporada.capitols], ["capitol", "temps", 3, 6]);
 });
 
 check("la prova de Percentatges deixada a mitges, i «Prefereixo tornar a començar», tornen a la seva prova", () => {

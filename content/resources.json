@@ -492,6 +492,72 @@
       "verified": "as op.pct.variacio2 with totaloperations=3 (the session's length, js/config.js): the spaced review of a mastered step; `repas: true` keeps it out of the day's sets."
     },
     {
+      "id": "op.pct.augment",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=variacio&signe=1&nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.augments"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Augments percentuals · 5 problemes · uns 8 minuts",
+      "verified": "js/percentatges/math-engine.js (variacioPE): with guia=, signe=1 fixes increases, and the question asks only the final amount (dosCamins: the % then add/subtract, or the factor; David, 2026-12-18). "
+    },
+    {
+      "id": "op.pct.augment.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=variacio&signe=1&nivell=2&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.augments"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: augments percentuals · 3 problemes · uns 4 minuts",
+      "verified": "js/percentatges/math-engine.js (variacioPE): with guia=, signe=1 fixes increases, and the question asks only the final amount (dosCamins: the % then add/subtract, or the factor; David, 2026-12-18). "
+    },
+    {
+      "id": "op.pct.rebaixa",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=variacio&signe=-1&nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.rebaixes"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Disminucions percentuals · 5 problemes · uns 8 minuts",
+      "verified": "js/percentatges/math-engine.js (variacioPE): with guia=, signe=-1 fixes decreases, and the question asks only the final amount (dosCamins: the % then add/subtract, or the factor; David, 2026-12-18). "
+    },
+    {
+      "id": "op.pct.rebaixa.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=variacio&signe=-1&nivell=2&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.rebaixes"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: disminucions percentuals · 3 problemes · uns 4 minuts",
+      "verified": "js/percentatges/math-engine.js (variacioPE): with guia=, signe=-1 fixes decreases, and the question asks only the final amount (dosCamins: the % then add/subtract, or the factor; David, 2026-12-18). "
+    },
+    {
       "id": "op.pct.part",
       "minim": 3,
       "app": "operacions",

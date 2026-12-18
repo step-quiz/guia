@@ -3,6 +3,23 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 86 (2026-12-18) — percentages in David's order, the menu, «D'acord» on the right
+
+- **Percentages, David's order** (`content/temes.json`): 1 direct %, 2 increases (also +21 % VAT), 3 decreases, 4 chained,
+  5 what % is a part, 6 % ↔ decimal ↔ fraction, 7 original price, 8 everyday problems (repas). New activities
+  `op.pct.augment`, `op.pct.rebaixa` (+ `.repas`) with operacions' `?signe=1|-1`; with `?guia=` a variation asks only
+  the final amount, so both methods are right (the % then add/subtract, or the factor). New skill `pct.rebaixes`
+  (`pct.augments` is increases only). Level test: steps 1, 2, 3, 4 (`provaEscala`, operacions `prova-nivell.js`).
+  A season of percentages started before this keeps its `nivellInicial` number, which now names another level.
+- **Fractions** (operacions): with `?guia=` never ask to simplify; any equivalent fraction is right.
+- **«D'acord» / «Som-hi»** on the student's side (right).
+- **Menu**: «Començar de nou» first, apart, a plain rectangle; «Nombre de sessions» (no topic); the mode as icons
+  (half circle, sun, moon); two golden buttons at the foot, 力 and «Maryam», each with its line (new texts
+  `premiKanjiText`, `premiMaryamText` → David's sentence review). «Sèries» off for a new student (`js/app.js`; the
+  engine's `nouModel` keeps «serie» for old codes).
+- **Bug**: the minutes worked since the last step were lost on a reload (6 of 15 min → 5): the page now saves on
+  `pagehide`.
+
 ## Version 85 (2026-12-18) — the review «Propostes de canvis»
 
 David's review https://claude.ai/artifact/CrgVjvxuC1HXTQGvC7RGAC (decisions and pending work: `docs/REVISIO-PROPOSTES.md`).

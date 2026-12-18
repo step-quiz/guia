@@ -1845,10 +1845,28 @@
       "prereq": [
         "pct.calcul"
       ],
-      "title": "Augments i descomptes percentuals",
+      "title": "Augments percentuals",
       "checks": [
-        "Calcular un preu després d'un augment o d'un descompte amb una sola multiplicació (· 1,21, · 0,85).",
-        "Escriure l'índex de variació d'un augment o d'una rebaixa (+4 % → × 1,04, −4 % → × 0,96)."
+        "Calcular un preu després d'un augment (també el +21 % d'IVA): el tant per cent i sumar-lo, o directament · (1 + k/100).",
+        "Escriure el factor d'un augment (+4 % → × 1,04)."
+      ]
+    },
+    {
+      "id": "pct.rebaixes",
+      "domain": "aritmetica",
+      "curs": "4eso",
+      "sentit": "numeric",
+      "recu": [
+        "4eso-apl-num-percentatge",
+        "4eso-aca-num-percentatge"
+      ],
+      "prereq": [
+        "pct.calcul"
+      ],
+      "title": "Disminucions percentuals",
+      "checks": [
+        "Calcular un preu després d'una rebaixa: el tant per cent i restar-lo, o directament · (1 − k/100).",
+        "Escriure el factor d'una rebaixa (−4 % → × 0,96)."
       ]
     },
     {
@@ -2391,7 +2409,8 @@
         "4eso-aca-num-percentatge"
       ],
       "prereq": [
-        "pct.augments"
+        "pct.augments",
+        "pct.rebaixes"
       ],
       "title": "Percentatges encadenats",
       "checks": [

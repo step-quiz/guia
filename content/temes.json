@@ -163,16 +163,6 @@
         },
         {
           "n": 1,
-          "nom": "passar d'una fracció a un decimal i a un percentatge",
-          "skills": [
-            "pct.concepte"
-          ],
-          "practica": "op.fdp.b2",
-          "prerequisit": "op.pct.decimal",
-          "repas": "op.fdp.b2.repas"
-        },
-        {
-          "n": 2,
           "nom": "calcular el tant per cent d'una quantitat",
           "skills": [
             "pct.calcul"
@@ -183,42 +173,30 @@
           "repas": "op.pct.calcul2.repas"
         },
         {
-          "n": 3,
-          "nom": "calcular augments i descomptes fent una sola multiplicació",
+          "n": 2,
+          "nom": "calcular augments percentuals (també l'IVA)",
           "skills": [
             "pct.augments"
           ],
-          "practica": "op.pct.variacio2",
+          "practica": "op.pct.augment",
           "resolucio": "op.resolucio.pct2",
           "prerequisit": "op.pct.decimal",
-          "repas": "op.pct.variacio2.repas",
+          "repas": "op.pct.augment.repas",
           "calc": "calc.pct.fotos"
         },
         {
+          "n": 3,
+          "nom": "calcular rebaixes i disminucions percentuals",
+          "skills": [
+            "pct.rebaixes"
+          ],
+          "practica": "op.pct.rebaixa",
+          "resolucio": "op.resolucio.pct2",
+          "prerequisit": "op.pct.decimal",
+          "repas": "op.pct.rebaixa.repas"
+        },
+        {
           "n": 4,
-          "nom": "trobar el tant per cent",
-          "skills": [
-            "pct.part"
-          ],
-          "practica": "op.pct.part",
-          "resolucio": "op.resolucio.pct4",
-          "prerequisit": "op.fdp.b1",
-          "repas": "op.pct.part.repas"
-        },
-        {
-          "n": 5,
-          "nom": "trobar el preu original (abans d'un augment o d'un descompte)",
-          "skills": [
-            "pct.invers"
-          ],
-          "practica": "op.pct.preu",
-          "resolucio": "op.resolucio.pct3",
-          "prerequisit": "op.equacions.un-pas",
-          "repas": "op.pct.preu.repas",
-          "calc": "calc.pct.iva"
-        },
-        {
-          "n": 6,
           "nom": "encadenar percentatges",
           "skills": [
             "pct.encadenats"
@@ -230,13 +208,46 @@
           "calc": "calc.pct.abric"
         },
         {
+          "n": 5,
+          "nom": "trobar el tant per cent",
+          "skills": [
+            "pct.part"
+          ],
+          "practica": "op.pct.part",
+          "resolucio": "op.resolucio.pct4",
+          "prerequisit": "op.fdp.b1",
+          "repas": "op.pct.part.repas"
+        },
+        {
+          "n": 6,
+          "nom": "passar d'una fracció a un decimal i a un percentatge",
+          "skills": [
+            "pct.concepte"
+          ],
+          "practica": "op.fdp.b2",
+          "prerequisit": "op.pct.decimal",
+          "repas": "op.fdp.b2.repas"
+        },
+        {
           "n": 7,
+          "nom": "trobar el preu original (abans d'un augment o d'un descompte)",
+          "skills": [
+            "pct.invers"
+          ],
+          "practica": "op.pct.preu",
+          "resolucio": "op.resolucio.pct3",
+          "prerequisit": "op.equacions.un-pas",
+          "repas": "op.pct.preu.repas",
+          "calc": "calc.pct.iva"
+        },
+        {
+          "n": 8,
           "nom": "problemes de percentatges de la vida quotidiana",
           "skills": [
             "pct.iva-interes"
           ],
           "practica": "repas.full6.aplicacions",
-          "pregunta": "Ja encadenes percentatges. Vols que fem problemes de percentatges?"
+          "pregunta": "Ja saps fer molts tipus de percentatges. Vols que fem problemes de la vida quotidiana?"
         }
       ],
       "consolida": {
@@ -247,10 +258,10 @@
       "prova": "op.pct.prova",
       "provaEscala": {
         "passos": [
+          1,
           2,
           3,
-          5,
-          6
+          4
         ],
         "perPas": [
           2,

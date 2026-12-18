@@ -50,13 +50,19 @@ export const T = {
   mode_auto: "Auto",
   mode_clar: "Clar",
   mode_fosc: "Fosc",
+  // the two golden buttons at the foot of the menu (David's decision): each opens its line below them
+  premiKanji: "力",
+  premiKanjiNom: "Què vol dir 力?",
+  premiKanjiText: "力 (chikara) és un caràcter japonès que vol dir «força». També és dins de 努力 (doryoku), «esforç»: la força que hi poses cada dia per superar-te.",
+  premiMaryam: "Maryam",
+  premiMaryamText: "Aquest lloc web està dedicat a la memòria de la matemàtica Maryam Mirzakhani (1977–2017), la primera dona que va guanyar la Medalla Fields.",
   // The session's progress bar, top right: active minutes of the minutes chosen
   progres: "{n} de {de} min",
   progresEtiqueta: "Temps de feina d'avui",
   progresMarca: "A partir d'aquí, la sessió ja compta com a capítol",
   // the menu's row of the season's length (David's decision): with «Sèries» on or off, with the topic or not yet
   sessionsSerie: "Nombre d'episodis de la temporada «{tema}»",
-  sessionsSimple: "Nombre de sessions per millorar «{tema}»",
+  sessionsSimple: "Nombre de sessions",
   sessionsSerieSense: "Nombre d'episodis per temporada",
   sessionsSimpleSense: "Nombre de sessions",
   // the end of a session (David's decision): how many of the season's sessions are done, today's included

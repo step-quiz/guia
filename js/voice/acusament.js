@@ -14,8 +14,8 @@
  * every turn reached by a result says true or false), the line gives the figure only («{k} de {n} bé.»), or nothing
  * when there is no figure. The level test gets none: its next turn («Gràcies! Ja sé per on començar.») says it.
  */
-import { T } from "./templates.ca.js?v=85";
-import { posaVars } from "./narrator.js?v=85";
+import { T } from "./templates.ca.js?v=86";
+import { posaVars } from "./narrator.js?v=86";
 
 /** 1 or 2, alternating by day ("YYYY-MM-DD"). */
 export const variant = (day) => (Math.floor(Date.parse(String(day || "") + "T12:00:00Z") / 864e5) % 2 === 0 ? 1 : 2) || 1;

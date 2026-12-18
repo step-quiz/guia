@@ -77,20 +77,20 @@ const primer = (v) => v.find((it) => it.t === "activity");
 const respon = (calc = "fet", set = () => tanda(5)) => (it) =>
   R.get(it.resource).returns ? set(it) : { answer: R.get(it.resource).role === "calc" ? calc : "fet" };
 
-check("la prova de nivell: passos 2, 3, 5 i 6, un problema cadascun (B1)", () => {
+check("la prova de nivell: passos 1, 2, 3 i 4 (l'ordre del David, 18/12/2026)", () => {
   const P = (nivell, bona) => ({ nivell, bona });
   const e = pct.provaEscala;
   assert.equal(T.nivellDeProva([], e), 0, "«Aquest no el sé» al primer problema");
-  assert.equal(T.nivellDeProva([P(2, false)], e), 0);
-  assert.equal(T.nivellDeProva([P(2, true)], e), 0, "el pas 2 en demana dos");
-  assert.equal(T.nivellDeProva([P(2, true), P(2, true)], e), 2, "el pas 1 va implícit");
-  assert.equal(T.nivellDeProva([P(2, true), P(2, false)], e), 0, "una de sort no n'hi ha prou");
-  assert.equal(T.nivellDeProva([P(2, true), P(2, true), P(3, true), P(3, false)], e), 2);
-  assert.equal(T.nivellDeProva([P(2, true), P(2, true), P(3, true), P(3, true)], e), 3, "«no el sé» al cinquè");
-  assert.equal(T.nivellDeProva([P(2, true), P(2, true), P(3, true), P(3, true), P(5, true)], e), 5, "el pas 4 va implícit");
-  assert.equal(T.nivellDeProva([P(2, true), P(2, true), P(3, true), P(3, true), P(5, true), P(6, false)], e), 5);
-  assert.equal(T.nivellDeProva([P(2, true), P(2, true), P(3, true), P(3, true), P(5, true), P(6, true)], e), 6);
-  assert.equal(T.nivellDeProva([P(3, true), P(5, true)], e), 0, "sense el pas 2, cap");
+  assert.equal(T.nivellDeProva([P(1, false)], e), 0);
+  assert.equal(T.nivellDeProva([P(1, true)], e), 0, "el pas 1 en demana dos");
+  assert.equal(T.nivellDeProva([P(1, true), P(1, true)], e), 1);
+  assert.equal(T.nivellDeProva([P(1, true), P(1, false)], e), 0, "una de sort no n'hi ha prou");
+  assert.equal(T.nivellDeProva([P(1, true), P(1, true), P(2, true), P(2, false)], e), 1);
+  assert.equal(T.nivellDeProva([P(1, true), P(1, true), P(2, true), P(2, true)], e), 2, "«no el sé» al cinquè");
+  assert.equal(T.nivellDeProva([P(1, true), P(1, true), P(2, true), P(2, true), P(3, true)], e), 3);
+  assert.equal(T.nivellDeProva([P(1, true), P(1, true), P(2, true), P(2, true), P(3, true), P(4, false)], e), 3);
+  assert.equal(T.nivellDeProva([P(1, true), P(1, true), P(2, true), P(2, true), P(3, true), P(4, true)], e), 4);
+  assert.equal(T.nivellDeProva([P(2, true), P(3, true)], e), 0, "sense el pas 1, cap");
   // the equations' test, as before: every level, PER_NIVELL_PROVA questions each
   const k = T.PER_NIVELL_PROVA;
   const eqs = (l, n) => Array.from({ length: n }, () => P(l, true));
@@ -129,19 +129,19 @@ check("una temporada sencera a l'atzar: cada dia s'acaba, mai una activitat que 
 check("repeteixDarrer: el primer capítol repeteix el pas de la prova, sense «Mira com es resol»", () => {
   const v = [];
   const m = unDia(temporada("percentatges", 3), 30, respon(), dia("2027-01-12"), v);
-  assert.deepEqual(acts(v).slice(0, 2), ["op.pct.variacio2", "op.pct.part"], "el pas 3 i després el 4");
+  assert.deepEqual(acts(v).slice(0, 2), ["op.pct.rebaixa", "op.pct.encadenats"], "el pas 3 i després el 4");
   assert.ok(!acts(v).includes("op.resolucio.pct2"), "el pas repetit no torna a «Mira com es resol»");
   const v2 = [];
   unDia(m, 15, respon(), dia("2027-01-13"), v2);
-  assert.notEqual(primer(v2).resource, "op.pct.variacio2", "el segon capítol ja no repeteix");
+  assert.notEqual(primer(v2).resource, "op.pct.rebaixa", "el segon capítol ja no repeteix");
   // from the second chapter on, as ever: the step above the test's
   const v3 = [];
   unDia(temporada("percentatges", 3, { capitol: 1 }), 15, respon(), dia("2027-02-15"), v3);
-  assert.deepEqual(acts(v3).slice(0, 2), ["op.resolucio.pct4", "op.pct.part"]);
+  assert.deepEqual(acts(v3).slice(0, 2), ["op.resolucio.pct5", "op.pct.encadenats"]);
   // placed at 0: nothing to repeat
   const v4 = [];
   unDia(temporada("percentatges", 0), 15, respon(), dia("2027-01-12"), v4);
-  assert.equal(primer(v4).resource, "op.fdp.b2");
+  assert.equal(primer(v4).resource, "op.resolucio.pct1", "a 0: el pas 1 comença amb «Mira com es resol»");
   // the equations do not repeat
   const v5 = [];
   unDia(temporada("equacions", 2), 15, respon(), dia("2027-01-12"), v5);
@@ -171,10 +171,10 @@ check("÷100: dos errors de centèsimes en una tanda → «les centèsimes» des
 });
 
 check("calc: després d'un pas dominat, «Encara no» un cop més i prou (C4, M4)", () => {
-  const base = temporada("percentatges", 2, { capitol: 1, dominats: [3] });
+  const base = temporada("percentatges", 1, { capitol: 1, dominats: [2] });
   let v = [];
   let m = unDia(base, 30, respon("no"), dia("2027-02-15"), v);
-  assert.ok(acts(v).includes("calc.pct.fotos"), "el full del pas 3");
+  assert.ok(acts(v).includes("calc.pct.fotos"), "el full del pas 2");
   assert.equal(acts(v).filter((a) => R.get(a).role === "calc").length, 1, "un per sessió");
   const calc = v.find((it) => it.resource === "calc.pct.fotos");
   assert.equal(calc.node, "calc");
@@ -192,23 +192,23 @@ check("calc: després d'un pas dominat, «Encara no» un cop més i prou (C4, M4
   assert.ok(!acts(v).includes("calc.pct.fotos"));
   // no step mastered with a calc worksheet: none
   v = [];
-  unDia(temporada("percentatges", 2, { capitol: 1 }), 30, respon(), dia("2027-02-15"), v);
+  unDia(temporada("percentatges", 1, { capitol: 1 }), 30, respon(), dia("2027-02-15"), v);
   assert.ok(!acts(v).some((a) => R.get(a).role === "calc"));
   // not a set: a day with only the calc worksheet does not make the plan done
   assert.equal(T.planFet({ done: [{ resource: "calc.pct.fotos", answer: "fet" }] }, R), false);
 });
 
-check("el pas 7 espera el sí de l'alumne (pregunta)", () => {
-  const m = temporada("percentatges", 6, { capitol: 1, dominats: [1, 2, 3, 4, 5, 6] });
-  assert.equal(T.nivellActual(m, pct), 7);
+check("el pas 8 espera el sí de l'alumne (pregunta)", () => {
+  const m = temporada("percentatges", 7, { capitol: 1, dominats: [1, 2, 3, 4, 5, 6, 7] });
+  assert.equal(T.nivellActual(m, pct), 8);
   assert.equal(T.preguntaToca(m, pct), true);
   const v = [];
   unDia(m, 15, respon(), dia("2027-02-15"), v);
-  assert.ok(v.some((it) => (it.text || "").includes("Vols que fem problemes de percentatges?")));
+  assert.ok(v.some((it) => (it.text || "").includes("Vols que fem problemes de la vida quotidiana?")));
 });
 
 if (errors.length) {
   console.log(errors.map((e) => "  ✗ " + e).join("\n"));
   process.exit(1);
 }
-console.log(`  ✓ percentatges: ${ok} comprovacions (prova de nivell, repetir el darrer pas, ÷100, calc, el pas 7)`);
+console.log(`  ✓ percentatges: ${ok} comprovacions (prova de nivell, repetir el darrer pas, ÷100, calc, el pas 8)`);

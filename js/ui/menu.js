@@ -2,11 +2,11 @@
  * js/ui/menu.js — the menu: «Color», «Avatar», the «Sèries» switch (☰ in the header).
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
-import { T } from "../voice/templates.ca.js?v=85";
-import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=85";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=85";
-import { posaVars } from "../voice/narrator.js?v=85";
-import { DURADES } from "../engine/temporada.js?v=85";
+import { T } from "../voice/templates.ca.js?v=86";
+import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=86";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=86";
+import { posaVars } from "../voice/narrator.js?v=86";
+import { DURADES } from "../engine/temporada.js?v=86";
 
 let vocab = () => null;
 let temporada = () => null;
@@ -70,19 +70,25 @@ export function pintaEstils() {
 }
 
 // ---- Light, dark or the system's (js/ui/colors.js, review UX/UI v81, E6): «Mode» Auto · Clar · Fosc ----
+const ICONES_MODE = {
+  auto: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
+  clar: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  fosc: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>',
+};
 export function pintaMode() {
   const fila = document.getElementById("mode");
   if (!fila) return;
   const actual = llegeixMode(LS);
+  // the usual icons (David's decision): half a circle (the system's), a sun, a moon; the words stay for screen readers
   fila.innerHTML =
-    `<span class="nom-sessions" id="nom-mode">${T.modeNom}</span><span class="tria-sessions">` +
+    `<span class="tria-sessions">` +
     MODES.map(
       (m, i) =>
-        `<button type="button" class="enllac" data-acc="mode" data-i="${i}" aria-pressed="${m === actual}">` +
-        `${T["mode_" + m]}</button>`
+        `<button type="button" class="enllac icona-mode" data-acc="mode" data-i="${i}" aria-pressed="${m === actual}" ` +
+        `aria-label="${T.modeNom}: ${T["mode_" + m]}" title="${T["mode_" + m]}">${ICONES_MODE[m] || T["mode_" + m]}</button>`
     ).join("") +
     "</span>";
-  fila.setAttribute("aria-labelledby", "nom-mode");
+  fila.setAttribute("aria-label", T.modeNom);
 }
 export function triaMode(i) {
   aplicaMode(MODES[i], document.documentElement, LS);
@@ -131,11 +137,22 @@ export function obreMenu() {
   document.querySelector(".peu").classList.add("obert");
   document.querySelector("[data-acc=menu]").setAttribute("aria-expanded", "true");
 }
+/** The two golden buttons: each shows its line below them; the same one again hides it. */
+export function triaPremi(i) {
+  const text = document.getElementById("premi-text");
+  const botons = [...document.querySelectorAll("[data-acc=premi]")];
+  const obre = botons[i] && botons[i].getAttribute("aria-expanded") !== "true";
+  botons.forEach((b, k) => b.setAttribute("aria-expanded", String(obre && k === i)));
+  text.textContent = obre ? (i === 0 ? T.premiKanjiText : T.premiMaryamText) : "";
+  text.hidden = !obre;
+}
 export function plegaMenu({ focus = true } = {}) {
   const menu = document.getElementById("menu");
   if (menu.hidden) return;
   desplega(null);
   menu.hidden = true;
+  const premi = document.getElementById("premi-text");
+  if (premi && !premi.hidden) triaPremi(-1);
   document.querySelector(".peu").classList.remove("obert");
   const boto = document.querySelector("[data-acc=menu]");
   boto.setAttribute("aria-expanded", "false");

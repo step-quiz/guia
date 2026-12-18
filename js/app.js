@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=85";
-import * as C from "./engine/conversation.js?v=85";
-import { creaStore } from "./io/store.js?v=85";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=85";
-import { token } from "./io/launch.js?v=85";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=85";
-import * as P from "./pestanyes.js?v=85";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=85";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=85";
-import { vistaHTML } from "./ui/screen.js?v=85";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=85";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=85";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=86";
+import * as C from "./engine/conversation.js?v=86";
+import { creaStore } from "./io/store.js?v=86";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=86";
+import { token } from "./io/launch.js?v=86";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=86";
+import * as P from "./pestanyes.js?v=86";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=86";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=86";
+import { vistaHTML } from "./ui/screen.js?v=86";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=86";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=86";
 import {
   LS,
   VOCABS,
@@ -40,17 +40,18 @@ import {
   plegaMenu,
   triaColor,
   triaMode,
-} from "./ui/menu.js?v=85";
-import { pintaProgres } from "./ui/progres.js?v=85";
-import { imant, vigila } from "./ui/imant.js?v=85";
-import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=85";
-import { acusament } from "./voice/acusament.js?v=85";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=85";
-import { festa } from "./ui/festa.js?v=85";
-import { gest, marcaAvatar } from "./ui/gest.js?v=85";
-import { T } from "./voice/templates.ca.js?v=85";
-import { omple } from "./voice/narrator.js?v=85";
-import { BETA, VERSIO } from "./versio.js?v=85";
+  triaPremi,
+} from "./ui/menu.js?v=86";
+import { pintaProgres } from "./ui/progres.js?v=86";
+import { imant, vigila } from "./ui/imant.js?v=86";
+import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=86";
+import { acusament } from "./voice/acusament.js?v=86";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=86";
+import { festa } from "./ui/festa.js?v=86";
+import { gest, marcaAvatar } from "./ui/gest.js?v=86";
+import { T } from "./voice/templates.ca.js?v=86";
+import { omple } from "./voice/narrator.js?v=86";
+import { BETA, VERSIO } from "./versio.js?v=86";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -594,7 +595,7 @@ const ACCIONS = {
   confirma: () => {
     reclama(false);
     store.esborra();
-    model = nouModel();
+    model = { ...nouModel(), vocab: "simple" }; // «Sèries» off for a new student (David's decision)
     hist = [];
     tk = null;
     pinta(actual());
@@ -731,6 +732,7 @@ const DISCRETA_MS = 10000; // then the header dims (css/guia.css .discreta)
 ACCIONS.colors = () => desplega("colors");
 ACCIONS.color = triaColor;
 ACCIONS.mode = triaMode;
+ACCIONS.premi = triaPremi;
 
 // ---- Keys 1–9 choose an answer, Enter the only one (review UX/UI v81, K1) ----
 // What can be chosen in the turn, in reading order: the answers, the post-its, the activity's button; never the mock
@@ -811,6 +813,22 @@ export async function arrenca() {
     "visibilitychange",
     () => rel && rel.r.visible(Date.now(), document.visibilityState === "visible")
   );
+  // Leaving the page (a reload, closing it, going to an activity): save today's clock, or the minutes worked since
+  // the last step would be lost and the bar would go back (6 of 15 min → 5 after a reload). Not a tab that stepped aside.
+  // Only the clock is written, into what is saved now, and only for the same session: anything else saved since
+  // (another tab, a code) stays as it is.
+  window.addEventListener("pagehide", () => {
+    if (!D || !model || passiva || !model.avui || model.avui.fi) return;
+    anotaTemps();
+    try {
+      const guardat = store.carrega();
+      if (!guardat || !guardat.avui || guardat.avui.inici !== model.avui.inici || guardat.avui.fi) return;
+      guardat.avui.rellotge = model.avui.rellotge;
+      store.desa(guardat);
+    } catch {
+      /* no storage: nothing to keep */
+    }
+  });
   window.addEventListener("storage", (e) => {
     if (!D || !model) return;
     const v = P.altra(e, jo);
@@ -843,7 +861,7 @@ export async function arrenca() {
   }
   document.documentElement.setAttribute("data-fase", "memoria");
   store = memoria();
-  model = store.carrega() || nouModel();
+  model = store.carrega() || { ...nouModel(), vocab: "simple" };
   // what the student should know from the start, all in the one notice
   const avisos = [];
   if (!store.disponible) avisos.push(T.senseMemoria);
