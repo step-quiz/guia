@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=88";
-import * as C from "./engine/conversation.js?v=88";
-import { creaStore } from "./io/store.js?v=88";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=88";
-import { token } from "./io/launch.js?v=88";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=88";
-import * as P from "./pestanyes.js?v=88";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=88";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=88";
-import { vistaHTML } from "./ui/screen.js?v=88";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=88";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=88";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=89";
+import * as C from "./engine/conversation.js?v=89";
+import { creaStore } from "./io/store.js?v=89";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=89";
+import { token } from "./io/launch.js?v=89";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=89";
+import * as P from "./pestanyes.js?v=89";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=89";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=89";
+import { vistaHTML } from "./ui/screen.js?v=89";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=89";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=89";
 import {
   LS,
   VOCABS,
@@ -41,17 +41,17 @@ import {
   triaColor,
   triaMode,
   triaPremi,
-} from "./ui/menu.js?v=88";
-import { pintaProgres } from "./ui/progres.js?v=88";
-import { imant, vigila } from "./ui/imant.js?v=88";
-import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=88";
-import { acusament } from "./voice/acusament.js?v=88";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=88";
-import { festa } from "./ui/festa.js?v=88";
-import { gest, marcaAvatar } from "./ui/gest.js?v=88";
-import { T } from "./voice/templates.ca.js?v=88";
-import { omple } from "./voice/narrator.js?v=88";
-import { BETA, VERSIO } from "./versio.js?v=88";
+} from "./ui/menu.js?v=89";
+import { pintaProgres } from "./ui/progres.js?v=89";
+import { imant, vigila } from "./ui/imant.js?v=89";
+import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=89";
+import { acusament } from "./voice/acusament.js?v=89";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=89";
+import { festa } from "./ui/festa.js?v=89";
+import { gest, marcaAvatar } from "./ui/gest.js?v=89";
+import { T } from "./voice/templates.ca.js?v=89";
+import { omple } from "./voice/narrator.js?v=89";
+import { BETA, VERSIO } from "./versio.js?v=89";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -320,6 +320,7 @@ function vistaDe() {
 
 // The rich code (js/io/codiric.js) is made after the view is drawn; «Copia el codi» waits for it.
 function ompleCodi(v) {
+  if (!document.getElementById("copia")) return; // the end of a session shows it only with the reminder
   codificaRic(model).then(
     (c) => {
       if (vista !== v) return; // the student has already moved on
@@ -602,6 +603,14 @@ const ACCIONS = {
   },
   comencem: () => pas(nova),
   unaMes: () => pas(nova), // one more session the same day: a new «avui»
+  // «Vull tancar aquesta pestanya» (C7): the browser closes only a tab a script opened; if it is still here, say so
+  tancaPestanya: () => {
+    window.close();
+    setTimeout(() => {
+      const st = document.getElementById("tancat");
+      if (st) st.textContent = T.noTanca;
+    }, 300);
+  },
   copia: () => {
     const caixa = document.getElementById("codi");
     const valor = caixa.value;

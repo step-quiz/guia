@@ -112,7 +112,7 @@ module.exports = (async () => {
     for (const t of ["forca", "victoria", "superacio", "esforc", "objectiu"]) usades.add("ex_" + t); // T["ex_" + tipus]
     for (const id of ["escenari", "cinema", "magia", "esports", "manga", "videojocs"]) { usades.add("est_" + id); if (id !== "manga") usades.add("sub_" + id); } // manga has no subtitle
     for (const v of ["Serie", "Simple"]) usades.add("compte" + v); // the end of a session (js/vistes.js)
-    usades.add("copia").add("copiaCanvi"); // the code's button, elsewhere and at the end of a session (screen.codi)
+    usades.add("copia"); // the code's button (screen.codi)
     for (const v of ["Serie", "Simple"]) for (const s of ["", "Sense"]) usades.add("sessions" + v + s); // the menu (js/ui/menu.js)
     const html = read("index.html");
     for (const k of usades) if (!(k in T)) throw new Error(`falta el text ${k}`);

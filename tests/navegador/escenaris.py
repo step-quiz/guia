@@ -121,7 +121,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 88")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 89")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -141,6 +141,11 @@ with sync_playwright() as p:
     ok("després de la prova, de seguida el capítol 1: «Quanta estona…» (versió 55)", "estona" in text(pg), text(pg)[:80])
     ok("després de la prova: cap diagnòstic més (versió 52)", "Quan veus una equació" not in text(pg))
     pg.screenshot(path=SHOTS + "01c-temps.png")
+    # review «Coherència de la conversa» (2026-12-18): a question with 2–4 answers is a poll on Maryam's side (C8)
+    ok("«Quanta estona…»: una enquesta, «Tria'n una», tres files amb cercle", pg.locator("#torn .opcions.enquesta[role=group] > .opcio").count() == 3
+       and pg.get_attribute("#torn .opcions.enquesta", "data-titol") == "Tria'n una"
+       and pg.evaluate("getComputedStyle(document.querySelector('#torn .enquesta > .opcio'), '::before').borderRadius") == "50%"
+       and pg.evaluate("getComputedStyle(document.querySelector('#torn .enquesta > .opcio'), '::after').content") == "none")
     mt = model(pg)["temporada"]
     ok("temporada desada: 6 sessions per defecte", (mt["n"], mt["tema"], mt["nivellInicial"], mt["capitols"]) == (1, "equacions", 2, 6), str(mt))
     ok("el capítol 1, a la mateixa sessió: el temps", "estona" in text(pg), text(pg)[:50])
@@ -156,6 +161,12 @@ with sync_playwright() as p:
     ok("el pla: primer, «Mira com es resol»", href.startswith("https://step-quiz.net/resolucio.html?activitat=equacions"), href)
     ok("activitat: s'obre a la mateixa pestanya", link.get_attribute("target") is None)
     pg.screenshot(path=SHOTS + "02-activitat.png")
+    # C3: the label is a bubble on the left, «D'acord» an answer on the right; C6: «Enrere» on the name line
+    lab = pg.locator("#torn .etiqueta").bounding_box(); bt = pg.locator("a[data-acc=obre]").bounding_box()
+    nom = pg.locator("#torn .qui").bounding_box(); en = pg.locator("#torn .enrere-icona").bounding_box()
+    msg = pg.locator("#missatge .b").first.bounding_box()
+    ok("activitat: el rètol a l'esquerra, «D'acord» a la dreta", lab["x"] < bt["x"] and bt["x"] + bt["width"] > lab["x"] + lab["width"], f"{lab} {bt}")
+    ok("«Enrere» a la línia del nom, a la dreta; les bombolles comencen a la vora", abs((en["y"] + en["height"] / 2) - (nom["y"] + nom["height"] / 2)) < 6 and en["x"] > msg["x"] + msg["width"] and msg["x"] < nom["x"] + 4, f"{en} {nom} {msg}")
     obre(pg)
     ok("«Mira com es resol» porta guia= (versió 53)", "guia=" in href, href)
     ok("espera: «prem Torna a la Maryam», i si l'ha tancada, «Ja ho he vist»", "Torna a la Maryam" in text(pg) and pg.locator("[data-acc=anat]").count() == 2
@@ -187,31 +198,37 @@ with sync_playwright() as p:
     tria(pg, "Ho he trobat massa difícil")
     # (version 57, David: the end says only that, and the sessions done; the first day is session 1)
     ok("final: «La sessió d'avui s'ha acabat» i el recompte", text(pg) == "La sessió d'avui s'ha acabat, moltes gràcies!Portes fetes 1 de 6 sessions.", text(pg))
-    ok("final: tres botons iguals, sense «›» ni el quadre del codi", pg.locator("#torn .codi h2").count() == 0 and pg.text_content("#copia").strip() == "Vull copiar el codi per canviar de PC"
-       and pg.locator("#torn .opcions.final .opcio").all_text_contents() == ["Vull veure els objectius aconseguits", "Vull fer la següent sessió, avui"]
-       and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final .opcio'), '::after').content") == "none")
+    # (review «Coherència de la conversa» C7, 2026-12-18: three answers alike on the right, no «copy the code» button
+    # unless Maryam reminds the student to send it; «Vull tancar aquesta pestanya»)
+    ok("final: tres respostes iguals, a la dreta, sense «›» ni el botó del codi", pg.locator("#copia").count() == 0
+       and pg.locator("#torn .opcions.final .opcio").all_text_contents() == ["Vull veure els meus objectius", "Vull fer la següent sessió, avui", "Vull tancar aquesta pestanya: ja hem acabat"]
+       and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final')).alignItems") in ("flex-end", "flow-end")
+       and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final .opcio'), '::after').content") == "none"
+       and len(set(pg.evaluate("[...document.querySelectorAll('#torn .opcions.final .opcio')].map(b => getComputedStyle(b).fontWeight + getComputedStyle(b).backgroundColor)"))) == 1)
     ok("final: «Necessito uns altres reptes», un botó a part (versió 61)", pg.locator("#torn [data-acc=repte]").count() == 1)
     pg.click("#torn [data-acc=repte]"); pg.wait_for_timeout(300)
     ok("final: el repte, contestat i sense botó", pg.locator("#torn [data-acc=repte]").count() == 0
        and ("més difícil" in pg.text_content("#torn") or "tanda d'aquest pas" in pg.text_content("#torn")), (pg.text_content("#torn") or "")[-120:])
-    pg.wait_for_selector("#copia:not([disabled])")
-    codi = pg.input_value("#codi")
-    ok("final: codi ric, que no es veu", bool(re.fullmatch(r"TM2\.[A-Za-z0-9_-]+", codi)) and pg.locator("#codi").is_hidden(), codi[:30])
+    opcio(pg, "tancaPestanya", "Vull tancar aquesta pestanya"); pg.wait_for_timeout(500)
+    ok("final: si el navegador no la tanca, la Maryam ho diu", "Tanca-la tu" in (pg.text_content("#tancat") or ""), pg.text_content("#tancat") or "")
     ok("final: «Vull fer una mica més»", pg.locator("#torn [data-acc=unaMes]").count() == 1)
     ok("final: «Mira els teus èxits», el primer", pg.locator("#torn .opcions .opcio").first.get_attribute("data-acc") == "exits")
-    opcio(pg, "exits", "Vull veure els objectius aconseguits"); pg.wait_for_timeout(80)
+    opcio(pg, "exits", "Vull veure els meus objectius"); pg.wait_for_timeout(80)
     ok("«Mira els teus èxits»: la finestra d'èxits", pg.locator("#torn .ex").count() == 1)
     opcio(pg, "torna", "Torna"); pg.wait_for_timeout(80)
-    pg.wait_for_selector("#copia:not([disabled])")
-    ok("«Torna»: de nou al final, amb el codi", "Portes fetes 1 de 6" in text(pg) and pg.input_value("#codi") == codi)
+    ok("«Torna»: de nou al final", "Portes fetes 1 de 6" in text(pg))
     pg.screenshot(path=SHOTS + "04-final.png", full_page=True)
+    # the code, from the menu («El meu codi»)
+    peu(pg, "elMeuCodi"); pg.wait_for_selector("#copia:not([disabled])")
+    codi = pg.input_value("#codi")
+    ok("el codi ric, des del menú, que no es veu", bool(re.fullmatch(r"TM2\.[A-Za-z0-9_-]+", codi)) and pg.locator("#codi").is_hidden(), codi[:30])
+    opcio(pg, "torna", "Torna"); pg.wait_for_timeout(80)
     model = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
     fets = [d["resource"] for d in model["sessions"][0]["done"]]
     ok("memòria: sessió desada", model["nSessions"] == 1 and model["sessions"][0]["feeling"] == "dificil" and fets[0] == "op.equacions.prova" and model["avui"]["desDe"] == 1, str(fets))
     ok("memòria: el resultat de la web", any(d.get("font") == "web" for d in model["sessions"][0]["done"][1:]))
     pg.reload(); pg.wait_for_selector("#missatge")
-    pg.wait_for_selector("#copia:not([disabled])")
-    ok("recarregar el mateix dia: el final i el codi", pg.input_value("#codi") == codi)
+    ok("recarregar el mateix dia: el final", "Portes fetes 1 de 6" in text(pg) and pg.locator("#torn [data-acc=unaMes]").count() == 1)
     # «Vull fer una mica més»: a second session the same day, the first one kept
     final = text(pg)
     opcio(pg, "unaMes", "Vull fer la següent sessió, avui"); pg.wait_for_timeout(80)

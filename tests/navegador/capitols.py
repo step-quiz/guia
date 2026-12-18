@@ -41,7 +41,7 @@ def obre(b, m, estetica="escenari", reduce=False, mobil=False):
 
 def acaba(pg):
     pg.click("#torn [data-acc=tria][data-i='0']")
-    pg.wait_for_selector("#codi", state="attached")
+    pg.wait_for_selector("#torn .opcions.final", state="attached")  # the end of the session (no code box since v89, C7)
     pg.wait_for_timeout(150)
 
 with sync_playwright() as p:
@@ -58,7 +58,7 @@ with sync_playwright() as p:
     ok("desat: el capítol i els minuts", len(m["temporada"]["fets"]) == 4 and m["sessions"][-1].get("minutsActius", 0) >= 20, json.dumps(m["avui"].get("capitol")))
     pg.wait_for_timeout(3600)
     ok("l'animació se'n va", pg.locator(".festa").count() == 0)
-    pg.reload(); pg.wait_for_selector("#codi", state="attached"); pg.wait_for_timeout(800)
+    pg.reload(); pg.wait_for_selector("#torn .opcions.final", state="attached"); pg.wait_for_timeout(800)
     ok("tornar a carregar: sense animació", pg.locator(".festa").count() == 0)
     ok("cap error a la pàgina", not errs, "; ".join(errs))
     ctx.close()
@@ -175,7 +175,7 @@ with sync_playwright() as p:
     m = model(); m["avui"]["day"] = dia(-1); m["avui"]["inici"] = int(datetime.datetime.now().timestamp() * 1000) - 20 * 60000  # across midnight, working
     ctx, pg, errs = obre(b, m)
     acaba(pg)
-    ok("sessió d'ahir acabada avui: pantalla final amb el codi", pg.is_visible("#copia") and "Hola de nou" not in pg.text_content("#missatge"), pg.text_content("#missatge")[:80])
+    ok("sessió d'ahir acabada avui: pantalla final", pg.is_visible("#torn [data-acc=unaMes]") and "Hola de nou" not in pg.text_content("#missatge"), pg.text_content("#missatge")[:80])
     ok("sessió d'ahir: cap error", not errs, "; ".join(errs))
     ctx.close()
     # 11. A code older than this computer's work (version 39): Maryam asks before replacing it

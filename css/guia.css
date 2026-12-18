@@ -145,10 +145,11 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 
 /* Maryam's turn: the icon and her name, then her words, large */
 .qui { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--f-conversa); font-weight: 500; color: var(--mut); }
-/* the question, and just before it «Enrere» as an icon (David's decision) */
-.pregunta { display: flex; align-items: flex-start; gap: 10px; }
-.pregunta .text { flex: 1; min-width: 0; }
-.enrere-icona { flex: none; display: grid; place-items: center; width: 40px; height: 40px; font-size: var(--f-conversa); margin-top: calc(14px + (1.38em - 40px) / 2);
+/* the question, and «Enrere» as an icon at the right end of Maryam's name line (review «Coherència de la
+   conversa» C6, 2026-12-18: before the question it pushed her bubbles off the edge of the ones above) */
+.maryam { position: relative; }
+.pregunta { display: block; }
+.enrere-icona { position: absolute; top: 1px; right: 0; display: grid; place-items: center; width: 40px; height: 40px; font-size: var(--f-conversa); margin: 0;
   padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
 @media (hover: hover) { .enrere-icona:hover { background: var(--soft); } }
 .enrere-icona:active { background: var(--soft); }
@@ -179,10 +180,11 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 @keyframes guia-pica { 0%, 100% { transform: none; opacity: 0.5; } 50% { transform: translateY(-3px); opacity: 1; } }
 @keyframes guia-escriu { from, to { opacity: 1; } }
 /* B5: the last exchange, above the question: Maryam's last bubble and the student's answer on the right, faded to
-   15 % (David, 2026-12-18: «dimmed al 15 %»; it must not read as a question still open). The fade is on the bubbles,
+   20 % (David, 2026-12-18: «dimmed al 15 %», then 20 % in the review «Coherència de la conversa», F1; it must not
+   read as a question still open). The fade is on the bubbles,
    not on .hist: the turn's entrance animates .hist's own opacity to 1 and, with fill «both», would undo it (the bug
    of versions 80–87: the history showed at full strength whenever motion was allowed). */
-:root { --hist-opacitat: 0.15; }
+:root { --hist-opacitat: 0.2; }
 .hist { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin: 12px 0 2px;
   font-size: var(--f-conversa); line-height: 1.38; overflow-wrap: anywhere; pointer-events: none; }
 .hist > .b { opacity: var(--hist-opacitat); }
@@ -209,23 +211,18 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 }
 
 /* What the student can do. At rest (David, 2026-12-18): no white, a 10 % light grey over the ground, and the edge in
-   the student's colour; the hover rule (thick black edge, 20 % grey) is unchanged. */
+   the student's colour; the hover rule (thick black edge, 20 % grey) is unchanged. On the student's side, the right
+   (review «Coherència de la conversa» C1, 2026-12-18: Maryam's things on the left, the student's on the right, where
+   the chosen answer then stays as a lilac bubble); one corner, as the bubbles' (C5); no chevrons (C2: an answer is a
+   reply, not a way to another page). */
 :root { --opcio-fons: rgba(211, 211, 211, 0.10); }
-.opcions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 28px 0 0; }
+.opcions { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; margin: 28px 0 0; }
 .opcio {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   width: auto; max-width: 100%; min-height: 52px; padding: 13px 22px; text-align: left; text-decoration: none;
   font: inherit; font-size: var(--f-conversa); font-weight: 400; line-height: 1.35; color: var(--ink);
-  background: var(--opcio-fons); border: 2px solid var(--v); border-radius: 16px; cursor: pointer;
+  background: var(--opcio-fons); border: 2px solid var(--v); border-radius: 12px; cursor: pointer;
 }
-/* the chevron of a choice */
-.opcions > .opcio:not(.primari)::after {
-  content: ""; flex: none; width: 18px; height: 18px; background: var(--chev);
-  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 6l6 6-6 6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-}
-/* «Torna» and «No» go back: no forward chevron (review v81, P1b) */
-.opcions > .opcio[data-acc="torna"]::after { content: none; }
 /* «Quin tema vols millorar?»: a cloud of post-its (js/ui/postit.js; David's decision). Reading order is the grid's;
    each note is moved and turned a little (--gir, --dx, --dy, from the day). Orange and green alternate (the day's
    --postit-a, --postit-b, set on the cloud). The notes are paper: the same in the dark theme. */
@@ -254,7 +251,7 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .postit .ll { display: flex; flex-direction: column; }
 /* the main button («D'acord», «Som-hi»): at rest as any answer (David, 2026-12-18); «on» (filled in the student's
    colour, or the look of the student's world) on hover, while pressed and once chosen */
-.opcio.primari { justify-content: center; text-align: center; font-weight: 500; }
+.opcio.primari { justify-content: center; text-align: center; font-weight: 400; } /* one weight for every answer (C4) */
 .opcio { transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .opcio::after { transition: background-color .18s ease; }
 .opcio:active { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover-opcio); color: var(--ink); }
@@ -262,12 +259,11 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
   .opcio:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover-opcio); color: var(--ink); }
   /* a new turn: no hover under a still mouse (js/app.js removes .quiet-hover on the first move) */
   #torn.quiet-hover .opcio:hover { border-color: var(--v); box-shadow: none; background: var(--opcio-fons); color: var(--ink); filter: none; font-family: inherit; }
-  #torn.quiet-hover .opcio:hover::after { background: var(--chev); }
 }
 /* the chosen answer: a tint of the accent and a tick instead of the chevron (no dark block) */
 #torn .opcio.triada, #torn .opcio.triada:hover { background: color-mix(in srgb, var(--v) 14%, var(--card)); color: var(--ink);
   border-color: var(--v); box-shadow: 0 0 0 1.5px var(--v); }
-#torn .opcio.triada::after { background: var(--v);
+#torn .opcio.triada::after { content: ""; flex: none; width: 18px; height: 18px; background: var(--v);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 @media (hover: hover) { .enllac:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); color: var(--ink); } }
@@ -291,14 +287,14 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   background: var(--pill); border: 1.5px solid var(--soft); border-radius: 999px; cursor: pointer; text-align: left;
 }
 
-/* A sibling activity */
-.activitat { margin: 32px 0 0; padding: 18px 20px; background: var(--card); border-radius: 18px; border: 2px solid var(--line); }
-/* a card with no label (the level test): the button alone, no empty white box (review v81, P1c) */
-.activitat.nua { padding: 0; background: none; border: 0; border-radius: 0; }
-.etiqueta { margin: 0 0 12px; font-weight: 600; font-size: var(--f-conversa); }
-.activitat .fila { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+/* A sibling activity (review «Coherència de la conversa» C3, 2026-12-18): its label is Maryam's, a bubble on the
+   left saying what it is and how long; «D'acord» below it, on the student's side, as any answer. No card. */
+.activitat { margin: 18px 0 0; display: flex; flex-direction: column; align-items: flex-end; gap: 12px; }
+.etiqueta { align-self: flex-start; max-width: 85%; margin: 0; padding: 10px 14px; background: var(--card); border-radius: 12px;
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13); font-weight: 600; font-size: var(--f-conversa); line-height: 1.38; }
+.activitat .fila { display: flex; justify-content: flex-end; gap: 12px; }
 .activitat .fila .opcio { justify-content: center; text-align: center; }
-.activitat .enllac { margin-top: 12px; }
+.activitat .enllac { margin-top: 0; }
 /* «Si ja l'has tancada, digues-me com t'ha anat:», above the answers of the waiting view */
 .nota { margin: 28px 0 0; color: var(--mut); font-size: var(--f-secundari); }
 .nota + .opcions { margin-top: 12px; }
@@ -527,7 +523,6 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   :root { --f-conversa: 17px; --f-secundari: 15px; }
   main { padding-top: 30px; }
   .opcio { padding: 14px 18px; }
-  .activitat .fila { grid-template-columns: 1fr; }
   .codi .valor { font-size: 18px; }
   .colors { grid-template-columns: repeat(8, 32px); gap: 8px; }
   .mostra { width: 32px; height: 32px; }
@@ -653,11 +648,7 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .fi-ep.vj .eps i { border-radius: 0; height: 12px; background: #2D2A5A; } .fi-ep.vj .eps i.f { background: #FFD447; }
 
 /* «D'acord» and «Som-hi» on the student's side, as the answers already chosen (David's decision) */
-/* «D'acord» alone (an acknowledgement) on the student's side (v86); not a main button among others (the end of the
-   session's «Vull veure els objectius aconseguits» stays in the column with the other two) */
-.opcions > .opcio.primari:only-child { align-self: flex-end; }
-.activitat.nua { display: flex; justify-content: flex-end; }
-.activitat:not(.nua) > a.opcio.primari { margin-left: auto; width: fit-content; }
+
 
 /* The menu: «Començar de nou» first and apart, a plain rectangle (a decision like no other); the mode as icons;
    the two golden buttons at the foot (David's decision) */
@@ -674,3 +665,23 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 @media (hover: hover) { .premi:hover { box-shadow: 0 0 0 1.5px #000, inset 0 1px 0 rgba(255, 255, 255, .6); } }
 .premi[aria-expanded="true"] { outline: 2px solid #8A6516; outline-offset: 2px; }
 .premi-text { margin: 10px 0 0; padding: 10px 12px; font-size: var(--f-secundari); border-left: 3px solid #D9A93B; background: rgba(217, 169, 59, .12); }
+
+/* A question with 2–4 answers, as a WhatsApp poll (review «Coherència de la conversa» C8, 2026-12-18; js/ui/screen.js
+   esEnquesta): a white card on Maryam's side, «Tria'n una», one row with a circle for each answer; the chosen one's
+   circle filled, with a tick. No counts, no percentages, one choice. Rows of 52 px for a finger. The hover rule of
+   every control (thick black edge, grey ground) is drawn inside the card. */
+.opcions.enquesta { align-items: stretch; gap: 0; width: min(85%, 460px); margin-top: 6px; padding: 4px 6px 8px;
+  background: var(--card); border-radius: 12px; box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13); }
+.opcions.enquesta::before { content: attr(data-titol); display: block; padding: 4px 12px 6px; font-size: var(--f-peu); color: var(--mut); }
+.opcions.enquesta > .opcio { width: 100%; justify-content: flex-start; gap: 14px; min-height: 52px; padding: 12px; border: 0; border-top: 1px solid var(--soft);
+  border-radius: 0; background: transparent; box-shadow: none; text-align: left; }
+.opcions.enquesta > .opcio:first-child { border-top: 0; }
+.opcions.enquesta > .opcio::before { content: ""; flex: none; order: -1; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--v); }
+.opcions.enquesta > .opcio:active { background: var(--hover-opcio); box-shadow: inset 0 0 0 2px var(--hover-edge); border-color: var(--soft); border-radius: 8px; }
+@media (hover: hover) {
+  .opcions.enquesta > .opcio:hover { background: var(--hover-opcio); box-shadow: inset 0 0 0 2px var(--hover-edge); border-color: var(--soft); border-radius: 8px; }
+  #torn.quiet-hover .opcions.enquesta > .opcio:hover { background: transparent; box-shadow: none; border-radius: 0; border-color: var(--soft); }
+}
+#torn .opcions.enquesta > .opcio.triada, #torn .opcions.enquesta > .opcio.triada:hover { background: transparent; box-shadow: none; border-color: var(--soft); }
+#torn .opcions.enquesta > .opcio.triada::before { background: var(--v); border-color: var(--v); }
+#torn .opcions.enquesta > .opcio.triada::after { order: -1; margin: 0 4px 0 -32px; width: 14px; height: 14px; background: #FFFFFF; }

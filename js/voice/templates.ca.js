@@ -163,12 +163,17 @@ export const T = {
   codiTitol: "El teu codi",
   codiExplica: "Copia el codi i desa'l en local, per si vols canviar de PC o tablet",
   copia: "Copia el codi",
-  copiaCanvi: "Vull copiar el codi per canviar de PC", // the end of a session
   copiat: "Codi copiat",
   noCopiat: "No l'he pogut copiar: selecciona'l i copia'l tu.",
   // The final screen: one more short session the same day
   unaMicaMes: "Vull fer la següent sessió, avui",
-  veureExits: "Vull veure els objectius aconseguits",
+  veureExits: "Vull veure els meus objectius",
+  // the end of a session (David, C7): close the tab; browsers let a page close only a tab it opened itself, so
+  // when they refuse, Maryam says so (noTanca, to David's sentence review)
+  tancaPestanya: "Vull tancar aquesta pestanya: ja hem acabat",
+  noTanca: "El navegador no em deixa tancar-la. Tanca-la tu: la feina ja està desada.",
+  // a question with 2–4 answers, as a WhatsApp poll (C8; to David's sentence review)
+  triaUna: "Tria'n una",
   torna: "Torna",
   // in the menu, beside «Començar de nou»: always there, whatever is on screen
   carregaCodi: "Carregar un codi",

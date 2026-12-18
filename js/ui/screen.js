@@ -15,11 +15,11 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=88";
-import { T } from "../voice/templates.ca.js?v=88";
-import { ESTETIQUES } from "./estetiques.js?v=88";
-import { TIPUS } from "../engine/exits.js?v=88";
-import { postits } from "./postit.js?v=88";
+import { esc, html, omple } from "../voice/narrator.js?v=89";
+import { T } from "../voice/templates.ca.js?v=89";
+import { ESTETIQUES } from "./estetiques.js?v=89";
+import { TIPUS } from "../engine/exits.js?v=89";
+import { postits } from "./postit.js?v=89";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -54,8 +54,17 @@ const missatge = (contingut, abans = "", ant = null) =>
   `<div class="maryam"><p class="qui"><span class="avatar">${ICONA}</span>${tx("maryam")}</p>${anterior(ant)}` +
   `<div class="pregunta">${abans}<div class="text" id="missatge" tabindex="-1">${bombolles(contingut)}</div></div></div>`;
 
+// A question of Maryam's with 2–4 answers is a poll, as in WhatsApp (David's review «Coherència de la conversa», C8,
+// 2026-12-18): one white card on her side, «Tria'n una», a row with a circle for each answer; no counts. A single
+// answer («D'acord») and longer lists are answers on the student's side (C1). `enquesta` gives the class and the
+// group's name for the buttons' container.
+const POLL_MIN = 2, POLL_MAX = 4;
+const esEnquesta = (n) => n >= POLL_MIN && n <= POLL_MAX;
+const contenidor = (n) =>
+  esEnquesta(n) ? `<div class="opcions enquesta" role="group" aria-label="${tx("triaUna")}" data-titol="${tx("triaUna")}">` : `<div class="opcions">`;
 const opcions = (llista, acc) =>
-  `<div class="opcions">${llista.map((o, i) => (o.apart ? '<hr class="apart">' : "") + boto(acc, html(o.text), { i })).join("")}</div>`;
+  (llista.some((o) => o.apart) || acc === "prova" ? `<div class="opcions">` : contenidor(llista.length)) +
+  `${llista.map((o, i) => (o.apart ? '<hr class="apart">' : "") + boto(acc, html(o.text), { i })).join("")}</div>`;
 
 // «Enrere» as an icon before the question (David's decision): a circle with ◀◀; its name for screen readers
 const ICONA_ENRERE =
@@ -98,7 +107,7 @@ const codi = (nu = false) =>
     ? `<section class="codi nu" aria-label="${tx("codiTitol")}">`
     : `<section class="codi" aria-labelledby="codi-titol"><h2 id="codi-titol">${tx("codiTitol")}</h2><p>${tx("codiExplica")}</p>`) +
   `<textarea class="valor" id="codi" readonly hidden aria-label="${tx("codiTitol")}"></textarea>` +
-  `<button type="button" class="opcio" data-acc="copia" id="copia" disabled>${tx(nu ? "copiaCanvi" : "copia")}</button>` +
+  `<button type="button" class="opcio" data-acc="copia" id="copia" disabled>${tx("copia")}</button>` +
   `<p class="estat" id="copiat" role="status"></p></section>`;
 
 // «La meva evolució» (v.exits from js/engine/exits.js, v.estetica an id of js/ui/estetiques.js, v.nomError for
@@ -172,14 +181,16 @@ export function vistaHTML(v) {
         (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "")
       );
     case "final":
-      // the end of the session (David's decision): three buttons alike, no arrows: copy the code, the
-      // achievements, the next session today
+      // the end of the session (David, review «Coherència de la conversa» C7, 2026-12-18): three answers alike, on the
+      // student's side: the objectives, the next session today, close the tab. No «copy the code to change PC» (rare,
+      // and the menu has it), except when Maryam reminds the student to send the code to the teacher (vistes.recordaCodi):
+      // then «Copia el codi» comes with the reminder.
       return (
         missatge(html(v.text)) +
         fiEpisodi(v.episodi) +
-        codi(true) +
-        `<div class="opcions final">${boto("exits", tx("veureExits"), v.episodi ? { cls: "opcio primari" } : {})}${boto("unaMes", tx("unaMicaMes"))}</div>` +
-        (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { docent: v.recorda.docent })}</p>` : "") +
+        `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}${boto("tancaPestanya", tx("tancaPestanya"))}</div>` +
+        `<p class="nota" id="tancat" role="status"></p>` +
+        (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { docent: v.recorda.docent })}</p>` + codi(true) : "") +
         (v.encallat ? `<p class="nota">${tx("encallat", { docent: v.encallat })}</p>` : "") +
         (v.repte === "pot"
           ? `<div class="opcions">${boto("repte", tx("repteDemana"), { cls: "apart" })}</div>`
@@ -220,12 +231,12 @@ export function vistaHTML(v) {
     case "canviTema":
       return (
         missatge(tx("canviTema", { deTema: v.deTema })) +
-        `<div class="opcions">${boto("siCanvia", tx("siCanvia"))}${boto("torna", tx("no"))}</div>`
+        `${contenidor(2)}${boto("siCanvia", tx("siCanvia"))}${boto("torna", tx("no"))}</div>`
       );
     case "segur":
       return (
         missatge(tx("segur")) +
-        `<div class="opcions">${boto("confirma", tx("siDeNou"))}${boto("torna", tx("no"))}</div>`
+        `${contenidor(2)}${boto("confirma", tx("siDeNou"))}${boto("torna", tx("no"))}</div>`
       );
     case "codiAntic": {
       const dia = (d) =>
@@ -233,7 +244,7 @@ export function vistaHTML(v) {
       const dies = { codi: dia(v.codi), local: dia(v.local) };
       return (
         missatge(v.diferent ? tx("codiDiferent", dies) : tx("codiAntic", dies)) +
-        `<div class="opcions">${boto("usaCodi", tx("usaCodi"))}${boto("torna", tx("no"))}</div>`
+        `${contenidor(2)}${boto("usaCodi", tx("usaCodi"))}${boto("torna", tx("no"))}</div>`
       );
     }
     default:

@@ -88,13 +88,13 @@ with sync_playwright() as p:
     pg.set_viewport_size({"width": 900, "height": 900}); pg.wait_for_timeout(100)
     pg.screenshot(path=SH + "menu-plegat.png")
     ok("cap error", not e, str(e[:2]))
-    # With motion allowed (David, 2026-12-18): the last exchange above the question at 15 % once the turn has come in.
+    # With motion allowed (David, 2026-12-18): the last exchange above the question at 20 % (F1) once the turn has come in.
     # Versions 80–87 showed it at full strength: the entrance animation of .hist held opacity 1 (fill «both»).
     am = b.new_page(viewport={"width": 900, "height": 900})
     am.goto(B); am.wait_for_selector("#torn button[data-acc=tria]"); am.wait_for_timeout(2500)
     am.locator("#torn button[data-acc=tria]").first.click(); am.wait_for_selector("#torn .hist"); am.wait_for_timeout(3500)
     op = am.evaluate("[...document.querySelectorAll('#torn .hist .b')].map(x => +getComputedStyle(x).opacity * +getComputedStyle(x.parentNode).opacity)")
-    ok("amb moviment, l'intercanvi anterior al 15 %", len(op) == 2 and all(abs(x - 0.15) < 0.01 for x in op), str(op))
+    ok("amb moviment, l'intercanvi anterior al 20 %", len(op) == 2 and all(abs(x - 0.2) < 0.01 for x in op), str(op))
     am.close()
     b.close()
 print("\n".join(R))

@@ -3,6 +3,21 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 89 (2026-12-18) — the review «Coherència de la conversa»
+
+David's review https://claude.ai/artifact/Cz2yCUg6A6kqc3bmqWHUxB (all yes; F1 20 %, C7 with his changes).
+- **F1** the last exchange at 20 %.
+- **C1** every answer on the student's side (right). **C2** no chevrons (the chosen answer keeps its ✓).
+  **C4** one weight (400) for every answer. **C5** one corner (12 px).
+- **C3** the activity: its label a bubble of Maryam's on the left, «D'acord» below on the right; no card.
+- **C6** «Enrere» at the right end of Maryam's name line: every bubble starts at the same edge.
+- **C7** the end of a session: «Vull veure els meus objectius», «Vull fer la següent sessió, avui», «Vull tancar aquesta
+  pestanya: ja hem acabat» (new action `tancaPestanya`: `window.close()`; a browser closes only a tab a script opened,
+  so when it refuses Maryam says `noTanca`). No «copy the code to change PC» (the menu has it), except with the reminder
+  to send the code to the teacher, which keeps «Copia el codi».
+- **C8** a question with 2–4 answers is a WhatsApp poll (`.opcions.enquesta`, «Tria'n una», a circle a row).
+- New texts to David's sentence review: `triaUna`, `noTanca`.
+
 ## Version 88 (2026-12-18) — two fixes of the conversation's look
 
 - **The last exchange at 15 %** (David: «dimmed al 15 %»): the fade now sits on the bubbles (`.hist > .b`,
