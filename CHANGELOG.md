@@ -3,6 +3,16 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 84 (2026-12-18) — the buttons at rest
+
+David, from three screenshots of version 83:
+- The answers (`.opcio`) at rest: no white, a 10 % light grey over the ground (`--opcio-fons`), the edge in the
+  student's colour (`var(--v)`); the hover rule (thick black edge, 20 % grey) unchanged.
+- The main button («D'acord», «Som-hi») rests as any answer and turns «on» on hover, while pressed and once chosen:
+  filled in the student's colour, or the look of the student's world (E1, version 82). The world's look no longer
+  changes the font or the spacing (a hover moves nothing).
+- The last exchange above the question (B5) at 40 %, not 50 %: it must not read as a question still open.
+
 ## Version 83 (2026-12-18) — bubbles and the acknowledgement
 
 David's review «Mates-PRO · Bombolles i acusaments (versió 82)» (https://claude.ai/artifact/1ZwiRm35pLFtjCHYNrUPrF,

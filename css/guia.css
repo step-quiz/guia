@@ -178,8 +178,8 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .text .esc i:nth-child(3) { animation-delay: 0.2s; }
 @keyframes guia-pica { 0%, 100% { transform: none; opacity: 0.5; } 50% { transform: translateY(-3px); opacity: 1; } }
 @keyframes guia-escriu { from, to { opacity: 1; } }
-/* B5: the last exchange, faded, above the question: Maryam's last bubble and the student's answer on the right */
-.hist { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin: 12px 0 2px; opacity: 0.5;
+/* B5: the last exchange, faded to 40 % (David, 2026-12-18: it must not read as a question still open), above the question: Maryam's last bubble and the student's answer on the right */
+.hist { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin: 12px 0 2px; opacity: 0.4;
   font-size: var(--f-conversa); line-height: 1.38; overflow-wrap: anywhere; pointer-events: none; }
 .hist .b.jo { align-self: flex-end; background: var(--v); color: #FFFFFF; border-radius: 12px 2px 12px 12px; }
 .hist .b.jo::before { content: ""; position: absolute; left: auto; right: -7px; top: 0;
@@ -203,13 +203,15 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
   font-size: 1.12em; line-height: 1.25; letter-spacing: 0.02em; white-space: nowrap; vertical-align: 0.04em;
 }
 
-/* What the student can do */
+/* What the student can do. At rest (David, 2026-12-18): no white, a 10 % light grey over the ground, and the edge in
+   the student's colour; the hover rule (thick black edge, 20 % grey) is unchanged. */
+:root { --opcio-fons: rgba(211, 211, 211, 0.10); }
 .opcions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin: 28px 0 0; }
 .opcio {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   width: auto; max-width: 100%; min-height: 52px; padding: 13px 22px; text-align: left; text-decoration: none;
   font: inherit; font-size: var(--f-conversa); font-weight: 400; line-height: 1.35; color: var(--ink);
-  background: var(--card); border: 2px solid var(--line); border-radius: 16px; cursor: pointer;
+  background: var(--opcio-fons); border: 2px solid var(--v); border-radius: 16px; cursor: pointer;
 }
 /* the chevron of a choice */
 .opcions > .opcio:not(.primari)::after {
@@ -245,15 +247,17 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .postit .sis { display: inline-flex; align-items: center; }
 .postit .clau { font-size: 2.3em; line-height: 1; margin-right: 4px; font-weight: 300; }
 .postit .ll { display: flex; flex-direction: column; }
-.opcio.primari { justify-content: center; text-align: center; background: var(--v); border-color: var(--primary-edge); color: #FFFFFF; font-weight: 500; }
+/* the main button («D'acord», «Som-hi»): at rest as any answer (David, 2026-12-18); «on» (filled in the student's
+   colour, or the look of the student's world) on hover, while pressed and once chosen */
+.opcio.primari { justify-content: center; text-align: center; font-weight: 500; }
 .opcio { transition: background-color .18s ease, color .18s ease, border-color .18s ease, box-shadow .18s ease; }
 .opcio::after { transition: background-color .18s ease; }
 .opcio:active { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover-opcio); color: var(--ink); }
 @media (hover: hover) {
   .opcio:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover-opcio); color: var(--ink); }
   /* a new turn: no hover under a still mouse (js/app.js removes .quiet-hover on the first move) */
-  #torn.quiet-hover .opcio:not(.primari):hover { border-color: var(--line); box-shadow: none; background: var(--card); color: var(--ink); }
-  #torn.quiet-hover .opcio:not(.primari):hover::after { background: var(--chev); }
+  #torn.quiet-hover .opcio:hover { border-color: var(--v); box-shadow: none; background: var(--opcio-fons); color: var(--ink); filter: none; font-family: inherit; }
+  #torn.quiet-hover .opcio:hover::after { background: var(--chev); }
 }
 /* the chosen answer: a tint of the accent and a tick instead of the chevron (no dark block) */
 #torn .opcio.triada, #torn .opcio.triada:hover { background: color-mix(in srgb, var(--v) 14%, var(--card)); color: var(--ink);
@@ -263,8 +267,8 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
           mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 @media (hover: hover) { .enllac:hover { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); color: var(--ink); } }
 .enllac:active { border-color: var(--hover-edge); box-shadow: 0 0 0 1.5px var(--hover-edge); background: var(--hover); color: var(--ink); }
-@media (hover: hover) { .opcio.primari:hover { background: var(--v); color: #FFFFFF; filter: brightness(0.86); } } /* «Som-hi»: only darker, never grey */
-.opcio.primari:active { background: var(--v); color: #FFFFFF; filter: brightness(0.86); }
+@media (hover: hover) { .opcio.primari:hover { background: var(--v); color: #FFFFFF; border-color: var(--primary-edge); box-shadow: none; } }
+.opcio.primari:active, #torn .opcio.primari.triada { background: var(--v); color: #FFFFFF; border-color: var(--primary-edge); box-shadow: none; }
 :focus-visible { outline: 3px solid var(--frame); outline-offset: 3px; }
 hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4px 0; }
 /* «Necessito uns altres reptes» (js/ui/screen.js, cls "apart"): apart from the three buttons, a quiet pill with a
@@ -585,29 +589,35 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 #torn.teclat .postit[data-n]::before { position: absolute; top: 10px; right: 12px; margin: 0; }
 
 /* The student's world (js/ui/estetiques.js, html[data-avatar]) tints three things of the conversation (review v81, E1):
-   Maryam's circle, the bar of the day and the main button. Nothing else: the words and the answers stay as they are. */
+   Maryam's circle, the bar of the day and the main button, this one only when «on» (hover, pressed, chosen). Nothing
+   else: the words and the answers stay as they are. */
 [data-avatar="escenari"] .avatar { background: linear-gradient(135deg, #FF5FC8, var(--v)); box-shadow: 0 0 14px -3px #FF5FC8; }
 [data-avatar="escenari"] .progres-ple { background: linear-gradient(90deg, #FF5FC8, var(--v), #5FE3FF); }
-[data-avatar="escenari"] .opcio.primari { background: linear-gradient(90deg, color-mix(in srgb, #C026D3 55%, var(--v)), var(--v)); }
+@media (hover: hover) { [data-avatar="escenari"] .opcio.primari:hover { background: linear-gradient(90deg, color-mix(in srgb, #C026D3 55%, var(--v)), var(--v)); } }
+[data-avatar="escenari"] .opcio.primari:active, [data-avatar="escenari"] #torn .opcio.primari.triada { background: linear-gradient(90deg, color-mix(in srgb, #C026D3 55%, var(--v)), var(--v)); }
 [data-avatar="cinema"] .avatar { background: #0E0C0A; border-color: #E2B85C; box-shadow: 0 0 0 2px #0E0C0A; }
 [data-avatar="cinema"] .progres-ple { background: #E2B85C; }
-[data-avatar="cinema"] .opcio.primari { background: #0E0C0A; color: #F5ECD8; border-color: #E2B85C; letter-spacing: 0.04em; }
+@media (hover: hover) { [data-avatar="cinema"] .opcio.primari:hover { background: #0E0C0A; color: #F5ECD8; border-color: #E2B85C; } }
+[data-avatar="cinema"] .opcio.primari:active, [data-avatar="cinema"] #torn .opcio.primari.triada { background: #0E0C0A; color: #F5ECD8; border-color: #E2B85C; }
 [data-avatar="magia"] .avatar { background: radial-gradient(circle at 35% 30%, #C0392B, #7B1414); border-color: #5B0E0E; }
 [data-avatar="magia"] .progres-ple { background: linear-gradient(90deg, #7B1414, #C0392B, #E2B85C); }
-[data-avatar="magia"] .opcio.primari { background: radial-gradient(120% 140% at 30% 20%, #C0392B, #7B1414); color: #FBE9C6; border-color: #5B0E0E; }
+@media (hover: hover) { [data-avatar="magia"] .opcio.primari:hover { background: radial-gradient(120% 140% at 30% 20%, #C0392B, #7B1414); color: #FBE9C6; border-color: #5B0E0E; } }
+[data-avatar="magia"] .opcio.primari:active, [data-avatar="magia"] #torn .opcio.primari.triada { background: radial-gradient(120% 140% at 30% 20%, #C0392B, #7B1414); color: #FBE9C6; border-color: #5B0E0E; }
 [data-avatar="esports"] .avatar { background: #0F5132; border-color: #FFD23F; }
 [data-avatar="esports"] .progres-ple { background: repeating-linear-gradient(90deg, #0F5132 0 14px, #17714A 14px 28px); }
-[data-avatar="esports"] .opcio.primari { background: #0F5132; color: #FFFFFF; border-color: #FFD23F; }
+@media (hover: hover) { [data-avatar="esports"] .opcio.primari:hover { background: #0F5132; color: #FFFFFF; border-color: #FFD23F; } }
+[data-avatar="esports"] .opcio.primari:active, [data-avatar="esports"] #torn .opcio.primari.triada { background: #0F5132; color: #FFFFFF; border-color: #FFD23F; }
 [data-avatar="manga"] .avatar { background: #111111 radial-gradient(#FFFFFF33 1px, transparent 1.4px) 0 0 / 5px 5px; }
 [data-avatar="manga"] .progres-ple { background: repeating-linear-gradient(45deg, #111111 0 3px, #FFFFFF 3px 6px); box-shadow: inset 0 0 0 1.5px #111111; }
-[data-avatar="manga"] .opcio.primari { background: #111111; color: #FFFFFF; border-color: var(--frame); box-shadow: 4px 4px 0 var(--v); }
+@media (hover: hover) { [data-avatar="manga"] .opcio.primari:hover { background: #111111; color: #FFFFFF; border-color: var(--frame); box-shadow: 4px 4px 0 var(--v); } }
+[data-avatar="manga"] .opcio.primari:active, [data-avatar="manga"] #torn .opcio.primari.triada { background: #111111; color: #FFFFFF; border-color: var(--frame); box-shadow: 4px 4px 0 var(--v); }
 [data-avatar="videojocs"] .avatar { border-radius: 8px; background: #14122B; border-color: var(--frame); box-shadow: 3px 3px 0 #7CFFB2; }
 [data-avatar="videojocs"] .progres-barra, [data-avatar="videojocs"] .progres-ple { border-radius: 0; }
 [data-avatar="videojocs"] .progres-ple { background: repeating-linear-gradient(90deg, #7CFFB2 0 10px, #4AD98A 10px 12px); }
-[data-avatar="videojocs"] .opcio.primari { border-radius: 6px; background: #14122B; color: #7CFFB2; border-color: #111111;
-  box-shadow: 4px 4px 0 #7CFFB2; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
-@media (hover: hover) { [data-avatar] .opcio.primari:hover { filter: brightness(1.12); } }
-[data-avatar] .opcio.primari:active { filter: brightness(1.12); }
+@media (hover: hover) { [data-avatar="videojocs"] .opcio.primari:hover { border-radius: 6px; background: #14122B; color: #7CFFB2; border-color: #111111;
+  box-shadow: 4px 4px 0 #7CFFB2; } }
+[data-avatar="videojocs"] .opcio.primari:active, [data-avatar="videojocs"] #torn .opcio.primari.triada { border-radius: 6px; background: #14122B; color: #7CFFB2; border-color: #111111;
+  box-shadow: 4px 4px 0 #7CFFB2; }
 
 /* The end of a session as the end of an episode (review v81, E5): the topic, «Episodi N completat» and the season's
    episodes, in the look of the student's world (css/exits.css has the same six). */

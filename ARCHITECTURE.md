@@ -1141,7 +1141,8 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   (`#torn.teclat`, `data-n`). The turn's choreography: message 0.25 s, 0.2 s idle, options 0.25 s; a choice: the
   others 0.3 s out, the chosen one 0.15 s.
 - **The student's world** (`html[data-avatar]`, «Avatar» in the menu) tints three things of the conversation: Maryam's
-  circle, the day's bar and the main button; the end of a session shows a card «Episodi N completat» («Sessió N
+  circle, the day's bar and the main button (only «on»: hover, pressed, chosen; at rest every answer, the main one
+  included, is a 10 % light grey with an edge in the student's colour); the end of a session shows a card «Episodi N completat» («Sessió N
   completada» with «Sèries» off) with the topic and one mark per episode, in the world's look (`.fi-ep`), and «Vull
   veure els objectius aconseguits» is the main button. The avatar's footer motif is off since version 82 (David),
   kept commented in `css/guia.css`.
@@ -1150,7 +1151,7 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   page's ground, the first with a tail, at most 85 % of the column and as wide as its words; between two bubbles
   «escrivint…» (three dots) for 0.3 s, each bubble 0.55 s after the one before, the options 0.2 s after the last
   (`coreografia.entraOpcions`, `#torn[data-bombolles]`, at most 6 timed). Above the question, the last exchange,
-  faded and never clickable (`.hist`): Maryam's last bubble and the answer the student chose, on the right in the
+  faded to 40 % and never clickable (`.hist`): Maryam's last bubble and the answer the student chose, on the right in the
   accent colour (`app.js` `anterior`, in memory only). Answers, cards, post-its and the code stay out of the bubbles.
 - **The acknowledgement** (same review, A1–A4; `js/voice/acusament.js`). Coming back from an activity, Maryam's next
   message starts with one line in bold (so a bubble of its own): by the share of questions done well (80 %, 50 %),
