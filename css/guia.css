@@ -178,9 +178,14 @@ main { flex: 1; padding-top: 44px; padding-bottom: 32px; }
 .text .esc i:nth-child(3) { animation-delay: 0.2s; }
 @keyframes guia-pica { 0%, 100% { transform: none; opacity: 0.5; } 50% { transform: translateY(-3px); opacity: 1; } }
 @keyframes guia-escriu { from, to { opacity: 1; } }
-/* B5: the last exchange, faded to 40 % (David, 2026-12-18: it must not read as a question still open), above the question: Maryam's last bubble and the student's answer on the right */
-.hist { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin: 12px 0 2px; opacity: 0.4;
+/* B5: the last exchange, above the question: Maryam's last bubble and the student's answer on the right, faded to
+   15 % (David, 2026-12-18: «dimmed al 15 %»; it must not read as a question still open). The fade is on the bubbles,
+   not on .hist: the turn's entrance animates .hist's own opacity to 1 and, with fill «both», would undo it (the bug
+   of versions 80–87: the history showed at full strength whenever motion was allowed). */
+:root { --hist-opacitat: 0.15; }
+.hist { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; margin: 12px 0 2px;
   font-size: var(--f-conversa); line-height: 1.38; overflow-wrap: anywhere; pointer-events: none; }
+.hist > .b { opacity: var(--hist-opacitat); }
 .hist .b.jo { align-self: flex-end; background: var(--v); color: #FFFFFF; border-radius: 12px 2px 12px 12px; }
 .hist .b.jo::before { content: ""; position: absolute; left: auto; right: -7px; top: 0;
   border-top: 10px solid var(--v); border-right: 8px solid transparent; }
@@ -648,7 +653,9 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .fi-ep.vj .eps i { border-radius: 0; height: 12px; background: #2D2A5A; } .fi-ep.vj .eps i.f { background: #FFD447; }
 
 /* «D'acord» and «Som-hi» on the student's side, as the answers already chosen (David's decision) */
-.opcions > .opcio.primari { align-self: flex-end; }
+/* «D'acord» alone (an acknowledgement) on the student's side (v86); not a main button among others (the end of the
+   session's «Vull veure els objectius aconseguits» stays in the column with the other two) */
+.opcions > .opcio.primari:only-child { align-self: flex-end; }
 .activitat.nua { display: flex; justify-content: flex-end; }
 .activitat:not(.nua) > a.opcio.primari { margin-left: auto; width: fit-content; }
 

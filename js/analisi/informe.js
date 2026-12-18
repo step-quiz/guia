@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=87";
-import { desplaca } from "../engine/dies.js?v=87";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=87";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=87";
-import { entre } from "../engine/dies.js?v=87";
-import { mateixAlumne } from "../engine/model.js?v=87";
+import { minutsSessio } from "../engine/temps.js?v=88";
+import { desplaca } from "../engine/dies.js?v=88";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=88";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=88";
+import { entre } from "../engine/dies.js?v=88";
+import { mateixAlumne } from "../engine/model.js?v=88";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 

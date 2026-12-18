@@ -3,6 +3,17 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 88 (2026-12-18) — two fixes of the conversation's look
+
+- **The last exchange at 15 %** (David: «dimmed al 15 %»): the fade now sits on the bubbles (`.hist > .b`,
+  `--hist-opacitat`). Since version 80 the turn's entrance animated `.hist` to opacity 1 with fill «both», so with
+  motion allowed the history showed at full strength (only «reduce motion» showed it faded, at 40 %). Checked with
+  motion on in `tests/navegador/menu.py`.
+- **«D'acord» alone on the right** only when it is alone (`:only-child`): the v86 rule also sent the end of the
+  session's «Vull veure els objectius aconseguits» to the right.
+- The review «Coherència de la conversa» (C1–C7: answers on the right, no chevrons, the activity card, one weight, one
+  corner, «Enrere» on the name line, the end screen) is waiting for David's answers.
+
 ## Version 87 (2026-12-18) — repas's multiple-choice questions in the chapters
 
 David's review «Encaix de repas» https://claude.ai/artifact/4UuDQ7hUNarmvcMvQZpMsU (decisions: `docs/REVISIO-PROPOSTES.md`).
