@@ -1145,6 +1145,19 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   completada» with «Sèries» off) with the topic and one mark per episode, in the world's look (`.fi-ep`), and «Vull
   veure els objectius aconseguits» is the main button. The avatar's footer motif is off since version 82 (David),
   kept commented in `css/guia.css`.
+- **Maryam writes in chat bubbles** (David's review «Bombolles i acusaments», 2026-12-17; version 83). Her text is
+  split at each line break into WhatsApp-like bubbles (`screen.bombolles`, `css/guia.css` `.text .b`): white on the
+  page's ground, the first with a tail, at most 85 % of the column and as wide as its words; between two bubbles
+  «escrivint…» (three dots) for 0.3 s, each bubble 0.55 s after the one before, the options 0.2 s after the last
+  (`coreografia.entraOpcions`, `#torn[data-bombolles]`, at most 6 timed). Above the question, the last exchange,
+  faded and never clickable (`.hist`): Maryam's last bubble and the answer the student chose, on the right in the
+  accent colour (`app.js` `anterior`, in memory only). Answers, cards, post-its and the code stay out of the bubbles.
+- **The acknowledgement** (same review, A1–A4; `js/voice/acusament.js`). Coming back from an activity, Maryam's next
+  message starts with one line in bold (so a bubble of its own): by the share of questions done well (80 %, 50 %),
+  «Mira com es resol» seen, a sheet done, the student's own answer, or «No l'he pogut fer»; two variants alternate by
+  day. When the next turn already judges the result (`valora: true` in the dialogs; `tests/dialogs.js` requires the
+  field on every turn a result leads to), only the figure («4 de 5 bé.»), or nothing; the level test gets none. Said
+  once: the same turn drawn again (another tab, a second return) has it no more.
 - **One thing at a time.** Each view is Maryam's message (avatar «M», her name, the text with its marks) and what the
   student can do: buttons for the options (an `apart` option below a dashed rule), an activity card, the code.
   «Enrere» undoes the last step of this visit: an icon (a circle with ◀◀, `.enrere-icona`,

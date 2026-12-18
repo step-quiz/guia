@@ -119,7 +119,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 82")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 83")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -370,7 +370,11 @@ with sync_playwright() as p:
              "preguntes": [bona, bona, bona, {"encert": True, "intents": 2, "segons": 90, "errors": ["AILLAR_SIGNE"]},
                            {"encert": False, "intents": 3, "segons": 120, "errors": ["AILLAR_SIGNE"], "ajuda": True}]}
     act.goto(BASE + retorn(dades)); act.wait_for_selector("#missatge")
-    despres = act.text_content("#missatge") or ""
+    # the acknowledgement (version 83, js/voice/acusament.js) is said once, on the first bubble of the view that follows
+    # the return; the same turn drawn again later (a second return, another tab) has it no more
+    ack = act.locator("#missatge > .b").first.text_content() or ""
+    ok("retorn: l'acusament, en negreta i en una bombolla", act.locator("#missatge > .b:first-child strong").count() == 1 and len(ack) > 3, ack)
+    despres = (act.text_content("#missatge") or "")[len(ack):]
     ok("retorn: la pestanya de l'activitat és ara la Maryam", bool(despres) and "Torna a la Maryam" not in despres, despres[:80])
     ok("retorn: l'adreça ja no porta el resultat", act.evaluate("location.hash") == "")
     pg.wait_for_timeout(250)

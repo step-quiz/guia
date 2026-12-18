@@ -99,6 +99,7 @@
     },
     "mBe": {
       "type": "say",
+      "valora": true,
       "text": "Encara te'n recordes. Molt bé!",
       "alumne": "D'acord, ho tinc apuntat.",
       "options": [
@@ -110,6 +111,7 @@
     },
     "mMig": {
       "type": "say",
+      "valora": true,
       "text": "Gairebé tot bé. D'aquí a uns dies ho repassarem una altra vegada.",
       "options": [
         {
@@ -120,6 +122,7 @@
     },
     "mMal": {
       "type": "say",
+      "valora": true,
       "text": "Això s'ha refredat una mica. La propera sessió hi tornarem amb calma.",
       "options": [
         {
@@ -161,6 +164,7 @@
     },
     "mProbBe": {
       "type": "say",
+      "valora": true,
       "text": "Els problemes encara et surten bé.",
       "alumne": "D'acord, ho tinc apuntat.",
       "options": [
@@ -172,6 +176,7 @@
     },
     "mProbMal": {
       "type": "say",
+      "valora": true,
       "text": "Els problemes t'han costat una mica: la propera sessió els tornarem a treballar.",
       "options": [
         {

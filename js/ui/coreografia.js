@@ -10,6 +10,10 @@
 // Reduced motion (the system setting): no animation and no wait, in the same order.
 export const MOU = () => !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 export const ENTRA_OPCIONS = 450; // ms: 0.25 s message + 0.2 s idle
+// With the bubbles (review «Bombolles i acusaments» C2): each bubble after the first comes 0.55 s later (0.3 s of
+// «escrivint…», then 0.25 s in); the options come 0.2 s after the last (at most 6 bubbles are timed).
+export const BOMBOLLES_MAX = 6;
+export const entraOpcions = (n) => ENTRA_OPCIONS + 550 * (Math.min(Math.max(n, 1), BOMBOLLES_MAX) - 1);
 export const SURT_ALTRES = 300;
 export const SURT_TRIADA = 150;
 export const SURT_SOLA = 150; // the only option of the turn (0.15 s, as a chosen one)

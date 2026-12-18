@@ -64,6 +64,21 @@ export const T = {
   compteSimple: "Portes fetes {n} de {de} sessions.",
   // the end-of-episode card of the end screen (review UX/UI v81, E5; to David's sentence review)
   fiEpisodi: "Episodi {n} completat",
+  // what Maryam says first when the student comes back from an activity (js/voice/acusament.js; David's review
+  // «Bombolles i acusaments», A2, his wording where he changed it)
+  ackRes1: "Molt bé, has vist un exemple de com es resol.",
+  ackRes2: "Perfecte: ara ja saps com es fa.",
+  ackBe1: "Has tornat amb {k} de {n} bé. Molt bé!",
+  ackBe2: "{k} de {n}! T'ha sortit molt bé.",
+  ackMig1: "{k} de {n} bé. Anem bé.",
+  ackMig2: "Has aconseguit fer-ne bé {k} de {n}.",
+  ackMal1: "Segueix treballant, molts ànims.",
+  ackMal2: "Endavant, segueix amb el teu esforç.",
+  ackFitxa: "Fitxa feta, gràcies!",
+  ackAlumne: "D'acord, m'ho apunto.",
+  ackNo: "Entesos.",
+  // A3: the next turn already judges the result: the figure only (to David's sentence review)
+  ackXifra: "{k} de {n} bé.",
   fiSessio: "Sessió {n} completada",
   exTitol: "La meva evolució",
   exMissatge: "Aquí tens tot el que ja has aconseguit",

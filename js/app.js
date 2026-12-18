@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=82";
-import * as C from "./engine/conversation.js?v=82";
-import { creaStore } from "./io/store.js?v=82";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=82";
-import { token } from "./io/launch.js?v=82";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=82";
-import * as P from "./pestanyes.js?v=82";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=82";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=82";
-import { vistaHTML } from "./ui/screen.js?v=82";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=82";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=82";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=83";
+import * as C from "./engine/conversation.js?v=83";
+import { creaStore } from "./io/store.js?v=83";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=83";
+import { token } from "./io/launch.js?v=83";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=83";
+import * as P from "./pestanyes.js?v=83";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=83";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=83";
+import { vistaHTML } from "./ui/screen.js?v=83";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=83";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=83";
 import {
   LS,
   VOCABS,
@@ -40,16 +40,17 @@ import {
   plegaMenu,
   triaColor,
   triaMode,
-} from "./ui/menu.js?v=82";
-import { pintaProgres } from "./ui/progres.js?v=82";
-import { imant, vigila } from "./ui/imant.js?v=82";
-import { ENTRA_OPCIONS, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA } from "./ui/coreografia.js?v=82";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=82";
-import { festa } from "./ui/festa.js?v=82";
-import { gest, marcaAvatar } from "./ui/gest.js?v=82";
-import { T } from "./voice/templates.ca.js?v=82";
-import { omple } from "./voice/narrator.js?v=82";
-import { BETA, VERSIO } from "./versio.js?v=82";
+} from "./ui/menu.js?v=83";
+import { pintaProgres } from "./ui/progres.js?v=83";
+import { imant, vigila } from "./ui/imant.js?v=83";
+import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=83";
+import { acusament } from "./voice/acusament.js?v=83";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=83";
+import { festa } from "./ui/festa.js?v=83";
+import { gest, marcaAvatar } from "./ui/gest.js?v=83";
+import { T } from "./voice/templates.ca.js?v=83";
+import { omple } from "./voice/narrator.js?v=83";
+import { BETA, VERSIO } from "./versio.js?v=83";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -175,6 +176,31 @@ function reclama(retorn) {
  * A result sent back by a sibling (§7). It counts only for the activity Maryam opened with that token and is still
  * waiting for (so never twice, nor from another student's link), and only if it comes from that activity's site.
  */
+// ---- What Maryam says first when the student comes back (js/voice/acusament.js; review «Bombolles i acusaments»
+// A1–A4) and the last exchange shown above the next question (B5). Both live in memory only, for the next view.
+let acusa = "";
+let anterior = null;
+/** The line for the result that took `abans` to `despres` (no: «No l'he pogut fer»). */
+function notaAcusa(abans, despres, no = false) {
+  try {
+    const da = (abans && abans.avui && abans.avui.done) || [];
+    const dd = (despres && despres.avui && despres.avui.done) || [];
+    const entrada = dd.length > da.length ? dd[dd.length - 1] : null;
+    const seg = despres && despres.convo && D.nodes[despres.convo.node];
+    acusa = acusament({
+      entrada,
+      recurs: (entrada && R.get(entrada.resource)) || {},
+      valora: !!(seg && seg.valora),
+      prova: D.id === "primer-dia",
+      no,
+      day: despres && despres.avui && despres.avui.day,
+    });
+  } catch {
+    acusa = "";
+  }
+  anterior = null;
+}
+
 function rep(ret) {
   const a = model.convo ? C.activitat(D, model) : null;
   // which results count: js/io/retorn.js, accepta (also a link opened without «Som-hi»)
@@ -185,6 +211,7 @@ function rep(ret) {
   try {
     const obert = v.obre ? C.obre(D, R, model, ret.tk) : model; // what «Som-hi» would have noted
     const m = C.retorn(D, R, obert, tradueix(ret, idx), ctx());
+    notaAcusa(obert, m);
     m.ofertes = []; // this activity is done: none of its links counts any more (once per activity)
     model = m;
   } catch (e) {
@@ -252,7 +279,7 @@ function vistaDe() {
   }
   sinc();
   if (p.tancat || p.nova) desa();
-  const v = vistaDel(model, {
+  let v = vistaDel(model, {
     DS,
     R,
     temes,
@@ -268,6 +295,13 @@ function vistaDe() {
     recordat: llegeixLS("guia:recordat"),
     estetica: llegeixEstetica(LS),
   });
+  // the acknowledgement goes first, in bold, on its own line (so a bubble of its own); the last exchange above
+  if (v.tipus === "torn" || v.tipus === "activitat") {
+    if (acusa) v = { ...v, text: `\\b${acusa}\\b\n${v.text}` };
+    if (anterior) v = { ...v, anterior };
+  }
+  acusa = "";
+  anterior = null;
   if (v.oferta) ofereix(v.oferta);
   // a reminder to send the code (audit E4): noted once, for the session it is shown in
   if (v.recorda) {
@@ -302,7 +336,7 @@ function pinta(v, { focus = true } = {}) {
   const mou = MOU();
   if (mou) arrel.setAttribute("data-anim", "entra");
   else arrel.removeAttribute("data-anim");
-  quiet = mou ? Date.now() + ENTRA_OPCIONS : 0;
+  let espera = 0;
   // No blinks: Maryam's icon and name stay on screen from one turn to the next (the same node is
   // kept); only what changes is drawn again.
   const nou = document.createElement("div");
@@ -313,6 +347,12 @@ function pinta(v, { focus = true } = {}) {
   arrel.toggleAttribute("data-mateixa", !!(quiVell && quiNou));
   arrel.classList.remove("marxa");
   arrel.replaceChildren(...nou.childNodes);
+  // the options wait for the last bubble (C2)
+  const nb = Math.min(arrel.querySelectorAll("#missatge > .b").length, BOMBOLLES_MAX);
+  if (nb > 1) arrel.setAttribute("data-bombolles", String(nb));
+  else arrel.removeAttribute("data-bombolles");
+  espera = mou ? entraOpcions(nb) : 0;
+  quiet = espera ? Date.now() + espera : 0;
   // While the options fade in, `clic` ignores them (`quiet`); a keyboard or screen-reader user could still reach and
   // «press» them with no effect. So the controls are inert for that time too: not focusable, not
   // clickable, not in the accessibility tree. Same set as the guard in `clic`: every [data-acc] of the turn but forms.
@@ -321,7 +361,7 @@ function pinta(v, { focus = true } = {}) {
     for (const c of controls) c.inert = true;
     setTimeout(() => {
       for (const c of controls) c.inert = false;
-    }, ENTRA_OPCIONS);
+    }, espera);
   }
   // An answer that appears under a still mouse is not «chosen»: no hover until the mouse moves
   arrel.classList.add("quiet-hover");
@@ -439,11 +479,18 @@ const ACCIONS = {
   anat: (i) =>
     pas((m) => {
       const r = R.get(C.activitat(D, m).resource);
-      if (!r.returns) return C.retorn(D, R, m, { answer: D.nodes[m.convo.node].results[i].when.answer }, ctx());
-      const a = ANAT[i];
-      return a.decline ? C.rebutja(D, m, ctx()) : C.retorn(D, R, m, a.res, ctx());
+      let d;
+      if (!r.returns) d = C.retorn(D, R, m, { answer: D.nodes[m.convo.node].results[i].when.answer }, ctx());
+      else d = ANAT[i].decline ? C.rebutja(D, m, ctx()) : C.retorn(D, R, m, ANAT[i].res, ctx());
+      notaAcusa(m, d, !!(r.returns && ANAT[i].decline));
+      return d;
     }),
-  prova: (i) => pas((m) => C.retorn(D, R, m, caixaProva(m, { DS, temes })[i].res, ctx())),
+  prova: (i) =>
+    pas((m) => {
+      const d = C.retorn(D, R, m, caixaProva(m, { DS, temes })[i].res, ctx());
+      notaAcusa(m, d);
+      return d;
+    }),
   enrere: () => {
     if (!hist.length) return;
     model = hist.pop();
@@ -637,6 +684,12 @@ function clic(e) {
   const acc = ACCIONS[el.dataset.acc];
   if (!acc) return;
   const i = el.dataset.i === undefined ? undefined : Number(el.dataset.i);
+  // B5: an answer chosen in the conversation is shown, faded, above the next question, with Maryam's last bubble
+  if (el.dataset.acc === "tria" && arrel.contains(el)) {
+    const ult = [...arrel.querySelectorAll("#missatge > .b")].pop();
+    const titol = el.querySelector(".titol");
+    anterior = ult ? { text: ult.innerHTML, resposta: (titol || el).textContent.trim() } : null;
+  }
   if (arrel.contains(el) && el.tagName === "BUTTON" && SURTEN.has(el.dataset.acc) && MOU()) {
     e.preventDefault();
     quiet = Infinity; // until the next screen

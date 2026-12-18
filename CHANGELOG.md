@@ -3,6 +3,25 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 83 (2026-12-18) — bubbles and the acknowledgement
+
+David's review «Mates-PRO · Bombolles i acusaments (versió 82)» (https://claude.ai/artifact/1ZwiRm35pLFtjCHYNrUPrF,
+slug `049984fd-dda2-4a32-a981-02014606b968`; db `respostes/<id>`, `textos/<id>`, `replica/<id>`): 14 points; yes to
+A1 (manner 2: the first line of the message), A2 (his wording), A3, A4, B1, B5, C1, C2 (with «escrivint…»), C3, C4;
+no to B2, B3, B4 and D1 (no new font).
+- **A1–A4** `js/voice/acusament.js` (new, pure; `tests/acusament.mjs`): the line Maryam says first when the student
+  comes back, in bold on the first line; `app.js` `notaAcusa` after `C.retorn` (by message, by address, «Com t'ha
+  anat?», `#prova`). Texts `ackRes1/2`, `ackBe1/2`, `ackMig1/2`, `ackMal1/2`, `ackFitxa`, `ackAlumne`, `ackNo`,
+  `ackXifra`. The level test gets none (its next turn already thanks), so the proposed «Gràcies per fer la prova!» is
+  not used. Every turn a result leads to now says `"valora": true|false` (31 turns in the three dialogs; checked by
+  `tests/dialogs.js`; `prototip/construeix.py` run).
+- **B1, C1–C4** Maryam's text in WhatsApp bubbles, one per line, «escrivint…» between them (`screen.bombolles`,
+  `css/guia.css`, `coreografia.entraOpcions`); `#missatge` is now a `div` of `p.b`.
+- **B5** the last exchange, faded, above the question (`.hist`).
+- Tests: `tests/ui.js` reads `acusament.js` for its texts; `tests/navegador/escenaris.py` expects the acknowledgement
+  once (113 checks).
+- New text to David's sentence review: `ackXifra` «{k} de {n} bé.».
+
 ## Version 82 (2026-12-17) — the review UX/UI of version 81
 
 David's review «Mates-PRO · Revisió UX/UI (versió 81)» (https://claude.ai/artifact/4wekZfGrQGxzkf9LkgSZPC, slug

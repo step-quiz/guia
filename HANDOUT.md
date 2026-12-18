@@ -6,12 +6,14 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 82 (2026-12-17)
+## 0. State — page version 83 (2026-12-18)
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
   Not yet announced to students: `BETA = true` in `js/versio.js` (the footer shows «Versió N»; false for the final
   version).
+- **Version 83**: Maryam in chat bubbles and the acknowledgement after a return (CHANGELOG v83, David's review
+  «Bombolles i acusaments», slug `049984fd-dda2-4a32-a981-02014606b968`, closed).
 - **Version 82** (`VERSIO` in `js/versio.js`): David's review UX/UI of version 81 applied (CHANGELOG v82; ARCHITECTURE
   §12 «The layout», «The student's world»). Version 72: `simulador.html`, the five Aran live for the teacher.
   Version 69 (a topic is only data, three new topics, the course not asked) needed operacions' ZIP of the same day.
@@ -47,7 +49,7 @@ is ground truth: where a document disagrees with it, fix the document.
    «Encara tenim temps: ara una mica de {acompanyaNom}.», tomorrow's «el primer capítol de la teva temporada»;
    `serieSerie`, `serieSimple`; `T.codiDiferent`, `T.memoriaTrencada`, `T.memoriaNova`, `T.senseCodi`,
    `T.retornIgnorat`, `T.exVictoria`; the analyser's two notices in `#estat`; `progres`, `progresEtiqueta`,
-   `progresMarca`; version 82's `fiEpisodi`, `fiSessio`, `modeNom`, `mode_auto`, `mode_clar`, `mode_fosc`. Also not asked yet: Maryam's sets end with operacions' usual red «Intents esgotats».
+   `progresMarca`; version 82's `fiEpisodi`, `fiSessio`, `modeNom`, `mode_auto`, `mode_clar`, `mode_fosc`; version 83's `ackXifra`. Also not asked yet: Maryam's sets end with operacions' usual red «Intents esgotats».
 
 ### 1b. Session of 2026-12-16/17 (versions 72–74) — what was done, what is open
 

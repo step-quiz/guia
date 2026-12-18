@@ -99,6 +99,7 @@
     },
     "seguim": {
       "type": "say",
+      "valora": true,
       "text": "Gràcies! Ja sé per on començar.\\nContinuem ara?",
       "options": [
         {

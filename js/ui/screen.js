@@ -15,11 +15,11 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=82";
-import { T } from "../voice/templates.ca.js?v=82";
-import { ESTETIQUES } from "./estetiques.js?v=82";
-import { TIPUS } from "../engine/exits.js?v=82";
-import { postits } from "./postit.js?v=82";
+import { esc, html, omple } from "../voice/narrator.js?v=83";
+import { T } from "../voice/templates.ca.js?v=83";
+import { ESTETIQUES } from "./estetiques.js?v=83";
+import { TIPUS } from "../engine/exits.js?v=83";
+import { postits } from "./postit.js?v=83";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -36,9 +36,23 @@ export const ICONA =
   'stroke-linejoin="round"/></svg>';
 
 // `abans` (David's decision): the «back» icon, just before the question
-const missatge = (contingut, abans = "") =>
-  `<div class="maryam"><p class="qui"><span class="avatar">${ICONA}</span>${tx("maryam")}</p>` +
-  `<div class="pregunta">${abans}<p class="text" id="missatge" tabindex="-1">${contingut}</p></div></div>`;
+// Maryam's words in chat bubbles (David's review «Bombolles i acusaments», 2026-12-17: B1 WhatsApp, C1, C2): one bubble
+// per line of her text; between two bubbles, «escrivint…» (three dots, css/guia.css .esc) while the next one comes.
+const ESCRIVINT = '<span class="esc" aria-hidden="true"><span><i></i><i></i><i></i></span></span>';
+export const bombolles = (contingut) =>
+  String(contingut)
+    .split("<br>")
+    .filter((l) => l.trim() !== "")
+    .map((l) => `<p class="b">${l}</p>`)
+    .join(ESCRIVINT);
+// B5: the last exchange (Maryam's last bubble and the student's answer), faded, above the question; never clickable
+const anterior = (a) =>
+  a
+    ? `<div class="hist" aria-hidden="true" inert><p class="b">${a.text}</p><p class="b jo">${esc(a.resposta)}</p></div>`
+    : "";
+const missatge = (contingut, abans = "", ant = null) =>
+  `<div class="maryam"><p class="qui"><span class="avatar">${ICONA}</span>${tx("maryam")}</p>${anterior(ant)}` +
+  `<div class="pregunta">${abans}<div class="text" id="missatge" tabindex="-1">${bombolles(contingut)}</div></div></div>`;
 
 const opcions = (llista, acc) =>
   `<div class="opcions">${llista.map((o, i) => (o.apart ? '<hr class="apart">' : "") + boto(acc, html(o.text), { i })).join("")}</div>`;
@@ -130,11 +144,11 @@ export function vistaHTML(v) {
     case "torn":
       // «Carregar un codi» is in the menu, not under the question
       return (
-        missatge(html(v.text), enrere(v)) + ("nuvol" in v ? postits(v.opcions, v.nuvol) : opcions(v.opcions, "tria"))
+        missatge(html(v.text), enrere(v), v.anterior) + ("nuvol" in v ? postits(v.opcions, v.nuvol) : opcions(v.opcions, "tria"))
       );
     case "activitat":
       return (
-        missatge(html(v.text), enrere(v)) +
+        missatge(html(v.text), enrere(v), v.anterior) +
         // no label on the level test's card (David: the card says nothing but «D'acord»)
         `<div class="activitat${v.label ? "" : " nua"}">${etiqueta(v.label)}` +
         // one button only (David: «massa opcions per dir que ara no»): «D'acord», no «Ara no» on any card. The

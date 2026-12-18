@@ -143,6 +143,10 @@ import("./temes-temporada.mjs").catch((e) => {
   console.error("✗ temporades de cada tema: " + (e && e.message));
   process.exit(1);
 });
+import("./acusament.mjs").catch((e) => {
+  console.error("✗ acusament: " + (e && e.message));
+  process.exit(1);
+});
 import("./vistes.mjs").catch((e) => {
   console.error("✗ vistes: " + (e && e.message));
   process.exit(1);

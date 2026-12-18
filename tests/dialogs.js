@@ -234,6 +234,12 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   let grew = true;
   while (grew) { grew = false; for (const [id, n] of Object.entries(N)) if (!ends.has(id) && out(n).some((t) => ends.has(t))) { ends.add(id); grew = true; } }
   for (const id of Object.keys(N)) if (!ends.has(id)) fail(`${id}: no path to an end`);
+  // review «Bombolles i acusaments» A3 (version 83): every turn an activity's result leads to says whether it judges
+  // that result (`valora`), so that the acknowledgement (js/voice/acusament.js) never says it twice
+  for (const n of Object.values(N))
+    for (const r of n.results || [])
+      if (typeof r.to === "string" && N[r.to] && typeof N[r.to].valora !== "boolean")
+        fail(`${r.to}: a result leads here, so it needs "valora": true or false (js/voice/acusament.js)`);
   summary.push(`${D.id} (${Object.keys(N).length} torns)`);
 }
 

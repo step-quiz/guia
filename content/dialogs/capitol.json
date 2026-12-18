@@ -210,6 +210,7 @@
     },
     "desviaBe": {
       "type": "say",
+      "valora": true,
       "text": "Aquesta tanda t'ha sortit bé.",
       "options": [
         {
@@ -221,6 +222,7 @@
     },
     "desviaMal": {
       "type": "say",
+      "valora": true,
       "text": "Encara costa una mica, i és normal: per això ho practiquem.",
       "options": [
         {
@@ -285,6 +287,7 @@
     },
     "baixaBe": {
       "type": "say",
+      "valora": true,
       "text": "Aquest pas et surt bé. Tornem al d'ara.",
       "options": [
         {
@@ -296,6 +299,7 @@
     },
     "baixaMal": {
       "type": "say",
+      "valora": true,
       "text": "D'acord: ens quedarem uns quants capítols en aquest pas, abans de tornar al següent.",
       "simple": "D'acord: ens quedarem unes quantes sessions en aquest pas, abans de tornar al següent.",
       "options": [
@@ -343,6 +347,7 @@
     },
     "comprovaBe": {
       "type": "say",
+      "valora": true,
       "text": "Això et surt bé. Tornem {aElTema}.",
       "options": [
         {
@@ -354,6 +359,7 @@
     },
     "comprovaMal": {
       "type": "say",
+      "valora": true,
       "text": "Això també costa una mica. Uns quants dies practicarem {prerequisit}, i després tornarem {aElTema}.",
       "options": [
         {
@@ -364,6 +370,7 @@
     },
     "acabada": {
       "type": "say",
+      "valora": true,
       "text": "\\bTemporada acabada!\\b\\nAra ja resols {novetats}. Has fet una feina molt bona!",
       "senseNovetats": "\\bTemporada acabada!\\b\\nHas treballat molt i ho tinc tot apuntat. A la propera temporada continuaràs millorant.",
       "simple": "\\bHem acabat aquest tema!\\b\\nAra ja resols {novetats}. Has fet una feina molt bona!",
@@ -452,6 +459,7 @@
     },
     "repasAraBe": {
       "type": "say",
+      "valora": true,
       "text": "Encara te'n recordes. Molt bé!",
       "options": [
         {
@@ -463,6 +471,7 @@
     },
     "repasAraMig": {
       "type": "say",
+      "valora": true,
       "text": "Gairebé tot bé. D'aquí a uns dies ho repassarem una altra vegada.",
       "options": [
         {
@@ -473,6 +482,7 @@
     },
     "repasAraMal": {
       "type": "say",
+      "valora": true,
       "text": "Això s'ha refredat una mica. Avui hi tornarem.",
       "options": [
         {
@@ -552,6 +562,7 @@
     },
     "veure": {
       "type": "pla",
+      "valora": false,
       "pas": "resolucio",
       "text": "Avui comencem un pas nou. En primer lloc, mira com es resol.",
       "buit": "practica",
@@ -574,6 +585,7 @@
     },
     "practica": {
       "type": "pla",
+      "valora": false,
       "pas": "practica",
       "text": "Ara tu resoldràs {unesQuantes}. Si no et surten no passa res: practicant és com s'aprèn.",
       "buit": "complet",
@@ -601,6 +613,7 @@
     },
     "be": {
       "type": "say",
+      "valora": true,
       "text": "Molt bé! Aquest pas ja et surt.",
       "options": [
         {
@@ -638,6 +651,7 @@
     },
     "beSeguent": {
       "type": "say",
+      "valora": true,
       "text": "Fantàstic! Ja vas un pas per davant.",
       "options": [
         {
@@ -649,6 +663,7 @@
     },
     "provat": {
       "type": "say",
+      "valora": true,
       "text": "Bon intent! Aquest pas el treballarem en un altre capítol.",
       "options": [
         {
@@ -676,6 +691,7 @@
     },
     "practica2": {
       "type": "pla",
+      "valora": false,
       "pas": "practica",
       "text": "Encara tenim temps: una altra tanda del teu pas.",
       "buit": "acompanyaDespres",
@@ -703,6 +719,7 @@
     },
     "reveure": {
       "type": "pla",
+      "valora": true,
       "pas": "reveure",
       "text": "Aquesta tanda t'ha costat. Mira com es resol, amb calma. Fixa't en cada pas.",
       "buit": "malament",
@@ -725,6 +742,7 @@
     },
     "repeteix": {
       "type": "pla",
+      "valora": false,
       "pas": "practica",
       "text": "Ara, torna-ho a provar tu.",
       "buit": "deixem",
@@ -751,6 +769,7 @@
     },
     "deixem": {
       "type": "say",
+      "valora": true,
       "text": "Ho deixem per avui. A la propera sessió hi tornarem, i segur que et sortirà millor.",
       "options": [
         {
@@ -803,6 +822,7 @@
     },
     "acompanyaDespres": {
       "type": "pla",
+      "valora": false,
       "pas": "acompanyaDespres",
       "text": "Encara tenim temps: ara una mica de {acompanyaNom}.",
       "buit": "calc",
@@ -820,6 +840,7 @@
     },
     "calc": {
       "type": "pla",
+      "valora": false,
       "pas": "calc",
       "text": "Ara provaràs amb la calculadora aquest pas. Quan l'acabis, torna aquí.",
       "buit": "repas",
@@ -842,6 +863,7 @@
     },
     "repas": {
       "type": "pla",
+      "valora": false,
       "pas": "repas",
       "text": "Acabem amb un repàs ràpid d'una cosa que ja domines, perquè no se t'oblidi.",
       "buit": "tancament",
@@ -877,6 +899,7 @@
     },
     "repasBe": {
       "type": "say",
+      "valora": true,
       "text": "Encara te'n recordes. Molt bé!",
       "options": [
         {
@@ -888,6 +911,7 @@
     },
     "repasMig": {
       "type": "say",
+      "valora": true,
       "text": "Gairebé tot bé. D'aquí a uns dies ho repassarem una altra vegada.",
       "options": [
         {
@@ -898,6 +922,7 @@
     },
     "repasMal": {
       "type": "say",
+      "valora": true,
       "text": "Això s'ha refredat una mica. La propera sessió hi tornarem.",
       "options": [
         {

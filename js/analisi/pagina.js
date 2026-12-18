@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=82";
-import { descodificaRic } from "../io/codiric.js?v=82";
-import { nouModel } from "../engine/model.js?v=82";
+import { diaDe } from "../io/rellotge.js?v=83";
+import { descodificaRic } from "../io/codiric.js?v=83";
+import { nouModel } from "../engine/model.js?v=83";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -20,8 +20,8 @@ import {
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=82";
-import { esc } from "../voice/narrator.js?v=82";
+} from "./informe.js?v=83";
+import { esc } from "../voice/narrator.js?v=83";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
