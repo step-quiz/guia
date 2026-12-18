@@ -144,7 +144,7 @@ const un = (m) => m.skills["alg.eq1.un-pas"];
   let v = [];
   let m = unDia(base(), respon, dia("2027-02-08"), v);
   assert.equal(acts(v)[0], "repas.q.equacions.1.escalfa", "abans del pla del dia");
-  assert.equal(v.find((it) => it.node === "escalfa").text, "Per escalfar, dues preguntes ràpides d'una cosa que ja saps.");
+  assert.equal(v.find((it) => it.node === "escalfa").text, "Per començar, et faig dues preguntes ràpides.");
   assert.deepEqual(T.repasDe(un(m)), { darrer: "2027-02-04", interval: 7 }, "sense evidència: no ajorna el repàs");
   assert.equal(un(m).ev.length, 3);
   assert.ok(!m.sessions.at(-1).plantat, "un escalfament no és el pla del dia");

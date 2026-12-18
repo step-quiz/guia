@@ -53,9 +53,9 @@ export const T = {
   // the two golden buttons at the foot of the menu (David's decision): each opens its line below them
   premiKanji: "力",
   premiKanjiNom: "Què vol dir 力?",
-  premiKanjiText: "力 (chikara) és un caràcter japonès que vol dir «força». També és dins de 努力 (doryoku), «esforç»: la força que hi poses cada dia per superar-te.",
+  premiKanjiText: "力 (chikara) és un caràcter japonès que vol dir «força». 努力 (doryoku) vol dir «esforç»: la força que dediques cada dia per superar-te.",
   premiMaryam: "Maryam",
-  premiMaryamText: "Aquest lloc web està dedicat a la memòria de la matemàtica Maryam Mirzakhani (1977–2017), la primera dona que va guanyar la Medalla Fields.",
+  premiMaryamText: "Aquest lloc web està dedicat a la memòria de Maryam Mirzakhani (1977–2017), una matemàtica brillant que va guanyar la Medalla Fields.",
   // The session's progress bar, top right: active minutes of the minutes chosen
   progres: "{n} de {de} min",
   progresEtiqueta: "Temps de feina d'avui",
@@ -171,8 +171,9 @@ export const T = {
   // the end of a session (David, C7): close the tab; browsers let a page close only a tab it opened itself, so
   // when they refuse, Maryam says so (noTanca, to David's sentence review)
   tancaPestanya: "Vull tancar aquesta pestanya: ja hem acabat",
-  noTanca: "El navegador no em deixa tancar-la. Tanca-la tu: la feina ja està desada.",
-  // a question with 2–4 answers, as a WhatsApp poll (C8; to David's sentence review)
+  noTanca: "El navegador no em deixa tancar-la. Tanca tu la finestra: la feina ja està desada.",
+  // a question with 2–4 answers, as a WhatsApp poll (C8): the group's name for screen readers only (David's sentence
+  // review, 2026-12-18: no visible caption on the poll)
   triaUna: "Tria'n una",
   torna: "Torna",
   // in the menu, beside «Començar de nou»: always there, whatever is on screen

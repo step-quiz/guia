@@ -15,11 +15,11 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=91";
-import { T } from "../voice/templates.ca.js?v=91";
-import { ESTETIQUES } from "./estetiques.js?v=91";
-import { TIPUS } from "../engine/exits.js?v=91";
-import { postits } from "./postit.js?v=91";
+import { esc, html, omple } from "../voice/narrator.js?v=92";
+import { T } from "../voice/templates.ca.js?v=92";
+import { ESTETIQUES } from "./estetiques.js?v=92";
+import { TIPUS } from "../engine/exits.js?v=92";
+import { postits } from "./postit.js?v=92";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -61,7 +61,7 @@ const missatge = (contingut, abans = "", ant = null) =>
 const POLL_MIN = 2, POLL_MAX = 4;
 const esEnquesta = (n) => n >= POLL_MIN && n <= POLL_MAX;
 const contenidor = (n) =>
-  esEnquesta(n) ? `<div class="opcions enquesta" role="group" aria-label="${tx("triaUna")}" data-titol="${tx("triaUna")}">` : `<div class="opcions">`;
+  esEnquesta(n) ? `<div class="opcions enquesta" role="group" aria-label="${tx("triaUna")}">` : `<div class="opcions">`;
 const opcions = (llista, acc) =>
   (llista.some((o) => o.apart) || acc === "prova" ? `<div class="opcions">` : contenidor(llista.length)) +
   `${llista.map((o, i) => (o.apart ? '<hr class="apart">' : "") + boto(acc, html(o.text), { i })).join("")}</div>`;

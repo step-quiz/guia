@@ -204,7 +204,7 @@ check("el pas 8 espera el sí de l'alumne (pregunta)", () => {
   assert.equal(T.preguntaToca(m, pct), true);
   const v = [];
   unDia(m, 15, respon(), dia("2027-02-15"), v);
-  assert.ok(v.some((it) => (it.text || "").includes("Vols que fem problemes de la vida quotidiana?")));
+  assert.ok(v.some((it) => (it.text || "").includes("Vols resoldre problemes de la vida quotidiana?")));
 });
 
 if (errors.length) {

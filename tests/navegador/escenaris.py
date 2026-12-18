@@ -121,7 +121,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 91")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 92")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -142,8 +142,8 @@ with sync_playwright() as p:
     ok("després de la prova: cap diagnòstic més (versió 52)", "Quan veus una equació" not in text(pg))
     pg.screenshot(path=SHOTS + "01c-temps.png")
     # review «Coherència de la conversa» (2026-12-18): a question with 2–4 answers is a poll on Maryam's side (C8)
-    ok("«Quanta estona…»: una enquesta, «Tria'n una», tres files amb cercle", pg.locator("#torn .opcions.enquesta[role=group] > .opcio").count() == 3
-       and pg.get_attribute("#torn .opcions.enquesta", "data-titol") == "Tria'n una"
+    ok("«Quanta estona…»: una enquesta (sense rètol visible), tres files amb cercle", pg.locator("#torn .opcions.enquesta[role=group] > .opcio").count() == 3
+       and pg.get_attribute("#torn .opcions.enquesta", "aria-label") == "Tria'n una"
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .enquesta > .opcio'), '::before').borderRadius") == "50%"
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .enquesta > .opcio'), '::after').content") == "none")
     mt = model(pg)["temporada"]
@@ -210,7 +210,7 @@ with sync_playwright() as p:
     ok("final: el repte, contestat i sense botó", pg.locator("#torn [data-acc=repte]").count() == 0
        and ("més difícil" in pg.text_content("#torn") or "tanda d'aquest pas" in pg.text_content("#torn")), (pg.text_content("#torn") or "")[-120:])
     opcio(pg, "tancaPestanya", "Vull tancar aquesta pestanya"); pg.wait_for_timeout(500)
-    ok("final: si el navegador no la tanca, la Maryam ho diu", "Tanca-la tu" in (pg.text_content("#tancat") or ""), pg.text_content("#tancat") or "")
+    ok("final: si el navegador no la tanca, la Maryam ho diu", "Tanca tu la finestra" in (pg.text_content("#tancat") or ""), pg.text_content("#tancat") or "")
     ok("final: «Vull fer una mica més»", pg.locator("#torn [data-acc=unaMes]").count() == 1)
     ok("final: «Mira els teus èxits», el primer", pg.locator("#torn .opcions .opcio").first.get_attribute("data-acc") == "exits")
     opcio(pg, "exits", "Vull veure els meus objectius"); pg.wait_for_timeout(80)

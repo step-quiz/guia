@@ -709,7 +709,6 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
    every control (thick black edge, grey ground) is drawn inside the card. */
 .opcions.enquesta { align-items: stretch; gap: 0; width: min(85%, 460px); margin-top: 6px; padding: 4px 6px 8px;
   background: var(--card); border-radius: 12px; box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13); }
-.opcions.enquesta::before { content: attr(data-titol); display: block; padding: 4px 12px 6px; font-size: var(--f-peu); color: var(--mut); }
 .opcions.enquesta > .opcio { width: 100%; justify-content: flex-start; gap: 14px; min-height: 52px; padding: 12px; border: 0; border-top: 1px solid var(--soft);
   border-radius: 0; background: transparent; box-shadow: none; text-align: left; }
 .opcions.enquesta > .opcio:first-child { border-top: 0; }
