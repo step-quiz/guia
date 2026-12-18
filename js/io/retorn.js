@@ -22,8 +22,8 @@
  *                                               preguntes: [{ …, bona, codis }] }
  *   accepta(model, actual, R, ret) → { ok: true, obre } | { motiu }   whether Maryam takes this result (below)
  */
-import { PAUSES_MAX } from "./rellotge.js?v=84";
-import { WEBS } from "../webs.js?v=84";
+import { PAUSES_MAX } from "./rellotge.js?v=85";
+import { WEBS } from "../webs.js?v=85";
 
 /** The apps that send results back (js/webs.js). */
 export const APPS = WEBS.filter((w) => w.retorna).map((w) => w.app);
@@ -202,6 +202,8 @@ export function tradueix(ret, idx) {
     font: "web",
     app: ret.app,
     act: ret.act,
+    // the activity's token: operacions seeds every question with it, so the analyser can rebuild the statements
+    tk: ret.tk,
     durada: ret.durada,
     visible: ret.visible,
     pauses: ret.pauses,

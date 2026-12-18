@@ -52,12 +52,17 @@ TEMES = ["Equacions", "Percentatges", "Sumar i restar fraccions", "Multiplicar i
 def boto_prova(nivell):
     return f"Supera la prova fins al nivell {nivell}" if nivell else "No supera cap nivell de la prova"
 
-def obre(pg):
-    """«Som-hi»: the activity opens in a new tab, closed at once."""
-    with pg.context.expect_page() as np_:
-        pg.click("a[data-acc=obre]")
-    np_.value.close()
-    pg.wait_for_timeout(150)
+def obre(pg, sel="a[data-acc=obre]"):
+    """«Som-hi»: in #prova the activity opens in a new tab (closed at once); otherwise in this same tab (version 85),
+    which leaves for the sibling (blocked here) and comes back to Maryam, as the browser's «Enrere» would."""
+    abans = len(pg.context.pages)
+    pg.click(sel)
+    pg.wait_for_timeout(400)
+    if len(pg.context.pages) > abans:
+        pg.context.pages[-1].close()
+        pg.wait_for_timeout(150)
+        return
+    pg.goto(BASE); pg.wait_for_selector("#missatge"); pg.wait_for_timeout(150)
 
 def retorn_web(pg, preguntes, act="equacions", durada=300):
     """The open set comes back from step-quiz.net with these questions (a new load, as the sibling does)."""
@@ -81,10 +86,7 @@ def fes_prova(pg, nivell):
     """Chapter 0: open the level test (step-quiz.net) and come back with a result that reaches `nivell`."""
     pg.wait_for_selector("a[data-acc=obre]")
     href = pg.get_attribute("a[data-acc=obre]", "href")
-    with pg.context.expect_page() as nova:
-        pg.click("a[data-acc=obre]")
-    nova.value.close()
-    pg.wait_for_timeout(150)
+    obre(pg)
     if pg.locator(".prova [data-acc=prova]").count():  # the test box (#prova): the simulated results
         opcio(pg, "prova", boto_prova(min(nivell, 5)))
         pg.wait_for_timeout(300)
@@ -119,7 +121,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 84")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 85")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -152,7 +154,7 @@ with sync_playwright() as p:
     link = pg.locator("a[data-acc=obre]")
     href = link.get_attribute("href")
     ok("el pla: primer, «Mira com es resol»", href.startswith("https://step-quiz.net/resolucio.html?activitat=equacions"), href)
-    ok("activitat: s'obre en una pestanya nova", link.get_attribute("target") == "_blank")
+    ok("activitat: s'obre a la mateixa pestanya", link.get_attribute("target") is None)
     pg.screenshot(path=SHOTS + "02-activitat.png")
     obre(pg)
     ok("«Mira com es resol» porta guia= (versió 53)", "guia=" in href, href)
@@ -358,8 +360,8 @@ with sync_playwright() as p:
     href = pg.locator("a[data-acc=obre]").get_attribute("href")
     ok("retorn: l'activitat porta guia=", "equacions.html" in href and "&guia=" in href, href)
     tk = href.split("guia=")[1][:8]
-    with ctx.expect_page() as np_:
-        pg.click("a[data-acc=obre]")
+    with ctx.expect_page() as np_:  # Ctrl: the student asks for a new tab (two tabs, the old one steps aside)
+        pg.click("a[data-acc=obre]", modifiers=["Control"])
     act = np_.value
     act.on("pageerror", lambda e: errs.append("activitat: " + str(e)))
     pg.wait_for_timeout(150)
@@ -404,6 +406,35 @@ with sync_playwright() as p:
     p3.goto("about:blank"); p3.goto(BASE + "#r1.operacions.no-es-res"); p3.wait_for_selector("#missatge")
     ok("un resultat mal fet: ni compta ni dona error", p3.evaluate("location.hash") == "")
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
+    ctx.close()
+
+    # 7b. The activity opens in this same tab (version 85): the opening is saved before the tab leaves, and the
+    # result coming back by the address counts, with the activity's token kept (the analyser rebuilds the questions)
+    ctx, pg, errs = nova(b)
+    pg.goto(BASE); pg.wait_for_selector("#missatge")
+    for f in [*INICI, "15 minuts"]:
+        tria(pg, f)
+    while "guia=" not in (pg.get_attribute("a[data-acc=obre]", "href") or ""):
+        pg.wait_for_timeout(50)
+    href = pg.get_attribute("a[data-acc=obre]", "href")
+    tk = href.split("guia=")[1][:8]
+    ok("mateixa pestanya: «Som-hi» no obre cap pestanya nova", pg.get_attribute("a[data-acc=obre]", "target") is None)
+    demanades = []
+    pg.on("request", lambda r: demanades.append(r.url))
+    pg.click("a[data-acc=obre]"); pg.wait_for_timeout(500)
+    ok("mateixa pestanya: la pestanya va a l'activitat", any("guia=" + tk in u for u in demanades) and len(ctx.pages) == 1, str(demanades[-1:]))
+    pg.goto(BASE); pg.wait_for_selector("#missatge")
+    ok("mateixa pestanya: l'obertura es va desar abans de marxar", (guardat(pg).get("pending") or {}).get("token") == tk, str(guardat(pg).get("pending")))
+    n = len(guardat(pg)["avui"]["done"])
+    veure = "resolucio" in href  # a new level starts with «Mira com es resol», which comes back with no questions
+    dades = {"tk": tk, "act": "resolucio" if veure else "equacions", "durada": 300, "visible": 290, "pauses": [],
+             "preguntes": [] if veure else bones(4)}
+    pg.goto("about:blank")
+    pg.goto(BASE + "#r1.operacions." + base64.urlsafe_b64encode(json.dumps(dades).encode()).decode().rstrip("="))
+    pg.wait_for_selector("#missatge"); pg.wait_for_timeout(300)
+    d = guardat(pg)["avui"]["done"]
+    ok("mateixa pestanya: el resultat compta, amb el testimoni", len(d) == n + 1 and d[-1].get("tk") == tk, f"{n} → {len(d)}; {tk}; " + json.dumps(d[-1])[:160])
+    ok("mateixa pestanya: cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
 
     # Page version 64: «Percentatges», its own level test, and «Canviar de tema» in the menu (E1)
@@ -456,7 +487,7 @@ with sync_playwright() as p:
         tk = pg.get_attribute("a[data-acc=obre]", "href").split("guia=")[1][:8]
         if cas != "sense «Som-hi»":
             with ctx.expect_page() as np_:
-                pg.click("a[data-acc=obre]")
+                pg.click("a[data-acc=obre]", modifiers=["Control"])
             np_.value.close(); pg.wait_for_timeout(200)
             pg.click("[data-acc=enrere]"); pg.wait_for_selector("a[data-acc=obre]"); pg.wait_for_timeout(200)
             ok(f"retorn {cas}: «← Enrere» torna a l'enllaç", desat(pg).get("pending") is None)

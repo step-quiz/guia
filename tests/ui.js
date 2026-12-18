@@ -76,10 +76,10 @@ module.exports = (async () => {
     assert.deepStrictEqual(grups([50]), [50]);
     assert.deepStrictEqual(grups([100, 79, 77]), [100, 100, 77], "el llindar és 0,78 de la més ampla");
   });
-  check("rel de l'enllaç a l'activitat: opener només si torna un resultat (auditoria v39 D5)", () => {
+  check("l'enllaç a l'activitat: la mateixa pestanya si torna un resultat; si no, una de nova sense opener", () => {
     const fes = (returns) => vistaHTML({ tipus: "activitat", text: "x", label: "Llibre", href: "https://llibre.step-quiz.net/", returns, enrere: false });
     assert.ok(fes(false).includes('rel="noopener"') && !fes(false).includes('rel="opener"'), "un recurs que no torna res");
-    assert.ok(fes(true).includes('rel="opener"'), "un recurs que torna un resultat");
+    assert.ok(!fes(true).includes("target=") && !fes(true).includes("rel="), "un recurs que torna un resultat");
   });
   check("vistes", () => {
     for (const v of VISTES) {

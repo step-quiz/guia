@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=84";
-import * as C from "./engine/conversation.js?v=84";
-import { creaStore } from "./io/store.js?v=84";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=84";
-import { token } from "./io/launch.js?v=84";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=84";
-import * as P from "./pestanyes.js?v=84";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=84";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=84";
-import { vistaHTML } from "./ui/screen.js?v=84";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=84";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=84";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=85";
+import * as C from "./engine/conversation.js?v=85";
+import { creaStore } from "./io/store.js?v=85";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=85";
+import { token } from "./io/launch.js?v=85";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=85";
+import * as P from "./pestanyes.js?v=85";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=85";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=85";
+import { vistaHTML } from "./ui/screen.js?v=85";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=85";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=85";
 import {
   LS,
   VOCABS,
@@ -40,17 +40,17 @@ import {
   plegaMenu,
   triaColor,
   triaMode,
-} from "./ui/menu.js?v=84";
-import { pintaProgres } from "./ui/progres.js?v=84";
-import { imant, vigila } from "./ui/imant.js?v=84";
-import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=84";
-import { acusament } from "./voice/acusament.js?v=84";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=84";
-import { festa } from "./ui/festa.js?v=84";
-import { gest, marcaAvatar } from "./ui/gest.js?v=84";
-import { T } from "./voice/templates.ca.js?v=84";
-import { omple } from "./voice/narrator.js?v=84";
-import { BETA, VERSIO } from "./versio.js?v=84";
+} from "./ui/menu.js?v=85";
+import { pintaProgres } from "./ui/progres.js?v=85";
+import { imant, vigila } from "./ui/imant.js?v=85";
+import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=85";
+import { acusament } from "./voice/acusament.js?v=85";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=85";
+import { festa } from "./ui/festa.js?v=85";
+import { gest, marcaAvatar } from "./ui/gest.js?v=85";
+import { T } from "./voice/templates.ca.js?v=85";
+import { omple } from "./voice/narrator.js?v=85";
+import { BETA, VERSIO } from "./versio.js?v=85";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -457,20 +457,34 @@ const darrerDia = (m) => (m.avui && m.avui.day) || ((m.sessions || []).at(-1) ||
 
 const ACCIONS = {
   tria: (i) => pas((m) => C.tria(D, m, i, ctx())),
-  // The link opens the activity in a new tab by itself; the model notes it right after the click.
-  obre: () => {
+  // An activity that returns opens in this tab (js/ui/screen.js): the model notes it, and is saved, before the tab
+  // leaves, so that the result coming back by the address finds it. A new tab when the student asks for one (Ctrl, ⌘,
+  // Shift or the middle button), when the activity returns nothing, and in #prova, whose box must stay in sight.
+  obre: (i, e, el) => {
     if (obrint) return "deixa";
-    obrint = true;
+    const href = el && el.getAttribute("href");
+    const novaPestanya = !el || el.target === "_blank" || (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1));
     const t = tk;
-    setTimeout(() => {
-      obrint = false;
+    const nota = () =>
       pas((m) => {
         const o = C.obre(D, R, m, t);
         o.pending.obert = Date.now(); // «Com t'ha anat?» only after a few minutes (vistes.ESPERA_ANAT)
         return o;
       });
+    if (!novaPestanya && !PROVA) {
+      obrint = true; // a second click before the page leaves must not note a token-less opening over this one
+      setTimeout(() => (obrint = false), 3000);
+      nota();
+      if (model && model.pending && model.pending.token === t) window.location.assign(href);
+      return;
+    }
+    obrint = true;
+    if (PROVA && !novaPestanya) window.open(href, "_blank");
+    setTimeout(() => {
+      obrint = false;
+      nota();
     }, 0);
-    return "deixa";
+    return PROVA && !novaPestanya ? undefined : "deixa";
   },
   // «Necessito uns altres reptes» on the end screen: the same rule as it had at the close (temporada.repte)
   repte: () => pas((m) => demanaRepte(m, m.temporada && temes.get(m.temporada.tema), m.avui.day)),
@@ -709,7 +723,7 @@ function clic(e) {
     );
     return;
   }
-  if (acc(i) !== "deixa") e.preventDefault();
+  if (acc(i, e, el) !== "deixa") e.preventDefault();
 }
 
 const DISCRETA_MS = 10000; // then the header dims (css/guia.css .discreta)

@@ -18,8 +18,8 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=84";
-import { entre } from "../engine/dies.js?v=84";
+import { bona } from "./retorn.js?v=85";
+import { entre } from "../engine/dies.js?v=85";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -222,6 +222,7 @@ function fetBo(d) {
     opc(d.resource, (x) => cadena(x, 80)) &&
     opc(d.app, (x) => cadena(x, 40)) &&
     opc(d.act, (x) => cadena(x, 60)) &&
+    opc(d.tk, (x) => cadena(x, 40)) &&
     opc(d.font, (x) => cadena(x, 20)) &&
     opc(d.answer, (x) => cadena(x, 20)) &&
     opc(d.durada, esNum) &&

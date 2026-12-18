@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=84";
-import { desplaca } from "../engine/dies.js?v=84";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=84";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=84";
-import { entre } from "../engine/dies.js?v=84";
-import { mateixAlumne } from "../engine/model.js?v=84";
+import { minutsSessio } from "../engine/temps.js?v=85";
+import { desplaca } from "../engine/dies.js?v=85";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=85";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=85";
+import { entre } from "../engine/dies.js?v=85";
+import { mateixAlumne } from "../engine/model.js?v=85";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -385,44 +385,22 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
  * without these fields, or older codes).
  */
 export const DIES_ON = 14;
-export const NOMS_PAS = {
-  PAS_DENOMINADOR: "treure denominadors",
-  PAS_PARENTESI: "treure parèntesis",
-  PAS_REDUIR: "reduir termes semblants",
-  PAS_TRANSPOSAR: "passar termes a l'altre membre",
-  PAS_AILLAR: "aïllar la x",
-};
-export const NOMS_DEN = {
-  DEN_UN_TERME: "no multiplica tots els termes",
-  DEN_SUMA: "suma el denominador en lloc de multiplicar",
-  DEN_DIVIDEIX: "divideix en lloc de multiplicar",
-  DEN_SIGNE: "es descuida el signe del terme",
-};
-export const NOMS_ERRADA = {
-  PARENTESI_UN_TERME: "no multiplica tots els termes del parèntesi",
-  PARENTESI_SUMA: "suma el número de fora en lloc de multiplicar",
-  PARENTESI_SIGNE: "s'equivoca de signe en treure el parèntesi",
-  PARENTESI_MENYS: "no canvia els signes amb un menys davant del parèntesi",
-  REDUIR_SIGNES: "suma els termes sense tenir en compte els signes",
-  AILLAR_SIGNE: "no canvia el signe en passar un terme a l'altre membre",
-  DIVIDIR_SIGNE: "s'equivoca de signe en dividir per aïllar la incògnita",
-  ...NOMS_DEN,
-};
-// The step each slip happens in (operacions' js/equacions/math-engine.js: the step types that carry each tag)
-export const PAS_DE_ERRADA = {
-  PARENTESI_UN_TERME: "PAS_PARENTESI",
-  PARENTESI_SUMA: "PAS_PARENTESI",
-  PARENTESI_SIGNE: "PAS_PARENTESI",
-  PARENTESI_MENYS: "PAS_PARENTESI",
-  REDUIR_SIGNES: "PAS_REDUIR",
-  AILLAR_SIGNE: "PAS_TRANSPOSAR",
-  DIVIDIR_SIGNE: "PAS_AILLAR",
-  DEN_UN_TERME: "PAS_DENOMINADOR",
-  DEN_SUMA: "PAS_DENOMINADOR",
-  DEN_DIVIDEIX: "PAS_DENOMINADOR",
-  DEN_SIGNE: "PAS_DENOMINADOR",
-};
-function onSEquivoca(sessions, darrer) {
+/**
+ * The names of the steps and slips the operacions pages mark (content/errors.json «passos»), flattened: { nomPas,
+ * nomErrada, pasDe, ordre } (ordre: the steps in the order a student does them, page after page). Empty without data.
+ */
+export function vocabulari(passos) {
+  const V = { nomPas: {}, nomErrada: {}, pasDe: {}, ordre: [] };
+  for (const llista of Object.values((passos && passos.pagines) || {}))
+    for (const p of llista || []) {
+      if (!p || typeof p.tag !== "string") continue;
+      V.nomPas[p.tag] = p.nom;
+      V.ordre.push(p.tag);
+      for (const [t, nom] of Object.entries(p.errades || {})) [V.nomErrada[t], V.pasDe[t]] = [nom, p.tag];
+    }
+  return V;
+}
+function onSEquivoca(sessions, darrer, V) {
   if (!darrer) return null;
   const pas = {},
     den = {},
@@ -434,8 +412,8 @@ function onSEquivoca(sessions, darrer) {
     for (const d of s.done || [])
       for (const p of d.preguntes || []) {
         for (const t of p.errors || []) {
-          if (NOMS_PAS[t]) pas[t] = (pas[t] || 0) + 1;
-          if (NOMS_ERRADA[t]) den[t] = (den[t] || 0) + 1;
+          if (V.nomPas[t]) pas[t] = (pas[t] || 0) + 1;
+          if (V.nomErrada[t]) den[t] = (den[t] || 0) + 1;
         }
         if (d.app === "operacions" && Number.isInteger(p.nivell)) {
           const n =
@@ -456,13 +434,13 @@ function onSEquivoca(sessions, darrer) {
     Object.entries(o)
       .map(([tag, n]) => ({ tag, nom: noms[tag], n }))
       .sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom));
-  const passos = llista(pas, NOMS_PAS);
+  const passos = llista(pas, V.nomPas);
   // each slip under the step it belongs to, in the steps' order: «En treure parèntesis: suma el número de fora… 2»
-  const errades = Object.keys(NOMS_PAS)
+  const errades = V.ordre
     .map((tag) => ({
       pas: tag,
-      nomPas: NOMS_PAS[tag],
-      llista: llista(Object.fromEntries(Object.entries(den).filter(([t]) => PAS_DE_ERRADA[t] === tag)), NOMS_ERRADA),
+      nomPas: V.nomPas[tag],
+      llista: llista(Object.fromEntries(Object.entries(den).filter(([t]) => V.pasDe[t] === tag)), V.nomErrada),
     }))
     .filter((g) => g.llista.length);
   // a level counted only when the sets mark each equation (operacions in guia mode): the level test's questions too
@@ -504,11 +482,11 @@ function rebutjadesDe(sessions, darrer, R) {
 /**
  * «Per comentar a classe» (D2, with the samples of A3): the class's most repeated slips in operacions' equations,
  * by slip, each with how many students made it and one real example, never a name. A slip is a sample's tag: the
- * most specific one the sibling found (NOMS_ERRADA), else the step's (NOMS_PAS). Window: the last DIES_ON days
+ * most specific one the sibling found (a slip of `vocabulari`), else the step's. Window: the last DIES_ON days
  * before the class's newest session, as «Errors de la classe». The analyser's only.
  */
 export const PER_COMENTAR = 5;
-const nomErrada = (t) => NOMS_ERRADA[t] || (NOMS_PAS[t] ? `s'equivoca en ${NOMS_PAS[t]}` : null);
+const nomErrada = (V, t) => V.nomErrada[t] || (V.nomPas[t] ? `s'equivoca en ${V.nomPas[t]}` : null);
 
 /** A student's samples, newest first, each with its day. */
 function mostresDe(sessions) {
@@ -521,7 +499,8 @@ function mostresDe(sessions) {
   return r.sort((a, b) => (a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0));
 }
 
-export function perComentar(files) {
+export function perComentar(files, passos) {
+  const V = vocabulari(passos);
   const darrer = files
     .map((f) => f.inf.darrer)
     .filter(Boolean)
@@ -531,7 +510,7 @@ export function perComentar(files) {
   const per = new Map();
   for (const f of files)
     for (const m of f.inf.mostres || []) {
-      const nom = nomErrada(m.etiqueta);
+      const nom = nomErrada(V, m.etiqueta);
       if (!nom || entre(m.dia, darrer) >= DIES_ON) continue;
       const g =
         per.get(m.etiqueta) ||
@@ -559,7 +538,8 @@ export function perComentar(files) {
  */
 export const ENCALLAT_EQUACIONS = 10;
 export const ENCALLAT_SEGUIDES = 3;
-export function encallatNivell(sessions) {
+export function encallatNivell(sessions, passos) {
+  const V = vocabulari(passos);
   const per = new Map(); // level → { seguides, despres: questions since the last run of ENCALLAT_SEGUIDES, errors }
   for (const s of sessions || [])
     for (const d of (s.resum ? [] : s.done) || [])
@@ -577,13 +557,13 @@ export function encallatNivell(sessions) {
   if (nivell === undefined) return null;
   const ps = per.get(nivell).despres;
   const compte = {};
-  for (const p of ps) for (const t of p.errors || []) if (NOMS_PAS[t]) compte[t] = (compte[t] || 0) + 1;
+  for (const p of ps) for (const t of p.errors || []) if (V.nomPas[t]) compte[t] = (compte[t] || 0) + 1;
   const pas = Object.entries(compte).sort((a, b) => b[1] - a[1])[0];
-  return { nivell, equacions: ps.length, pas: pas ? NOMS_PAS[pas[0]] : null };
+  return { nivell, equacions: ps.length, pas: pas ? V.nomPas[pas[0]] : null };
 }
 
 /** The facts of one student. */
-export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 3, avui } = {}) {
+export function informe(model, { cal, R, errors, passos, skills, temes, pausaConversa = 3, avui } = {}) {
   const sessions = (model.sessions || []).slice();
   if (model.avui && model.avui.fi && !sessions.some((s) => s.inici === model.avui.inici)) sessions.push(model.avui);
   const dies = [...new Set(sessions.map((s) => s.day).filter(Boolean))].sort();
@@ -661,8 +641,8 @@ export function informe(model, { cal, R, errors, skills, temes, pausaConversa = 
     codisDies,
     dema: model.dema || null,
     encallat: encalla,
-    encallatNivell: encallatNivell(sessions),
-    onSEquivoca: onSEquivoca(sessions, darrer),
+    encallatNivell: encallatNivell(sessions, passos),
+    onSEquivoca: onSEquivoca(sessions, darrer, vocabulari(passos)),
     mostres: mostresDe(sessions),
     rebutjades: rebutjadesDe(sessions, darrer, R),
     acabat: model.acabat && model.acabat.tema ? model.acabat : null,

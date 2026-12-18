@@ -3,6 +3,13 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 85 (2026-12-18) — the review «Propostes de canvis»
+
+David's review https://claude.ai/artifact/CrgVjvxuC1HXTQGvC7RGAC (decisions and pending work: `docs/REVISIO-PROPOSTES.md`).
+- **P1** an activity that returns opens in the same tab; the opening is saved before the tab leaves.
+- **T2** the names of the steps and slips the analyser shows are data (`content/errors.json` `passos`).
+- **X2** every done activity keeps the sibling's token `tk`.
+
 ## Version 84 (2026-12-18) — the buttons at rest
 
 David, from three screenshots of version 83:

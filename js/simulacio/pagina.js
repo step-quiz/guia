@@ -11,15 +11,15 @@
  * one student at a time (tabs). The address keeps the topic and the seed (?tema=…&llavor=…): the same simulation again.
  * The page writes nothing anywhere (no storage: a teacher who also uses Maryam in this browser keeps their own work).
  */
-import { VERSIO } from "../versio.js?v=84";
-import { index } from "../io/retorn.js?v=84";
-import { vistaHTML } from "../ui/screen.js?v=84";
-import { esc } from "../voice/narrator.js?v=84";
-import { postits } from "../ui/postit.js?v=84";
-import { festa } from "../ui/festa.js?v=84";
-import { codificaRic } from "../io/codiric.js?v=84";
-import { PERSONES } from "./persones.js?v=84";
-import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=84";
+import { VERSIO } from "../versio.js?v=85";
+import { index } from "../io/retorn.js?v=85";
+import { vistaHTML } from "../ui/screen.js?v=85";
+import { esc } from "../voice/narrator.js?v=85";
+import { postits } from "../ui/postit.js?v=85";
+import { festa } from "../ui/festa.js?v=85";
+import { codificaRic } from "../io/codiric.js?v=85";
+import { PERSONES } from "./persones.js?v=85";
+import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=85";
 
 const arrel = document.getElementById("sim");
 const NOMS = Object.keys(PERSONES);

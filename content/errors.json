@@ -337,5 +337,28 @@
       "missatge": "Torna-ho a mirar amb calma, pas a pas.",
       "repas": [], "operacions": [], "cb": []
     }
+  },
+  "passos": {
+    "note": "The steps an operacions page marks on each wrong question (tags PAS_*) and, under each step, the slips it can find in it, with the names the teacher's analyser shows («On s'equivoca», «Per comentar a classe», a level where a student is stuck). Keyed by the operacions page; the steps in the order a student does them. Tags are kept as the sibling sends them (operacions js/equacions/math-engine.js); Maryam decides nothing with them. A new page that marks steps is a new key here, never code (js/analisi/informe.js `vocabulari`).",
+    "pagines": {
+      "equacions": [
+        { "tag": "PAS_DENOMINADOR", "nom": "treure denominadors", "errades": {
+          "DEN_UN_TERME": "no multiplica tots els termes",
+          "DEN_SUMA": "suma el denominador en lloc de multiplicar",
+          "DEN_DIVIDEIX": "divideix en lloc de multiplicar",
+          "DEN_SIGNE": "es descuida el signe del terme" } },
+        { "tag": "PAS_PARENTESI", "nom": "treure parèntesis", "errades": {
+          "PARENTESI_UN_TERME": "no multiplica tots els termes del parèntesi",
+          "PARENTESI_SUMA": "suma el número de fora en lloc de multiplicar",
+          "PARENTESI_SIGNE": "s'equivoca de signe en treure el parèntesi",
+          "PARENTESI_MENYS": "no canvia els signes amb un menys davant del parèntesi" } },
+        { "tag": "PAS_REDUIR", "nom": "reduir termes semblants", "errades": {
+          "REDUIR_SIGNES": "suma els termes sense tenir en compte els signes" } },
+        { "tag": "PAS_TRANSPOSAR", "nom": "passar termes a l'altre membre", "errades": {
+          "AILLAR_SIGNE": "no canvia el signe en passar un terme a l'altre membre" } },
+        { "tag": "PAS_AILLAR", "nom": "aïllar la x", "errades": {
+          "DIVIDIR_SIGNE": "s'equivoca de signe en dividir per aïllar la incògnita" } }
+      ]
+    }
   }
 }

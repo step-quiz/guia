@@ -15,11 +15,11 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=84";
-import { T } from "../voice/templates.ca.js?v=84";
-import { ESTETIQUES } from "./estetiques.js?v=84";
-import { TIPUS } from "../engine/exits.js?v=84";
-import { postits } from "./postit.js?v=84";
+import { esc, html, omple } from "../voice/narrator.js?v=85";
+import { T } from "../voice/templates.ca.js?v=85";
+import { ESTETIQUES } from "./estetiques.js?v=85";
+import { TIPUS } from "../engine/exits.js?v=85";
+import { postits } from "./postit.js?v=85";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -80,12 +80,14 @@ const enrere = (v) =>
     ? `<button type="button" class="enrere-icona" data-acc="enrere" title="${nomEnrere()}">${ICONA_ENRERE}<span class="sr">${nomEnrere()}</span></button>`
     : "";
 
-// rel="opener": the activity's tab must be able to hand its result back to this tab (postMessage, ARCHITECTURE §7.2). Only
-// those that return something get it: the book, the calculator… never post, so they get no handle on this tab
-// (rel="noopener").
+// An activity that hands its result back opens in this same tab (David's decision): its «Torna a la Maryam» brings
+// the tab back here with the result in the address (#r1, ARCHITECTURE §7). js/app.js notes the opening before it
+// leaves. Those that return nothing (the book, the calculator…) open in a new tab, with no handle on this one.
 const obre = (acc, href, text, returns) =>
-  `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}" target="_blank" rel="${returns === false ? "noopener" : "opener"}">` +
-  `${text} <span aria-hidden="true">↗</span><span class="sr"> ${tx("pestanyaNova")}</span></a>`;
+  returns === false
+    ? `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}" target="_blank" rel="noopener">` +
+      `${text} <span aria-hidden="true">↗</span><span class="sr"> ${tx("pestanyaNova")}</span></a>`
+    : `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}">${text}</a>`;
 
 // The code is long and never shown (David's decision): only «Copia el codi». It is made
 // after the view is drawn (it takes a few ms); js/app.js fills #codi and enables the button. #codi becomes visible

@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=84";
-import { descodificaRic } from "../io/codiric.js?v=84";
-import { nouModel } from "../engine/model.js?v=84";
+import { diaDe } from "../io/rellotge.js?v=85";
+import { descodificaRic } from "../io/codiric.js?v=85";
+import { nouModel } from "../engine/model.js?v=85";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -20,12 +20,12 @@ import {
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=84";
-import { esc } from "../voice/narrator.js?v=84";
+} from "./informe.js?v=85";
+import { esc } from "../voice/narrator.js?v=85";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
-let ctx = null; // { cal, R, errors, skills, pausaConversa }
+let ctx = null; // { cal, R, errors, passos, skills, pausaConversa }
 let files = []; // [{ nom, inf, codi, de }]
 let ordre = { camp: "nom", amunt: true };
 
@@ -52,6 +52,7 @@ async function carregaContext() {
   ctx = {
     R: new Map(res.resources.map((r) => [r.id, r])),
     errors: er.errors,
+    passos: er.passos,
     skills: sk.skills,
     cal,
     pausaConversa: res.pausaConversa,
@@ -232,7 +233,7 @@ function errorsClasse() {
 // D2: the class's most repeated slips in the equations, each with one real example and no names, to project
 const signe = (v) => String(v).replace("-", "−");
 function comentar() {
-  const llista = perComentar(files);
+  const llista = perComentar(files, ctx && ctx.passos);
   if (!llista.length)
     return `<p class="mut">Encara no hi ha exemples d'errades: arriben de les equacions obertes per la Maryam.</p>`;
   return (
