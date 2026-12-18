@@ -6,7 +6,7 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 93 (2026-12-18)
+## 0. State — page version 94 (2026-12-18)
 
 - **Version 93 (2026-12-18):** the activity opens in a layer over Maryam's page (P2; ARCHITECTURE §7.1, `CAPA` in
   `js/app.js`), and two new topics, **Potències** and **Teorema de Pitàgores** (`docs/temes/TOPIC-POTENCIES.md`,

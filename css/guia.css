@@ -650,11 +650,9 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 /* «D'acord» and «Som-hi» on the student's side, as the answers already chosen (David's decision) */
 
 
-/* The menu: «Començar de nou» first and apart, a plain rectangle (a decision like no other); the mode as icons;
-   the two golden buttons at the foot (David's decision) */
-.de-nou { display: block; width: 100%; min-height: 44px; margin: 0 0 14px; padding: 8px 14px; font: inherit;
-  font-size: var(--f-peu); color: var(--ink); background: transparent; border: 1.5px solid var(--ink); border-radius: 0; cursor: pointer; }
-@media (hover: hover) { .de-nou:hover { box-shadow: 0 0 0 1.5px #000; background: rgba(0, 0, 0, .06); } }
+/* The menu: «Començar de nou» like the other buttons of «Dades», right of «Canviar de tema», on a 10 % grey ground
+   (David's decision); the mode as icons; the two golden buttons at the foot */
+.enllac.de-nou { background: color-mix(in srgb, #808080 10%, var(--card)); }
 .icona-mode { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; }
 .icona-mode svg { display: block; }
 .premis { display: flex; gap: 10px; margin: 14px 0 0; }

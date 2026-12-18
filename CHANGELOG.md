@@ -3,6 +3,11 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 94 (2026-12-18) — «Començar de nou» in «Dades»
+
+David: «Començar de nou» looks again like «El meu codi» (`.enllac`), right after «Canviar de tema» in «Dades», on a 10 %
+grey ground (`.enllac.de-nou`). `tests/navegador/menu.py` updated.
+
 ## Version 93 (2026-12-18) — the activity in a layer (P2); two new topics, Potències and Teorema de Pitàgores
 
 - **P2** (review «Propostes de canvis», David: «provem-ho ara, abans del pilot»): an activity that returns opens in a
