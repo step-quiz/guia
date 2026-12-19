@@ -28,7 +28,7 @@ const prova = (k) => ({ font: "web", preguntes: Array.from({ length: Math.min(3 
 
 // 1. The test: no label (version 54), David's words, no «Ara no», two attempts
 const r = R.get(eq.prova);
-assert.ok(/[?&]maxintents=2(&|$)/.test(r.url) && /[?&]totaloperations=15(&|$)/.test(r.url), r.url);
+assert.ok(/[?&]maxintents=2(&|$)/.test(r.url) && /[?&]totaloperations=16(&|$)/.test(r.url), r.url);
 let m = C.inicia(D, nouModel(), ctx);
 // no «Quin curs fas?»: from the greeting to who teaches the student
 assert.equal(C.torn(D, R, C.tria(D, m, 0, ctx), temes).node, "docent");

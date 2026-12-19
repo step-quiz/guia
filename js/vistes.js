@@ -23,14 +23,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=100";
-import { exits } from "./engine/exits.js?v=100";
-import { cursEscolarDe } from "./engine/dies.js?v=100";
-import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=100";
-import { adreca } from "./io/launch.js?v=100";
-import { diaDe } from "./io/rellotge.js?v=100";
-import { T } from "./voice/templates.ca.js?v=100";
-import { posaVars } from "./voice/narrator.js?v=100";
+import * as C from "./engine/conversation.js?v=101";
+import { exits } from "./engine/exits.js?v=101";
+import { cursEscolarDe } from "./engine/dies.js?v=101";
+import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=101";
+import { adreca } from "./io/launch.js?v=101";
+import { diaDe } from "./io/rellotge.js?v=101";
+import { T } from "./voice/templates.ca.js?v=101";
+import { posaVars } from "./voice/narrator.js?v=101";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -61,7 +61,8 @@ export const simula = (w) =>
 
 /**
  * A level test that reached level k, read with the topic's `provaEscala` (temes.json): every level tested up to k
- * with its questions well done, then one not well done of the next level tested (if any).
+ * with its questions well done, then two not well done of the next level tested, if any (the second chance: the
+ * first has a spare, version 101).
  */
 const provaFinsEscala = (k, { passos, perPas }) => [
   ...passos
@@ -76,7 +77,7 @@ const provaFinsEscala = (k, { passos, perPas }) => [
   ...passos
     .filter((l) => l > k)
     .slice(0, 1)
-    .map((l) => ({ bona: false, codis: [], nivell: l })),
+    .flatMap((l) => [0, 1].map(() => ({ bona: false, codis: [], nivell: l }))),
 ];
 
 /**

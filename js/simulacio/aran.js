@@ -23,15 +23,15 @@
  *   exercici { act, k, n, enunciat, nivell?, res: { encert, intents, segons }, bona, atzar, atura }
  *   abandona   the student closes Maryam's tab · absent   not today · fi   the day is over · acabada   the season ended
  */
-import * as C from "../engine/conversation.js?v=100";
-import { aplica, nouModel } from "../engine/model.js?v=100";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=100";
-import { lectiu } from "../engine/exits.js?v=100";
-import { desplaca } from "../engine/dies.js?v=100";
-import { ANAT, prepara, vista } from "../vistes.js?v=100";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=100";
-import { Alumne, atzar, pesa } from "./alumne.js?v=100";
-import * as E from "./enunciats.js?v=100";
+import * as C from "../engine/conversation.js?v=101";
+import { aplica, nouModel } from "../engine/model.js?v=101";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=101";
+import { lectiu } from "../engine/exits.js?v=101";
+import { desplaca } from "../engine/dies.js?v=101";
+import { ANAT, prepara, vista } from "../vistes.js?v=101";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=101";
+import { Alumne, atzar, pesa } from "./alumne.js?v=101";
+import * as E from "./enunciats.js?v=101";
 
 /** The term simulated (the audit's): from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
@@ -299,7 +299,8 @@ function* fesla(c, D, day, tk) {
   const estatAct = E.nouEstat();
   const total = act.n || PER_FULL;
   for (let i = 0; i < total; i++) {
-    const en = E.enunciat(r, i, total, estatAct, c.UE);
+    // a level test asks the question of its position (the questions well done so far: the spare repeats it, v101)
+    const en = E.enunciat(r, act.prova ? E.posicio(preguntes) : i, total, estatAct, c.UE);
     const res = al.resposta(familia(c, r, a, i, en), atzarTanda);
     const p = { encert: res.encert, intents: res.intents, ajuda: false, segons: res.segons };
     if (r.opcions) {

@@ -226,20 +226,24 @@ function fesActivitat(al, resource, atzar) {
     throw new Error(`aran.mjs: FAMILIA no sap quina família practica ${resource}`);
   const preguntes = [];
   if (PROVA_DE.has(resource)) {
-    // the level test: the steps of the topic's provaEscala (equations: 1..5, 3 a level), stops at the first question
-    // not well done (operacions prova-nivell); each question returns its step
+    // the level test: the steps of the topic's provaEscala (equations: 1..5, 3 a level); the first question not well
+    // done has a spare of the same step, the second ends it (operacions prova-reserva.js, version 101); each question
+    // returns its step
     const t = PROVA_DE.get(resource);
     const passos = (t.provaEscala && t.provaEscala.passos) || [1, 2, 3, 4, 5];
     const per = (t.provaEscala && t.provaEscala.perPas) || T.PER_NIVELL_PROVA;
     const llista = passos.flatMap((n, i) => Array(Array.isArray(per) ? per[i] : per).fill(n));
-    for (const nivell of llista) {
+    let errades = 0;
+    for (let pos = 0; pos < llista.length; ) {
+      const nivell = llista[pos];
       const k = t === EQ ? `L${nivell}` : familiaDe(t, nivell);
       const pb0 = al.pb(k);
       al.zonesProva[pb0 >= 0.9 ? "sap" : pb0 >= 0.5 ? "util" : "dificil"]++;
       al.zones[pb0 >= 0.9 ? "sap" : pb0 >= 0.5 ? "util" : "dificil"]--;
       const q = al.pregunta(k, nivell, atzar);
       preguntes.push(q);
-      if (!q.bona) break;
+      if (q.bona) pos++;
+      else if (++errades > T.RESERVA_PROVA) break;
     }
   } else {
     const n = PREGUNTES(resource);

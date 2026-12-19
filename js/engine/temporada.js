@@ -68,12 +68,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=100";
-import { estat as estatDe } from "./mastery.js?v=100";
-import { entre } from "./dies.js?v=100";
+import { copia } from "./model.js?v=101";
+import { estat as estatDe } from "./mastery.js?v=101";
+import { entre } from "./dies.js?v=101";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=100";
-export { minutsSessio } from "./temps.js?v=100";
+export { cursEscolarDe } from "./dies.js?v=101";
+export { minutsSessio } from "./temps.js?v=101";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -131,17 +131,28 @@ export function fixaInicial(model, nivell, escala, day) {
 /** Questions per level of the level test (operacions js/equacions/prova-nivell.js PER_NIVELL): fewer say too little. */
 export const PER_NIVELL_PROVA = 3; // David's decision (audit «Maryam i els cinc Aran» E2): 3 a level, 15 in all
 /**
+ * The second chance (David, 2026-12-19, «Pregunta de reserva», every topic): a question not well done does not stop
+ * the test; the next one is a spare of the same level (operacions js/prova-reserva.js), and the test stops at the
+ * second one not well done. So a level passes with its questions WELL DONE (the spare among them), and the test's
+ * size is its levels' questions + RESERVA_PROVA (temes.json's tests open with `totaloperations` = that).
+ */
+export const RESERVA_PROVA = 1;
+/**
  * The level the test reached. By default (the equations' test) it tests every level from 1, PER_NIVELL_PROVA
  * questions each. A topic may say otherwise with `provaEscala: { passos, perPas }` (temes.json): only those levels
  * are tested, `perPas` questions each, and a level left untested counts as passed once the next tested one passes
  * (percentatges: steps 2, 3, 5, 6, one problem each, so passing 3 places at 3 and passing 5 also gives 4; David, B1).
+ * A level passes with perPas questions well done; questions after the (RESERVA_PROVA + 1)th not well done are not
+ * read (the sibling stops there).
  */
 export function nivellDeProva(preguntes, provaEscala) {
   const per = new Map();
+  let errades = 0;
   for (const p of preguntes || []) {
     if (!Number.isInteger(p.nivell)) continue;
+    if (!p.bona && ++errades > RESERVA_PROVA) break;
     if (!per.has(p.nivell)) per.set(p.nivell, []);
-    per.get(p.nivell).push(p);
+    if (p.bona) per.get(p.nivell).push(p);
   }
   const passos = provaEscala && Array.isArray(provaEscala.passos) ? provaEscala.passos : null;
   // perPas: one number for every level tested, or one per level (Percentatges: 2 for steps 2 and 3, David's decision)
@@ -152,11 +163,10 @@ export function nivellDeProva(preguntes, provaEscala) {
         ? provaEscala.perPas[i] || 1
         : provaEscala.perPas || 1;
   let n = 0;
-  // a level passes with its questions all well done, at least perPas of them
+  // a level passes with perPas of its questions well done (the spare among them)
   for (let i = 0; passos ? i < passos.length : per.has(i + 1); i++) {
     const l = passos ? passos[i] : i + 1;
-    const del = per.get(l) || [];
-    if (del.length < quants(i) || !del.every((p) => p.bona)) break;
+    if ((per.get(l) || []).length < quants(i)) break;
     n = l;
   }
   return n;

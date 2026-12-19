@@ -6,7 +6,13 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 100 (2026-12-19)
+## 0. State — page version 101 (2026-12-19)
+
+- **Version 101 (2026-12-19):** the level test's second chance (CHANGELOG v101): one question not well done has a
+  spare of its level, the second ends the test, every topic (operacions `js/prova-reserva.js`; guia `nivellDeProva`,
+  `RESERVA_PROVA`; every test's `totaloperations` + 1). Three ZIPs: OPERACIONS first, then GUIA and REPAS (the
+  contract copy). Then block 3 (B1, Percentatges' guided set with operacions' «Esvaïment», tried by David with
+  `guia=1` before Maryam uses it).
 
 - **Version 100 (2026-12-19):** block 2 of the review «L'Aran i la coherència tutorial» (CHANGELOG v100): «Has
   millorat…» after a weak set that did better and in the next day's greeting (A2); «Per a dilluns» after two days of «Ho

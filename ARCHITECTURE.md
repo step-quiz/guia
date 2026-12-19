@@ -530,7 +530,8 @@ chapters later (`temporada.preguntats[n] = { r: "si" | "no", day }`).
 optional but `provaEscala`.
 - `provaEscala: { passos, perPas }`: its level test tests only those levels, `perPas` questions each
   (`nivellDeProva(preguntes, provaEscala)`, called by `conversation.ajuntaPreguntes` with the season's topic). A level
-  left untested counts as passed once the next tested one passes; the first tested level not all well done stops it.
+  left untested counts as passed once the next tested one passes; the first tested level without its perPas questions
+  well done stops it (version 101: one question not well done has a spare of its level; the second ends the test).
   Equacions `[1–5]`, 3 each; Percentatges `[1, 3, 4, 6]` with `perPas` `[2, 2, 1, 1]` (a list: one count per step; David's decision of 2026-12-16, a single lucky or unlucky problem placed the student; the steps of the 7-step ladder of the review «Coherència», version 95: 1 calcular, 2 quin % és, 3 augments, 4 rebaixes, 5 preu d'abans, 6 encadenats, 7 problemes) (operacions' «Aquest no el sé» ends the
   test, so what came back is what was answered); Sistemes `[1, 2]`, 2 each; the fraction sums `[1, 2, 3]` and products
   `[1]`, 3 each. `nivellDeProva` without a scale tests every level from 1, `PER_NIVELL_PROVA` = 3 each (the contract
@@ -587,9 +588,13 @@ under way: nothing is asked again; `conversation.inicia`); a node's or an option
 vocabulary); `"{capitols}"` (`recomana`); and `effects.temporada`: `{ comenca: topic }` (a season under way is closed
 as `no-acabada` first), `{ zero: level }`, `{ durada: 6 | 9 | 12 }` (ctx.temes carries content/temes.json).
 **Chapter 0 is measured**: the plan step `prova` opens the season's topic's level test (its `prova`; Equacions:
-`op.equacions.prova`, `equacions.html?prova=nivell&totaloperations=15&maxintents=2&totalsessions=1`, 5 levels × 3
-equations; operacions' `config.js` allows 15 only with `?prova=nivell`; it stops at the first equation not well done,
-and a level passes with its three well done; why 3: «Fair placement» below). Each returned question carries `nivell`
+`op.equacions.prova`, `equacions.html?prova=nivell&totaloperations=16&maxintents=2&totalsessions=1`, 5 levels × 3
+equations and one spare; operacions' `config.js` allows 16 only with `?prova=nivell`. **The second chance** (David,
+2026-12-19, version 101, every topic): the first equation not well done does not stop the test, the next one is a
+spare of the same level (operacions `js/prova-reserva.js`: the next question is of the position «questions well done
+so far»), and the test stops at the second one not well done; a level passes with three well done, the spare among
+them (`nivellDeProva`, `RESERVA_PROVA` = 1; every topic's test opens with `totaloperations` = its levels' questions
++ 1, `tests/temes.js`; contract vectors, §7.5). Why 3: «Fair placement» below). Each returned question carries `nivell`
 (§7.2), and `nivellDeProva` (temporada.js) gives the level reached. Its results use a condition of their own,
 `{ nivell: { min } }`, and the effect `{ temporada: { zero: "prova" } }` takes the test's level. A result's
 `{ font: "alumne" }` matches a return the student only reported. The test offers no «Ara no» (`sensAraNo`); a student

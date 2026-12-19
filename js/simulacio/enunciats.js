@@ -9,6 +9,7 @@
  *   nouEstat()                              → what one visit of an activity remembers (questions already asked)
  *   enunciat(r, i, n, estat, U)             → { text, mates, solucio?, nivell?, nivellEq? } | null   question i of n
  *   exemple(r, U)                           → { text, mates, solucio? } | null   the example of «Mira com es resol»
+ *   posicio(preguntes)                      → i      the position of a level test's next question (the spare repeats it)
  *   continua(r, preguntes)                  → bool   a level test goes on after these questions (the page's own rule)
  * `U`: the chance to use (step-quiz.net's generators call Math.random: it is lent to them while they run).
  * nivell: the level the page sends with the question to Maryam (level tests; every equation of a set); nivellEq: the
@@ -34,6 +35,7 @@ import { ResolucioSE } from "../../vendor/operacions/js/sistemes-equacions/resol
 import * as ProvaSE from "../../vendor/operacions/js/sistemes-equacions/prova-nivell.js";
 import { nivellProgressiu } from "../../vendor/operacions/js/utils.js";
 import * as Prova from "../../vendor/operacions/js/prova-nivell.js";
+import * as Reserva from "../../vendor/operacions/js/prova-reserva.js";
 import {
   genRepte1 as potRepte1,
   genRepte2 as potRepte2,
@@ -307,6 +309,12 @@ export function exemple(r, U) {
     }
   });
 }
+
+/**
+ * The position on the scale of a level test's next question: the questions well done so far (operacions
+ * js/prova-reserva.js; the spare after a question not well done repeats the position). enunciat(r, posicio(…)) asks it.
+ */
+export const posicio = (preguntes) => Reserva.posicio(preguntes);
 
 /** Whether a level test goes on after `preguntes` ({ encert, intents, ajuda }, in order): the page's own rule. */
 export function continua(r, preguntes) {

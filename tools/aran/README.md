@@ -16,7 +16,7 @@ checkout's `?v=VERSIO`) exactly as `js/app.js` does: `C.tancaDiaAnterior` for a 
 simulated**. Returns use the real return-protocol shape (`preguntes[]` with `encert`, `intents`, `ajuda`, `segons`,
 `bona`, `nivell`; `durada`, `visible`, `pauses`); `bona` = right at the first or second attempt, no help
 (`INTENTS_BONA` 2). «Mira com es resol» (`tornada`) comes back with no questions, as `answer: "fet"`. The level test
-gives 2 questions a level and stops at the first one not well done (operacions `prova-nivell`, contract vectors).
+gives its questions a level; the first one not well done has a spare of its level and the second stops it (operacions `prova-reserva.js`, version 101; contract vectors).
 Days come from `content/calendari.json` (`exits.lectiu`); a term = 2027-01-11 → 2027-06-18.
 
 **Since page version 72** the personas live in `js/simulacio/persones.js` (`persones.mjs` here re-exports them, the

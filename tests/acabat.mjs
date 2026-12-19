@@ -66,7 +66,7 @@ function totSabutAcabat() {
 
 check("E2: la prova, 3 equacions per pas", () => {
   assert.equal(T.PER_NIVELL_PROVA, 3);
-  assert.match(R.get(eq.prova).url, /totaloperations=15/);
+  assert.match(R.get(eq.prova).url, /totaloperations=16/); // 15 and the spare (version 101)
   assert.equal(T.nivellDeProva(prova(4).preguntes), 4);
 });
 

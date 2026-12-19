@@ -96,8 +96,14 @@ for (const tema of K.temes.keys())
         else assert.ok(f.enunciat && f.enunciat.text, `${qui}: ${f.act.resource}, exercici ${f.k} sense enunciat`);
         assert.ok(f.k <= f.n, `${qui}: ${f.act.resource} ${f.k} de ${f.n}`);
       }
-      // a level test stops at the first question not well done (the page's own rule)
-      for (const f of frames.filter((x) => x.t === "exercici" && x.act.prova && !x.bona)) assert.ok(f.atura, `${qui}: la prova no s'atura`);
+      // a level test stops at the second question not well done, not at the first (the second chance: a spare of the
+      // same level, version 101; the page's own rule)
+      let errades = 0;
+      for (const f of frames.filter((x) => x.t === "exercici" && x.act.prova)) {
+        if (f.k === 1) errades = 0;
+        if (!f.bona) errades++;
+        if (!f.bona) assert.strictEqual(!!f.atura, errades >= 2, `${qui}: la prova ${errades >= 2 ? "no s'atura" : "s'atura a la primera"}`);
+      }
       // the same seed, the same walk
       if (llavor === 1) assert.strictEqual(empremta(camina(nom, tema, llavor).frames), empremta(frames), `${qui}: no es repeteix`);
     }

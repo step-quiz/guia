@@ -276,6 +276,10 @@ const PROVES = [
   ["al tercer intent, no", [pregunta(true, 3)]],
   ["el nivell 3, la segona amb ajuda", [...Array(5).fill(pregunta(true, 1)), pregunta(true, 1, { ajuda: true })]],
   ["el nivell 2, a mitges", Array(3).fill(pregunta(true, 1))],
+  // the second chance (David, 2026-12-19): the first not well done has a spare of the same level; the second ends it
+  ["una errada i la de reserva ben feta", [pregunta(true, 1), pregunta(false, 2), ...Array(5).fill(pregunta(true, 1)), pregunta(false, 2), pregunta(false, 2)]],
+  ["dues errades seguides", [pregunta(true, 1), pregunta(false, 2), pregunta(true, 3)]],
+  ["tot ben fet amb una reserva", [pregunta(false, 2), ...Array(15).fill(pregunta(true, 1))]],
 ];
 
 // Where a sibling served on `host` sends its result (js/webs.js): the GitHub copy to Maryam's GitHub copy, every
@@ -291,7 +295,7 @@ const mirallDe = ({ WEBS, GUIA, MIRALL }) => [
 export async function genera() {
   const { creaRellotge, PAUSA_MIN, PAUSES_MAX } = await carrega("js/io/rellotge.js");
   const T = await carrega("js/io/retorn.js");
-  const { nivellDeProva, PER_NIVELL_PROVA } = await carrega("js/engine/temporada.js");
+  const { nivellDeProva, PER_NIVELL_PROVA, RESERVA_PROVA } = await carrega("js/engine/temporada.js");
   const { token } = await carrega("js/io/launch.js");
   const webs = await carrega("js/webs.js");
   const R = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8")).resources;
@@ -335,7 +339,8 @@ export async function genera() {
       INTENTS_BONA: T.INTENTS_BONA,
       PROVA_PREGUNTES: preguntesProva,
       PROVA_PER_NIVELL: PER_NIVELL_PROVA,
-      PROVA_NIVELLS: preguntesProva / PER_NIVELL_PROVA,
+      PROVA_NIVELLS: (preguntesProva - RESERVA_PROVA) / PER_NIVELL_PROVA,
+      PROVA_RESERVA: RESERVA_PROVA,
     },
     testimonis: {
       valids: ["ABCD2345", "0123Z0ZZ", testimoni],
@@ -346,8 +351,20 @@ export async function genera() {
     retorns,
     rebutjats,
     bona: BONA.map((p) => ({ pregunta: p, bona: !!T.bona(p) })),
-    proves: PROVES.map(([nom, preguntes]) => {
-      const amb = preguntes.map((p, i) => ({ ...p, nivell: Math.floor(i / PER_NIVELL_PROVA) + 1 }));
+    proves: PROVES.map(([nom, tot]) => {
+      // as the sibling asks them: each question of the level of its position (the questions well done before it), the
+      // test ending at the (RESERVA_PROVA + 1)th not well done or at its last level's questions well done
+      const preguntes = [];
+      let errades = 0;
+      for (const p of tot) {
+        if (errades > RESERVA_PROVA || preguntes.filter((q) => T.bona(q)).length >= preguntesProva - RESERVA_PROVA) break;
+        preguntes.push(p);
+        if (!T.bona(p)) errades++;
+      }
+      const amb = preguntes.map((p, i) => ({
+        ...p,
+        nivell: Math.floor(preguntes.slice(0, i).filter((q) => T.bona(q)).length / PER_NIVELL_PROVA) + 1,
+      }));
       return { nom, preguntes: amb, nivell: nivellDeProva(amb.map((p) => ({ ...p, bona: !!T.bona(p) }))) };
     }),
   };

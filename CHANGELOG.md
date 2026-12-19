@@ -3,6 +3,25 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 101 (2026-12-19) — the level test's second chance (needs the OPERACIONS ZIP of the same day first)
+
+David (chat, 2026-12-19): «el test inicial és massa estricte: la primera ocasió que l'Aran no encerta una qüestió en 2
+intents, ja ha de tornar a la Maryam; jo faria que hi tornés després de dues ocasions de no èxit». His choices:
+«Pregunta de reserva», every topic.
+
+- **operacions** (`js/prova-reserva.js`, new; every level test: equacions, percentatges, sistemes, fraccions and the
+  generic one of potències and triangle-rectangle): the first question not well done is followed by a spare of the same
+  level (the next question is of the position «questions well done so far»), the test stops at the second one not well
+  done, and a level passes with its questions well done, the spare among them. `config.js` allows 16 questions.
+- **guia:** `temporada.nivellDeProva` reads it so (`RESERVA_PROVA` = 1; nothing after the second not well done);
+  every test's address asks one question more (`totaloperations` 16, 7, 5, 10, 4, 11, 10; `tests/temes.js`); the
+  test box of the mock (`vistes.provaFinsEscala`) ends with two not well done; the simulators ask each test question
+  by its position (`js/simulacio`, `tools/aran`); `vendor/operacions` refreshed (with operacions' earlier changes to
+  `resolucio.js` and `problemes.js`).
+- **The contract** (`scripts/contracte.mjs`, `tests/contracte-guia.json`, copied to operacions and repas):
+  `PROVA_PREGUNTES` 16, new `PROVA_RESERVA` 1, each vector's questions of the level of their position, three new
+  vectors (a spare well done, two in a row not well done, everything well done after a spare).
+
 ## Version 100 (2026-12-19) — the review «L'Aran i la coherència tutorial», block 2: messages and the teacher
 
 - **A2, feedback against the student's own last time:** `temporada.millora(done, sessions, R, prova)` compares the

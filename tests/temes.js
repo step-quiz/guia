@@ -133,9 +133,10 @@ function prova(t, { fail, recurs }) {
     return fail("«provaEscala» { passos, perPas } says which levels the test tests");
   if (passos.some((n, i) => !Number.isInteger(n) || n < 1 || n > ultim || (i && n <= passos[i - 1])))
     fail("provaEscala.passos: levels of the ladder, from the lowest up");
-  // the sibling's test asks perPas questions of each level tested: as many as its address lets it ask
+  // the sibling's test asks perPas questions of each level tested, and the spare (the second chance, version 101: one
+  // question not well done is replaced by another of its level): as many as its address lets it ask
   const m = p && /[?&]totaloperations=(\d+)/.exec(p.url);
-  const total = Array.isArray(e.perPas) ? e.perPas.reduce((a, b) => a + b, 0) : passos.length * e.perPas;
+  const total = (Array.isArray(e.perPas) ? e.perPas.reduce((a, b) => a + b, 0) : passos.length * e.perPas) + 1;
   if (p && (!m || +m[1] !== total))
     fail(`prova: ${t.prova} must ask ${total} questions (totaloperations), ${JSON.stringify(e.perPas)} for the levels tested`);
 }

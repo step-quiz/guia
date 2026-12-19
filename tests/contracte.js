@@ -74,7 +74,7 @@ module.exports = (async () => {
     for (const p of c.proves)
       assert.strictEqual(nivellDeProva(p.preguntes.map((q) => ({ ...q, bona: !!T.bona(q) }))), p.nivell, p.nom);
     const k = c.constants;
-    assert.strictEqual(k.PROVA_NIVELLS * k.PROVA_PER_NIVELL, k.PROVA_PREGUNTES);
+    assert.strictEqual(k.PROVA_NIVELLS * k.PROVA_PER_NIVELL + k.PROVA_RESERVA, k.PROVA_PREGUNTES); // + the spare (version 101)
   });
 
   // what the siblings send must reach a Maryam that hears it: each sibling that returns, from its own host and from the

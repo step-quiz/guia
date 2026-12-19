@@ -88,7 +88,7 @@
     {
       "id": "op.equacions.prova",
       "app": "operacions",
-      "url": "https://step-quiz.net/equacions.html?prova=nivell&totaloperations=15&maxintents=2&totalsessions=1",
+      "url": "https://step-quiz.net/equacions.html?prova=nivell&totaloperations=16&maxintents=2&totalsessions=1",
       "act": "equacions",
       "skills": [
         "alg.eq1.un-pas",
@@ -720,7 +720,7 @@
     {
       "id": "op.pct.prova",
       "app": "operacions",
-      "url": "https://step-quiz.net/percentatges.html?prova=nivell&totaloperations=6&maxintents=2&totalsessions=1",
+      "url": "https://step-quiz.net/percentatges.html?prova=nivell&totaloperations=7&maxintents=2&totalsessions=1",
       "act": "percentatges",
       "skills": [
         "pct.calcul",
@@ -968,7 +968,7 @@
       "id": "op.sistemes.prova",
       "app": "operacions",
       "act": "sistemes-equacions",
-      "url": "https://step-quiz.net/sistemes-equacions.html?prova=nivell&totaloperations=4&maxintents=2&totalsessions=1",
+      "url": "https://step-quiz.net/sistemes-equacions.html?prova=nivell&totaloperations=5&maxintents=2&totalsessions=1",
       "skills": [
         "alg.sis.substitucio",
         "alg.sis.reduccio"
@@ -1178,7 +1178,7 @@
       "id": "op.fraccions.suma.prova",
       "app": "operacions",
       "act": "fraccions",
-      "url": "https://step-quiz.net/fraccions.html?prova=nivell&tipus=suma&totaloperations=9&maxintents=2&totalsessions=1",
+      "url": "https://step-quiz.net/fraccions.html?prova=nivell&tipus=suma&totaloperations=10&maxintents=2&totalsessions=1",
       "skills": [
         "fra.suma-mateix",
         "fra.suma-multiple",
@@ -1194,7 +1194,7 @@
       "id": "op.fraccions.producte.prova",
       "app": "operacions",
       "act": "fraccions",
-      "url": "https://step-quiz.net/fraccions.html?prova=nivell&tipus=producte&totaloperations=3&maxintents=2&totalsessions=1",
+      "url": "https://step-quiz.net/fraccions.html?prova=nivell&tipus=producte&totaloperations=4&maxintents=2&totalsessions=1",
       "skills": [
         "fra.mult-div"
       ],
@@ -1766,7 +1766,7 @@
       "id": "op.potencies.prova",
       "app": "operacions",
       "act": "potencies",
-      "url": "https://step-quiz.net/potencies.html?prova=nivell&escala=1,2,4,3,5&per=2&totaloperations=10&maxintents=2&totalsessions=1",
+      "url": "https://step-quiz.net/potencies.html?prova=nivell&escala=1,2,4,3,5&per=2&totaloperations=11&maxintents=2&totalsessions=1",
       "skills": [
         "pot.propietats",
         "pot.enteres",
@@ -1994,7 +1994,7 @@
       "id": "op.pitagores.prova",
       "app": "operacions",
       "act": "triangle-rectangle",
-      "url": "https://step-quiz.net/triangle-rectangle.html?prova=nivell&escala=1,2,3&per=3&totaloperations=9&maxintents=1&totalsessions=1",
+      "url": "https://step-quiz.net/triangle-rectangle.html?prova=nivell&escala=1,2,3&per=3&totaloperations=10&maxintents=1&totalsessions=1",
       "skills": [
         "geo.pitagores",
         "geo.pitagores-catet",
