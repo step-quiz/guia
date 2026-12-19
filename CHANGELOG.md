@@ -3,6 +3,18 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 102 (2026-12-19) — `conversation.ves()` in small functions (plan `OPTIMIZATION.md`, task L1; nothing the student sees changes)
+
+- **`js/engine/conversation.js` only** (besides the version bump). `ves`, the one move of the conversation to a node
+  (complexity 46), is now `ves` + `recorreMecanismes` (the loop and its guard of 20 chained turns) + one function per
+  mechanism: `mecanismeSiJaSap`, `mecanismeCondicio` (`cal`), `mecanismeSegueix` (`segueix*`) and `mecanismePla`, each
+  returning the node to go on from or `null`. `exigeixNode` is the only place that throws «el torn … no existeix».
+  Complexity: `ves` 14, `recorreMecanismes` 12, `mecanismePla` 11, the rest ≤ 5.
+- `ves(D, model, to, ctx, { fix, acceptada })`: the last two arguments are one options object (`tria` is the only
+  caller that passes them).
+- **Proof:** `npm run golden` identical to version 101 byte for byte (6063 sessions), `npm run test:full` green, lint
+  0 errors (the `complexity` warnings of `js/` go from 14 to 13).
+
 ## Version 101 (2026-12-19) — the level test's second chance (needs the OPERACIONS ZIP of the same day first)
 
 David (chat, 2026-12-19): «el test inicial és massa estricte: la primera ocasió que l'Aran no encerta una qüestió en 2

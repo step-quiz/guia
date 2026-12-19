@@ -42,9 +42,9 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=101";
-import { entre } from "./dies.js?v=101";
-import { tempsActiu } from "./temps.js?v=101";
+import { aplica, copia, skill } from "./model.js?v=102";
+import { entre } from "./dies.js?v=102";
+import { tempsActiu } from "./temps.js?v=102";
 import {
   aLAtzar,
   jaSap,
@@ -82,7 +82,7 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=101";
+} from "./temporada.js?v=102";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -364,6 +364,102 @@ const node = (D, model) => {
 };
 
 /**
+ * The node `to` of the dialog, or an error: every move of the conversation goes through here, so a connection to a
+ * node that does not exist always fails with the same message.
+ */
+function exigeixNode(D, to) {
+  const nd = D.nodes[to];
+  if (!nd) throw new Error(`conversa: el torn ${to} no existeix`);
+  return nd;
+}
+
+/**
+ * The turns `ves` does not stop at: the ones that decide by themselves where the conversation goes on. Each has its
+ * own mechanism below. A mechanism returns the id of the node to go on from, or null when it has nothing to say (for
+ * the "pla" mechanism: when the plan was set and the conversation stops there). Each one works on the copy `m`.
+ */
+const esMecanisme = (nd) =>
+  Boolean(nd) && (nd.type === "pla" || Boolean(nd.cal) || Boolean(nd.siJaSap) || Boolean(nd.segueix));
+
+/**
+ * `siJaSap`: the level test of a new season, when the sets have already shown the levels (audit E2): not taken again;
+ * the season starts from what Maryam knows.
+ */
+function mecanismeSiJaSap(D, m, to, escala, ctx) {
+  const nd = D.nodes[to];
+  if (!nd.siJaSap || !m.temporada || m.temporada.zero || !jaSap(m, escala)) return null;
+  const f = fixaInicial(m, nivellConegut(m, escala), escala, ctx.day);
+  Object.assign(m, f);
+  return nd.siJaSap;
+}
+
+/** `cal`: a turn with a condition (the day's choice): there only when it holds, else `sino`. */
+function mecanismeCondicio(D, m, to, escala, ctx) {
+  const nd = D.nodes[to];
+  if (!nd.cal || condicio(nd.cal, m, escala, ctx)) return null;
+  exigeixNode(D, nd.sino);
+  return nd.sino;
+}
+
+/**
+ * `segueix`: a turn that promises what comes next (the steps it announces, «torna-ho a provar», «avui el
+ * practicarem», «fem un repàs»): said only when its answer (`segueixOpcio`, else the first) really leads to an
+ * activity of one of those steps today; else `segueixSino` (version 98, «Sí, amb calma» ended the session).
+ */
+function mecanismeSegueix(D, m, to, ctx) {
+  const nd = D.nodes[to];
+  if (!nd.segueix || seguira(D, m, to, ctx)) return null;
+  exigeixNode(D, nd.segueixSino);
+  return nd.segueixSino;
+}
+
+/**
+ * `pla` (the chapters): the plan chooses its activity now (`fix`: the one a previous visit chose, to open it again as
+ * it was); with nothing to offer, on to its «buit» — or to its «buitTandes» when what is missing is only time for one
+ * more set today, never to a «you master it all». (The level test of chapter 0 is a step too, pas "prova": the
+ * season's topic's own test, temes.json `prova`.)
+ */
+function mecanismePla(D, m, to, fix, escala, ctx) {
+  const nd = D.nodes[to];
+  const p = fix ? copia(fix) : planifica(m, nd.pas, escala, ctx && ctx.R);
+  if (p) {
+    m.convo.pla = p;
+    // the level of the day is fixed by the session's first set (or worked example) of the ladder: a set that masters
+    // it must not move «el pas següent» nor «una altra tanda del teu pas» one level further (review «Coherència», S1)
+    if (m.avui && !Number.isInteger(m.avui.nivellDia) && ["practica", "resolucio"].includes(nd.pas) && p.nivell > 0)
+      m.avui.nivellDia = p.nivell;
+    return null;
+  }
+  const buit = nd.buitTandes && !quedenTandes(m, ctx && ctx.R) ? nd.buitTandes : nd.buit;
+  exigeixNode(D, buit);
+  return buit;
+}
+
+/**
+ * Walks the turns that decide by themselves, from `to` on, until one to say or choose, or one whose plan is set;
+ * returns its id. Chained "pla" turns with nothing to offer would never end, hence the guard.
+ */
+function recorreMecanismes(D, m, to, ctx, fix) {
+  for (let k = 0; esMecanisme(D.nodes[to]); k++) {
+    if (k > 20) throw new Error("conversa: massa torns «pla» seguits sense activitat");
+    const escala = ctx && ctx.temes && temaDe(m) && ctx.temes.get(temaDe(m));
+    const salt =
+      mecanismeSiJaSap(D, m, to, escala, ctx) ??
+      mecanismeCondicio(D, m, to, escala, ctx) ??
+      mecanismeSegueix(D, m, to, ctx);
+    if (salt !== null) {
+      to = salt;
+      continue;
+    }
+    if (D.nodes[to].type !== "pla") break; // a turn to say or choose; the level test after all
+    const buit = mecanismePla(D, m, to, k === 0 ? fix : undefined, escala, ctx);
+    if (buit === null) break;
+    to = buit;
+  }
+  return to;
+}
+
+/**
  * Moves the conversation to node `to`; closing the session when it is an end node.
  * Time (§5.2): an activity that no longer fits in the minutes the student chose today is not started; the
  * conversation goes to defaults.noTime (in the chapters, the spaced review and then the close) and the plan, if none
@@ -373,53 +469,12 @@ const node = (D, model) => {
  * again («@activitat»: «Sí, amb calma», «Practiquem-ho», «Sí, en faig més»): Maryam offered it, so the minutes chosen
  * never take it back (David, 2026-12-19: «Sí, amb calma» ended the session).
  */
-function ves(D, model, to, ctx, fix, acceptada = false) {
-  if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
+function ves(D, model, to, ctx, { fix, acceptada = false } = {}) {
+  exigeixNode(D, to);
   const m = copia(model);
-  // A "pla" node (the chapters): the plan chooses its activity now; with nothing to offer, on to its «buit» — or to
-  // its «buitTandes» when what is missing is only time for one more set today, never to a «you master it all».
+  // A "pla" node chooses its activity afresh each time it is reached
   if (m.convo) delete m.convo.pla;
-  for (let k = 0; D.nodes[to] && (D.nodes[to].type === "pla" || D.nodes[to].cal || D.nodes[to].siJaSap || D.nodes[to].segueix); k++) {
-    if (k > 20) throw new Error("conversa: massa torns «pla» seguits sense activitat");
-    const escala = ctx && ctx.temes && temaDe(m) && ctx.temes.get(temaDe(m));
-    // the level test of a new season, when the sets have already shown the levels (audit E2): not taken again;
-    // the season starts from what Maryam knows
-    if (D.nodes[to].siJaSap && m.temporada && !m.temporada.zero && jaSap(m, escala)) {
-      const f = fixaInicial(m, nivellConegut(m, escala), escala, ctx.day);
-      Object.assign(m, f);
-      to = D.nodes[to].siJaSap;
-      continue;
-    }
-    const nd = D.nodes[to];
-    // a turn with a condition (`cal`: the day's choice): there only when it holds, else `sino`
-    if (nd.cal && !condicio(nd.cal, m, escala, ctx)) {
-      to = nd.sino;
-      if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
-      continue;
-    }
-    // a turn that promises what comes next (`segueix`: the steps it announces, «torna-ho a provar», «avui el
-    // practicarem», «fem un repàs»): said only when its answer (`segueixOpcio`, else the first) really leads to an
-    // activity of one of those steps today; else `segueixSino` (version 98, «Sí, amb calma» ended the session)
-    if (nd.segueix && !seguira(D, m, to, ctx)) {
-      to = nd.segueixSino;
-      if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
-      continue;
-    }
-    if (nd.type !== "pla") break; // a turn to say or choose; the level test after all
-    // (the level test of chapter 0 is a step too, pas "prova": the season's topic's own test, temes.json `prova`)
-    const p = k === 0 && fix ? copia(fix) : planifica(m, D.nodes[to].pas, escala, ctx && ctx.R);
-    if (p) {
-      m.convo.pla = p;
-      // the level of the day is fixed by the session's first set (or worked example) of the ladder: a set that masters
-      // it must not move «el pas següent» nor «una altra tanda del teu pas» one level further (review «Coherència», S1)
-      if (m.avui && !Number.isInteger(m.avui.nivellDia) && ["practica", "resolucio"].includes(D.nodes[to].pas) && p.nivell > 0)
-        m.avui.nivellDia = p.nivell;
-      break;
-    }
-    const n = D.nodes[to];
-    to = n.buitTandes && !quedenTandes(m, ctx && ctx.R) ? n.buitTandes : n.buit;
-    if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
-  }
+  to = recorreMecanismes(D, m, to, ctx, fix);
   if (!acceptada && noHiCap(D, m, to)) {
     const nt = D.defaults.noTime;
     if (!m.dema) m.dema = nt.tomorrow;
@@ -719,7 +774,7 @@ export function tria(D, model, i, ctx) {
     s.self = o.report;
     m.skills[n.skill] = s;
   }
-  return ves(D, m, to, ctx, fix, acceptada);
+  return ves(D, m, to, ctx, { fix, acceptada });
 }
 
 /**

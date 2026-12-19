@@ -348,6 +348,14 @@ the time guard (`tests/capitols.mjs` walks every path of `capitol.json`). Its re
 (`resolucio`, `reveure`: «Mira com es resol», no return) or `score` (a set of questions); a set of the plan is evidence
 on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the student only said how it went).
 
+`conversation.ves` is the one move of the conversation to a node. It walks the turns that decide by themselves
+(`recorreMecanismes`, stopping after 20 chained ones) with one function per mechanism, tried in this order:
+`mecanismeSiJaSap` (`siJaSap`), `mecanismeCondicio` (`cal`), `mecanismeSegueix` (`segueix*`) and, for a `pla` node,
+`mecanismePla`; each returns the node to go on from, or `null` when it has nothing to say. `exigeixNode` is the only
+place that throws for a node that does not exist. After the walk come the time guard (`noHiCap`), the close of the
+session and `saltaSiUna`. Its last argument is `{ fix, acceptada }` (the activity to open again, and whether the student
+accepted it).
+
 - `when`: `{ score: { min } }` (the share of questions well done, §7.2; `{ score: { min: 0 } }` takes every return,
   so it can only be the last result, test), `{ code }` (holds when that code is among the most frequent of the
   return: with a tie, the first result that names one of them wins), or `{ answer: "fet" | "no" }` for activities

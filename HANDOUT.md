@@ -6,8 +6,11 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 101 (2026-12-19)
+## 0. State — page version 102 (2026-12-19)
 
+- **Version 102 (2026-12-19):** task L1 of `OPTIMIZATION.md`: `conversation.ves` split into one function per mechanism
+  (CHANGELOG v102); no change of behaviour (golden traces identical to version 101). Next of that plan: A1, which
+  needs David's OK on the list of modules first.
 - **Version 101 (2026-12-19):** the level test's second chance (CHANGELOG v101): one question not well done has a
   spare of its level, the second ends the test, every topic (operacions `js/prova-reserva.js`; guia `nivellDeProva`,
   `RESERVA_PROVA`; every test's `totaloperations` + 1). Three ZIPs: OPERACIONS first, then GUIA and REPAS (the

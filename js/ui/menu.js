@@ -2,11 +2,11 @@
  * js/ui/menu.js — the menu: «Color», «Avatar», the «Sèries» switch (☰ in the header).
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
-import { T } from "../voice/templates.ca.js?v=101";
-import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=101";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=101";
-import { posaVars } from "../voice/narrator.js?v=101";
-import { DURADES } from "../engine/temporada.js?v=101";
+import { T } from "../voice/templates.ca.js?v=102";
+import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=102";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=102";
+import { posaVars } from "../voice/narrator.js?v=102";
+import { DURADES } from "../engine/temporada.js?v=102";
 
 let vocab = () => null;
 let temporada = () => null;

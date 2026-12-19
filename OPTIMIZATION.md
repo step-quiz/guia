@@ -4,7 +4,7 @@ Cold-start briefing for a Claude with no memory of the review that produced it. 
 review artifact and approved by David** (answers recorded in §1). Nothing here is speculative: each task says what to
 change, where, in what order, and how to prove nothing else changed.
 
-**Plan revision: R8 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
+**Plan revision: R9 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
 marked done (§1b). The figures in §2 and §5 describe the repo **as it was at R0**; once a task is done, its section is
 history and the code is ground truth.
 
@@ -66,10 +66,10 @@ editing, and re-measure before trusting a number.
 | D3 | DONE | 101 (no bump) | `GUIA-D3-v101.zip` | 2026-12-19 | `ARCHITECTURE.md` §7.2 «By message first»: the sentence «Checked end to end at the real origins: `/home/claude/proves/ui/creuat_c.py` (12 checks).» deleted, nothing put in its place (the paragraph now ends «…plan B, the address below, unchanged.»). `grep -rn creuat_c .` matches only `docs/arxiu/` **and this file** (the plan text quotes the name). Docs-only: no bump, no `CHANGELOG` entry. **Phase 0 (Q3, Q1, Q2, D3) is complete.** Next: Phase 1 — A3, then the golden node-path traces (§5, A2 proof). |
 | A3 | DONE | 101 (no bump) | `GUIA-A3-v101.zip` | 2026-12-19 | `tests/dialogs.js`: per-type allow-list `NODE_KEYS` (fails naming node and key) + a doc check that every allowed key has a row in the new **«Node keys» table of `ARCHITECTURE.md` §3.5**. The vocabulary is **26 keys, not 24**: the 24 used by the three dialogs plus `skill` and `activity` (the schema gives them to `self`/`activity`, which no dialog uses yet). **No JSON edited.** The `segueix*` grouping is evaluated in §5 A3 («Evaluation») and left to A2-b: recommendation *do not group now*. **D1 must retarget the doc check** (see §5 D1). Tests/docs only: no bump, no `CHANGELOG` entry. **Next: G1 (below), then L1.** |
 | G1 | DONE | 101 (no bump) | `GUIA-G1-v101.zip` | 2026-12-19 | `tests/golden.mjs` + `tests/fixtures/golden-v101.json` + script `npm run golden` (~9 s). **6063 sessions** from 292 starts (every topic × starting level × the 9 situations × 3 days, the first day, the maintenance visits), seeded (mulberry32); per session the node path and a hash chained over every screen item and every model state. **Byte-identical to the fixture is the proof for L1, A1 and A2 (run it after each).** Coverage 81 of 86 nodes (the 5 never reached are the ones `tests/promeses.mjs` already calls unreachable by design: `primer-dia:seguim/cursNou/dades/pocs`, `capitol:complet`). Proved: red for an engine constant (`TANDES_FLUIXES`), for a dialog connection and for a student-visible text; **green** for a pure reordering of the keys of `nouModel()` (hash uses sorted keys) and identical across runs, time zones and working directories. **Deviations:** (1) the plan said to *reuse* the walkers of the existing tests; they are scripts, not modules, and extracting them would have meant editing `promeses.mjs`, so `golden.mjs` is a **frozen copy of its skeleton, minus the invariants** (the fixture must not move when that test is edited); (2) **it is not wired into `run-all.js`**: a feature that changes behaviour would be rejected by the upload gate until the fixture is rewritten; the wiring question is for David (§6, G1-a). Fixture is 1.1 MB. Tests/docs only: no bump, no `CHANGELOG` entry. **Next: L1.** |
-| L1 | TODO | | | | |
+| L1 | DONE | 102 | `GUIA-L1-v102.zip` | 2026-12-19 | `js/engine/conversation.js` only (plus the bump to 102). `ves` complexity 46 → **14**. New: `exigeixNode(D, to)` (the one throw «conversa: el torn … no existeix»; returns the node; the name `node` was taken), `esMecanisme`, `mecanismeSiJaSap`, `mecanismeCondicio`, `mecanismeSegueix`, `mecanismePla` (each returns the next node id or `null`; chained with `??` in the old order siJaSap → cal → segueix, then pla) and `recorreMecanismes` (the loop and the `k > 20` guard, 12); `mecanismePla` is 11, the rest ≤ 5. **Collapsed `fix, acceptada` into `{ fix, acceptada = false } = {}`** (the plan said optional): `tria` (~L774) is the only caller that passes them. Comments moved verbatim (L4 rewrites them once, later). **Proof:** `npm run golden` «Golden correcte» before and after (6063 sessions, byte-identical to the v101 fixture); `test:full` green; lint 0 errors, warnings 75 → 74 (`complexity` 19 → 18; in `js/` 14 → 13). **Facts for later ZIPs:** (1) **`npm run format` is `prettier --write .`**, and at v101 **15 files of `js/` (plus `scripts/`, `tools/`) were already not Prettier-clean** (`conversation.js` among them): running it rewrites them all. I did **not** run it: I reverted it once it had run, and formatted only the new code (`npx prettier@3 --check`). §7.1 step 3 is corrected below; the question of formatting those files in a ZIP of their own is §6 F1. (2) The old loop never checked that `siJaSap`'s target exists (a missing one would have been a `TypeError` after the loop); kept as it was. `tests/dialogs.js` does not check it either (the one use, `primer-dia:seguim`, exists): a dialog-test gap to report, not a refactor's business. **Next: A1 — it needs David's OK on the list of modules first (§6 A1-a), so propose it before writing code.** |
 | A1 | TODO | | | | one row per module below as they ship |
 | A2 | TODO | | | | one row per mechanism family below as they ship |
-| L2 | TODO | | | | 0 of 14 functions done |
+| L2 | IN PROGRESS | | | | **1 of 14 done: `ves` (by L1, 46 → 14).** Left (13): `vista`, the `enunciats.js` arrow, `informe`, `deixemDosDies`, `falla`, `efectesDe`, `retorn`, `vistaHTML`, `opcionsDe`, `diu`, `onSEquivoca`, `fesla`, `pinta`. §4's order still puts L2 after A1 and A2. |
 | L3 | TODO | | | | |
 | L5 | TODO | | | | |
 | L4 | TODO | | | | |
@@ -78,6 +78,7 @@ editing, and re-measure before trusting a number.
 
 **Revision log** (newest first; one line per revision):
 
+- R9 (2026-12-19) — L1 `DONE` (`GUIA-L1-v102.zip`, page version 102); `ves` also counts as 1 of 14 for L2, so L2 is `IN PROGRESS`; §5 L1 and §7.1 corrected; question F1 added to §6.
 - R8 (2026-12-19) — G1 `DONE` (`GUIA-G1-v101.zip`). Carries R7 too if the A3 ZIP had not reached `main` yet.
 - R7 (2026-12-19) — A3 `DONE` (`GUIA-A3-v101.zip`); row **G1** (golden node-path traces) added to the log, next to do.
 - R6 (2026-12-19) — D3 `DONE`; Phase 0 complete. Carries R5 too (the R5-only ZIP was never uploaded).
@@ -363,7 +364,7 @@ hash). Deviations from the plan are in the §1b row (frozen copy instead of reus
 **Use it:** after every ZIP that touches `js/engine/` or `content/dialogs/` (§7.1); a ZIP that changes behaviour on purpose
 (none of the plan's tasks should) rewrites the fixture and says so. The browser walks of §7.2 are a separate proof.
 
-### L1 — `conversation.ves()`
+### L1 — `conversation.ves()`  *(DONE in R9 — kept as history; the code is ground truth)*
 
 **State.** `js/engine/conversation.js:376` `ves(D, model, to, ctx, fix, acceptada = false)`: complexity 46, 6
 parameters, the same `if (!D.nodes[to]) throw new Error(...)` three times (plus one at the top), and one `for` loop that
@@ -382,6 +383,15 @@ handles four mechanisms: `pla` (plan chooses an activity), `cal` (condition → 
 
 **Prove.** `npm run test:full` green; ESLint `complexity` for every new function ≤ 30 (aim ≤ 15); node-path golden traces
 (A2 proof) identical.
+
+**As built (R9).** `exigeixNode` + `esMecanisme` + `mecanismeSiJaSap` / `mecanismeCondicio` / `mecanismeSegueix` / `mecanismePla` +
+`recorreMecanismes` + `ves` (all in `js/engine/conversation.js`, from ~L366). A mechanism returns the id of the node to go on
+from, or `null` (for `mecanismePla`: «the plan was set, stop here»); `recorreMecanismes` chains the first three with `??` (the old
+order: `siJaSap`, `cal`, `segueix`), then breaks at a node that is not `pla`, then calls `mecanismePla`. `ves` keeps the no-time
+rule (`noHiCap`, `defaults.noTime`), `acabaSessio` and `saltaSiUna`. `fix, acceptada` became `{ fix, acceptada = false } = {}`.
+Complexities: `ves` 14, `recorreMecanismes` 12, `mecanismePla` 11, the others ≤ 5. Deviations: none from the plan; the one
+optional item (the options object) was done. Docs: `ARCHITECTURE.md` §3.5 has a paragraph on it, `CHANGELOG.md` v102,
+`HANDOUT.md` §0.
 
 ### A1 — split `js/engine/temporada.js` (one module per ZIP)
 
@@ -582,6 +592,7 @@ under `docs/architecture/` or in the core; link check passes; `test:full` green 
 | A2-a | Design of «JSON = text + connections» | named handle + named exits · decision table keyed by node id · other |
 | A2-b | `segueix*` grouping (A3 follow-up) | single object · keep three keys · disappears with A2 |
 | G1-a | Wire `tests/golden.mjs` into `run-all.js` (the upload gate)? | **Recommended: not during the plan** (run by hand, §7.1); wire it when the plan ends only if David wants a permanent guard, with the rule that a behaviour change rewrites the fixture |
+| F1 | `npm run format` would reformat 15 `js/` files (plus `scripts/`, `tools/`) that are not Prettier-clean at v101 | **Recommended:** a ZIP of its own, formatting only, before L2 (behaviour-preserving; one bump; golden identical); until then every ZIP formats only the code it adds · or leave them as they are |
 | D1-a | Annex layout | `docs/architecture/` as proposed · other |
 
 Everything else is already decided in §1.
@@ -595,7 +606,7 @@ Everything else is already decided in §1.
 1. `git fetch`; build on the current `origin/main` (rebuild if `main` moved).
 2. Code compiles/loads: `node tests/run-all.js` (after Q1: `npm test`) while iterating. **If the ZIP touches `js/engine/` or
    `content/dialogs/`: `npm run golden` must print «Golden correcte» (G1).**
-3. `npm run lint` → **0 errors**; `npm run format` (Prettier on `js/`).
+3. `npm run lint` → **0 errors**. **Do not run `npm run format` as it stands:** it is `prettier --write .` and at v101 it reformats 15 files of `js/` (plus `scripts/`, `tools/`) that were already not clean, which a refactor ZIP must not do (§6 F1). Format only the code you add: `npx --yes prettier@3 --check js/<file>.js`, and apply by hand the hunks of `prettier` that fall inside your new code.
 4. If any served `.js`/`.css` changed: `node scripts/bump.mjs` (or `--empremtes` for the same unpublished version).
    If none did, no bump (§2.2).
 5. `CHANGELOG.md` entry (only when the version was bumped); docs updated (rule 3.7); **`OPTIMIZATION.md` marked up (§1b): status row, revision log line,
