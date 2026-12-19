@@ -84,94 +84,51 @@ console.log(`Tot correcte: ${skills.length} destreses, graf sense cicles, els ${
         ": cal afegir-hi el curs següent (HANDOUT.md, llista de cada estiu). ⚠⚠⚠\n"
     );
 }
-require("./resources.js");
-require("./temes.js");
-require("./dialogs.js");
-require("./maqueta.js");
-require("./engine.js");
-require("./io.js");
-require("./versions.js");
-require("./retorn.js");
-require("./contracte.js");
-require("./ui.js");
-// the rich code (version 2) is an ES module with async compression: imported, and a failure stops the run
-import("./informe.mjs").catch((e) => {
-  console.error("✗ analitzador: " + (e && e.message));
-  process.exit(1);
-});
-import("./dies.mjs").catch((e) => {
-  console.error("✗ dies: " + (e && e.message));
-  process.exit(1);
-});
-import("./conversa-ahir.mjs").catch((e) => {
-  console.error("✗ conversa d'un altre dia: " + (e && e.message));
-  process.exit(1);
-});
-import("./exits.mjs").catch((e) => {
-  console.error("✗ èxits: " + (e && e.message));
-  process.exit(1);
-});
-import("./codiric.mjs").catch((e) => {
-  console.error("✗ codi ric: " + (e && e.message));
-  process.exit(1);
-});
-import("./temporada.mjs").catch((e) => {
-  console.error("✗ temporades: " + (e && e.message));
-  process.exit(1);
-});
-import("./primer-dia.mjs").catch((e) => {
-  console.error("✗ primer dia: " + (e && e.message));
-  process.exit(1);
-});
-import("./capitols.mjs").catch((e) => {
-  console.error("✗ capítols: " + (e && e.message));
-  process.exit(1);
-});
-import("./opcions.mjs").catch((e) => {
-  console.error("✗ preguntes d'opcions: " + (e && e.message));
-  process.exit(1);
-});
-import("./acabat.mjs").catch((e) => {
-  console.error("✗ tema acabat: " + (e && e.message));
-  process.exit(1);
-});
-import("./percentatges.mjs").catch((e) => {
-  console.error("✗ percentatges: " + (e && e.message));
-  process.exit(1);
-});
-import("./canvi-tema.mjs").catch((e) => {
-  console.error("✗ canvi de tema: " + (e && e.message));
-  process.exit(1);
-});
-import("./temes-temporada.mjs").catch((e) => {
-  console.error("✗ temporades de cada tema: " + (e && e.message));
-  process.exit(1);
-});
-import("./acusament.mjs").catch((e) => {
-  console.error("✗ acusament: " + (e && e.message));
-  process.exit(1);
-});
-import("./vistes.mjs").catch((e) => {
-  console.error("✗ vistes: " + (e && e.message));
-  process.exit(1);
-});
-import("./postit.mjs").catch((e) => {
-  console.error("✗ núvol de temes: " + (e && e.message));
-  process.exit(1);
-});
-import("./germans.mjs").catch((e) => {
-  console.error("✗ germans: " + (e && e.message));
-  process.exit(1);
-});
-import("./coherencia.mjs").catch((e) => {
-  console.error("✗ coherència: " + (e && e.message));
-  process.exit(1);
-});
-import("./simulacio.mjs").catch((e) => {
-  console.error("✗ simulació: " + (e && e.message));
-  process.exit(1);
-});
-import("./promeses.mjs").catch((e) => {
-  console.error("✗ promeses: " + (e && e.message));
-  process.exit(1);
-});
+
+// The test files, in run order. A `.js` file is a CommonJS test: it runs synchronously when `require`d, and an
+// exception stops the process. A `.mjs` file is an ES module (async work, e.g. compression): it is `import`ed
+// without waiting, so the modules overlap, and a failed import prints `✗ <label>` and exits 1. Every `.mjs` entry
+// needs a `label` (what David reads on a failure); a `.js` entry has none. To add a test, add one line here.
+const TESTS = [
+  { file: "resources.js" },
+  { file: "temes.js" },
+  { file: "dialogs.js" },
+  { file: "maqueta.js" },
+  { file: "engine.js" },
+  { file: "io.js" },
+  { file: "versions.js" },
+  { file: "retorn.js" },
+  { file: "contracte.js" },
+  { file: "ui.js" },
+  { file: "informe.mjs", label: "analitzador" },
+  { file: "dies.mjs", label: "dies" },
+  { file: "conversa-ahir.mjs", label: "conversa d'un altre dia" },
+  { file: "exits.mjs", label: "èxits" },
+  { file: "codiric.mjs", label: "codi ric" },
+  { file: "temporada.mjs", label: "temporades" },
+  { file: "primer-dia.mjs", label: "primer dia" },
+  { file: "capitols.mjs", label: "capítols" },
+  { file: "opcions.mjs", label: "preguntes d'opcions" },
+  { file: "acabat.mjs", label: "tema acabat" },
+  { file: "percentatges.mjs", label: "percentatges" },
+  { file: "canvi-tema.mjs", label: "canvi de tema" },
+  { file: "temes-temporada.mjs", label: "temporades de cada tema" },
+  { file: "acusament.mjs", label: "acusament" },
+  { file: "vistes.mjs", label: "vistes" },
+  { file: "postit.mjs", label: "núvol de temes" },
+  { file: "germans.mjs", label: "germans" },
+  { file: "coherencia.mjs", label: "coherència" },
+  { file: "simulacio.mjs", label: "simulació" },
+  { file: "promeses.mjs", label: "promeses" },
+];
+
+for (const { file, label } of TESTS) {
+  if (file.endsWith(".mjs")) {
+    import("./" + file).catch((e) => {
+      console.error("✗ " + label + ": " + (e && e.message));
+      process.exit(1);
+    });
+  } else {
+    require("./" + file);
+  }
+}

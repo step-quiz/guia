@@ -1159,6 +1159,10 @@ the size.
 
 ## 10. Tests
 
+The runner is `tests/run-all.js`: the skill-graph and error-catalog checks inline, then the `TESTS` list (file, and for
+an ES module `.mjs` the Catalan `label` printed as `✗ <label>: <message>` when it fails). A `.js` test is `require`d, an
+`.mjs` one is `import`ed without waiting (they overlap). A new test is one line of that list.
+
 `node tests/run-all.js` (all must pass; the upload gate runs it): the skill graph and the error catalog, then `tests/ui.js` (the narrator's marks
 and escaping, every view of the screen, every template used and none missing, the copies in `index.html`, `VERSIO`
 in sync, the activity addresses), `tests/resources.js` (ids, host

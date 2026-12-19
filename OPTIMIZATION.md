@@ -1,0 +1,628 @@
+# OPTIMIZATION — `guia` (tutor «Maryam»): code and documentation optimization plan
+
+Cold-start briefing for a Claude with no memory of the review that produced it. Every item below was **proposed in a
+review artifact and approved by David** (answers recorded in §1). Nothing here is speculative: each task says what to
+change, where, in what order, and how to prove nothing else changed.
+
+**Plan revision: R1 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
+marked done (§1b). The figures in §2 and §5 describe the repo **as it was at R0**; once a task is done, its section is
+history and the code is ground truth.
+
+All figures were measured on **2026-12-19, page version 101** (`js/versio.js`). Line numbers drift: re-`grep` before
+editing, and re-measure before trusting a number.
+
+---
+
+## 0. Read this first
+
+1. Read `CLAUDE.md` (rules; the common block at its top binds), then `HANDOUT.md` §4 (how to deliver) and §5
+   (direction learned the hard way — do not undo), then the parts of `ARCHITECTURE.md` named by the task you are on.
+   `ARCHITECTURE.md` is 125 KB (~30k tokens): do **not** read it whole; that is what task D1 fixes.
+2. Working agreement with David (user), from `CLAUDE.md` and his preferences:
+   - Talk to him in **Catalan**. Code identifiers are Catalan, code comments English, every `.md` for Claude English.
+   - **Propose before implementing; wait for his OK** when a task leaves a real design choice (§6 lists them).
+   - Questions to him: always with the multiple-choice dialog (`AskUserQuestion`), grouped (up to 4 per dialog,
+     2–4 short options each, recommended option first, marked «(Recomanat)»). Context in text only before the dialog.
+   - **5 or more points to decide at once → a review artifact**, not a long chat message.
+   - Git/GitHub operations are given as numbered copy-paste blocks with a line of explanation per step. He is a
+     mathematician and C programmer (HTML/CSS/JS/Git level 6/10). He does **not** need upload mechanics explained
+     (`HANDOUT.md` §4).
+3. Delivery is **ZIP only** (§7). One ZIP per task step; root of the ZIP = root of the repo, no wrapping folder.
+4. **Every time you finish an improvement, mark it as done in a new revision of this file** (§1b), in the *same ZIP*
+   that delivers the improvement. No improvement is finished until the file says so.
+5. These tasks are **behavior-preserving refactors** (plus tooling and docs). No student-visible behavior changes. If
+   you find a bug on the way, report it to David; do not fix it inside a refactor ZIP.
+
+---
+
+## 1. Decisions already taken (David's answers)
+
+| ID | Topic | Decision |
+|----|-------|----------|
+| A1 | Split `js/engine/temporada.js` (1267 lines, 79 `export` lines) | **Yes.** 5–6 modules in `js/engine/`; one module per ZIP; tests between steps. |
+| A2 | Rules split between JSON dialogs and JS | **Yes — the expensive option:** move **all decision logic to JS**; JSON keeps only **text and connections**. |
+| A3 | Dialog vocabulary grows by accretion | **Yes.** Test that fails on any undocumented node key; evaluate grouping the `segueix*` family into one object. |
+| L1 | `conversation.ves()`: one loop, four mechanisms | **Yes.** One function per mechanism + a node-lookup helper. |
+| L2 | 14 functions in `js/` over ESLint `complexity` 30 | **Yes — all 14**, not only the worst three. |
+| L3 | `app.js` `arrenca()` does ~8 jobs | **Yes.** Split into `pintaMarca`, `connectaEsdeveniments`, `carregaContingut`, `carregaMemoria`; `arrenca` = index. |
+| L4 | Chronicle comments in `js/` | **Yes — one single pass** (not gradual). Rule + reason stay; who/when goes to `CHANGELOG.md`. |
+| L5 | One-letter globals (`D`, `DS`, `R`, `C`, `P`, `T`) | **Yes — glossary, not renaming** (David: «més ràpid i eficient»). |
+| Q1 | Slow tests | **Yes.** `npm test` = fast tier (< 10 s); `npm run test:full` = everything, for ZIP uploads and a nightly run. |
+| Q2 | Lint not at the gate | **Yes.** Fix the 2 errors now; add lint (errors only) to the upload workflow. |
+| Q3 | `tests/run-all.js` repeats 20 blocks | **Yes.** A list of tests and a loop. |
+| D1 | `ARCHITECTURE.md` is 125 KB | **Yes.** Core < 20 KB + linked annexes per topic. |
+| D2 | §2 layer diagram is stale | **Yes.** Redraw from the real folders; extend the dependency rule to every layer. |
+| D3 | Reference to a file outside the repo | **Remove the reference** (do not add the test). |
+
+### 1b. Progress log (update this on every finished improvement)
+
+**Status values:** `TODO` · `IN PROGRESS` (some sub-steps shipped) · `DONE` · `DROPPED` (David cancelled it; say why).
+
+| ID | Status | Page version | ZIP | Date | Notes (sub-steps, deviations, what to know next) |
+|----|--------|--------------|-----|------|-------------------------------------------------|
+| Q3 | DONE | 101 (no bump) | `GUIA-Q3-v101.zip` | 2026-12-19 | `tests/run-all.js` now has a `TESTS` list (10 `.js` + 20 `.mjs`, same order and labels as before) and one loop. **No `VERSIO` bump and no `CHANGELOG` entry**: nothing served changed (`tests/` is not served; `tests/versions.js` stayed green) and `CHANGELOG.md` is one entry per page version. Entries are `{ file, label }`; **`slow` is not there yet — Q1 adds it** (a field nothing reads would mislead). `.js` entries have no label (a CommonJS failure is an uncaught exception, as before). Facts for Q1/later proofs: sequential run on the claude.ai sandbox with `CAPITOLS_RAPID=1` = **78 s**, 31 stdout lines, rc 0, before and after; `tests/codiric.mjs` prints «37 KB» or «38 KB» at random (`Math.random`) and the `.mjs` lines come out in varying order, so diff stdout **sorted and ignoring that figure**. |
+| Q1 | TODO | | | | |
+| Q2 | TODO | | | | |
+| D3 | TODO | | | | |
+| A3 | TODO | | | | |
+| L1 | TODO | | | | |
+| A1 | TODO | | | | one row per module below as they ship |
+| A2 | TODO | | | | one row per mechanism family below as they ship |
+| L2 | TODO | | | | 0 of 14 functions done |
+| L3 | TODO | | | | |
+| L5 | TODO | | | | |
+| L4 | TODO | | | | |
+| D2 | TODO | | | | |
+| D1 | TODO | | | | |
+
+**Revision log** (newest first; one line per revision):
+
+- R1 (2026-12-19) — Q3 done (`GUIA-Q3-v101.zip`); this file added to the repository; plan text corrected for tests-only ZIPs (no bump) and for `slow` arriving with Q1.
+- R0 (2026-12-19) — plan written from the review artifact; nothing implemented.
+
+**Rules for updating this file:**
+
+1. **When.** The moment an improvement is implemented *and proven* (its «Prove» step of §5 passed, `npm run test:full`
+   green, lint at 0 errors, ZIP built). Never before; never «will do». A half-finished task is `IN PROGRESS` with the
+   finished sub-steps named (A1: each module; A2: each mechanism family; L2: «n of 14», naming the functions left).
+2. **How.** Edit *this file* in the same ZIP as the code: set the row's Status, Page version (`VERSIO` of that ZIP), ZIP
+   name, date (ISO) and a one-line note; add a line to the revision log; **raise the revision number** in the header
+   (`R0` → `R1` → …). Keep the file name and path; git keeps the older revisions.
+3. **Deviations are recorded here too.** If the implementation differs from the plan (another module split, another
+   design chosen with David, a threshold adjusted, a task dropped), write it in the Notes column and correct the text of
+   the affected §5 section so the next Claude does not follow a plan that no longer holds.
+4. **Facts discovered on the way** that the next task needs (a measured time, a renamed helper, a cycle avoided) go in
+   Notes, not only in chat.
+5. **Pick up from the log.** A cold-start Claude starts at the first row that is not `DONE`, respecting §4's order,
+   and re-measures any figure before trusting it.
+6. Also add the usual `CHANGELOG.md` entry for the version (rule 3.7); this file tracks the *plan*, `CHANGELOG.md` the
+   *releases*. Do not put this tracking into code comments (L4 would remove it).
+
+---
+
+## 2. Repository facts you need
+
+### 2.1 Layout (real, `js/`)
+
+```
+js/main.js            entry: imports app.js, calls arrenca()
+js/app.js             wiring: tab state, actions, start-up (arrenca at ~L891–1038)
+js/vistes.js          pure: model → what the screen shows (tests/vistes.mjs)
+js/pestanyes.js       pure: which tab is Maryam, message-return (ORIGENS)
+js/webs.js            the sibling sites (single list)
+js/versio.js          VERSIO
+js/engine/            pure, no DOM: conversation.js, temporada.js, model.js, mastery.js, temps.js, dies.js, exits.js
+js/io/                store.js, codiric.js, launch.js, marc.js, rellotge.js, retorn.js
+js/voice/             narrator.js, templates.ca.js (export T), acusament.js
+js/ui/                screen.js, menu.js, progres.js, imant.js, coreografia.js, colors.js, estetiques.js, festa.js, gest.js, postit.js
+js/analisi/           informe.js, pagina.js   (analitzador.html — the teacher's analyser)
+js/simulacio/         alumne.js, aran.js, enunciats.js, pagina.js, persones.js   (simulador.html)
+content/              skills.json, temes.json, resources.json, errors.json, recu.json, calendari.json, dialogs/{primer-dia,capitol,manteniment}.json
+tests/                run-all.js + ~30 test files (*.js are CommonJS, *.mjs are ES modules); tests/navegador/*.py = Playwright
+scripts/              bump.mjs, contracte.mjs, operacions.mjs, recu.mjs, germans.mjs
+.github/workflows/    unzip-upload.yml (upload gate), germans.yml (nightly sibling check)
+```
+
+`ARCHITECTURE.md` §2 shows `analisi/informe.js`, `exits.js` and `estetiques.js` under `js/io/`, and lists `ui/` and
+`temps.js` twice: it is stale (task D2). Trust the folders, not the diagram.
+
+### 2.2 The versioning machinery (touches every served `.js`/`.css` change)
+
+`_headers` serves `/js/*` and `/css/*` as **immutable for a year**, keyed by `?v=N`. Therefore:
+
+- Any change to a served `.js`/`.css` — **comment-only changes included** — needs a new `VERSIO`. A ZIP that touches
+  **no served file** (only `tests/`, `scripts/`, `*.md`, `.github/`-by-hand) needs **no bump and no `CHANGELOG` entry**
+  (Q3 was shipped so, at v101); it is still marked in §1b with the `VERSIO` it was built on.
+- **One command: `node scripts/bump.mjs`** rewrites every `?v=N"` (and `?v=N'`) in `index.html`, `analitzador.html`,
+  `simulador.html` and every `.js` under `js/` (imports between modules included), the footer «Versió N», `js/versio.js`,
+  `tests/navegador/escenaris.py`, and the fingerprints of `tests/versions.json`.
+  `node scripts/bump.mjs --empremtes` refreshes only the fingerprints (use it when files change again after the bump,
+  before that version is uploaded; never for a published version).
+- `tests/versions.js` fails if a served file changed while `VERSIO` did not; `tests/ui.js` checks every `?v=`.
+- **Every new module must be imported with the `?v=<current VERSIO>` suffix**, exactly like the existing imports
+  (`import … from "./x.js?v=101";`). `scripts/bump.mjs` walks `js/` recursively, so new files and subfolders are
+  picked up automatically. `tests/empremtes.mjs` fingerprints them.
+- An inline `<script>` changed in any HTML file needs its new `sha256` in the CSP of `_headers` (`tests/ui.js` prints
+  it). None of the tasks below should touch inline scripts.
+
+### 2.3 Tests, measured
+
+`node tests/run-all.js` = the skill-graph/error-catalog checks inline in `run-all.js`, then `require` of the `.js` tests
+and `import()` of the `.mjs` ones (20 near-identical `import().catch(…)` blocks). Slow files — sequential figures from
+the review, and a *parallel, loaded* re-measurement on 2026-12-19 (inflated; **re-measure sequentially** with the loop in
+§7.3):
+
+| File | Review (sequential) | Re-measured (30 in parallel) |
+|------|--------------------|-----------------------------|
+| `tests/capitols.mjs` | > 95 s | > 280 s (killed at my 280 s timeout) |
+| `tests/engine.js` | 67 s | 170 s |
+| `tests/promeses.mjs` | 20 s | 70 s |
+| `tests/io.js`, `simulacio.mjs`, `percentatges.mjs` | — | 22 s, 20 s, 14 s (borderline; decide after a sequential run) |
+| everything else | — | < 10 s each (most ~1 s) |
+
+Facts that matter for Q1:
+
+- `tests/capitols.mjs:117`: `CAPITOLS_RAPID=1` skips the walk of every path (the 15/30/45-minute loop). **`unzip-upload.yml`
+  already sets `CAPITOLS_RAPID: "1"`** for its test step, so today's upload gate is *not* the full suite.
+- `tests/promeses.mjs` reads `PROMESES_N` (walks per start, default 40), `PROMESES_NOMES`, `PROMESES_MAI`.
+- The upload gate runs `node tests/run-all.js`; **if it fails, nothing from the ZIP is kept** and the ZIP is removed.
+- `HANDOUT.md` §4 and `CLAUDE.md` say «Before a ZIP: `node tests/run-all.js` (about 5 minutes)». Both must be updated
+  by Q1 (see Q1).
+- If your shell kills commands after ~300 s (claude.ai sandbox), run each slow test in its **own foreground call**
+  instead of the whole suite.
+
+### 2.4 Lint, measured (`npx --yes eslint@9 .`)
+
+2 errors + 75 warnings: `no-shadow` 41, `complexity` 19, `no-use-before-define` 15.
+
+- Errors: `prefer-const` at `tests/coherencia.mjs:87` and `:102`.
+- 19 `complexity` warnings = **14 in `js/`** (task L2) + 5 in `tests/` (out of scope unless David asks:
+  `tests/resources.js:13` 103, `tests/dialogs.js:60` 49, `tests/temes.js:64` 44 and `:145` 40, `tests/promeses.mjs:127` 39).
+- Config: `eslint.config.mjs`, `complexity` threshold 30, `no-shadow` warn.
+- `npm run lint` = `npx --yes eslint@9 .`; `npm run format` = Prettier 3 on `js/` (tests, CSS, HTML are left as they are).
+
+### 2.5 Persisted data: node ids are a contract
+
+`model.convo.node` and `model.convo.path` hold **dialog node ids** and are saved in the browser and in the continuation
+code (`js/io/store.js`, `js/io/codiric.js`). **Never rename or delete a node id** in `content/dialogs/*.json` as part of
+a refactor; if a task seems to need it, stop and propose a migration (`store.js` has schema versions) to David.
+
+---
+
+## 3. Rules for every task
+
+1. **Behavior-preserving.** Same inputs → same outputs → same node paths. Prove it (each task gives the proof).
+2. **Do not touch student text.** Anything a student sees (dialog `text`, `js/voice/templates.ca.js`, the three copies
+   in `index.html`) goes through David's sentence-by-sentence review. In L4/L5 edit *comments*, never string literals.
+3. **Keep the pilot's commented-out code.** «Sèries» and the 6/9/12-session choice are commented out on purpose
+   (`index.html`, `PILOT_SIMPLE` in `js/app.js`) until David ends the pilot. Rewriting comments (L4) must leave
+   *commented-out code* alone.
+4. **Keep David's-decision markers** where `CLAUDE.md` wants them: a rule that is a decision of David's may say
+   «David's decision», so nobody changes it without asking. Remove the *chronicle* around it (dates, versions, audit ids,
+   quoted chat), not the marker.
+5. **Engine purity.** `js/engine/` never imports `io`, `voice` or `ui` and touches no DOM, clock or randomness
+   (`tests/engine.js` checks its imports). New modules go inside `js/engine/` and obey the same.
+6. **Sibling sites and `vendor/operacions/`** are never edited here.
+7. **Docs travel with code.** If a task changes structure, update `ARCHITECTURE.md`/`HANDOUT.md`/`README.md` in the
+   same ZIP (`CLAUDE.md`: «if code and a document disagree, fix the document»). Add the `CHANGELOG.md` entry for the
+   new version (newest first; follow the existing entry style).
+8. **Commit messages** never contain `[skip ci]`, `[ci skip]` or `[cf-pages-skip]`.
+9. **Workflows cannot be shipped in a ZIP** (`.github/` is ignored on extraction). Whenever a task needs a workflow
+   change, give David the exact YAML/lines and the GitHub-web steps (§8).
+
+---
+
+## 4. Execution order and why
+
+```
+Phase 0  tooling / safety net      Q3 → Q1 → Q2 → D3
+Phase 1  characterization          A3 (vocabulary test) + golden node-path traces (§5, A2 proof)
+Phase 2  code structure            L1 → A1 (one module per ZIP) → A2 → L2 → L3 + L5
+Phase 3  comments                  L4 (single pass; after code has stopped moving)
+Phase 4  docs                      D2 → D1 (last: they must describe the final structure)
+```
+
+Rationale:
+
+- Q3/Q1/Q2 first: every later refactor needs fast feedback and a lint gate.
+- L1 before A1/A2: `ves()` is the engine of the dialog walk; A2 reshapes it and is much easier on four small mechanisms.
+- A1 before A2: A2's new decision tables land in the right module (the plan-steps module) instead of being written into
+  a 1267-line file and moved again.
+- L4 after the structural work: code moves carry their comments; rewrite them once, in place.
+- D2/D1 last; but each earlier ZIP still fixes the doc lines it falsifies (rule 7). D2 then re-verifies the whole
+  picture instead of patching it piecemeal.
+
+Ship each numbered step as its own ZIP, with its own `VERSIO` bump and `CHANGELOG` entry **when it touches a served
+file** (§2.2), and a green `test:full`.
+
+---
+
+## 5. Task specifications
+
+### Q3 — `tests/run-all.js`: a list and a loop  *(DONE in R1 — kept as history; the code is ground truth)*
+
+**State.** After the inline checks and the `require` of 9 CommonJS tests, 20 blocks
+`import("./x.mjs").catch((e) => { console.error("✗ <label>: " + (e && e.message)); process.exit(1); })`.
+
+**Do.** One array of entries `{ file, label }` (**`slow` is added by Q1**); CommonJS files are `require`d, `.mjs` files `import()`ed; a
+failed import prints `✗ <label>: <message>` and exits 1. **Keep every existing Catalan label verbatim** (e.g.
+`capítols`, `preguntes d'opcions`, `tema acabat`, `núvol de temes`) — they are what David reads on a failure. Keep the
+calendar-renewal warning block and the inline graph/error-catalog checks untouched. Adding a test becomes one line.
+
+**Prove.** Run before and after; the set of test files executed and the exit status are identical (diff the stdout
+lines modulo timing). Break one test on purpose and see that the label and exit code are as before.
+
+**Pitfall.** CommonJS tests run synchronously on `require`; the `.mjs` imports are fire-and-forget promises that overlap.
+Preserve "any failure → exit 1" without making the run order-dependent.
+
+### Q1 — fast tier / full tier
+
+**Do.**
+- `run-all.js` accepts a full mode (`--full` flag; or env, your choice — be consistent). Default = **fast tier**: skip
+  entries with `slow: true`. Start with `engine.js`, `capitols.mjs`, `promeses.mjs`; after a **sequential** measurement
+  (§7.3) add any other file that makes the fast tier exceed ~10 s in total.
+- `package.json`: `"test": "node tests/run-all.js"` (fast), `"test:full": "node tests/run-all.js --full"`.
+- The fast tier must still print which tier ran, and the full tier must say it ran everything (so nobody mistakes a fast
+  green for a full green).
+- Update the text that promises «run-all, ~5 minutes» → `CLAUDE.md` («Tests» block), `HANDOUT.md` §4 («Before a ZIP»),
+  `ARCHITECTURE.md` §10. New rule to write there: **iterate with `npm test`; before delivering a ZIP run
+  `npm run test:full`** (and `npm run lint`).
+
+**Workflow side (David, by hand; §8).** Change the upload gate step from `node tests/run-all.js` to `npm run test:full`,
+and add a **nightly full run** (new workflow; there is none today — `germans.yml` is a different job). See §8 for YAML.
+
+**Open point to ask David (§6, Q1-a):** keep `CAPITOLS_RAPID=1` in the upload gate (as today) or let the gate run the
+full `capitols.mjs` path walk (+ ≥ 95 s)? Review text said «test:full = tot, per a la pujada de ZIP i el control
+nocturn»; today's gate already skips the walk, so confirm rather than assume.
+
+### Q2 — lint at the gate
+
+**Do now.** Fix `prefer-const` at `tests/coherencia.mjs:87` and `:102` (a `let` never reassigned → `const`). Run
+`npm run lint`: **0 errors** (warnings stay warnings; do not promote any rule, do not mass-fix `no-shadow`).
+**Then** (David, §8): add to `unzip-upload.yml`, next to the tests step, `npx --yes eslint@9 . --quiet`
+(`--quiet` = errors only). Order matters: ship the 2-error fix ZIP **before** David edits the workflow, or the gate
+will reject the very ZIP that fixes it.
+
+**Prove.** `npx --yes eslint@9 . --quiet` exits 0.
+
+### D3 — dangling reference
+
+`ARCHITECTURE.md` (around line 962, §7.2, «By message first») ends with
+«Checked end to end at the real origins: `/home/claude/proves/ui/creuat_c.py` (12 checks).» — a file that is not in the
+repository, so the cross-origin check cannot be reproduced. David chose **remove the reference** (do not add the test
+under `tests/navegador/`). Delete that sentence; do **not** replace it with another claim of end-to-end verification
+unless an existing test (`tests/retorn.js`, `tests/navegador/`) truly covers it. Leave `docs/arxiu/` alone (history).
+`grep -rn "creuat_c" .` should then match only `docs/arxiu/`. Do this *before* D1 so the annex that receives §7 is clean.
+
+### A3 — freeze the dialog vocabulary
+
+**State.** `tests/dialogs.js` validates `type`, `pas`, effect keys and reachability, but **not the set of node keys**.
+The three dialogs use 24 distinct node keys between them (`capitol.json` alone: 19):
+`alumne, araNo, buit, buitTandes, cal, dominat, millora, options, pas, results, saltaSiUna, segueix, segueixOpcio,
+segueixSino, senseNovetats, sensAraNo, siJaSap, simple, simpleSenseNovetats, sino, temes, text, type, valora`.
+`ARCHITECTURE.md` §3.5 documents them in prose.
+
+**Do.**
+1. Add to `tests/dialogs.js` (or a new test file wired in `run-all.js`) an allow-list **per node `type`** and a check:
+   any node key outside it fails, naming the node id and the key. Second check: every allowed key appears (in backticks)
+   in `ARCHITECTURE.md` §3.5 (or, after D1, its annex), so the vocabulary can never grow undocumented.
+2. **Evaluate** (do not implement here) grouping `segueix`, `segueixOpcio`, `segueixSino` into one object, e.g.
+   `segueix: { pas: […], opcio, sino }`. Fold that evaluation into the A2 proposal: A2 may delete the whole family.
+
+**Prove.** Test is green on today's JSON; adding a bogus key to a node makes it red with a useful message. **No JSON is
+edited in this ZIP.**
+
+### L1 — `conversation.ves()`
+
+**State.** `js/engine/conversation.js:376` `ves(D, model, to, ctx, fix, acceptada = false)`: complexity 46, 6
+parameters, the same `if (!D.nodes[to]) throw new Error(...)` three times (plus one at the top), and one `for` loop that
+handles four mechanisms: `pla` (plan chooses an activity), `cal` (condition → `sino`), `siJaSap`, `segueix*`
+(`seguira()` tries the answer on a copy). After the loop: the no-time rule (`noHiCap`, `defaults.noTime`), the
+`acabaSessio` end, and `saltaSiUna`. `ves` is **recursive** (directly, and through `seguira` and `tria`).
+
+**Do.**
+- One function per mechanism, each returning the next `to` (or "stop here" plus any mutation of the copied model);
+  `ves()` only decides which mechanism applies and keeps the `k > 20` guard.
+- A helper that throws when a node is missing. **Name collision:** `conversation.js:360` already defines
+  `const node = (D, model)`; the review's suggested name `node(D, to)` cannot be reused. Pick a distinct name (e.g.
+  `exigeixNode(D, to)`), keep one error message format (`conversa: el torn ${to} no existeix`).
+- Optionally collapse `fix, acceptada` into one options object **only if** every call site (grep `ves(`) is updated and
+  the semantics of the default `acceptada = false` are preserved.
+
+**Prove.** `npm run test:full` green; ESLint `complexity` for every new function ≤ 30 (aim ≤ 15); node-path golden traces
+(A2 proof) identical.
+
+### A1 — split `js/engine/temporada.js` (one module per ZIP)
+
+**State.** 1267 lines, 79 `export` lines: season cycle, levels, plan steps (`PASSOS` table at ~L473 and
+`planifica` at ~L692), spaced review (`INTERVALS_REPAS`, `repasDe`, `repasPendent`, `escalfament`, …), deviations
+(`fluixes`, `desviacio`, `encallat`, …), challenges and choices (`repte`, `triaToca`, `prioritatToca`, `preguntaToca`, …),
+close (`tancaSessio`, `fixaFinal`, `guany`, `tanca`). Importers: `conversation.js`, `app.js`, `vistes.js`, `ui/menu.js`,
+`ui/progres.js`, `analisi/informe.js`, `simulacio/aran.js`, and **12 test files that do `import * as T from
+"../js/engine/temporada.js"`** (plus `tests/contracte.js` loading `nivellDeProva`).
+
+**Do.**
+1. Draw the real internal dependency graph first (which functions/consts call which). Propose the 5–6 modules to David
+   (e.g. `temporada` core/levels, `passos`, `repas`, `desviacions`, `reptes`, `tanca`) **with a list of which exports go
+   where** — the review's names were indicative, the code decides.
+2. Keep `js/engine/temporada.js` as a **barrel**: it re-exports everything from the new modules. External importers and
+   the 12 tests keep working unchanged; retargeting them is optional and **not part of this task**.
+3. One new module per ZIP, in dependency order (leaves first), `test:full` between steps.
+4. New modules import siblings with the `?v=<VERSIO>` suffix; no `io`/`voice`/`ui` imports.
+
+**Pitfalls.** Cycles between new modules: top-level `const`s in a cycle hit the temporal dead zone (functions hoist,
+`const`s do not). The `no-use-before-define` and `no-shadow` warnings in `temporada.js` (4 + 3) may disappear or move;
+do not "fix" them by changing behavior. Constants with David's-decision comments (`MINUTS_CAPITOL`, `PER_NIVELL_PROVA`,
+`TRIA_CADA`, …) travel with their comments intact.
+
+**Prove.** `test:full` green after each ZIP; the barrel exports the **same set of names** as before (script: compare
+`Object.keys(await import("…/temporada.js"))` before/after); golden traces identical.
+
+### A2 — decision logic to JS; JSON = text + connections
+
+**State.** What happens at a point of the conversation is spread over **three places**: the dialog JSON (conditions
+`cal`/`sino`, `siJaSap`, `segueix*`, `buit`/`buitTandes`, `araNo`/`sensAraNo`, `saltaSiUna`, text variants `millora`,
+`dominat`, `senseNovetats`, `simple*`; about 23 `"pas"` occurrences across the dialogs — re-count), the `PASSOS`
+table in `temporada.js` (what each plan step decides), and the loop of `ves()` that joins them (`condicio()` maps the
+names `valoracio, tria, prioritat, pregunta, altreTema`). To know what happens today you must read all three.
+
+**Target.** `content/dialogs/*.json` contain only: node ids, `type`, texts (including text *variants*), answers with
+their `to`, effects/`results` as data, and static connections. **Every rule that decides *whether* a node is shown,
+*which* successor is taken, *which* text variant is said, or *what* a plan step does lives in JS** (the plan-steps
+module from A1 plus the `conversation` mechanisms from L1).
+
+**Procedure.**
+1. Classify every key of the 24-key vocabulary (A3's list) as **(a) text**, **(b) static connection**, or
+   **(c) decision**. Only (a) and (b) may stay in JSON.
+2. Produce the **table «step → where it lives → what it decides»** — this is the cheap option from the review and
+   is needed anyway; put it in `ARCHITECTURE.md` (§3.5/§4.1 or its annex after D1).
+3. **Propose the design to David before coding** (§6, A2-a): how a JSON node refers to a JS rule without coupling
+   JSON to JS internals — the two candidate shapes are (i) a node carries only a *named handle* (`"rule": "tria"`) and
+   a map of *named exits* (`"exits": {"yes": "n12", "no": "n13"}`), with JS mapping handle → predicate and choosing the
+   exit by name; (ii) the successor decision table lives wholly in JS keyed by node id. Compare: where a content author
+   (David) edits, how `tests/dialogs.js` still validates reachability, effect on `segueix*` grouping (A3), and cost.
+4. Implement in small ZIPs (e.g. one mechanism family per ZIP). Update `tests/dialogs.js` reachability
+   (`tests/dialogs.js:122–124` currently derives edges from `buit`, `buitTandes`, `sino`, `segueixSino`, `araNo`,
+   `temes.to`) and A3's allow-list **deliberately** in the same ZIP as each schema change.
+
+**Hard constraints.** Node ids are persisted (§2.5): untouched. Student text untouched (rule 3.2). Topics stay
+«only data» (`CLAUDE.md`: a topic is its entry in `content/temes.json`; never a topic name in a dialog).
+
+**Prove — golden node-path traces.** *Before touching anything* (Phase 1), write a one-off script that, for each of the
+three dialogs, each topic in `content/temes.json` and a fixed set of seeds, replays the walk used by
+`tests/promeses.mjs` / `tests/temes-temporada.mjs` / `tests/capitols.mjs` and saves the sequence of `convo.path` ids
+(and the final model) to a fixture. After each A2 (and A1/L1) ZIP, the same script must reproduce the fixture
+**byte-identical**. Keep the script (as a test, if David agrees) — it is the proof for the whole engine refactor.
+Also `tests/primer-dia.mjs` against `tests/fixtures/primer-dia-v51.json` must stay green.
+
+### L2 — the 14 functions over complexity 30 in `js/`
+
+All 14, measured with `complexity` ≥ 31 (`npx --yes eslint@9 js`):
+
+| Cx | Function | Location | Split hint (read the code; these are starting points) |
+|----|----------|----------|--------|
+| 51 | `vista` | `js/vistes.js:164` | one function per view type; `vista` dispatches |
+| 48 | arrow | `js/simulacio/enunciats.js:152` | one function per statement kind |
+| 46 | `ves` | `js/engine/conversation.js:376` | **done by L1** |
+| 45 | `informe` | `js/analisi/informe.js:715` | one function per report section |
+| 43 | `deixemDosDies` | `js/analisi/informe.js:652` | per case / per signal |
+| 41 | `falla` | `js/io/retorn.js:113` | one validator per field family (strict `llegeix` validation must stay identical) |
+| 38 | `efectesDe` | `js/engine/conversation.js:955` | per effect kind |
+| 37 | `retorn` | `js/engine/conversation.js:829` | per result path |
+| 36 | `vistaHTML` | `js/ui/screen.js:149` | per view type → HTML |
+| 35 | `opcionsDe` | `js/analisi/informe.js:222` | per option source |
+| 34 | `diu` | `js/engine/conversation.js:309` | per turn type |
+| 32 | `onSEquivoca` | `js/analisi/informe.js:480` | per error class |
+| 32 | `fesla` (generator) | `js/simulacio/aran.js:280` | per phase of the walk |
+| 31 | `pinta` | `js/app.js:420` | per screen region |
+
+**Method.** Start with the three worst (`vista`, `enunciats` arrow, `informe`), then the rest. Within a file, extract by
+*case* (a table or a `switch` of small functions), not by arbitrary line ranges. Before splitting a function with thin
+test coverage, **pin its behavior**: `vistes.js` (pure) has `tests/vistes.mjs`; `informe.js` has `tests/informe.mjs`;
+for the others add a characterization test that feeds representative inputs and compares to a fixture recorded from the
+*current* code, then refactor.
+
+**Prove.** `npx --yes eslint@9 js` reports **0 `complexity` warnings**; `test:full` green; browser walks (§7.2) pass for
+`vistaHTML`/`pinta` (they render). Re-run `npm run format`.
+
+### L3 + L5 — `app.js`: `arrenca()` and the glossary
+
+**State.** `js/app.js` `export async function arrenca()`, ~148 lines (L891–1038): DOM labels, listeners, JSON loading,
+memory (model load/continuation), notices, return from an activity.
+
+**Do (L3).** Split into `pintaMarca`, `connectaEsdeveniments`, `carregaContingut`, `carregaMemoria`; `arrenca` calls them
+in order and nothing else. **Preserve the order of awaits and side effects exactly** (content before memory before first
+paint; listeners attached before the first user action can fire). Module-level state (`let D, DS, R, …`) stays where it is.
+
+**Do (L5, glossary — not renaming).** A comment block at the top of `app.js` (and a one-line pointer where the names
+are imported in other files), plus a short glossary in the new `ARCHITECTURE.md` core (D1). Contents:
+
+| Name | Meaning | Where |
+|------|---------|-------|
+| `D` | the dialog on screen (`model.convo.dialog`); also the dialog parameter of every `conversation.js` function | `app.js:65`, `engine/conversation.js` |
+| `DS` | the dialogs by id: `primer-dia`, `capitol`, `manteniment` | `app.js:66` |
+| `R` | the resources by id (`content/resources.json`); `ctx.R` inside the engine | `app.js:67` |
+| `C` | `import * as C` of `engine/conversation.js` | `app.js`, `vistes.js`, `simulacio/aran.js` |
+| `P` | `import * as P` of `pestanyes.js` (**different** local `P = PERSONES[…]` in `simulacio/pagina.js`) | `app.js:24` |
+| `T` | the screen's sentences (`voice/templates.ca.js`); **in `tests/*` `T` is the `temporada.js` namespace** | `ui/*.js`, `vistes.js`, `app.js` |
+
+Verify each row against the code before writing it (these were read on v101). Renaming is explicitly **not** in scope.
+
+**Prove.** `test:full` + the browser walks; lint (`no-shadow` count must not increase). L3 and L5 touch the same file:
+ship together.
+
+### L4 — chronicle comments, single pass
+
+**State.** In `js/`: ~122 lines mention «David»; ~75 reference audits/reviews/versions (`audit B1`,
+`review «…», S1`, `version 98`, dated decisions). `CLAUDE.md` already forbids this style («Comments say *why* and the
+invariants, never the project's history»), so the pass enforces an existing rule.
+
+**Rewrite each such comment as «rule + reason».**
+- Remove: dates, `version N`, audit/review ids (`E2`, `B1`, `A3`, `P5`, `S1`, …), session stories, quoted chat.
+- Keep: the invariant, the *why*, and a bare **«David's decision»** where nobody should change the rule without asking
+  (`CLAUDE.md` convention).
+- Before deleting a historical fragment, check `CHANGELOG.md` already records it (`grep` the audit id / version); if
+  not, add one line to the current entry rather than lose it. Do not bloat the 121 KB file.
+- **Scope:** `js/` only (not `tests/`, not `CHANGELOG`, not content JSON). Leave commented-out pilot code (rule 3.3).
+
+**Mechanical proof that only comments changed** (do this; it is cheap). Parse every `js/**/*.js` before and after with
+`acorn` (`npx --yes acorn` or `npm i acorn` in a temp dir; `ecmaVersion: 2023, sourceType: "module"`), serialize the AST
+**without positions/comments** (`JSON.stringify(ast, (k, v) => (k === "start" || k === "end" ? undefined : v))`) and
+assert the two are byte-identical for every file. Then `npm run format`, `test:full`, `node scripts/bump.mjs`.
+
+Single ZIP (one bump) — David chose «passada única». If the diff is too large to review, split by *folder* (still one
+version bump for the whole series, `--empremtes` between ZIPs of the same unpublished version).
+
+### D2 — correct the §2 layer diagram
+
+**State.** The diagram misplaces `analisi/informe.js`, `exits.js`, `estetiques.js` under `js/io/`; lists `ui/` and
+`temps.js` twice; the rule `ui → voice → engine ← io` ignores `analisi/`, `simulacio/`, `vistes.js`, `pestanyes.js`,
+`webs.js`, `app.js`.
+
+**Do.**
+1. Generate the **actual import graph** with a throwaway script (parse `import … from "…"` specifiers across `js/`;
+   map each file to its folder/layer; print the layer→layer edge set). Write the diagram and rule *from that output*,
+   after A1 has created the new engine modules.
+2. Redraw §2 from the real folders (`engine/`, `io/`, `voice/`, `ui/`, `analisi/`, `simulacio/`, plus top-level
+   `app.js`, `vistes.js`, `pestanyes.js`, `webs.js`, `versio.js`, `main.js`); every file in exactly one place, no
+   duplicates, status tags (`[done]`, `(later)`) kept only where still true. Extend the dependency rule to **all**
+   layers as a list of allowed edges.
+3. *Propose* (do not implement) turning that rule into a test next to `tests/engine.js`'s import check; if David says
+   yes, it is a separate ZIP.
+
+### D1 — split `ARCHITECTURE.md` (125 KB → core < 20 KB + annexes)
+
+**Measured section sizes:** §0 2.2 KB · §1 2.6 · §2 5.1 · §3 18.0 · **§4 47.8** · §5 5.5 · §6 2.0 · §7 16.2 · §8 4.9 ·
+§9 0.6 · §10 3.6 · §11 0.3 · §12 11.5 · §13 4.6.
+
+**Do.**
+- **Core `ARCHITECTURE.md` (< 20 KB)**: purpose, repository/deployment (§0–§1), layers + dependency rule (§2, from D2),
+  the **axioms** (never overwhelming; Maryam converses and routes and never asks maths of her own; deterministic engine,
+  replaceable narrator; no backend/no personal data; pure engine — `CLAUDE.md` «Axioms»), a **summary** of the content
+  model (§3) and of the return protocol (§7), the one-letter glossary (L5), the step table from A2, and an **annex index
+  with a «§ → file» map**.
+- **Annexes** in `docs/architecture/` by topic, e.g.: content model (§3), learner model & series (§4 — 47.8 KB; split
+  again, e.g. memory vs seasons/chapters), engine decisions + intents (§5–§6), return protocol (§7), continuation code
+  (§8), tests (§10), screen (§12), simulation (§13), plus phase-2 hooks (§9) and content (§11) where they fit.
+- **Keep section numbers unchanged inside the annexes.** Code comments, tests and docs cite «ARCHITECTURE §4.1», «§3.5»,
+  «§7.5», «§13»… (`tests/dialogs.js`, `tests/resources.js`, `tests/contracte.js`, `scripts/contracte.mjs`,
+  `js/**`). The «§ → file» map in the core makes every such citation resolvable. `grep -rn "ARCHITECTURE" js tests scripts`
+  and confirm none **reads** the file (`readFileSync` of it) — they should only cite it; if one reads it (A3's doc check),
+  update it to read the annex.
+- Keep **the file name `ARCHITECTURE.md`** (cited by `CLAUDE.md`, `HANDOUT.md`, `README.md`). Update `CLAUDE.md` and
+  `HANDOUT.md` pointers (`Read first`) and the `docs/` index if there is one.
+- Move text verbatim; do not rewrite content during the move (one reviewable change); fix only what other tasks already
+  require. Relative links must resolve (script a link check).
+
+**Prove.** `wc -c ARCHITECTURE.md` < 20480; every old `## N` / `### N.M` heading still exists exactly once somewhere
+under `docs/architecture/` or in the core; link check passes; `test:full` green (A3's doc check included).
+
+---
+
+## 6. Points to ask David (with `AskUserQuestion`, grouped)
+
+| ID | Question | Options |
+|----|----------|---------|
+| Q1-a | Upload gate and `CAPITOLS_RAPID` | keep `CAPITOLS_RAPID=1` in the gate (as today) · run the full path walk in the gate (+ ≥ 95 s) |
+| Q1-b | Fast-tier boundary after the sequential measurement | which of `io.js`, `simulacio.mjs`, `percentatges.mjs` go to `slow` (present your measured numbers) |
+| A1-a | The proposed list of modules and which exports go where | approve · adjust («En parlem») |
+| A2-a | Design of «JSON = text + connections» | named handle + named exits · decision table keyed by node id · other |
+| A2-b | `segueix*` grouping (A3 follow-up) | single object · keep three keys · disappears with A2 |
+| D1-a | Annex layout | `docs/architecture/` as proposed · other |
+
+Everything else is already decided in §1.
+
+---
+
+## 7. Per-ZIP checklist
+
+### 7.1 Before building the ZIP
+
+1. `git fetch`; build on the current `origin/main` (rebuild if `main` moved).
+2. Code compiles/loads: `node tests/run-all.js` (after Q1: `npm test`) while iterating.
+3. `npm run lint` → **0 errors**; `npm run format` (Prettier on `js/`).
+4. If any served `.js`/`.css` changed: `node scripts/bump.mjs` (or `--empremtes` for the same unpublished version).
+   If none did, no bump (§2.2).
+5. `CHANGELOG.md` entry (only when the version was bumped); docs updated (rule 3.7); **`OPTIMIZATION.md` marked up (§1b): status row, revision log line,
+   new revision number.**
+6. **`npm run test:full`** (after Q1; before Q1: `node tests/run-all.js` with `CAPITOLS_RAPID` unset if you can, else say
+   you used it). Report the result to David in Catalan.
+7. ZIP = `git status --short` files (new ones too), paths from the repo root, **no wrapping folder**, no `.github/`.
+   Name: `GUIA-<task>-v<N>.zip`.
+
+### 7.2 Browser walks (Python Playwright; needed for L2/L3/L5 and anything that renders)
+
+```
+(python3 tests/navegador/servidor.py . 8765 > /tmp/serv.log 2>&1 &); sleep 1.5; python3 tests/navegador/escenaris.py
+# also capitols.py, paraules.py, menu.py, eines.py, vel.py
+pkill -f "servidor.py . 8765"
+```
+
+The server applies `_headers`. If Playwright or its browsers cannot be installed in your environment, say so and give
+David the exact commands to run in his Codespace instead; do not skip silently.
+
+### 7.3 Measure the tiers sequentially (Q1)
+
+```
+for f in tests/*.js tests/*.mjs; do
+  [ "$(basename "$f")" = run-all.js ] && continue
+  s=$(date +%s.%N); CAPITOLS_RAPID=1 node "$f" >/dev/null 2>&1; rc=$?
+  printf "%7.1f s rc=%s %s\n" "$(echo "$(date +%s.%N)-$s" | bc)" "$rc" "$f"
+done | sort -rn | head -15
+```
+
+Note: some test files may be designed to run only through `run-all.js` (shared state). If one misbehaves standalone, time
+it through `run-all.js` with the others stubbed out instead of drawing conclusions from the failure.
+
+---
+
+## 8. What David must do by hand (workflows)
+
+`.github/` inside a ZIP is ignored; these are edited in GitHub's web UI. Give him numbered steps each time.
+
+1. **Upload gate** — `.github/workflows/unzip-upload.yml`, step «Executa les proves»: replace
+   `node tests/run-all.js` by `npm run test:full` (keep `continue-on-error: true` and the `CAPITOLS_RAPID` env **only if**
+   David answered Q1-a «keep»). Add, in the same job and with the same «if it fails, nothing of the ZIP is kept» logic, a
+   lint step: `npx --yes eslint@9 . --quiet`. Do this **after** the Q2 fix ZIP is merged.
+2. **Nightly full run** — new file `.github/workflows/tests-nit.yml` (copy the action pins from `unzip-upload.yml`):
+
+```yaml
+name: Proves completes (cada nit)
+on:
+  schedule:
+    - cron: "47 2 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  proves:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm run test:full
+      - run: npx --yes eslint@9 . --quiet
+```
+
+   It commits nothing, so the «no skip tags» rule is moot; it needs no sibling checkouts unless `tests/germans.mjs`
+   fails without them (the upload gate does not check them out and passes — verify, don't assume).
+3. **Files removed from the code are never deleted by the workflow** (`unzip-upload.yml` never deletes): when a task
+   leaves a dead file (e.g. after D1 moves text, or A1 renames), list it for David to delete by hand in the web UI.
+
+---
+
+## 9. Definition of done (whole plan)
+
+- `npm test` < 10 s; `npm run test:full` green; both documented; the upload gate runs `test:full` + lint-errors.
+- `npm run lint`: 0 errors; **0 `complexity` warnings in `js/`**; no new `no-shadow`.
+- `temporada.js` is a thin barrel over 5–6 `js/engine/` modules; `ves()` and `arrenca()` are index functions.
+- Dialog JSON contains only text and connections; the 24-key (or reduced) vocabulary is frozen by a test and
+  documented; a «step → where it lives → what it decides» table exists.
+- No audit ids, versions, dates or quoted chat in `js/` comments (except bare «David's decision» markers).
+- `ARCHITECTURE.md` < 20 KB core + annexes; §2 matches the folders and states the rule for every layer; the dangling
+  reference is gone; the one-letter glossary is documented.
+- Golden traces / characterization tests prove behavior identical to v101 at every step.
+- Every row of the §1b progress log is `DONE` (or `DROPPED` with a reason), and the file's revision number reflects the
+  last of them.
