@@ -149,6 +149,33 @@ check("en acabar una sessió: capítol nou, director's cut o no compta (avui.cap
   m = acaba(m, ses("2027-01-13", 0), 7);
   assert.deepStrictEqual([m.avui.capitol, m.temporada.fets[2]], [{ estat: "nou", n: 3, de: 6 }, { day: "2027-01-13", minuts: 16, talls: 0 }], "9 + 7 minuts del mateix dia, amb una activitat: sí");
 });
+check("una temporada sense cap pas nou s'allarga un cop (A6, versió 98)", () => {
+  const eq = temes.find((t) => t.id === "equacions");
+  const ses = (day) => ({ day, done: [{}] });
+  const acaba = (m, sessio) => { m = { ...m, sessions: [...m.sessions, sessio], avui: { day: sessio.day, fi: 1 } }; return T.tancaSessio(m, sessio, 20, undefined, eq); };
+  const dies = ["2027-01-11", "2027-01-12", "2027-01-13", "2027-01-14", "2027-01-15", "2027-01-18", "2027-01-19", "2027-01-20", "2027-01-21"];
+  let m = iniciada();
+  for (const d of dies.slice(0, 4)) m = acaba(m, ses(d));
+  assert.deepStrictEqual([m.temporada.capitols, m.avui.capitol], [6, { estat: "nou", n: 4, de: 6 }]);
+  // chapter 5: the next one would be the final test, and nothing was mastered above the start
+  m = acaba(m, ses(dies[4]));
+  assert.deepStrictEqual([m.temporada.capitols, m.temporada.allargada, m.avui.capitol], [9, 3, { estat: "nou", n: 5, de: 9, allargada: 3 }]);
+  for (const d of dies.slice(5)) m = acaba(m, ses(d));
+  assert.deepStrictEqual([m.temporada.capitols, m.temporada.fets.length], [9, 9], "un cop només");
+  // a step gained: as before
+  let g = iniciada();
+  for (const s of eq.nivells.find((l) => l.n === 3).skills) g.skills[s] = { st: "mastered", hyp: null, self: null, ev: [], errs: {} };
+  for (const d of dies.slice(0, 5)) g = acaba(g, ses(d));
+  assert.strictEqual(g.temporada.capitols, 6, "amb un pas nou, la prova final");
+  // an old season (28 days or more): as before
+  let v = iniciada();
+  for (const d of ["2027-01-11", "2027-01-18", "2027-01-25", "2027-02-01", "2027-02-08"]) v = acaba(v, ses(d));
+  assert.strictEqual(v.temporada.capitols, 6, "fa 28 dies: la prova final");
+  // without the topic (older callers): as before
+  let s = iniciada();
+  for (const d of dies.slice(0, 5)) s = T.tancaSessio({ ...s, sessions: [...s.sessions, ses(d)], avui: { day: d } }, ses(d), 20);
+  assert.strictEqual(s.temporada.capitols, 6);
+});
 check("el capítol d'un dia, per a la pantalla", () => {
   let m = iniciada();
   assert.deepStrictEqual(T.capitolDe(m.temporada, "2027-01-11"), { n: 1, de: 6 }, "el primer dia, el capítol 1 (versió 57)");
@@ -175,6 +202,10 @@ check("tandes fluixes: les darreres seguides de cada destresa; un nivell sense d
   m.skills["alg.eq1.dos-passos"] = { ev: [{ r: "gap" }], errs: {} };
   assert.strictEqual(T.fluixes(m, { skills: ["alg.eq1.un-pas", "alg.eq1.dos-passos"] }), 1);
   assert.strictEqual(T.fluixes(m, { skills: [] }), 0);
+  // after a day (desDe, a detour's start: «baixa» A4, version 98): only the sets after it
+  const d = nouModel();
+  d.skills["alg.eq1.un-pas"] = { ev: [{ day: "2027-01-02", r: "gap" }, { day: "2027-01-03", r: "gap" }, { day: "2027-01-05", r: "gap" }], errs: {} };
+  assert.deepStrictEqual([T.fluixes(d, { skills: ["alg.eq1.un-pas"] }), T.fluixes(d, { skills: ["alg.eq1.un-pas"] }, "2027-01-03")], [3, 1]);
 });
 
 if (errors.length) {

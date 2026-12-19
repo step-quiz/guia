@@ -157,7 +157,8 @@ function regles(t, { fail, text, recurs }, deNivell) {
     if (!(Number.isInteger(c.desDe) && c.desDe >= 1 && c.desDe <= ultim)) fail("consolida.desDe: a level of the ladder");
     if (![15, 30, 45].includes(c.minuts)) fail("consolida.minuts: 15, 30 or 45 (the session's length)");
   }
-  if ("repeteixDarrer" in t && t.repeteixDarrer !== true) fail("repeteixDarrer: true, or nothing");
+  // every topic starts its season with a success (version 98, review «L'Aran i la coherència tutorial» A1)
+  if (t.repeteixDarrer !== true) fail("repeteixDarrer: true (every topic since version 98)");
   if ("centesimes" in t) {
     const c = t.centesimes;
     if (!codis.has(c.codi)) fail(`centesimes.codi: unknown error code ${c.codi}`);

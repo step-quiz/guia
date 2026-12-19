@@ -18,7 +18,10 @@ const llegeix = (f) => JSON.parse(fs.readFileSync(new URL("../" + f, import.meta
 const DC = llegeix("content/dialogs/capitol.json");
 const RJ = llegeix("content/resources.json");
 const R = new Map(RJ.resources.map((r) => [r.id, r]));
-const temes = new Map(llegeix("content/temes.json").temes.map((t) => [t.id, t]));
+// The chapters' dynamics above the season's first level: every topic repeats, in chapter 1, the level its test passed
+// (repeteixDarrer, version 98, review «L'Aran i la coherència tutorial» A1), which tests/percentatges.mjs and
+// tests/primer-dia.mjs check; here the equations go without it, so each scenario starts at the level it names
+const temes = new Map(llegeix("content/temes.json").temes.map((t) => [t.id, t.id === "equacions" ? { ...t, repeteixDarrer: false } : t]));
 const eq = temes.get("equacions");
 const DIA = "2027-02-15";
 const ctx = { day: DIA, ara: 1, temes, R, pausaConversa: RJ.pausaConversa };
@@ -319,7 +322,10 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.deepEqual([m.temporada.desviacio, m.temporada.comprovats], [undefined, [2]]);
   v = [];
   unDia(m, 15, enters(5), {}, dia("2027-02-16"), v);
-  assert.equal(primer(v).node, "practica", "un nivell es comprova un cop per temporada");
+  // no second check this season; the level still stalls (two days of weak sets): one step back, to the review set of
+  // the level below, for momentum (version 98, review «L'Aran i la coherència tutorial» A4)
+  assert.ok(!v.some((it) => it.node === "comprova"), "un nivell es comprova un cop per temporada");
+  assert.deepEqual([primer(v).node, primer(v).resource], ["embranzida", eq.nivells.find((l) => l.n === 1).repas], "encallat dos dies: un pas enrere (A4)");
   // not stalled: never
   v = [];
   unDia(temporada(1), 15, enters(5), {}, dia("2027-02-15"), v);
@@ -332,6 +338,56 @@ const ok = (d) => ({ day: d, r: "ok" });
   // a level with no prerequisite (level 6, the problems, has one: a made-up ladder without it): as before
   const sensePre = { ...eq, nivells: eq.nivells.map((l) => (l.n === 5 ? { ...l, prerequisit: undefined } : l)) };
   assert.equal(T.planifica({ ...temporada(4, { fluix: true, provat: true }), avui: { day: "2027-02-15", minutes: 15, done: [], usats: 0 } }, "comprova", sensePre, R), null, "sense prerequisit: cap comprovació");
+  casos++;
+}
+// A4 (version 98, review «L'Aran i la coherència tutorial»): two days of «Ho deixem per avui» on a level, one step back
+// «per agafar embranzida»: the level below's review set (3 questions), once a level a season; its evidence is a
+// review's, so a weak one makes the level below the level of the day again
+{
+  const encallat = () => {
+    const m = temporada(1, { dominats: 2, vell: true });
+    m.temporada.comprovats = [3]; // its prerequisite was checked already: the step back is what is left
+    for (const s of eq.nivells.find((l) => l.n === 3).skills)
+      m.skills[s] = { st: "learning", hyp: null, self: null, ev: Array.from({ length: T.TANDES_EMBRANZIDA }, (_, i) => ({ day: `2027-02-1${i}`, r: "gap" })), errs: {} };
+    return m;
+  };
+  const l2 = eq.nivells.find((l) => l.n === 2);
+  const l3 = eq.nivells.find((l) => l.n === 3);
+  const resp = (bones) => (it) => (!it.returns ? vistRes : it.resource === l2.repas ? tandaSeg(bones, 40, 3) : tandaSeg(1, 40));
+  let v = [];
+  let m = unDia(encallat(), 15, resp(3), {}, dia("2027-02-15"), v);
+  assert.deepEqual([primer(v).node, primer(v).resource], ["embranzida", l2.repas], "dos dies encallat: un pas enrere, el repàs del pas d'abans");
+  assert.equal(primer(v).text, "Fem un pas enrere per poder avançar més.");
+  assert.equal(v.find((it) => it.node === "embranzidaBe").text, "Això ja et surt bé. Tornem al pas actual.");
+  assert.ok(acts(v).includes(l3.practica), "i després, el pas d'ara");
+  assert.ok(l2.skills.every((s) => m.skills[s].st === "mastered"), "3 de 3: el pas d'abans continua dominat");
+  // A3 + E2: the day's last set went badly, so it ends with 3 questions of a mastered step: the highest one whose
+  // review set was not done today (level 2's was the step back), and they measure nothing
+  const l1 = eq.nivells.find((l) => l.n === 1);
+  assert.deepEqual([v.find((it) => it.node === "exit").resource, v.find((it) => it.node === "exit").text], [l1.repas, "Abans d'acabar, les últimes activitats."]);
+  assert.deepEqual(v.map((it) => it.node).slice(-3), ["exitMal", "tancament", "fi"]);
+  assert.ok(l1.skills.every((s) => m.skills[s].st === "mastered" && m.skills[s].ev.at(-1).day < "2027-02-15"), "l'exit no compta");
+  assert.deepEqual(m.sessions.at(-1).done.filter((x) => x.exit).length, 1);
+  v = [];
+  unDia(m, 15, resp(3), {}, dia("2027-02-16"), v);
+  assert.ok(!v.some((it) => it.node === "embranzida"), "un cop per nivell i temporada");
+  // badly (1 of 3): the step below is the level of the day, today already
+  v = [];
+  m = unDia(encallat(), 15, resp(1), {}, dia("2027-02-15"), v);
+  assert.equal(v.find((it) => it.node === "embranzidaMal").text, "Aquest pas ha quedat oblidat: avui el practicarem.");
+  // (with its «Mira com es resol» first, not seen this season: R1)
+  assert.ok(acts(v)[0] === l2.repas && acts(v).includes(l2.practica) && !acts(v).includes(l3.practica), "1 de 3: avui, el pas d'abans");
+  // a day that ends well: no exit
+  v = [];
+  unDia(temporada(1, { dominats: 2, vell: true }), 15, (it) => (it.returns ? tandaSeg(5, 40) : vistRes), {}, dia("2027-02-15"), v);
+  assert.ok(!v.some((it) => it.node === "exit"), "acaba bé: cap exit");
+  // a detour from the level: only the weak sets since it began count (back from it, a fresh try)
+  const d = encallat();
+  d.temporada.desviacio = { nivell: 3, recurs: "op.enters", skills: R.get("op.enters").skills, nom: "", des: "2027-02-12" };
+  for (const s of R.get("op.enters").skills) d.skills[s] = { st: "mastered", hyp: null, self: null, ev: [], errs: {} };
+  v = [];
+  unDia(d, 15, resp(3), {}, dia("2027-02-15"), v);
+  assert.ok(!v.some((it) => it.node === "embranzida"), "després d'una desviació, només compten les tandes d'després");
   casos++;
 }
 // Step 3 with B3: the level below a stalled one, known only from the test, is checked; the start is corrected apart

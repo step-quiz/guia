@@ -23,14 +23,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=97";
-import { exits } from "./engine/exits.js?v=97";
-import { cursEscolarDe } from "./engine/dies.js?v=97";
-import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=97";
-import { adreca } from "./io/launch.js?v=97";
-import { diaDe } from "./io/rellotge.js?v=97";
-import { T } from "./voice/templates.ca.js?v=97";
-import { posaVars } from "./voice/narrator.js?v=97";
+import * as C from "./engine/conversation.js?v=98";
+import { exits } from "./engine/exits.js?v=98";
+import { cursEscolarDe } from "./engine/dies.js?v=98";
+import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=98";
+import { adreca } from "./io/launch.js?v=98";
+import { diaDe } from "./io/rellotge.js?v=98";
+import { T } from "./voice/templates.ca.js?v=98";
+import { posaVars } from "./voice/narrator.js?v=98";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -166,7 +166,10 @@ export function vista(model, e) {
       const compte =
         t && t.capitols && it.node === "fi"
           ? "\n" +
-            posaVars(T[model.vocab === "simple" ? "compteSimple" : "compteSerie"], { n: t.fets.length, de: t.capitols })
+            posaVars(T[model.vocab === "simple" ? "compteSimple" : "compteSerie"], { n: t.fets.length, de: t.capitols }) +
+            (cap && cap.allargada
+              ? "\n" + posaVars(T[model.vocab === "simple" ? "allargadaSimple" : "allargadaSerie"], { mes: cap.allargada })
+              : "")
           : "";
       const ara =
         cap && cap.estat === "nou" && model.avui.fi && e.ara - model.avui.fi < 60000 && e.celebrat !== model.avui.inici;

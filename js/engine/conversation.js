@@ -42,8 +42,8 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=97";
-import { entre } from "./dies.js?v=97";
+import { aplica, copia, skill } from "./model.js?v=98";
+import { entre } from "./dies.js?v=98";
 import {
   aLAtzar,
   jaSap,
@@ -80,7 +80,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=97";
+} from "./temporada.js?v=98";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -243,11 +243,15 @@ const llista = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(",
 /** Whether a node is the spaced review (pas "repas"): it comes after the day's plan, so leaving it leaves nothing. */
 // the spaced review at the end of a chapter, and the one the student chose at its start («Un repàs»)
 const PASSOS_REPAS = new Set(["repas", "repasAra", "mRepas"]);
+// steps whose set is evidence as a review's (3 of 3 ok, 2 of 3 hold, less gap; and a level ≤ the start done badly
+// corrects it): the reviews, and the step back for momentum (A4), short sets of a step the student had
+const PASSOS_CONFIRMA = new Set([...PASSOS_REPAS, "embranzida"]);
 // the topic's level test: chapter 0's (pas "prova") and the season's last (pas "final"); it stops at the first question
 // not well done, by design, so it is never a set answered at random
 const PASSOS_PROVA = new Set(["prova", "final"]);
 // the warm-up (pas "escalfa", E5) is on top of the day's plan as a review is: leaving it leaves nothing, time never stops it
-const PASSOS_DE_MES = new Set([...PASSOS_REPAS, "escalfa"]);
+// the three questions that end a weak day on a success (pas "exit", A3 of the review «L'Aran i la coherència tutorial") too
+const PASSOS_DE_MES = new Set([...PASSOS_REPAS, "escalfa", "exit"]);
 const esRepas = (D, id) => !!(id && D.nodes[id] && PASSOS_DE_MES.has(D.nodes[id].pas));
 
 /**
@@ -469,7 +473,7 @@ function acabaSessio(D, m, ctx) {
   m.sessions.push(sessio);
   m.nSessions = (m.nSessions || 0) + 1;
   if (m.temporada) {
-    const fet = tancaSessio(m, sessio, sessio.minutsActius, ctx && ctx.R);
+    const fet = tancaSessio(m, sessio, sessio.minutsActius, ctx && ctx.R, ctx && ctx.temes && ctx.temes.get(m.temporada.tema));
     // the final test done (step 5): after its chapter, the season goes to the history
     if (!(fet.temporada && fet.temporada.provaFinal)) return fet;
     const escala = ctx && ctx.temes && ctx.temes.get(fet.temporada.tema);
@@ -799,7 +803,14 @@ export function retorn(D, R, model, res, ctx) {
   const m = copia(model);
   m.pending = null;
   if (m.avui) {
-    m.avui.done.push({ resource: a.resource, ...res });
+    // `exit`: the set that ends a weak day on a success (temporada PASSOS.exit, A3): at most one a day;
+    // `embranzida`: the level a step back was for (PASSOS.embranzida, A4): once a level a season
+    m.avui.done.push({
+      resource: a.resource,
+      ...(a.exit ? { exit: true } : {}),
+      ...(a.embranzida ? { embranzida: a.embranzida } : {}),
+      ...res,
+    });
     // when in today's session it was done, in active minutes (the progress bar's highlights)
     if (ctx && ctx.R)
       m.avui.done[m.avui.done.length - 1].minut = Math.round(10 * minutsSessio(m.avui, ctx.R, ctx.pausaConversa)) / 10;
@@ -905,12 +916,12 @@ function efectesDe(hit, n, a, r, res, m) {
     // multiple-choice questions (`opcions`, E4): they confirm a level, never make it mastered nor take it away: all
     // well done "hold", anything else "learn" (temporada.recursRepas: the level stays due, operacions comes next)
     const opcions = a.opcions ? (r.score >= 1 - 1e-9 ? "hold" : "learn") : null;
-    for (const s of a.skills) ev[s] = opcions || (PASSOS_REPAS.has(n.pas) ? repas : r.score >= 0.8 ? "ok" : fluix);
+    for (const s of a.skills) ev[s] = opcions || (PASSOS_CONFIRMA.has(n.pas) ? repas : r.score >= 0.8 ? "ok" : fluix);
     e = { ...(e || {}), ev };
     // the check of a level the test only assumed (audit E2), done badly: the start goes down below it, as «baixa»
     const t = m && m.temporada;
     if (
-      PASSOS_REPAS.has(n.pas) &&
+      PASSOS_CONFIRMA.has(n.pas) &&
       !opcions &&
       repas === "gap" &&
       t &&

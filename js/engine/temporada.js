@@ -28,7 +28,7 @@
  *   planFet(sessio, R)                     → bool    today's plan done: ≥ 1 set of questions finished, not answered
  *                                                    at random (aLAtzar), and the plan not left by the student
  *   aLAtzar(preguntes, durada)             → bool    a set answered at random: quick (SEGONS_MIN), ≤ BONES_ATZAR well done
- *   tancaSessio(model, sessio, minuts, R)  → model   registra, and what it meant in model.avui.capitol:
+ *   tancaSessio(model, sessio, minuts, R, escala) → model   registra (and A6, allarga), and what it meant in model.avui.capitol:
  *                                                    { estat: "nou" | "tall" | "no", n, de } (null: nothing to say)
  *   capitolDe(temporada, day)              → { n, de } | null   the chapter of a day, for the screen (n 0: chapter 0)
  *   novetats(temporada, escala)            → [noms]  the levels gained in the season, by their plain names (`nom` in
@@ -44,7 +44,7 @@
  *   quedenTandes(model, R)                 → bool    whether today's minutes allow another set
  *   nivellPartida(temporada)               → n       the start Maryam works from: the level test's, or the one
  *                                                    corrected by «baixa» (`corregit`)
- *   fluixes(model, nivell)                 → n       sets below 80 % in a row, the latest ones, on a level
+ *   fluixes(model, nivell, desDe?)         → n       sets below 80 % in a row, the latest ones, on a level (after desDe)
  *   desviacio(model)                       → detour | null   the detour to a prerequisite under way
  *   comprovat(model, pla, desvia, day)     → model   the prerequisite was checked: a detour starts if `desvia`
  *   baixat(model, pla, baixa)              → model   the level below was checked: the start is corrected if `baixa`
@@ -67,12 +67,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=97";
-import { estat as estatDe } from "./mastery.js?v=97";
-import { entre } from "./dies.js?v=97";
+import { copia } from "./model.js?v=98";
+import { estat as estatDe } from "./mastery.js?v=98";
+import { entre } from "./dies.js?v=98";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=97";
-export { minutsSessio } from "./temps.js?v=97";
+export { cursEscolarDe } from "./dies.js?v=98";
+export { minutsSessio } from "./temps.js?v=98";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -250,12 +250,32 @@ export function registra(model, sessio, minuts, provaFeta = false, pla = false) 
 }
 
 /**
+ * A season without progress goes on (review «L'Aran i la coherència tutorial», A6, David 2026-12-19): when the next
+ * chapter would be the last one (the final test) and no step was mastered since the start (nivellPartida), the season
+ * gets ALLARGA_CAPITOLS more chapters, once, if it is younger than ALLARGA_DIES days: the final test comes when there
+ * is something to show, or after about a month at most; a season that still gains nothing ends as before (and
+ * «encallat» has told the teacher). → whether it grew (the model is changed in place: a copy).
+ */
+export const ALLARGA_CAPITOLS = 3;
+export const ALLARGA_DIES = 28;
+function allarga(m, escala, day) {
+  const t = m.temporada;
+  if (!escala || !t || !t.capitols || !t.inici || t.provaFinal || t.allargada) return false;
+  if (t.fets.length !== t.capitols - 1) return false;
+  if (nivellConegut(m, escala, nivellPartida(t)) > nivellPartida(t)) return false;
+  if (dies(t.inici, day) >= ALLARGA_DIES) return false;
+  t.capitols += ALLARGA_CAPITOLS;
+  t.allargada = ALLARGA_CAPITOLS;
+  return true;
+}
+
+/**
  * A session has just finished (model.sessions ends with it). Its chapter: the day's, if there is one already (the
  * director's cut); otherwise every session of that day together, so 10 + 10 minutes the same day make a chapter, or
  * this session's plan done (planFet; R is the resource catalog). What happened is left in model.avui.capitol, for
- * the end screen.
+ * the end screen. `escala`: the topic, for a season without progress (allarga).
  */
-export function tancaSessio(model, sessio, minuts, R) {
+export function tancaSessio(model, sessio, minuts, R, escala) {
   const t = model.temporada;
   if (!t || !t.capitols || !t.zero) return model;
   const ja = t.fets.findIndex((c) => c.day === sessio.day);
@@ -277,6 +297,11 @@ export function tancaSessio(model, sessio, minuts, R) {
         ? { estat: "nou", n: i + 1, de: t.capitols }
         : { estat: "no", n: fets.length + 1, de: t.capitols };
   if (m === model) m = copia(model);
+  // A6: the next chapter would be the last one and nothing new was mastered: more chapters
+  if (capitol.estat === "nou" && allarga(m, escala, sessio.day)) {
+    capitol.allargada = ALLARGA_CAPITOLS;
+    capitol.de = m.temporada.capitols;
+  }
   if (m.avui) m.avui.capitol = capitol;
   // the session's record keeps it too (the analyser's detailed CSV, step 6)
   const s = m.sessions[m.sessions.length - 1];
@@ -388,6 +413,8 @@ export const quedenTandes = (model) => resten(model) > 0;
  */
 export const TANDES_FLUIXES = 3;
 export const DIES_DESVIACIO = 3;
+/** Two days with «Ho deixem per avui» on a level (two weak sets each): one step back, «embranzida» (A4). */
+export const TANDES_EMBRANZIDA = 4;
 
 /** The last evidence on a skill ("ok" | "hold" | "learn" | "gap"), or null. */
 const darrera = (model, s) => {
@@ -413,12 +440,15 @@ const darrera = (model, s) => {
  *              season (temporada.baixats); before comprova
  *   comprova   a set of the level's prerequisite (`prerequisit` in temes.json), when the level stalls: its last
  *              TANDES_FLUIXES sets went below 80 %; once a level a season (temporada.comprovats)
+ *   embranzida one step back for momentum: TANDES_EMBRANZIDA weak sets in a row on the level, a short set of the
+ *              level below; once a level a season (a done entry marks it, `embranzida: n`); after comprova (A4)
+ *   exit       3 questions of a mastered step when the day's last set went badly, before the close (A3 + E2)
  *   repas      the spaced review of a mastered level that is due (repasPendent), at the END of the chapter, after the
  *              day's plan, at most one a session; neither the day's sets nor the minutes chosen limit it (David:
  *              «sempre que toqui»): it is 3 equations, not one of the day's sets
  * Sets of questions are limited by the minutes chosen today: one per 15 minutes. A plan of comprova or desvia
  * carries `nom`: the prerequisite's words for the student ({prerequisit}). The order of the steps at the start of a
- * chapter is the dialog's: final → desvia → baixa → comprova → resolucio (content/dialogs/capitol.json).
+ * chapter is the dialog's: final → desvia → baixa → comprova → embranzida → resolucio (content/dialogs/capitol.json).
  */
 // What each step of the chapters' plan offers (a table, one function per step). Each gets
 // { model, t, escala, n, nivell, tanda, pla } and gives a plan, or null (nothing to offer at this step).
@@ -465,9 +495,12 @@ const PASSOS = {
   },
   practica: ({ n, nivell, tanda, pla }) =>
     nivell && nivell.practica && tanda() ? pla(nivell.practica, n, nivell.skills) : null,
-  seguent: ({ t, escala, n, tanda, pla }) => {
+  seguent: ({ model, t, escala, n, tanda, pla, R }) => {
     const l2 = escala.nivells.find((l) => l.n === n + 1);
     if (!l2 || enPausa(t, escala, l2.n)) return null; // not the level that waits for a yes
+    // a student whose last SESSIONS_FLUIXES sessions had no good set: the day of the first «Molt bé!» ends on it, not
+    // on a step not worked yet (review «L'Aran i la coherència tutorial», A3, David 2026-12-19)
+    if (encallat(model.sessions, R, escala.prova, SESSIONS_FLUIXES)) return null;
     return l2.practica && tanda() ? pla(l2.practica, n + 1, l2.skills) : null;
   },
   // the skill that goes with the ladder (`acompanya`): first when it is the student's priority,
@@ -535,6 +568,22 @@ const PASSOS = {
     const p = pla(nivell.prerequisit, n, r.skills);
     return p && { ...p, nom: (escala.prerequisits || {})[nivell.prerequisit] || "" };
   },
+  // two days with «Ho deixem per avui» on the level (TANDES_EMBRANZIDA weak sets in a row): one step back, a short
+  // set of the level below (its `repas`, 3 questions, else its practice) «per agafar embranzida», once a level a
+  // season (review «L'Aran i la coherència tutorial», A4, David 2026-12-19). Not during a detour, not when «baixa»
+  // already went to that level this season; after a detour from this level, only the sets since it began count. Its
+  // evidence is a review's (conversation: 3 of 3 ok, 2 of 3 hold, less gap: the step below is the level of the day)
+  embranzida: ({ model, t, n, nivell, escala, tanda, pla }) => {
+    const sota = escala.nivells.find((l) => l.n === n - 1);
+    if (!nivell || !sota || sota.n < 1 || !tanda() || desviacio(model) || (t.baixats || []).includes(sota.n)) return null;
+    const recurs = sota.repas || sota.practica;
+    if (!recurs) return null;
+    const d = t.desviacio && t.desviacio.nivell === n ? t.desviacio.des : "";
+    if (fluixes(model, nivell, d) < TANDES_EMBRANZIDA) return null;
+    const fets = [...(model.sessions || []).filter((s) => s.temporada === t.n), model.avui || {}];
+    if (fets.some((s) => (s.done || []).some((x) => x.embranzida === n))) return null;
+    return { ...pla(recurs, sota.n, sota.skills), embranzida: n };
+  },
   // a calc worksheet of a level mastered (`calc` in temes.json; percentatges, David's decision): the lowest one not
   // done yet, so that they come in the steps' order, at most one a session. calc returns nothing: Maryam asks whether it was done, and after
   // «Encara no» it is offered once more (CALC_VEGADES), then dropped. Not a set: it needs no `tanda`.
@@ -547,6 +596,23 @@ const PASSOS = {
     );
     return ls.length ? pla(ls[0].calc, ls[0].n, []) : null;
   },
+  // the day's last set went badly: three questions of a step already mastered, before «Com t'ha anat?», so the
+  // session ends on something the student can do (review «L'Aran i la coherència tutorial», A3 and E2). The highest
+  // mastered step below the level of the day with a review set (`repas`, 3 questions); no skills: it ends the day, it
+  // measures nothing (a weak one must not take a mastered step away). Not after a good set, not twice a day.
+  exit: ({ model, escala, n, pla, R }) => {
+    const done = (model.avui && model.avui.done) || [];
+    const ambNota = done.filter((d) => Array.isArray(d.preguntes) && d.preguntes.length && !d.atzar);
+    const darrera = ambNota[ambNota.length - 1];
+    if (!darrera || darrera.resource === escala.prova) return null;
+    if (darrera.preguntes.filter((p) => p.bona).length / darrera.preguntes.length >= 0.8 - 1e-9) return null;
+    if (done.some((d) => d.exit)) return null;
+    const mestre = (l) => l.skills.length && l.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered");
+    const avui = new Set(done.map((d) => d.resource));
+    const ls = escala.nivells.filter((l) => l.n >= 1 && l.n < n && l.repas && R.get(l.repas) && mestre(l));
+    const l = ls.reverse().find((x) => !avui.has(x.repas)) || ls[0];
+    return l ? { ...pla(l.repas, l.n, []), exit: true } : null;
+  },
   desvia: ({ model, tanda, pla }) => {
     const d = desviacio(model);
     const p = d && tanda() ? pla(d.recurs, d.nivell, d.skills) : null;
@@ -555,9 +621,9 @@ const PASSOS = {
 };
 
 /**
- * A topic with `repeteixDarrer` (temes.json; percentatges, David's decision): the season's first chapter starts by
- * practising the level the test placed (nivellPartida), not the one above it, so the student begins with a success.
- * Only in chapter 1, and only while that level was not practised on an earlier day of the season; then the usual rule
+ * A topic with `repeteixDarrer` (temes.json; every topic since version 98, review «L'Aran i la coherència tutorial» A1;
+ * Percentatges' alone before): the season's first chapter starts by practising the level the test placed
+ * (nivellPartida), not the one above it, so the student begins with a success. Only in chapter 1, and only while that level was not practised on an earlier day of the season; then the usual rule
  * (the level above every mastered one). → the level to repeat, or 0.
  */
 export function repetit(model, escala, n0) {
@@ -647,14 +713,14 @@ export function planifica(model, pas, escala, R) {
 }
 
 /** How many sets in a row, the latest ones, went below 80 % on a level (gap evidence at the end of each skill's). */
-export function fluixes(model, nivell) {
+export function fluixes(model, nivell, desDe = "") {
   // a level with no skills has no sets to count (Math.min() of nothing would be Infinity: «stalled» at once)
   if (!(nivell.skills || []).length) return 0;
   return Math.min(
     ...nivell.skills.map((s) => {
       const ev = (model.skills[s] && model.skills[s].ev) || [];
       let k = 0;
-      for (let i = ev.length - 1; i >= 0 && ev[i].r === "gap"; i--) k++;
+      for (let i = ev.length - 1; i >= 0 && ev[i].r === "gap" && (!desDe || ev[i].day > desDe); i--) k++;
       return k;
     })
   );
@@ -1090,7 +1156,9 @@ export function jaSap(model, escala) {
  * show it to their teacher.
  */
 export const SESSIONS_ENCALLAT = 4;
-export function encallat(sessions, R, prova) {
+/** The last sessions without a good set that keep «el pas següent» away (A3, review «L'Aran i la coherència tutorial»). */
+export const SESSIONS_FLUIXES = 2;
+export function encallat(sessions, R, prova, quantes = SESSIONS_ENCALLAT) {
   const tanda = (d) => {
     const r = R && R.get && R.get(d.resource);
     return (
@@ -1098,9 +1166,9 @@ export function encallat(sessions, R, prova) {
     );
   };
   const amb = (sessions || []).filter((s) => !s.resum && (s.done || []).some(tanda));
-  if (amb.length < SESSIONS_ENCALLAT) return false;
+  if (amb.length < quantes) return false;
   return amb
-    .slice(-SESSIONS_ENCALLAT)
+    .slice(-quantes)
     .every(
       (s) =>
         !(s.done || []).some((d) => tanda(d) && d.preguntes.filter((p) => p.bona).length / d.preguntes.length >= 0.8)

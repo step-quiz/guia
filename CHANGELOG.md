@@ -3,6 +3,44 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 98 (2026-12-19) — the review «L'Aran i la coherència tutorial», block 1: the weak student's path
+
+David's answers in https://claude.ai/artifact/GDe98Sai8YCseGrmdGCjAF (slug `7b3ce4c0-c12b-40de-bfdd-c2e04cbdaea8`):
+all «Sí, fes-ho» but B3. Block 1 is guia's engine only (no sibling change):
+
+- **A1, start with a success:** `repeteixDarrer: true` on every topic of `content/temes.json` (it was Percentatges'):
+  chapter 1 repeats the level the test passed. No effect when the test passed nothing (p = 0).
+- **A3 + E2, end with a success:** new pas `exit` (`temporada.PASSOS.exit`) and nodes `exit`, `exitBe`, `exitMal` in
+  `content/dialogs/capitol.json`, after the spaced review (`repas.buit` and `repasMal` → `exit` → `tancament`): when
+  the day's last set is below 80 %, 3 questions of the highest mastered level below the day's (its `repas`), never
+  stopped by the time (`PASSOS_DE_MES`); `avui.done` marks it `exit: true`.
+- **A3, no «el pas següent» for a student without a success:** `seguent` gives nothing while the last
+  `SESSIONS_FLUIXES` = 2 sessions of the season had no set well done (`encallat(…, quantes)`).
+- **A4, one step back for momentum:** new pas `embranzida` (`temporada.PASSOS.embranzida`) and nodes `embranzida`,
+  `embranzidaBe`, `embranzidaMal` after `comprova` (`comprova.buit` → `embranzida` → `triaDia`): a level with
+  `TANDES_EMBRANZIDA` = 4 weak sets in a row (two days of «Ho deixem per avui»; after a detour from it, only the sets
+  since it began: `fluixes(…, desDe)`) starts with the level below's `repas` (3 questions), else its practice; once a
+  level a season (done entry `embranzida: n`). Its evidence is a review's (`conversation.PASSOS_CONFIRMA`), so a weak
+  one makes the level below the level of the day at once.
+- **A6, a season with no step gained goes on:** `temporada.allarga` (from `tancaSessio`, which now takes the topic):
+  one chapter before the final test and nothing gained, +`ALLARGA_CAPITOLS` = 3 chapters, once, if the season is
+  younger than `ALLARGA_DIES` = 28 days; the end screen adds `allargadaSerie`/`allargadaSimple`
+  (`js/voice/templates.ca.js`, `js/vistes.js`).
+- **Measured** (`tools/aran tracajson`, seeds 1–40 per persona, v97 → v98; the personas' numbers are invented, so
+  structural only): Aran-4, sessions ending on a weak set 71 % → 44 %, sessions with no set well done 52 % → 24 %,
+  longest run of them 5.9 → 2.7 (worst 16 → 5), «Ho deixem per avui» 21.6 → 19.9 a term, 23 exits (2.4 weak) and 2.6
+  steps back a term; Aran-3, sessions ending weak 13 % → 6 %.
+- **Texts:** David's sentence review (https://claude.ai/artifact/AWDRFJ6V3z8DEMz8aYDH51, 2026-12-19): 7 of the 8
+  new sentences rewritten by him, applied verbatim (`exit`, `exitMal`, `embranzida`, `embranzidaBe`, `embranzidaMal`,
+  `allargadaSerie`, `allargadaSimple`; `exitBe` approved as it was).
+- **Fixed on the way:** `allarga` compares the levels known from the start (`nivellConegut(…, nivellPartida)`), not
+  from level 1.
+- Tests: `primer-dia.mjs` (chapter 1 repeats level 3; «Mira com es resol» checked without the repetition),
+  `capitols.mjs` (the equations without `repeteixDarrer`, so each scenario starts where it says; a stalled level after
+  its check goes one step back; a new case for `embranzida` and `exit`), `vistes.mjs`, `engine.js` (the plan's check in
+  chapter 2), `dialogs.js` (`exit`, `embranzida`), `percentatges.mjs` (the equations repeat too), `temporada.mjs`
+  (`fluixes` after a day; a season grows once).
+
 ## Version 97 (2026-12-19) — the review «Coherència de tots els temes»
 
 David's answers in https://claude.ai/artifact/7sSWBxsg7bQXqZEdF9yVao (slug `37a1bcc6-5c19-4b0d-93d2-24c757cf0118`):

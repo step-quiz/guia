@@ -83,7 +83,7 @@ check("una tanda oberta: «Com t'ha anat?» només al cap de ESPERA_ANAT", () =>
   c = C.inicia(DS.capitol, c, ctx);
   c = C.tria(DS.capitol, c, 0, ctx);
   c = C.tria(DS.capitol, c, 0, ctx);
-  c = C.retorn(DS.capitol, R, C.obre(DS.capitol, R, c, "ABCD2345"), { answer: "fet" }, ctx); // «Mira com es resol»
+  // chapter 1 repeats level 1, which the test passed (repeteixDarrer, version 98): its set comes first, no «Mira com es resol»
   const o = C.obre(DS.capitol, R, c, "ABCD2345");
   o.pending.obert = 1000;
   const aviat = V.vista(o, e({ ara: 1000 + V.ESPERA_ANAT - 1 }));

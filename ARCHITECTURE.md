@@ -286,7 +286,7 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
                                             // nothing to offer; buitTandes: where to go when only today's sets are
                                             // used up (P5), instead of buit; pas ∈ prova (chapter 0's level test),
                                             // resolucio, reveure, practica, seguent, consolida, final, desvia, baixa,
-                                            // comprova, repas, repasAra, calc; araNo?: where «Ara no» goes instead of
+                                            // comprova, embranzida, repas, repasAra, calc, exit; araNo?: where «Ara no» goes instead of
                                             // defaults.decline; sensAraNo: no «Ara no» at all
 // a choose node may carry `cal` ("tria") and `sino`: it is shown only when the condition holds, else the talk goes on
 // at `sino`; `temes: { to }` in place of options: one answer per topic of content/temes.json (§4.1); `saltaSiUna`:
@@ -424,11 +424,17 @@ David's metaphor of a streaming series is the structure of the whole product:
   is erased: a new season restarts the *conversation* («gairebé de zero»: the topic chosen again), not what Maryam
   knows (A2). Who teaches the student is asked on the first day and at a new school year (§4 «Not asked any more»).
 - **A season** (`model.temporada`) = one topic of `content/temes.json`, of 6, 9 or 12 chapters (the pilot: 6, no choice,
-  version 90). One at a time;
+  version 90); a season with no step gained grows once by `ALLARGA_CAPITOLS` = 3 (A6, version 98, below). One at a time;
   starting it again closes it as `no-acabada` (A3), «Canviar de tema» as `canvi-tema`. It opens with **chapter 0** (the
   level test, «el capítol promo»; not one of the 6/9/12, A7). It has 6 chapters (S1); the student may change it to 9
   or 12 in the menu (§12), never asked (`recomana`, 1–2 levels missing → 6, 3–4 → 9, ≥ 5 → 12, only words
-  `{capitols}`). Its last chapter ends with the same level test (B2). ≥ 14 days without
+  `{capitols}`). Its last chapter ends with the same level test (B2). **A season with no step gained goes on** (A6,
+  version 98, `temporada.allarga`, called by `tancaSessio`): when a new chapter leaves one chapter to go (the next
+  would be the final test) and no level was mastered above the start (`nivellConegut ≤ nivellPartida`), the season
+  gets `ALLARGA_CAPITOLS` = 3 more chapters, **once** (`temporada.allargada`), and only while it is younger than
+  `ALLARGA_DIES` = 28 days: the final test comes when there is something to show, or after about a month. The
+  chapter's end screen says so under its count (`avui.capitol.allargada`, templates `allargadaSerie`/`allargadaSimple`:
+  «Hem afegit 3 episodis a aquesta temporada: seguim amb aquest pas, que ja ho tenim.»). ≥ 14 days without
   a chapter: Maryam asks whether to go on or start another (A6); a new school year closes it (`curs-nou`).
 - **A chapter** = a day's session with ≥ 15 active minutes (`temps.js` with the pause scale) and ≥ 1 activity
   finished (A4: David asked for 15), **or today's plan done** (David's decision:
@@ -525,7 +531,10 @@ optional but `provaEscala`.
   vectors' rule, §7.5).
 - `repeteixDarrer: true`: chapter 1 works on the level the test placed (`nivellPartida`) rather than the one above it
   (`temporada.repetit`): its set, then «el pas següent», with no «Mira com es resol» of the repeated level; only on
-  chapter 1 and while that level's set was not done on an earlier day of the season.
+  chapter 1 and while that level's set was not done on an earlier day of the season. **Every topic has it since
+  version 98** (review «L'Aran i la coherència tutorial» A1, https://claude.ai/artifact/GDe98Sai8YCseGrmdGCjAF: a
+  season starts with a success); it was Percentatges' alone. No effect when the test passed no level (p = 0): such a
+  student's first success is meant to come from the guided set (B1, a later block).
 - `centesimes: { codi, minim, recurs }`: a set of the level (pla steps `practica`, `seguent`, `baixa`, `comprova`)
   whose return carries `codi` (`PCT_CENTESIMES`: operacions' `SENSE_100`, `DECIMAL_5`, `PER_100`, `COMA`) at least
   `minim` times starts the detour at once (`temporada.centesimes`, from `conversation.retorn`) to the level's own
@@ -610,7 +619,10 @@ unless that worked example was already seen this season, **even if «el pas seg�
 version 95: the rule was «no evidence yet», and 79 % of the new steps of simulated Percentatges seasons were practised
 without ever seeing theirs); then a set of the level; well done (80 %) → a set of the next level; badly → «Mira com es
 resol» again and a second set; badly again → the next session (P4). A further set depends on the minutes left
-(`temporada.quedenTandes`). **A quiet day** (S2, `temporada.diaTranquil`): when the student's latest «Com t'ha anat?»
+(`temporada.quedenTandes`). **No «el pas següent» after two weak sessions** (A3, version 98): while the student's
+last `SESSIONS_FLUIXES` = 2 sessions of the season had no set well done (`temporada.encallat` with that count;
+`SESSIONS_ENCALLAT` = 4 stays the teacher's alarm), `seguent` gives nothing: the day of the first «Molt bé!» ends on
+it, not on a set of a step not worked yet. **A quiet day** (S2, `temporada.diaTranquil`): when the student's latest «Com t'ha anat?»
 was «Ho he trobat massa difícil», at most `DIES_TRANQUIL` = 14 days ago, the session keeps to the level of the day and
 the review at the end: no `seguent`, `consolida`, `calc` nor `escalfa`. A level's `resolucio` is one worked example or
 a list of them (`temporada.pissarres`; Potències' step 1, the three properties): the first one not seen yet, one a
@@ -626,9 +638,9 @@ and the next session starts the new one at chapter 0 (`primer-dia`, `startSeason
 chapters (P9: no).
 
 **The rest of the pedagogy track** (`docs/arxiu/PEDAGOGY-TRACK.md` steps 2–5, with David's decisions of the review
-«Mates-PRO · Agents A i B»). The order of the steps at the start of a chapter is `final` → `desvia` → `baixa` → `comprova` → `veure`, and every
+«Mates-PRO · Agents A i B»). The order of the steps at the start of a chapter is `final` → `desvia` → `baixa` → `comprova` → `embranzida` (v98) → `veure`, and every
 end of the day's plan (`practica`'s `buitTandes`, `practica2`, `deixem`, `desvia2`, and `defaults.noTime`) goes to the
-spaced review `repas` before the close `tancament`.
+spaced review `repas`, then the exit `exit` (version 98), before the close `tancament`.
 
 *Down to the prerequisites* (step 2). The sets of the equations at step-quiz.net only tag `EQ_TRANSPOSICIO_SIGNE` and
 `EQ_SIGNE_COEFICIENT` (`content/errors.json`), never an integer error, so no error code can say that the trouble is
@@ -659,6 +671,16 @@ CSV's «Nivell corregit») and **the gain is measured from the corrected start**
 test until v75, which gave −300 % to a student placed too high: test 6, corrected 0, final 3 of 7). The history keeps `corregit` too. It may go down again,
 one level each time.
 
+*One step back for momentum* (A4, version 98, pas `embranzida`, after `comprova`: `comprova.buit` → `embranzida` →
+`triaDia`). A level with `TANDES_EMBRANZIDA` = 4 weak sets in a row (two days of «Ho deixem per avui»; after a detour
+from it, only the sets since the detour began: `fluixes(model, nivell, desDe)`) starts the chapter with a short set
+of the level below: its `repas` (3 questions), else its practice; once a level a season (the done entry carries
+`embranzida: n`), never during a detour nor when «baixa» went to that level this season. Node `embranzida` («Fem un
+pas enrere per poder avançar més.»): ≥ 2 of 3 → `embranzidaBe` («Això ja et surt bé. Tornem al pas actual.»), else `embranzidaMal` («Aquest pas ha quedat oblidat: avui el practicarem.»).
+Its evidence is a review's (`conversation.PASSOS_CONFIRMA`: 3 of 3 ok, 2 of 3 hold, less gap), so a weak one takes
+the level below's mastery away and it is the level of the day at once (with its «Mira com es resol» if not seen this
+season); a level ≤ the start done badly corrects the start as «baixa» does.
+
 *The spaced review at the end of the chapter* (step 4 with B1, B2, C3, C4, I5; §5.2 has the rule). Pas `repas`
 (`planifica`: `repasPendent`, at most one a session) stands after the day's plan, so the session ends with something
 the student already knows (I5: «Acabem amb un repàs ràpid d'una cosa que ja domines, perquè no se t'oblidi.»), and
@@ -669,6 +691,16 @@ counts, and the review stays due (B1). Outcomes:
 `repasBe` (3 of 3: «Encara te'n recordes. Molt bé!»), `repasMig` (2 of 3: «Gairebé tot bé. D'aquí a uns dies ho
 repassarem una altra vegada.»), `repasMal` (≤ 1: «Això s'ha refredat una mica. La propera sessió hi tornarem.»): the
 level is no longer mastered and is the level of the day from the next session.
+
+*Ending on a success* (A3 + E2, version 98). After the review (`repas`'s `buit`, and `repasMal`), pas `exit`
+(`PASSOS.exit`): when the day's last set with questions (not at random, not the level test) is below 80 % and no exit
+was done today, 3 questions of a step the student masters: the `repas` of the highest mastered level below the day's
+(one not done today if there is one), marked `exit` in `avui.done`. Node `exit` («Abans d'acabar, les últimes activitats.»; ≥ 2 of 3 → `exitBe` «Això ja ho tens. Fins a la propera!», else `exitMal` «Avui ha estat un dia on no t'han sortit bé les coses, però a la propera sessió hi tornarem amb calma. Ànims!») → `tancament`. Like the review, the time chosen does
+not stop it (`PASSOS_DE_MES`). The exit set has no skills: it measures nothing, so a weak one takes nothing away.
+Nothing below the day's level is mastered (level 1, or a test that passed nothing): no exit. Measured with
+`tools/aran` (40 seeds each, v97 → v98; invented numbers, structural only): Aran-4's sessions ending on a weak set
+71 % → 44 %, sessions with no set well done 52 % → 24 %, longest run of them 5.9 → 2.7 (worst 16 → 5); Aran-3 13 % →
+6 %.
 
 *Sets answered at random* (step 5). In a chapter's set (pla node, not the final test) `conversation.ajuntaPreguntes`
 checks `aLAtzar`: such a set is marked `atzar` in `avui.done`, records no evidence, is not one of the day's sets

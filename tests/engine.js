@@ -151,6 +151,9 @@ module.exports = (async () => {
     const m0 = ambTemporada(T); // nivell inicial 2: toca el 3 (la x als dos costats)
     // the algebraic language already mastered: since version 52 it would take the day's last set (D2, tests/capitols.mjs)
     m0.skills = { ...m0.skills, "alg.traduir": { st: "mastered", hyp: null, self: null, ev: [], errs: {} } };
+    // chapter 2: chapter 1 repeats the level the test passed (repeteixDarrer on every topic since version 98, A1),
+    // checked in tests/capitols.mjs
+    m0.temporada.fets = [{ day: "2026-12-10", minuts: 20, talls: 0 }];
     const dia = { ...T, day: "2026-12-11" };
     const comenca = (m, minuts) => C.tria(DC, C.tria(DC, C.inicia(DC, m, dia), 0, dia), [15, 30, 45].indexOf(minuts), dia);
     let m = comenca(m0, 30);

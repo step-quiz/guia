@@ -68,6 +68,9 @@ export const T = {
   // the end of a session (David's decision): how many of the season's sessions are done, today's included
   compteSerie: "Portes fets {n} de {de} episodis.",
   compteSimple: "Portes fetes {n} de {de} sessions.",
+  // a season without a new step goes on (temporada.allarga, A6 of the review «L'Aran i la coherència tutorial»)
+  allargadaSerie: "Hem afegit {mes} episodis a aquesta temporada: seguim amb aquest pas, que ja ho tenim.",
+  allargadaSimple: "Hem afegit {mes} sessions a aquest tema: seguim amb aquest pas, que ets a punt de dominar-lo.",
   // the end-of-episode card of the end screen (review UX/UI v81, E5; to David's sentence review)
   fiEpisodi: "Episodi {n} completat",
   // what Maryam says first when the student comes back from an activity (js/voice/acusament.js; David's review

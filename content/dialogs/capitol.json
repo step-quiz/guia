@@ -340,7 +340,7 @@
       "type": "pla",
       "pas": "comprova",
       "text": "Abans de continuar amb {elTema}, mirem una cosa que fan servir a cada pas: {prerequisit}.",
-      "buit": "triaDia",
+      "buit": "embranzida",
       "results": [
         {
           "when": {
@@ -392,6 +392,54 @@
         {
           "text": "D'acord",
           "to": "desvia2"
+        }
+      ]
+    },
+    "embranzida": {
+      "type": "pla",
+      "pas": "embranzida",
+      "text": "Fem un pas enrere per poder avançar més.",
+      "buit": "triaDia",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.66
+            }
+          },
+          "to": "embranzidaBe",
+          "sim": "2 de 3 o més"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "embranzidaMal",
+          "sim": "Menys de 2 de 3"
+        }
+      ]
+    },
+    "embranzidaBe": {
+      "type": "say",
+      "valora": true,
+      "text": "Això ja et surt bé. Tornem al pas actual.",
+      "options": [
+        {
+          "text": "Som-hi",
+          "to": "triaDia"
+        }
+      ]
+    },
+    "embranzidaMal": {
+      "type": "say",
+      "valora": true,
+      "text": "Aquest pas ha quedat oblidat: avui el practicarem.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "triaDia"
         }
       ]
     },
@@ -893,7 +941,7 @@
       "valora": false,
       "pas": "repas",
       "text": "Acabem amb un repàs ràpid d'una cosa que ja domines, perquè no se t'oblidi.",
-      "buit": "tancament",
+      "buit": "exit",
       "results": [
         {
           "when": {
@@ -951,6 +999,55 @@
       "type": "say",
       "valora": true,
       "text": "Això s'ha refredat una mica. La propera sessió hi tornarem.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "exit"
+        }
+      ]
+    },
+    "exit": {
+      "type": "pla",
+      "valora": false,
+      "pas": "exit",
+      "text": "Abans d'acabar, les últimes activitats.",
+      "buit": "tancament",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.66
+            }
+          },
+          "to": "exitBe",
+          "sim": "2 de 3 o més"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "exitMal",
+          "sim": "Menys de 2 de 3"
+        }
+      ]
+    },
+    "exitBe": {
+      "type": "say",
+      "valora": true,
+      "text": "Això ja ho tens. Fins a la propera!",
+      "options": [
+        {
+          "text": "Gràcies!",
+          "to": "tancament"
+        }
+      ]
+    },
+    "exitMal": {
+      "type": "say",
+      "valora": true,
+      "text": "Avui ha estat un dia on no t'han sortit bé les coses, però a la propera sessió hi tornarem amb calma. Ànims!",
       "options": [
         {
           "text": "D'acord",

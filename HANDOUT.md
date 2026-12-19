@@ -6,8 +6,16 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 96 (2026-12-18)
+## 0. State — page version 98 (2026-12-19)
 
+- **Version 98 (2026-12-19):** block 1 of the review «L'Aran i la coherència tutorial» (artifact
+  https://claude.ai/artifact/GDe98Sai8YCseGrmdGCjAF, slug `7b3ce4c0-c12b-40de-bfdd-c2e04cbdaea8`, db
+  `respostes/<id>` David, `replica/<id>` Claude; CHANGELOG v98): the weak student's path. Every topic starts its
+  season with a success (`repeteixDarrer`, A1); a session whose last set is weak ends with 3 questions of a mastered
+  step (`exit`, A3 + E2); no «el pas següent» after two sessions without a set well done (A3); two days of «Ho deixem
+  per avui» on a step → one step back «per agafar embranzida» (pas `embranzida`, A4); a season with no step gained
+  grows once by 3 chapters (`allarga`, A6). Measured with `tools/aran` (Aran-4, 40 seeds): sessions ending weak 71 % →
+  44 %, sessions with no set well done 52 % → 24 %.
 - **Version 97 (2026-12-19):** the review «Coherència de tots els temes» applied (CHANGELOG v97): Maryam's words in
   every board («costat», «MCD»), a 7-step equations ladder, chosen problems in repas (`&ids=`), Pythagoras' roots,
   Potències' order. Delivered as three ZIPs: OPERACIONS, REPAS, GUIA.
@@ -49,7 +57,7 @@ is ground truth: where a document disagrees with it, fix the document.
 
 | Topic (`id`) | Levels | Notes | Decisions |
 |---|---|---|---|
-| Equacions (`equacions`) | 1–6 | `acompanya`: algebraic language | ARCHITECTURE §4.1, CHANGELOG |
+| Equacions (`equacions`) | 1–7 | `acompanya`: algebraic language | ARCHITECTURE §4.1, CHANGELOG |
 | Percentatges (`percentatges`) | 1–7 | | `docs/percentatges/` |
 | Sistemes d'equacions (`sistemes`) | 1–3 | offered from Equacions level 4 (`requereix`) | `docs/temes/TOPIC-SISTEMES.md` |
 | Sumar i restar fraccions (`fraccions-suma`) | 1–3 | | `docs/temes/TOPIC-FRACCIONS.md` |
@@ -62,6 +70,21 @@ is ground truth: where a document disagrees with it, fix the document.
 00. **Block 2 of the review «Coherència»**: delivered (version 96). Open: David's review of the two sentences added
    to the sentence-review artifact (group E: operacions `js/percentatges/strings.js` `enunciat.decimalLectura`,
    `enunciat.fraccioLectura`); on «Revisa artifact», apply them verbatim.
+000. **Version 98 delivered (2026-12-19)** as `GUIA-v98.zip` (cumulative from `origin/main` = v97 + simulator):
+   block 1 of the review below, with David's sentence review applied. Next: block 2 (below). The operacions README
+   note for A5 goes with block 3's ZIP.
+001. **Review «L'Aran i la coherència tutorial»** (§0 v98 for the link; David's answers 2026-12-19: all «Sí, fes-ho»
+   but B3 «No»). Blocks, each shown to David before its ZIP: **1** (v98, done) A1, A3, A4, A6, E2's filling minutes;
+   **2** guia's messages and teacher: A2 (feedback against the previous set of the same step, and tomorrow's
+   greeting), E1 (the teacher's notice after two days of «Ho deixem per avui» on a step: the step, the most repeated
+   error, one real answer), E2's weekly active minutes in the analyser against the 35-minute line; **3** operacions,
+   Percentatges first, step by step, human in the loop (David): B1 a guided set (faded worked example) that David
+   tries alone with `guia=1` before Maryam uses it; then A5, one hint per step. **A5 note (David): «Aquest no el sé»
+   stays in Percentatges only, for now**; **4** operacions: B2 «La idea» cards on the boards (no new repository; texts
+   to David's sentence review first, Percentatges first), D1 mixed review (`&nivells=…`); **5** errades
+   (errades.step-quiz.net, repository not in this session yet: ask David) C1–C3, flash lessons «1 de 3 té un error»,
+   Equacions and Percentatges first. Known limit of A1/A3: a student whose test passed nothing (p = 0) has no step
+   to repeat nor a mastered one to end on: B1 is meant for them.
 01. **Review «Maryam · Coherència de tots els temes»**: done in version 97. Open for a later block: equations with
    several denominators (a new operacions level, board and tests, then a guia step; David, 2026-12-19).
 1. **Open with David** (details and links: `docs/REVISIO-PROPOSTES.md`, «Pending»): E9, which repas questions go to

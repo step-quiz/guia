@@ -53,6 +53,11 @@ Only sibling changes behind `?guia=` are made without asking (CLAUDE.md); a chan
 everyone, or a repas item, is a question to David. The outcome is recorded in the topic's `TOPIC-*.md` like any other
 decision.
 
+**The weak student's path** (review «L'Aran i la coherència tutorial», version 98): every topic has
+`repeteixDarrer: true` (the season starts by repeating the step the test passed: `tests/temes.js` checks it) and a
+`repas` on every level but the last (the step back «per agafar embranzida» and the day's exit use them). A new topic
+keeps both.
+
 ## The topics
 
 | Topic (`id`) | Record |

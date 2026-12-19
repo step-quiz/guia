@@ -145,11 +145,11 @@ check("repeteixDarrer: el primer capítol repeteix el pas de la prova, sense «M
   const v4 = [];
   unDia(temporada("percentatges", 0), 15, respon(), dia("2027-01-12"), v4);
   assert.equal(primer(v4).resource, "op.resolucio.pct1", "a 0: el pas 1 comença amb «Mira com es resol»");
-  // the equations do not repeat
+  // every topic repeats since version 98 (review «L'Aran i la coherència tutorial», A1): the equations too
   const v5 = [];
   unDia(temporada("equacions", 2), 15, respon(), dia("2027-01-12"), v5);
-  assert.ok(!acts(v5).includes(eq.nivells[2].practica) || acts(v5)[0] !== eq.nivells[2].practica, "equacions: com abans");
-  assert.equal(T.repetit(temporada("equacions", 2), eq, 3), 0);
+  assert.equal(acts(v5)[0], eq.nivells[2].practica, "equacions: el pas 2, que la prova ha donat per bo");
+  assert.equal(T.repetit(temporada("equacions", 2), eq, 3), 2);
   assert.equal(T.repetit(temporada("percentatges", 2), pct, 3), 2);
 });
 
