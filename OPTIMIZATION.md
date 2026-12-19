@@ -4,7 +4,7 @@ Cold-start briefing for a Claude with no memory of the review that produced it. 
 review artifact and approved by David** (answers recorded in §1). Nothing here is speculative: each task says what to
 change, where, in what order, and how to prove nothing else changed.
 
-**Plan revision: R2 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
+**Plan revision: R4 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
 marked done (§1b). The figures in §2 and §5 describe the repo **as it was at R0**; once a task is done, its section is
 history and the code is ground truth.
 
@@ -61,8 +61,8 @@ editing, and re-measure before trusting a number.
 | ID | Status | Page version | ZIP | Date | Notes (sub-steps, deviations, what to know next) |
 |----|--------|--------------|-----|------|-------------------------------------------------|
 | Q3 | DONE | 101 (no bump) | `GUIA-Q3-v101.zip` | 2026-12-19 | `tests/run-all.js` now has a `TESTS` list (10 `.js` + 20 `.mjs`, same order and labels as before) and one loop. **No `VERSIO` bump and no `CHANGELOG` entry**: nothing served changed (`tests/` is not served; `tests/versions.js` stayed green) and `CHANGELOG.md` is one entry per page version. Entries are `{ file, label }`; **`slow` is not there yet — Q1 adds it** (a field nothing reads would mislead). `.js` entries have no label (a CommonJS failure is an uncaught exception, as before). Facts for Q1/later proofs: sequential run on the claude.ai sandbox with `CAPITOLS_RAPID=1` = **78 s**, 31 stdout lines, rc 0, before and after; `tests/codiric.mjs` prints «37 KB» or «38 KB» at random (`Math.random`) and the `.mjs` lines come out in varying order, so diff stdout **sorted and ignoring that figure**. |
-| Q1 | IN PROGRESS | 101 (no bump) | `GUIA-Q1-v101.zip` | 2026-12-19 | **Code and docs shipped; David's two workflow edits (§8.1 upload gate → `npm run test:full`, §8.2 nightly file) are pending — mark `DONE` once he confirms them.** `npm test` = fast tier (28 of 30 tests, **7 s** measured), `npm run test:full` = `node tests/run-all.js --full` (30 tests, 77 s with `CAPITOLS_RAPID=1`). Both print which tier ran (`▶` at the start, `✓` on exit, only if all passed). Decisions (David, 2026-12-19): **Q1-a** keep `CAPITOLS_RAPID=1` in the upload gate; **Q1-b** only `engine.js` and `promeses.mjs` are `slow` (sequential: 54.5 s and 16.2 s; `io.js` 2.4, `simulacio.mjs` 2.3, `percentatges.mjs` 1.2, the rest < 1 s); **Q1-c** deviation from the plan: `capitols.mjs` is **not** `slow` — the fast tier sets `CAPITOLS_RAPID=1` (0.1 s) and still runs it; only the full tier without that variable walks every path (> 285 s in the claude.ai sandbox, the run was cut). The full tier never touches `CAPITOLS_RAPID`. Docs updated: `CLAUDE.md`, `README.md`, `HANDOUT.md` (§4 and others), `ARCHITECTURE.md` §10. |
-| Q2 | TODO | | | | |
+| Q1 | DONE | 101 (no bump) | `GUIA-Q1-v101.zip` | 2026-12-19 | **Workflow side done by David and verified on `main`:** `unzip-upload.yml` step «Executa les proves» runs `npm run test:full` (env `CAPITOLS_RAPID: "1"` and `continue-on-error: true` kept); `.github/workflows/tests-nit.yml` created (02:47 UTC, `npm run test:full`, no `CAPITOLS_RAPID`, so it walks every path). The lint step is added by Q2's hand edit (§8). `npm test` = fast tier (28 of 30 tests, **7 s** measured), `npm run test:full` = `node tests/run-all.js --full` (30 tests, 77 s with `CAPITOLS_RAPID=1`). Both print which tier ran (`▶` at the start, `✓` on exit, only if all passed). Decisions (David, 2026-12-19): **Q1-a** keep `CAPITOLS_RAPID=1` in the upload gate; **Q1-b** only `engine.js` and `promeses.mjs` are `slow` (sequential: 54.5 s and 16.2 s; `io.js` 2.4, `simulacio.mjs` 2.3, `percentatges.mjs` 1.2, the rest < 1 s); **Q1-c** deviation from the plan: `capitols.mjs` is **not** `slow` — the fast tier sets `CAPITOLS_RAPID=1` (0.1 s) and still runs it; only the full tier without that variable walks every path (> 285 s in the claude.ai sandbox, the run was cut). The full tier never touches `CAPITOLS_RAPID`. Docs updated: `CLAUDE.md`, `README.md`, `HANDOUT.md` (§4 and others), `ARCHITECTURE.md` §10. |
+| Q2 | IN PROGRESS | 101 (no bump) | `GUIA-Q2-v101.zip` | 2026-12-19 | **Code shipped (the 2 `prefer-const` of `tests/coherencia.mjs:87,102` → `const`; `npx --yes eslint@9 . --quiet` exits 0; full lint = 0 errors, 75 warnings, unchanged; `test:full` green). Pending, by David's hand (§8): add `npx --yes eslint@9 . --quiet` to the test step of `unzip-upload.yml` (same step, after `npm run test:full`, so a lint failure also discards the ZIP) and to `tests-nit.yml`; fix the stale header comment of `unzip-upload.yml` (line ~20) at the same time. Mark `DONE` once he confirms.** Test-only change: no bump, no `CHANGELOG` entry. |
 | D3 | TODO | | | | |
 | A3 | TODO | | | | |
 | L1 | TODO | | | | |
@@ -77,6 +77,8 @@ editing, and re-measure before trusting a number.
 
 **Revision log** (newest first; one line per revision):
 
+- R4 (2026-12-19) — Q2 code shipped (`GUIA-Q2-v101.zip`), `IN PROGRESS` until the lint steps of §8 are confirmed. Carries R3 (Q1 `DONE`) too, because the R3-only ZIP never reached `main`.
+- R3 (2026-12-19) — Q1 `DONE`: David confirmed both workflow edits (§8.1, §8.2), checked on `main`.
 - R2 (2026-12-19) — Q1 code and docs shipped (`GUIA-Q1-v101.zip`), `IN PROGRESS` until the workflow edits of §8 are confirmed; §5 Q1, §6 and §8.1 corrected to the decisions taken.
 - R1 (2026-12-19) — Q3 done (`GUIA-Q3-v101.zip`); this file added to the repository; plan text corrected for tests-only ZIPs (no bump) and for `slow` arriving with Q1.
 - R0 (2026-12-19) — plan written from the review artifact; nothing implemented.

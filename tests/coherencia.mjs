@@ -84,7 +84,7 @@ check("5. «el pas següent» és el de just després de la tanda feta, encara q
       const seg = t.nivells.find((x) => x.n === l.n + 1);
       if (!seg || seg.pregunta) continue;
       // the season starts below this level; the set of the day has just mastered it (its skills, two days of ok)
-      let m = T.durada(T.fixaInicial(T.comenca(nouModel(), t.id, "2027-01-11"), l.n - 1, t, "2027-01-11"), 6);
+      const m = T.durada(T.fixaInicial(T.comenca(nouModel(), t.id, "2027-01-11"), l.n - 1, t, "2027-01-11"), 6);
       m.temporada.zero = null;
       for (const s of l.skills) m.skills[s] = { st: "mastered", ev: [], errs: {} };
       m.avui = { day: "2027-01-13", done: [], usats: 0, minutes: 45, nivellDia: l.n };
@@ -99,7 +99,7 @@ check("5. «el pas següent» és el de just després de la tanda feta, encara q
 
 check("6. un dia tranquil (S2): sense pas següent, full de repàs, calculadora ni escalfament", () => {
   const t = temes.find((x) => x.id === "percentatges");
-  let m = T.durada(T.fixaInicial(T.comenca(nouModel(), t.id, "2027-01-11"), 5, t, "2027-01-11"), 6);
+  const m = T.durada(T.fixaInicial(T.comenca(nouModel(), t.id, "2027-01-11"), 5, t, "2027-01-11"), 6);
   m.temporada.zero = null;
   m.avui = { day: "2027-01-14", done: [], usats: 0, minutes: 45, nivellDia: 6 };
   m.sessions = [{ day: "2027-01-12", feeling: "dificil", done: [] }];
