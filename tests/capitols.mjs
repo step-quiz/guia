@@ -80,7 +80,9 @@ function camina(m, pas, vist) {
       // the same activity again, not another one chosen afresh (audit B1)
       const abans = C.activitat(DC, { ...m, convo: { ...m.convo, node: m.convo.activitat, pla: m.convo.plaActivitat } });
       const ara = C.activitat(DC, nou);
-      if (ara) assert.equal(ara.resource, abans.resource, `«${opt.text}» obre una altra activitat: ${cami.join(" → ")}`);
+      // and at once, whatever the time left (version 98: «Sí, amb calma» ended the session; tests/promeses.mjs)
+      assert.ok(ara, `«${opt.text}» no obre cap activitat: ${cami.join(" → ")}`);
+      assert.equal(ara.resource, abans.resource, `«${opt.text}» obre una altra activitat: ${cami.join(" → ")}`);
     }
     camina(nou, pas + 1, [...cami, `(${i})`]);
   });
@@ -402,11 +404,15 @@ const ok = (d) => ({ day: d, r: "ok" });
   v = [];
   m = unDia(m, 15, resol(5), {}, dia("2027-02-16"), v);
   assert.deepEqual([primer(v).node, primer(v).resource], ["practica", "op.equacions.n2"], "l'endemà, el nivell 3");
-  // 80 % or more: the placement holds; with 30 minutes, level 4's prerequisite comes next
+  // 80 % or more: the placement holds and «Tornem al d'ara» is kept: level 4 the same day (one check a day, version
+  // 98: the prerequisite's check came at once and the promise was not kept); its prerequisite, the next session
   v = [];
   m = unDia(temporada(3, { fluix: true }), 30, resol(5, 1), {}, dia("2027-02-15"), v);
-  assert.deepEqual(acts(v).slice(0, 2), ["op.equacions.n2", "op.expressions.distributiva"]);
+  assert.deepEqual(acts(v).slice(0, 2), ["op.equacions.n2", "op.equacions.n3"]);
   assert.deepEqual([m.temporada.nivellInicial, m.temporada.corregit, m.temporada.baixats], [3, undefined, [3]]);
+  v = [];
+  unDia(m, 30, resol(5, 1), {}, dia("2027-02-16"), v);
+  assert.deepEqual([primer(v).node, primer(v).resource], ["comprova", "op.expressions.distributiva"], "l'endemà, el prerequisit");
   // the level below shown by a set, or no level below: straight to the prerequisite
   v = [];
   unDia(temporada(3, { fluix: true, provat: true }), 15, resol(1), {}, dia("2027-02-15"), v);

@@ -45,6 +45,27 @@
           "text": "Avui no: fem un repàs",
           "to": "mRepas"
         }
+      ],
+      "segueix": [
+        "mRepas",
+        "mProblemes"
+      ],
+      "segueixOpcio": 1,
+      "segueixSino": "nouTemaRes"
+    },
+    "nouTemaRes": {
+      "type": "choose",
+      "text": "Ja domines tot el que tinc {deTema}. Vols començar un tema nou?",
+      "options": [
+        {
+          "text": "Sí, un tema nou",
+          "to": "triaTema",
+          "dialeg": "primer-dia"
+        },
+        {
+          "text": "Avui no",
+          "to": "res"
+        }
       ]
     },
     "hola": {

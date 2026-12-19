@@ -171,3 +171,7 @@ import("./simulacio.mjs").catch((e) => {
   console.error("✗ simulació: " + (e && e.message));
   process.exit(1);
 });
+import("./promeses.mjs").catch((e) => {
+  console.error("✗ promeses: " + (e && e.message));
+  process.exit(1);
+});

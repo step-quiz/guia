@@ -121,7 +121,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(extra)
     : n.type === "pla" ? (n.results || []).map((r) => r.to).concat(extra, [n.buit], n.buitTandes ? [n.buitTandes] : [])
     : (n.options || []).flatMap((o) => (o.dialeg ? [] : o.siBe ? [o.to, o.siBe.to] : [o.to])))
-    .concat(n.cal ? [n.sino] : [], n.araNo ? [n.araNo] : [], n.temes ? [n.temes.to] : [])
+    .concat(n.cal ? [n.sino] : [], n.segueix ? [n.segueixSino] : [], n.araNo ? [n.araNo] : [], n.temes ? [n.temes.to] : [])
     .filter((t) => t !== "@activitat");
   for (const [id, n] of Object.entries(N)) {
     if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
@@ -205,6 +205,16 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       // page version 49: a turn shown only when a condition holds (`cal`, else `sino`: the day's choice, C8), and an
       // answer that today's questions contradict (`siBe`: { to, min, preguntes }, I1)
       if ("cal" in n && (!["tria", "prioritat", "pregunta", "valoracio", "altreTema"].includes(n.cal) || n.type !== "choose" || !N[n.sino])) fail(`${id}: «cal» is tria, prioritat, pregunta, valoracio or altreTema, on a choose node, with «sino» naming a node`);
+      // version 98 («Sí, amb calma» ended the session): a turn that promises what comes next (`segueix`: the steps of
+      // the plan it announces) names where to go when that will not happen today, and the answer that leads there
+      if ("segueix" in n) {
+        const o = (n.options || [])[n.segueixOpcio || 0];
+        if (!Array.isArray(n.segueix) || !n.segueix.length || !n.segueix.every((p) => PASSOS.has(p))) fail(`${id}: «segueix» lists steps of the plan`);
+        if (!N[n.segueixSino] || n.segueixSino === id) fail(`${id}: «segueixSino» names another node`);
+        if (!o || o.to === "@activitat" || o.dialeg || !N[o.to]) fail(`${id}: «segueix» needs an answer (segueixOpcio) to a node of this dialog`);
+        if (!["say", "choose"].includes(n.type)) fail(`${id}: «segueix» is for a turn that says or asks`);
+      }
+      for (const k of Object.keys(n)) if (["sino", "segueixSino", "segueixOpcio"].includes(k) && !(k === "sino" ? "cal" in n : "segueix" in n)) fail(`${id}: «${k}» without «${k === "sino" ? "cal" : "segueix"}»`);
       o.forEach((x, i) => {
         // `dialeg` (page version 52): the talk goes on at node `to` of another dialog, the same session
         if (x.dialeg) {

@@ -6,7 +6,12 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 98 (2026-12-19)
+## 0. State — page version 99 (2026-12-19)
+
+- **Version 99 (2026-12-19):** Maryam keeps her word (CHANGELOG v99): an accepted redo is never cut by the time, the
+  minutes used are the active ones, turns that promise work for today (`segueix`) are said only when it comes, and
+  `tests/promeses.mjs` walks the three dialogs for every topic checking it. Any new turn that announces what comes next
+  gets `segueix` (and the test's `PROMESES` list).
 
 - **Version 98 (2026-12-19):** block 1 of the review «L'Aran i la coherència tutorial» (artifact
   https://claude.ai/artifact/GDe98Sai8YCseGrmdGCjAF, slug `7b3ce4c0-c12b-40de-bfdd-c2e04cbdaea8`, db

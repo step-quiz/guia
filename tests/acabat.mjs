@@ -120,7 +120,8 @@ check("B1: tot dominat → «tema acabat», i cap temporada nova pel seu compte"
   assert.equal(C.triaDialeg(DS, m, "2027-01-15"), DS.manteniment);
   const v2 = [];
   // a second topic exists (version 64): Maryam offers it first; «Avui no: fem un repàs» goes on with the maintenance
-  const nouTema = { nouTema: 1 };
+  // (nothing due: «Avui no», version 99: «fem un repàs» promised a review that did not come; tests/promeses.mjs)
+  const nouTema = { nouTema: 1, nouTemaRes: 1 };
   m = visita(m, "2027-01-15", (it) => (R.get(it.resource).repas ? tanda(3, 3) : tanda(5, 5)), nouTema, v2);
   assert.equal(v2[0].node, "nouTema");
   const nodes = v2.map((it) => it.node);
@@ -131,10 +132,11 @@ check("B1: tot dominat → «tema acabat», i cap temporada nova pel seu compte"
   const v3 = [];
   m = visita(m, "2027-01-16", () => tanda(3, 3), nouTema, v3);
   assert.ok(!v3.some((it) => it.resource === "repas.full5.problemes.equacions") && v3.at(-2).node === "res", v3.map((it) => it.node).join(" → "));
-  // nothing due at all: «Per avui ja està» at once
+  // nothing due at all: no «fem un repàs» on offer, and «Per avui ja està» at once
   const v0 = [];
   visita(totSabutAcabat(), "2027-01-14", () => tanda(3, 3), nouTema, v0);
-  assert.deepEqual(v0.map((it) => it.node), ["nouTema", "res", "fi"]);
+  assert.deepEqual(v0.map((it) => it.node), ["nouTemaRes", "res", "fi"]);
+  assert.deepEqual(v0[0].options.map((o) => o.text), ["Sí, un tema nou", "Avui no"]);
   // the review due after the interval, done badly: «tema acabat» is over, the next session is a season again
   const v4 = [];
   m = visita(m, "2027-01-25", (it) => (R.get(it.resource).repas ? tanda(3, 0) : tanda(5, 5)), nouTema, v4);

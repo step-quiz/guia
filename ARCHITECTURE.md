@@ -294,7 +294,13 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
 // offers; an option may carry `siBe: { to, min, preguntes }` (go to `to` first when today's questions are ≥ min well
 // done, at least `preguntes`) and `dialeg` (its `to` is a turn of another dialog, same session); D.startDocent: the
 // turn a season's student who was never asked who teaches them starts at, once; D.startTema, startSeason,
-// startNoSeason, startNewYear: the turns a conversation starts at
+// startNoSeason, startNewYear: the turns a conversation starts at.
+// Version 99 («Maryam keeps her word», after «Sí, amb calma» ended a session): a say or choose node whose words promise
+// what comes next today carries `segueix: [pas…]` (the plan's steps it announces), optionally `segueixOpcio` (the
+// answer that keeps it; default 0) and `segueixSino` (where the talk goes instead): `conversation.ves` tries that
+// answer on a copy (`seguira`) and shows the node only if it really reaches an activity of one of those steps today
+// (a plan set, not cut by the time), else goes to `segueixSino`. A node's `cal` is checked first. And an answer to
+// `@activitat` (the student accepted the same activity again) is never cut by the minutes chosen (`ves`, `acceptada`).
 ```
 
 A **`pla`** node (the chapters, `content/dialogs/capitol.json`; chapter 0's level test) has no activity of its own: when the

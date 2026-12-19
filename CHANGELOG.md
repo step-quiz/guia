@@ -3,6 +3,38 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 99 (2026-12-19) — Maryam keeps her word (David: «Sí, amb calma» ended the session)
+
+David's screenshot: Teorema de Pitàgores, chapter 1, «La tornes a fer amb calma?» → «Sí, amb calma» → «Ja has acabat
+la sessió d'avui», with the time bar at 2 of 15 minutes. Cause: the redo was cut by the minutes chosen
+(`conversation.noHiCap`), and those minutes counted the activity's whole duration (`durada`, idle time included), not
+its active minutes as the bar does. He asked for an exhaustive review of the dialogs' subgraphs.
+
+- **Redo accepted, redo done:** an answer to `@activitat` («Sí, amb calma», «Sí, en faig més», «Practiquem-ho») is
+  never cut by the time (`ves(…, acceptada)`).
+- **The minutes used are the active ones** (`avui.usats`: `temps.tempsActiu` of the return's `visible`/`pauses`, with
+  the resource's `pausa`; `durada` only when the sibling sends no `visible`), as the time bar.
+- **Promises in the dialogs** (`segueix`, `segueixOpcio`, `segueixSino`; ARCHITECTURE §3): a turn that promises work
+  for today is said only when that work really comes. `malament` («… i torna-ho a provar») → else `deixem`;
+  `baixaBe`, `comprovaBe`, `embranzidaBe`, `embranzidaMal` → else new «…la propera sessió…» turns (`baixaBeDema`,
+  `comprovaBeDema`, `embranzidaBeDema`, `embranzidaMalDema`, then the review and the close); `repasAraMal` («Avui hi
+  tornarem») → else `repasMal`; manteniment's «Avui no: fem un repàs» only when a review or the problems are due, else
+  `nouTemaRes` with «Avui no».
+- **Routes:** `baixaBe` → `veure` (one check a day: «Tornem al d'ara» was followed by the prerequisite's check; the
+  check comes the next session); `embranzidaBe`/`embranzidaMal` → `veure` (the step back's day is the step's, no
+  «prioritat» in between); `problemes` «Sí» → `veure` (the problems the student just accepted come first).
+- **New test `tests/promeses.mjs`** (in run-all; `PROMESES_N` walks per start, 40 by default, 300 for a deep run,
+  `PROMESES_NOMES` one start, `PROMESES_MAI` the answers never taken): seeded random sessions of the three dialogs, every
+  topic, every start, nine situations (normal, stalled, detour, review due, last chapter, two weak days, all mastered,
+  all but one, no teacher yet) over three days, plus the first day and three maintenance cases; returns good, 4/5 or
+  2/3, weak, weak or good taking 15 minutes, self-reported, too few, at random, unmatched, «Ara no». Invariants: P1
+  `@activitat` opens the same activity at once; P2 a promise for today reaches an activity of its step before the end
+  (the student's own exit settles it); P3 no loop. 75 of the 81 answers of the dialogs are taken; the 6 left are a new
+  school year, the first day's «pocs» and «dades», «Sí, continuem» (answered by itself) and «complet» mid-session.
+  Before the fixes it found the reported kind of failure (P1, «Practiquem-ho» too) and six broken promises. `tests/capitols.mjs`'s walk now fails when `@activitat`
+  opens nothing.
+- Texts: 5 new sentences, to David's sentence review.
+
 ## Version 98 (2026-12-19) — the review «L'Aran i la coherència tutorial», block 1: the weak student's path
 
 David's answers in https://claude.ai/artifact/GDe98Sai8YCseGrmdGCjAF (slug `7b3ce4c0-c12b-40de-bfdd-c2e04cbdaea8`):

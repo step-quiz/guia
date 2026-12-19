@@ -319,10 +319,26 @@
       "options": [
         {
           "text": "D'acord",
-          "to": "comprova"
+          "to": "veure"
         }
       ],
-      "alumne": "D'acord, ho tinc apuntat. Tornem al pas d'ara."
+      "alumne": "D'acord, ho tinc apuntat. Tornem al pas d'ara.",
+      "segueix": [
+        "resolucio",
+        "practica"
+      ],
+      "segueixSino": "baixaBeDema"
+    },
+    "baixaBeDema": {
+      "type": "say",
+      "valora": true,
+      "text": "Aquest pas et surt bé. La propera sessió tornem al d'ara.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "repas"
+        }
+      ]
     },
     "baixaMal": {
       "type": "say",
@@ -382,7 +398,23 @@
           "to": "veure"
         }
       ],
-      "alumne": "D'acord, ho tinc apuntat. Tornem {aElTema}."
+      "alumne": "D'acord, ho tinc apuntat. Tornem {aElTema}.",
+      "segueix": [
+        "resolucio",
+        "practica"
+      ],
+      "segueixSino": "comprovaBeDema"
+    },
+    "comprovaBeDema": {
+      "type": "say",
+      "valora": true,
+      "text": "Això et surt bé. La propera sessió tornem {aElTema}.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "repas"
+        }
+      ]
     },
     "comprovaMal": {
       "type": "say",
@@ -428,9 +460,14 @@
       "options": [
         {
           "text": "Som-hi",
-          "to": "triaDia"
+          "to": "veure"
         }
-      ]
+      ],
+      "segueix": [
+        "resolucio",
+        "practica"
+      ],
+      "segueixSino": "embranzidaBeDema"
     },
     "embranzidaMal": {
       "type": "say",
@@ -439,7 +476,34 @@
       "options": [
         {
           "text": "D'acord",
-          "to": "triaDia"
+          "to": "veure"
+        }
+      ],
+      "segueix": [
+        "resolucio",
+        "practica"
+      ],
+      "segueixSino": "embranzidaMalDema"
+    },
+    "embranzidaBeDema": {
+      "type": "say",
+      "valora": true,
+      "text": "Això ja et surt bé. La propera sessió tornem al pas actual.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "repas"
+        }
+      ]
+    },
+    "embranzidaMalDema": {
+      "type": "say",
+      "valora": true,
+      "text": "Aquest pas ha quedat oblidat: el practicarem la propera sessió.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "repas"
         }
       ]
     },
@@ -564,7 +628,12 @@
           "text": "D'acord",
           "to": "veure"
         }
-      ]
+      ],
+      "segueix": [
+        "resolucio",
+        "practica"
+      ],
+      "segueixSino": "repasMal"
     },
     "prioritat": {
       "type": "choose",
@@ -600,7 +669,7 @@
       "options": [
         {
           "text": "Sí",
-          "to": "acompanyaAbans",
+          "to": "veure",
           "effects": {
             "temporada": {
               "pregunta": "si"
@@ -790,7 +859,11 @@
           "text": "D'acord",
           "to": "repeteix"
         }
-      ]
+      ],
+      "segueix": [
+        "practica"
+      ],
+      "segueixSino": "deixem"
     },
     "reveure": {
       "type": "pla",

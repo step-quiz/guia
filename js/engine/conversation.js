@@ -42,8 +42,9 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=98";
-import { entre } from "./dies.js?v=98";
+import { aplica, copia, skill } from "./model.js?v=99";
+import { entre } from "./dies.js?v=99";
+import { tempsActiu } from "./temps.js?v=99";
 import {
   aLAtzar,
   jaSap,
@@ -80,7 +81,7 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=98";
+} from "./temporada.js?v=99";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -356,15 +357,17 @@ const node = (D, model) => {
  * conversation goes to defaults.noTime (in the chapters, the spaced review and then the close) and the plan, if none
  * was set, says so. The spaced review itself is never stopped by the time (David: «sempre que toqui»).
  * `fix`: the activity a "pla" node already chose, to open it again as it was («Sí, en faig més», «Practiquem-ho»):
- * planning again could choose another one, or none.
+ * planning again could choose another one, or none. `acceptada`: the student has just said yes to doing that activity
+ * again («@activitat»: «Sí, amb calma», «Practiquem-ho», «Sí, en faig més»): Maryam offered it, so the minutes chosen
+ * never take it back (David, 2026-12-19: «Sí, amb calma» ended the session).
  */
-function ves(D, model, to, ctx, fix) {
+function ves(D, model, to, ctx, fix, acceptada = false) {
   if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
   const m = copia(model);
   // A "pla" node (the chapters): the plan chooses its activity now; with nothing to offer, on to its «buit» — or to
   // its «buitTandes» when what is missing is only time for one more set today, never to a «you master it all».
   if (m.convo) delete m.convo.pla;
-  for (let k = 0; D.nodes[to] && (D.nodes[to].type === "pla" || D.nodes[to].cal || D.nodes[to].siJaSap); k++) {
+  for (let k = 0; D.nodes[to] && (D.nodes[to].type === "pla" || D.nodes[to].cal || D.nodes[to].siJaSap || D.nodes[to].segueix); k++) {
     if (k > 20) throw new Error("conversa: massa torns «pla» seguits sense activitat");
     const escala = ctx && ctx.temes && temaDe(m) && ctx.temes.get(temaDe(m));
     // the level test of a new season, when the sets have already shown the levels (audit E2): not taken again;
@@ -375,14 +378,22 @@ function ves(D, model, to, ctx, fix) {
       to = D.nodes[to].siJaSap;
       continue;
     }
-    if (D.nodes[to].type !== "pla" && !D.nodes[to].cal) break; // the level test after all
+    const nd = D.nodes[to];
     // a turn with a condition (`cal`: the day's choice): there only when it holds, else `sino`
-    if (D.nodes[to].cal) {
-      if (condicio(D.nodes[to].cal, m, escala, ctx)) break;
-      to = D.nodes[to].sino;
+    if (nd.cal && !condicio(nd.cal, m, escala, ctx)) {
+      to = nd.sino;
       if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
       continue;
     }
+    // a turn that promises what comes next (`segueix`: the steps it announces, «torna-ho a provar», «avui el
+    // practicarem», «fem un repàs»): said only when its answer (`segueixOpcio`, else the first) really leads to an
+    // activity of one of those steps today; else `segueixSino` (version 98, «Sí, amb calma» ended the session)
+    if (nd.segueix && !seguira(D, m, to, ctx)) {
+      to = nd.segueixSino;
+      if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
+      continue;
+    }
+    if (nd.type !== "pla") break; // a turn to say or choose; the level test after all
     // (the level test of chapter 0 is a step too, pas "prova": the season's topic's own test, temes.json `prova`)
     const p = k === 0 && fix ? copia(fix) : planifica(m, D.nodes[to].pas, escala, ctx && ctx.R);
     if (p) {
@@ -397,7 +408,7 @@ function ves(D, model, to, ctx, fix) {
     to = n.buitTandes && !quedenTandes(m, ctx && ctx.R) ? n.buitTandes : n.buit;
     if (!D.nodes[to]) throw new Error(`conversa: el torn ${to} no existeix`);
   }
-  if (noHiCap(D, m, to)) {
+  if (!acceptada && noHiCap(D, m, to)) {
     const nt = D.defaults.noTime;
     if (!m.dema) m.dema = nt.tomorrow;
     delete m.convo.pla;
@@ -432,6 +443,20 @@ function condicio(nom, m, escala, ctx) {
   // a maintenance visit («tema acabat»): another topic may be started (audit B1)
   if (nom === "altreTema") return altreTema(m, ctx && ctx.temes);
   throw new Error(`conversa: condició desconeguda ${nom}`);
+}
+
+/**
+ * Whether turn `id` (with `segueix`) keeps its word: its first answer (or answer `segueixOpcio`) leads, today, to an
+ * activity of one of the steps it names (a "pla" node whose plan is set, not cut by the time). Tried on a copy.
+ */
+function seguira(D, m, id, ctx) {
+  const o = (D.nodes[id].options || [])[D.nodes[id].segueixOpcio || 0];
+  if (!o || o.to === "@activitat" || o.dialeg || !D.nodes[o.to]) return false;
+  const prova = copia(m);
+  prova.convo.node = id;
+  const r = ves(D, prova, o.to, ctx);
+  const n = r.convo && D.nodes[r.convo.node];
+  return !!(n && n.type === "pla" && r.convo.pla && D.nodes[id].segueix.includes(n.pas));
 }
 
 /**
@@ -660,7 +685,8 @@ export function tria(D, model, i, ctx) {
   }
   let to = tancat.to;
   let fix = null;
-  if (to === "@activitat") {
+  const acceptada = to === "@activitat";
+  if (acceptada) {
     to = m.convo.activitat;
     if (!to || !D.nodes[to]) throw new Error("conversa: no hi ha cap activitat per repetir");
     if (m.avui) (m.avui.repetides = m.avui.repetides || []).push(to); // models saved by version 1 lack it
@@ -681,7 +707,7 @@ export function tria(D, model, i, ctx) {
     s.self = o.report;
     m.skills[n.skill] = s;
   }
-  return ves(D, m, to, ctx, fix);
+  return ves(D, m, to, ctx, fix, acceptada);
 }
 
 /**
@@ -815,7 +841,10 @@ export function retorn(D, R, model, res, ctx) {
     if (ctx && ctx.R)
       m.avui.done[m.avui.done.length - 1].minut = Math.round(10 * minutsSessio(m.avui, ctx.R, ctx.pausaConversa)) / 10;
     // Today's chosen time (§5.2): what the activity really took when the sibling says so, else what it should take.
-    m.avui.usats = (m.avui.usats || 0) + (res.durada ? Math.ceil(res.durada / 60) : a.minutes);
+    // Its active minutes when the sibling sends them (visible, without the long pauses: what the time bar shows, so
+    // Maryam never says the time is up while the bar says 2 of 15; version 98), else its whole duration.
+    const actiu = Number.isInteger(res.visible) ? tempsActiu({ visible: res.visible, pauses: res.pauses }, recurs.pausa ?? 3) : null;
+    m.avui.usats = (m.avui.usats || 0) + (actiu !== null ? Math.ceil(actiu / 60) : res.durada ? Math.ceil(res.durada / 60) : a.minutes);
   }
   let r = res;
   if (Array.isArray(res.preguntes)) {
