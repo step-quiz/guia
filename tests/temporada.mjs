@@ -62,7 +62,7 @@ check("capítol 0: el punt de partida mai és més baix del que la Maryam ja sab
   let m = domina(nouModel(), ["alg.eq1.un-pas", "alg.eq1.dos-passos"]);
   m = T.comenca(m, "equacions", "2027-01-11");
   const m1 = T.fixaInicial(m, 1, eq, "2027-01-11");
-  assert.deepStrictEqual([m1.temporada.nivellInicial, m1.temporada.maxim, m1.temporada.zero.day], [2, 6, "2027-01-11"]);
+  assert.deepStrictEqual([m1.temporada.nivellInicial, m1.temporada.maxim, m1.temporada.zero.day], [2, 7, "2027-01-11"]);
   assert.strictEqual(T.fixaInicial(m, 4, eq, "2027-01-11").temporada.nivellInicial, 4);
   assert.strictEqual(m.temporada.nivellInicial, null, "no canvia el model que rep");
 });
@@ -128,7 +128,7 @@ check("tancar: el resum va a l'historial i la temporada següent és la 2", () =
   m = T.fixaFinal(m, 5);
   m = T.tanca(m, "acabada", "2027-02-01");
   assert.strictEqual(m.temporada, null);
-  assert.deepStrictEqual(m.historial, [{ n: 1, tema: "equacions", inici: "2027-01-11", fi: "2027-02-01", estat: "acabada", capitols: 6, fets: 1, talls: 1, minuts: 25, nivellInicial: 2, nivellFinal: 5, maxim: 6, guany: 0.75 }]);
+  assert.deepStrictEqual(m.historial, [{ n: 1, tema: "equacions", inici: "2027-01-11", fi: "2027-02-01", estat: "acabada", capitols: 6, fets: 1, talls: 1, minuts: 25, nivellInicial: 2, nivellFinal: 5, maxim: 7, guany: 0.6 }]);
   assert.strictEqual(T.comenca(m, "equacions", "2027-02-02").temporada.n, 2);
 });
 

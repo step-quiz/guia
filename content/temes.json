@@ -89,7 +89,6 @@
           ],
           "practica": "op.equacions.n4",
           "resolucio": "op.resolucio.equacions4",
-          "prerequisit": "op.fraccions.suma3",
           "repas": "op.equacions.n4.repas",
           "opcions": {
             "repas": "repas.q.equacions.5",
@@ -98,13 +97,23 @@
         },
         {
           "n": 6,
+          "nom": "equacions de 1r grau amb un menys davant d'una fracció",
+          "skills": [
+            "alg.eq1.menys-fraccio"
+          ],
+          "practica": "op.equacions.n5",
+          "resolucio": "op.resolucio.equacions5",
+          "repas": "op.equacions.n5.repas"
+        },
+        {
+          "n": 7,
           "nom": "problemes perquè saps plantejar una equació a partir d'un enunciat",
           "skills": [
             "alg.eq1.problemes"
           ],
-          "practica": "repas.full5.problemes",
+          "practica": "repas.full5.problemes.equacions",
           "prerequisit": "op.llenguatge-algebraic",
-          "pregunta": "Ja resols equacions amb denominadors. Vols que fem problemes amb equacions?"
+          "pregunta": "Ja resols equacions amb denominadors, també amb un menys al davant. Vols que fem problemes amb equacions?"
         }
       ],
       "acompanya": {
@@ -144,8 +153,7 @@
       "prerequisits": {
         "op.enters": "les operacions amb nombres negatius",
         "op.expressions.distributiva": "com es treuen els parèntesis",
-        "op.llenguatge-algebraic": "com es passa una frase a l'àlgebra",
-        "op.fraccions.suma3": "com se sumen fraccions amb denominadors diferents"
+        "op.llenguatge-algebraic": "com es passa una frase a l'àlgebra"
       }
     },
     {
@@ -384,7 +392,7 @@
           "skills": [
             "alg.sis.problemes"
           ],
-          "practica": "repas.full5.problemes",
+          "practica": "repas.full5.problemes.sistemes",
           "prerequisit": "op.llenguatge-algebraic",
           "pregunta": "Ja domines el mètode de reducció. Vols practicar la resolució de problemes amb sistemes d'equacions?"
         }
@@ -473,7 +481,6 @@
           ],
           "practica": "op.fraccions.suma3",
           "resolucio": "op.resolucio.fraccions3",
-          "prerequisit": "op.mcd-mcm",
           "repas": "op.fraccions.suma3.repas"
         }
       ],
@@ -486,9 +493,7 @@
         ],
         "perPas": 3
       },
-      "prerequisits": {
-        "op.mcd-mcm": "com es calcula el mínim comú múltiple"
-      }
+      "prerequisits": {}
     },
     {
       "id": "fraccions-producte",

@@ -181,7 +181,7 @@
       ],
       "title": "Comprovar la solució d'una equació",
       "checks": [
-        "Comprovar si un nombre és solució d'una equació, substituint-lo als dos membres.",
+        "Comprovar si un nombre és solució d'una equació, substituint-lo als dos costats.",
         "Triar, entre quatre nombres, el que és solució d'una equació.",
         "Dir si un nombre negatiu és solució d'una equació amb parèntesis."
       ]
@@ -203,8 +203,8 @@
         "Resoldre x + a = b, també amb a o b negatius.",
         "Resoldre ax = b, també amb una solució negativa o fraccionària.",
         "Resoldre ax = b quan el coeficient és una fracció: ½x = 4, x/3 = −2.",
-        "Resoldre equacions en què la x té signe menys o és al segon membre: −3 = −x, 12 = 4x.",
-        "Dir quina operació cal fer als dos membres per aïllar la x."
+        "Resoldre equacions en què la x té signe menys o és al costat dret: −3 = −x, 12 = 4x.",
+        "Dir quina operació cal fer als dos costats per aïllar la x."
       ]
     },
     {
@@ -223,7 +223,7 @@
       "checks": [
         "Resoldre ax + b = c.",
         "Resoldre equacions en què la x té coeficient negatiu: 5 − 2x = 11.",
-        "Resoldre equacions en què la x és al segon membre i el terme independent es repeteix: 3 = 3 − 2x, 5 = 2x + 5.",
+        "Resoldre equacions en què la x és al costat dret i el terme independent es repeteix: 3 = 3 − 2x, 5 = 2x + 5.",
         "Identificar l'error d'una resolució que passa un terme amb el signe equivocat."
       ]
     },
@@ -242,7 +242,7 @@
       ],
       "title": "Equacions (nivell 3)",
       "checks": [
-        "Resoldre equacions amb termes en x als dos membres: 3x − 4 = x + 6.",
+        "Resoldre equacions amb termes en x als dos costats: 3x − 4 = x + 6.",
         "Resoldre equacions que tenen termes semblants per reduir abans de transposar.",
         "Reconèixer una equació sense solució o amb infinites solucions."
       ]
@@ -264,7 +264,7 @@
       "checks": [
         "Resoldre una equació amb un parèntesi multiplicat per un nombre.",
         "Resoldre una equació amb un signe menys davant d'un parèntesi.",
-        "Resoldre una equació amb parèntesis als dos membres."
+        "Resoldre una equació amb parèntesis als dos costats."
       ]
     },
     {
@@ -339,7 +339,7 @@
       "checks": [
         "Resoldre un sistema en què una incògnita ja té coeficients oposats.",
         "Multiplicar una o totes dues equacions per obtenir coeficients oposats, i resoldre.",
-        "Detectar l'error d'una resolució que només multiplica un dels membres d'una equació."
+        "Detectar l'error d'una resolució que només multiplica un dels costats d'una equació."
       ]
     },
     {
@@ -1367,7 +1367,7 @@
       "title": "Les paraules de les equacions",
       "checks": [
         "Distingir una equació d'una identitat.",
-        "Dir els membres, els termes, la incògnita i el grau d'una equació."
+        "Dir els costats, els termes, la incògnita i el grau d'una equació."
       ]
     },
     {
@@ -1565,13 +1565,29 @@
       ],
       "prereq": [
         "alg.eq1.parentesis",
-        "fra.comu-denominador"
+        "fra.mult-div"
       ],
       "title": "Equacions de 1r grau",
       "checks": [
-        "Treure denominadors multiplicant els dos membres pel mcm.",
-        "Resoldre una equació amb un denominador sota un binomi, (x − 1)/3, posant-lo entre parèntesis.",
-        "Canviar tots els signes d'un numerador quan hi ha un menys davant de la fracció."
+        "Treure un denominador multiplicant per ell tots els termes dels dos costats.",
+        "Resoldre una equació amb un denominador sota un binomi, (x − 1)/3, posant-lo entre parèntesis."
+      ]
+    },
+    {
+      "id": "alg.eq1.menys-fraccio",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-equacions"
+      ],
+      "prereq": [
+        "alg.eq1.denominadors"
+      ],
+      "title": "Equacions de 1r grau",
+      "checks": [
+        "Canviar tots els signes d'un numerador quan hi ha un menys davant de la fracció.",
+        "Resoldre una equació com 6 − (x + 3)/3 = 4, posant el numerador entre parèntesis en treure el denominador."
       ]
     },
     {

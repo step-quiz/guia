@@ -3,6 +3,34 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 97 (2026-12-19) — the review «Coherència de tots els temes»
+
+David's answers in https://claude.ai/artifact/7sSWBxsg7bQXqZEdF9yVao (slug `37a1bcc6-5c19-4b0d-93d2-24c757cf0118`):
+
+- **T1, T2 (operacions, with `guia`):** `js/paraules-maryam.js`: every board and the equations activity say «costat
+  esquerre», «costat dret», never «membre» (David: «mai surti membre»), and «MCD»; the equations board ends each detail
+  with the bridge «És el que en diem «passar el 4 a l'altre costat restant»». Maryam's own texts (`errors.json`,
+  `skills.json`): «membre» → «costat» (skill ids unchanged).
+- **E1:** equations step 5 (one denominator) has no prerequisite (it needs no sum of fractions); the skill
+  `alg.eq1.denominadors` depends on `fra.mult-div`, not `fra.comu-denominador`.
+- **E3 (David chose the step that exists):** new step 6 «equacions de 1r grau amb un menys davant d'una fracció»
+  (`op.equacions.n5`, `op.equacions.n5.repas`, board `op.resolucio.equacions5`, skill `alg.eq1.menys-fraccio`); the
+  problems are step 7. Several denominators stay for a later block.
+- **E2, P2 (repas `&ids=`, only with `guia`):** `repas.full5.problemes` → `repas.full5.problemes.equacions` (91–94,
+  97–100: one equation) and `repas.full5.problemes.sistemes` (91, 93, 98, 99, 100); `repas.full7.problemes` only 146,
+  147, 128a, 129 (Pythagoras alone). A plan saved with the old id opens its season's list (`js/io/store.js`,
+  `renomena`).
+- **F1:** the fractions board (with `guia`) looks for «un múltiple comú … el més petit és el mcm», like the activity;
+  step 3 of «Sumar i restar fraccions» has no prerequisite (prime factorisation is not the board's method).
+- **F2:** nothing to change: the board already simplifies in a visible step and the activity never requires it (my
+  point in the review was wrong).
+- **P1 (operacions, with `guia`):** Pythagoras step 3 only with roots that cannot be simplified, also in the
+  distractors.
+- **PT1, PT2 (operacions, for everyone):** Potències' menu and boards put the negative exponent before scientific
+  notation; the quotient board never divides by a¹.
+- Tests: `tests/temporada.mjs`, `capitols.mjs`, `engine.js`, `informe.mjs`, `simulacio.mjs` follow the seven-step
+  equations ladder (season gains, chapters, positions); fixture `primer-dia-v51.json` renamed resource.
+
 ## Version 96 (2026-12-18) — the review «Coherència», block 2
 
 Approved by David in the review (https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip); needs the OPERACIONS ZIP of the

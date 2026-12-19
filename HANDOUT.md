@@ -8,6 +8,9 @@ is ground truth: where a document disagrees with it, fix the document.
 
 ## 0. State — page version 96 (2026-12-18)
 
+- **Version 97 (2026-12-19):** the review «Coherència de tots els temes» applied (CHANGELOG v97): Maryam's words in
+  every board («costat», «MCD»), a 7-step equations ladder, chosen problems in repas (`&ids=`), Pythagoras' roots,
+  Potències' order. Delivered as three ZIPs: OPERACIONS, REPAS, GUIA.
 - **Version 96 (2026-12-18):** block 2 of the review «Coherència» (CHANGELOG v96): one worked example per step (R2),
   the decimal as the reference method, read after the result in step 1 (M1 and David's chat decision), the factor
   asked in every variation set (M2), «factor multiplicador» in operacions (M3), the ÷100 reinforcement in context
@@ -59,13 +62,8 @@ is ground truth: where a document disagrees with it, fix the document.
 00. **Block 2 of the review «Coherència»**: delivered (version 96). Open: David's review of the two sentences added
    to the sentence-review artifact (group E: operacions `js/percentatges/strings.js` `enunciat.decimalLectura`,
    `enunciat.fraccioLectura`); on «Revisa artifact», apply them verbatim.
-01. **Review «Maryam · Coherència de tots els temes»** (https://claude.ai/artifact/7sSWBxsg7bQXqZEdF9yVao, slug
-   `37a1bcc6-5c19-4b0d-93d2-24c757cf0118`; db `respostes/<id>` {decisio, comentari, quan}, `replica/<id>`): 11 points
-   (T1 balance vs «passa» and «membre» vs «costat» across five topics, T2 mcm notation, E1 equations' step-5
-   prerequisite, E2 the problems worksheet shared by equations and systems, E3 several denominators, F1 the common
-   denominator, F2 simplifying on the board, PT1 operacions' order of Potències, PT2 «Tatxa 1 factors», P1 2√2 in
-   Pythagoras' step 3, P2 areas in Pythagoras' problems). Waiting for David's «Revisa artifact». The method that
-   found them is now the checklist in `docs/temes/README.md` («Coherence with the siblings»).
+01. **Review «Maryam · Coherència de tots els temes»**: done in version 97. Open for a later block: equations with
+   several denominators (a new operacions level, board and tests, then a guia step; David, 2026-12-19).
 1. **Open with David** (details and links: `docs/REVISIO-PROPOSTES.md`, «Pending»): E9, which repas questions go to
    each level (artifact https://claude.ai/artifact/ThxE7CWVcpy3dQzPZvw2p5, a draft is live meanwhile); the first
    review's postponed points (D1–D4, T3 for the four older tests, T4, T5, F2, X5, X6, A1, A4) and the comparison doc's edits R1–R3; a fade-in on

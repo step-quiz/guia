@@ -204,11 +204,11 @@ module.exports = (async () => {
     r = C.retorn(DC, R, C.obre(DC, R, r, "T"), { answer: "no" }, dia);
     r = C.retorn(DC, R, C.obre(DC, R, r, "T"), tandaDe(5, 5), dia);
     r = C.tria(DC, r, 0, dia);
-    assert.deepStrictEqual([r.convo.node, C.torn(DC, R, r).resource], ["seguent", "repas.full5.problemes"], "després del 5, els problemes");
+    assert.deepStrictEqual([r.convo.node, C.torn(DC, R, r).resource], ["seguent", "op.equacions.n5"], "després del 5, el pas 6 (versió 97, E3)");
     r = C.tria(DC, C.retorn(DC, R, C.obre(DC, R, r, "T"), tandaDe(10, 9), dia), 0, dia);
     assert.deepStrictEqual([r.convo.node, C.torn(DC, R, r).resource], ["consolida", "repas.full5.primer_grau"]);
     // tots els nivells dominats: la temporada ja està feta (P11)
-    const tot = { ...be, temporada: { ...be.temporada, nivellInicial: 6 } };
+    const tot = { ...be, temporada: { ...be.temporada, nivellInicial: 7 } };
     assert.strictEqual(comenca(tot, 30).convo.node, "final", "tot dominat: la prova final, ja (P11)");
   });
   check("el final de la temporada (pas 5): la prova final a l'últim capítol, les coses noves i la temporada a l'historial", () => {
@@ -238,7 +238,7 @@ module.exports = (async () => {
     m = C.tria(DC, m, 0, dia); // tancament → fi
     assert.strictEqual(m.temporada, null, "la temporada es tanca en acabar la sessió");
     const h = m.historial[m.historial.length - 1];
-    assert.deepStrictEqual([h.estat, h.fets, h.nivellInicial, h.nivellFinal, h.guany, h.novetats.length], ["acabada", 9, 2, 4, 0.5, 2]);
+    assert.deepStrictEqual([h.estat, h.fets, h.nivellInicial, h.nivellFinal, h.guany, h.novetats.length], ["acabada", 9, 2, 4, 0.4, 2]);
     assert.strictEqual(m.avui.capitol.n, 9, "l'últim capítol també compta");
     // (since page version 57 the end text is only «La sessió d'avui s'ha acabat…»: tomorrow's plan is kept for «Hola de nou!»)
     assert.match(m.dema, /el tema de la teva temporada nova/);
@@ -307,10 +307,10 @@ module.exports = (async () => {
     m = C.tria(D, m, 0, ctx); // z1: sí
     m = C.tria(D, m, 0, ctx); // z2: sí
     m = C.tria(D, m, 1, ctx); // z3: no → nivell 2
-    assert.deepStrictEqual([m.convo.node, m.temporada.nivellInicial, m.temporada.maxim], ["durada", 2, 6]);
+    assert.deepStrictEqual([m.convo.node, m.temporada.nivellInicial, m.temporada.maxim], ["durada", 2, 7]);
     assert.deepStrictEqual([m.skills["alg.eq1.dos-passos"].hyp, m.skills["alg.eq1.dos-membres"].hyp], ["claims", "suspect"]);
-    assert.match(C.torn(D, R, m).text, /temporada de \\b9 capítols\\b/, "falten 4 nivells: 9 capítols");
-    assert.match(C.torn(D, R, { ...m, vocab: "simple" }).text, /9 sessions/, "les paraules senzilles");
+    assert.match(C.torn(D, R, m).text, /temporada de \\b12 capítols\\b/, "falten 5 nivells (l'escala de 7 passos, versió 97): 12 capítols");
+    assert.match(C.torn(D, R, { ...m, vocab: "simple" }).text, /12 sessions/, "les paraules senzilles");
     assert.strictEqual(C.torn(D, R, { ...m, vocab: "simple" }).options[1].text, "9 sessions");
     m = C.tria(D, m, 1, ctx); // 9 capítols
     assert.strictEqual(m.temporada.capitols, 9);

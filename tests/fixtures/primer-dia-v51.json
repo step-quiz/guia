@@ -1052,7 +1052,7 @@
       "type": "activity",
       "text": "Et proposaré uns quants problemes. Si t'equivoques, no et preocupis: la pàgina t'explicarà què ha passat.",
       "activity": {
-        "resource": "repas.full5.problemes",
+        "resource": "repas.full5.problemes.equacions",
         "label": "Repàs · problemes d'equacions · 5 problemes · uns 12 minuts",
         "minutes": 12,
         "purpose": "check"

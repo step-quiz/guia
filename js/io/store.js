@@ -15,8 +15,8 @@
  * is kept); «nou» (a schema newer than this page, e.g. after a
  * deploy is rolled back) is not written over at all: `desa` refuses until the page knows that schema.
  */
-import { SCHEMA, nouModel } from "../engine/model.js?v=96";
-import { escurca } from "./codiric.js?v=96";
+import { SCHEMA, nouModel } from "../engine/model.js?v=97";
+import { escurca } from "./codiric.js?v=97";
 
 export const CLAU = "guia:v1";
 export const COPIA = CLAU + ":bak";
@@ -58,6 +58,21 @@ const MIGRACIONS = {
   }),
 };
 
+/**
+ * Resources renamed after a student may have one pending (version 97, review «Coherència de tots els temes», E2): the
+ * problems of worksheet 5 are now one list for the equations and one for the systems. A plan saved with the old id
+ * opens the list of its season's topic.
+ */
+function renomena(m) {
+  const sistemes = m.temporada && m.temporada.tema === "sistemes";
+  const nou = (id) =>
+    id === "repas.full5.problemes" ? (sistemes ? "repas.full5.problemes.sistemes" : "repas.full5.problemes.equacions") : id;
+  for (const k of ["pla", "plaActivitat"]) {
+    const a = m.convo && m.convo[k];
+    if (a && typeof a === "object" && a.resource) a.resource = nou(a.resource);
+  }
+}
+
 export function creaStore(storage, schema = SCHEMA) {
   const fiable = (() => {
     try {
@@ -93,6 +108,7 @@ export function creaStore(storage, schema = SCHEMA) {
       if (m.schema !== schema) return trencat(raw);
       // the shape every reader expects (a model with `skills: null` would make every load fall into the error view);
       // what is checked is what is returned: a field saved by no older version comes with its blank value
+      renomena(m);
       const ple = { ...nouModel(), ...m };
       if (!usable(ple)) return trencat(raw);
       return ple;

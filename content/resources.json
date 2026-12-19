@@ -155,9 +155,9 @@
       "label": "Full de repàs: equacions de primer grau · uns 10 minuts"
     },
     {
-      "id": "repas.full5.problemes",
+      "id": "repas.full5.problemes.equacions",
       "app": "repas",
-      "url": "https://repas.step-quiz.net/full.html?full=5&bloc=problemes",
+      "url": "https://repas.step-quiz.net/full.html?full=5&bloc=problemes&ids=91,92,93,94,97,98,99,100",
       "act": "full5.problemes",
       "skills": [
         "alg.eq1.problemes"
@@ -167,8 +167,24 @@
       "returns": true,
       "pausa": 4,
       "minim": 3,
-      "verified": "Full 5 block problemes has 16 items. repas cannot limit the number of questions.",
-      "label": "Full de repàs: problemes amb equacions · uns 12 minuts"
+      "verified": "Full 5 block problemes has 11 items (90–100). With guia, `ids=` (repas js/guia.js, 2026-12-19, review «Coherència de tots els temes» E2) keeps the eight that one first-degree equation solves: not 90 (the difference of two squares), 95 (Pythagoras) or 96 (a square root). Only those count and come back.",
+      "label": "Full de repàs: problemes amb equacions · 8 problemes · uns 12 minuts"
+    },
+    {
+      "id": "repas.full5.problemes.sistemes",
+      "app": "repas",
+      "url": "https://repas.step-quiz.net/full.html?full=5&bloc=problemes&ids=91,93,98,99,100",
+      "act": "full5.problemes",
+      "skills": [
+        "alg.sis.problemes"
+      ],
+      "role": "measure",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "minim": 3,
+      "verified": "Full 5 block problemes, with `ids=` (repas js/guia.js, E2): the five with two unknowns (91 the ring and its case, 93 and 98 ages, 99 the coins, 100 the tickets); only those count and come back.",
+      "label": "Full de repàs: problemes amb dues incògnites · 5 problemes · uns 10 minuts"
     },
     {
       "id": "llibre.2eso.ud4",
@@ -299,6 +315,22 @@
       "verified": "js/equacions/math-engine.js: nivell=4 «Amb un denominador»: 70 % one denominator, 15 % parentheses, 15 % x on both sides."
     },
     {
+      "id": "op.equacions.n5",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=5&totaloperations=5&maxintents=2&totalsessions=1",
+      "act": "equacions",
+      "skills": [
+        "alg.eq1.menys-fraccio"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions amb un menys davant de la fracció · 5 equacions · uns 8 minuts",
+      "verified": "js/equacions/math-engine.js: nivell=5 «Un menys davant de la fracció» (genMenysFraccio: e − (x + b)/d = f, one denominator d from 2 to 6, the numerator between parentheses when the denominator goes): the step after one denominator (review «Coherència de tots els temes», E3, David 2026-12-19)."
+    },
+    {
       "id": "op.equacions.n4.repas",
       "minim": 3,
       "app": "operacions",
@@ -314,6 +346,23 @@
       "repas": true,
       "label": "Repàs: equacions amb un denominador · 3 equacions · uns 4 minuts",
       "verified": "as op.equacions.n4 with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
+    },
+    {
+      "id": "op.equacions.n5.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=5&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq1.menys-fraccio"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions amb un menys davant de la fracció · 3 equacions · uns 4 minuts",
+      "verified": "as op.equacions.n5 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
     },
     {
       "id": "op.resolucio.equacions1a",
@@ -387,6 +436,21 @@
       "returns": false,
       "label": "Mira com es resol · uns 2 minuts",
       "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=4 = «Amb un denominador»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "op.resolucio.equacions5",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=5",
+      "skills": [
+        "alg.eq1.menys-fraccio"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: equacions, nivell=5 = «Un menys davant de la fracció»: an equation of that level solved step by step (Maryam opens it with guia=<token>: one example and «Torna a la Maryam» at its last step; with guia the board says «costat», never «membre», and each detail ends naming «passar», js/paraules-maryam.js and js/equacions/resolucio.js). Minutes by level (David): 2 for 3–5.",
       "tornada": true,
       "act": "resolucio"
     },
@@ -2008,7 +2072,7 @@
       "minim": 3,
       "app": "repas",
       "act": "full7.problemes",
-      "url": "https://repas.step-quiz.net/full.html?full=7&bloc=problemes",
+      "url": "https://repas.step-quiz.net/full.html?full=7&bloc=problemes&ids=146,147,128a,129",
       "skills": [
         "geo.pitagores-problemes"
       ],
@@ -2017,7 +2081,7 @@
       "returns": true,
       "pausa": 4,
       "label": "Full de repàs: problemes amb el teorema de Pitàgores · uns 12 minuts",
-      "verified": "Full 7 (Teorema de Pitàgores) block problemes, «Problemes d'aplicació» (data/full7-problemes.js): 7 items. The last level of «Teorema de Pitàgores» (David, 2026-12-18). repas cannot limit the number of questions."
+      "verified": "Full 7 (Teorema de Pitàgores) block problemes, «Problemes d'aplicació» (data/full7-problemes.js): 7 items. The last level of «Teorema de Pitàgores» (David, 2026-12-18). repas cannot limit the number of questions. With guia, `ids=146,147,128a,129` (repas js/guia.js, review «Coherència de tots els temes» P2, David 2026-12-19): the problems that only need Pythagoras: 146 the tower and its shadow, 147 the ladder, 128a the rhombus in a rectangle, 129 the rectangle in a circle (128a and 129 come from block triangles); not 148–151, which also ask perimeters and areas."
     },
     {
       "id": "repas.full7.triangles",

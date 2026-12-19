@@ -138,14 +138,14 @@
     "EQ_SOLUCIO_UN_MEMBRE": {
       "nom": "Comprovació a mitges",
       "alumne": "comprovar una solució",
-      "desc": "Per comprovar una solució, calcula només un membre, o accepta un valor que fa que els dos membres donin diferent.",
-      "missatge": "Un nombre és solució si, en substituir-lo, els DOS membres donen el mateix.",
+      "desc": "Per comprovar una solució, calcula només un costat, o accepta un valor que fa que els dos costats donin diferent.",
+      "missatge": "Un nombre és solució si, en substituir-lo, els DOS costats donen el mateix.",
       "repas": [], "operacions": [], "cb": ["PASSOS"]
     },
     "EQ_TRANSPOSICIO_SIGNE": {
       "nom": "Transposició sense canvi de signe",
       "alumne": "canviar el signe en passar un terme a l'altre costat",
-      "desc": "Passa un terme a l'altre membre sense fer-li l'operació contrària.",
+      "desc": "Passa un terme a l'altre costat sense fer-li l'operació contrària.",
       "missatge": "Un terme que suma passa a l'altre costat restant, i el que resta passa sumant.",
       "repas": ["SIGNE_TERME_INDEPENDENT"], "operacions": ["equacions:AILLAR_SIGNE"], "cb": []
     },
@@ -160,7 +160,7 @@
       "nom": "Coeficient negatiu",
       "alumne": "el signe en dividir per un nombre negatiu",
       "desc": "En dividir per un coeficient negatiu (−x = −3, −2x = 6), perd el signe del resultat.",
-      "missatge": "−x vol dir −1 · x. Divideix els dos membres per −1 (o pel coeficient) amb la regla dels signes.",
+      "missatge": "−x vol dir −1 · x. Divideix els dos costats per −1 (o pel coeficient) amb la regla dels signes.",
       "repas": ["SIGNE_QUOCIENT"], "operacions": ["equacions:DIVIDIR_SIGNE"], "cb": []
     },
     "EQ_FRACCIO_COEF": {
@@ -171,7 +171,7 @@
       "repas": [], "operacions": [], "cb": []
     },
     "EQ_X_SEGON_MEMBRE": {
-      "nom": "La x al segon membre",
+      "nom": "La x al costat dret",
       "alumne": "aïllar la x quan és a la dreta de l'equació",
       "desc": "Quan la x és a la dreta del signe igual, l'aïlla com si estigués a l'esquerra però s'equivoca de signe o d'operació.",
       "missatge": "No importa a quin costat sigui la x: aïlla-la igual. 3 = 3 − 2x és el mateix que 3 − 2x = 3.",
@@ -234,10 +234,10 @@
       "repas": ["SUBSTITUCIO_MAL_FETA"], "operacions": [], "cb": ["PASSOS"]
     },
     "SIS_REDUCCIO_UN_MEMBRE": {
-      "nom": "Multiplica només un membre",
+      "nom": "Multiplica només un costat",
       "alumne": "multiplicar tota l'equació",
-      "desc": "En preparar la reducció, multiplica només un membre de l'equació, o no tots els termes.",
-      "missatge": "Quan multipliques una equació, multiplica TOTS els termes dels dos membres.",
+      "desc": "En preparar la reducció, multiplica només un costat de l'equació, o no tots els termes.",
+      "missatge": "Quan multipliques una equació, multiplica TOTS els termes dels dos costats.",
       "repas": [], "operacions": [], "cb": []
     },
     "SIS_REDUCCIO_SUMA_RESTA": {
@@ -354,8 +354,8 @@
           "PARENTESI_MENYS": "no canvia els signes amb un menys davant del parèntesi" } },
         { "tag": "PAS_REDUIR", "nom": "reduir termes semblants", "errades": {
           "REDUIR_SIGNES": "suma els termes sense tenir en compte els signes" } },
-        { "tag": "PAS_TRANSPOSAR", "nom": "passar termes a l'altre membre", "errades": {
-          "AILLAR_SIGNE": "no canvia el signe en passar un terme a l'altre membre" } },
+        { "tag": "PAS_TRANSPOSAR", "nom": "passar termes a l'altre costat", "errades": {
+          "AILLAR_SIGNE": "no canvia el signe en passar un terme a l'altre costat" } },
         { "tag": "PAS_AILLAR", "nom": "aïllar la x", "errades": {
           "DIVIDIR_SIGNE": "s'equivoca de signe en dividir per aïllar la incògnita" } }
       ]

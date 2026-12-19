@@ -60,7 +60,7 @@ function totSabut() {
 function totSabutAcabat() {
   const m = totSabut();
   m.acabat = { tema: "equacions", day: "2027-01-13" };
-  m.sessions = [{ day: "2027-01-13", done: [{ resource: "repas.full5.problemes", ...tanda(5, 5) }] }];
+  m.sessions = [{ day: "2027-01-13", done: [{ resource: "repas.full5.problemes.equacions", ...tanda(5, 5) }] }];
   return m;
 }
 
@@ -125,12 +125,12 @@ check("B1: tot dominat → «tema acabat», i cap temporada nova pel seu compte"
   assert.equal(v2[0].node, "nouTema");
   const nodes = v2.map((it) => it.node);
   assert.ok(!nodes.includes("curs") && !v2.some((it) => it.resource === eq.prova), nodes.join(" → "));
-  assert.ok(v2.some((it) => it.resource === "repas.full5.problemes"), "un full de problemes");
+  assert.ok(v2.some((it) => it.resource === "repas.full5.problemes.equacions"), "un full de problemes");
   assert.equal(m.acabat.tema, "equacions");
   // the day after: no problems again within 7 days, and the visit ends after the review, if any
   const v3 = [];
   m = visita(m, "2027-01-16", () => tanda(3, 3), nouTema, v3);
-  assert.ok(!v3.some((it) => it.resource === "repas.full5.problemes") && v3.at(-2).node === "res", v3.map((it) => it.node).join(" → "));
+  assert.ok(!v3.some((it) => it.resource === "repas.full5.problemes.equacions") && v3.at(-2).node === "res", v3.map((it) => it.node).join(" → "));
   // nothing due at all: «Per avui ja està» at once
   const v0 = [];
   visita(totSabutAcabat(), "2027-01-14", () => tanda(3, 3), nouTema, v0);

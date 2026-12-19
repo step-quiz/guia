@@ -125,15 +125,15 @@ for (const minuts of process.env.CAPITOLS_RAPID ? [] : [15, 30, 45])
 
 // The bug itself (audit B1): 15 minutes, level 6 (repàs, minim 3): two questions, «Sí, en faig més», two more
 {
-  let m = C.inicia(DC, temporada(5), ctx);
+  let m = C.inicia(DC, temporada(6), ctx); // the equations' ladder has 7 steps since version 97 (E3)
   m = C.tria(DC, C.tria(DC, m, 0, ctx), 0, ctx);
   assert.equal(m.convo.node, "problemes", "els problemes, només amb un sí (D3, versió 52)");
   m = C.tria(DC, m, 0, ctx); // «Sí»
-  assert.equal(torn(DC, R, m).resource, "repas.full5.problemes");
+  assert.equal(torn(DC, R, m).resource, "repas.full5.problemes.equacions");
   m = C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), tanda(2, 2), ctx);
   assert.equal(m.convo.node, "pocs");
   m = C.tria(DC, m, 0, ctx);
-  assert.deepEqual([m.convo.node, torn(DC, R, m).resource], ["practica", "repas.full5.problemes"], "«Sí, en faig més» reobre el full");
+  assert.deepEqual([m.convo.node, torn(DC, R, m).resource], ["practica", "repas.full5.problemes.equacions"], "«Sí, en faig més» reobre el full");
   m = C.retorn(DC, R, C.obre(DC, R, m, "EFGH2345"), tanda(2, 2), ctx);
   assert.equal(m.convo.node, "be", "les 2 + 2 preguntes compten juntes");
   casos++;
@@ -324,10 +324,11 @@ const ok = (d) => ({ day: d, r: "ok" });
   v = [];
   unDia(temporada(1), 15, enters(5), {}, dia("2027-02-15"), v);
   assert.ok(!v.some((it) => it.node === "comprova"));
-  // level 5 stalled: its prerequisite is the sums of fractions with different denominators (David's decision)
+  // level 5 stalled: no prerequisite since version 97 (review «Coherència de tots els temes», E1: one denominator
+  // needs no sum of fractions), so no check: its practice
   v = [];
   unDia(temporada(4, { fluix: true, provat: true }), 15, enters(5), {}, dia("2027-02-15"), v);
-  assert.deepEqual([primer(v).node, primer(v).resource], ["comprova", "op.fraccions.suma3"], "nivell 5 encallat: les sumes de fraccions");
+  assert.deepEqual([primer(v).node, primer(v).resource], ["practica", "op.equacions.n4"], "nivell 5 encallat: sense prerequisit");
   // a level with no prerequisite (level 6, the problems, has one: a made-up ladder without it): as before
   const sensePre = { ...eq, nivells: eq.nivells.map((l) => (l.n === 5 ? { ...l, prerequisit: undefined } : l)) };
   assert.equal(T.planifica({ ...temporada(4, { fluix: true, provat: true }), avui: { day: "2027-02-15", minutes: 15, done: [], usats: 0 } }, "comprova", sensePre, R), null, "sense prerequisit: cap comprovació");
@@ -367,7 +368,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   m.temporada.fets = Array.from({ length: 5 }, (_, i) => ({ day: `2027-01-${12 + i}`, minuts: 20, talls: 0 }));
   const f = unDia(m, 15, (it) => (it.resource === eq.prova ? prova(4) : vistRes), {}, dia("2027-03-05"));
   const h = f.historial.at(-1);
-  assert.deepEqual([h.nivellInicial, h.corregit, h.nivellFinal, h.guany], [3, 1, 4, 3 / 5], "guany des del nivell corregit: (4 − 1) / (6 − 1)");
+  assert.deepEqual([h.nivellInicial, h.corregit, h.nivellFinal, h.guany], [3, 1, 4, 3 / 6], "guany des del nivell corregit: (4 − 1) / (7 − 1)");
   casos++;
 }
 // Step 4 with B1, B2, C3, C4 and I5: the spaced review comes at the END of the chapter, whenever it is due
@@ -658,10 +659,10 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.equal(T.repasPendent(domina, eq, "2027-01-05").recurs, eq.acompanya.repas);
   casos++;
 }
-// D3: the problems only with the student's yes; «Encara no» keeps to level 5 for 3 chapters, then asks again
+// D3: the problems only with the student's yes; «Encara no» keeps to level 6 for 3 chapters, then asks again
 {
   const cinc = (fets = 0, extra = {}) => {
-    const m = temporada(5);
+    const m = temporada(6);
     m.temporada.fets = Array.from({ length: fets }, (_, i) => ({ day: `2027-01-${12 + i}`, minuts: 20, talls: 0 }));
     Object.assign(m.temporada, extra);
     return m;
@@ -670,26 +671,26 @@ const ok = (d) => ({ day: d, r: "ok" });
   let v = [];
   let m = unDia(cinc(), 15, respon, { problemes: 1 }, dia("2027-01-20"), v);
   const q6 = v.find((it) => it.node === "problemes");
-  assert.deepEqual([q6.text, q6.options.map((o) => o.text)], ["Ja resols equacions amb denominadors. Vols que fem problemes amb equacions?", ["Sí", "Encara no"]]);
-  assert.ok(!acts(v).includes("repas.full5.problemes") && acts(v).includes(eq.nivells.find((l) => l.n === 5).practica), "«Encara no»: equacions del nivell 5");
-  assert.deepEqual(m.temporada.preguntats, { 6: { r: "no", day: "2027-01-20" } });
-  // within 3 chapters: not asked, level 5 again; after 3: asked again
+  assert.deepEqual([q6.text, q6.options.map((o) => o.text)], ["Ja resols equacions amb denominadors, també amb un menys al davant. Vols que fem problemes amb equacions?", ["Sí", "Encara no"]]);
+  assert.ok(!acts(v).includes("repas.full5.problemes.equacions") && acts(v).includes(eq.nivells.find((l) => l.n === 6).practica), "«Encara no»: equacions del nivell 6");
+  assert.deepEqual(m.temporada.preguntats, { 7: { r: "no", day: "2027-01-20" } });
+  // within 3 chapters: not asked, level 6 again; after 3: asked again
   v = [];
-  unDia(cinc(2, { preguntats: { 6: { r: "no", day: "2027-01-11" } } }), 15, respon, {}, dia("2027-01-20"), v);
-  assert.ok(!v.some((it) => it.node === "problemes") && !acts(v).includes("repas.full5.problemes"));
+  unDia(cinc(2, { preguntats: { 7: { r: "no", day: "2027-01-11" } } }), 15, respon, {}, dia("2027-01-20"), v);
+  assert.ok(!v.some((it) => it.node === "problemes") && !acts(v).includes("repas.full5.problemes.equacions"));
   v = [];
-  unDia(cinc(3, { preguntats: { 6: { r: "no", day: "2027-01-11" } } }), 15, respon, {}, dia("2027-01-20"), v);
+  unDia(cinc(3, { preguntats: { 7: { r: "no", day: "2027-01-11" } } }), 15, respon, {}, dia("2027-01-20"), v);
   assert.ok(v.some((it) => it.node === "problemes"));
   // «Sí»: the problems, and never asked again
   v = [];
   m = unDia(cinc(), 15, respon, { problemes: 0 }, dia("2027-01-20"), v);
-  assert.ok(acts(v).includes("repas.full5.problemes"));
+  assert.ok(acts(v).includes("repas.full5.problemes.equacions"));
   assert.equal(T.preguntaToca(C.inicia(DC, m, dia("2027-01-21")), eq), false);
   // the level below never offers the asked level as «el pas següent» before the yes
-  const quatre = temporada(4);
+  const quatre = temporada(5);
   v = [];
   unDia(quatre, 45, respon, {}, dia("2027-01-20"), v);
-  assert.ok(!acts(v).includes("repas.full5.problemes"), "sense el sí, cap problema ni com a «pas següent»");
+  assert.ok(!acts(v).includes("repas.full5.problemes.equacions"), "sense el sí, cap problema ni com a «pas següent»");
   casos++;
 }
 // Page version 61 (audit «Maryam i els cinc Aran», David 2026-12-14): B3, B5 and the weekly close

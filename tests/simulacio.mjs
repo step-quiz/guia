@@ -43,12 +43,13 @@ let ok = 0;
 // the curve L1..L6 on every topic: the equations' levels are their own, problems are L6, a longer ladder is spread
 {
   const eq = K.temes.get("equacions");
-  for (const n of [1, 2, 3, 4, 5, 6]) assert.strictEqual(posicio(eq, n), n);
+  // seven steps since version 97 (E3): spread like the other longer ladders
+  assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 7].map((n) => Math.round(posicio(eq, n) * 10) / 10), [1, 1.8, 2.6, 3.4, 4.2, 5, 6]);
   const pct = K.temes.get("percentatges");
   assert.deepStrictEqual([1, 2, 3, 4, 5, 6, 7].map((n) => Math.round(posicio(pct, n) * 10) / 10), [1, 1.8, 2.6, 3.4, 4.2, 5, 6]);
   assert.strictEqual(posicio(K.temes.get("sistemes"), 3), 6, "els problemes de sistemes, L6");
   const P = PERSONES["Aran-2"];
-  assert.strictEqual(perfil(P, "equacions:3", K.temes).p0, P.p0.L3);
+  assert.strictEqual(perfil(P, "equacions:7", K.temes).p0, P.p0.L6);
   assert.strictEqual(perfil(P, "ENT", K.temes).p0, P.p0.ENT);
   assert.strictEqual(perfil(P, "BASE:op.mcd-mcm", K.temes).p0, P.p0.ENT, "una altra base: la corba dels enters");
   ok++;
