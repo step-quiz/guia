@@ -23,15 +23,15 @@
  *   exercici { act, k, n, enunciat, nivell?, res: { encert, intents, segons }, bona, atzar, atura }
  *   abandona   the student closes Maryam's tab · absent   not today · fi   the day is over · acabada   the season ended
  */
-import * as C from "../engine/conversation.js?v=104";
-import { aplica, nouModel } from "../engine/model.js?v=104";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=104";
-import { lectiu } from "../engine/exits.js?v=104";
-import { desplaca } from "../engine/dies.js?v=104";
-import { ANAT, prepara, vista } from "../vistes.js?v=104";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=104";
-import { Alumne, atzar, pesa } from "./alumne.js?v=104";
-import * as E from "./enunciats.js?v=104";
+import * as C from "../engine/conversation.js?v=105";
+import { aplica, nouModel } from "../engine/model.js?v=105";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=105";
+import { lectiu } from "../engine/exits.js?v=105";
+import { desplaca } from "../engine/dies.js?v=105";
+import { ANAT, prepara, vista } from "../vistes.js?v=105";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=105";
+import { Alumne, atzar, pesa } from "./alumne.js?v=105";
+import * as E from "./enunciats.js?v=105";
 
 /** The term simulated (the audit's): from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";

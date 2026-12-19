@@ -3,6 +3,19 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 105 (2026-12-19) — `temporada.js`, third module out: `desviacions.js` (plan `OPTIMIZATION.md`, task A1; nothing the student sees changes)
+
+- **`js/engine/desviacions.js` (new, 12 declarations, 176 lines)**: the stalled level and the detours to a prerequisite
+  (`fluixes`, `TANDES_FLUIXES`, `TANDES_EMBRANZIDA`, `desviacio`, `DIES_DESVIACIO`, `comprovat`, `centesimes`, `baixat`,
+  `errorOpcions`) and the student stuck (`encallat`, `SESSIONS_ENCALLAT`, `SESSIONS_FLUIXES`). It imports `model.js`
+  (`copia`) and `base.js` (`nivellPartida`, `totsFets`). The code and its comments were moved as they were.
+- **`js/engine/temporada.js`** (894 → 728 lines) imports from it the six names `PASSOS` and `planifica` still use
+  (`desviacio`, `encallat`, `fluixes`, `SESSIONS_FLUIXES`, `TANDES_EMBRANZIDA`, `TANDES_FLUIXES`) and re-exports its 12
+  public names: the 79 names that every importer sees are the same. Third of the six modules of the split.
+- **Proof:** `npm run golden` identical to version 101 byte for byte (6063 sessions), the barrel exports the same 79
+  names, `npm run test:full` green, lint 0 errors (warnings 72 → 71: `no-use-before-define` 15 → 14, `desviacio` is no
+  longer used before it is defined in `PASSOS`; no code of it changed).
+
 ## Version 104 (2026-12-19) — `temporada.js`, second module out: `tanca.js` (plan `OPTIMIZATION.md`, task A1; nothing the student sees changes)
 
 - **`js/engine/tanca.js` (new, 18 declarations, 218 lines)**: what counts as a chapter (`compta`, `MINUTS_CAPITOL`, `planFet`,

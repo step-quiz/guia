@@ -68,12 +68,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=104";
-import { estat as estatDe } from "./mastery.js?v=104";
-import { entre } from "./dies.js?v=104";
+import { copia } from "./model.js?v=105";
+import { estat as estatDe } from "./mastery.js?v=105";
+import { entre } from "./dies.js?v=105";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=104";
-export { minutsSessio } from "./temps.js?v=104";
+export { cursEscolarDe } from "./dies.js?v=105";
+export { minutsSessio } from "./temps.js?v=105";
 // The season engine is being split by layer into modules of js/engine/; this file re-exports their public names, so
 // every importer keeps taking the season helpers from here. base.js: levels, the start of a season, what has been done.
 import {
@@ -87,7 +87,7 @@ import {
   nivellPartida,
   tandesAvui,
   totsFets,
-} from "./base.js?v=104";
+} from "./base.js?v=105";
 export {
   CALC_VEGADES,
   DURADES,
@@ -107,9 +107,9 @@ export {
   recomana,
   RESERVA_PROVA,
   totDominat,
-} from "./base.js?v=104";
+} from "./base.js?v=105";
 // tanca.js: registering and closing a session, chapters, the season's stop and its end.
-import { capitolDe } from "./tanca.js?v=104";
+import { capitolDe } from "./tanca.js?v=105";
 export {
   aLAtzar,
   aturada,
@@ -128,7 +128,30 @@ export {
   SEGONS_MIN,
   tanca,
   tancaSessio,
-} from "./tanca.js?v=104";
+} from "./tanca.js?v=105";
+// desviacions.js: the stalled level (weak sets in a row), the detours to a prerequisite, the student stuck.
+import {
+  desviacio,
+  encallat,
+  fluixes,
+  SESSIONS_FLUIXES,
+  TANDES_EMBRANZIDA,
+  TANDES_FLUIXES,
+} from "./desviacions.js?v=105";
+export {
+  baixat,
+  centesimes,
+  comprovat,
+  desviacio,
+  DIES_DESVIACIO,
+  encallat,
+  errorOpcions,
+  fluixes,
+  SESSIONS_ENCALLAT,
+  SESSIONS_FLUIXES,
+  TANDES_EMBRANZIDA,
+  TANDES_FLUIXES,
+} from "./desviacions.js?v=105";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -143,20 +166,6 @@ const MINUTS_TANDA = 8;
  * conversation.js noFits).
  */
 export const quedenTandes = (model) => resten(model) > 0;
-
-/**
- * Pedagogy step 2 (David's decision): when a level stalls, Maryam goes down to the skill below it.
- * The sets of the equations at step-quiz.net only tag equation errors (never integer ones), so the signal is the level
- * stalling, not an error code: TANDES_FLUIXES sets below 80 % in a row on it. Then one set of its prerequisite
- * (comprova); below 80 % a detour starts (desviacio): the next sets are the prerequisite's, until it is mastered (80 %
- * on two days, §5.1) or it has been practised on DIES_DESVIACIO days after the one the detour started (days, not
- * chapters: a student whose sessions do not count as chapters must not stay in the detour for ever), and then the
- * level again.
- */
-export const TANDES_FLUIXES = 3;
-export const DIES_DESVIACIO = 3;
-/** Two days with «Ho deixem per avui» on a level (two weak sets each): one step back, «embranzida» (A4). */
-export const TANDES_EMBRANZIDA = 4;
 
 /**
  * The steps of a chapter (content/dialogs/capitol.json, nodes of type "pla"):
@@ -470,96 +479,6 @@ export function planifica(model, pas, escala, R) {
   });
 }
 
-/** How many sets in a row, the latest ones, went below 80 % on a level (gap evidence at the end of each skill's). */
-export function fluixes(model, nivell, desDe = "") {
-  // a level with no skills has no sets to count (Math.min() of nothing would be Infinity: «stalled» at once)
-  if (!(nivell.skills || []).length) return 0;
-  return Math.min(
-    ...nivell.skills.map((s) => {
-      const ev = (model.skills[s] && model.skills[s].ev) || [];
-      let k = 0;
-      for (let i = ev.length - 1; i >= 0 && ev[i].r === "gap" && (!desDe || ev[i].day > desDe); i--) k++;
-      return k;
-    })
-  );
-}
-
-/**
- * The detour under way: { nivell, recurs, skills, nom, des } while its prerequisite is not mastered and it has been
- * practised on fewer than DIES_DESVIACIO days after the day it started (evidence on its skills); else null.
- */
-export function desviacio(model) {
-  const t = model.temporada;
-  const d = t && t.desviacio;
-  if (!d) return null;
-  if (d.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered")) return null;
-  const practicats = new Set(
-    d.skills.flatMap((s) =>
-      ((model.skills[s] && model.skills[s].ev) || []).filter((e) => e.day > d.des).map((e) => e.day)
-    )
-  );
-  return practicats.size >= DIES_DESVIACIO ? null : d;
-}
-
-/**
- * The prerequisite's set of «comprova» has come back: below 80 % (`desvia`) a detour starts; either way, the level is
- * checked for this season. `pla` is the plan that came back (model.convo.pla).
- */
-export function comprovat(model, pla, desvia, day) {
-  const m = copia(model);
-  const t = m.temporada;
-  t.comprovats = [...(t.comprovats || []), pla.nivell];
-  if (desvia)
-    t.desviacio = { nivell: pla.nivell, recurs: pla.resource, skills: pla.skills, nom: pla.nom || "", des: day };
-  return m;
-}
-
-/**
- * A topic's quick detour (`centesimes` in temes.json; percentatges, David's decision): a set that brings the topic's
- * ÷100 code (`codi`) at least `minim` times starts a detour to its micro-activity (`recurs`) at once, without waiting
- * for TANDES_FLUIXES weak sets; the same detour as «comprova»'s (desviacio, DIES_DESVIACIO days). Once a season, never
- * while another detour is under way, never from a set of the detour itself, the level test or a review.
- * `codes`: the set's codes ({ CODE: times }); `nivell`: the level of the set's plan. The model as it was if not.
- */
-export function centesimes(model, escala, R, codes, nivell, day) {
-  const t = model.temporada;
-  const c = escala && escala.centesimes;
-  if (!t || !c || t.centesimes || desviacio(model) || ((codes || {})[c.codi] || 0) < c.minim) return model;
-  const r0 = R && R.get(c.recurs);
-  if (!r0) return model;
-  // the level's own prerequisite when it works on the same skill (Percentatges: the hundredths inside a calculation
-  // for steps 1–2, the factor of a price for the variations; review «Coherència», M4), else the topic's resource
-  const l = escala.nivells.find((x) => x.n === nivell);
-  const propi = l && l.prerequisit && R.get(l.prerequisit);
-  const recurs = propi && r0.skills.every((s) => propi.skills.includes(s)) ? l.prerequisit : c.recurs;
-  const r = R.get(recurs);
-  const m = copia(model);
-  m.temporada.centesimes = day;
-  m.temporada.desviacio = {
-    nivell,
-    recurs,
-    skills: r.skills,
-    nom: (escala.prerequisits || {})[recurs] || "",
-    des: day,
-  };
-  return m;
-}
-
-/**
- * The set of «baixa» (the level below a stalled one, known only from the start) has come back: below 80 % (`baixa`) the
- * test had placed the student too high, so the start Maryam works from goes down to just under that level (`corregit`,
- * nivellPartida) and the chapters work on it; either way it is checked for this season. The test's own figure
- * (nivellInicial) stays as it was: the teacher sees both («prova 3, corregit 2») and the gain is measured from the
- * test (David's decision).
- */
-export function baixat(model, pla, baixa) {
-  const m = copia(model);
-  const t = m.temporada;
-  t.baixats = [...(t.baixats || []), pla.nivell];
-  if (baixa && nivellPartida(t) >= pla.nivell) t.corregit = pla.nivell - 1;
-  return m;
-}
-
 /**
  * The spaced review of mastered levels (ARCHITECTURE §5.2; pedagogy step 4, with David's
  * decisions). A level mastered by sets comes back INTERVALS_REPAS days (calendar) after its last review or "ok":
@@ -681,42 +600,6 @@ export function escalfament(model, escala, R, day) {
     if (!millor || retard > millor.retard) millor = { nivell: l.n, recurs: q, retard };
   }
   return millor && { nivell: millor.nivell, recurs: millor.recurs };
-}
-
-/**
- * The error detector of the questions (E8; a topic's `errorsOpcions` { minim, prerequisits: { CODE: resource } }):
- * the same Maryam code in at least `minim` multiple-choice questions this season starts the detour to its
- * prerequisite at once, as `centesimes` does: once a code a season, never while another detour is under way, never
- * when the prerequisite is mastered already. The model as it was if not.
- */
-export function errorOpcions(model, escala, R, nivell, day) {
-  const t = model.temporada;
-  const c = escala && escala.errorsOpcions;
-  if (!t || !c || !R || desviacio(model)) return model;
-  const vistos = {};
-  for (const d of totsFets(model)) {
-    const r = R.get(d.resource);
-    if (!r || !r.opcions || !d.day || d.day < t.inici || !Array.isArray(d.preguntes)) continue;
-    for (const p of d.preguntes) for (const k of new Set(p.codis || [])) vistos[k] = (vistos[k] || 0) + 1;
-  }
-  const fets = t.errorsOpcions || [];
-  for (const [codi, recurs] of Object.entries(c.prerequisits || {})) {
-    const r = R.get(recurs);
-    if ((vistos[codi] || 0) < c.minim || fets.includes(codi) || !r) continue;
-    if (r.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered")) continue;
-    const m = copia(model);
-    m.temporada.errorsOpcions = [...fets, codi];
-    m.temporada.desviacio = {
-      nivell,
-      recurs,
-      skills: r.skills,
-      nom: (escala.prerequisits || {})[recurs] || "",
-      des: day,
-      codi,
-    };
-    return m;
-  }
-  return model;
 }
 
 /**
@@ -865,30 +748,4 @@ export function preguntat(model, escala, r, day) {
   const n = nivellActual(m, escala);
   m.temporada.preguntats = { ...(m.temporada.preguntats || {}), [n]: { r, day } };
   return m;
-}
-
-/**
- * A student stuck (audit E4, David's decision): the last SESSIONS_ENCALLAT sessions with sets of questions, none of
- * them ≥ 80 % (sets of the chapters: not a review, not the level test, not answered at random). Sessions kept in
- * short (closed seasons) carry no detail and are left out. The teacher sees it in the analyser; the student is told to
- * show it to their teacher.
- */
-export const SESSIONS_ENCALLAT = 4;
-/** The last sessions without a good set that keep «el pas següent» away (A3, review «L'Aran i la coherència tutorial»). */
-export const SESSIONS_FLUIXES = 2;
-export function encallat(sessions, R, prova, quantes = SESSIONS_ENCALLAT) {
-  const tanda = (d) => {
-    const r = R && R.get && R.get(d.resource);
-    return (
-      Array.isArray(d.preguntes) && d.preguntes.length && !d.atzar && d.resource !== prova && r && r.returns && !r.repas
-    );
-  };
-  const amb = (sessions || []).filter((s) => !s.resum && (s.done || []).some(tanda));
-  if (amb.length < quantes) return false;
-  return amb
-    .slice(-quantes)
-    .every(
-      (s) =>
-        !(s.done || []).some((d) => tanda(d) && d.preguntes.filter((p) => p.bona).length / d.preguntes.length >= 0.8)
-    );
 }

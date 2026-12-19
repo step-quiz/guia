@@ -77,6 +77,7 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
   (temporada.js)     planifica: the chapter's plan by level (§4.1), a table of steps (PASSOS)       [done]
   base.js            the season's levels, its start and what has been done: the leaf temporada.js re-exports (§4.1) [done]
   tanca.js           chapters, registering and closing a session, the stop, the season's end (on base.js; §4.1) [done]
+  desviacions.js     the stalled level, the detours to a prerequisite, the student stuck (on base.js; §4.1) [done]
   dies.js            every day computation («YYYY-MM-DD»: numero, desplaca, entre, cursEscolarDe) [done]
   temps.js           also minutsSessio: the only count of a session's active minutes        [done]
   review.js          spaced repetition scheduler [S2]                                     (later)
@@ -861,9 +862,9 @@ step's `NOMS_PAS`), with the students who made it (counted once), the times, and
 written, expected value) — never a name, so that it can be projected in class.
 
 Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`, `tests/capitols.mjs`, `tests/temes-temporada.mjs`),
-being split into modules of `js/engine/`: `base.js` (levels, season start, what has been done: a leaf) and `tanca.js`
-(chapters, closing a session, the stop and the end of the season) are out; `temporada.js` re-exports every public name,
-so importers do not change.
+being split into modules of `js/engine/`: `base.js` (levels, season start, what has been done: a leaf), `tanca.js`
+(chapters, closing a session, the stop and the end of the season) and `desviacions.js` (the stalled level, the detours
+to a prerequisite, the student stuck) are out; `temporada.js` re-exports every public name, so importers do not change.
 
 ## 5. Decisions the engine makes
 
