@@ -74,8 +74,9 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
   mastery.js         skill state from evidence [S3]                                       [done]
   conversation.js    walks a dialog over the model; emits intents (§6)                    [done]
   temps.js           active time of a record { visible, pauses } with a scale (§7.3)      [done]
-  (temporada.js)     planifica: the chapter's plan by level (§4.1), a table of steps (PASSOS)       [done]
-  base.js            the season's levels, its start and what has been done: the leaf temporada.js re-exports (§4.1) [done]
+  temporada.js       the barrel: re-exports the public names of the season modules below, so importers do not change [done]
+  passos.js          the chapter's plan by level: a table of steps (PASSOS), planifica, the day's minutes (on every module below; §4.1, §5) [done]
+  base.js            the season's levels, its start and what has been done: the leaf (§4.1) [done]
   tanca.js           chapters, registering and closing a session, the stop, the season's end (on base.js; §4.1) [done]
   desviacions.js     the stalled level, the detours to a prerequisite, the student stuck (on base.js; §4.1) [done]
   repas.js           the spaced review of the mastered levels and its multiple-choice questions (on base.js, dies.js; §4.1, §5.2) [done]
@@ -563,7 +564,7 @@ vols treballar més: resoldre equacions o llenguatge algebraic?» (node `priorit
 `temporada.prioritat = { r: "tema" | "acompanya", day }`). The chosen one starts each chapter (pla steps
 `acompanyaAbans` before `veure`; `acompanyaDespres` before the spaced review); the other gets one set if the minutes
 allow: when it is not the priority, the ladder's further sets (the next step, the review sheet, a second set of the
-level) leave the day's last set to it (`reserva` in temporada.js). It is mastered like a level and has its spaced
+level) leave the day's last set to it (`reserva` in passos.js). It is mastered like a level and has its spaced
 reviews (`repasPendent`). Not before chapter 2: on chapter 1 it is the ladder first and the algebraic language after.
 
 **A level that waits for the student's yes (D3).** A level may give `pregunta` (Equacions, level 6: «Ja
@@ -864,9 +865,11 @@ step's `NOMS_PAS`), with the students who made it (counted once), the times, and
 written, expected value) — never a name, so that it can be projected in class.
 
 Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`, `tests/capitols.mjs`, `tests/temes-temporada.mjs`),
-being split into modules of `js/engine/`: `base.js` (levels, season start, what has been done: a leaf), `tanca.js`
-(chapters, closing a session, the stop and the end of the season) `desviacions.js` (the stalled level, the detours
-to a prerequisite, the student stuck) `repas.js` (the spaced review and its questions) and `reptes.js` (the warm-up, the challenge, the day's choices, the level's question) are out; `temporada.js` re-exports every public name, so importers do not change.
+split into modules of `js/engine/`, by layer, from the leaf up: `base.js` (levels, season start, what has been done),
+`tanca.js` (chapters, closing a session, the stop and the end of the season), `desviacions.js` (the stalled level, the
+detours to a prerequisite, the student stuck), `repas.js` (the spaced review and its questions), `reptes.js` (the
+warm-up, the challenge, the day's choices, the level's question) and `passos.js` (the plan of a chapter: `PASSOS`,
+`planifica`, the day's minutes). `temporada.js` is the barrel: it re-exports every public name, so importers do not change.
 
 ## 5. Decisions the engine makes
 

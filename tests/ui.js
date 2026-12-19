@@ -206,11 +206,12 @@ module.exports = (async () => {
   check("simulador.html: els mòduls, la versió i el peu", () => {
     const html = fs.readFileSync(path.join(ROOT, "simulador.html"), "utf8");
     const tots = [];
+    // `export … from` loads a module too: a barrel's module may be reached only through it
     const segueix = (f) => {
       if (tots.includes(f)) return;
       tots.push(f);
       const src = fs.readFileSync(path.join(ROOT, f), "utf8");
-      for (const m of src.matchAll(/^\s*import\s[^;]*?from\s+["'](\.{1,2}\/[^"'?]+)/gms))
+      for (const m of src.matchAll(/^\s*(?:import|export)\s[^;]*?from\s+["'](\.{1,2}\/[^"'?]+)/gms))
         segueix(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
     };
     segueix("js/simulacio/pagina.js");

@@ -3,6 +3,23 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 108 (2026-12-19) — `temporada.js`, sixth and last module out: `passos.js` (plan `OPTIMIZATION.md`, task A1; nothing the student sees changes)
+
+- **`js/engine/passos.js` (new, 14 declarations, 377 lines)**: the plan of a chapter — the table of steps (`PASSOS`) and
+  `planifica`, with `quedenTandes` (and the private `resten`, `MINUTS_TANDA`, `reserva`), the maintenance visits
+  (`MANTENIMENT`, `DIES_PROBLEMES`), `repetit`, `millora`, `pissarres` and the quiet day (`DIES_TRANQUIL`, `diaTranquil`,
+  and the private `TREU_TRANQUIL`). The top of the graph: it imports `dies.js`, `base.js`, `tanca.js`, `desviacions.js`,
+  `repas.js` and `reptes.js`. The code and its comments were moved as they were; the file is Prettier-formatted (Prettier
+  changes no node of the syntax tree, checked).
+- **`js/engine/temporada.js`** (524 → 169 lines) is now only the header comment and the barrel: it re-exports the 9 public
+  names of `passos.js` and every other module's, and imports nothing for itself. The 79 names that every importer sees are
+  the same. **The split of `temporada.js` (task A1) is complete**: `base`, `tanca`, `desviacions`, `repas`, `reptes`,
+  `passos`, one per page version (103–108).
+- **`tests/ui.js`** (not served): the closure of modules of `simulador.html` now follows `export … from` as well as
+  `import`, because `passos.js` is reached only through the barrel.
+- **Proof:** `npm run golden` identical to version 101 byte for byte (6063 sessions), the barrel exports the same 79
+  names, `npm run test:full` green, lint 0 errors (71 warnings, as before; `temporada.js` is now Prettier-clean).
+
 ## Version 107 (2026-12-19) — `temporada.js`, fifth module out: `reptes.js` (plan `OPTIMIZATION.md`, task A1; nothing the student sees changes)
 
 - **`js/engine/reptes.js` (new, 16 declarations, 173 lines)**: the warm-up's questions (`escalfament`, `DIES_ESCALFA`),

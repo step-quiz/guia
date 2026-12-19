@@ -6,8 +6,12 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 107 (2026-12-19)
+## 0. State — page version 108 (2026-12-19)
 
+- **Version 108 (2026-12-19):** task A1 of `OPTIMIZATION.md`, step 6 of 6 — **A1 is done**: `js/engine/passos.js` (the
+  plan of a chapter: `PASSOS`, `planifica`, the day's minutes) split out of `temporada.js`, which is now a barrel over
+  six modules (CHANGELOG v108); no change of behaviour (golden traces identical to version 101). Next of that plan:
+  A2, which needs David's OK on the design first (`OPTIMIZATION.md` §6, A2-a and A2-b).
 - **Version 107 (2026-12-19):** task A1 of `OPTIMIZATION.md`, step 5 of 6: `js/engine/reptes.js` (the warm-up, the
   challenge, the day's choices and the level's question) split out of `temporada.js` (CHANGELOG v107); no change of
   behaviour (golden traces identical to version 101). Next: `passos`, the last one.
@@ -210,7 +214,7 @@ Next step: decide 1–3 (analyser, `js/analisi/informe.js`), then rerun this tab
 |---|---|
 | `index.html`, `css/guia.css`, `js/main.js` → `js/app.js` | The page and its wiring (state, views, actions). `js/vistes.js`: pure views; `js/pestanyes.js`: which tab is Maryam. |
 | `js/ui/postit.js` | The topics' choice as a cloud of post-its (§12 of ARCHITECTURE). |
-| `js/engine/` | The pure engine (no DOM, tested with node): `conversation.js` (turns), `temporada.js` (seasons, the plan), `model.js`, `mastery.js`, `exits.js`, `dies.js` (dates, only here), `temps.js` (active minutes, only here). |
+| `js/engine/` | The pure engine (no DOM, tested with node): `conversation.js` (turns), `temporada.js` (the barrel of the season: `base`, `tanca`, `desviacions`, `repas`, `reptes`, `passos`), `model.js`, `mastery.js`, `exits.js`, `dies.js` (dates, only here), `temps.js` (active minutes, only here). |
 | `js/io/` | `store.js` (`localStorage` «guia:v1»), `codiric.js` (the continuation code), `launch.js`, `retorn.js` (the return from the siblings), `rellotge.js`. |
 | `js/ui/`, `js/voice/` | The screen, menu, progress bar; `templates.ca.js`: the screen's texts; `narrator.js`. |
 | `js/analisi/`, `analitzador.html` | The teacher's analyser (reports from continuation codes). |
