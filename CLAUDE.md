@@ -108,3 +108,8 @@ npm run test:full     # every test (= node tests/run-all.js --full); the upload 
 
 The two tiers say which one ran. `CAPITOLS_RAPID=1 npm run test:full` skips only the walk of every path of
 `tests/capitols.mjs` (minutes), as the upload gate does; the nightly run walks it.
+
+A behaviour-preserving change to `js/engine/` or `content/dialogs/` (the plan in `OPTIMIZATION.md`) also runs
+`npm run golden` (~9 s, `tests/golden.mjs`): golden node-path traces, identical byte for byte to the fixture of version
+101. It is outside `run-all.js` on purpose; rewrite the fixture (`node tests/golden.mjs --escriu`) only for a change of
+behaviour that was meant.

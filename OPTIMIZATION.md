@@ -4,7 +4,7 @@ Cold-start briefing for a Claude with no memory of the review that produced it. 
 review artifact and approved by David** (answers recorded in §1). Nothing here is speculative: each task says what to
 change, where, in what order, and how to prove nothing else changed.
 
-**Plan revision: R7 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
+**Plan revision: R8 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
 marked done (§1b). The figures in §2 and §5 describe the repo **as it was at R0**; once a task is done, its section is
 history and the code is ground truth.
 
@@ -65,7 +65,7 @@ editing, and re-measure before trusting a number.
 | Q2 | DONE | 101 (no bump) | `GUIA-Q2-v101.zip` | 2026-12-19 | **Code shipped (the 2 `prefer-const` of `tests/coherencia.mjs:87,102` → `const`; `npx --yes eslint@9 . --quiet` exits 0; full lint = 0 errors, 75 warnings, unchanged; `test:full` green). Workflow side done by David and verified on `main`: `npx --yes eslint@9 . --quiet` is the last line of the `run` of the step «Executa les proves» in `unzip-upload.yml` (same step as `npm run test:full`, so a lint failure also discards the ZIP) and the last step of `tests-nit.yml`. The lint line of the gate has not run on a real ZIP yet: its first run is the next ZIP (if a ZIP is rejected for lint, the step log says so). The header comment of `unzip-upload.yml` (~L20) still says «node tests/run-all.js»: cosmetic, optional.** Test-only change: no bump, no `CHANGELOG` entry. |
 | D3 | DONE | 101 (no bump) | `GUIA-D3-v101.zip` | 2026-12-19 | `ARCHITECTURE.md` §7.2 «By message first»: the sentence «Checked end to end at the real origins: `/home/claude/proves/ui/creuat_c.py` (12 checks).» deleted, nothing put in its place (the paragraph now ends «…plan B, the address below, unchanged.»). `grep -rn creuat_c .` matches only `docs/arxiu/` **and this file** (the plan text quotes the name). Docs-only: no bump, no `CHANGELOG` entry. **Phase 0 (Q3, Q1, Q2, D3) is complete.** Next: Phase 1 — A3, then the golden node-path traces (§5, A2 proof). |
 | A3 | DONE | 101 (no bump) | `GUIA-A3-v101.zip` | 2026-12-19 | `tests/dialogs.js`: per-type allow-list `NODE_KEYS` (fails naming node and key) + a doc check that every allowed key has a row in the new **«Node keys» table of `ARCHITECTURE.md` §3.5**. The vocabulary is **26 keys, not 24**: the 24 used by the three dialogs plus `skill` and `activity` (the schema gives them to `self`/`activity`, which no dialog uses yet). **No JSON edited.** The `segueix*` grouping is evaluated in §5 A3 («Evaluation») and left to A2-b: recommendation *do not group now*. **D1 must retarget the doc check** (see §5 D1). Tests/docs only: no bump, no `CHANGELOG` entry. **Next: G1 (below), then L1.** |
-| G1 | TODO | | | | **Row added in R7.** The golden node-path traces (spec: §5 G1, from A2's «Prove»). §4 puts them in Phase 1 and the proof of L1, A1 and A2 depends on them, but the log had no row for them. Build **before L1**. |
+| G1 | DONE | 101 (no bump) | `GUIA-G1-v101.zip` | 2026-12-19 | `tests/golden.mjs` + `tests/fixtures/golden-v101.json` + script `npm run golden` (~9 s). **6063 sessions** from 292 starts (every topic × starting level × the 9 situations × 3 days, the first day, the maintenance visits), seeded (mulberry32); per session the node path and a hash chained over every screen item and every model state. **Byte-identical to the fixture is the proof for L1, A1 and A2 (run it after each).** Coverage 81 of 86 nodes (the 5 never reached are the ones `tests/promeses.mjs` already calls unreachable by design: `primer-dia:seguim/cursNou/dades/pocs`, `capitol:complet`). Proved: red for an engine constant (`TANDES_FLUIXES`), for a dialog connection and for a student-visible text; **green** for a pure reordering of the keys of `nouModel()` (hash uses sorted keys) and identical across runs, time zones and working directories. **Deviations:** (1) the plan said to *reuse* the walkers of the existing tests; they are scripts, not modules, and extracting them would have meant editing `promeses.mjs`, so `golden.mjs` is a **frozen copy of its skeleton, minus the invariants** (the fixture must not move when that test is edited); (2) **it is not wired into `run-all.js`**: a feature that changes behaviour would be rejected by the upload gate until the fixture is rewritten; the wiring question is for David (§6, G1-a). Fixture is 1.1 MB. Tests/docs only: no bump, no `CHANGELOG` entry. **Next: L1.** |
 | L1 | TODO | | | | |
 | A1 | TODO | | | | one row per module below as they ship |
 | A2 | TODO | | | | one row per mechanism family below as they ship |
@@ -78,6 +78,7 @@ editing, and re-measure before trusting a number.
 
 **Revision log** (newest first; one line per revision):
 
+- R8 (2026-12-19) — G1 `DONE` (`GUIA-G1-v101.zip`). Carries R7 too if the A3 ZIP had not reached `main` yet.
 - R7 (2026-12-19) — A3 `DONE` (`GUIA-A3-v101.zip`); row **G1** (golden node-path traces) added to the log, next to do.
 - R6 (2026-12-19) — D3 `DONE`; Phase 0 complete. Carries R5 too (the R5-only ZIP was never uploaded).
 - R5 (2026-12-19) — Q2 `DONE`: the ZIP is on `main` (`97a8df6`), David confirmed both lint steps, checked on `main`.
@@ -341,7 +342,7 @@ if A2 takes shape (i) (named handle + named exits: `segueix` becomes a rule, `se
 lives in JS), because in both the family disappears as JSON keys. **Recommendation: do not group now; settle it inside A2
 (A2-b).**
 
-### G1 — golden node-path traces  *(added in R7; Phase 1, before L1)*
+### G1 — golden node-path traces  *(added in R7, DONE in R8 — kept as history; the code is ground truth)*
 
 The proof for L1, A1 and A2 (A2's «Prove» below says how; this is the task that builds it). Write a script that, for each
 of the three dialogs, each topic of `content/temes.json` and a fixed set of seeds, replays the walk that
@@ -351,6 +352,16 @@ of the three dialogs, each topic of `content/temes.json` and a fixed set of seed
 clock or on `Math.random` unseeded (`tests/codiric.mjs` does, see Q3's notes). Keep the script as a test wired into
 `run-all.js` if David agrees (ask with `AskUserQuestion`); also keep `tests/primer-dia.mjs` against
 `tests/fixtures/primer-dia-v51.json` green. A tests-only ZIP: no bump.
+
+**As built (R8).** `tests/golden.mjs` (header comment = the manual). `node tests/golden.mjs` compares with
+`tests/fixtures/golden-v101.json` and, if it differs, prints the first differences (the step where a path separates, or
+«same path, but what the student sees or the model differs» when only the hash moved); `--escriu` rewrites the fixture,
+**only for a behaviour change that was meant**; `GOLDEN_N` (walks per start, default 8; the first day has 40) is for
+`--escriu` only. Why 8: with 3 the walks missed 8 nodes, with 8 they reach every node the walks of `promeses.mjs` can
+(81 of 86), and the fixture stays at 1.1 MB (answers are stored as indexes, `(2)`, not as words: the words are in the
+hash). Deviations from the plan are in the §1b row (frozen copy instead of reuse; not wired into `run-all.js`).
+**Use it:** after every ZIP that touches `js/engine/` or `content/dialogs/` (§7.1); a ZIP that changes behaviour on purpose
+(none of the plan's tasks should) rewrites the fixture and says so. The browser walks of §7.2 are a separate proof.
 
 ### L1 — `conversation.ves()`
 
@@ -428,7 +439,7 @@ module from A1 plus the `conversation` mechanisms from L1).
 **Hard constraints.** Node ids are persisted (§2.5): untouched. Student text untouched (rule 3.2). Topics stay
 «only data» (`CLAUDE.md`: a topic is its entry in `content/temes.json`; never a topic name in a dialog).
 
-**Prove — golden node-path traces.** *Before touching anything* (Phase 1), write a one-off script that, for each of the
+**Prove — golden node-path traces** (built by G1, R8: `npm run golden`). *Before touching anything* (Phase 1), write a one-off script that, for each of the
 three dialogs, each topic in `content/temes.json` and a fixed set of seeds, replays the walk used by
 `tests/promeses.mjs` / `tests/temes-temporada.mjs` / `tests/capitols.mjs` and saves the sequence of `convo.path` ids
 (and the final model) to a fixture. After each A2 (and A1/L1) ZIP, the same script must reproduce the fixture
@@ -570,6 +581,7 @@ under `docs/architecture/` or in the core; link check passes; `test:full` green 
 | A1-a | The proposed list of modules and which exports go where | approve · adjust («En parlem») |
 | A2-a | Design of «JSON = text + connections» | named handle + named exits · decision table keyed by node id · other |
 | A2-b | `segueix*` grouping (A3 follow-up) | single object · keep three keys · disappears with A2 |
+| G1-a | Wire `tests/golden.mjs` into `run-all.js` (the upload gate)? | **Recommended: not during the plan** (run by hand, §7.1); wire it when the plan ends only if David wants a permanent guard, with the rule that a behaviour change rewrites the fixture |
 | D1-a | Annex layout | `docs/architecture/` as proposed · other |
 
 Everything else is already decided in §1.
@@ -581,7 +593,8 @@ Everything else is already decided in §1.
 ### 7.1 Before building the ZIP
 
 1. `git fetch`; build on the current `origin/main` (rebuild if `main` moved).
-2. Code compiles/loads: `node tests/run-all.js` (after Q1: `npm test`) while iterating.
+2. Code compiles/loads: `node tests/run-all.js` (after Q1: `npm test`) while iterating. **If the ZIP touches `js/engine/` or
+   `content/dialogs/`: `npm run golden` must print «Golden correcte» (G1).**
 3. `npm run lint` → **0 errors**; `npm run format` (Prettier on `js/`).
 4. If any served `.js`/`.css` changed: `node scripts/bump.mjs` (or `--empremtes` for the same unpublished version).
    If none did, no bump (§2.2).

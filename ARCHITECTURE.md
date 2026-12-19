@@ -1199,6 +1199,15 @@ fast one (~10 s: it skips the entries marked `slow` — `engine.js`, `promeses.m
 `npm run test:full` (`--full`) runs every entry and leaves `CAPITOLS_RAPID` as the environment has it. Both print which
 tier ran, so a fast green is never taken for a full one. Iterate with the fast tier; run the full one before a ZIP.
 
+`tests/golden.mjs` (`npm run golden`, ~9 s) stands outside both tiers on purpose. It replays seeded walks of the three
+dialogs (every topic, starting level and situation of a season, and the maintenance visits: 6063 sessions) and compares,
+byte for byte, with `tests/fixtures/golden-v101.json` (the behaviour of page version 101) the node path of each session
+and a hash of everything the student is shown and of the model at every step (keys sorted, so the order objects are
+built in does not matter). It says «the same as before», not «right»: run it after every behaviour-preserving change to
+`js/engine/` or `content/dialogs/` (the plan in `OPTIMIZATION.md`), and rewrite the fixture (`node tests/golden.mjs
+--escriu`) only for a change of behaviour that was meant. It is not in `run-all.js` because a feature that changes
+behaviour would otherwise be rejected by the upload gate until the fixture is rewritten.
+
 `npm run test:full` (all must pass; the upload gate runs it): the skill graph and the error catalog, then `tests/ui.js` (the narrator's marks
 and escaping, every view of the screen, every template used and none missing, the copies in `index.html`, `VERSIO`
 in sync, the activity addresses), `tests/resources.js` (ids, host

@@ -253,6 +253,8 @@ level tests `?prova=nivell`), `repas` (worksheets with error feedback), and, rea
   first when guia needs it).
 - **Do not explain** to David how to upload a ZIP or write a commit message (he asked); give numbered copy-paste steps
   for anything else in git.
+- **Engine or dialog refactors** (`OPTIMIZATION.md`): also `npm run golden` (~9 s): the golden node-path traces must come
+  out byte-identical (`ARCHITECTURE.md` §10). It is not in `run-all.js`.
 - **While iterating:** `npm test` (fast tier, ~10 s). **Before a ZIP:** `npm run test:full` (all lines must pass; with
   `CAPITOLS_RAPID=1`, as the upload gate runs it, about 80 s; without it the walk of every path of `tests/capitols.mjs`
   adds minutes and is left to the nightly run), `npm run lint` (0 errors),
