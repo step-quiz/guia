@@ -88,7 +88,8 @@ jobs:
           CAPITOLS_RAPID: "1"
         run: |
           node --version
-          npm run test:full          
+          npm run test:full
+          npx --yes eslint@9 . --quiet          
       - name: Si les proves han fallat, no es desa res del ZIP
         if: steps.proves.outcome == 'failure'
         run: |
