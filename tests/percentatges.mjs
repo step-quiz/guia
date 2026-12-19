@@ -131,7 +131,7 @@ check("repeteixDarrer: el primer capítol repeteix el pas de la prova, sense «M
   const v = [];
   const m = unDia(temporada("percentatges", 4), 30, respon(), dia("2027-01-12"), v);
   assert.deepEqual(acts(v).slice(0, 2), ["op.pct.rebaixa", "op.pct.preu"], "el pas 4 i després el 5");
-  assert.ok(!acts(v).includes("op.resolucio.pct2"), "el pas repetit no torna a «Mira com es resol»");
+  assert.ok(!acts(v).includes("op.resolucio.pct2r"), "el pas repetit no torna a «Mira com es resol»");
   const v2 = [];
   unDia(m, 15, respon(), dia("2027-01-13"), v2);
   assert.notEqual(primer(v2).resource, "op.pct.rebaixa", "el segon capítol ja no repeteix");
@@ -154,15 +154,19 @@ check("repeteixDarrer: el primer capítol repeteix el pas de la prova, sense «M
 });
 
 check("÷100: dos errors de centèsimes en una tanda → «les centèsimes» des de l'endemà (D1)", () => {
-  const set = (it) => (it.resource === "op.pct.decimal" ? tanda(5) : tanda(3, 2));
+  const set = (it) => (it.resource.startsWith("op.pct.decimal") ? tanda(5) : tanda(3, 2));
   let m = unDia(temporada("percentatges", 2, { capitol: 1 }), 15, respon("fet", set), dia("2027-02-15"));
   const d = m.temporada.desviacio;
-  assert.deepEqual([d.recurs, d.skills, d.nivell, d.des], ["op.pct.decimal", ["pct.centesimes"], 3, "2027-02-15"]);
+  // the variations' own reinforcement, the factor of a price (M4, review «Coherència»)
+  assert.deepEqual([d.recurs, d.skills, d.nivell, d.des], ["op.pct.decimal.variacio", ["pct.centesimes"], 3, "2027-02-15"]);
   assert.equal(m.temporada.centesimes, "2027-02-15");
   const v = [];
   m = unDia(m, 15, respon("fet", set), dia("2027-02-16"), v);
-  assert.deepEqual([primer(v).node, primer(v).resource], ["desvia", "op.pct.decimal"]);
-  assert.match(primer(v).text, /com es passa un percentatge a decimal/);
+  assert.deepEqual([primer(v).node, primer(v).resource], ["desvia", "op.pct.decimal.variacio"]);
+  assert.match(primer(v).text, /com es troba el factor multiplicador/);
+  // steps 1–2: the hundredths inside a calculation
+  const c = unDia(temporada("percentatges", 0, { capitol: 1 }), 15, respon("fet", set), dia("2027-02-15")).temporada.desviacio;
+  assert.equal(c && c.recurs, "op.pct.decimal.calcul", "el pas 1: les centèsimes en un càlcul");
   // one code: no detour; once a season
   const u = unDia(temporada("percentatges", 2, { capitol: 1 }), 15, respon("fet", () => tanda(3, 1)), dia("2027-02-15"));
   assert.equal(u.temporada.desviacio, undefined);

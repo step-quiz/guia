@@ -127,3 +127,6 @@ for the level test's steps (`PASSOS` 1, 3, 4, 6).
 
 **Block 2, pending** (OPERACIONS then GUIA): R2, M1, M2, M4 (in context), P3, M3 in operacions' own texts. HANDOUT §1
 item 00 has the details.
+
+**Block 2, built in version 96** (CHANGELOG v96; OPERACIONS ZIP first): R2, M1, M2, M3 in operacions, M4 in context, P3.
+Its new student texts go to David's sentence review before the ZIPs.

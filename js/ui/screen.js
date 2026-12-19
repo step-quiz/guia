@@ -15,11 +15,11 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=95";
-import { T } from "../voice/templates.ca.js?v=95";
-import { ESTETIQUES } from "./estetiques.js?v=95";
-import { TIPUS } from "../engine/exits.js?v=95";
-import { postits } from "./postit.js?v=95";
+import { esc, html, omple } from "../voice/narrator.js?v=96";
+import { T } from "../voice/templates.ca.js?v=96";
+import { ESTETIQUES } from "./estetiques.js?v=96";
+import { TIPUS } from "../engine/exits.js?v=96";
+import { postits } from "./postit.js?v=96";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -94,9 +94,9 @@ const enrere = (v) =>
 // leaves. Those that return nothing (the book, the calculator…) open in a new tab, with no handle on this one.
 const obre = (acc, href, text, returns) =>
   returns === false
-    ? `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}" target="_blank" rel="noopener">` +
+    ? `<a class="${acc === "obre" || acc === "reobre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}" target="_blank" rel="noopener">` +
       `${text} <span aria-hidden="true">↗</span><span class="sr"> ${tx("pestanyaNova")}</span></a>`
-    : `<a class="${acc === "obre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}">${text}</a>`;
+    : `<a class="${acc === "obre" || acc === "reobre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}">${text}</a>`;
 
 // The code is long and never shown (David's decision): only «Copia el codi». It is made
 // after the view is drawn (it takes a few ms); js/app.js fills #codi and enables the button. #codi becomes visible
@@ -169,7 +169,9 @@ export function vistaHTML(v) {
     case "espera":
       return (
         missatge(v.returns ? tx("espera") : `${tx("esperaLlibre")}<br>${tx("hoHasFet")}`, enrere(v)) +
-        `<div class="activitat">${etiqueta(v.label)}${obre("reobre", v.href, tx("obreDeNou"), v.returns)}</div>` +
+        // «Torna a obrir l'activitat» is the main button, green like «D'acord» (David, 2026-12-18: «gairebé no es veu on
+        // ha de clicar»); the answers below are for an activity already closed
+        `<div class="activitat">${etiqueta(v.label)}<div class="fila">${obre("reobre", v.href, tx("obreDeNou"), v.returns)}</div></div>` +
         (v.sensAnat
           ? `<p class="nota">${tx("esperaProva")}</p>`
           : v.aviat

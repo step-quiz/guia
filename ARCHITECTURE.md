@@ -528,7 +528,9 @@ optional but `provaEscala`.
   chapter 1 and while that level's set was not done on an earlier day of the season.
 - `centesimes: { codi, minim, recurs }`: a set of the level (pla steps `practica`, `seguent`, `baixa`, `comprova`)
   whose return carries `codi` (`PCT_CENTESIMES`: operacions' `SENSE_100`, `DECIMAL_5`, `PER_100`, `COMA`) at least
-  `minim` times starts the detour to `recurs` at once (`temporada.centesimes`, from `conversation.retorn`): the same
+  `minim` times starts the detour at once (`temporada.centesimes`, from `conversation.retorn`) to the level's own
+`prerequisit` when it works on the same skill (Percentatges: `op.pct.decimal.calcul` for steps 1–2,
+`op.pct.decimal.variacio` for 3, 4, 6; version 96, M4), else to `recurs`: the same
   `temporada.desviacio` as `comprova`'s, so the next chapters start at `desvia` until its skill (`pct.centesimes`) is
   mastered or `DIES_DESVIACIO` days have passed. Once a season (`temporada.centesimes` = the day), never during
   another detour.
@@ -610,7 +612,10 @@ without ever seeing theirs); then a set of the level; well done (80 %) → a set
 resol» again and a second set; badly again → the next session (P4). A further set depends on the minutes left
 (`temporada.quedenTandes`). **A quiet day** (S2, `temporada.diaTranquil`): when the student's latest «Com t'ha anat?»
 was «Ho he trobat massa difícil», at most `DIES_TRANQUIL` = 14 days ago, the session keeps to the level of the day and
-the review at the end: no `seguent`, `consolida`, `calc` nor `escalfa`. Equacions' levels → activities (P6): 1
+the review at the end: no `seguent`, `consolida`, `calc` nor `escalfa`. A level's `resolucio` is one worked example or
+a list of them (`temporada.pissarres`; Potències' step 1, the three properties): the first one not seen yet, one a
+day; after a set that went badly (`reveure`) the first not seen, else the first (version 96, R2). No two levels share
+one (`tests/coherencia.mjs`). Equacions' levels → activities (P6): 1
 `equacions.html?nivell=1&formes=un-pas`, 2 `&formes=dos-passos` (guia mode only), 3 `nivell=2`, 4 `nivell=3`, 5
 `nivell=4`, 6 repàs full 5 problemes; step-quiz.net's own mix of earlier levels is kept (P7, «barreja»). From level 5, in sessions of 30 minutes
 or more, once a season: the repàs full 5 worksheet (P8); below 80 % it is evidence `learn` on its skills, never

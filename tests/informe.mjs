@@ -193,7 +193,7 @@ n++;
   const m = nouModel();
   m.sessions = [
     ses("2027-02-01", "be", 2),
-    { day: "2027-02-02", feeling: "be", done: [{ resource: "op.resolucio.equacions1", answer: "fet" }] }, // no questions: neither breaks nor counts
+    { day: "2027-02-02", feeling: "be", done: [{ resource: "op.resolucio.equacions1a", answer: "fet" }] }, // no questions: neither breaks nor counts
     ses("2027-02-03", "be", 1),
     ses("2027-02-04", "dificil", 4),
     ses("2027-02-05", "dificil", 4, 4),

@@ -84,8 +84,13 @@ function escala(t, rv) {
     text(`${on} nom`, l.nom); // «Ara ja resols …» at the end of the season
     recurs(`${on} practica`, l.practica);
     if ("resolucio" in l) {
-      const r = recurs(`${on} resolucio`, l.resolucio, { torna: false });
-      if (r && (r.role !== "explain" || r.tornada !== true)) fail(`${on} resolucio: ${l.resolucio} must be a «Mira com es resol» (role explain, tornada)`);
+      // one worked example or a list of them (Potències' step 1, review «Coherència» R2)
+      const ids = Array.isArray(l.resolucio) ? l.resolucio : [l.resolucio];
+      if (!ids.length) fail(`${on} resolucio: an empty list`);
+      for (const id of ids) {
+        const r = recurs(`${on} resolucio`, id, { torna: false });
+        if (r && (r.role !== "explain" || r.tornada !== true)) fail(`${on} resolucio: ${id} must be a «Mira com es resol» (role explain, tornada)`);
+      }
     }
     // the spaced review of a mastered level (ARCHITECTURE §5.2): every level but the last, which may be a worksheet
     if ("repas" in l) recurs(`${on} repas`, l.repas, { repas: true });

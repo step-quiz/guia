@@ -70,7 +70,8 @@ const FAMILIA = {
 };
 // a worked example («Mira com es resol») → the families it explains
 const EXEMPLE = {
-  "op.resolucio.equacions1": ["L1", "L2"],
+  "op.resolucio.equacions1a": ["L1"],
+  "op.resolucio.equacions1b": ["L2"],
   "op.resolucio.equacions2": ["L3"],
   "op.resolucio.equacions3": ["L4"],
   "op.resolucio.equacions4": ["L5"],

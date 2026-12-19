@@ -388,7 +388,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   let m = unDia(base(), 15, respon(3), {}, dia("2027-02-04"), v);
   // (since page version 57 the day goes on while minutes are left: a set of 3–4 real minutes leaves room for the
   // algebraic language, D2)
-  assert.deepEqual(acts(v), ["op.resolucio.equacions1", "op.equacions.dos-passos", "op.llenguatge-algebraic", "op.equacions.un-pas.repas"], "el repàs, al final");
+  assert.deepEqual(acts(v), ["op.resolucio.equacions1b", "op.equacions.dos-passos", "op.llenguatge-algebraic", "op.equacions.un-pas.repas"], "el repàs, al final");
   assert.equal(v.find((it) => it.node === "repas").text, "Acabem amb un repàs ràpid d'una cosa que ja domines, perquè no se t'oblidi.");
   assert.equal(v.find((it) => it.node === "repasBe").text, "Encara te'n recordes. Molt bé!");
   assert.deepEqual([T.repasDe(un(m)), estat(m)], [{ darrer: "2027-02-04", interval: 7 }, "nou"], "3 de 3: el següent, d'aquí a 7 dies");
@@ -428,7 +428,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   m = unDia(base(), 15, (it) => (!it.returns ? vistRes : it.resource.endsWith(".repas") ? tandaSeg(3, 40, 3) : tandaSeg(1, 170)), {}, dia("2027-02-04"), v);
   assert.equal(acts(v).at(-1), "op.equacions.un-pas.repas", "els minuts no l'aturen");
   assert.ok(m.avui.usats > 15, `${m.avui.usats} minuts de 15: el temps s'havia acabat`);
-  assert.deepEqual(acts(v), ["op.resolucio.equacions1", "op.equacions.dos-passos", "op.equacions.un-pas.repas"], "sense temps per a «Mira com es resol», però el repàs sí");
+  assert.deepEqual(acts(v), ["op.resolucio.equacions1b", "op.equacions.dos-passos", "op.equacions.un-pas.repas"], "sense temps per a «Mira com es resol», però el repàs sí");
   assert.equal(v.at(-2).node, "tancament");
   // the review alone is not today's plan, and «Ara no» to the day's set leaves without the review
   assert.equal(T.planFet({ done: [{ resource: "op.equacions.un-pas.repas", ...tandaSeg(3, 40, 3) }] }, R), false);
@@ -548,7 +548,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   let m = unDia(base(), 15, respon, { triaDia: 0 }, dia("2027-02-03"), v);
   const t = v.find((it) => it.node === "triaDia");
   assert.deepEqual([t.text, t.options.map((o) => o.text)], ["Avui tries tu: comencem amb un repàs o amb un pas nou?", ["Un repàs", "Un pas nou", "M'és igual"]]);
-  assert.deepEqual(acts(v), ["op.equacions.un-pas.repas", "op.resolucio.equacions1", "op.equacions.dos-passos"], "repàs primer, i un sol repàs");
+  assert.deepEqual(acts(v), ["op.equacions.un-pas.repas", "op.resolucio.equacions1b", "op.equacions.dos-passos"], "repàs primer, i un sol repàs");
   assert.ok(v.some((it) => it.node === "repasAraBe"));
   assert.deepEqual([m.temporada.tria, T.repasDe(m.skills["alg.eq1.un-pas"])], [{ day: "2027-02-03", r: "repas" }, { darrer: "2027-02-03", interval: 7 }]);
   // «Un pas nou»: no review today, even if one is due

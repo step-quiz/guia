@@ -124,7 +124,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 95")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 96")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -175,6 +175,12 @@ with sync_playwright() as p:
     ok("espera: «prem Torna a la Maryam», i si l'ha tancada, «Ja ho he vist»", "Torna a la Maryam" in text(pg) and pg.locator("[data-acc=anat]").count() == 2
        and "Ja ho he vist" in pg.text_content("#torn") and "Si ja l'has tancada" in (pg.text_content("#torn .nota") or ""), text(pg)[:80])
     ok("espera: el mateix enllaç per tornar-hi", pg.locator("a[data-acc=reobre]").get_attribute("href") == href)
+    # David, 2026-12-18 («gairebé no es veu on ha de clicar»): the main button, green like «D'acord», on the right
+    ro = pg.locator("a[data-acc=reobre]")
+    fons = pg.evaluate("(s => s.backgroundImage !== 'none' ? 'ple' : s.backgroundColor)(getComputedStyle(document.querySelector('a[data-acc=reobre]')))")  # filled, as a colour or a gradient
+    rb = ro.bounding_box(); lb = pg.locator("#torn .etiqueta").bounding_box()
+    ok("espera: «Torna a obrir l'activitat» és el botó principal, a la dreta", "opcio primari" in (ro.get_attribute("class") or "")
+       and fons not in ("rgba(0, 0, 0, 0)", "transparent") and rb["x"] + rb["width"] > lb["x"] + lb["width"], f"{fons} {rb} {lb}")
     pg.screenshot(path=SHOTS + "03-espera.png")
     pg.reload(); pg.wait_for_selector("#missatge")
     ok("recarregar amb l'activitat oberta: torna a l'espera", "Torna a la Maryam" in text(pg))

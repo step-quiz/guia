@@ -4,8 +4,7 @@
  * can leave behind:
  *   1. no skill of a level depends, in the skill graph (content/skills.json, prereq, transitively), on a skill of a
  *      later level of the same ladder (O1: Percentatges had its steps 1–5 depending on step 6);
- *   2. no «Mira com es resol» is shared by two levels (R2: the board cannot tell which level it explains), but the
- *      pairs listed in PENDENTS_R2, which operacions has to split first (block 2 of the review);
+ *   2. no «Mira com es resol» is shared by two levels (R2: the board cannot tell which level it explains);
  *   3. the review worksheet of a season (`consolida`) only reviews skills of levels up to its `desDe` (P1);
  *   4. a level's calc worksheet works on that level's skills (P1);
  *   5. in the engine, «el pas següent» is the level right after the set just done, also when that set has just mastered
@@ -53,24 +52,14 @@ check("1. cap pas no depèn, al graf, d'un pas posterior", () => {
   }
 });
 
-// Shared boards that operacions must first split (behind ?guia=): block 2 of the review removes them from this list
-const PENDENTS_R2 = new Set(["equacions:op.resolucio.equacions1", "percentatges:op.resolucio.pct2"]);
-check("2. cap «Mira com es resol» no és de dos passos (fora dels pendents d'R2)", () => {
+check("2. cap «Mira com es resol» no és de dos passos (R2)", () => {
   for (const t of temes) {
     const vist = new Map();
-    for (const l of t.nivells.filter((x) => x.resolucio)) {
-      if (vist.has(l.resolucio))
-        assert.ok(
-          PENDENTS_R2.has(`${t.id}:${l.resolucio}`),
-          `${t.id}: els passos ${vist.get(l.resolucio)} i ${l.n} comparteixen ${l.resolucio}`
-        );
-      vist.set(l.resolucio, l.n);
-    }
-  }
-  for (const k of PENDENTS_R2) {
-    const [id, recurs] = k.split(":");
-    const t = temes.find((x) => x.id === id);
-    assert.ok(t && t.nivells.filter((l) => l.resolucio === recurs).length > 1, `${k} ja no és compartida: treu-la de PENDENTS_R2`);
+    for (const l of t.nivells)
+      for (const id of T.pissarres(l)) {
+        assert.ok(!vist.has(id), `${t.id}: els passos ${vist.get(id)} i ${l.n} comparteixen ${id}`);
+        vist.set(id, l.n);
+      }
   }
 });
 

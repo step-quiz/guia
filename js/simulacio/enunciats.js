@@ -218,15 +218,21 @@ export function enunciat(r, i, n, estat, U) {
         // as the page does with guia=: the level test's sign of each step, a set's ?signe= (increases or decreases
         // only) and only the final amount (review «Coherència», T1: the simulator showed decreases in the increases' sets)
         if (prova) {
-          const q = generaPreguntaPE(ProvaPE.tipusDe(i), ProvaPE.NIVELL, { signe: ProvaPE.signeDe(i), dosCamins: true });
+          const q = generaPreguntaPE(ProvaPE.tipusDe(i), ProvaPE.NIVELL, { signe: ProvaPE.signeDe(i), dosCamins: true, resultatPrimer: true });
           return { text: q.enunciat, mates: false, nivell: ProvaPE.pasDe(i) };
         }
         const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
         const tipus = tipusPE(param(r, "tipus") || "", nivell);
+        const signe = Number(param(r, "signe")) || 0;
+        // (and, as the page with guia=: the first question of a variation asks the factor, the third of the increases
+        // and of the price before is VAT's, the hundredths in context: review «Coherència», M2, P3, M4)
         const q = generaPreguntaPE(tipus, nivell, {
           unaXifra: i === Math.min(1, n - 1),
-          signe: Number(param(r, "signe")) || 0,
-          dosCamins: true,
+          signe,
+          dosCamins: i !== 0,
+          iva: i === 2 && ((tipus === "variacio" && signe === 1) || tipus === "inversPreu"),
+          formes: param(r, "formes"),
+          resultatPrimer: true, // the percentage of a quantity: the result first, then the decimal (2026-12-18)
         });
         return { text: q.enunciat, mates: false };
       }

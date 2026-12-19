@@ -316,18 +316,32 @@
       "verified": "as op.equacions.n4 with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
     },
     {
-      "id": "op.resolucio.equacions1",
+      "id": "op.resolucio.equacions1a",
       "app": "operacions",
-      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=1",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=1&formes=un-pas",
       "skills": [
-        "alg.eq1.un-pas",
+        "alg.eq1.un-pas"
+      ],
+      "role": "explain",
+      "minutes": 1,
+      "returns": false,
+      "label": "Mira com es resol · 1 minut",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=1 = «La x en un costat»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5. &formes=un-pas: only the equations of one step (ax = b, b = ax), as level 1's sets (R2, operacions ZIP of the review «Coherència» (2026-12-18)).",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "op.resolucio.equacions1b",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=1&formes=dos-passos",
+      "skills": [
         "alg.eq1.dos-passos"
       ],
       "role": "explain",
       "minutes": 1,
       "returns": false,
       "label": "Mira com es resol · 1 minut",
-      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=1 = «La x en un costat»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=1 = «La x en un costat»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5. &formes=dos-passos: only the equations of two steps (ax + b = c, c = ax + b), as level 2's sets (R2, operacions ZIP of the review «Coherència» (2026-12-18)).",
       "tornada": true,
       "act": "resolucio"
     },
@@ -608,11 +622,11 @@
       "verified": "as op.pct.encadenats with totaloperations=3 (the session's length, js/config.js): the spaced review of a mastered step; `repas: true` keeps it out of the day's sets."
     },
     {
-      "id": "op.pct.decimal",
+      "id": "op.pct.decimal.calcul",
       "minim": 3,
       "app": "operacions",
       "act": "percentatges",
-      "url": "https://step-quiz.net/percentatges.html?tipus=decimal&totaloperations=5&maxintents=2&totalsessions=1",
+      "url": "https://step-quiz.net/percentatges.html?tipus=decimal&formes=calcul&totaloperations=5&maxintents=2&totalsessions=1",
       "skills": [
         "pct.centesimes"
       ],
@@ -620,8 +634,24 @@
       "minutes": 5,
       "returns": true,
       "pausa": 4,
-      "label": "Les centèsimes · 5 preguntes · uns 5 minuts",
-      "verified": "js/percentatges/math-engine.js (TIPUS_PE, generaPreguntaPE): tipus=decimal (decimalPE, Maryam-only, not offered by index.html): one-step questions on hundredths: p % as a decimal, the index of +p % or −p %, the percentage an index means; percentages mostly of one digit. The ÷100 error is DECIMAL_5 (0,4 for 4 %, × 1,4 for +4 %). David, D1: the reinforcement of steps 1, 2, 3 and 6. Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
+      "label": "Les centèsimes en un càlcul · 5 preguntes · uns 5 minuts",
+      "verified": "js/percentatges/math-engine.js (decimalPE, Maryam-only): &formes=calcul, behind guia=: the percentage as a decimal inside a calculation («Per calcular el 4 % de 250 €, per quin nombre decimal multipliques 250?»): the reinforcement of steps 1 and 2. David (review «Coherència» (2026-12-18), M4): «sempre en el context de calcular un percentatge o una variació percentual, i no en abstracte». The ÷100 error is DECIMAL_5. Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
+    },
+    {
+      "id": "op.pct.decimal.variacio",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=decimal&formes=variacio&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.centesimes"
+      ],
+      "role": "practice",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 4,
+      "label": "El factor d’un preu · 5 preguntes · uns 5 minuts",
+      "verified": "js/percentatges/math-engine.js (decimalPE, Maryam-only): &formes=variacio, behind guia=: the factor of a price's increase or decrease, or reading a factor, always with a price: the reinforcement of steps 3, 4 and 6, and the ÷100 detour's. David (review «Coherència» (2026-12-18), M4): «sempre en el context de calcular un percentatge o una variació percentual, i no en abstracte». The ÷100 error is DECIMAL_5. Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
     },
     {
       "id": "op.pct.prova",
@@ -643,7 +673,7 @@
     {
       "id": "op.resolucio.pct1",
       "app": "operacions",
-      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=1",
+      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=1&maryam=1",
       "skills": [
         "pct.calcul"
       ],
@@ -651,14 +681,14 @@
       "minutes": 2,
       "returns": false,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=1 = «Calcular un percentatge»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
+      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=1 = «Calcular un percentatge»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). &maryam=1 (behind guia= only, review «Coherència» (2026-12-18)): the decimal first, the proportion in «Vull més detall» of the last step (M1), the set's numbers, «factor multiplicador» (M3). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
       "tornada": true,
       "act": "resolucio"
     },
     {
-      "id": "op.resolucio.pct2",
+      "id": "op.resolucio.pct2a",
       "app": "operacions",
-      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=2",
+      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=2&signe=1&maryam=1",
       "skills": [
         "pct.augments"
       ],
@@ -666,14 +696,29 @@
       "minutes": 2,
       "returns": false,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=2 = «Augments i rebaixes»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
+      "verified": "js/resolucio/activitats.js: percentatges, nivell=2 = «Augments i rebaixes»; &signe=1 only increases (R2) and &maryam=1, behind guia= only: the factor's words, «factor multiplicador» (M3) (operacions ZIP of the review «Coherència» (2026-12-18)). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "op.resolucio.pct2r",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=2&signe=-1&maryam=1",
+      "skills": [
+        "pct.rebaixes"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: percentatges, nivell=2 = «Augments i rebaixes»; &signe=-1 only decreases (R2) and &maryam=1, behind guia= only: the factor's words, «factor multiplicador» (M3) (operacions ZIP of the review «Coherència» (2026-12-18)). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
       "tornada": true,
       "act": "resolucio"
     },
     {
       "id": "op.resolucio.pct3",
       "app": "operacions",
-      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=3",
+      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=3&maryam=1",
       "skills": [
         "pct.invers"
       ],
@@ -681,14 +726,14 @@
       "minutes": 2,
       "returns": false,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=3 = «El preu d'abans»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
+      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=3 = «El preu d'abans»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). &maryam=1 (behind guia= only, review «Coherència» (2026-12-18)): «factor multiplicador» (M3). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
       "tornada": true,
       "act": "resolucio"
     },
     {
       "id": "op.resolucio.pct4",
       "app": "operacions",
-      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=4",
+      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=4&maryam=1",
       "skills": [
         "pct.part"
       ],
@@ -696,14 +741,14 @@
       "minutes": 2,
       "returns": false,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=4 = «Quin percentatge és»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
+      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=4 = «Quin percentatge és»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). &maryam=1 (behind guia= only, review «Coherència» (2026-12-18)): «factor multiplicador» (M3). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
       "tornada": true,
       "act": "resolucio"
     },
     {
       "id": "op.resolucio.pct5",
       "app": "operacions",
-      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=5",
+      "url": "https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=5&maryam=1",
       "skills": [
         "pct.encadenats"
       ],
@@ -711,7 +756,7 @@
       "minutes": 2,
       "returns": false,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=5 = «Percentatges encadenats»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
+      "verified": "js/resolucio/activitats.js: percentatges, nivells 1–5 (1 calcul, 2 variacio, 3 inversPreu, 4 inversPart, 5 encadenats; operacions PR #66); nivell=5 = «Percentatges encadenats»: a proportion, each quantity over its percentage, then the shortcut (the decimal or the index). &maryam=1 (behind guia= only, review «Coherència» (2026-12-18)): «factor multiplicador» (M3). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»).",
       "tornada": true,
       "act": "resolucio"
     },
@@ -1685,6 +1730,36 @@
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
       "verified": "js/resolucio/activitats.js: potencies, nivells 1–7 (1 product, 2 quotient, 3 power of a power, 4 negative base, 5 scientific notation, 6 zero and negative exponent, 7 operations in scientific notation); nivell=1 (Producte de potències). Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.potencies2",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=potencies&nivell=2",
+      "skills": [
+        "pot.propietats"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: potencies, nivell=2 = «Quocient de potències»: with level 1 (the product) the three properties of repte 1, shown one a day on step 1 (R2, review «Coherència» (2026-12-18)). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.potencies3",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=potencies&nivell=3",
+      "skills": [
+        "pot.propietats"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: potencies, nivell=3 = «Potència d'una potència»: with level 1 (the product) the three properties of repte 1, shown one a day on step 1 (R2, review «Coherència» (2026-12-18)). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.resolucio.potencies4",

@@ -3,6 +3,47 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 96 (2026-12-18) — the review «Coherència», block 2
+
+Approved by David in the review (https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip); needs the OPERACIONS ZIP of the
+same day first.
+- **R2** one worked example per step: Percentatges `op.resolucio.pct2a` (`&signe=1`, increases) and `pct2r`
+  (`&signe=-1`, decreases) instead of the shared `pct2`; Equacions `op.resolucio.equacions1a` (`&formes=un-pas`) and
+  `equacions1b` (`&formes=dos-passos`) instead of `equacions1`; Potències' step 1 lists three
+  (`op.resolucio.potencies1–3`: product, quotient, power of a power), one a day: a level's `resolucio` may be a list
+  (`temporada.pissarres`; `resolucio` takes the first not seen, `reveure` the first not seen or else the first).
+  `tests/coherencia.mjs` no longer allows a shared one.
+- **M1** the decimal is the reference method: the post-it «El 20% de 80 = 0,20 · 80 = ⋯». Then David (chat,
+  2026-12-18): Aran may compute the 12 % of 30 as (12 · 30)/100 without knowing that 12 % = 0,12, so with `guia` the
+  percentage of a quantity asks **the result first**, any way («12 % de 30 = ▢»), **then the decimal** as a reading,
+  (12 · 30)/100 = ▢ · 30: a free step (`pas.lliure`, operacions `js/passos/joc-passos.js`): a wrong answer is
+  explained and noted (`anotaError`, so the ÷100 detour still works) but costs no attempt; at the second the line is
+  given and the question ends solved. The level test's step 1 too. The step-1 board with `&maryam=1` follows the set:
+  the proportion, (12 · 30)/100, then «Expressa 12 % com un decimal: 0,12» (David's sentence).
+- **M2** in every set of increases or decreases the first question asks the factor (operacions); the others only
+  the new price, with David's instruction «Calcula el preu nou, després d'haver aplicat l'augment.» (or «… la
+  rebaixa.»).
+- **M3** operacions says «factor multiplicador» with `guia` (instructions, step names, diagnoses; the boards with
+  `&maryam=1`, now on every percentage board's address).
+- **M4** the ÷100 reinforcement in context: `op.pct.decimal` is now `op.pct.decimal.calcul` (`&formes=calcul`, steps
+  1–2) and `op.pct.decimal.variacio` (`&formes=variacio`, steps 3, 4, 6), each level's prerequisite; the ÷100 detour
+  (`temporada.centesimes`) takes the level's own prerequisite when it works on the same skill, else the topic's
+  `recurs` (`op.pct.decimal.variacio`). New words `prerequisits["op.pct.decimal.variacio"]` (David's sentence: «com es
+  troba el factor multiplicador d’un augment de percentatge (o d’una rebaixa)»).
+- **P3** VAT in operacions' statements (the third question of an increases set: «… sense IVA. Amb l'IVA del 21 %, quant
+  costa?»; of the price before: «… amb l'IVA del 21 % inclòs»); step 7's question says there will be new things.
+- **Waiting screen** (David, 2026-12-18: «gairebé no es veu on ha de clicar»): «Torna a obrir l'activitat» is the main
+  button, filled like a chosen answer in every theme (`js/ui/screen.js`, `css/guia.css`; scenario in
+  `tests/navegador/escenaris.py`).
+- Sentence review of the new texts: https://claude.ai/artifact/QEQ6gX9mb9x4v57BSYzuxb (slug
+  `bc2117c2-67ce-4835-a2b7-16a8a0be23e0`; db `textos/<id>` {original, nou, quan}, `comentaris/<grup>`, `replica/<id>`):
+  three sentences changed, applied verbatim.
+- Docs: the rule «coherence with the siblings» (CLAUDE.md) and its checklist (`docs/temes/README.md`), asked by David
+  for every topic to come; the review of every topic is open (HANDOUT §1 item 01).
+- Simulator: the statements follow the page (the first variation question with the factor, VAT, `formes`). Vendor
+  copies refreshed. Tests: `resources.js`, `temes.js`, `temporada.mjs`, `percentatges.mjs` (the detour per step),
+  `capitols.mjs`, `informe.mjs`, `primer-dia.mjs` for the new ids; `tools/aran/aran.mjs`.
+
 ## Version 95 (2026-12-18) — the review «Coherència de les tres webs germanes», block 1
 
 David's review https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip (slug `92896633-cc7f-4335-9a11-8137b49b67a9`; db

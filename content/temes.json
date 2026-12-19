@@ -40,7 +40,7 @@
             "alg.eq1.un-pas"
           ],
           "practica": "op.equacions.un-pas",
-          "resolucio": "op.resolucio.equacions1",
+          "resolucio": "op.resolucio.equacions1a",
           "prerequisit": "op.enters",
           "repas": "op.equacions.un-pas.repas"
         },
@@ -51,7 +51,7 @@
             "alg.eq1.dos-passos"
           ],
           "practica": "op.equacions.dos-passos",
-          "resolucio": "op.resolucio.equacions1",
+          "resolucio": "op.resolucio.equacions1b",
           "prerequisit": "op.enters",
           "repas": "op.equacions.dos-passos.repas"
         },
@@ -151,7 +151,7 @@
     {
       "id": "percentatges",
       "titol": "Percentatges",
-      "exemple": "El 20% de 80 =\\br \\frac{20 \\cdot 80}{100} = \\cdots",
+      "exemple": "El 20% de 80 =\\br 0,20 \\cdot 80 = \\cdots",
       "paraules": {
         "tema": "percentatges",
         "elTema": "els percentatges",
@@ -186,7 +186,7 @@
           ],
           "practica": "op.pct.calcul2",
           "resolucio": "op.resolucio.pct1",
-          "prerequisit": "op.pct.decimal",
+          "prerequisit": "op.pct.decimal.calcul",
           "repas": "op.pct.calcul2.repas",
           "opcions": {
             "repas": "repas.q.percentatges.calcul",
@@ -201,7 +201,7 @@
           ],
           "practica": "op.pct.part",
           "resolucio": "op.resolucio.pct4",
-          "prerequisit": "op.pct.decimal",
+          "prerequisit": "op.pct.decimal.calcul",
           "repas": "op.pct.part.repas",
           "opcions": {
             "repas": "repas.q.percentatges.part",
@@ -215,8 +215,8 @@
             "pct.augments"
           ],
           "practica": "op.pct.augment",
-          "resolucio": "op.resolucio.pct2",
-          "prerequisit": "op.pct.decimal",
+          "resolucio": "op.resolucio.pct2a",
+          "prerequisit": "op.pct.decimal.variacio",
           "repas": "op.pct.augment.repas",
           "opcions": {
             "repas": "repas.q.percentatges.augments",
@@ -230,8 +230,8 @@
             "pct.rebaixes"
           ],
           "practica": "op.pct.rebaixa",
-          "resolucio": "op.resolucio.pct2",
-          "prerequisit": "op.pct.decimal",
+          "resolucio": "op.resolucio.pct2r",
+          "prerequisit": "op.pct.decimal.variacio",
           "repas": "op.pct.rebaixa.repas",
           "calc": "calc.pct.fotos",
           "opcions": {
@@ -263,7 +263,7 @@
           ],
           "practica": "op.pct.encadenats",
           "resolucio": "op.resolucio.pct5",
-          "prerequisit": "op.pct.decimal",
+          "prerequisit": "op.pct.decimal.variacio",
           "repas": "op.pct.encadenats.repas",
           "calc": "calc.pct.abric",
           "opcions": {
@@ -278,7 +278,7 @@
             "pct.iva-interes"
           ],
           "practica": "repas.full6.aplicacions",
-          "pregunta": "Ja saps treballar amb percentatges. Vols resoldre problemes de la vida quotidiana?"
+          "pregunta": "Ja saps treballar amb percentatges. Vols resoldre problemes de la vida quotidiana? N'hi haurà de coses noves, com els interessos d'un compte."
         }
       ],
       "consolida": {
@@ -305,11 +305,12 @@
       "centesimes": {
         "codi": "PCT_CENTESIMES",
         "minim": 2,
-        "recurs": "op.pct.decimal"
+        "recurs": "op.pct.decimal.variacio"
       },
       "prerequisits": {
-        "op.pct.decimal": "com es passa un percentatge a decimal",
-        "op.equacions.un-pas": "les equacions d'un pas"
+        "op.pct.decimal.calcul": "com es passa un percentatge a decimal",
+        "op.equacions.un-pas": "les equacions d'un pas",
+        "op.pct.decimal.variacio": "com es troba el factor multiplicador d’un augment de percentatge (o d’una rebaixa)"
       }
     },
     {
@@ -576,7 +577,11 @@
             "pot.propietats"
           ],
           "practica": "op.potencies.propietats",
-          "resolucio": "op.resolucio.potencies1",
+          "resolucio": [
+            "op.resolucio.potencies1",
+            "op.resolucio.potencies2",
+            "op.resolucio.potencies3"
+          ],
           "repas": "op.potencies.propietats.repas"
         },
         {

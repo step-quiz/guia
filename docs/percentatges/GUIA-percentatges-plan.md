@@ -17,8 +17,14 @@ https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip; it overrides §1–§2 below 
 (`op.pct.encadenats`, calc «dues rebaixes»), 7 problemes (repas Full 6 aplicacions, with the student's yes). The abstract
 step «fracció ↔ decimal ↔ %» is out (David: «decimal-percentatge … sempre en el context de calcular un percentatge o una
 variació percentual, i no en abstracte»). Level test: steps 1, 3, 4, 6 (2, 2, 1, 1 problems). The review worksheet from
-step 5. Words: «factor multiplicador». Pending (block 2): the worked examples per step, the decimal as the reference
-method, the factor asked in steps 3–4, the ÷100 reinforcement in context, VAT in the statements.
+step 5. Words: «factor multiplicador». Block 2 (version 96): one worked example per step
+(`op.resolucio.pct2a` increases, `pct2r` decreases, every board with `&maryam=1`), the decimal as the reference method
+(post-it; step 1 asks the result first, any way, then the decimal as a free reading, (12 · 30)/100 = ▢ · 30, and its
+board ends the proportion with «Expressa 12 % com un decimal: 0,12»: David, 2026-12-18, «Aran may know (12 · 30)/100
+without knowing that 12 % = 0,12»), the factor asked in the first
+question of every set of steps 3–4, the ÷100 reinforcement in context (`op.pct.decimal.calcul` for steps 1–2,
+`op.pct.decimal.variacio` for 3, 4, 6), VAT in the statements (the third question of the increases and of the price
+before).
 
 **David's decisions of 2026-12-14, evening (after his own page version 61 landed on `main`: the audit «Maryam i els
 cinc Aran», `docs/FASE2-GENER.md`).** They override the rest of this file where they disagree.

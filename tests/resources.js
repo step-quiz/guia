@@ -88,7 +88,7 @@ if (!(Number.isInteger(CAT.pausaConversa) && CAT.pausaConversa >= 1 && CAT.pausa
 // version 48).
 const perId = new Map(R.map((r) => [r.id, r]));
 for (const t of JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes) {
-  const usats = [t.prova, t.consolida && t.consolida.recurs, ...t.nivells.flatMap((l) => [l.practica, l.resolucio, l.prerequisit, l.repas, ...(l.opcions ? [l.opcions.repas, l.opcions.escalfa] : [])])].filter(Boolean);
+  const usats = [t.prova, t.consolida && t.consolida.recurs, ...t.nivells.flatMap((l) => [l.practica, ...[].concat(l.resolucio || []), l.prerequisit, l.repas, ...(l.opcions ? [l.opcions.repas, l.opcions.escalfa] : [])])].filter(Boolean);
   for (const l of t.nivells.filter((l) => l.repas)) {
     const r = perId.get(l.repas);
     if (!r || !r.returns || r.repas !== true) errors.push(`temes.json ${t.id} level ${l.n}: «repas» must be an activity that returns, with "repas": true`);

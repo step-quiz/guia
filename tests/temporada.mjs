@@ -21,7 +21,7 @@ check("content/temes.json: cada nivell amb les seves activitats (el pla del cap�
   for (const t of temes) {
     for (const l of t.nivells.filter((l) => l.n > 0)) {
       assert.ok(R.has(l.practica) && R.get(l.practica).returns && R.get(l.practica).label, `${t.id} ${l.n}: practica que torna, amb etiqueta`);
-      if (l.resolucio) assert.ok(R.has(l.resolucio) && !R.get(l.resolucio).returns && R.get(l.resolucio).label, `${t.id} ${l.n}: resolucio sense tornada`);
+      for (const id of T.pissarres(l)) assert.ok(R.has(id) && !R.get(id).returns && R.get(id).label, `${t.id} ${l.n}: resolucio sense tornada`);
     }
     // the level test: no label since page version 54 (its card says only «D'acord»)
     if (t.prova) assert.ok(R.has(t.prova) && R.get(t.prova).returns && !("label" in R.get(t.prova)), `${t.id}: prova`);

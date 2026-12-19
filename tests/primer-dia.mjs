@@ -66,7 +66,7 @@ assert.equal(C.triaDialeg(DS, s, DIA), DC, "i des d'ara, els capítols");
 // he vist», with the minutes it really took; its link carries the token; 1 minute at levels 1–2, 2 at 3–5
 const rv = R.get(pla.resource);
 assert.deepEqual([rv.tornada, rv.returns, /[?&]guia=ABCD2346$/.test(adreca(rv, "ABCD2346"))], [true, false, true]);
-assert.deepEqual([R.get("op.resolucio.equacions1").label, R.get("op.resolucio.equacions2").label], ["Mira com es resol · 1 minut", "Mira com es resol · uns 2 minuts"]);
+assert.deepEqual([R.get("op.resolucio.equacions1a").label, R.get("op.resolucio.equacions2").label], ["Mira com es resol · 1 minut", "Mira com es resol · uns 2 minuts"]);
 const web = C.retorn(DC, R, C.obre(DC, R, s, "ABCD2346"), { font: "web", app: "operacions", act: "resolucio", durada: 70, visible: 65, pauses: [], preguntes: [] }, ctx);
 assert.deepEqual([web.convo.node, web.avui.usats, web.avui.done.at(-1).answer, "preguntes" in web.avui.done.at(-1)], ["practica", 2, "fet", false]);
 // with 15 minutes the level test is not the day's one set: after «Mira com es resol», the set of the level

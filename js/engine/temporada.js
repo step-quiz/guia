@@ -67,12 +67,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=95";
-import { estat as estatDe } from "./mastery.js?v=95";
-import { entre } from "./dies.js?v=95";
+import { copia } from "./model.js?v=96";
+import { estat as estatDe } from "./mastery.js?v=96";
+import { entre } from "./dies.js?v=96";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=95";
-export { minutsSessio } from "./temps.js?v=95";
+export { cursEscolarDe } from "./dies.js?v=96";
+export { minutsSessio } from "./temps.js?v=96";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -452,11 +452,17 @@ const PASSOS = {
     // the level repeated at the season's start (repeteixDarrer) was passed in the test: no «Mira com es resol»
     if (!nivell || !nivell.resolucio || repetit) return null;
     // shown the first time the level is the level of the day, even if «el pas següent» already tried it: the
-    // condition is «this worked example not seen this season», not «no evidence yet» (review «Coherència», R1)
-    if (fet(model, nivell.resolucio)) return null;
-    return pla(nivell.resolucio, n, nivell.skills);
+    // condition is «this worked example not seen this season», not «no evidence yet» (review «Coherència», R1). A
+    // level may list several (Potències' step 1: product, quotient, power of a power; R2): the first one not seen yet,
+    // one a day
+    const r = pissarres(nivell).find((id) => !fet(model, id));
+    return r ? pla(r, n, nivell.skills) : null;
   },
-  reveure: ({ n, nivell, pla }) => (nivell && nivell.resolucio ? pla(nivell.resolucio, n, nivell.skills) : null),
+  // after a set that went badly: the first worked example of the level not seen yet, else its first one
+  reveure: ({ model, n, nivell, pla }) => {
+    const ps = nivell ? pissarres(nivell) : [];
+    return ps.length ? pla(ps.find((id) => !fet(model, id)) || ps[0], n, nivell.skills) : null;
+  },
   practica: ({ n, nivell, tanda, pla }) =>
     nivell && nivell.practica && tanda() ? pla(nivell.practica, n, nivell.skills) : null,
   seguent: ({ t, escala, n, tanda, pla }) => {
@@ -565,6 +571,10 @@ export function repetit(model, escala, n0) {
   if (!l || !l.practica || fetAbans(model, l.practica)) return 0;
   return p;
 }
+
+/** A level's worked examples («Mira com es resol»): `resolucio` is one resource id or a list of them (R2). */
+export const pissarres = (nivell) =>
+  !nivell || !nivell.resolucio ? [] : Array.isArray(nivell.resolucio) ? nivell.resolucio : [nivell.resolucio];
 
 /**
  * A quiet day (David's decision, review «Coherència», S2): the student's latest answer to «Com t'ha anat?» was «Ho he
@@ -691,15 +701,21 @@ export function centesimes(model, escala, R, codes, nivell, day) {
   const t = model.temporada;
   const c = escala && escala.centesimes;
   if (!t || !c || t.centesimes || desviacio(model) || ((codes || {})[c.codi] || 0) < c.minim) return model;
-  const r = R && R.get(c.recurs);
-  if (!r) return model;
+  const r0 = R && R.get(c.recurs);
+  if (!r0) return model;
+  // the level's own prerequisite when it works on the same skill (Percentatges: the hundredths inside a calculation
+  // for steps 1–2, the factor of a price for the variations; review «Coherència», M4), else the topic's resource
+  const l = escala.nivells.find((x) => x.n === nivell);
+  const propi = l && l.prerequisit && R.get(l.prerequisit);
+  const recurs = propi && r0.skills.every((s) => propi.skills.includes(s)) ? l.prerequisit : c.recurs;
+  const r = R.get(recurs);
   const m = copia(model);
   m.temporada.centesimes = day;
   m.temporada.desviacio = {
     nivell,
-    recurs: c.recurs,
+    recurs,
     skills: r.skills,
-    nom: (escala.prerequisits || {})[c.recurs] || "",
+    nom: (escala.prerequisits || {})[recurs] || "",
     des: day,
   };
   return m;

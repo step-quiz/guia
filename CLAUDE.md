@@ -89,6 +89,13 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
 - **`simulador.html`** (the teacher's simulation of the five Aran, ARCHITECTURE §13) drives the real engine; it must
   never write the student's storage. `vendor/operacions/` holds verbatim copies of step-quiz.net's generators: never
   edit them, refresh them with `node scripts/operacions.mjs <operacions checkout>`.
+- **Coherence with the siblings (David, 2026-12-18, every topic now or to come):** a topic is taught by four voices at
+  once: Maryam's ladder (`content/temes.json`), the operacions activity each step opens, its board «Mira com es
+  resol» (`resolucio.html`) and repas (worksheets and `preguntes.html`), plus the prerequisites and Maryam's own
+  messages (`content/errors.json`). Before a topic enters (or a step changes), check that they teach the **same
+  order** and the **same method with the same words**, and that nothing a step asks is taught nowhere. The checklist
+  is in `docs/temes/README.md` («Coherence with the siblings»); its findings go to David as a review artifact, and
+  `tests/coherencia.mjs` holds the checks that can be automated.
 - **Decisions live in the repository** (David, V4, «sempre ho farem així»): every review artifact ends by updating the
   decision record of each topic it touched, `docs/temes/TOPIC-*.md`, in the same ZIP (method: `docs/temes/README.md`).
 

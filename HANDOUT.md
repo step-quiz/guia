@@ -6,8 +6,14 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 95 (2026-12-18)
+## 0. State — page version 96 (2026-12-18)
 
+- **Version 96 (2026-12-18):** block 2 of the review «Coherència» (CHANGELOG v96): one worked example per step (R2),
+  the decimal as the reference method, read after the result in step 1 (M1 and David's chat decision), the factor
+  asked in every variation set (M2), «factor multiplicador» in operacions (M3), the ÷100 reinforcement in context
+  (M4), VAT in the statements (P3), the waiting screen's «Torna a obrir l'activitat» as the main button. David's
+  sentence review applied; two new sentences (operacions `decimalLectura`, `fraccioLectura`) were added to the same
+  artifact after it. Delivered as two ZIPs: OPERACIONS first, GUIA after (cumulative from `origin/main`).
 - **Version 95 (2026-12-18):** the review «Coherència de les tres webs germanes» (artifact
   https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip; record `docs/REVISIO-PROPOSTES.md`), block 1: the level of the day
   fixed for the session (S1), «Mira com es resol» the first day a level is the level of the day (R1), the quiet day (S2),
@@ -50,19 +56,16 @@ is ground truth: where a document disagrees with it, fix the document.
 
 ## 1. Open — to do with David (propose first; he decides)
 
-00. **Block 2 of the review «Coherència»** (approved by David, not built; details in the artifact and
-   `docs/REVISIO-PROPOSTES.md`): an OPERACIONS ZIP then a GUIA ZIP. R2: one worked example per step (percentatges
-   `&signe=`, the step-1 board with the set's numbers, equacions `&formes=`; guia: one resource per step, Potències step 1
-   the three property boards; then empty `PENDENTS_R2` in `tests/coherencia.mjs`). M1: the decimal is the reference
-   method (post-it, the board's order, repas questions). M2: the factor is the method from step 3 (at least one question
-   of each increases/decreases set asks «Per quant es multiplica?»; the instruction matches). M4: the ÷100 reinforcement
-   in context (David: «sempre en el context de calcular un percentatge o una variació percentual»). P3: VAT statements
-   (increases, and «IVA inclòs» for the price before) and step 7's notice of new content. M3 in operacions' texts.
-0. **Version 93's new texts**: reviewed by David the same day (artifact «Mates-PRO · Textos de Potències i
-   Pitàgores», https://claude.ai/artifact/165a136VbJQLiFsvjPNfGU): all approved but Pitàgores' post-it, now
-   «a² = b² + c²». Still to do: check on a phone, live, that the layer works with the real siblings (no
-   `X-Frame-Options` on Cloudflare Pages expected). Proposed and not chosen: «Equacions de 2n grau» (operacions' page
-   does not return yet) and «Nombres enters».
+00. **Block 2 of the review «Coherència»**: delivered (version 96). Open: David's review of the two sentences added
+   to the sentence-review artifact (group E: operacions `js/percentatges/strings.js` `enunciat.decimalLectura`,
+   `enunciat.fraccioLectura`); on «Revisa artifact», apply them verbatim.
+01. **Review «Maryam · Coherència de tots els temes»** (https://claude.ai/artifact/7sSWBxsg7bQXqZEdF9yVao, slug
+   `37a1bcc6-5c19-4b0d-93d2-24c757cf0118`; db `respostes/<id>` {decisio, comentari, quan}, `replica/<id>`): 11 points
+   (T1 balance vs «passa» and «membre» vs «costat» across five topics, T2 mcm notation, E1 equations' step-5
+   prerequisite, E2 the problems worksheet shared by equations and systems, E3 several denominators, F1 the common
+   denominator, F2 simplifying on the board, PT1 operacions' order of Potències, PT2 «Tatxa 1 factors», P1 2√2 in
+   Pythagoras' step 3, P2 areas in Pythagoras' problems). Waiting for David's «Revisa artifact». The method that
+   found them is now the checklist in `docs/temes/README.md` («Coherence with the siblings»).
 1. **Open with David** (details and links: `docs/REVISIO-PROPOSTES.md`, «Pending»): E9, which repas questions go to
    each level (artifact https://claude.ai/artifact/ThxE7CWVcpy3dQzPZvw2p5, a draft is live meanwhile); the first
    review's postponed points (D1–D4, T3 for the four older tests, T4, T5, F2, X5, X6, A1, A4) and the comparison doc's edits R1–R3; a fade-in on
