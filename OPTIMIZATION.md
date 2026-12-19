@@ -4,7 +4,7 @@ Cold-start briefing for a Claude with no memory of the review that produced it. 
 review artifact and approved by David** (answers recorded in §1). Nothing here is speculative: each task says what to
 change, where, in what order, and how to prove nothing else changed.
 
-**Plan revision: R9 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
+**Plan revision: R10 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
 marked done (§1b). The figures in §2 and §5 describe the repo **as it was at R0**; once a task is done, its section is
 history and the code is ground truth.
 
@@ -67,7 +67,7 @@ editing, and re-measure before trusting a number.
 | A3 | DONE | 101 (no bump) | `GUIA-A3-v101.zip` | 2026-12-19 | `tests/dialogs.js`: per-type allow-list `NODE_KEYS` (fails naming node and key) + a doc check that every allowed key has a row in the new **«Node keys» table of `ARCHITECTURE.md` §3.5**. The vocabulary is **26 keys, not 24**: the 24 used by the three dialogs plus `skill` and `activity` (the schema gives them to `self`/`activity`, which no dialog uses yet). **No JSON edited.** The `segueix*` grouping is evaluated in §5 A3 («Evaluation») and left to A2-b: recommendation *do not group now*. **D1 must retarget the doc check** (see §5 D1). Tests/docs only: no bump, no `CHANGELOG` entry. **Next: G1 (below), then L1.** |
 | G1 | DONE | 101 (no bump) | `GUIA-G1-v101.zip` | 2026-12-19 | `tests/golden.mjs` + `tests/fixtures/golden-v101.json` + script `npm run golden` (~9 s). **6063 sessions** from 292 starts (every topic × starting level × the 9 situations × 3 days, the first day, the maintenance visits), seeded (mulberry32); per session the node path and a hash chained over every screen item and every model state. **Byte-identical to the fixture is the proof for L1, A1 and A2 (run it after each).** Coverage 81 of 86 nodes (the 5 never reached are the ones `tests/promeses.mjs` already calls unreachable by design: `primer-dia:seguim/cursNou/dades/pocs`, `capitol:complet`). Proved: red for an engine constant (`TANDES_FLUIXES`), for a dialog connection and for a student-visible text; **green** for a pure reordering of the keys of `nouModel()` (hash uses sorted keys) and identical across runs, time zones and working directories. **Deviations:** (1) the plan said to *reuse* the walkers of the existing tests; they are scripts, not modules, and extracting them would have meant editing `promeses.mjs`, so `golden.mjs` is a **frozen copy of its skeleton, minus the invariants** (the fixture must not move when that test is edited); (2) **it is not wired into `run-all.js`**: a feature that changes behaviour would be rejected by the upload gate until the fixture is rewritten; the wiring question is for David (§6, G1-a). Fixture is 1.1 MB. Tests/docs only: no bump, no `CHANGELOG` entry. **Next: L1.** |
 | L1 | DONE | 102 | `GUIA-L1-v102.zip` | 2026-12-19 | `js/engine/conversation.js` only (plus the bump to 102). `ves` complexity 46 → **14**. New: `exigeixNode(D, to)` (the one throw «conversa: el torn … no existeix»; returns the node; the name `node` was taken), `esMecanisme`, `mecanismeSiJaSap`, `mecanismeCondicio`, `mecanismeSegueix`, `mecanismePla` (each returns the next node id or `null`; chained with `??` in the old order siJaSap → cal → segueix, then pla) and `recorreMecanismes` (the loop and the `k > 20` guard, 12); `mecanismePla` is 11, the rest ≤ 5. **Collapsed `fix, acceptada` into `{ fix, acceptada = false } = {}`** (the plan said optional): `tria` (~L774) is the only caller that passes them. Comments moved verbatim (L4 rewrites them once, later). **Proof:** `npm run golden` «Golden correcte» before and after (6063 sessions, byte-identical to the v101 fixture); `test:full` green; lint 0 errors, warnings 75 → 74 (`complexity` 19 → 18; in `js/` 14 → 13). **Facts for later ZIPs:** (1) **`npm run format` is `prettier --write .`**, and at v101 **15 files of `js/` (plus `scripts/`, `tools/`) were already not Prettier-clean** (`conversation.js` among them): running it rewrites them all. I did **not** run it: I reverted it once it had run, and formatted only the new code (`npx prettier@3 --check`). §7.1 step 3 is corrected below; the question of formatting those files in a ZIP of their own is §6 F1. (2) The old loop never checked that `siJaSap`'s target exists (a missing one would have been a `TypeError` after the loop); kept as it was. `tests/dialogs.js` does not check it either (the one use, `primer-dia:seguim`, exists): a dialog-test gap to report, not a refactor's business. **Next: A1 — it needs David's OK on the list of modules first (§6 A1-a), so propose it before writing code.** |
-| A1 | TODO | | | | one row per module below as they ship |
+| A1 | IN PROGRESS | 103 | `GUIA-A1-base-v103.zip` | 2026-12-19 | **1 of 6 modules done: `base`** (25 declarations, `js/engine/base.js`, 242 lines; `temporada.js` 1267 → 1074). **Left (5), in this order:** `tanca`, `desviacions`, `repas`, `reptes`, `passos` (the list and the layers are in §5 A1 «As built»). Barrel: `temporada.js` imports from `base.js` the 12 names the rest of the file uses and re-exports the 18 public ones; `Object.keys` of the barrel = the same 79 names as at v102. **Proof:** `npm run golden` «Golden correcte» before and after (6063 sessions); `test:full` green; lint 0 errors, 74 warnings before and after (`temporada.js` keeps its 3 `no-use-before-define` and 4 `no-shadow` — the 4 + 3 of §5 A1 were the other way round —: none of them is in `base.js`). **Deviation from the proposal:** `base.js` has 25 declarations, not 26, and imports only `model.js`: `dies` (alias of `entre`) is used by no function of `base`, so it stays in `temporada.js` until the modules that use it take `entre` themselves (§6 A1-c). The ZIP also touches `index.html` and `simulador.html` (one `modulepreload` line each). Facts for the next ZIPs: see §5 A1 «As built». |
 | A2 | TODO | | | | one row per mechanism family below as they ship |
 | L2 | IN PROGRESS | | | | **1 of 14 done: `ves` (by L1, 46 → 14).** Left (13): `vista`, the `enunciats.js` arrow, `informe`, `deixemDosDies`, `falla`, `efectesDe`, `retorn`, `vistaHTML`, `opcionsDe`, `diu`, `onSEquivoca`, `fesla`, `pinta`. §4's order still puts L2 after A1 and A2. |
 | L3 | TODO | | | | |
@@ -78,6 +78,7 @@ editing, and re-measure before trusting a number.
 
 **Revision log** (newest first; one line per revision):
 
+- R10 (2026-12-19) — A1 `IN PROGRESS`: first module, `base.js` (`GUIA-A1-base-v103.zip`, page version 103); §5 A1 «As built» added; §6 A1-a recorded.
 - R9 (2026-12-19) — L1 `DONE` (`GUIA-L1-v102.zip`, page version 102); `ves` also counts as 1 of 14 for L2, so L2 is `IN PROGRESS`; §5 L1 and §7.1 corrected; question F1 added to §6.
 - R8 (2026-12-19) — G1 `DONE` (`GUIA-G1-v101.zip`). Carries R7 too if the A3 ZIP had not reached `main` yet.
 - R7 (2026-12-19) — A3 `DONE` (`GUIA-A3-v101.zip`); row **G1** (golden node-path traces) added to the log, next to do.
@@ -150,7 +151,10 @@ scripts/              bump.mjs, contracte.mjs, operacions.mjs, recu.mjs, germans
 - `tests/versions.js` fails if a served file changed while `VERSIO` did not; `tests/ui.js` checks every `?v=`.
 - **Every new module must be imported with the `?v=<current VERSIO>` suffix**, exactly like the existing imports
   (`import … from "./x.js?v=101";`). `scripts/bump.mjs` walks `js/` recursively, so new files and subfolders are
-  picked up automatically. `tests/empremtes.mjs` fingerprints them.
+  picked up automatically. `tests/empremtes.mjs` fingerprints them. **A new module under `js/` that the page loads also needs
+  its `<link rel="modulepreload" href="js/…?v=N">` in `index.html` and in `simulador.html`** (`tests/ui.js` compares them with the
+  imports of `js/main.js` and of `js/simulacio/pagina.js`; found by A1's first module); `analitzador.html` has none. The HTML
+  changes, so run `node scripts/bump.mjs --empremtes` after editing it.
 - An inline `<script>` changed in any HTML file needs its new `sha256` in the CSP of `_headers` (`tests/ui.js` prints
   it). None of the tasks below should touch inline scripts.
 
@@ -419,6 +423,30 @@ do not "fix" them by changing behavior. Constants with David's-decision comments
 **Prove.** `test:full` green after each ZIP; the barrel exports the **same set of names** as before (script: compare
 `Object.keys(await import("…/temporada.js"))` before/after); golden traces identical.
 
+**As built (R10, in progress).** *Verified at v102 with acorn (throwaway script, not in the repo):* 94 top-level
+declarations + 2 re-exports (`cursEscolarDe`, `minutsSessio`) = 96, 79 exported. Every declaration but `dies` has a module
+in the proposal (`A1-PROPOSAL.md`: `base` 25, `tanca` 18, `desviacions` 12, `repas` 8, `reptes` 16, `passos` 14) and the
+module graph has **no cycle**: `base` ← `tanca`, `desviacions`, `repas` ← `reptes` ← `passos`. Edges: `tanca` → `base`
+(`feta`, `nivellConegut`, `nivellPartida`); `desviacions` → `base` (`nivellPartida`, `totsFets`); `repas` → `base`
+(`nivellPartida`, `totsFets`); `reptes` → `repas` (`opcionsAvui`, `repasPendent`, `repasDe`) and `base` (`totsFets`,
+`nivellPartida`, `nivellActual`); `passos` → `base`, `repas`, `reptes`, `desviacions`, `tanca`. `tests/engine.js`
+checks the imports of **every** `.js` in `js/engine/`, so each new module is covered without touching the test.
+
+*Step 1 — `base.js` (v103):* the declarations moved verbatim with their comments (a new file, so Prettier-clean; the 5
+Prettier hunks of `temporada.js` are the ones it had at v102, now 150 lines higher). The file header says it is the leaf.
+Seven private names became exports of `base.js` for the other modules and are **not** re-exported by the barrel: `feta`,
+`fet`, `fetAbans`, `encaraNo`, `darrera`, `totsFets`, `tandesAvui`. `temporada.js` got, after its imports, one comment line,
+an `import { … } from "./base.js?v=N"` of the names the rest of it still uses and an `export { … } from "./base.js?v=N"` of
+the 18 public ones. **Each next step adds the same two blocks for its module and removes the names it no longer needs to
+import**; the imports disappear when the last module is out and only re-exports are left.
+
+*Pitfalls met, for the next steps:* (1) `estatDe` (`mastery.js`) is used only by `repte`, so it moves to `reptes.js` with
+it, and `temporada.js` drops that import then; `copia` and `entre` stay imported by `temporada.js` while any function that
+uses them stays. (2) `escalfament` and `DIES_ESCALFA` go to `reptes` (not to `repas`): that is what removes the
+`repas ↔ reptes` cycle. (3) `PASSOS` mentions a *local* variable `darrera` and `repetit`: `no-shadow` stays as it is until
+`passos` imports them (`temporada.js` has 3 `no-use-before-define` and 4 `no-shadow` today: `repetit`, `darrera`, `compta`, `feta` shadowed by locals of `PASSOS`, `millora` and `reserva`; not fixed by changing behaviour). (4) **Every new module needs its `modulepreload` line in `index.html` and `simulador.html`** (§2.2): `test:full` fails with «modulepreload ≠ els mòduls de js/» until it is there; put it before `temporada.js`'s line, then `node scripts/bump.mjs --empremtes`. (5) The proof of the barrel is
+`Object.keys(await import(".../temporada.js"))` sorted, compared with the list taken **before** the step.
+
 ### A2 — decision logic to JS; JSON = text + connections
 
 **State.** What happens at a point of the conversation is spread over **three places**: the dialog JSON (conditions
@@ -588,7 +616,9 @@ under `docs/architecture/` or in the core; link check passes; `test:full` green 
 |----|----------|---------|
 | Q1-a | Upload gate and `CAPITOLS_RAPID` | **ANSWERED: keep `CAPITOLS_RAPID=1` in the gate** (as today) |
 | Q1-b | Fast-tier boundary after the sequential measurement | **ANSWERED: none of them** (only `engine.js`, `promeses.mjs`) |
-| A1-a | The proposed list of modules and which exports go where | approve · adjust («En parlem») |
+| A1-a | The proposed list of modules and which exports go where | **PROCEEDED ON THE PROPOSAL** (`A1-PROPOSAL.md`, 6 modules): David sent it with «continua amb A1» on 2026-12-19; not a separate answer to the dialog. If he wants another split, say so before the next ZIP: `base.js` is a leaf and moves nothing else |
+| A1-b | `base.js` mixes levels and «what has been done»: a 7th leaf `fets.js`? | **Taken as the proposal recommends: no, one `base.js`** (~240 lines, both groups are leaves). David may reverse it: it is a move of 9 functions |
+| A1-c | `dies` (a private alias of `entre`) is used by several modules | **Taken as the proposal recommends:** each module that needs it imports `entre` from `dies.js` itself (`import { entre as dies }` where that keeps the code identical); `base.js` does not export an alias |
 | A2-a | Design of «JSON = text + connections» | named handle + named exits · decision table keyed by node id · other |
 | A2-b | `segueix*` grouping (A3 follow-up) | single object · keep three keys · disappears with A2 |
 | G1-a | Wire `tests/golden.mjs` into `run-all.js` (the upload gate)? | **Recommended: not during the plan** (run by hand, §7.1); wire it when the plan ends only if David wants a permanent guard, with the rule that a behaviour change rewrites the fixture |

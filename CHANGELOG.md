@@ -3,6 +3,21 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 103 (2026-12-19) — `temporada.js`, first module out: `base.js` (plan `OPTIMIZATION.md`, task A1; nothing the student sees changes)
+
+- **`js/engine/base.js` (new, 25 declarations, ~240 lines)**: the levels of a topic (`nivellConegut`, `nivellPartida`,
+  `nivellActual`, `nivellAssolit`, `nivellDeProva`, `maxim`, `recomana`, `totDominat`, `novetats`, `jaSap`), the start of a
+  season (`comenca`, `fixaInicial`, `durada`, `DURADES`) and the queries on what has been done (`feta`, `fet`, `fetAbans`,
+  `fetAvui`, `encaraNo`, `darrera`, `totsFets`, `tandesAvui`, `CALC_VEGADES`). A leaf: it imports only `model.js`. The code
+  and its comments were moved as they were.
+- **`js/engine/temporada.js`** (1267 → 1074 lines) imports from `base.js` what the rest of the file uses and re-exports
+  its 18 public names: the 79 names that every importer sees are the same. Seven names are now exported by `base.js` for
+  the engine's own modules and are **not** re-exported (`feta`, `fet`, `fetAbans`, `encaraNo`, `darrera`, `totsFets`,
+  `tandesAvui`). First of the six modules of the split (`base`, `tanca`, `desviacions`, `repas`, `reptes`, `passos`), one
+  per page version.
+- **Proof:** `npm run golden` identical to version 101 byte for byte (6063 sessions), the barrel exports the same 79
+  names, `npm run test:full` green, lint 0 errors (74 warnings, as before).
+
 ## Version 102 (2026-12-19) — `conversation.ves()` in small functions (plan `OPTIMIZATION.md`, task L1; nothing the student sees changes)
 
 - **`js/engine/conversation.js` only** (besides the version bump). `ves`, the one move of the conversation to a node

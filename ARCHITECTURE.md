@@ -75,6 +75,7 @@ js/engine/ (pure ES modules, no DOM)                      ← what to do
   conversation.js    walks a dialog over the model; emits intents (§6)                    [done]
   temps.js           active time of a record { visible, pauses } with a scale (§7.3)      [done]
   (temporada.js)     planifica: the chapter's plan by level (§4.1), a table of steps (PASSOS)       [done]
+  base.js            the season's levels, its start and what has been done: the leaf temporada.js re-exports (§4.1) [done]
   dies.js            every day computation («YYYY-MM-DD»: numero, desplaca, entre, cursEscolarDe) [done]
   temps.js           also minutsSessio: the only count of a session's active minutes        [done]
   review.js          spaced repetition scheduler [S2]                                     (later)
@@ -858,7 +859,9 @@ summary CSV, a line in «Per activitat» by activity, and «Per a dilluns» from
 step's `NOMS_PAS`), with the students who made it (counted once), the times, and one real example (equation, value
 written, expected value) — never a name, so that it can be projected in class.
 
-Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`, `tests/capitols.mjs`, `tests/temes-temporada.mjs`).
+Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`, `tests/capitols.mjs`, `tests/temes-temporada.mjs`),
+being split into modules of `js/engine/`: `base.js` (levels, season start, what has been done: a leaf) is out; `temporada.js`
+re-exports every public name, so importers do not change.
 
 ## 5. Decisions the engine makes
 
