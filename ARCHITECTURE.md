@@ -303,6 +303,40 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
 // `@activitat` (the student accepted the same activity again) is never cut by the minutes chosen (`ves`, `acceptada`).
 ```
 
+**Node keys** — the whole vocabulary of a node, frozen by `tests/dialogs.js` (`NODE_KEYS`: a key outside its type's list
+fails the test, naming the node; a new key needs its row here in the same change). Only node keys are frozen: the keys of
+an option, a result or `defaults` are not. 24 of the 26 keys are used by today's three dialogs; `skill` and `activity`
+belong to the types `self` and `activity`, which no dialog uses yet.
+
+| Key | Node types | What it holds |
+|-----|------------|---------------|
+| `type` | all | The node kind: `say`, `choose`, `self`, `activity`, `pla`, `end`. |
+| `text` | all | Maryam's words, with the marks and placeholders of the schema above. |
+| `simple` | all | The same words in the plain vocabulary (`model.vocab === "simple"`, §4.1). |
+| `valora` | all | `true`/`false`: whether this turn already judges the result an activity just returned, so that the acknowledgement (`js/voice/acusament.js`) does not say it twice. Required on every node a `results[].to` leads to. |
+| `dominat` | `say`, `choose`, `self`, `activity`, `pla` | Wording used instead of `text` when every level of the topic is mastered. |
+| `alumne` | `say`, `choose`, `self`, `activity`, `pla` | Wording used instead of `text` when the student only reported the result (no praise). |
+| `senseNovetats` | `say`, `choose`, `self`, `activity`, `pla` | What `{novetats}` says when the season gained no level (never a failure). |
+| `simpleSenseNovetats` | `say`, `choose`, `self`, `activity`, `pla` | `senseNovetats` in the plain vocabulary. |
+| `millora` | `say`, `choose`, `self`, `activity`, `pla` | The sentence that fills `{millora}` ({abans}, {ara}, {total}) when a weak set did better than the one before. |
+| `options` | `say`, `choose`, `self` | The student's answers (`say`: 1; `choose`/`self`: 2–5). |
+| `temes` | `choose` | `{ to }`, in place of `options`: one answer per topic of `content/temes.json`. |
+| `saltaSiUna` | `say`, `choose` | With one answer shown, the talk takes it by itself. |
+| `cal` | `choose` | Condition (`tria`, `prioritat`, `pregunta`, `valoracio`, `altreTema`) under which the node is shown. |
+| `sino` | `choose` | Where the talk goes when `cal` does not hold. |
+| `segueix` | `say`, `choose` | The plan steps the node's words promise for today. |
+| `segueixOpcio` | `say`, `choose` | Which answer keeps that promise (default 0). |
+| `segueixSino` | `say`, `choose` | Where the talk goes when the promise cannot be kept today. |
+| `skill` | `self` | The skill the self-report is about. |
+| `activity` | `activity` | `{ resource, label, minutes, purpose }` (the resource holds url and returns). |
+| `results` | `activity`, `pla` | The outcomes of the activity, `{ when, to, sim, effects? }`; the first match wins. |
+| `araNo` | `activity`, `pla` | Where «Ara no» goes instead of `defaults.decline`. |
+| `sensAraNo` | `activity`, `pla` | No «Ara no» at all (the level test). |
+| `pas` | `pla` | The step of the chapter's plan the node asks `temporada.planifica` for. |
+| `buit` | `pla` | Where to go when the plan has nothing to offer. |
+| `buitTandes` | `pla` | Where to go when only today's sets are used up, instead of `buit`. |
+| `siJaSap` | `pla` | Where to go when the student already masters what the step offers. |
+
 A **`pla`** node (the chapters, `content/dialogs/capitol.json`; chapter 0's level test) has no activity of its own: when the
 conversation reaches it, `temporada.planifica(model, pas, escala, R)` chooses one from `content/temes.json` (each level
 names its `practica` and, if any, its `resolucio`; the topic its `consolida`), kept in `model.convo.pla`; with nothing

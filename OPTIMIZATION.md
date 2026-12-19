@@ -4,7 +4,7 @@ Cold-start briefing for a Claude with no memory of the review that produced it. 
 review artifact and approved by David** (answers recorded in §1). Nothing here is speculative: each task says what to
 change, where, in what order, and how to prove nothing else changed.
 
-**Plan revision: R6 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
+**Plan revision: R7 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
 marked done (§1b). The figures in §2 and §5 describe the repo **as it was at R0**; once a task is done, its section is
 history and the code is ground truth.
 
@@ -64,7 +64,8 @@ editing, and re-measure before trusting a number.
 | Q1 | DONE | 101 (no bump) | `GUIA-Q1-v101.zip` | 2026-12-19 | **Workflow side done by David and verified on `main`:** `unzip-upload.yml` step «Executa les proves» runs `npm run test:full` (env `CAPITOLS_RAPID: "1"` and `continue-on-error: true` kept); `.github/workflows/tests-nit.yml` created (02:47 UTC, `npm run test:full`, no `CAPITOLS_RAPID`, so it walks every path). The lint step is added by Q2's hand edit (§8). `npm test` = fast tier (28 of 30 tests, **7 s** measured), `npm run test:full` = `node tests/run-all.js --full` (30 tests, 77 s with `CAPITOLS_RAPID=1`). Both print which tier ran (`▶` at the start, `✓` on exit, only if all passed). Decisions (David, 2026-12-19): **Q1-a** keep `CAPITOLS_RAPID=1` in the upload gate; **Q1-b** only `engine.js` and `promeses.mjs` are `slow` (sequential: 54.5 s and 16.2 s; `io.js` 2.4, `simulacio.mjs` 2.3, `percentatges.mjs` 1.2, the rest < 1 s); **Q1-c** deviation from the plan: `capitols.mjs` is **not** `slow` — the fast tier sets `CAPITOLS_RAPID=1` (0.1 s) and still runs it; only the full tier without that variable walks every path (> 285 s in the claude.ai sandbox, the run was cut). The full tier never touches `CAPITOLS_RAPID`. Docs updated: `CLAUDE.md`, `README.md`, `HANDOUT.md` (§4 and others), `ARCHITECTURE.md` §10. |
 | Q2 | DONE | 101 (no bump) | `GUIA-Q2-v101.zip` | 2026-12-19 | **Code shipped (the 2 `prefer-const` of `tests/coherencia.mjs:87,102` → `const`; `npx --yes eslint@9 . --quiet` exits 0; full lint = 0 errors, 75 warnings, unchanged; `test:full` green). Workflow side done by David and verified on `main`: `npx --yes eslint@9 . --quiet` is the last line of the `run` of the step «Executa les proves» in `unzip-upload.yml` (same step as `npm run test:full`, so a lint failure also discards the ZIP) and the last step of `tests-nit.yml`. The lint line of the gate has not run on a real ZIP yet: its first run is the next ZIP (if a ZIP is rejected for lint, the step log says so). The header comment of `unzip-upload.yml` (~L20) still says «node tests/run-all.js»: cosmetic, optional.** Test-only change: no bump, no `CHANGELOG` entry. |
 | D3 | DONE | 101 (no bump) | `GUIA-D3-v101.zip` | 2026-12-19 | `ARCHITECTURE.md` §7.2 «By message first»: the sentence «Checked end to end at the real origins: `/home/claude/proves/ui/creuat_c.py` (12 checks).» deleted, nothing put in its place (the paragraph now ends «…plan B, the address below, unchanged.»). `grep -rn creuat_c .` matches only `docs/arxiu/` **and this file** (the plan text quotes the name). Docs-only: no bump, no `CHANGELOG` entry. **Phase 0 (Q3, Q1, Q2, D3) is complete.** Next: Phase 1 — A3, then the golden node-path traces (§5, A2 proof). |
-| A3 | TODO | | | | |
+| A3 | DONE | 101 (no bump) | `GUIA-A3-v101.zip` | 2026-12-19 | `tests/dialogs.js`: per-type allow-list `NODE_KEYS` (fails naming node and key) + a doc check that every allowed key has a row in the new **«Node keys» table of `ARCHITECTURE.md` §3.5**. The vocabulary is **26 keys, not 24**: the 24 used by the three dialogs plus `skill` and `activity` (the schema gives them to `self`/`activity`, which no dialog uses yet). **No JSON edited.** The `segueix*` grouping is evaluated in §5 A3 («Evaluation») and left to A2-b: recommendation *do not group now*. **D1 must retarget the doc check** (see §5 D1). Tests/docs only: no bump, no `CHANGELOG` entry. **Next: G1 (below), then L1.** |
+| G1 | TODO | | | | **Row added in R7.** The golden node-path traces (spec: §5 G1, from A2's «Prove»). §4 puts them in Phase 1 and the proof of L1, A1 and A2 depends on them, but the log had no row for them. Build **before L1**. |
 | L1 | TODO | | | | |
 | A1 | TODO | | | | one row per module below as they ship |
 | A2 | TODO | | | | one row per mechanism family below as they ship |
@@ -77,6 +78,7 @@ editing, and re-measure before trusting a number.
 
 **Revision log** (newest first; one line per revision):
 
+- R7 (2026-12-19) — A3 `DONE` (`GUIA-A3-v101.zip`); row **G1** (golden node-path traces) added to the log, next to do.
 - R6 (2026-12-19) — D3 `DONE`; Phase 0 complete. Carries R5 too (the R5-only ZIP was never uploaded).
 - R5 (2026-12-19) — Q2 `DONE`: the ZIP is on `main` (`97a8df6`), David confirmed both lint steps, checked on `main`.
 - R4 (2026-12-19) — Q2 code shipped (`GUIA-Q2-v101.zip`), `IN PROGRESS` until the lint steps of §8 are confirmed. Carries R3 (Q1 `DONE`) too, because the R3-only ZIP never reached `main`.
@@ -221,7 +223,7 @@ a refactor; if a task seems to need it, stop and propose a migration (`store.js`
 
 ```
 Phase 0  tooling / safety net      Q3 → Q1 → Q2 → D3
-Phase 1  characterization          A3 (vocabulary test) + golden node-path traces (§5, A2 proof)
+Phase 1  characterization          A3 (vocabulary test) + G1 (golden node-path traces, §5)
 Phase 2  code structure            L1 → A1 (one module per ZIP) → A2 → L2 → L3 + L5
 Phase 3  comments                  L4 (single pass; after code has stopped moving)
 Phase 4  docs                      D2 → D1 (last: they must describe the final structure)
@@ -298,7 +300,7 @@ under `tests/navegador/`). Delete that sentence; do **not** replace it with anot
 unless an existing test (`tests/retorn.js`, `tests/navegador/`) truly covers it. Leave `docs/arxiu/` alone (history).
 `grep -rn "creuat_c" .` should then match only `docs/arxiu/` (and this file, which quotes the name). Do this *before* D1 so the annex that receives §7 is clean.
 
-### A3 — freeze the dialog vocabulary
+### A3 — freeze the dialog vocabulary  *(DONE in R7 — kept as history; the code is ground truth)*
 
 **State.** `tests/dialogs.js` validates `type`, `pas`, effect keys and reachability, but **not the set of node keys**.
 The three dialogs use 24 distinct node keys between them (`capitol.json` alone: 19):
@@ -315,6 +317,40 @@ segueixSino, senseNovetats, sensAraNo, siJaSap, simple, simpleSenseNovetats, sin
 
 **Prove.** Test is green on today's JSON; adding a bogus key to a node makes it red with a useful message. **No JSON is
 edited in this ZIP.**
+
+**As built (R7).** `tests/dialogs.js` has `NODE_KEYS`, the keys each node `type` may carry (`TEXT_KEYS` + `VARIANTS` +
+`SEGUEIX` + the type's own); a node key outside its type's list fails with «`<id>`: «`<key>`» is not a key of a `<type>`
+node (allowed: …)». The union of the lists (`VOCABULARI`) is **26 keys: the 24 above plus `skill` and `activity`**. At the
+end of the file, every key of `VOCABULARI` must stand alone in backticks in the **«Node keys» table of `ARCHITECTURE.md`
+§3.5** (added by this task, 26 rows; the check reads from the line `### 3.5 ` to the next heading, fenced blocks excluded).
+Decisions taken while building (no design choice for David): types with no node today get the keys the schema and the
+checks already give them; `end` takes only `TEXT_KEYS` (`type text simple valora`); the text variants (`dominat`, `alumne`,
+`senseNovetats`, `simpleSenseNovetats`, `millora`) are allowed on every type but `end`, because `conversation.diu` reads
+them on any node with words (used today on `say` and `pla`). Keys of an option, a result or `defaults` are **not** frozen
+(out of scope). Proved: green on today's JSON; red (exit 1, message naming node and key) for an invented key, for a valid
+key on the wrong type (`buit` on a `say`), and for a row deleted from the table; lint unchanged (0 errors, the same 2
+warnings in this file); `test:full` green.
+
+**Evaluation of the `segueix*` grouping (step 2; for A2-b, not implemented).** Today the family is on 7 nodes: 6 `say` in
+`capitol.json` (`segueix` is `["resolucio","practica"]` on 5 and `["practica"]` on 1; `segueixOpcio` never set) and 1
+`choose` in `manteniment.json` (`nouTema`, `segueixOpcio: 1`). It is read in 4 places of `conversation.js` (the `ves` loop
+condition and body, `seguira` twice), validated in `tests/dialogs.js` and documented in §3.5. *For* grouping into
+`segueix: { pas, opcio?, sino }`: 3 keys become 1, and «`segueixSino` without `segueix`» becomes unrepresentable (the
+key-without-key check disappears). *Against*: it edits 7 nodes and `ves` just when L1 and A2 reshape them, and it is redone
+if A2 takes shape (i) (named handle + named exits: `segueix` becomes a rule, `segueixSino` an exit) or (ii) (the table
+lives in JS), because in both the family disappears as JSON keys. **Recommendation: do not group now; settle it inside A2
+(A2-b).**
+
+### G1 — golden node-path traces  *(added in R7; Phase 1, before L1)*
+
+The proof for L1, A1 and A2 (A2's «Prove» below says how; this is the task that builds it). Write a script that, for each
+of the three dialogs, each topic of `content/temes.json` and a fixed set of seeds, replays the walk that
+`tests/promeses.mjs`, `tests/temes-temporada.mjs` and `tests/capitols.mjs` use, and saves the sequence of `convo.path` ids
+(and the final model) to a fixture under `tests/fixtures/`. After every later engine ZIP it must reproduce the fixture
+**byte-identical**. Reuse those tests' own walkers rather than writing a second one; the walk must not depend on the
+clock or on `Math.random` unseeded (`tests/codiric.mjs` does, see Q3's notes). Keep the script as a test wired into
+`run-all.js` if David agrees (ask with `AskUserQuestion`); also keep `tests/primer-dia.mjs` against
+`tests/fixtures/primer-dia-v51.json` green. A tests-only ZIP: no bump.
 
 ### L1 — `conversation.ves()`
 
@@ -376,7 +412,7 @@ their `to`, effects/`results` as data, and static connections. **Every rule that
 module from A1 plus the `conversation` mechanisms from L1).
 
 **Procedure.**
-1. Classify every key of the 24-key vocabulary (A3's list) as **(a) text**, **(b) static connection**, or
+1. Classify every key of the vocabulary (`NODE_KEYS` in `tests/dialogs.js`, 26 keys; the table in `ARCHITECTURE.md` §3.5) as **(a) text**, **(b) static connection**, or
    **(c) decision**. Only (a) and (b) may stay in JSON.
 2. Produce the **table «step → where it lives → what it decides»** — this is the cheap option from the review and
    is needed anyway; put it in `ARCHITECTURE.md` (§3.5/§4.1 or its annex after D1).
@@ -512,7 +548,9 @@ version bump for the whole series, `--empremtes` between ZIPs of the same unpubl
   «§7.5», «§13»… (`tests/dialogs.js`, `tests/resources.js`, `tests/contracte.js`, `scripts/contracte.mjs`,
   `js/**`). The «§ → file» map in the core makes every such citation resolvable. `grep -rn "ARCHITECTURE" js tests scripts`
   and confirm none **reads** the file (`readFileSync` of it) — they should only cite it; if one reads it (A3's doc check),
-  update it to read the annex.
+  update it to read the annex. **A3's check** (`tests/dialogs.js`, the block before the final `if (errors.length)`) opens
+  `ARCHITECTURE.md` and looks for the line `### 3.5 `: when §3.5 (with its «Node keys» table) moves to an annex, point it at that
+  file; it must still fail if a key has no row.
 - Keep **the file name `ARCHITECTURE.md`** (cited by `CLAUDE.md`, `HANDOUT.md`, `README.md`). Update `CLAUDE.md` and
   `HANDOUT.md` pointers (`Read first`) and the `docs/` index if there is one.
 - Move text verbatim; do not rewrite content during the move (one reviewable change); fix only what other tasks already
@@ -621,7 +659,7 @@ jobs:
 - `npm test` < 10 s; `npm run test:full` green; both documented; the upload gate runs `test:full` + lint-errors.
 - `npm run lint`: 0 errors; **0 `complexity` warnings in `js/`**; no new `no-shadow`.
 - `temporada.js` is a thin barrel over 5–6 `js/engine/` modules; `ves()` and `arrenca()` are index functions.
-- Dialog JSON contains only text and connections; the 24-key (or reduced) vocabulary is frozen by a test and
+- Dialog JSON contains only text and connections; the 26-key (or reduced) vocabulary is frozen by a test and
   documented; a «step → where it lives → what it decides» table exists.
 - No audit ids, versions, dates or quoted chat in `js/` comments (except bare «David's decision» markers).
 - `ARCHITECTURE.md` < 20 KB core + annexes; §2 matches the folders and states the rule for every layer; the dangling

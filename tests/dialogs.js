@@ -20,6 +20,24 @@ const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
 const FEELINGS = new Set(["be", "encallat", "dificil", "facil"]);
 const MARK = /\\(?![nbum])/; // the only marks allowed in texts are \n, \b, \u and \m
 
+// The vocabulary of a node: the keys each node `type` may carry (A3, OPTIMIZATION.md). A key outside its type's list fails,
+// naming the node, so the vocabulary never grows by accident; adding a key is a deliberate act that also adds its row to
+// the «Node keys» table of ARCHITECTURE.md §3.5 (checked at the end of this file). Only node keys are frozen here: the keys
+// of an option, a result or `defaults` are not. A type with no node in today's dialogs (self, activity) lists the keys that
+// the schema (§3.5) and the checks below already give it.
+const TEXT_KEYS = ["type", "text", "simple", "valora"]; // every node: its words (plain vocabulary), and whether it judges a result
+const VARIANTS = ["dominat", "alumne", "senseNovetats", "simpleSenseNovetats", "millora"]; // other wordings of `text`, chosen by conversation.diu
+const SEGUEIX = ["segueix", "segueixOpcio", "segueixSino"]; // a turn that promises what comes next
+const NODE_KEYS = {
+  say: [...TEXT_KEYS, ...VARIANTS, ...SEGUEIX, "options", "saltaSiUna"],
+  choose: [...TEXT_KEYS, ...VARIANTS, ...SEGUEIX, "options", "saltaSiUna", "temes", "cal", "sino"],
+  self: [...TEXT_KEYS, ...VARIANTS, "options", "skill"],
+  activity: [...TEXT_KEYS, ...VARIANTS, "activity", "results", "araNo", "sensAraNo"],
+  pla: [...TEXT_KEYS, ...VARIANTS, "pas", "results", "buit", "buitTandes", "araNo", "sensAraNo", "siJaSap"],
+  end: [...TEXT_KEYS],
+};
+const VOCABULARI = [...new Set(Object.values(NODE_KEYS).flat())];
+
 // Prerequisite closure: every skill a dialog may touch is one of its top skills or lies below them.
 function closure(top) {
   const out = new Set(), st = [...top];
@@ -125,6 +143,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     .filter((t) => t !== "@activitat");
   for (const [id, n] of Object.entries(N)) {
     if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
+    for (const k of Object.keys(n)) if (!NODE_KEYS[n.type].includes(k)) fail(`${id}: «${k}» is not a key of a ${n.type} node (allowed: ${NODE_KEYS[n.type].join(", ")}); a new key goes into NODE_KEYS and the «Node keys» table of ARCHITECTURE.md §3.5`);
     text(id, n.text);
     if ("simple" in n) text(id + " simple", n.simple); // the text in the plain vocabulary (§4.1)
     // the end of a season (step 5): {novetats} = the levels gained; with none, senseNovetats (never a failure, B4)
@@ -288,8 +307,23 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   }
 }
 
+// Every key a node may carry is documented: ARCHITECTURE.md §3.5 has a «Node keys» table where each one stands alone in
+// backticks (an inline code span equal to the key, outside the fenced schema block).
+{
+  const arq = fs.readFileSync(path.join(ROOT, "ARCHITECTURE.md"), "utf8");
+  const ini = arq.search(/^### 3\.5 /m);
+  if (ini < 0) errors.push("ARCHITECTURE.md: the section «### 3.5» (the conversation graph) is not there; if it moved, retarget this check");
+  else {
+    const resta = arq.slice(arq.indexOf("\n", ini) + 1); // after the heading line, so that the next heading is the next section's
+    const fi = resta.search(/^#{2,3} /m);
+    const prosa = (fi < 0 ? resta : resta.slice(0, fi)).replace(/^```[\s\S]*?^```/gm, "");
+    const codi = new Set([...prosa.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]));
+    for (const k of VOCABULARI) if (!codi.has(k)) errors.push(`ARCHITECTURE.md §3.5: the node key «${k}» is allowed by tests/dialogs.js but has no row in the «Node keys» table`);
+  }
+}
+
 if (errors.length) {
   console.error(errors.map((e) => "✗ " + e).join("\n"));
   process.exit(1);
 }
-console.log(`Converses correctes: ${summary.join(", ")}; totes dins del graf de destreses.`);
+console.log(`Converses correctes: ${summary.join(", ")}; totes dins del graf de destreses; vocabulari de nodes: ${VOCABULARI.length} claus, totes documentades.`);
