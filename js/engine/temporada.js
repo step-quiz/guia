@@ -44,6 +44,7 @@
  *   quedenTandes(model, R)                 → bool    whether today's minutes allow another set
  *   nivellPartida(temporada)               → n       the start Maryam works from: the level test's, or the one
  *                                                    corrected by «baixa» (`corregit`)
+ *   millora(done, sessions, R, prova)      → { abans, ara, total, totalAbans } | null   a set that did better (A2)
  *   fluixes(model, nivell, desDe?)         → n       sets below 80 % in a row, the latest ones, on a level (after desDe)
  *   desviacio(model)                       → detour | null   the detour to a prerequisite under way
  *   comprovat(model, pla, desvia, day)     → model   the prerequisite was checked: a detour starts if `desvia`
@@ -67,12 +68,12 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=99";
-import { estat as estatDe } from "./mastery.js?v=99";
-import { entre } from "./dies.js?v=99";
+import { copia } from "./model.js?v=100";
+import { estat as estatDe } from "./mastery.js?v=100";
+import { entre } from "./dies.js?v=100";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=99";
-export { minutsSessio } from "./temps.js?v=99";
+export { cursEscolarDe } from "./dies.js?v=100";
+export { minutsSessio } from "./temps.js?v=100";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -636,6 +637,28 @@ export function repetit(model, escala, n0) {
   // the whole of chapter 1's day works on it, as on any chapter's level: its set, then «el pas següent» (p + 1)
   if (!l || !l.practica || fetAbans(model, l.practica)) return 0;
   return p;
+}
+
+/**
+ * A2 (review «L'Aran i la coherència tutorial», version 99): the newest set with questions in `done` (one session's
+ * activities, in order) against the one before it of the same activity (earlier in `done`, else in `sessions`, newest
+ * first): its questions well done, when it did better. Sets at random, only reported, not finished, a level test and
+ * the exit set do not count. → { abans, ara, total, totalAbans } | null
+ */
+export function millora(done, sessions, R, prova) {
+  const compta = (d) =>
+    d && Array.isArray(d.preguntes) && d.preguntes.length && !d.atzar && !d.parcial && !d.exit && d.font !== "alumne" &&
+    d.resource !== prova && R && R.get(d.resource) && R.get(d.resource).returns;
+  const ds = (done || []).filter(compta);
+  const ara = ds[ds.length - 1];
+  if (!ara) return null;
+  const abans =
+    ds.slice(0, -1).reverse().find((d) => d.resource === ara.resource) ||
+    (sessions || []).slice().reverse().flatMap((s) => (s.done || []).filter(compta).reverse()).find((d) => d.resource === ara.resource);
+  if (!abans) return null;
+  const b = (d) => d.preguntes.filter((p) => p.bona).length;
+  if (b(ara) / ara.preguntes.length <= b(abans) / abans.preguntes.length + 1e-9) return null;
+  return { abans: b(abans), ara: b(ara), total: ara.preguntes.length, totalAbans: abans.preguntes.length };
 }
 
 /** A level's worked examples («Mira com es resol»): `resolucio` is one resource id or a list of them (R2). */

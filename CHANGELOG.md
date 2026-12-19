@@ -3,6 +3,27 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 100 (2026-12-19) — the review «L'Aran i la coherència tutorial», block 2: messages and the teacher
+
+- **A2, feedback against the student's own last time:** `temporada.millora(done, sessions, R, prova)` compares the
+  newest set with questions with the one before it of the same activity (that day, else earlier); `conversation.retorn`
+  leaves `convo.millora` on the turn right after a set that did better, and that turn's `{millora}` says the node's own
+  `millora` sentence once («Has millorat! Fixa't: la vegada anterior en vas fer 1 de 5 bé, i ara 2.»): `reveure`, `malament`,
+  `deixem`. The next day's «Hola de nou!» says it too (`vistes.benvinguda.millora`, template `millorat`). Sets at
+  random, only reported, unfinished, the level test and the exit set never count.
+- **E1, the teacher's notice:** `informe.deixemDosDies`: the student's last two days with a set of the ladder (a
+  level's `practica`) both on the same practice and neither with a set ≥ 80 % (= «Ho deixem per avui» twice at the same
+  step). «Per a dilluns» says the step, the questions well done, the slip that failed most (errors.json `passos`, else
+  Maryam's code in the student's words) and the newest failed answer («a 2x + 3 = 7 va escriure x = 5 (és x = 2)»);
+  the class table's «Avís» too. Before the four-session `encallat`.
+- **E2, the dose:** the class table's «Minuts 7 dies» (active minutes of the last 7 days up to the newest code, with a
+  bar and its mark at `MINUTS_SETMANA` = 35, red below it) and the student's sheet («… els darrers 7 dies (fan falta uns
+  35)»); `informe.temps.setmana`.
+- **Texts:** David's review of version 99's sentences applied (`baixaBeDema`: «Aquest pas et surt bé. La propera sessió
+  hi tornarem.»); block 2's new sentences to his sentence review.
+- Tests: `capitols.mjs` (A2 in the chapters), `vistes.mjs` (the greeting), `informe.mjs` (E1, E2), `dialogs.js`
+  (`{millora}` goes with a `millora` sentence that says {abans}, {ara} and {total}).
+
 ## Version 99 (2026-12-19) — Maryam keeps her word (David: «Sí, amb calma» ended the session)
 
 David's screenshot: Teorema de Pitàgores, chapter 1, «La tornes a fer amb calma?» → «Sí, amb calma» → «Ja has acabat

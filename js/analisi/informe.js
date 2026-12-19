@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=99";
-import { desplaca } from "../engine/dies.js?v=99";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=99";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=99";
-import { entre } from "../engine/dies.js?v=99";
-import { mateixAlumne } from "../engine/model.js?v=99";
+import { minutsSessio } from "../engine/temps.js?v=100";
+import { desplaca } from "../engine/dies.js?v=100";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=100";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=100";
+import { entre } from "../engine/dies.js?v=100";
+import { mateixAlumne } from "../engine/model.js?v=100";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -639,6 +639,78 @@ export function encallatNivell(sessions, passos) {
   return { nivell, equacions: ps.length, pas: pas ? V.nomPas[pas[0]] : null };
 }
 
+/**
+ * Two days in a row of «Ho deixem per avui» on the same step (review «L'Aran i la coherència tutorial», E1, version 99):
+ * the student's last two days with a set of the ladder (a level's `practica` in temes) both worked on the same
+ * practice, and on neither day was one of its sets well done (≥ 80 %; sets at random or only reported do not count).
+ * That is when Maryam has said «Ho deixem per avui» twice at the same step: the moment for a person (the evidence
+ * review's wheel-spinning). → { recurs, nom, dies: [abans, darrer], fetes, bones, error, mostra } | null; `error`: the
+ * name of the step or slip that failed most in those sets (errors.json `passos`; else the most frequent of Maryam's
+ * codes, by its `alumne` words, «s'equivoca en …»), `mostra`: the newest failed answer in them
+ * ({ eq, escrit, bo }), or null. The analyser's only: Maryam decides nothing with it.
+ */
+export function deixemDosDies(sessions, R, temes, passos, errors) {
+  const practiques = new Map(); // a level's practice → its level's name for the teacher
+  for (const t of (temes && temes.values ? [...temes.values()] : temes) || [])
+    for (const l of t.nivells || []) if (l.practica && l.n >= 1) practiques.set(l.practica, true);
+  const dies = new Map(); // day → Map(resource → { sets: [{ bones, n, preguntes }] })
+  for (const s of sessions || []) {
+    if (s.resum || !s.day) continue;
+    for (const d of s.done || []) {
+      const ps = d.preguntes || [];
+      if (!practiques.has(d.resource) || !ps.length || d.atzar || d.font === "alumne" || d.parcial) continue;
+      const dia = dies.get(s.day) || dies.set(s.day, new Map()).get(s.day);
+      const r = dia.get(d.resource) || dia.set(d.resource, []).get(d.resource);
+      r.push(ps);
+    }
+  }
+  const ordre = [...dies.keys()].sort();
+  if (ordre.length < 2) return null;
+  const fluixos = (dia) => [...dies.get(dia).entries()].filter(([, sets]) => sets.every((ps) => ps.filter((p) => p.bona).length / ps.length < 0.8 - 1e-9));
+  const [abans, darrer] = ordre.slice(-2);
+  const ara = fluixos(darrer);
+  const ahir = new Set(fluixos(abans).map(([r]) => r));
+  const hit = ara.find(([r]) => ahir.has(r));
+  if (!hit) return null;
+  const recurs = hit[0];
+  const preguntes = [abans, darrer].flatMap((dia) => dies.get(dia).get(recurs).flat());
+  const V = vocabulari(passos);
+  const compte = {};
+  for (const p of preguntes) for (const t of p.errors || []) if (nomErrada(V, t)) compte[t] = (compte[t] || 0) + 1;
+  const top = Object.entries(compte).sort((a, b) => b[1] - a[1])[0];
+  // no step named by the sibling: Maryam's own codes (content/errors.json), in the student's words
+  const codis = {};
+  for (const p of preguntes) for (const c of p.codis || []) if (errors && errors[c]) codis[c] = (codis[c] || 0) + 1;
+  const codi = Object.entries(codis).sort((a, b) => b[1] - a[1])[0];
+  const error = top ? nomErrada(V, top[0]) : codi ? `s'equivoca en ${errors[codi[0]].alumne || errors[codi[0]].nom}` : null;
+  const mostres = preguntes.flatMap((p) => p.mostres || []);
+  const m = mostres[mostres.length - 1];
+  const r = R && R.get(recurs);
+  return {
+    recurs,
+    nom: r && r.label ? r.label.split(" · ")[0] : recurs,
+    dies: [abans, darrer],
+    fetes: preguntes.length,
+    bones: preguntes.filter((p) => p.bona).length,
+    error,
+    mostra: m ? { eq: m.eq, escrit: m.escrit, bo: m.bo } : null,
+  };
+}
+
+/**
+ * The active minutes of the last 7 days (the newest code's day and the 6 before it), against MINUTS_SETMANA: the
+ * evidence review's dose (§3.4: about 30–35 minutes a week for practice to tell; E2, version 99).
+ */
+export const MINUTS_SETMANA = 35;
+function minutsSetmana(sessions, minutsDeSessio, darrer) {
+  if (!darrer) return null;
+  let m = 0;
+  sessions.forEach((s, k) => {
+    if (s.day && entre(s.day, darrer) < 7 && s.day <= darrer) m += minutsDeSessio[k];
+  });
+  return Math.round(m);
+}
+
 /** The facts of one student. */
 export function informe(model, { cal, R, errors, passos, skills, temes, pausaConversa = 3, avui } = {}) {
   const sessions = (model.sessions || []).slice();
@@ -698,6 +770,8 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
     temps: {
       total: Math.round(total),
       perSetmana: setmanes ? Math.round(total / setmanes) : null,
+      // the last 7 days up to the newest code (or today), against MINUTS_SETMANA (E2)
+      setmana: minutsSetmana(sessions, minutsDeSessio, fins),
       mitjana: minutsDeSessio.length ? Math.round(mitjana(minutsDeSessio)) : null,
       triat: mitjana(sessions.map((s) => s.minutes).filter(Number.isFinite)),
     },
@@ -720,6 +794,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
     dema: model.dema || null,
     encallat: encalla,
     encallatNivell: encallatNivell(sessions, passos),
+    deixem: deixemDosDies(sessions, R, temes, passos, errors),
     onSEquivoca: onSEquivoca(sessions, darrer, vocabulari(passos)),
     mostres: mostresDe(sessions),
     rebutjades: rebutjadesDe(sessions, darrer, R),
@@ -790,6 +865,17 @@ export function perADilluns(files) {
           `Encallat al nivell ${e.nivell}: ${e.equacions} equacions sense ${ENCALLAT_SEGUIDES} de bones seguides` +
           (e.pas ? `; falla sobretot a ${e.pas}.` : "."),
         accio: `Feu-ne una junts, pas a pas${e.pas ? `, fixant-vos en ${e.pas}` : ""}.`,
+      };
+    } else if (i.deixem) {
+      const d = i.deixem;
+      const mostra = d.mostra ? ` Una resposta seva: a ${d.mostra.eq} va escriure x = ${d.mostra.escrit} (és x = ${d.mostra.bo}).` : "";
+      m = {
+        tipus: "encallat",
+        motiu:
+          `Dos dies seguits amb «Ho deixem per avui» a «${d.nom}»: ${d.bones} de ${d.fetes} ben fetes` +
+          (d.error ? `; ${d.error}.` : ".") +
+          mostra,
+        accio: `Feu-ne una junts, pas a pas${d.error ? "" : ", i mireu on s'encalla"}.`,
       };
     } else if (i.encallat)
       m = {

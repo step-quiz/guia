@@ -332,7 +332,7 @@
     "baixaBeDema": {
       "type": "say",
       "valora": true,
-      "text": "Aquest pas et surt bé. La propera sessió tornem al d'ara.",
+      "text": "Aquest pas et surt bé. La propera sessió hi tornarem.",
       "options": [
         {
           "text": "D'acord",
@@ -853,7 +853,8 @@
     },
     "malament": {
       "type": "say",
-      "text": "Aquesta tanda t'ha costat. Llegeix amb calma què et demana cada problema i torna-ho a provar.",
+      "text": "{millora}Aquesta tanda t'ha costat. Llegeix amb calma què et demana cada problema i torna-ho a provar.",
+      "millora": "Has millorat! Fixa't: la vegada anterior en vas fer {abans} de {total} bé, i ara {ara}.",
       "options": [
         {
           "text": "D'acord",
@@ -869,7 +870,8 @@
       "type": "pla",
       "valora": true,
       "pas": "reveure",
-      "text": "Aquesta tanda t'ha costat. Mira com es resol, amb calma. Fixa't en cada pas.",
+      "text": "{millora}Aquesta tanda t'ha costat. Mira com es resol, amb calma. Fixa't en cada pas.",
+      "millora": "Has millorat! Fixa't: la vegada anterior en vas fer {abans} de {total} bé, i ara {ara}.",
       "buit": "malament",
       "results": [
         {
@@ -918,7 +920,8 @@
     "deixem": {
       "type": "say",
       "valora": true,
-      "text": "Ho deixem per avui. A la propera sessió hi tornarem, i segur que et sortirà millor.",
+      "text": "{millora}Ho deixem per avui. A la propera sessió hi tornarem, i segur que et sortirà millor.",
+      "millora": "Has millorat! Fixa't: la vegada anterior en vas fer {abans} de {total} bé, i ara {ara}.",
       "options": [
         {
           "text": "D'acord",

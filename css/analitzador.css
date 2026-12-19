@@ -61,3 +61,7 @@ td.n { white-space: nowrap; } /* «2 → 3 / 6» on one line */
 .retorn { margin: 0 0 14px; }
 .retorn p { margin: 0 0 4px; display: flex; gap: 10px; align-items: center; }
 .retorn textarea { width: 100%; box-sizing: border-box; font: inherit; line-height: 1.45; padding: 8px 10px; }
+/* E2 (version 99): the minutes of the last 7 days, a small bar with its mark at 35 (the middle) */
+.dosi { display: inline-block; vertical-align: middle; position: relative; width: 44px; height: 6px; margin-left: 6px; border-radius: 3px; background: color-mix(in srgb, var(--mut) 25%, transparent); }
+.dosi i { display: block; height: 100%; border-radius: 3px; background: currentColor; }
+.dosi::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: var(--mut); }

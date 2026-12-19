@@ -392,6 +392,27 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.ok(!v.some((it) => it.node === "embranzida"), "després d'una desviació, només compten les tandes d'després");
   casos++;
 }
+// A2 (version 99): a weak set that did better than the one before it of the same activity says so, once, on the turn
+// right after it
+{
+  const ahir = (bones) => {
+    const m = temporada(1);
+    m.sessions.push({ day: "2027-02-14", done: [{ resource: "op.equacions.dos-passos", ...tandaSeg(bones, 40) }], temporada: m.temporada.n });
+    return m;
+  };
+  let v = [];
+  unDia(ahir(1), 15, (it) => (it.returns ? tandaSeg(2, 40) : vistRes), {}, dia("2027-02-15"), v);
+  const rv = v.find((it) => it.node === "reveure");
+  assert.equal(rv.text, "Has millorat! Fixa't: la vegada anterior en vas fer 1 de 5 bé, i ara 2. Aquesta tanda t'ha costat. Mira com es resol, amb calma. Fixa't en cada pas.");
+  assert.ok(!v.find((it) => it.node === "deixem").text.startsWith("Has millorat"), "un cop");
+  v = [];
+  unDia(ahir(2), 15, (it) => (it.returns ? tandaSeg(2, 40) : vistRes), {}, dia("2027-02-15"), v);
+  assert.equal(v.find((it) => it.node === "reveure").text, "Aquesta tanda t'ha costat. Mira com es resol, amb calma. Fixa't en cada pas.", "igual que ahir: res");
+  v = [];
+  unDia(temporada(1), 30, (it) => (it.returns ? (it.node === "repeteix" ? tandaSeg(3, 40) : tandaSeg(1, 40)) : vistRes), {}, dia("2027-02-15"), v);
+  assert.match(v.find((it) => it.node === "deixem").text, /^Has millorat! Fixa't: la vegada anterior en vas fer 1 de 5 bé, i ara 3\. Ho deixem per avui\./, "la segona tanda del dia");
+  casos++;
+}
 // Step 3 with B3: the level below a stalled one, known only from the test, is checked; the start is corrected apart
 {
   // (since page version 62 a level the test only assumed is checked at the end with a review: here it goes well)

@@ -42,9 +42,9 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=99";
-import { entre } from "./dies.js?v=99";
-import { tempsActiu } from "./temps.js?v=99";
+import { aplica, copia, skill } from "./model.js?v=100";
+import { entre } from "./dies.js?v=100";
+import { tempsActiu } from "./temps.js?v=100";
 import {
   aLAtzar,
   jaSap,
@@ -81,7 +81,8 @@ import {
   tancaSessio,
   triaToca,
   triat,
-} from "./temporada.js?v=99";
+  millora,
+} from "./temporada.js?v=100";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -322,6 +323,17 @@ function diu(model, o, escala) {
     s = s.split("{capitols}").join(String((tp && recomana(tp.nivellInicial, tp.maxim)) || 6));
   if (s.includes("{temporada}")) s = s.split("{temporada}").join(String((tp && tp.n) || 1));
   if (s.includes("{docent}")) s = s.split("{docent}").join(docent(model));
+  // A2 (version 99): a weak set that did better than the one before it of the same activity says so first, in the
+  // node's own `millora` ({abans}, {ara}, {total} questions well done), on the turn right after it (convo.millora,
+  // set by retorn); otherwise {millora} says nothing
+  if (s.includes("{millora}")) {
+    const mi = model.convo && model.convo.millora;
+    const frase =
+      mi && o.millora && mi.node === model.convo.node
+        ? o.millora.split("{abans}").join(String(mi.abans)).split("{ara}").join(String(mi.ara)).split("{total}").join(String(mi.total)) + " "
+        : "";
+    s = s.split("{millora}").join(frase);
+  }
   // today's questions well done, of all of them («Avui n'has fet bé {bones} de {total}»)
   const dades = (model.convo && model.convo.dades) || {};
   for (const k of ["bones", "total"]) if (s.includes(`{${k}}`)) s = s.split(`{${k}}`).join(String(dades[k] ?? ""));
@@ -857,13 +869,24 @@ export function retorn(D, R, model, res, ctx) {
     if (res.font === "alumne") m.convo.informat = true;
     else delete m.convo.informat;
   }
-  if (hit)
-    return ves(
+  if (hit) {
+    const seg = ves(
       D,
       errorOpcionsDe(centesimesDe(aplicaTot(m, efectesDe(hit, n, a, r, res, m), ctx), n, a, r, ctx), n, a, ctx),
       hit.to,
       ctx
     );
+    // A2 (version 99): a set that did better than the one before it of the same activity: the turn that comes right
+    // after it says so (its {millora}), that turn only, once
+    if (seg.convo) delete seg.convo.millora;
+    const tanda = Array.isArray(res.preguntes) && res.preguntes.length && res.font !== "alumne";
+    if (tanda && seg.convo && seg.avui && D.nodes[seg.convo.node] && D.nodes[seg.convo.node].millora) {
+      const escala = ctx && ctx.temes && seg.temporada && ctx.temes.get(seg.temporada.tema);
+      const mi = millora(seg.avui.done, seg.sessions, ctx && ctx.R, escala && escala.prova);
+      if (mi && mi.total === mi.totalAbans) seg.convo.millora = { node: seg.convo.node, abans: mi.abans, ara: mi.ara, total: mi.total };
+    }
+    return seg;
+  }
   return senseCoincidencia(D, m, id, ctx);
 }
 

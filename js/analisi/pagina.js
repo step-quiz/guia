@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=99";
-import { descodificaRic } from "../io/codiric.js?v=99";
-import { nouModel } from "../engine/model.js?v=99";
+import { diaDe } from "../io/rellotge.js?v=100";
+import { descodificaRic } from "../io/codiric.js?v=100";
+import { nouModel } from "../engine/model.js?v=100";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -15,13 +15,14 @@ import {
   errorsDeClasse,
   informe,
   perADilluns,
+  MINUTS_SETMANA,
   perComentar,
   resolCodis,
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=99";
-import { esc } from "../voice/narrator.js?v=99";
+} from "./informe.js?v=100";
+import { esc } from "../voice/narrator.js?v=100";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -130,6 +131,8 @@ const COLS = [
   ["regularitat", "Regularitat", (f) => f.inf.regularitat.pct, true],
   ["ratxa", "Dies seguits", (f) => f.inf.regularitat.ratxa, true],
   ["minuts", "Minuts", (f) => f.inf.temps.total, true],
+  // E2 (version 99): the active minutes of the last 7 days, against the evidence review's dose (MINUTS_SETMANA)
+  ["setmana", "Minuts 7 dies", (f) => f.inf.temps.setmana, true],
   ["preguntes", "Preguntes", (f) => f.inf.preguntes.total, true],
   ["bones", "Ben fetes", (f) => f.inf.preguntes.bones, true],
   ["ajuda", "Amb ajuda", (f) => f.inf.preguntes.ajuda, true],
@@ -157,7 +160,13 @@ function avis(f) {
     .at(-1);
   const enrere = nou && f.inf.darrer ? Math.round((Date.parse(nou) - Date.parse(f.inf.darrer)) / 864e5) : 0;
   return [
-    f.inf.encallatNivell ? `encallat al nivell ${f.inf.encallatNivell.nivell}` : f.inf.encallat ? "encallat" : "",
+    f.inf.encallatNivell
+      ? `encallat al nivell ${f.inf.encallatNivell.nivell}`
+      : f.inf.deixem
+        ? `dos dies «Ho deixem» a ${f.inf.deixem.nom}`
+        : f.inf.encallat
+          ? "encallat"
+          : "",
     enrere >= 7 ? `codi de fa ${enrere} dies` : "",
     f.inf.acabat ? "tema acabat" : "",
   ]
@@ -187,6 +196,16 @@ function ordena() {
 
 const classe = (v, baix, alt) => (v === null ? "" : v < baix ? "baix" : v >= alt ? "alt" : "");
 
+/** E2: the minutes of the last 7 days, with a small bar up to MINUTS_SETMANA·2 and its mark at MINUTS_SETMANA. */
+function setmana(v) {
+  if (!Number.isFinite(v)) return `<td class="n">—</td>`;
+  const ple = Math.min(100, Math.round((50 * v) / MINUTS_SETMANA));
+  return (
+    `<td class="n ${v < MINUTS_SETMANA ? "baix" : ""}" title="${v} minuts actius els darrers 7 dies (fan falta uns ${MINUTS_SETMANA})">` +
+    `${num(v)}<span class="dosi" aria-hidden="true"><i style="width:${ple}%"></i></span></td>`
+  );
+}
+
 function taula() {
   const cap = COLS.map(
     ([k, t, , n]) =>
@@ -199,7 +218,7 @@ function taula() {
       return (
         `<tr><td><a href="#a-${files.indexOf(f)}">${esc(f.nom)}</a></td><td class="n">${num(i.sessions)}</td>` +
         `<td class="n ${classe(i.regularitat.pct, 40, 75)}">${num(i.regularitat.pct, "%")}</td><td class="n">${num(i.regularitat.ratxa)}</td>` +
-        `<td class="n">${num(i.temps.total)}</td><td class="n">${num(i.preguntes.total)}</td>` +
+        `<td class="n">${num(i.temps.total)}</td>${setmana(i.temps.setmana)}<td class="n">${num(i.preguntes.total)}</td>` +
         `<td class="n ${classe(i.preguntes.bones, 40, 75)}">${num(i.preguntes.bones, "%")}</td><td class="n">${num(i.preguntes.ajuda, "%")}</td>` +
         `<td>${esc(i.errors[0] ? i.errors[0].nom + " (" + i.errors[0].n + ")" : "—")}</td>` +
         `<td class="n">${t ? `T${num(t.n)} · ${num(t.fets)}/${num(t.capitols || null)}${t.estat === "en-marxa" ? "" : " ✓"}` : "—"}</td>` +
@@ -403,7 +422,7 @@ function fitxa(f, k) {
     `<details class="fitxa" id="a-${k}"><summary>${esc(f.nom)} <span>${num(i.sessions)} sessions · ${num(i.dies)} dies · ${num(i.preguntes.bones, "%")} ben fetes</span></summary><div class="cos">` +
     `<div class="bloc"><h3>Regularitat</h3><p>Ha vingut ${num(r.fets)} dels ${num(r.lectius)} dies de classe des del ${dataCurta(i.primer)} (${num(r.pct, "%")}).</p>` +
     `<p>Dies seguits ara: <b>${num(r.ratxa)}</b> · rècord: ${num(r.record)}</p><p class="mut">Primer dia ${dataCurta(i.primer)} · darrer ${dataCurta(i.darrer)}</p></div>` +
-    `<div class="bloc"><h3>Temps de feina</h3><p><b>${num(i.temps.total)}</b> minuts en total · ${num(i.temps.mitjana)} per sessió · ${num(i.temps.perSetmana)} per setmana</p>` +
+    `<div class="bloc"><h3>Temps de feina</h3><p><b>${num(i.temps.total)}</b> minuts en total · ${num(i.temps.mitjana)} per sessió · ${num(i.temps.perSetmana)} per setmana · ${num(i.temps.setmana)} els darrers 7 dies (fan falta uns ${MINUTS_SETMANA})</p>` +
     `<p class="mut">Temps que triava: ${i.temps.triat ? num(Math.round(i.temps.triat)) + " min de mitjana" : "—"} · Com se sentia: ${sent}</p></div>` +
     `<div class="bloc"><h3>Preguntes</h3><p><b>${num(i.preguntes.total)}</b> preguntes · encertades ${num(i.preguntes.encert, "%")} · ben fetes (a la primera o a la segona, sense ajuda) ${num(i.preguntes.bones, "%")} · amb ajuda ${num(i.preguntes.ajuda, "%")}</p>` +
     (i.preguntes.dites

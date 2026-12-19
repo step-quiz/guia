@@ -192,6 +192,8 @@ export const T = {
 
   // Coming back
   holaDeNou: "Hola de nou!",
+  // A2 (version 99): the last session's newest set did better than the one before it of the same activity
+  millorat: "L'últim dia vas millorar: en vas fer {ara} de {total} bé, i la vegada anterior {abans}.",
   quedat: "L'últim dia vam quedar que la propera sessió treballaríem {dema}.",
   aprenent: "Avui comencem una temporada nova.",
   comencem: "D'acord, comencem",

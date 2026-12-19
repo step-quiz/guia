@@ -205,6 +205,11 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       // page version 49: a turn shown only when a condition holds (`cal`, else `sino`: the day's choice, C8), and an
       // answer that today's questions contradict (`siBe`: { to, min, preguntes }, I1)
       if ("cal" in n && (!["tria", "prioritat", "pregunta", "valoracio", "altreTema"].includes(n.cal) || n.type !== "choose" || !N[n.sino])) fail(`${id}: «cal» is tria, prioritat, pregunta, valoracio or altreTema, on a choose node, with «sino» naming a node`);
+      // A2 (version 99): {millora} goes with the node's own `millora` sentence, and that sentence with {millora}
+      const ambMillora = typeof n.text === "string" && n.text.includes("{millora}");
+      if (ambMillora !== (typeof n.millora === "string") || (n.millora !== undefined && typeof n.millora !== "string"))
+        fail(`${id}: «{millora}» in its text and a «millora» sentence go together`);
+      if (typeof n.millora === "string" && !["{abans}", "{ara}", "{total}"].every((k) => n.millora.includes(k))) fail(`${id}: «millora» says {abans}, {ara} and {total}`);
       // version 98 («Sí, amb calma» ended the session): a turn that promises what comes next (`segueix`: the steps of
       // the plan it announces) names where to go when that will not happen today, and the answer that leads there
       if ("segueix" in n) {
@@ -259,7 +264,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
 // every topic gives them all). So a new topic is only data.
 {
   const PARAULES = ["tema", "elTema", "aElTema", "deTema", "unesQuantes", "unesComPrimerDia", "alguna", "provaTotes", "provaIntro", "prioritatPregunta", "prioritatTema", "prioritatAltre"];
-  const ALTRES = ["capitols", "temporada", "docent", "bones", "total", "prerequisit", "novetats", "dema", "acompanyaNom", "preguntaNivell"];
+  const ALTRES = ["capitols", "temporada", "docent", "bones", "total", "prerequisit", "novetats", "dema", "acompanyaNom", "preguntaNivell", "millora", "abans", "ara"]; // millora: A2, version 99 (a node's `millora`, with {abans} {ara} {total})
   const tots = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes;
   const noms = tots.flatMap((t) => [t.titol, t.paraules && t.paraules.tema].filter(Boolean));
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {

@@ -54,6 +54,18 @@ check("una conversa que cap diàleg coneix s'oblida; amb feina d'abans, «Hola d
   assert.deepStrictEqual([v.tipus, v.capitol], ["benvinguda", false]);
 });
 
+check("«Hola de nou!» diu que l'últim dia va millorar (A2, versió 99)", () => {
+  const q = (b) => ({ encert: b, intents: 1, ajuda: false, errors: [], codis: [], bona: b });
+  const set = (k) => ({ resource: "op.equacions.dos-passos", preguntes: [0, 1, 2, 3, 4].map((i) => q(i < k)) });
+  const m = { ...nouModel(), nSessions: 2, sessions: [{ day: "2027-02-10", done: [set(1)] }, { day: "2027-02-12", done: [set(3), set(2)] }] };
+  const v = V.vista(m, e());
+  assert.deepStrictEqual([v.tipus, v.millora], ["benvinguda", { abans: 3, ara: 2, total: 5 }].map((x, i) => (i ? null : x)), "la darrera tanda (2) no millora l'anterior (3)");
+  const m2 = { ...m, sessions: [m.sessions[0], { day: "2027-02-12", done: [set(2), set(3)] }] };
+  assert.deepStrictEqual(V.vista(m2, e()).millora, { abans: 2, ara: 3, total: 5 });
+  const m3 = { ...m, sessions: [m.sessions[0], { day: "2027-02-12", done: [set(2)] }] };
+  assert.deepStrictEqual(V.vista(m3, e()).millora, { abans: 1, ara: 2, total: 5 }, "la d'un altre dia");
+});
+
 let m = V.prepara(nouModel(), e()).model;
 for (const i of [0, 0, 0]) m = C.tria(D, m, i, ctx); // inici, un professor, Equacions: the level test
 

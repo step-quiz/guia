@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { vocabulari, trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv, errorsDeClasse, encallatNivell, perADilluns, perComentar, PER_COMENTAR, NO_PER_A_DILLUNS } from "../js/analisi/informe.js";
+import { vocabulari, trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv, errorsDeClasse, encallatNivell, perADilluns, perComentar, PER_COMENTAR, NO_PER_A_DILLUNS, deixemDosDies, MINUTS_SETMANA } from "../js/analisi/informe.js";
 import * as Tp from "../js/engine/temporada.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
 import { nouModel } from "../js/engine/model.js";
@@ -322,3 +322,32 @@ console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis eng
   assert.deepEqual([io.opcions.preguntes, io.opcions.encert, io.opcions.escalfaments, io.opcions.tandes], [2, 50, 1, { despres: { n: 5, bones: 100 }, sense: { n: 5, bones: 60 } }]);
   assert.equal(io.preguntes.total, 15, "les altres xifres, sense les preguntes d'opcions");
 }
+
+{
+  // E1 (version 99, review «L'Aran i la coherència tutorial»): two days in a row of «Ho deixem per avui» at the same
+  // step: the step, the slip that failed most, a real answer; and «Per a dilluns» says so
+  const q = (bona, extra = {}) => ({ encert: bona, intents: 1, ajuda: false, errors: [], codis: [], bona, ...extra });
+  const set = (bones, res = "op.equacions.dos-passos", extra = {}) => ({ resource: res, app: "operacions", act: "equacions", visible: 300, pauses: [],
+    preguntes: Array.from({ length: 5 }, (_, k) => q(k < bones, k >= bones ? { codis: ["EQ_TRANSPOSICIO_SIGNE"], ...extra } : {})) });
+  const mostra = { mostres: [{ eq: "2x + 3 = 7", etiqueta: "EQ_TRANSPOSICIO_SIGNE", escrit: 5, bo: 2 }] };
+  const dies = (a, b) => [{ day: "2027-02-08", done: [set(a[0]), set(a[1])] }, { day: "2027-02-10", done: [set(b[0]), set(b[1], undefined, mostra)] }];
+  const d = deixemDosDies(dies([2, 3], [3, 2]), R, temes, passos, errors);
+  assert.deepEqual([d.recurs, d.nom, d.dies, d.fetes, d.bones], ["op.equacions.dos-passos", "Equacions de dos passos", ["2027-02-08", "2027-02-10"], 20, 10]);
+  assert.deepEqual([d.error, d.mostra], [`s'equivoca en ${errors.EQ_TRANSPOSICIO_SIGNE.alumne}`, { eq: "2x + 3 = 7", escrit: 5, bo: 2 }]);
+  assert.equal(deixemDosDies(dies([2, 4], [3, 2]), R, temes, passos), null, "un dia amb una tanda bona: no");
+  assert.equal(deixemDosDies(dies([2, 3], [3, 2]).slice(1), R, temes, passos), null, "un sol dia: no");
+  const other = [{ day: "2027-02-08", done: [set(2, "op.equacions.un-pas")] }, { day: "2027-02-10", done: [set(2)] }];
+  assert.equal(deixemDosDies(other, R, temes, passos), null, "dos passos diferents: no");
+  // in the report, «Per a dilluns» and the class table's minutes of the last 7 days (E2)
+  const m = { ...nouModel(), sessions: dies([2, 3], [3, 2]).map((x) => ({ ...x, minutes: 15 })) };
+  const inf = informe(m, { cal, R, errors, passos, skills, temes, avui: "2027-02-10" });
+  assert.equal(inf.deixem.nom, "Equacions de dos passos");
+  const [f] = perADilluns([{ nom: "Aran", inf }]);
+  assert.match(f.motiu, /^Dos dies seguits amb «Ho deixem per avui» a «Equacions de dos passos»: 10 de 20 ben fetes; .+ Una resposta seva: a 2x \+ 3 = 7 va escriure x = 5 \(és x = 2\)\.$/);
+  assert.equal(f.tipus, "encallat");
+  assert.equal(inf.temps.setmana, 20, "4 tandes de 300 s visibles els darrers 7 dies");
+  assert.equal(MINUTS_SETMANA, 35);
+  const vell = informe({ ...m, sessions: [{ ...m.sessions[0], day: "2027-01-20" }, m.sessions[1]] }, { cal, R, errors, passos, skills, temes, avui: "2027-02-10" });
+  assert.equal(vell.temps.setmana, 10, "una sessió de fa més de 7 dies no compta");
+}
+

@@ -708,6 +708,14 @@ Nothing below the day's level is mastered (level 1, or a test that passed nothin
 71 % → 44 %, sessions with no set well done 52 % → 24 %, longest run of them 5.9 → 2.7 (worst 16 → 5); Aran-3 13 % →
 6 %.
 
+*Feedback against the student's own last time* (A2, version 100). `temporada.millora` compares the newest set with
+questions of the session with the one before it of the same activity (earlier that day, else in an earlier session):
+when it did better, `conversation.retorn` leaves `convo.millora = { node, abans, ara, total }` on the turn the set led
+to, and that turn's `{millora}` becomes its own `millora` sentence («Has millorat! Fixa't: la vegada anterior en vas fer {abans}
+de {total} bé, i ara {ara}.»; `reveure`, `malament`, `deixem`), on that turn only. «Hola de nou!» says the last
+session's improvement too (`vistes`, template `millorat`). Sets at random, only reported, unfinished, the level test
+and the exit set do not count; two sets of different lengths are not compared.
+
 *Sets answered at random* (step 5). In a chapter's set (pla node, not the final test) `conversation.ajuntaPreguntes`
 checks `aLAtzar`: such a set is marked `atzar` in `avui.done`, records no evidence, is not one of the day's sets
 (`tandesAvui`) nor the plan, and goes to `defaults.rapida` (node `rapida`: «Aquesta tanda ha anat molt de pressa, i
@@ -783,7 +791,8 @@ days before the newest session of all the codes pasted, with their names (`infor
 `PER_A_DILLUNS` = 6 students, most urgent first, one reason each with one thing to do (`informe.perADilluns`):
 stuck on a level (`encallatNivell`: `ENCALLAT_EQUACIONS` = 10 equations of the same level since the last
 `ENCALLAT_SEGUIDES` = 3 of that level well done in a row, with the step that failed most in them), stuck for sessions
-(`encallat`), no code for `SENSE_CODI` = 7 days before the newest code pasted, the topic finished, going fast (85 % or
+(`encallat`), two days in a row of «Ho deixem per avui» at the same step (`deixemDosDies`, E1, version 100: the
+step, the questions well done, the slip that failed most and the newest failed answer), no code for `SENSE_CODI` = 7 days before the newest code pasted, the topic finished, going fast (85 % or
 more well done over 20 equations or more of the last two weeks and a level gained). **«On s'equivoca»** in each
 report (`informe.onSEquivoca`, the `DIES_ON` = 14 days up to the student's last session): the equations' wrong steps
 by type and the known slips of every step, each under its step (`errades`, `PAS_DE_ERRADA`, named by

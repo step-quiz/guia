@@ -6,7 +6,17 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 99 (2026-12-19)
+## 0. State — page version 100 (2026-12-19)
+
+- **Version 100 (2026-12-19):** block 2 of the review «L'Aran i la coherència tutorial» (CHANGELOG v100): «Has
+  millorat…» after a weak set that did better and in the next day's greeting (A2); «Per a dilluns» after two days of «Ho
+  deixem per avui» at the same step, with the step, the slip and a real answer (E1); the class table's «Minuts 7 dies»
+  against 35 (E2). Its new texts are at David's sentence review (https://claude.ai/artifact/Ee72uegURtD4qBfXGUdQzH,
+  slug `6e750a3b-97f7-407a-b57c-2fc2d274fe66`, db `textos/<id>` {original, nou, quan}; the page shows the analyser's
+  template literals with {pas}, {bones}…: apply by hand in `js/analisi/informe.js` `perADilluns`, `js/analisi/pagina.js`
+  `avis`/`COLS`/`setmana`/«Temps de feina», `content/dialogs/capitol.json` `millora`, `js/voice/templates.ca.js`
+  `millorat`); then `GUIA-v100.zip` (cumulative from `origin/main`). Next: block 3 (operacions, Percentatges' guided set,
+  step by step with David).
 
 - **Version 99 (2026-12-19):** Maryam keeps her word (CHANGELOG v99): an accepted redo is never cut by the time, the
   minutes used are the active ones, turns that promise work for today (`segueix`) are said only when it comes, and
@@ -80,7 +90,7 @@ is ground truth: where a document disagrees with it, fix the document.
    note for A5 goes with block 3's ZIP.
 001. **Review «L'Aran i la coherència tutorial»** (§0 v98 for the link; David's answers 2026-12-19: all «Sí, fes-ho»
    but B3 «No»). Blocks, each shown to David before its ZIP: **1** (v98, done) A1, A3, A4, A6, E2's filling minutes;
-   **2** guia's messages and teacher: A2 (feedback against the previous set of the same step, and tomorrow's
+   **2** (v100, done) guia's messages and teacher: A2 (feedback against the previous set of the same step, and tomorrow's
    greeting), E1 (the teacher's notice after two days of «Ho deixem per avui» on a step: the step, the most repeated
    error, one real answer), E2's weekly active minutes in the analyser against the 35-minute line; **3** operacions,
    Percentatges first, step by step, human in the loop (David): B1 a guided set (faded worked example) that David

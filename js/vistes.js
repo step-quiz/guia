@@ -23,14 +23,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=99";
-import { exits } from "./engine/exits.js?v=99";
-import { cursEscolarDe } from "./engine/dies.js?v=99";
-import { PER_NIVELL_PROVA, encallat } from "./engine/temporada.js?v=99";
-import { adreca } from "./io/launch.js?v=99";
-import { diaDe } from "./io/rellotge.js?v=99";
-import { T } from "./voice/templates.ca.js?v=99";
-import { posaVars } from "./voice/narrator.js?v=99";
+import * as C from "./engine/conversation.js?v=100";
+import { exits } from "./engine/exits.js?v=100";
+import { cursEscolarDe } from "./engine/dies.js?v=100";
+import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=100";
+import { adreca } from "./io/launch.js?v=100";
+import { diaDe } from "./io/rellotge.js?v=100";
+import { T } from "./voice/templates.ca.js?v=100";
+import { posaVars } from "./voice/narrator.js?v=100";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -135,10 +135,23 @@ export function prepara(model, e) {
   return { model: m, tancat, nova };
 }
 
+/** The last session's improvement (temporada.millora), as { abans, ara, total }, or null. */
+function milloraDarrera(model, e) {
+  const ss = model.sessions || [];
+  const darrera = ss[ss.length - 1];
+  if (!darrera || darrera.resum) return null;
+  const temes = e.temes || (e.ctx && e.ctx.temes);
+  const escala = temes && model.temporada && temes.get(model.temporada.tema);
+  const mi = millora(darrera.done, ss.slice(0, -1), e.R || (e.ctx && e.ctx.R), escala && escala.prova);
+  return mi && mi.total === mi.totalAbans ? { abans: mi.abans, ara: mi.ara, total: mi.total } : null;
+}
+
 /** «Hola de nou!»: the next session is a chapter when a season of this school year is under way. */
 const benvinguda = (model, e) => ({
   tipus: "benvinguda",
   dema: model.dema,
+  // A2 (version 99): the last session's newest set did better than the one before it of the same activity
+  millora: milloraDarrera(model, e),
   // «Avui comencem una temporada nova» only when a new season does start (not for a chapter nor «tema acabat»)
   capitol: C.triaDialeg(e.DS, model, e.avui) !== e.DS["primer-dia"],
 });
