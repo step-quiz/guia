@@ -61,13 +61,48 @@ const FAMILIA = {
   "op.equacions.n3.repas": "L4",
   "op.equacions.n4": "L5",
   "op.equacions.n4.repas": "L5",
-  "repas.full5.problemes": "L6",
+  // version 97 (E3): a minus before the fraction, the denominators' family; the problems, now a chosen list (E2)
+  "op.equacions.n5": "L5",
+  "op.equacions.n5.repas": "L5",
+  "repas.full5.problemes.equacions": "L6",
   "repas.full5.primer_grau": ["L2", "L3", "L4"],
   "op.enters": "ENT",
   "op.expressions.distributiva": "DIST",
   "op.llenguatge-algebraic": "LLA",
   "op.llenguatge-algebraic.repas": "LLA",
 };
+// Every other topic (a finished topic is not offered again, so a term walks several): the curve L1..L6 by the place of
+// each level in its ladder, as the simulation page does (js/simulacio/alumne.js posicio). Without this, a set of a
+// topic the map above does not know would be answered wrong every time (an artefact, not a student who fails).
+const { posicio } = await mod("js/simulacio/alumne.js");
+const NIVELL_DE = new Map(); // resource → { t, n }: the level of a ladder it practises or explains
+for (const t of temes.values())
+  for (const l of t.nivells || [])
+    for (const id of [l.practica, l.repas, l.calc, ...[].concat(l.resolucio || []), ...Object.values(l.opcions || {})])
+      if (id && !NIVELL_DE.has(id)) NIVELL_DE.set(id, { t, n: l.n });
+// a level's prerequisite (and the topic's other detours: centesimes, errorsOpcions) practises what comes before it
+for (const t of temes.values()) {
+  for (const l of t.nivells || []) if (l.prerequisit && !NIVELL_DE.has(l.prerequisit)) NIVELL_DE.set(l.prerequisit, { t, n: Math.max(1, l.n - 1) });
+  const altres = [t.centesimes && t.centesimes.recurs, ...Object.values((t.errorsOpcions && t.errorsOpcions.prerequisits) || {})];
+  for (const id of altres) if (id && !NIVELL_DE.has(id)) NIVELL_DE.set(id, { t, n: 1 });
+}
+const familiaDe = (t, n) => `L${Math.min(6, Math.max(1, Math.round(posicio(t, n))))}`;
+const PROVA_DE = new Map([...temes.values()].filter((t) => t.prova).map((t) => [t.prova, t]));
+const CONSOLIDA_DE = new Map([...temes.values()].filter((t) => t.consolida).map((t) => [t.consolida.recurs, t]));
+function familia(resource) {
+  if (FAMILIA[resource]) return FAMILIA[resource];
+  const x = NIVELL_DE.get(resource);
+  if (x && x.n >= 1) return familiaDe(x.t, x.n);
+  const c = CONSOLIDA_DE.get(resource);
+  if (c) return [c.consolida.desDe - 2, c.consolida.desDe - 1, c.consolida.desDe].filter((n) => n >= 1).map((n) => familiaDe(c, n));
+  return null;
+}
+const exemple = (resource) => {
+  if (EXEMPLE[resource]) return EXEMPLE[resource];
+  const x = NIVELL_DE.get(resource);
+  return x && R.get(resource) && R.get(resource).act === "resolucio" ? [familiaDe(x.t, x.n)] : [];
+};
+
 // a worked example («Mira com es resol») → the families it explains
 const EXEMPLE = {
   "op.resolucio.equacions1a": ["L1"],
@@ -75,6 +110,7 @@ const EXEMPLE = {
   "op.resolucio.equacions2": ["L3"],
   "op.resolucio.equacions3": ["L4"],
   "op.resolucio.equacions4": ["L5"],
+  "op.resolucio.equacions5": ["L5"],
 };
 const PREGUNTES = (id) => {
   const u = new URL(R.get(id).url);
@@ -184,16 +220,24 @@ const TOKEN = "ABCD2345";
 
 /** what the activity brings back when the student really does it */
 function fesActivitat(al, resource, atzar) {
-  const fam = FAMILIA[resource];
+  const fam = familia(resource);
+  // a set the map does not know would be answered wrong every time: a bug of this tool, not a student who fails
+  if (!fam && !PROVA_DE.has(resource) && R.get(resource) && R.get(resource).returns)
+    throw new Error(`aran.mjs: FAMILIA no sap quina família practica ${resource}`);
   const preguntes = [];
-  if (resource === EQ.prova) {
-    // the level test: 2 a level, levels 1..5, stops at the first question not well done (operacions prova-nivell)
-    for (let i = 0; i < PREGUNTES(resource); i++) {
-      const nivell = Math.floor(i / T.PER_NIVELL_PROVA) + 1;
-      const pb0 = al.pb(`L${nivell}`);
+  if (PROVA_DE.has(resource)) {
+    // the level test: the steps of the topic's provaEscala (equations: 1..5, 3 a level), stops at the first question
+    // not well done (operacions prova-nivell); each question returns its step
+    const t = PROVA_DE.get(resource);
+    const passos = (t.provaEscala && t.provaEscala.passos) || [1, 2, 3, 4, 5];
+    const per = (t.provaEscala && t.provaEscala.perPas) || T.PER_NIVELL_PROVA;
+    const llista = passos.flatMap((n, i) => Array(Array.isArray(per) ? per[i] : per).fill(n));
+    for (const nivell of llista) {
+      const k = t === EQ ? `L${nivell}` : familiaDe(t, nivell);
+      const pb0 = al.pb(k);
       al.zonesProva[pb0 >= 0.9 ? "sap" : pb0 >= 0.5 ? "util" : "dificil"]++;
       al.zones[pb0 >= 0.9 ? "sap" : pb0 >= 0.5 ? "util" : "dificil"]--;
-      const q = al.pregunta(`L${nivell}`, nivell, atzar);
+      const q = al.pregunta(k, nivell, atzar);
       preguntes.push(q);
       if (!q.bona) break;
     }
@@ -216,6 +260,12 @@ function opcio(al, D, it, m, dia) {
   switch (node) {
     case "temps":
       return [15, 30, 45].indexOf(pesa(P.minuts));
+    case "triaTema": {
+      // the personas are students of the equations (FAMILIA knows only their activities): a new season is again
+      // the equations, never the first topic of the list by chance
+      const i = (it.options || []).findIndex((o) => /^Equacions$/.test(o.text));
+      return i >= 0 ? i : 0;
+    }
     case "triaDia":
       return amb(P.triaDia);
     case "prioritat":
@@ -332,7 +382,7 @@ function visita(st, day, { unaMes = false } = {}) {
       if (r.tornada) {
         // «Mira com es resol»: back with «Torna a la Maryam»
         const mira = !(P.noMira && U() < P.noMira);
-        if (mira) for (const k of EXEMPLE[it.resource] || []) al.aprèn(k, P.lrEx);
+        if (mira) for (const k of exemple(it.resource)) al.aprèn(k, P.lrEx);
         const s = mira ? 60 + Math.floor(U() * 90) : 15;
         res = { font: "web", preguntes: [], durada: s, visible: s, pauses: [] };
         act.mirat = mira;
@@ -351,7 +401,7 @@ function visita(st, day, { unaMes = false } = {}) {
         act.n = res.preguntes.length;
         act.bones = res.preguntes.filter((q) => q.bona).length;
         act.segons = res.preguntes.reduce((s, q) => s + q.segons, 0);
-        act.familia = FAMILIA[it.resource];
+        act.familia = familia(it.resource);
         act.zona = res.preguntes.map(() => null);
         if (!r.repas && it.resource !== EQ.prova && act.n) dia.sets.push(act.bones / act.n);
         ara += res.durada * 1000;
@@ -499,7 +549,7 @@ function resumAlumne(a) {
     sets: sets.length,
     preguntes: sets.reduce((s, x) => s + x.n, 0),
     setsOk: sets.filter((x) => x.bones / x.n >= 0.8).length,
-    exemples: acts.filter((x) => EXEMPLE[x.resource]).length,
+    exemples: acts.filter((x) => exemple(x.resource).length).length,
     repassos: acts.filter((x) => R.get(x.resource).repas).length,
     desvia: compta(/capitol:(comprova|desvia)$/),
     comprovaMal: compta(/capitol:comprovaMal$/),

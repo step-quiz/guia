@@ -26,6 +26,16 @@ the weekly close (`tancament`) with a 4th answer, «Necessito uns altres reptes�
 screen; the index falls on the 3rd answer, «Ho he trobat massa difícil» (Aran-1 and Aran-2 after a good day).
 `js/simulacio/aran.js` presses the button instead.
 
+**Fixed 2026-12-19 (review «L'Aran i la coherència tutorial»):** `FAMILIA` only knew the equations' activities, and a
+set it did not know was answered **wrong every time** (`al.pregunta(undefined)`). A term walks several topics (a
+finished season's topic is not offered again by «Quin tema vols millorar?»), so every whole-term figure of a persona
+that changed topic (Aran-1, Aran-2, Aran-3 in the audit of 2026-12-14) was an artefact. Now every topic's activity
+takes the curve L1..L6 by the place of its level in its ladder (`js/simulacio/alumne.js` `posicio`, as the simulation
+page does): its practice, review, boards, options, prerequisites, `centesimes` and `errorsOpcions` detours, the
+`consolida` worksheet and its level test (`provaEscala`). A set that is still unknown throws instead of failing
+silently. Version 97's resources are mapped (`op.equacions.n5`, `op.resolucio.equacions5`,
+`repas.full5.problemes.equacions`). A new season of a persona picks the equations when they are offered.
+
 ## The personas (`persones.mjs`) — every number is invented
 
 David's five student types (2026-12-14), Aran-1 … Aran-5: knows it all · forgot but recovers fast · insecure but
