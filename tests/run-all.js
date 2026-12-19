@@ -1,5 +1,9 @@
-// Runs every test of the repository: integrity of the skill graph and of the error catalog.
-// Usage (from the repository root): node tests/run-all.js
+// Runs the tests of the repository: integrity of the skill graph and of the error catalog, then the TESTS list.
+// Two tiers (from the repository root):
+//   node tests/run-all.js          (npm test)            fast tier: skips the `slow` entries, walks of capitols.mjs
+//                                                        shortened (CAPITOLS_RAPID=1). To iterate.
+//   node tests/run-all.js --full   (npm run test:full)   every entry; what is run before delivering a ZIP and at night.
+//                                                        It leaves CAPITOLS_RAPID as the environment has it.
 "use strict";
 const fs = require("fs");
 const path = require("path");
@@ -88,13 +92,15 @@ console.log(`Tot correcte: ${skills.length} destreses, graf sense cicles, els ${
 // The test files, in run order. A `.js` file is a CommonJS test: it runs synchronously when `require`d, and an
 // exception stops the process. A `.mjs` file is an ES module (async work, e.g. compression): it is `import`ed
 // without waiting, so the modules overlap, and a failed import prints `✗ <label>` and exits 1. Every `.mjs` entry
-// needs a `label` (what David reads on a failure); a `.js` entry has none. To add a test, add one line here.
+// needs a `label` (what David reads on a failure); a `.js` entry has none. `slow: true` = only in the full tier
+// (measured in a sequential run: engine.js ~55 s, promeses.mjs ~16 s; everything else together ~8 s). To add a test,
+// add one line here.
 const TESTS = [
   { file: "resources.js" },
   { file: "temes.js" },
   { file: "dialogs.js" },
   { file: "maqueta.js" },
-  { file: "engine.js" },
+  { file: "engine.js", slow: true },
   { file: "io.js" },
   { file: "versions.js" },
   { file: "retorn.js" },
@@ -119,10 +125,32 @@ const TESTS = [
   { file: "germans.mjs", label: "germans" },
   { file: "coherencia.mjs", label: "coherència" },
   { file: "simulacio.mjs", label: "simulació" },
-  { file: "promeses.mjs", label: "promeses" },
+  { file: "promeses.mjs", label: "promeses", slow: true },
 ];
 
-for (const { file, label } of TESTS) {
+const COMPLET = process.argv.includes("--full");
+// The fast tier shortens capitols.mjs's walk of every path; read when that module is imported, so set before the loop.
+if (!COMPLET) process.env.CAPITOLS_RAPID = "1";
+const saltats = TESTS.filter((t) => t.slow && !COMPLET).map((t) => t.file);
+const executats = TESTS.length - saltats.length;
+const abreujat = process.env.CAPITOLS_RAPID ? " (recorregut de capitols.mjs abreujat: CAPITOLS_RAPID)" : "";
+console.log(
+  COMPLET
+    ? `▶ Nivell COMPLET: ${TESTS.length} tests${abreujat}.`
+    : `▶ Nivell RÀPID: ${executats} de ${TESTS.length} tests; no hi són ${saltats.join(", ")}. Això NO és el nivell complet.`
+);
+// Printed on exit, when the asynchronous tests are over too, and only if everything passed.
+process.on("exit", (code) => {
+  if (code === 0)
+    console.log(
+      COMPLET
+        ? `✓ Nivell COMPLET acabat: ${TESTS.length} tests${abreujat}.`
+        : `✓ Nivell RÀPID acabat: ${executats} de ${TESTS.length} tests. Abans de lliurar un ZIP: npm run test:full.`
+    );
+});
+
+for (const { file, label, slow } of TESTS) {
+  if (slow && !COMPLET) continue;
   if (file.endsWith(".mjs")) {
     import("./" + file).catch((e) => {
       console.error("✗ " + label + ": " + (e && e.message));

@@ -4,7 +4,7 @@ Cold-start briefing for a Claude with no memory of the review that produced it. 
 review artifact and approved by David** (answers recorded in §1). Nothing here is speculative: each task says what to
 change, where, in what order, and how to prove nothing else changed.
 
-**Plan revision: R1 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
+**Plan revision: R2 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
 marked done (§1b). The figures in §2 and §5 describe the repo **as it was at R0**; once a task is done, its section is
 history and the code is ground truth.
 
@@ -61,7 +61,7 @@ editing, and re-measure before trusting a number.
 | ID | Status | Page version | ZIP | Date | Notes (sub-steps, deviations, what to know next) |
 |----|--------|--------------|-----|------|-------------------------------------------------|
 | Q3 | DONE | 101 (no bump) | `GUIA-Q3-v101.zip` | 2026-12-19 | `tests/run-all.js` now has a `TESTS` list (10 `.js` + 20 `.mjs`, same order and labels as before) and one loop. **No `VERSIO` bump and no `CHANGELOG` entry**: nothing served changed (`tests/` is not served; `tests/versions.js` stayed green) and `CHANGELOG.md` is one entry per page version. Entries are `{ file, label }`; **`slow` is not there yet — Q1 adds it** (a field nothing reads would mislead). `.js` entries have no label (a CommonJS failure is an uncaught exception, as before). Facts for Q1/later proofs: sequential run on the claude.ai sandbox with `CAPITOLS_RAPID=1` = **78 s**, 31 stdout lines, rc 0, before and after; `tests/codiric.mjs` prints «37 KB» or «38 KB» at random (`Math.random`) and the `.mjs` lines come out in varying order, so diff stdout **sorted and ignoring that figure**. |
-| Q1 | TODO | | | | |
+| Q1 | IN PROGRESS | 101 (no bump) | `GUIA-Q1-v101.zip` | 2026-12-19 | **Code and docs shipped; David's two workflow edits (§8.1 upload gate → `npm run test:full`, §8.2 nightly file) are pending — mark `DONE` once he confirms them.** `npm test` = fast tier (28 of 30 tests, **7 s** measured), `npm run test:full` = `node tests/run-all.js --full` (30 tests, 77 s with `CAPITOLS_RAPID=1`). Both print which tier ran (`▶` at the start, `✓` on exit, only if all passed). Decisions (David, 2026-12-19): **Q1-a** keep `CAPITOLS_RAPID=1` in the upload gate; **Q1-b** only `engine.js` and `promeses.mjs` are `slow` (sequential: 54.5 s and 16.2 s; `io.js` 2.4, `simulacio.mjs` 2.3, `percentatges.mjs` 1.2, the rest < 1 s); **Q1-c** deviation from the plan: `capitols.mjs` is **not** `slow` — the fast tier sets `CAPITOLS_RAPID=1` (0.1 s) and still runs it; only the full tier without that variable walks every path (> 285 s in the claude.ai sandbox, the run was cut). The full tier never touches `CAPITOLS_RAPID`. Docs updated: `CLAUDE.md`, `README.md`, `HANDOUT.md` (§4 and others), `ARCHITECTURE.md` §10. |
 | Q2 | TODO | | | | |
 | D3 | TODO | | | | |
 | A3 | TODO | | | | |
@@ -77,6 +77,7 @@ editing, and re-measure before trusting a number.
 
 **Revision log** (newest first; one line per revision):
 
+- R2 (2026-12-19) — Q1 code and docs shipped (`GUIA-Q1-v101.zip`), `IN PROGRESS` until the workflow edits of §8 are confirmed; §5 Q1, §6 and §8.1 corrected to the decisions taken.
 - R1 (2026-12-19) — Q3 done (`GUIA-Q3-v101.zip`); this file added to the repository; plan text corrected for tests-only ZIPs (no bump) and for `slow` arriving with Q1.
 - R0 (2026-12-19) — plan written from the review artifact; nothing implemented.
 
@@ -259,8 +260,8 @@ Preserve "any failure → exit 1" without making the run order-dependent.
 
 **Do.**
 - `run-all.js` accepts a full mode (`--full` flag; or env, your choice — be consistent). Default = **fast tier**: skip
-  entries with `slow: true`. Start with `engine.js`, `capitols.mjs`, `promeses.mjs`; after a **sequential** measurement
-  (§7.3) add any other file that makes the fast tier exceed ~10 s in total.
+  entries with `slow: true`. **As built:** `slow` = `engine.js`, `promeses.mjs` only; `capitols.mjs` stays in the fast tier
+  with `CAPITOLS_RAPID=1` set by the tier (David, Q1-c).
 - `package.json`: `"test": "node tests/run-all.js"` (fast), `"test:full": "node tests/run-all.js --full"`.
 - The fast tier must still print which tier ran, and the full tier must say it ran everything (so nobody mistakes a fast
   green for a full green).
@@ -271,9 +272,8 @@ Preserve "any failure → exit 1" without making the run order-dependent.
 **Workflow side (David, by hand; §8).** Change the upload gate step from `node tests/run-all.js` to `npm run test:full`,
 and add a **nightly full run** (new workflow; there is none today — `germans.yml` is a different job). See §8 for YAML.
 
-**Open point to ask David (§6, Q1-a):** keep `CAPITOLS_RAPID=1` in the upload gate (as today) or let the gate run the
-full `capitols.mjs` path walk (+ ≥ 95 s)? Review text said «test:full = tot, per a la pujada de ZIP i el control
-nocturn»; today's gate already skips the walk, so confirm rather than assume.
+**Decided (§6, Q1-a):** the upload gate keeps `CAPITOLS_RAPID=1`; the nightly run does not set it, so it walks every
+path of `capitols.mjs`.
 
 ### Q2 — lint at the gate
 
@@ -523,8 +523,8 @@ under `docs/architecture/` or in the core; link check passes; `test:full` green 
 
 | ID | Question | Options |
 |----|----------|---------|
-| Q1-a | Upload gate and `CAPITOLS_RAPID` | keep `CAPITOLS_RAPID=1` in the gate (as today) · run the full path walk in the gate (+ ≥ 95 s) |
-| Q1-b | Fast-tier boundary after the sequential measurement | which of `io.js`, `simulacio.mjs`, `percentatges.mjs` go to `slow` (present your measured numbers) |
+| Q1-a | Upload gate and `CAPITOLS_RAPID` | **ANSWERED: keep `CAPITOLS_RAPID=1` in the gate** (as today) |
+| Q1-b | Fast-tier boundary after the sequential measurement | **ANSWERED: none of them** (only `engine.js`, `promeses.mjs`) |
 | A1-a | The proposed list of modules and which exports go where | approve · adjust («En parlem») |
 | A2-a | Design of «JSON = text + connections» | named handle + named exits · decision table keyed by node id · other |
 | A2-b | `segueix*` grouping (A3 follow-up) | single object · keep three keys · disappears with A2 |
@@ -581,8 +581,7 @@ it through `run-all.js` with the others stubbed out instead of drawing conclusio
 `.github/` inside a ZIP is ignored; these are edited in GitHub's web UI. Give him numbered steps each time.
 
 1. **Upload gate** — `.github/workflows/unzip-upload.yml`, step «Executa les proves»: replace
-   `node tests/run-all.js` by `npm run test:full` (keep `continue-on-error: true` and the `CAPITOLS_RAPID` env **only if**
-   David answered Q1-a «keep»). Add, in the same job and with the same «if it fails, nothing of the ZIP is kept» logic, a
+   `node tests/run-all.js` by `npm run test:full` (keep `continue-on-error: true` and the `CAPITOLS_RAPID: "1"` env: Q1-a answered «keep»). Add, in the same job and with the same «if it fails, nothing of the ZIP is kept» logic, a
    lint step: `npx --yes eslint@9 . --quiet`. Do this **after** the Q2 fix ZIP is merged.
 2. **Nightly full run** — new file `.github/workflows/tests-nit.yml` (copy the action pins from `unzip-upload.yml`):
 

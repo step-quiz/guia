@@ -1161,9 +1161,12 @@ the size.
 
 The runner is `tests/run-all.js`: the skill-graph and error-catalog checks inline, then the `TESTS` list (file, and for
 an ES module `.mjs` the Catalan `label` printed as `✗ <label>: <message>` when it fails). A `.js` test is `require`d, an
-`.mjs` one is `import`ed without waiting (they overlap). A new test is one line of that list.
+`.mjs` one is `import`ed without waiting (they overlap). A new test is one line of that list. Two tiers: `npm test` is the
+fast one (~10 s: it skips the entries marked `slow` — `engine.js`, `promeses.mjs` — and sets `CAPITOLS_RAPID=1`);
+`npm run test:full` (`--full`) runs every entry and leaves `CAPITOLS_RAPID` as the environment has it. Both print which
+tier ran, so a fast green is never taken for a full one. Iterate with the fast tier; run the full one before a ZIP.
 
-`node tests/run-all.js` (all must pass; the upload gate runs it): the skill graph and the error catalog, then `tests/ui.js` (the narrator's marks
+`npm run test:full` (all must pass; the upload gate runs it): the skill graph and the error catalog, then `tests/ui.js` (the narrator's marks
 and escaping, every view of the screen, every template used and none missing, the copies in `index.html`, `VERSIO`
 in sync, the activity addresses), `tests/resources.js` (ids, host
 per app, no `guia=`, skills exist, `llibre`/`calc` never return, a scale `pausa` for every resource that returns,

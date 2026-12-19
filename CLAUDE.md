@@ -50,7 +50,7 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   project's history (no audit ids, page versions or dates: that is `CHANGELOG.md`'s and git's); a rule that is a
   decision of David's may say so («David's decision»), so that nobody changes it without asking. Lint and format
   (dev-only, nothing installed): `npm run lint` (ESLint 9, `eslint.config.mjs`: 0 errors expected), `npm run format`
-  (Prettier on `js/`; tests, CSS and HTML are left as they are). `npm test` = `node tests/run-all.js`.
+  (Prettier on `js/`; tests, CSS and HTML are left as they are). `npm test` = fast tier (~10 s), `npm run test:full` = every test (see «Tests» below).
 - **Entry point:** `index.html` → `js/main.js` → `arrenca()` of `js/app.js` (the wiring: state, views, actions);
   `js/ui/` holds the screen (`screen.js`), menu, progress bar, answers' widths and choreography; dates are in
   `js/engine/dies.js` only, active minutes in `js/engine/temps.js` only.
@@ -99,8 +99,12 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
 - **Decisions live in the repository** (David, V4, «sempre ho farem així»): every review artifact ends by updating the
   decision record of each topic it touched, `docs/temes/TOPIC-*.md`, in the same ZIP (method: `docs/temes/README.md`).
 
-Tests (from the repository root):
+Tests (from the repository root). Iterate with the fast tier; **before delivering a ZIP run the full tier** (and `npm run lint`):
 
 ```
-node tests/run-all.js
+npm test              # fast tier, ~10 s: skips the slow tests, shortened walk of capitols.mjs
+npm run test:full     # every test (= node tests/run-all.js --full); the upload gate and the nightly run use it
 ```
+
+The two tiers say which one ran. `CAPITOLS_RAPID=1 npm run test:full` skips only the walk of every path of
+`tests/capitols.mjs` (minutes), as the upload gate does; the nightly run walks it.

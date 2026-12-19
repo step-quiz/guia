@@ -141,7 +141,7 @@ is ground truth: where a document disagrees with it, fix the document.
   step-quiz.net exercise with its real statement (`vendor/operacions/`). Design: ARCHITECTURE §13; how: CHANGELOG
   v72–v74. David deletes the old `simulació.html` by hand in GitHub. **v74**: Percentatges' level test asks two
   problems at steps 2 and 3 (`provaEscala.perPas` may be a list), with `OPERACIONS-prova-percentatges.zip` first.
-- **Lesson:** run the whole `node tests/run-all.js` on the final tree before every ZIP (v74's first ZIP failed the
+- **Lesson:** run the whole `npm run test:full` on the final tree before every ZIP (v74's first ZIP failed the
   upload gate on `tests/canvi-tema.mjs`).
 - **Open question (David, 2026-12-17), to think through before phase 2:** «Actualment tenim `analitzador.html`, que
   serà una eina per al professor per analitzar com han après els alumnes reals. Podríem utilitzar la pròpia eina
@@ -202,7 +202,7 @@ Next step: decide 1–3 (analyser, `js/analisi/informe.js`), then rerun this tab
 | `content/dialogs/` | `primer-dia.json` (chapter 0, 11 turns), `capitol.json` (chapters, 50), `manteniment.json` (after a topic, 13). |
 | `content/calendari.json` | School years (holidays do not count as days away). |
 | `prototip/` | The clickable mock, built: `python3 prototip/construeix.py` (needs Graphviz `dot`) after any dialog or topic change. |
-| `tests/` | `node tests/run-all.js`; browser walks in `tests/navegador/`. |
+| `tests/` | `npm test` (fast tier, ~10 s), `npm run test:full` (everything); browser walks in `tests/navegador/`. |
 | `scripts/` | `bump.mjs` (versions), `contracte.mjs` (the contract with the siblings), `germans.mjs` + `recu.mjs` (nightly check, workflow `germans.yml`). |
 | `tools/aran/` | The five simulated students of the audit «Maryam i els cinc Aran» (its README); the personas live in `js/simulacio/persones.js`. |
 | `simulador.html`, `js/simulacio/`, `css/simulacio.css` | The teacher's simulation: the five Aran live on the real engine (ARCHITECTURE §13). |
@@ -247,13 +247,15 @@ level tests `?prova=nivell`), `repas` (worksheets with error feedback), and, rea
 
 - **ZIPs only**, one per repository (`GUIA-…zip`, `OPERACIONS-…zip`), paths from the repo root, built against the
   current `origin/main`: `git fetch` first; if `main` moved, rebuild on it. Zip the files of `git status --short`
-  (new files too). David uploads them to `_uploads/`; the workflow `unzip-upload.yml` runs `node tests/run-all.js` on
+  (new files too). David uploads them to `_uploads/`; the workflow `unzip-upload.yml` runs `npm run test:full` on
   the result and keeps nothing if it fails, so every ZIP must pass it. It never deletes: a file removed from the code
   is deleted by hand in GitHub's web UI (give David the steps). Say the order when there are several ZIPs (a sibling's
   first when guia needs it).
 - **Do not explain** to David how to upload a ZIP or write a commit message (he asked); give numbered copy-paste steps
   for anything else in git.
-- **Before a ZIP:** `node tests/run-all.js` (about 5 minutes; all lines must pass), `npm run lint` (0 errors),
+- **While iterating:** `npm test` (fast tier, ~10 s). **Before a ZIP:** `npm run test:full` (all lines must pass; with
+  `CAPITOLS_RAPID=1`, as the upload gate runs it, about 80 s; without it the walk of every path of `tests/capitols.mjs`
+  adds minutes and is left to the nightly run), `npm run lint` (0 errors),
   `npm run format` for `js/`; the browser walks (Python Playwright), with the server started in the same shell command:
   `(python3 tests/navegador/servidor.py . 8765 > /tmp/serv.log 2>&1 &); sleep 1.5; python3 tests/navegador/escenaris.py`
   (also `capitols.py`, `paraules.py`, `menu.py`), then `pkill -f "servidor.py . 8765"`. The server applies `_headers`.
@@ -262,7 +264,7 @@ level tests `?prova=nivell`), `repas` (worksheets with error feedback), and, rea
   ZIPs.
 - **Every summer**, before the course starts: the next school year as a new entry of `cursos` in
   `content/calendari.json` (David gives the dates; keep the old entries). From 60 days before the last `fi`,
-  `node tests/run-all.js` prints a loud warning (never a failure).
+  the test runner prints a loud warning (never a failure).
 
 ## 5. Direction learned the hard way (do not undo)
 

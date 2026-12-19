@@ -37,7 +37,8 @@ step-quiz.net, repas, llibre, calc and cb.
 ## Tests
 
 ```
-node tests/run-all.js
+npm test              # fast tier (~10 s)
+npm run test:full     # every test; run it before delivering a ZIP
 ```
 
 Checks the skill graph (unique ids, at least two checks per skill, existing prerequisites, no cycles), the error

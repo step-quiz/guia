@@ -4,6 +4,7 @@
   "description": "Mates-PRO (Maryam): a no-build static site. No runtime dependencies; the tools below are dev-only and run through npx, so nothing is ever installed for the site itself.",
   "scripts": {
     "test": "node tests/run-all.js",
+    "test:full": "node tests/run-all.js --full",
     "lint": "npx --yes eslint@9 .",
     "format": "npx --yes prettier@3 --write .",
     "format:check": "npx --yes prettier@3 --check .",
