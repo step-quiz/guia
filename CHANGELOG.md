@@ -3,6 +3,19 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 104 (2026-12-19) — `temporada.js`, second module out: `tanca.js` (plan `OPTIMIZATION.md`, task A1; nothing the student sees changes)
+
+- **`js/engine/tanca.js` (new, 18 declarations, 218 lines)**: what counts as a chapter (`compta`, `MINUTS_CAPITOL`, `planFet`,
+  `aLAtzar`, `SEGONS_MIN`, `BONES_ATZAR`), how a finished session is recorded (`registra`, `tancaSessio`, `capitolDe`,
+  and the private `allarga` with `ALLARGA_CAPITOLS`, `ALLARGA_DIES`), the stop (`aturada`, `DIES_ATURADA`, `repren`) and the
+  season going to the history (`fixaFinal`, `tanca`, `guany`). It imports `model.js`, `dies.js` (`entre`, kept as the
+  local `dies`) and `base.js`. The code and its comments were moved as they were.
+- **`js/engine/temporada.js`** (1074 → 894 lines) re-exports its 17 public names and imports from it only `capitolDe`;
+  the 79 names that every importer sees are the same. Second of the six modules of the split.
+- **Proof:** `npm run golden` identical to version 101 byte for byte (6063 sessions), the barrel exports the same 79
+  names, `npm run test:full` green, lint 0 errors (warnings 74 → 72: `no-shadow` no longer sees `compta` and `feta` as
+  outer names of `temporada.js`; no code of theirs changed).
+
 ## Version 103 (2026-12-19) — `temporada.js`, first module out: `base.js` (plan `OPTIMIZATION.md`, task A1; nothing the student sees changes)
 
 - **`js/engine/base.js` (new, 25 declarations, ~240 lines)**: the levels of a topic (`nivellConegut`, `nivellPartida`,

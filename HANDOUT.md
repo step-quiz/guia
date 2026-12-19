@@ -6,8 +6,11 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 103 (2026-12-19)
+## 0. State — page version 104 (2026-12-19)
 
+- **Version 104 (2026-12-19):** task A1 of `OPTIMIZATION.md`, step 2 of 6: `js/engine/tanca.js` (chapters, registering and
+  closing a session, the stop, the end of the season) split out of `temporada.js` (CHANGELOG v104); no change of
+  behaviour (golden traces identical to version 101). Next: `desviacions.js`, then `repas`, `reptes`, `passos`.
 - **Version 103 (2026-12-19):** task A1 of `OPTIMIZATION.md`, step 1 of 6: `js/engine/base.js` (levels, the start of a
   season, what has been done) split out of `temporada.js`, which re-exports its public names (CHANGELOG v103); no change
   of behaviour (golden traces identical to version 101). Next of that plan: A1's `tanca.js`, then `desviacions`,
