@@ -3,6 +3,23 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 107 (2026-12-19) — `temporada.js`, fifth module out: `reptes.js` (plan `OPTIMIZATION.md`, task A1; nothing the student sees changes)
+
+- **`js/engine/reptes.js` (new, 16 declarations, 173 lines)**: the warm-up's questions (`escalfament`, `DIES_ESCALFA`),
+  «Necessito uns altres reptes» (`repte`, `demanaRepte`), the day's choice between a review and a new step (`triaToca`,
+  `triat`, `TRIA_CADA`, `TRIA_IGUAL`), which goes first, the ladder or the skill that goes with it (`prioritatToca`,
+  `prioritzat`, `PRIORITAT_CADA`, `acompanyant`) and the question that starts a level (`preguntaToca`, `preguntat`,
+  `enPausa`, `PREGUNTA_PAUSA`). It imports `model.js`, `mastery.js` (`estat`), `dies.js` (`entre`, kept as the local `dies`),
+  `base.js` and `repas.js`. The code and its comments were moved as they were; `acompanyant` and `enPausa` were private and
+  are now exported for `PASSOS` (the barrel does not re-export them).
+- **`js/engine/temporada.js`** (665 → 524 lines) imports from it the three names `PASSOS` and `planifica` use
+  (`acompanyant`, `enPausa`, `escalfament`) and re-exports its 14 public names: the 79 names that every importer sees are
+  the same. `reserva` stays in `temporada.js` (it uses `resten` and `MINUTS_TANDA`, which go with the plan's steps), and
+  the imports `temporada.js` no longer needs (`copia`, `estatDe`, `totsFets`, `opcionsAvui`, `repasDe`) are gone.
+  Fifth of the six modules.
+- **Proof:** `npm run golden` identical to version 101 byte for byte (6063 sessions), the barrel exports the same 79
+  names, `npm run test:full` green, lint 0 errors (71 warnings, as before).
+
 ## Version 106 (2026-12-19) — `temporada.js`, fourth module out: `repas.js` (plan `OPTIMIZATION.md`, task A1; nothing the student sees changes)
 
 - **`js/engine/repas.js` (new, 8 declarations, 112 lines)**: the spaced review of the mastered levels (`INTERVALS_REPAS`,

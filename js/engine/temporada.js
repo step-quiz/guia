@@ -68,12 +68,10 @@
  * Levels are internal: the teacher sees them (absolute figures); the student only sees relative signs of
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
-import { copia } from "./model.js?v=106";
-import { estat as estatDe } from "./mastery.js?v=106";
-import { entre } from "./dies.js?v=106";
+import { entre } from "./dies.js?v=107";
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=106";
-export { minutsSessio } from "./temps.js?v=106";
+export { cursEscolarDe } from "./dies.js?v=107";
+export { minutsSessio } from "./temps.js?v=107";
 // The season engine is being split by layer into modules of js/engine/; this file re-exports their public names, so
 // every importer keeps taking the season helpers from here. base.js: levels, the start of a season, what has been done.
 import {
@@ -86,8 +84,7 @@ import {
   nivellActual,
   nivellPartida,
   tandesAvui,
-  totsFets,
-} from "./base.js?v=106";
+} from "./base.js?v=107";
 export {
   CALC_VEGADES,
   DURADES,
@@ -107,9 +104,9 @@ export {
   recomana,
   RESERVA_PROVA,
   totDominat,
-} from "./base.js?v=106";
+} from "./base.js?v=107";
 // tanca.js: registering and closing a session, chapters, the season's stop and its end.
-import { capitolDe } from "./tanca.js?v=106";
+import { capitolDe } from "./tanca.js?v=107";
 export {
   aLAtzar,
   aturada,
@@ -128,7 +125,7 @@ export {
   SEGONS_MIN,
   tanca,
   tancaSessio,
-} from "./tanca.js?v=106";
+} from "./tanca.js?v=107";
 // desviacions.js: the stalled level (weak sets in a row), the detours to a prerequisite, the student stuck.
 import {
   desviacio,
@@ -137,7 +134,7 @@ import {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=106";
+} from "./desviacions.js?v=107";
 export {
   baixat,
   centesimes,
@@ -151,9 +148,9 @@ export {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=106";
+} from "./desviacions.js?v=107";
 // repas.js: the spaced review of the mastered levels and the multiple-choice questions that go with it.
-import { opcionsAvui, plaRepas, repasDe, repasFetAvui, repasPendent } from "./repas.js?v=106";
+import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=107";
 export {
   INTERVALS_REPAS,
   OPCIONS_SESSIO,
@@ -162,7 +159,25 @@ export {
   repasDe,
   repasFetAvui,
   repasPendent,
-} from "./repas.js?v=106";
+} from "./repas.js?v=107";
+// reptes.js: the warm-up, the challenge, the day's choices and the level's question.
+import { acompanyant, enPausa, escalfament } from "./reptes.js?v=107";
+export {
+  DIES_ESCALFA,
+  demanaRepte,
+  escalfament,
+  PREGUNTA_PAUSA,
+  preguntaToca,
+  preguntat,
+  PRIORITAT_CADA,
+  prioritatToca,
+  prioritzat,
+  repte,
+  TRIA_CADA,
+  TRIA_IGUAL,
+  triaToca,
+  triat,
+} from "./reptes.js?v=107";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -490,112 +505,6 @@ export function planifica(model, pas, escala, R) {
   });
 }
 
-/** At most one warm-up every DIES_ESCALFA days (the rules of the multiple-choice questions: repas.js, OPCIONS_SESSIO). */
-export const DIES_ESCALFA = 7;
-
-/** The warm-up's level today: { nivell, recurs } or null (E5). */
-export function escalfament(model, escala, R, day) {
-  const t = model.temporada;
-  if (!t || !escala || day === t.inici || opcionsAvui(model, R)) return null;
-  const escalfes = new Set(escala.nivells.map((l) => l.opcions && l.opcions.escalfa).filter(Boolean));
-  if (totsFets(model).some((d) => escalfes.has(d.resource) && d.day && dies(d.day, day) < DIES_ESCALFA)) return null;
-  // a review due today is the day's recall already (E10: one moment of questions at most): no warm-up
-  if (repasPendent(model, escala, day)) return null;
-  // nor on a day of the day's choice («Un repàs o un pas nou?»): the student chooses the recall then
-  if (triaToca(model, escala, R)) return null;
-  let millor = null;
-  for (const l of escala.nivells.filter((x) => x.n > nivellPartida(t))) {
-    const q = l.opcions && l.opcions.escalfa;
-    if (!q || !R.get(q) || !l.skills.length) continue;
-    const rs = l.skills.map((s) => repasDe(model.skills[s]));
-    if (rs.some((r) => r === null)) continue;
-    // none is due: the mastered level closest to its review (the most likely to have faded), the lowest one on a tie
-    const retard = Math.max(...rs.map((r) => dies(r.darrer, day) - r.interval));
-    if (!millor || retard > millor.retard) millor = { nivell: l.n, recurs: q, retard };
-  }
-  return millor && { nivell: millor.nivell, recurs: millor.recurs };
-}
-
-/**
- * «Necessito uns altres reptes» (David's decision): when the student asks for it and every
- * skill of the level of the day had a set ≥ 80 % today (an "ok" today, the last evidence), the level counts as mastered
- * from this one day (`skill.repte` = the day; mastery.estat): the next session starts at the next level. Its first
- * spaced review, at +2 days, is the second day: 3 or 2 of 3 confirm it, ≤ 1 opens it again. One level each time.
- * model.avui.repte says it happened (the end text says so).
- */
-export function repte(model, escala, day) {
-  const t = model.temporada;
-  if (!t || !t.capitols || !escala) return model;
-  const nivell = escala.nivells.find((l) => l.n === nivellActual(model, escala));
-  if (!nivell || !nivell.skills.length) return model;
-  const avui = (s) => {
-    const ev = (model.skills[s] && model.skills[s].ev) || [];
-    return ev.length && ev[ev.length - 1].r === "ok" && ev[ev.length - 1].day === day;
-  };
-  if (!nivell.skills.every(avui)) return model;
-  const m = copia(model);
-  for (const s of nivell.skills) {
-    m.skills[s].repte = day;
-    m.skills[s].st = estatDe(m.skills[s], m.calib);
-  }
-  if (m.avui) m.avui.repte = nivell.n;
-  return m;
-}
-
-/**
- * «Necessito uns altres reptes» on the end screen (David's decision: it left the weekly close): repte, then
- * noted in today's session (`challenge` "up", as the close's answer did) and in model.avui.repteDemanat (asked once).
- */
-export function demanaRepte(model, escala, day) {
-  const m = copia(repte(model, escala, day));
-  if (m.avui) m.avui.repteDemanat = true;
-  const s = (m.sessions || []).at(-1);
-  if (s && m.avui && s.day === m.avui.day) s.challenge = "up";
-  return m;
-}
-
-/**
- * The day's choice (David's decision): «Avui tries tu: comencem amb un repàs o amb un pas
- * nou?». Only when it is a real choice: the level of the day is new (nothing done on it yet) and some mastered level
- * can be reviewed; at most once every TRIA_CADA chapters, or TRIA_IGUAL after «M'és igual»; once a day.
- */
-export const TRIA_CADA = 3;
-export const TRIA_IGUAL = 6;
-export function triaToca(model, escala, R) {
-  const t = model.temporada;
-  if (!t || !t.capitols || !escala || !R) return false;
-  const dia = (model.avui && model.avui.day) || t.inici;
-  if (t.prioritat && t.prioritat.day === dia) return false; // one question at the start of a chapter
-  if (t.tria) {
-    if (t.tria.day === dia) return false;
-    const despres = t.fets.filter((c) => c.day > t.tria.day).length;
-    if (despres < (t.tria.r === "igual" ? TRIA_IGUAL : TRIA_CADA)) return false;
-  }
-  const nivell = escala.nivells.find((l) => l.n === nivellActual(model, escala));
-  if (!nivell || nivell.skills.some((s) => ((model.skills[s] && model.skills[s].ev) || []).length)) return false;
-  if (enPausa(t, escala, nivell.n)) return false; // a level that waits for a yes is no «pas nou»
-  // a level mastered to review (not one the level test only assumed: that check comes on its own, at the end)
-  const r = repasPendent(model, escala, dia, true);
-  return !!r && !r.suposat;
-}
-/** The student answered the day's choice: "repas" | "nou" | "igual". */
-export function triat(model, r, day) {
-  const m = copia(model);
-  m.temporada.tria = { day, r };
-  return m;
-}
-
-/**
- * The skill that goes with the ladder in the same season (`escala.acompanya`, David's decision): the
- * algebraic language with the equations. Its set, when not mastered, not done today and today's minutes allow a set.
- */
-function acompanyant(model, escala, tanda, pla) {
-  const a = escala.acompanya;
-  if (!a || !a.practica || a.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered")) return null;
-  if (((model.avui && model.avui.done) || []).some((d) => d.resource === a.practica) || !tanda()) return null;
-  return pla(a.practica, null, a.skills);
-}
-
 /**
  * David's «si li queden minuts, fa una tanda de l'altra»: when what goes with the ladder comes after the plan (it is not
  * the priority), the day's last set is kept for it; the ladder's further sets (the next step, the review sheet, a
@@ -612,54 +521,4 @@ function reserva(model, t, escala, pas, R, nivell) {
   if (feta(a.practica)) return false;
   // the last set that fits today (by the minutes left) is kept for it
   return tandesAvui(model, R) >= 1 && resten(model) < 2 * MINUTS_TANDA;
-}
-
-/**
- * Which goes first, the ladder or `acompanya`: asked at the start of the second chapter and then every
- * PRIORITAT_CADA chapters, while `acompanya` is not mastered; never on the day of the other choice. The answer:
- * temporada.prioritat = { r: "tema" | "acompanya", day }.
- */
-export const PRIORITAT_CADA = 4;
-export function prioritatToca(model, escala) {
-  const t = model.temporada;
-  const a = escala && escala.acompanya;
-  if (!t || !t.capitols || !a || !t.fets.length) return false;
-  if (a.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered")) return false;
-  const dia = (model.avui && model.avui.day) || t.inici;
-  if ((t.tria && t.tria.day === dia) || (t.prioritat && t.prioritat.day === dia)) return false;
-  return !t.prioritat || t.fets.filter((c) => c.day > t.prioritat.day).length >= PRIORITAT_CADA;
-}
-export function prioritzat(model, r, day) {
-  const m = copia(model);
-  m.temporada.prioritat = { r, day };
-  return m;
-}
-
-/**
- * A level with a `pregunta` («Ja resols equacions amb denominadors. Vols que fem problemes amb equacions?») is
- * started only with the student's yes. Asked when it becomes the level of the day; after «Encara no» the level below
- * is practised for PREGUNTA_PAUSA chapters and it is asked again. temporada.preguntats[n] = { r: "si" | "no", day }.
- */
-export const PREGUNTA_PAUSA = 3;
-function enPausa(t, escala, n) {
-  // until the yes, the level below: also within a chapter, before the question (it is asked at a chapter's start)
-  const l = escala.nivells.find((x) => x.n === n);
-  const p = t.preguntats && t.preguntats[n];
-  return !!(l && l.pregunta && !(p && p.r === "si"));
-}
-export function preguntaToca(model, escala) {
-  const t = model.temporada;
-  if (!t || !t.capitols || !escala) return false;
-  const n = nivellActual(model, escala);
-  const l = escala.nivells.find((x) => x.n === n);
-  if (!l || !l.pregunta) return false;
-  const p = t.preguntats && t.preguntats[n];
-  const dia = (model.avui && model.avui.day) || t.inici;
-  return !p || (p.r === "no" && p.day !== dia && t.fets.filter((c) => c.day > p.day).length >= PREGUNTA_PAUSA);
-}
-export function preguntat(model, escala, r, day) {
-  const m = copia(model);
-  const n = nivellActual(m, escala);
-  m.temporada.preguntats = { ...(m.temporada.preguntats || {}), [n]: { r, day } };
-  return m;
 }
