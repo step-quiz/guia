@@ -3,6 +3,20 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 106 (2026-12-19) — `temporada.js`, fourth module out: `repas.js` (plan `OPTIMIZATION.md`, task A1; nothing the student sees changes)
+
+- **`js/engine/repas.js` (new, 8 declarations, 112 lines)**: the spaced review of the mastered levels (`INTERVALS_REPAS`,
+  `repasDe`, `repasPendent`), what has been done today (`repasFetAvui`, `opcionsAvui`) and the resource of a review,
+  operacions or the multiple-choice questions by turns (`recursRepas`, `plaRepas`, `OPCIONS_SESSIO`). It imports `dies.js`
+  (`entre`, kept as the local `dies`) and `base.js` (`nivellPartida`, `totsFets`). The code and its comments were moved as
+  they were; `plaRepas` is now exported for `PASSOS` (the barrel does not re-export it).
+- **`js/engine/temporada.js`** (728 → 665 lines) imports from it the five names `PASSOS` and the warm-up still use
+  (`opcionsAvui`, `plaRepas`, `repasDe`, `repasFetAvui`, `repasPendent`) and re-exports its 7 public names: the 79 names
+  that every importer sees are the same. The comment of the multiple-choice questions travels with `OPCIONS_SESSIO`;
+  `DIES_ESCALFA` stays (it goes with the warm-up) with a one-line comment that points to it. Fourth of the six modules.
+- **Proof:** `npm run golden` identical to version 101 byte for byte (6063 sessions), the barrel exports the same 79
+  names, `npm run test:full` green, lint 0 errors (71 warnings, as before).
+
 ## Version 105 (2026-12-19) — `temporada.js`, third module out: `desviacions.js` (plan `OPTIMIZATION.md`, task A1; nothing the student sees changes)
 
 - **`js/engine/desviacions.js` (new, 12 declarations, 176 lines)**: the stalled level and the detours to a prerequisite

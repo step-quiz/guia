@@ -23,14 +23,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=105";
-import { exits } from "./engine/exits.js?v=105";
-import { cursEscolarDe } from "./engine/dies.js?v=105";
-import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=105";
-import { adreca } from "./io/launch.js?v=105";
-import { diaDe } from "./io/rellotge.js?v=105";
-import { T } from "./voice/templates.ca.js?v=105";
-import { posaVars } from "./voice/narrator.js?v=105";
+import * as C from "./engine/conversation.js?v=106";
+import { exits } from "./engine/exits.js?v=106";
+import { cursEscolarDe } from "./engine/dies.js?v=106";
+import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=106";
+import { adreca } from "./io/launch.js?v=106";
+import { diaDe } from "./io/rellotge.js?v=106";
+import { T } from "./voice/templates.ca.js?v=106";
+import { posaVars } from "./voice/narrator.js?v=106";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
