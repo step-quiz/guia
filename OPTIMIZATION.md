@@ -4,7 +4,7 @@ Cold-start briefing for a Claude with no memory of the review that produced it. 
 review artifact and approved by David** (answers recorded in §1). Nothing here is speculative: each task says what to
 change, where, in what order, and how to prove nothing else changed.
 
-**Plan revision: R5 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
+**Plan revision: R6 (2026-12-19).** This file is a living tracker: its revision number goes up every time a task is
 marked done (§1b). The figures in §2 and §5 describe the repo **as it was at R0**; once a task is done, its section is
 history and the code is ground truth.
 
@@ -63,7 +63,7 @@ editing, and re-measure before trusting a number.
 | Q3 | DONE | 101 (no bump) | `GUIA-Q3-v101.zip` | 2026-12-19 | `tests/run-all.js` now has a `TESTS` list (10 `.js` + 20 `.mjs`, same order and labels as before) and one loop. **No `VERSIO` bump and no `CHANGELOG` entry**: nothing served changed (`tests/` is not served; `tests/versions.js` stayed green) and `CHANGELOG.md` is one entry per page version. Entries are `{ file, label }`; **`slow` is not there yet — Q1 adds it** (a field nothing reads would mislead). `.js` entries have no label (a CommonJS failure is an uncaught exception, as before). Facts for Q1/later proofs: sequential run on the claude.ai sandbox with `CAPITOLS_RAPID=1` = **78 s**, 31 stdout lines, rc 0, before and after; `tests/codiric.mjs` prints «37 KB» or «38 KB» at random (`Math.random`) and the `.mjs` lines come out in varying order, so diff stdout **sorted and ignoring that figure**. |
 | Q1 | DONE | 101 (no bump) | `GUIA-Q1-v101.zip` | 2026-12-19 | **Workflow side done by David and verified on `main`:** `unzip-upload.yml` step «Executa les proves» runs `npm run test:full` (env `CAPITOLS_RAPID: "1"` and `continue-on-error: true` kept); `.github/workflows/tests-nit.yml` created (02:47 UTC, `npm run test:full`, no `CAPITOLS_RAPID`, so it walks every path). The lint step is added by Q2's hand edit (§8). `npm test` = fast tier (28 of 30 tests, **7 s** measured), `npm run test:full` = `node tests/run-all.js --full` (30 tests, 77 s with `CAPITOLS_RAPID=1`). Both print which tier ran (`▶` at the start, `✓` on exit, only if all passed). Decisions (David, 2026-12-19): **Q1-a** keep `CAPITOLS_RAPID=1` in the upload gate; **Q1-b** only `engine.js` and `promeses.mjs` are `slow` (sequential: 54.5 s and 16.2 s; `io.js` 2.4, `simulacio.mjs` 2.3, `percentatges.mjs` 1.2, the rest < 1 s); **Q1-c** deviation from the plan: `capitols.mjs` is **not** `slow` — the fast tier sets `CAPITOLS_RAPID=1` (0.1 s) and still runs it; only the full tier without that variable walks every path (> 285 s in the claude.ai sandbox, the run was cut). The full tier never touches `CAPITOLS_RAPID`. Docs updated: `CLAUDE.md`, `README.md`, `HANDOUT.md` (§4 and others), `ARCHITECTURE.md` §10. |
 | Q2 | DONE | 101 (no bump) | `GUIA-Q2-v101.zip` | 2026-12-19 | **Code shipped (the 2 `prefer-const` of `tests/coherencia.mjs:87,102` → `const`; `npx --yes eslint@9 . --quiet` exits 0; full lint = 0 errors, 75 warnings, unchanged; `test:full` green). Workflow side done by David and verified on `main`: `npx --yes eslint@9 . --quiet` is the last line of the `run` of the step «Executa les proves» in `unzip-upload.yml` (same step as `npm run test:full`, so a lint failure also discards the ZIP) and the last step of `tests-nit.yml`. The lint line of the gate has not run on a real ZIP yet: its first run is the next ZIP (if a ZIP is rejected for lint, the step log says so). The header comment of `unzip-upload.yml` (~L20) still says «node tests/run-all.js»: cosmetic, optional.** Test-only change: no bump, no `CHANGELOG` entry. |
-| D3 | TODO | | | | |
+| D3 | DONE | 101 (no bump) | `GUIA-D3-v101.zip` | 2026-12-19 | `ARCHITECTURE.md` §7.2 «By message first»: the sentence «Checked end to end at the real origins: `/home/claude/proves/ui/creuat_c.py` (12 checks).» deleted, nothing put in its place (the paragraph now ends «…plan B, the address below, unchanged.»). `grep -rn creuat_c .` matches only `docs/arxiu/` **and this file** (the plan text quotes the name). Docs-only: no bump, no `CHANGELOG` entry. **Phase 0 (Q3, Q1, Q2, D3) is complete.** Next: Phase 1 — A3, then the golden node-path traces (§5, A2 proof). |
 | A3 | TODO | | | | |
 | L1 | TODO | | | | |
 | A1 | TODO | | | | one row per module below as they ship |
@@ -77,7 +77,8 @@ editing, and re-measure before trusting a number.
 
 **Revision log** (newest first; one line per revision):
 
-- R5 (2026-12-19) — Q2 `DONE`: the ZIP is on `main` (`97a8df6`), David confirmed both lint steps, checked on `main`. Phase 0 is left with D3 only.
+- R6 (2026-12-19) — D3 `DONE`; Phase 0 complete. Carries R5 too (the R5-only ZIP was never uploaded).
+- R5 (2026-12-19) — Q2 `DONE`: the ZIP is on `main` (`97a8df6`), David confirmed both lint steps, checked on `main`.
 - R4 (2026-12-19) — Q2 code shipped (`GUIA-Q2-v101.zip`), `IN PROGRESS` until the lint steps of §8 are confirmed. Carries R3 (Q1 `DONE`) too, because the R3-only ZIP never reached `main`.
 - R3 (2026-12-19) — Q1 `DONE`: David confirmed both workflow edits (§8.1, §8.2), checked on `main`.
 - R2 (2026-12-19) — Q1 code and docs shipped (`GUIA-Q1-v101.zip`), `IN PROGRESS` until the workflow edits of §8 are confirmed; §5 Q1, §6 and §8.1 corrected to the decisions taken.
@@ -288,14 +289,14 @@ will reject the very ZIP that fixes it.
 
 **Prove.** `npx --yes eslint@9 . --quiet` exits 0.
 
-### D3 — dangling reference
+### D3 — dangling reference  *(DONE in R6 — kept as history)*
 
 `ARCHITECTURE.md` (around line 962, §7.2, «By message first») ends with
 «Checked end to end at the real origins: `/home/claude/proves/ui/creuat_c.py` (12 checks).» — a file that is not in the
 repository, so the cross-origin check cannot be reproduced. David chose **remove the reference** (do not add the test
 under `tests/navegador/`). Delete that sentence; do **not** replace it with another claim of end-to-end verification
 unless an existing test (`tests/retorn.js`, `tests/navegador/`) truly covers it. Leave `docs/arxiu/` alone (history).
-`grep -rn "creuat_c" .` should then match only `docs/arxiu/`. Do this *before* D1 so the annex that receives §7 is clean.
+`grep -rn "creuat_c" .` should then match only `docs/arxiu/` (and this file, which quotes the name). Do this *before* D1 so the annex that receives §7 is clean.
 
 ### A3 — freeze the dialog vocabulary
 

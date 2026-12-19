@@ -958,8 +958,7 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
   strict `llegeix`, applies it only if her tab is the active one and the result is awaited (`rep`), redraws, answers
   `{tipus: "guia-ack", tk}` to that origin and calls `window.focus()`. On the answer the sibling closes its tab (if the
   browser refuses, it says «La Maryam ja ho té. Pots tancar aquesta pestanya.»). No answer in 1.5 s, no opener, or a
-  passive Maryam tab → plan B, the address below, unchanged. Checked end to end at the real origins:
-  `/home/claude/proves/ui/creuat_c.py` (12 checks).
+  passive Maryam tab → plan B, the address below, unchanged.
 - The button takes the same tab to `https://guia.step-quiz.net/#r1.<app>.<payload>` (host written in the sibling,
   never taken from the address); `app` is `operacions` or `repas`; payload = base64url, without padding, of this
   UTF-8 JSON:
