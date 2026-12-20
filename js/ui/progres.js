@@ -3,10 +3,10 @@
  * the progress bar and the minutes. What they show
  * comes in as arguments; they read no state of their own.
  */
-import { T } from "../voice/templates.ca.js?v=127";
-import { posaVars } from "../voice/narrator.js?v=127";
-import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=127";
-import { minutsSessio } from "../engine/temps.js?v=127";
+import { T } from "../voice/templates.ca.js?v=128";
+import { posaVars } from "../voice/narrator.js?v=128";
+import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=128";
+import { minutsSessio } from "../engine/temps.js?v=128";
 
 /**
  * The session's progress bar: it fills with today's active minutes (Maryam's

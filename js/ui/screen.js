@@ -15,11 +15,11 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=127";
-import { T } from "../voice/templates.ca.js?v=127";
-import { ESTETIQUES } from "./estetiques.js?v=127";
-import { TIPUS } from "../engine/exits.js?v=127";
-import { postits } from "./postit.js?v=127";
+import { esc, html, omple } from "../voice/narrator.js?v=128";
+import { T } from "../voice/templates.ca.js?v=128";
+import { ESTETIQUES } from "./estetiques.js?v=128";
+import { TIPUS } from "../engine/exits.js?v=128";
+import { postits } from "./postit.js?v=128";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -155,108 +155,107 @@ function evolucio(v) {
   );
 }
 
+/** The last day of a code, as «d/m/yyyy» (a code without it: «—»). */
+const diaCurt = (d) =>
+  typeof d === "string" && d.length === 10 ? `${+d.slice(8, 10)}/${+d.slice(5, 7)}/${d.slice(0, 4)}` : "—";
+
+/** A yes/no question of Maryam's: her message, then the two buttons in the poll container. */
+const confirma = (text, si, no) => missatge(text) + `${contenidor(2)}${si}${no}</div>`;
+
+/** The activity's card: the label (none on the level test's) and «D'acord», the one button on any card. */
+const targetaActivitat = (v) =>
+  // no label on the level test's card (David: the card says nothing but «D'acord»)
+  `<div class="activitat${v.label ? "" : " nua"}">${etiqueta(v.label)}` +
+  // one button only (David: «massa opcions per dir que ara no»): «D'acord», no «Ara no» on any card. The
+  // engine's `rebutja` and the dialogs' «Ara no» paths stay: «No l'he pogut fer», while waiting, still uses them
+  `<div class="fila">${obre("obre", v.href, tx("somHi"), v.returns)}</div></div>`;
+
+/** The waiting view's note under the card: the level test's, «aviat», or the one for a return tab; none for a page with no way back. */
+const notaEspera = (v) =>
+  v.sensAnat
+    ? `<p class="nota">${tx("esperaProva")}</p>`
+    : v.aviat
+      ? `<p class="nota">${tx("esperaAviat")}</p>`
+      : v.returns
+        ? `<p class="nota">${tx("siTancada")}</p>`
+        : "";
+
+/** The end of the session: the completion card with «Copia el codi» in the same row, then the answers on the student's side. */
+function pantallaFinal(v) {
+  // the end of the session: the completion card with «Copia el codi» in the same row (it wraps under the card on a
+  // narrow screen), then two answers alike, on the student's side: the objectives, the next session today. No «close
+  // the tab» (a page the student opened can never close itself). When Maryam reminds the student to send the code
+  // to the teacher (vistes.recordaCodi) the reminder sits above the same single button.
+  return (
+    missatge(html(v.text)) +
+    `<div class="fi-fila">${fiEpisodi(v.episodi)}<div class="fi-copia">` +
+    (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { docent: v.recorda.docent })}</p>` : "") +
+    `${codi(true)}</div></div>` +
+    repteBombolla(v.repte) +
+    `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>` +
+    (v.encallat ? `<p class="nota">${tx("encallat", { docent: v.encallat })}</p>` : "") +
+    (v.repte === "pot" ? `<div class="opcions">${boto("repte", tx("repteDemana"), { cls: "apart" })}</div>` : "")
+  );
+}
+
+/** The code box where the student types it: the field, its help, the error if any, «Continua» and «Torna». */
+const formulariCodi = (v) =>
+  missatge(tx("entraTitol")) +
+  `<form class="entra" data-acc="envia" novalidate><label class="sr" for="entrada">${tx("entraTitol")}</label>` +
+  `<input id="entrada" name="codi" type="text" value="${esc(v.valor || "")}" autocomplete="off" autocapitalize="characters" ` +
+  `spellcheck="false" aria-describedby="entra-ajuda${v.error ? " entra-error" : ""}">` +
+  `<p class="ajuda" id="entra-ajuda">${tx("entraAjuda")}</p>` +
+  (v.error ? `<p class="error" id="entra-error" role="alert">${tx("codi_" + v.error)}</p>` : "") +
+  `<div class="opcions"><button type="submit" class="opcio primari">${tx("continua")}</button>${boto("torna", tx("torna"))}</div></form>`;
+
+/** One renderer per kind of view: view → HTML. */
+const VISTES = {
+  carregant: () => missatge(tx("carregant")),
+  error: (v) => missatge(tx("errorCarrega")) + (v.detall ? `<p class="detall">${esc(v.detall)}</p>` : ""),
+  // «Carregar un codi» is in the menu, not under the question
+  torn: (v) =>
+    missatge(html(v.text), enrere(v), v.anterior) +
+    ("nuvol" in v ? postits(v.opcions, v.nuvol) : opcions(v.opcions, "tria")),
+  activitat: (v) => missatge(html(v.text), enrere(v), v.anterior) + targetaActivitat(v),
+  espera: (v) =>
+    missatge(v.returns ? tx("espera") : `${tx("esperaLlibre")}<br>${tx("hoHasFet")}`, enrere(v)) +
+    // «Torna a obrir l'activitat» is the main button, green like «D'acord» (David, 2026-12-18: «gairebé no es veu on
+    // ha de clicar»); the answers below are for an activity already closed
+    `<div class="activitat">${etiqueta(v.label)}<div class="fila">${obre("reobre", v.href, tx("obreDeNou"), v.returns)}</div></div>` +
+    notaEspera(v) +
+    opcions(v.opcions, "anat") +
+    (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : ""),
+  final: pantallaFinal,
+  codi: () => codi() + `<div class="opcions">${boto("torna", tx("torna"))}</div>`,
+  exits: (v) => missatge(tx("exMissatge")) + evolucio(v) + `<div class="opcions">${boto("torna", tx("torna"))}</div>`,
+  entraCodi: formulariCodi,
+  benvinguda: (v) =>
+    missatge(
+      tx("holaDeNou") +
+        (v.millora ? "<br>" + tx("millorat", v.millora) : "") +
+        (v.dema ? "<br>" + tx("quedat", { dema: v.dema }) : "") +
+        (v.capitol ? "" : "<br>" + tx("aprenent"))
+    ) +
+    // no «No sóc jo: vull començar de zero» (David: «si això li passa a algun alumne, ja l'ajudaré jo
+    // personalment»); «Començar de nou» is still in the menu
+    `<div class="opcions">${boto("comencem", tx("comencem"))}</div>`,
+  altra: (v) =>
+    missatge(v.retorn ? tx("altraRetorn") : tx("altra")) +
+    `<div class="opcions">${boto("continuaAqui", tx("continuaAqui"))}</div>`,
+  canviTema: (v) =>
+    confirma(tx("canviTema", { deTema: v.deTema }), boto("siCanvia", tx("siCanvia")), boto("torna", tx("no"))),
+  segur: () => confirma(tx("segur"), boto("confirma", tx("siDeNou")), boto("torna", tx("no"))),
+  codiAntic: (v) => {
+    const dies = { codi: diaCurt(v.codi), local: diaCurt(v.local) };
+    return confirma(
+      v.diferent ? tx("codiDiferent", dies) : tx("codiAntic", dies),
+      boto("usaCodi", tx("usaCodi")),
+      boto("torna", tx("no"))
+    );
+  },
+};
+
 export function vistaHTML(v) {
-  switch (v.tipus) {
-    case "carregant":
-      return missatge(tx("carregant"));
-    case "error":
-      return missatge(tx("errorCarrega")) + (v.detall ? `<p class="detall">${esc(v.detall)}</p>` : "");
-    case "torn":
-      // «Carregar un codi» is in the menu, not under the question
-      return (
-        missatge(html(v.text), enrere(v), v.anterior) +
-        ("nuvol" in v ? postits(v.opcions, v.nuvol) : opcions(v.opcions, "tria"))
-      );
-    case "activitat":
-      return (
-        missatge(html(v.text), enrere(v), v.anterior) +
-        // no label on the level test's card (David: the card says nothing but «D'acord»)
-        `<div class="activitat${v.label ? "" : " nua"}">${etiqueta(v.label)}` +
-        // one button only (David: «massa opcions per dir que ara no»): «D'acord», no «Ara no» on any card. The
-        // engine's `rebutja` and the dialogs' «Ara no» paths stay: «No l'he pogut fer», while waiting, still uses them
-        `<div class="fila">${obre("obre", v.href, tx("somHi"), v.returns)}</div></div>`
-      );
-    case "espera":
-      return (
-        missatge(v.returns ? tx("espera") : `${tx("esperaLlibre")}<br>${tx("hoHasFet")}`, enrere(v)) +
-        // «Torna a obrir l'activitat» is the main button, green like «D'acord» (David, 2026-12-18: «gairebé no es veu on
-        // ha de clicar»); the answers below are for an activity already closed
-        `<div class="activitat">${etiqueta(v.label)}<div class="fila">${obre("reobre", v.href, tx("obreDeNou"), v.returns)}</div></div>` +
-        (v.sensAnat
-          ? `<p class="nota">${tx("esperaProva")}</p>`
-          : v.aviat
-            ? `<p class="nota">${tx("esperaAviat")}</p>`
-            : v.returns
-              ? `<p class="nota">${tx("siTancada")}</p>`
-              : "") +
-        opcions(v.opcions, "anat") +
-        (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "")
-      );
-    case "final":
-      // the end of the session: the completion card with «Copia el codi» in the same row (it wraps under the card on a
-      // narrow screen), then two answers alike, on the student's side: the objectives, the next session today. No «close
-      // the tab» (a page the student opened can never close itself). When Maryam reminds the student to send the code
-      // to the teacher (vistes.recordaCodi) the reminder sits above the same single button.
-      return (
-        missatge(html(v.text)) +
-        `<div class="fi-fila">${fiEpisodi(v.episodi)}<div class="fi-copia">` +
-        (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { docent: v.recorda.docent })}</p>` : "") +
-        `${codi(true)}</div></div>` +
-        repteBombolla(v.repte) +
-        `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>` +
-        (v.encallat ? `<p class="nota">${tx("encallat", { docent: v.encallat })}</p>` : "") +
-        (v.repte === "pot" ? `<div class="opcions">${boto("repte", tx("repteDemana"), { cls: "apart" })}</div>` : "")
-      );
-    case "codi":
-      return codi() + `<div class="opcions">${boto("torna", tx("torna"))}</div>`;
-    case "exits":
-      return missatge(tx("exMissatge")) + evolucio(v) + `<div class="opcions">${boto("torna", tx("torna"))}</div>`;
-    case "entraCodi":
-      return (
-        missatge(tx("entraTitol")) +
-        `<form class="entra" data-acc="envia" novalidate><label class="sr" for="entrada">${tx("entraTitol")}</label>` +
-        `<input id="entrada" name="codi" type="text" value="${esc(v.valor || "")}" autocomplete="off" autocapitalize="characters" ` +
-        `spellcheck="false" aria-describedby="entra-ajuda${v.error ? " entra-error" : ""}">` +
-        `<p class="ajuda" id="entra-ajuda">${tx("entraAjuda")}</p>` +
-        (v.error ? `<p class="error" id="entra-error" role="alert">${tx("codi_" + v.error)}</p>` : "") +
-        `<div class="opcions"><button type="submit" class="opcio primari">${tx("continua")}</button>${boto("torna", tx("torna"))}</div></form>`
-      );
-    case "benvinguda":
-      return (
-        missatge(
-          tx("holaDeNou") +
-            (v.millora ? "<br>" + tx("millorat", v.millora) : "") +
-            (v.dema ? "<br>" + tx("quedat", { dema: v.dema }) : "") +
-            (v.capitol ? "" : "<br>" + tx("aprenent"))
-        ) +
-        // no «No sóc jo: vull començar de zero» (David: «si això li passa a algun alumne, ja l'ajudaré jo
-        // personalment»); «Començar de nou» is still in the menu
-        `<div class="opcions">${boto("comencem", tx("comencem"))}</div>`
-      );
-    case "altra":
-      return (
-        missatge(v.retorn ? tx("altraRetorn") : tx("altra")) +
-        `<div class="opcions">${boto("continuaAqui", tx("continuaAqui"))}</div>`
-      );
-    case "canviTema":
-      return (
-        missatge(tx("canviTema", { deTema: v.deTema })) +
-        `${contenidor(2)}${boto("siCanvia", tx("siCanvia"))}${boto("torna", tx("no"))}</div>`
-      );
-    case "segur":
-      return (
-        missatge(tx("segur")) + `${contenidor(2)}${boto("confirma", tx("siDeNou"))}${boto("torna", tx("no"))}</div>`
-      );
-    case "codiAntic": {
-      const dia = (d) =>
-        typeof d === "string" && d.length === 10 ? `${+d.slice(8, 10)}/${+d.slice(5, 7)}/${d.slice(0, 4)}` : "—";
-      const dies = { codi: dia(v.codi), local: dia(v.local) };
-      return (
-        missatge(v.diferent ? tx("codiDiferent", dies) : tx("codiAntic", dies)) +
-        `${contenidor(2)}${boto("usaCodi", tx("usaCodi"))}${boto("torna", tx("no"))}</div>`
-      );
-    }
-    default:
-      throw new Error(`pantalla: vista desconeguda ${v.tipus}`);
-  }
+  if (!Object.hasOwn(VISTES, v.tipus)) throw new Error(`pantalla: vista desconeguda ${v.tipus}`);
+  return VISTES[v.tipus](v);
 }

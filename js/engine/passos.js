@@ -8,7 +8,7 @@
  * keeps taking them from there.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { entre } from "./dies.js?v=127";
+import { entre } from "./dies.js?v=128";
 import {
   CALC_VEGADES,
   darrera,
@@ -19,8 +19,8 @@ import {
   nivellActual,
   nivellPartida,
   tandesAvui,
-} from "./base.js?v=127";
-import { capitolDe } from "./tanca.js?v=127";
+} from "./base.js?v=128";
+import { capitolDe } from "./tanca.js?v=128";
 import {
   desviacio,
   encallat,
@@ -28,9 +28,9 @@ import {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=127";
-import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=127";
-import { acompanyant, enPausa, escalfament } from "./reptes.js?v=127";
+} from "./desviacions.js?v=128";
+import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=128";
+import { acompanyant, enPausa, escalfament } from "./reptes.js?v=128";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;

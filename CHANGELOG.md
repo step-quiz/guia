@@ -3,6 +3,25 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 128 (2026-12-20) — L2: `vistaHTML` split into one renderer per kind of view
+
+Task L2 of `OPTIMIZATION.md`: `vistaHTML` (`js/ui/screen.js`, complexity 34), the modern look's renderer, a `switch` of 14 cases, becomes a
+table `VISTES` with one function per kind of view; `vistaHTML` looks the kind up and throws «vista desconeguda» as before. No change of
+behaviour, no student text: every screen's HTML is byte for byte the one of version 127.
+
+- The cases that had logic of their own are small named functions: `targetaActivitat` (the activity's card), `notaEspera` (the waiting
+  view's note), `pantallaFinal`, `formulariCodi`, `diaCurt` and `confirma` (the three yes/no questions share it). Complexity: `vistaHTML`
+  34 → 2, none of the new functions above 6. The comments went with their code. Lint: 64 → 63 warnings, 0 errors. The kind is looked up
+  with `Object.hasOwn`, so a view called «toString» is as unknown as before.
+- **`tests/pantalles-fixat.mjs` pinned it first** (new; run by hand like `tests/golden.mjs`, not in `run-all.js`; fixture
+  `tests/fixtures/pantalles-v127.json`): 563 screens (17 kinds × 40 views made with a seeded chance out of every field the renderer
+  reads, plus the unknown kinds), each with a hash of its HTML or of its error. The fixture was written with the version 127 code; the
+  split code gives the same 563 hashes. A change of a text or of the markup that is meant rewrites it (`node tests/pantalles-fixat.mjs --escriu`).
+- **How sharp it is:** 137 single mutations of the new code (operators, class names, `data-acc` values, strings, the `<br>`), all caught,
+  none of them a syntax error.
+- Gate: `test:full` green (36 tests, `CAPITOLS_RAPID`, `tests/ui.js` and `tests/dos.js` included), golden identical, `aran-fixat` identical,
+  `npx eslint@9 . --quiet` 0 errors. Version 127 → 128.
+
 ## Version 127 (2026-12-20) — L2: `fesla` split by step
 
 Task L2 of `OPTIMIZATION.md`: `fesla` (`js/simulacio/aran.js`, complexity 32), the generator that does an open activity frame by frame

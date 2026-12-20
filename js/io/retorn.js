@@ -22,8 +22,8 @@
  *                                               preguntes: [{ …, bona, codis }] }
  *   accepta(model, actual, R, ret) → { ok: true, obre } | { motiu }   whether Maryam takes this result (below)
  */
-import { PAUSES_MAX } from "./rellotge.js?v=127";
-import { WEBS } from "../webs.js?v=127";
+import { PAUSES_MAX } from "./rellotge.js?v=128";
+import { WEBS } from "../webs.js?v=128";
 
 /** The apps that send results back (js/webs.js). */
 export const APPS = WEBS.filter((w) => w.retorna).map((w) => w.app);
