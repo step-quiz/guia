@@ -132,7 +132,9 @@ Then the plan's definition of done (`OPTIMIZATION.md` §9) and **G1-a** (wire `g
 
 | Step | State | Page version | Notes |
 | ---- | ----- | ------------ | ----- |
-| P0.1–P0.5 | pending | 113 on `main` | start here |
+| P0.1 | pending (David) | 113 | verify deployment |
+| P0.2, P0.3, P0.4 | done | 113 | full tier 31/31, lint 0 errors; `estil-dos.py` 29/29; docs fixed |
+| P0.5 | pending (David) | | one review artifact |
 | S1, S2 | done | 109, 110 | `OBSERVACIONS.md` |
 | S3, S4 | pending | | P1 |
 | A2 families 1, 2 | done | 111, 112 | |

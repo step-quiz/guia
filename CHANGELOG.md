@@ -1,6 +1,18 @@
 # CHANGELOG — `guia` (Mates-PRO)
 
-Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
+Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (2026-12-20) — P0 of `PLAN.md`: version 113 closed (tests and docs only)
+
+- **Verified in Claude's sandbox on `main` (version 113):** `CAPITOLS_RAPID=1 npm run test:full` green (31/31, «Estil DOS correcte»
+  included); `npx eslint@9 .` 0 errors, 75 warnings (the baseline).
+- **New `tests/navegador/estil-dos.py`** (29 checks, green here): DOS from the ☰ menu without a step of the conversation, the
+  activity layer stays modern (cursor `auto`, its own font, page behind inert), the result comes back and counts once, back to
+  modern from the DOS menu bar, persistence after reload, 390×844 and resize, and only the exact value «dos» activates it.
+  Red proof: `cursor: none` on `.capa` → 28 of 29. Run: `python3 tests/navegador/servidor.py . 8765 &` then the script.
+- **Docs fixed:** the «No fet» line of version 113 below is out of date (`tests/dos.js`, `test:full`, lint, the scenario and the
+  README/ARCHITECTURE/HANDOUT section all exist now); `MS-DOS.md` status, `HANDOUT.md` §0 (versions 111–113), `CLAUDE.md` suite
+  list, `PLAN.md` §4.
+
+## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
 ## Sense versió (2026-12-20) — `PLAN.md`: the master plan of the three pending streams (docs only)

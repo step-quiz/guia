@@ -22,6 +22,9 @@ Fixed in this round: lint errors (`prefer-const`, `CSS` → `window.CSS`); «Obr
 
 ## 2. Pending tasks (priority order)
 
+**Status (2026-12-20, PLAN.md P0):** task 2 DONE (full tier 31/31, lint 0 errors / 75 warnings), task 3 DONE (`tests/navegador/estil-dos.py`, 29/29), task 4 DONE (CHANGELOG «Sense versió» 2026-12-20). Open: task 1 (David, by hand), task 5 (devices), task 6 (David's decisions, one review artifact).
+
+
 1. **Verify the deployment.** Check that `unzip-upload.yml` kept the commit, that https://guia.step-quiz.net/ shows version 113, and that *Estil → MS-DOS 1988* in the ☰ menu persists after reload.
 2. **Run the full tier.** `npm run test:full` was last green (31/31) BEFORE the `obrintHTML`/`\br`/lint edits. Rerun it (in 300 s chunks if the sandbox has a limit; `CAPITOLS_RAPID=1` shortens `capitols.mjs`) plus `npm run lint` (baseline: 0 errors, ~75 warnings).
 3. **Write `tests/navegador/estil-dos.py`** (Playwright, same harness as the other scenarios). Scenario: set DOS from the modern menu; play the first day; open the activity layer (it must stay modern and keep a normal cursor, no `cursor:none` on `.capa`); return; switch back to Modern; reload and check the style persists.

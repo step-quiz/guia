@@ -81,7 +81,7 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   say `tria: true` and `maxintents=1`, and its sets count as any set.
 - **Pilot (David, 2026-12-18, version 90):** «Sèries» and the choice of 6/9/12 sessions are commented out, not
   deleted (`index.html`, `PILOT_SIMPLE` in `js/app.js`); keep them so until David ends the pilot. Browser suites:
-  `tests/navegador/{escenaris,capitols,menu,eines,vel}.py` against `python3 tests/navegador/servidor.py . 8765`.
+  `tests/navegador/{escenaris,capitols,menu,eines,vel,estil-dos}.py` against `python3 tests/navegador/servidor.py . 8765`.
 - **Topics are only data** (David: 15–20 to come): a topic is its entry in `content/temes.json` (the schema is its
   `note`), its resources in `content/resources.json` (URLs checked in the sibling's code) and, if needed, new skills.
   Never a dialog edit, never a topic's name in a dialog. `tests/temes.js` checks the data, `tests/temes-temporada.mjs`
