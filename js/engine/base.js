@@ -6,7 +6,7 @@
  * re-export (`feta`, `fet`, `fetAbans`, `encaraNo`, `darrera`, `totsFets`, `tandesAvui`) are for the engine's own modules.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { copia } from "./model.js?v=112";
+import { copia } from "./model.js?v=113";
 
 export const DURADES = [6, 9, 12];
 

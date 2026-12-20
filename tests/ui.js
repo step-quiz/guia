@@ -130,6 +130,7 @@ module.exports = (async () => {
     for (const id of ["escenari", "cinema", "magia", "esports", "manga", "videojocs"]) { usades.add("est_" + id); if (id !== "manga") usades.add("sub_" + id); } // manga has no subtitle
     for (const v of ["Serie", "Simple"]) usades.add("compte" + v); // the end of a session (js/vistes.js)
     for (const v of ["Serie", "Simple"]) usades.add("allargada" + v); // a season that grew (js/vistes.js, A6, v98)
+    usades.add("estil_modern"); usades.add("premiMaryamDos"); usades.add("premiKanjiTextDos"); for (const k of ["dosObrint", "dosAjuda", "dosTu", "estilNom", "estil_dos"]) usades.add(k); // js/ui/dos.js, menu.js // T["estil_" + e] (js/ui/menu.js, «Estil»)
     usades.add("copia"); // the code's button (screen.codi)
     for (const v of ["Serie", "Simple"]) for (const s of ["", "Sense"]) usades.add("sessions" + v + s); // the menu (js/ui/menu.js)
     const html = read("index.html");

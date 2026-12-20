@@ -3,15 +3,10 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
-## Pendent (després de la versió 112) — estil «MS-DOS 1988»: només la tipografia; la funcionalitat NO està implementada
+## Version 113 — estil «MS-DOS 1988» (opció B): implementat, NO verificat en navegador
 
-- **Fet:** `vendor/fonts/dos-vga.woff2` (PxPlus IBM VGA 8×16 de VileR, CC BY-SA 4.0, amb 力 als glifs U+E000/U+E001),
-  `vendor/fonts/dos-cmap.json`, la llicència, i `tools/font-dos/construeix.py` per regenerar-los. Decisions i pla a
-  `docs/estil-dos.md`.
-- **No fet:** `js/ui/estil.js`, `js/ui/dos.js`, `js/ui/dosPantalla.js`, `css/dos.css`, la fila «Estil» del menú, les
-  proves `tests/dos.js`, el canvi de `app.js`/`index.html`/`_headers` i la documentació d'`ARCHITECTURE.md`.
-- **Cap canvi de versió ni de codi servit:** `VERSIO` continua 112; no s'ha passat `npm run test:full` per a aquest
-  lliurament (només el nivell ràpid sobre l'estat original: 28 de 30, en verd).
+- **Nou:** `js/ui/estil.js`, `js/ui/dos.js` (renderitzador pur), `js/ui/dosPantalla.js` (shell), `css/dos.css`, fila «Estil» al menú, cablejat a `app.js`, `index.html` (script en línia, CSP a `_headers`).
+- **No fet:** `tests/dos.js`, `npm run test:full`, `npm run lint`, escenari `tests/navegador/estil-dos.py`, ARCHITECTURE/README/HANDOUT. Només s'ha passat el nivell ràpid (28 de 30, en verd).
 
 ## Version 112 (2026-12-20) — `siJaSap` becomes the rule `jaSap` (plan `OPTIMIZATION.md`, task A2, second family; nothing the student sees changes)
 

@@ -15,24 +15,27 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=112";
-import * as C from "./engine/conversation.js?v=112";
-import { creaStore } from "./io/store.js?v=112";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=112";
-import { token } from "./io/launch.js?v=112";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=112";
-import * as P from "./pestanyes.js?v=112";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=112";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=112";
-import { vistaHTML } from "./ui/screen.js?v=112";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=112";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=112";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=113";
+import * as C from "./engine/conversation.js?v=113";
+import { creaStore } from "./io/store.js?v=113";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=113";
+import { token } from "./io/launch.js?v=113";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=113";
+import * as P from "./pestanyes.js?v=113";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=113";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=113";
+import { vistaHTML } from "./ui/screen.js?v=113";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=113";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=113";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=113";
+import * as dos from "./ui/dosPantalla.js?v=113";
 import {
   LS,
   VOCABS,
   connecta,
   desplega,
   obreMenu,
+  pintaEstil,
   pintaEstils,
   pintaSeries,
   pintaSessions,
@@ -44,19 +47,21 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=112";
-import { pintaProgres } from "./ui/progres.js?v=112";
-import { imant, vigila } from "./ui/imant.js?v=112";
-import { BOMBOLLES_MAX, ENTRA_BOMBOLLA, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=112";
-import { acusament } from "./voice/acusament.js?v=112";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=112";
-import { festa } from "./ui/festa.js?v=112";
-import { gest, marcaAvatar } from "./ui/gest.js?v=112";
-import { T } from "./voice/templates.ca.js?v=112";
-import { omple } from "./voice/narrator.js?v=112";
-import { BETA, VERSIO } from "./versio.js?v=112";
+} from "./ui/menu.js?v=113";
+import { pintaProgres } from "./ui/progres.js?v=113";
+import { imant, vigila } from "./ui/imant.js?v=113";
+import { BOMBOLLES_MAX, ENTRA_BOMBOLLA, MOU as MOU_SISTEMA, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=113";
+import { acusament } from "./voice/acusament.js?v=113";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=113";
+import { festa } from "./ui/festa.js?v=113";
+import { gest, marcaAvatar } from "./ui/gest.js?v=113";
+import { T } from "./voice/templates.ca.js?v=113";
+import { omple } from "./voice/narrator.js?v=113";
+import { BETA, VERSIO } from "./versio.js?v=113";
 
 const arrel = document.getElementById("torn");
+// «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
+const MOU = () => MOU_SISTEMA() && !dos.actiu();
 const avis = document.getElementById("avis");
 const PROVA = location.hash === "#prova" || new URLSearchParams(location.search).get("prova") === "1";
 
@@ -98,7 +103,10 @@ const avui = () => diaDe(Date.now());
 // chapter: its active minutes), and the dialogs (an option may go on in another one)
 const ctx = () => ({ day: avui(), ara: Date.now(), temes, R, pausaConversa, dialegs: DS });
 // the progress bar with what it shows (js/ui/progres.js)
-const progres = () => pintaProgres({ model, R, pausaConversa, avui: avui(), passiva, anotaTemps, temes });
+const progres = () => {
+  pintaProgres({ model, R, pausaConversa, avui: avui(), passiva, anotaTemps, temes });
+  if (dos.actiu()) dos.linies(); // the DOS look draws the day's line from what the modern one has just set
+};
 
 /** D is the dialog of the conversation on screen (model.convo.dialog). */
 function sinc() {
@@ -430,7 +438,7 @@ function pinta(v, { focus = true } = {}) {
   // No blinks: Maryam's icon and name stay on screen from one turn to the next (the same node is
   // kept); only what changes is drawn again.
   const nou = document.createElement("div");
-  nou.innerHTML = vistaHTML(v);
+  nou.innerHTML = dos.actiu() ? dos.html(v) : vistaHTML(v);
   const quiVell = arrel.querySelector(".maryam > .qui");
   const quiNou = nou.querySelector(".maryam > .qui");
   if (quiVell && quiNou) quiNou.replaceWith(quiVell);
@@ -471,7 +479,7 @@ function pinta(v, { focus = true } = {}) {
   progres();
   // never on top of the chapter's animation
   gest(arrel, { mou: mou && !(v.festa && celebrat !== v.festa) });
-  if (v.festa && celebrat !== v.festa) {
+  if (v.festa && celebrat !== v.festa && !dos.actiu()) {
     // the chapter's little animation, over the top of Maryam's column; nothing can be clicked on it
     celebrat = v.festa;
     try {
@@ -572,7 +580,7 @@ const ACCIONS = {
       // page fades to 80 % black in 0.3 s and the activity comes (Maryam fades in again, 0.2 s, when it comes back)
       nota(false);
       if (!(model && model.pending && model.pending.token === t)) return pinta(actual());
-      if (CAPA) return void obreCapa(href);
+      if (CAPA) return void (dos.actiu() ? dos.obrint(() => obreCapa(href)) : obreCapa(href));
       if (!MOU()) return void window.location.assign(href);
       const vel = document.createElement("div");
       vel.className = "vel fosc";
@@ -595,7 +603,9 @@ const ACCIONS = {
   reobre: (i, e, el) => {
     const nova = !el || el.target === "_blank" || (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1));
     if (!CAPA || nova || PROVA) return "deixa";
-    obreCapa(el.getAttribute("href"));
+    const href = el.getAttribute("href");
+    if (dos.actiu()) dos.obrint(() => obreCapa(href));
+    else obreCapa(href);
   },
   tancaCapa: () => tancaCapa(),
   // everything read inside the step, so that a failure there is `pas`'s notice, not a blank screen
@@ -728,7 +738,7 @@ const ACCIONS = {
       // copied: the button itself says so, in green; nothing written below
       const boto = document.getElementById("copia");
       navigator.clipboard.writeText(valor).then(() => {
-        boto.textContent = T.copiat;
+        boto.textContent = dos.actiu() ? dos.etiquetaBoto(T.copiat) : T.copiat;
         boto.classList.add("copiat");
         desaLS("guia:copiat", Date.now()); // the reminders count from here (vistes.recordaCodi)
         estat.textContent = "";
@@ -811,7 +821,8 @@ function clic(e) {
   if (!acc) return;
   const i = el.dataset.i === undefined ? undefined : Number(el.dataset.i);
   // B5: an answer chosen in the conversation is shown, faded, above the next question, with Maryam's last bubble
-  if (el.dataset.acc === "tria" && arrel.contains(el)) {
+  if (el.dataset.acc === "tria" && arrel.contains(el) && dos.actiu()) anterior = dos.anterior(el);
+  else if (el.dataset.acc === "tria" && arrel.contains(el)) {
     const ult = [...arrel.querySelectorAll("#missatge > .b")].pop();
     const titol = el.querySelector(".titol");
     anterior = ult ? { text: ult.innerHTML, resposta: (titol || el).textContent.trim() } : null;
@@ -843,8 +854,26 @@ const DISCRETA_MS = 10000; // then the header dims (css/guia.css .discreta)
 ACCIONS.colors = () => desplega("colors");
 ACCIONS.color = triaColor;
 ACCIONS.mode = triaMode;
-ACCIONS.premi = triaPremi;
-ACCIONS.tancaPremi = tancaPremi;
+ACCIONS.premi = (i) => (dos.actiu() ? dos.premi(i) : triaPremi(i));
+ACCIONS.tancaPremi = () => (dos.actiu() ? dos.tancaPremi() : tancaPremi());
+// «Estil» (js/ui/estil.js): the modern look or «MS-DOS 1988». Presentation only: the same view is drawn again, no step
+// of the conversation is taken. Both the modern menu's row and the DOS menu bar's «Aparença» call it.
+ACCIONS.dosMenu = dos.alternaMenu;
+ACCIONS.estilPantalla = (i) => {
+  const nou = ESTILS[i];
+  if (!nou) return;
+  plegaMenu({ focus: false });
+  dos.tancaMenu({ focus: false });
+  dos.tancaPremi();
+  aplicaEstil(nou, document.documentElement, LS);
+  if (nou === "dos") dos.engega();
+  else dos.atura();
+  pintaEstil();
+  if (vista) pinta(vista, { focus: false });
+  progres();
+  const f = nou === "dos" ? dos.focusEstil : () => document.querySelector("#estil-pantalla [aria-pressed=true]")?.focus();
+  f();
+};
 
 // ---- Keys 1–9 choose an answer, Enter the only one (review UX/UI v81, K1) ----
 // What can be chosen in the turn, in reading order: the answers, the post-its, the activity's button; never the mock
@@ -897,6 +926,21 @@ export async function arrenca() {
     () => !!(model && temes && C.altreTema(model, temes))
   );
   vigila(arrel);
+  // «MS-DOS 1988» chosen earlier: index.html already set html[data-estil] before the first paint; the shell builds the rest
+  if (llegeixEstil(LS) === "dos") aplicaEstil("dos", document.documentElement, LS);
+  dos.connecta({
+    potCanviar: () => !!(model && temes && C.altreTema(model, temes)),
+    // the window changed its width: the same view again (what was typed in the code's box is kept)
+    redibuixa: () => {
+      if (!vista) return;
+      const e = document.getElementById("entrada");
+      const valor = e && e.value;
+      pinta(vista, { focus: false });
+      const n = document.getElementById("entrada");
+      if (n && valor) n.value = valor;
+    },
+  });
+  if (dos.actiu()) dos.engega();
   document.documentElement.setAttribute("data-fase", "codi"); // every module arrived (index.html's watchdog)
   // «Mates» and the «PRO» sticker; the whole name is the label (screen readers, the copy in index.html)
   const [nom, pro] = T.marca.split("-");
@@ -1018,7 +1062,7 @@ export async function arrenca() {
   window.addEventListener("message", missatge);
   setInterval(() => document.visibilityState === "visible" && model && progres(), 20000); // the time goes on
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !premiObert()) plegaMenu(); // Escape on the golden window closes only the window
+    if (e.key === "Escape" && !premiObert() && !dos.premiObert()) plegaMenu(); // Escape on the golden window closes only the window
   });
   document.addEventListener("keydown", tecla);
   // a mouse or a finger: the numbers of the answers go away again

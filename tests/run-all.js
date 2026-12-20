@@ -106,6 +106,7 @@ const TESTS = [
   { file: "retorn.js" },
   { file: "contracte.js" },
   { file: "ui.js" },
+  { file: "dos.js" },
   { file: "informe.mjs", label: "analitzador" },
   { file: "dies.mjs", label: "dies" },
   { file: "conversa-ahir.mjs", label: "conversa d'un altre dia" },

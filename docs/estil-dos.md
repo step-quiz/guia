@@ -1,9 +1,9 @@
 # Estil «MS-DOS 1988» (opció B, «Finestres») — registre de decisions
 
-Estat: **en curs**. Fet: la tipografia. Pendent: tot el codi (vegeu «Pla»).
+Estat: **fet (versió 113); verificat en Chromium, no en lector de pantalla ni mòbil real**. Fet: tipografia, `estil.js`, `dos.js`, `dosPantalla.js`, `css/dos.css`, fila «Estil», cablejat a `app.js`/`index.html`/`_headers`. `tests/dos.js` fet. Pendent: escenari `tests/navegador/estil-dos.py`.
 
 ## Decisions de David
-- Tipografia: **PxPlus IBM VGA 8×16** (VileR, CC BY-SA 4.0). Ja cobreix `À È Í Ò Ó Ú Ï`, `³ ⁵ ⁷`, `… — ’ “ ” − × ©`; no cal compondre glifs.
+- Tipografia: **PxPlus IBM VGA 8×16** (VileR, CC BY-SA 4.0). Ja cobreix `À È Í Ò Ó Ú Ï`, `³ ⁵ ⁷`, `… − × ©` (**NO** cobreix `— – ’ ‘ “ ”`: `clean()` els converteix); no cal compondre glifs.
 - Tinta: gris clar DOS `#AAAAAA`, en una variable `--dos-ink`.
 - Control «Estil» al menú modern: dos botons, «Modern» · «MS-DOS 1988».
 - Sense dreceres de teclat: ratolí més Tab/Intro.
@@ -25,3 +25,15 @@ Estat: **en curs**. Fet: la tipografia. Pendent: tot el codi (vegeu «Pla»).
 3. `js/ui/dosPantalla.js` (menú, diàlegs, cursor, redibuix en canviar la mida); canvis mínims a `app.js`; fila «Estil» a `index.html` i `menu.js`; script d'`index.html` i el seu hash al CSP de `_headers`.
 4. Convencions de disseny ja decidides: les peces interactives són `<button>`/`<a>` reals amb les mateixes `data-acc`/`data-i` que `vistaHTML`; els caràcters de marc porten `aria-hidden`; els controls reals (`#codi`, `#entrada`) s'incrusten com a blocs absoluts dins la graella; l'activitat (`.capa`) no canvia.
 5. `node scripts/bump.mjs`, `npm run test:full`, `npm run lint`, escenari `tests/navegador/estil-dos.py`.
+
+## Desviacions respecte del brief (versió 113)
+- `dosHTML` dibuixa només la finestra (`#torn`); la barra de menú, la línia del dia i la barra d'estat són blocs propis (`barraHTML`, `liniaHTML`, `peuHTML`) creats per `dosPantalla.js`. `#avis` es manté, amb aspecte DOS.
+- La frase de 力 sense 努 és una clau nova `premiKanjiTextDos`; la moderna (`premiKanjiText`) no canvia.
+- Cadenes noves per revisar: `estilNom`, `estil_modern`, `estil_dos`, `premiMaryamDos`, `premiKanjiTextDos`, `dosObrint`, `dosAjuda`, `dosTu`.
+
+## Verificació (versió 113)
+- `tests/dos.js` (fast tier): geometria, cobertura de la font, paritat d'accions amb el modern, accessibilitat, `estil.js`, abast del CSS.
+- «Obrint l'activitat…» és una caixa opaca només de la mida del diàleg (no tapa files senceres).
+- `exemplePla`: `\br` és un espai.
+- El peu DOS abreuja la llicència (decisió pendent de David).
+- Sense verificar: lector de pantalla, mòbil real, tornada des de la capa.

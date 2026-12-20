@@ -1427,3 +1427,6 @@ exercise of step-quiz.net **with its real statement**.
   to copy (names on the line before each code) or as a CSV like a Google Form's export (Marca de temps, Nom, Codi),
   which `analitzador.html` reads as it is (`informe.netejaNom`: a spreadsheet row's last cell is the name). Since each
   Aran's real level is known, this is how the analyser's indicators can be checked before real students (HANDOUT §1b).
+
+## DOS style («MS-DOS 1988»)
+Optional look (`guia:estil`, `html[data-estil="dos"]`): `js/ui/estil.js` (persistence), `js/ui/dos.js` (pure renderer: same views and `data-acc` as `screen.js`, drawn on an 8×16 character grid), `js/ui/dosPantalla.js` (shell: menu bar, status bar, block cursor, dialogs, «Obrint l'activitat…»), `css/dos.css` (all rules scoped; the activity layer `.capa` is untouched). Tests: `tests/dos.js`. Decisions: `docs/estil-dos.md`.

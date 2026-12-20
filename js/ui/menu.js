@@ -1,12 +1,13 @@
 /**
- * js/ui/menu.js — the menu: «Color», «Avatar», the «Sèries» switch (☰ in the header).
+ * js/ui/menu.js — the menu: «Color», «Avatar», «Mode», «Estil», the «Sèries» switch (☰ in the header).
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
-import { T } from "../voice/templates.ca.js?v=112";
-import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=112";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=112";
-import { posaVars } from "../voice/narrator.js?v=112";
-import { DURADES } from "../engine/temporada.js?v=112";
+import { T } from "../voice/templates.ca.js?v=113";
+import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=113";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=113";
+import { ESTILS, llegeixEstil } from "./estil.js?v=113";
+import { posaVars } from "../voice/narrator.js?v=113";
+import { DURADES } from "../engine/temporada.js?v=113";
 
 let vocab = () => null;
 let temporada = () => null;
@@ -90,6 +91,20 @@ export function pintaMode() {
     "</span>";
   fila.setAttribute("aria-label", T.modeNom);
 }
+// ---- «Estil»: the modern look or «MS-DOS 1988» (js/ui/estil.js); the action is `estilPantalla` (js/app.js) ----
+export function pintaEstil() {
+  const fila = document.getElementById("estil-pantalla");
+  if (!fila) return;
+  const actual = llegeixEstil(LS);
+  fila.innerHTML =
+    `<span class="nom-sessions">${T.estilNom}</span><span class="tria-sessions">` +
+    ESTILS.map(
+      (e, i) =>
+        `<button type="button" class="enllac" data-acc="estilPantalla" data-i="${i}" aria-pressed="${e === actual}">${T["estil_" + e]}</button>`
+    ).join("") +
+    "</span>";
+  fila.setAttribute("aria-label", T.estilNom);
+}
 export function triaMode(i) {
   aplicaMode(MODES[i], document.documentElement, LS);
   pintaMode();
@@ -133,6 +148,7 @@ export function obreMenu() {
   pintaSeries();
   pintaSessions();
   pintaMode();
+  pintaEstil();
   document.getElementById("menu").hidden = false;
   document.querySelector(".peu").classList.add("obert");
   document.querySelector("[data-acc=menu]").setAttribute("aria-expanded", "true");

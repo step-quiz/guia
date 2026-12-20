@@ -1,0 +1,106 @@
+/* css/dos.css — the optional «MS-DOS 1988» look (js/ui/dos.js draws it, js/ui/dosPantalla.js is its shell;
+   docs/estil-dos.md). EVERY rule is under html[data-estil="dos"]: without the attribute nothing here applies, so the
+   modern look is untouched. The font is PxPlus IBM VGA 8×16 (VileR, CC BY-SA 4.0; vendor/fonts/LICENSE-…). */
+@font-face { font-family: "DosVga"; font-style: normal; font-weight: 400; font-display: block;
+  src: url("../vendor/fonts/dos-vga.woff2") format("woff2"); }
+
+html[data-estil="dos"] {
+  /* David's decision: white ink; #AAAAAA is the authentic DOS grey (a one-line change) */
+  --dos-ink: #FFFFFF;
+  --dos-s: 1; --dos-cols: 80;
+  --dos-w: calc(8px * var(--dos-s)); --dos-h: calc(16px * var(--dos-s));
+  background: #000; color-scheme: dark;
+}
+html[data-estil="dos"] body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; position: relative;
+  background: #000; color: var(--dos-ink);
+  font: calc(16px * var(--dos-s)) / var(--dos-h) "DosVga", monospace;
+  font-synthesis: none; -webkit-font-smoothing: none; letter-spacing: 0; cursor: none;
+}
+/* no colour, no shadow, no rounded corners, no transition, no animation (apart from the caret and «Obrint…»): only on
+   what DOS draws, never on the activity layer */
+html[data-estil="dos"] #dos-barra, html[data-estil="dos"] #dos-barra *, html[data-estil="dos"] #dos-linia *,
+html[data-estil="dos"] #torn, html[data-estil="dos"] #torn *, html[data-estil="dos"] #dos-peu *,
+html[data-estil="dos"] #dos-premi, html[data-estil="dos"] #dos-premi *, html[data-estil="dos"] #dos-obrint *,
+html[data-estil="dos"] .avis, html[data-estil="dos"] .avis * {
+  border-radius: 0; box-shadow: none; text-shadow: none; transition: none; animation: none;
+}
+html[data-estil="dos"] body::before, html[data-estil="dos"] body::after { display: none; }
+
+/* what the DOS shell replaces: the header, the footer menu, the licence pill, the modern day's line */
+html[data-estil="dos"] .cap, html[data-estil="dos"] .linia, html[data-estil="dos"] .peu,
+html[data-estil="dos"] .llicencia { display: none; }
+
+/* the grid: every block is `cols` cells wide and a whole number of rows tall, centred */
+html[data-estil="dos"] #dos-barra, html[data-estil="dos"] #dos-linia, html[data-estil="dos"] #torn,
+html[data-estil="dos"] #dos-peu {
+  box-sizing: border-box; width: calc(var(--dos-w) * var(--dos-cols)); max-width: none; margin: 0 auto; padding: 0;
+}
+html[data-estil="dos"] #torn { flex: 1 0 auto; position: relative; }
+html[data-estil="dos"] #dos-peu { margin-top: auto; }
+html[data-estil="dos"] #dos-barra { position: relative; z-index: 20; }
+html[data-estil="dos"] .dos-r { display: flex; height: var(--dos-h); white-space: pre; overflow: visible; }
+html[data-estil="dos"] .dos-r > * { flex: none; }
+html[data-estil="dos"] .dos-r .i, html[data-estil="dos"] .dos-barra-fila { background: var(--dos-ink); color: #000; }
+html[data-estil="dos"] .dos-fin:focus { outline: none; }
+html[data-estil="dos"] #carregant { margin: 0; color: var(--dos-ink); }
+
+/* clickable runs: real <button>/<a>; hover, focus and a wrapped answer's other rows (data-g) are inverse video */
+html[data-estil="dos"] .dos-k {
+  display: block; box-sizing: border-box; height: var(--dos-h); margin: 0; padding: 0; border: 0; background: transparent;
+  color: inherit; font: inherit; white-space: pre; text-align: left; text-decoration: none; cursor: inherit; outline: none;
+}
+html[data-estil="dos"] .dos-k:hover, html[data-estil="dos"] .dos-k.dos-sel, html[data-estil="dos"] .dos-k:focus-visible {
+  background: var(--dos-ink); color: #000;
+}
+html[data-estil="dos"] .dos-k.i:hover, html[data-estil="dos"] .dos-k.i.dos-sel, html[data-estil="dos"] .dos-k.i:focus-visible,
+html[data-estil="dos"] .dos-barra-fila .dos-k[aria-expanded="true"] { background: #000; color: var(--dos-ink); }
+html[data-estil="dos"] .dos-k:disabled { cursor: inherit; }
+html[data-estil="dos"] .dos-k:disabled:hover { background: transparent; color: inherit; }
+
+/* the menu bar's drop-down, under its group */
+html[data-estil="dos"] .dos-baixa { position: absolute; top: var(--dos-h); left: calc(var(--dos-w) * var(--x)); background: #000; z-index: 21; }
+
+/* controls laid over the window's cells (--x, --y, --w, --h in cells): the code's box, drawn as a character box */
+html[data-estil="dos"] .dos-ctl { position: absolute; left: calc(var(--dos-w) * var(--x)); top: calc(var(--dos-h) * var(--y));
+  width: calc(var(--dos-w) * var(--w)); height: calc(var(--dos-h) * var(--h)); margin: 0; }
+html[data-estil="dos"] .dos-ctl input, html[data-estil="dos"] .dos-codi {
+  box-sizing: border-box; width: 100%; background: #000; color: var(--dos-ink); border: 1px solid var(--dos-ink); border-radius: 0;
+  font: inherit; padding: 0 calc(var(--dos-w) / 2); caret-color: var(--dos-ink); outline: none; margin: 0;
+}
+html[data-estil="dos"] .dos-ctl input { height: calc(var(--dos-h) * 2); margin-top: calc(var(--dos-h) / 2); }
+html[data-estil="dos"] .dos-ctl input:focus, html[data-estil="dos"] .dos-codi:focus { outline: 1px solid var(--dos-ink); }
+html[data-estil="dos"] .dos-ctl ::selection, html[data-estil="dos"] .dos-codi::selection { background: var(--dos-ink); color: #000; }
+html[data-estil="dos"] .dos-codi { display: block; width: calc(var(--dos-w) * (var(--dos-cols) - 4)); margin: var(--dos-h) auto; resize: none; }
+html[data-estil="dos"] .dos-codi[hidden] { display: none; }
+html[data-estil="dos"] .dos-estat { margin: 0 auto; width: calc(var(--dos-w) * (var(--dos-cols) - 4)); white-space: pre-wrap; min-height: 0; }
+
+/* the block cursor, snapped to the cell under the pointer (a white cell that inverts what is under it) */
+html[data-estil="dos"] #dos-cursor { position: absolute; left: 0; top: 0; width: var(--dos-w); height: var(--dos-h);
+  background: #FFFFFF; mix-blend-mode: difference; pointer-events: none; z-index: 40; }
+html[data-estil="dos"] #dos-cursor[hidden] { display: none; }
+
+/* «Obrint l'activitat…» and the golden dialogs */
+html[data-estil="dos"] #dos-obrint { position: fixed; top: calc(var(--dos-h) * 5); left: 0; right: 0; z-index: 60;
+  width: calc(var(--dos-w) * var(--dos-cols)); margin: 0 auto; background: transparent; pointer-events: none; }
+html[data-estil="dos"] #dos-obrint .dos-dlg { display: inline-block; background: #000; }
+html[data-estil="dos"] #dos-premi { padding: 0; border: 0; background: #000; color: var(--dos-ink); max-width: none; max-height: none; overflow: visible;
+  width: calc(var(--dos-w) * var(--dos-cols)); }
+html[data-estil="dos"] #dos-premi::backdrop { background: #000; }
+
+/* notices keep working, in the DOS look (the status line, the watchdog, the old browser) */
+html[data-estil="dos"] .avis { box-sizing: border-box; width: calc(var(--dos-w) * var(--dos-cols)); max-width: none; margin: 0 auto;
+  padding: 0 var(--dos-w); border: 0; background: var(--dos-ink); color: #000; font: inherit; line-height: var(--dos-h); }
+html[data-estil="dos"] .avis .enllac { font: inherit; background: #000; color: var(--dos-ink); border: 0; padding: 0 var(--dos-w); min-height: 0; }
+html[data-estil="dos"] .avis[hidden] { display: none; }
+
+/* #prova (the teacher's violet box) stays modern, on top of the grid */
+html[data-estil="dos"] .prova-caixa, html[data-estil="dos"] #prova { font: 14px/1.4 system-ui, sans-serif; cursor: auto; }
+
+/* the activity layer is NOT DOS: its own cursor and its own look (nothing above applies inside it) */
+html[data-estil="dos"] .capa { font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; letter-spacing: normal;
+  -webkit-font-smoothing: auto; color: var(--ink); }
+html[data-estil="dos"] .capa, html[data-estil="dos"] .capa * { cursor: auto; }
+html[data-estil="dos"] .capa button { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) { html[data-estil="dos"] * { scroll-behavior: auto; } }

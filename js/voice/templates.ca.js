@@ -56,6 +56,17 @@ export const T = {
   premiKanjiText: "力 (chikara) és un caràcter japonès que vol dir «força». 努力 (doryoku) vol dir «esforç»: la força que dediques cada dia per superar-te.",
   premiMaryam: "Maryam",
   premiMaryamText: "Aquest lloc web està dedicat a la memòria de Maryam Mirzakhani (1977–2017), una matemàtica brillant que va guanyar la Medalla Fields.",
+  // The optional «MS-DOS 1988» look (docs/estil-dos.md; all to David's sentence review). premiKanjiTextDos is the
+  // kanji's sentence without 努 (the DOS font draws 力 only): the modern look keeps premiKanjiText as it was.
+  estilNom: "Estil",
+  estil_modern: "Modern",
+  estil_dos: "MS-DOS 1988",
+  premiMaryamDos: "Maryam Mirzakhani",
+  premiKanjiTextDos:
+    "力 (chikara) és un caràcter japonès que vol dir «força». Doryoku vol dir «esforç»: la força que dediques cada dia per superar-te.",
+  dosObrint: "Obrint l'activitat…",
+  dosAjuda: "Clica amb el ratolí, o Tab i Intro",
+  dosTu: "Tu: {resposta}",
   // The session's progress bar, top right: active minutes of the minutes chosen
   progres: "{n} de {de} min",
   progresEtiqueta: "Temps de feina d'avui",

@@ -305,3 +305,6 @@ level tests `?prova=nivell`), `repas` (worksheets with error feedback), and, rea
   step-quiz with absurd distractors (git: commit 67061bf). Every measurement happens in a sibling site and comes back.
 - **Phase 1 has no AI**; the layers (pure engine → intents → narrator → screen) let phase 2 swap in an AI narrator
   without touching the engine (ARCHITECTURE §9).
+
+## DOS style («MS-DOS 1988»)
+Optional look (`guia:estil`, `html[data-estil="dos"]`): `js/ui/estil.js` (persistence), `js/ui/dos.js` (pure renderer: same views and `data-acc` as `screen.js`, drawn on an 8×16 character grid), `js/ui/dosPantalla.js` (shell: menu bar, status bar, block cursor, dialogs, «Obrint l'activitat…»), `css/dos.css` (all rules scoped; the activity layer `.capa` is untouched). Tests: `tests/dos.js`. Decisions: `docs/estil-dos.md`.
