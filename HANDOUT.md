@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 125 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 126 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 126 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `diu` (`js/engine/conversation.js`) split by family of placeholder, pinned first by the new `tests/diu.mjs`; no behaviour change. L2: 11 of 15 done; next `fesla`.
 - **Version 125 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `retorn` (`js/engine/conversation.js`) split by path, pinned first by the new `tests/retorn-motor.mjs` (hand-made cases of every path: the golden traces left 13 of its 29 conditions at one side only); no behaviour change. 5 functions left over `complexity` 30: `dibuixa`, `vistaHTML`, `diu`, `fesla`, `pinta`. Next: `diu` (`js/engine/conversation.js`; golden).
 - **Version 124 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `efectesDe` (`js/engine/conversation.js`) split by rule, pinned first by the new `tests/efectes.mjs` (hand-made cases of every rule); no behaviour change. 6 functions left over `complexity` 30: `dibuixa`, `retorn`, `vistaHTML`, `diu`, `fesla`, `pinta`. Next: `retorn`, then `diu` (`js/engine/conversation.js`; golden).
 - **Version 123 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `falla` (`js/io/retorn.js`) split by family of fields, pinned first by a new check of `tests/retorn.js` (limits and types of every field, order of the codes); no behaviour change. 7 functions left over `complexity` 30: `dibuixa`, `efectesDe`, `retorn`, `vistaHTML`, `diu`, `fesla`, `pinta`. Next: `efectesDe`, `retorn`, `diu` (`js/engine/conversation.js`; golden).

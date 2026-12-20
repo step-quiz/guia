@@ -3,6 +3,23 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 126 (2026-12-20) — L2: `diu` split by family of placeholder
+
+Task L2 of `OPTIMIZATION.md`: `diu` (`js/engine/conversation.js`, complexity 34), the text the student sees, is split by family of
+placeholder. No change of behaviour, no student text.
+
+- `diu` now reads in order: `textBase` (the plain vocabulary, then the variant for every level mastered, then the one for a result
+  the student only reported), `ambNovetats` (`{novetats}`), `deTemporada` (`{capitols}`, `{temporada}`, `{docent}`), `ambMillora`
+  (`{millora}`), `ambDades` (`{bones}`, `{total}`), then `delPla` and `paraulesTema` as before. **The order of substitution is
+  the old one**: a name of a level gained or a `millora` phrase may itself carry a placeholder that a later step replaces.
+  Complexity: `diu` 34 → 1, the new functions 9 or less. Lint: 66 → 65 warnings, 0 errors.
+- **`tests/diu.mjs` pinned it first** (new, in `run-all.js`): 66 hand-made cases through `torn` (the public entry), every variant
+  and placeholder on both sides, the order of substitution, the options' text. It passed on the old function before the split.
+- **How sharp it is:** 59 single mutations of the new functions, all caught (an early one left alive, `senseNovetats` replacing a
+  text that has no `{novetats}`, got two new cases). **Equivalence:** 700 000 random models, dialogs and texts give the same
+  `torn` result with the version 125 function and the new one (0 differences).
+- Gate: `test:full` green (36 tests, `CAPITOLS_RAPID`), golden identical, `npx eslint@9 . --quiet` 0 errors. Version 125 → 126.
+
 ## Version 125 (2026-12-20) — L2: `retorn` split by path
 
 Task L2 of `OPTIMIZATION.md`: `retorn` (`js/engine/conversation.js`, complexity 37), what the engine does when an activity comes

@@ -129,6 +129,7 @@ const TESTS = [
   { file: "enunciats.mjs", label: "enunciats" },
   { file: "efectes.mjs", label: "efectes dels resultats" },
   { file: "retorn-motor.mjs", label: "retorn al motor" },
+  { file: "diu.mjs", label: "text de diu" },
   { file: "simulacio.mjs", label: "simulació" },
   { file: "promeses.mjs", label: "promeses", slow: true },
 ];

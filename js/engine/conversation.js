@@ -42,9 +42,9 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=125";
-import { entre } from "./dies.js?v=125";
-import { tempsActiu } from "./temps.js?v=125";
+import { aplica, copia, skill } from "./model.js?v=126";
+import { entre } from "./dies.js?v=126";
+import { tempsActiu } from "./temps.js?v=126";
 import {
   aLAtzar,
   jaSap,
@@ -82,7 +82,7 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=125";
+} from "./temporada.js?v=126";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -313,43 +313,67 @@ export function paraulesTema(text, escala) {
  * end of a season) is the levels gained, by name; with none, the node's `senseNovetats` (never a failure).
  */
 function diu(model, o, escala) {
+  const s = ambDades(
+    ambMillora(deTemporada(ambNovetats(textBase(model, o, escala), model, o), model), model, o),
+    model
+  );
+  return paraulesTema(delPla(s, model, escala), escala);
+}
+
+/** The node's own text: the plain vocabulary when chosen, then, in this order, the variant for every level mastered (audit B1) and the one for a result the student only reported. */
+function textBase(model, o, escala) {
   let t = model.vocab === "simple" && o.simple ? o.simple : o.text;
   // every level mastered (audit B1): the final test and the end of the season say so
   if (o.dominat && escala && model.temporada && nivellActual(model, escala) > maxim(escala)) t = o.dominat;
   // a result the student only reported («Les he fet totes bé»): no praise, only that it is noted (David's decision)
   if (o.alumne && model.convo && model.convo.informat) t = o.alumne;
-  if (t.includes("{novetats}")) {
-    const noves = (model.temporada && model.temporada.novetats) || [];
-    const sense = model.vocab === "simple" && o.simpleSenseNovetats ? o.simpleSenseNovetats : o.senseNovetats;
-    t = noves.length ? t.split("{novetats}").join(llista(noves)) : sense || t.split("{novetats}").join("");
-  }
+  return t;
+}
+
+/** {novetats}: the levels gained, by name; with none, the whole text is the node's `senseNovetats` (or the plain vocabulary's), and without that the placeholder says nothing. */
+function ambNovetats(t, model, o) {
+  if (!t.includes("{novetats}")) return t;
+  const noves = (model.temporada && model.temporada.novetats) || [];
+  const sense = model.vocab === "simple" && o.simpleSenseNovetats ? o.simpleSenseNovetats : o.senseNovetats;
+  return noves.length ? t.split("{novetats}").join(llista(noves)) : sense || t.split("{novetats}").join("");
+}
+
+/** {capitols} (the season's recommended length, 6 without a season), {temporada} (its number, 1 without one) and {docent}. */
+function deTemporada(s, model) {
   const tp = model.temporada;
-  let s = t;
   if (s.includes("{capitols}"))
     s = s.split("{capitols}").join(String((tp && recomana(tp.nivellInicial, tp.maxim)) || 6));
   if (s.includes("{temporada}")) s = s.split("{temporada}").join(String((tp && tp.n) || 1));
   if (s.includes("{docent}")) s = s.split("{docent}").join(docent(model));
-  // A2 (version 99): a weak set that did better than the one before it of the same activity says so first, in the
-  // node's own `millora` ({abans}, {ara}, {total} questions well done), on the turn right after it (convo.millora,
-  // set by retorn); otherwise {millora} says nothing
-  if (s.includes("{millora}")) {
-    const mi = model.convo && model.convo.millora;
-    const frase =
-      mi && o.millora && mi.node === model.convo.node
-        ? o.millora
-            .split("{abans}")
-            .join(String(mi.abans))
-            .split("{ara}")
-            .join(String(mi.ara))
-            .split("{total}")
-            .join(String(mi.total)) + " "
-        : "";
-    s = s.split("{millora}").join(frase);
-  }
-  // today's questions well done, of all of them («Avui n'has fet bé {bones} de {total}»)
+  return s;
+}
+
+/**
+ * A2 (version 99): a weak set that did better than the one before it of the same activity says so first, in the
+ * node's own `millora` ({abans}, {ara}, {total} questions well done), on the turn right after it (convo.millora,
+ * set by retorn); otherwise {millora} says nothing.
+ */
+function ambMillora(s, model, o) {
+  if (!s.includes("{millora}")) return s;
+  const mi = model.convo && model.convo.millora;
+  const frase =
+    mi && o.millora && mi.node === model.convo.node
+      ? o.millora
+          .split("{abans}")
+          .join(String(mi.abans))
+          .split("{ara}")
+          .join(String(mi.ara))
+          .split("{total}")
+          .join(String(mi.total)) + " "
+      : "";
+  return s.split("{millora}").join(frase);
+}
+
+/** Today's questions well done, of all of them («Avui n'has fet bé {bones} de {total}»). */
+function ambDades(s, model) {
   const dades = (model.convo && model.convo.dades) || {};
   for (const k of ["bones", "total"]) if (s.includes(`{${k}}`)) s = s.split(`{${k}}`).join(String(dades[k] ?? ""));
-  return paraulesTema(delPla(s, model, escala), escala);
+  return s;
 }
 
 /** The placeholders of the plan: the prerequisite and the level's own question. */
