@@ -12,9 +12,9 @@
  * spacers are aria-hidden; a clickable that wraps onto several rows has its first row as the real element and the
  * others as aria-hidden continuations (data-g) that the shell (js/ui/dosPantalla.js) links to it.
  */
-import { esc, html, posaVars } from "../voice/narrator.js?v=117";
-import { T } from "../voice/templates.ca.js?v=117";
-import { BETA, VERSIO } from "../versio.js?v=117";
+import { esc, html, posaVars } from "../voice/narrator.js?v=118";
+import { T } from "../voice/templates.ca.js?v=118";
+import { BETA, VERSIO } from "../versio.js?v=118";
 
 /** 力 is two cells: the two halves of the bitmap, in the font's private-use glyphs (vendor/fonts/dos-vga.woff2). */
 export const KANJI = "\uE000\uE001";
@@ -140,7 +140,8 @@ export class Buf {
 
 const atr = (n, v) => (v === undefined || v === null ? "" : ` ${n}="${esc(v)}"`);
 // 力 in the text: the glyph is for the eyes (aria-hidden), the character itself for the screen reader
-const kanjiSr = (t) => t.replace(/\uE000\uE001/g, '<span aria-hidden="true">\uE000\uE001</span><span class="sr">力</span>');
+const kanjiSr = (t) =>
+  t.replace(/\uE000\uE001/g, '<span aria-hidden="true">\uE000\uE001</span><span class="sr">力</span>');
 
 function filaHTML(b, y, vistos) {
   let out = "";
@@ -150,7 +151,8 @@ function filaHTML(b, y, vistos) {
     const cls = c0.i ? " i" : "";
     const a = c0.a;
     if (a) {
-      if (vistos.has(a.g)) out += `<span class="dos-k dos-c${cls}" data-g="${esc(a.g)}" aria-hidden="true">${esc(txt)}</span>`;
+      if (vistos.has(a.g))
+        out += `<span class="dos-k dos-c${cls}" data-g="${esc(a.g)}" aria-hidden="true">${esc(txt)}</span>`;
       else {
         vistos.add(a.g);
         const dins = esc(txt);
@@ -160,7 +162,8 @@ function filaHTML(b, y, vistos) {
         else
           out += `<button type="${a.tag === "submit" ? "submit" : "button"}" ${comu}${a.tag === "submit" ? ' form="dos-entra"' : ""}${a.disabled ? " disabled" : ""}>${dins}</button>`;
       }
-    } else if (c0.f || /^ *$/.test(txt)) out += `<span class="${c0.i ? "i " : ""}f" aria-hidden="true">${esc(txt)}</span>`;
+    } else if (c0.f || /^ *$/.test(txt))
+      out += `<span class="${c0.i ? "i " : ""}f" aria-hidden="true">${esc(txt)}</span>`;
     else out += `<span${c0.t ? ' id="dos-titol"' : ""}${cls ? ' class="i"' : ""}>${kanjiSr(esc(txt))}</span>`;
   }
   return `<div class="dos-r">${out}</div>`;
@@ -172,14 +175,26 @@ const filesHTML = (b, vistos = new Set()) => b.f.map((_, y) => filaHTML(b, y, vi
 // ---------------------------------------------------------------------------------------------------------------
 const tp = (k, vars) => posaVars(T[k], vars); // a template as plain text (the modern look's tx() escapes it)
 const entitats = (s) =>
-  s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+  s
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&amp;/g, "&");
 /** Maryam's text in paragraphs, one per bubble: through the narrator's marks, as the modern look. */
 export const paragrafs = (...parts) =>
   parts
     .flatMap((p) => html(p).split("<br>"))
     .map((l) => entitats(l.replace(/<[^>]+>/g, "")).trim())
     .filter(Boolean);
-const dinsPla = (t) => entitats(html(t).replace(/<br>/g, " ").replace(/<[^>]+>/g, "")).replace(/\s+/g, " ").trim();
+const dinsPla = (t) =>
+  entitats(
+    html(t)
+      .replace(/<br>/g, " ")
+      .replace(/<[^>]+>/g, "")
+  )
+    .replace(/\s+/g, " ")
+    .trim();
 
 /** A topic's example (content/temes.json `exemple`, the handwriting marks of js/ui/postit.js) as plain text. */
 export function exemplePla(text) {
@@ -424,7 +439,10 @@ export function dibuixa(v, { cols = MAX_COLS, rows = 25 } = {}) {
       if (v.episodi) {
         const ep = v.episodi;
         const marques = Array.from({ length: ep.de }, (_, k) => (k < ep.n ? "[#]" : "[ ]")).join(" ");
-        c.caixa([ep.tema.toUpperCase(), ep.simple ? tp("fiSessio", { n: ep.n }) : tp("fiEpisodi", { n: ep.n }), marques], 34);
+        c.caixa(
+          [ep.tema.toUpperCase(), ep.simple ? tp("fiSessio", { n: ep.n }) : tp("fiEpisodi", { n: ep.n }), marques],
+          34
+        );
         c.blank();
       }
       if (v.repte === "fet" || v.repte === "no") {
@@ -537,10 +555,7 @@ export function dibuixa(v, { cols = MAX_COLS, rows = 25 } = {}) {
 }
 
 const ctlHTML = (k) =>
-  k.html.replace(
-    'class="dos-ctl"',
-    `class="dos-ctl" style="--x:${k.x};--y:${k.y};--w:${k.w};--h:${k.h}"`
-  );
+  k.html.replace('class="dos-ctl"', `class="dos-ctl" style="--x:${k.x};--y:${k.y};--w:${k.w};--h:${k.h}"`);
 
 /** The window region of a view: what js/app.js puts in #torn. */
 export function dosHTML(v, opcions = {}) {
@@ -642,7 +657,9 @@ export function liniaHTML({ cols, tema = "", num = "", n = 0, de = 0 }) {
 /** The last rows: version and licence, then the status bar (inverse): the student's last answer and the hint. */
 export function peuHTML({ cols, resposta = "" }) {
   const b = new Buf(cols, 0);
-  const llic = clean(`${BETA ? posaVars(T.versio, { n: VERSIO }) + " · " : ""}© 2026 David Arso Civil · INS Miquel Tarradell · CC BY-NC-SA 4.0`);
+  const llic = clean(
+    `${BETA ? posaVars(T.versio, { n: VERSIO }) + " · " : ""}© 2026 David Arso Civil · INS Miquel Tarradell · CC BY-NC-SA 4.0`
+  );
   for (const l of wrap(llic, cols - 2)) b.put(1, b.rows, l, { f: true });
   const estat = [];
   if (resposta) estat.push(clean(posaVars(T.dosTu, { resposta })));

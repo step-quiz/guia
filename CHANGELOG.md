@@ -3,6 +3,10 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 118 (2026-12-20) — F1: Prettier over `js/`, `scripts/`, `tools/`
+
+Task F1 of `OPTIMIZATION.md`: formatting only. `prettier --write` over the 18 files that were not clean (16 in `js/`, `scripts/contracte.mjs`, `tools/aran/aran.mjs`); `npx prettier@3 --check js scripts tools` is now clean. One bump for the served files. No change of behaviour: golden identical to version 101.
+
 ## Version 117 (2026-12-20) — A2-4: the rule `pla`
 
 Task A2 of `OPTIMIZATION.md`, family 4: the 23 `pla` nodes (`capitol`, `manteniment`, `primer-dia`) lose `pas`, `buit`, `buitTandes` and `araNo` and carry the rule `pla` in `regles` (`args: { pas }`, exits `buit`, `tandes`, `araNo`; after any rule the node already had). David's decision A2-c: `araNo` is an exit of the rule (read by `araNoDe`, never left by), while `sensAraNo` and `saltaSiUna` stay node flags; `araNo` stays a key of `activity` nodes. `mecanismePla` and `esMecanisme` are gone (`recorreMecanismes` walks every node with `regles`); the 20-turn guard stays, since it also bounds chains of the other rules. `pasDe` (exported) reads the step for `js/vistes.js`, the engine and the test harnesses. `tests/dialogs.js` validates the rule and its optional exits; `ARCHITECTURE.md` and the maqueta follow. No change of behaviour: golden identical to version 101.

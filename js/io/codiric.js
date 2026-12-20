@@ -18,8 +18,8 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=117";
-import { entre } from "../engine/dies.js?v=117";
+import { bona } from "./retorn.js?v=118";
+import { entre } from "../engine/dies.js?v=118";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -95,7 +95,11 @@ export function resumSessio(s) {
   const po = done.filter(esOpcions).flatMap((d) => d.preguntes || []);
   // (a set of the day: not a review nor the level test, whose ids end so: tests/resources.js, tests/temes.js)
   const tanda = (d) =>
-    d.app === "operacions" && !d.atzar && !/\.(repas|prova)$/.test(d.resource || "") && Array.isArray(d.preguntes) && d.preguntes.length;
+    d.app === "operacions" &&
+    !d.atzar &&
+    !/\.(repas|prova)$/.test(d.resource || "") &&
+    Array.isArray(d.preguntes) &&
+    d.preguntes.length;
   const op = done.filter(tanda).flatMap((d) => d.preguntes);
   if (op.length) r.op = [op.length, op.filter((p) => p.bona).length];
   if (po.length) {
@@ -279,12 +283,26 @@ function sessioBona(s) {
   if (s.resum)
     return (
       comuns &&
-      ["activitats", "preguntes", "bones", "encerts", "ajudes", "atzar", "informats", "opcions", "opcionsBe", "opcionsEscalfa", "opcionsRepas"].every((k) =>
-        opc(s[k], esEnter)
-      ) &&
+      [
+        "activitats",
+        "preguntes",
+        "bones",
+        "encerts",
+        "ajudes",
+        "atzar",
+        "informats",
+        "opcions",
+        "opcionsBe",
+        "opcionsEscalfa",
+        "opcionsRepas",
+      ].every((k) => opc(s[k], esEnter)) &&
       opc(s.op, (x) => Array.isArray(x) && x.length === 2 && x.every(esEnter)) &&
       opc(s.opcionsAbans, (x) => x === true) &&
-      opc(s.opcionsCodis, (x) => esObj(x) && Object.keys(x).length <= 40 && Object.entries(x).every(([k, v]) => cadena(k, 40) && esEnter(v))) &&
+      opc(
+        s.opcionsCodis,
+        (x) =>
+          esObj(x) && Object.keys(x).length <= 40 && Object.entries(x).every(([k, v]) => cadena(k, 40) && esEnter(v))
+      ) &&
       opc(s.rebutjades, esEnter)
     );
   return (

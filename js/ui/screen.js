@@ -15,11 +15,11 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=117";
-import { T } from "../voice/templates.ca.js?v=117";
-import { ESTETIQUES } from "./estetiques.js?v=117";
-import { TIPUS } from "../engine/exits.js?v=117";
-import { postits } from "./postit.js?v=117";
+import { esc, html, omple } from "../voice/narrator.js?v=118";
+import { T } from "../voice/templates.ca.js?v=118";
+import { ESTETIQUES } from "./estetiques.js?v=118";
+import { TIPUS } from "../engine/exits.js?v=118";
+import { postits } from "./postit.js?v=118";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -58,7 +58,8 @@ const missatge = (contingut, abans = "", ant = null) =>
 // 2026-12-18): one white card on her side, «Tria'n una», a row with a circle for each answer; no counts. A single
 // answer («D'acord») and longer lists are answers on the student's side (C1). `enquesta` gives the class and the
 // group's name for the buttons' container.
-const POLL_MIN = 2, POLL_MAX = 4;
+const POLL_MIN = 2,
+  POLL_MAX = 4;
 const esEnquesta = (n) => n >= POLL_MIN && n <= POLL_MAX;
 const contenidor = (n) =>
   esEnquesta(n) ? `<div class="opcions enquesta" role="group" aria-label="${tx("triaUna")}">` : `<div class="opcions">`;
@@ -163,7 +164,8 @@ export function vistaHTML(v) {
     case "torn":
       // «Carregar un codi» is in the menu, not under the question
       return (
-        missatge(html(v.text), enrere(v), v.anterior) + ("nuvol" in v ? postits(v.opcions, v.nuvol) : opcions(v.opcions, "tria"))
+        missatge(html(v.text), enrere(v), v.anterior) +
+        ("nuvol" in v ? postits(v.opcions, v.nuvol) : opcions(v.opcions, "tria"))
       );
     case "activitat":
       return (
@@ -243,8 +245,7 @@ export function vistaHTML(v) {
       );
     case "segur":
       return (
-        missatge(tx("segur")) +
-        `${contenidor(2)}${boto("confirma", tx("siDeNou"))}${boto("torna", tx("no"))}</div>`
+        missatge(tx("segur")) + `${contenidor(2)}${boto("confirma", tx("siDeNou"))}${boto("torna", tx("no"))}</div>`
       );
     case "codiAntic": {
       const dia = (d) =>

@@ -42,9 +42,9 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=117";
-import { entre } from "./dies.js?v=117";
-import { tempsActiu } from "./temps.js?v=117";
+import { aplica, copia, skill } from "./model.js?v=118";
+import { entre } from "./dies.js?v=118";
+import { tempsActiu } from "./temps.js?v=118";
 import {
   aLAtzar,
   jaSap,
@@ -82,7 +82,7 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=117";
+} from "./temporada.js?v=118";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -336,7 +336,13 @@ function diu(model, o, escala) {
     const mi = model.convo && model.convo.millora;
     const frase =
       mi && o.millora && mi.node === model.convo.node
-        ? o.millora.split("{abans}").join(String(mi.abans)).split("{ara}").join(String(mi.ara)).split("{total}").join(String(mi.total)) + " "
+        ? o.millora
+            .split("{abans}")
+            .join(String(mi.abans))
+            .split("{ara}")
+            .join(String(mi.ara))
+            .split("{total}")
+            .join(String(mi.total)) + " "
         : "";
     s = s.split("{millora}").join(frase);
   }
@@ -554,7 +560,13 @@ function acabaSessio(D, m, ctx) {
   m.sessions.push(sessio);
   m.nSessions = (m.nSessions || 0) + 1;
   if (m.temporada) {
-    const fet = tancaSessio(m, sessio, sessio.minutsActius, ctx && ctx.R, ctx && ctx.temes && ctx.temes.get(m.temporada.tema));
+    const fet = tancaSessio(
+      m,
+      sessio,
+      sessio.minutsActius,
+      ctx && ctx.R,
+      ctx && ctx.temes && ctx.temes.get(m.temporada.tema)
+    );
     // the final test done (step 5): after its chapter, the season goes to the history
     if (!(fet.temporada && fet.temporada.provaFinal)) return fet;
     const escala = ctx && ctx.temes && ctx.temes.get(fet.temporada.tema);
@@ -899,8 +911,12 @@ export function retorn(D, R, model, res, ctx) {
     // Today's chosen time (§5.2): what the activity really took when the sibling says so, else what it should take.
     // Its active minutes when the sibling sends them (visible, without the long pauses: what the time bar shows, so
     // Maryam never says the time is up while the bar says 2 of 15; version 98), else its whole duration.
-    const actiu = Number.isInteger(res.visible) ? tempsActiu({ visible: res.visible, pauses: res.pauses }, recurs.pausa ?? 3) : null;
-    m.avui.usats = (m.avui.usats || 0) + (actiu !== null ? Math.ceil(actiu / 60) : res.durada ? Math.ceil(res.durada / 60) : a.minutes);
+    const actiu = Number.isInteger(res.visible)
+      ? tempsActiu({ visible: res.visible, pauses: res.pauses }, recurs.pausa ?? 3)
+      : null;
+    m.avui.usats =
+      (m.avui.usats || 0) +
+      (actiu !== null ? Math.ceil(actiu / 60) : res.durada ? Math.ceil(res.durada / 60) : a.minutes);
   }
   let r = res;
   if (Array.isArray(res.preguntes)) {
@@ -927,7 +943,8 @@ export function retorn(D, R, model, res, ctx) {
     if (tanda && seg.convo && seg.avui && D.nodes[seg.convo.node] && D.nodes[seg.convo.node].millora) {
       const escala = ctx && ctx.temes && seg.temporada && ctx.temes.get(seg.temporada.tema);
       const mi = millora(seg.avui.done, seg.sessions, ctx && ctx.R, escala && escala.prova);
-      if (mi && mi.total === mi.totalAbans) seg.convo.millora = { node: seg.convo.node, abans: mi.abans, ara: mi.ara, total: mi.total };
+      if (mi && mi.total === mi.totalAbans)
+        seg.convo.millora = { node: seg.convo.node, abans: mi.abans, ara: mi.ara, total: mi.total };
     }
     return seg;
   }
@@ -972,7 +989,14 @@ function ajuntaPreguntes(D, m, id, recurs, res, ctx) {
   // offers to do it again calmly (defaults.rapida, as «pocs»), then as «Ara no». Not a level test (pas prova, final).
   const n = D.nodes[id];
   // not multiple-choice questions (`opcions`): four options in view are answered in seconds by design
-  if (n.type === "pla" && !PASSOS_PROVA.has(pasDe(n)) && recurs.returns && !recurs.opcions && res.font !== "alumne" && D.defaults.rapida) {
+  if (
+    n.type === "pla" &&
+    !PASSOS_PROVA.has(pasDe(n)) &&
+    recurs.returns &&
+    !recurs.opcions &&
+    res.font !== "alumne" &&
+    D.defaults.rapida
+  ) {
     if (aLAtzar(preguntes, res.durada)) {
       if (m.avui) m.avui.done[m.avui.done.length - 1].atzar = true;
       if (!repetida(m, id)) {
@@ -1012,7 +1036,8 @@ function efectesDe(hit, n, a, r, res, m) {
     // multiple-choice questions (`opcions`, E4): they confirm a level, never make it mastered nor take it away: all
     // well done "hold", anything else "learn" (temporada.recursRepas: the level stays due, operacions comes next)
     const opcions = a.opcions ? (r.score >= 1 - 1e-9 ? "hold" : "learn") : null;
-    for (const s of a.skills) ev[s] = opcions || (PASSOS_CONFIRMA.has(pasDe(n)) ? repas : r.score >= 0.8 ? "ok" : fluix);
+    for (const s of a.skills)
+      ev[s] = opcions || (PASSOS_CONFIRMA.has(pasDe(n)) ? repas : r.score >= 0.8 ? "ok" : fluix);
     e = { ...(e || {}), ev };
     // the check of a level the test only assumed (audit E2), done badly: the start goes down below it, as «baixa»
     const t = m && m.temporada;

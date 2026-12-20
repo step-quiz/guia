@@ -170,7 +170,12 @@ const RETORNS = [
       preguntes: [
         pregunta(true, 1, { ajuda: false, segons: 52, nivell: 4 }),
         pregunta(true, 2, { ajuda: false, segons: 71, errors: ["PAS_PARENTESI"], nivell: 2 }),
-        pregunta(false, 2, { ajuda: false, segons: 98, errors: ["PAS_PARENTESI", "PAS_TRANSPOSAR", "AILLAR_SIGNE"], nivell: 4 }),
+        pregunta(false, 2, {
+          ajuda: false,
+          segons: 98,
+          errors: ["PAS_PARENTESI", "PAS_TRANSPOSAR", "AILLAR_SIGNE"],
+          nivell: 4,
+        }),
         pregunta(false, 2, { ajuda: false, segons: 120, errors: ["PAS_DENOMINADOR", "DEN_UN_TERME"], nivell: 5 }),
       ],
     },
@@ -246,15 +251,28 @@ const REBUTJATS = [
   ["opcions que no és sí o no", { ...bo, preguntes: [pregunta(true, 1, { opcions: 1 })] }],
   [
     "3 exemples en una pregunta",
-    { ...bo, preguntes: [pregunta(false, 1, { mostres: Array(3).fill({ eq: "x = 2", etiqueta: "PAS_AILLAR", escrit: 1, bo: 2 }) })] },
+    {
+      ...bo,
+      preguntes: [
+        pregunta(false, 1, { mostres: Array(3).fill({ eq: "x = 2", etiqueta: "PAS_AILLAR", escrit: 1, bo: 2 }) }),
+      ],
+    },
   ],
   [
     "un exemple amb un camp de més",
-    { ...bo, preguntes: [pregunta(false, 1, { mostres: [{ eq: "x = 2", etiqueta: "PAS_AILLAR", escrit: 1, bo: 2, nom: "x" }] })] },
+    {
+      ...bo,
+      preguntes: [
+        pregunta(false, 1, { mostres: [{ eq: "x = 2", etiqueta: "PAS_AILLAR", escrit: 1, bo: 2, nom: "x" }] }),
+      ],
+    },
   ],
   [
     "un exemple amb HTML",
-    { ...bo, preguntes: [pregunta(false, 1, { mostres: [{ eq: "<b>x</b> = 2", etiqueta: "PAS_AILLAR", escrit: 1, bo: 2 }] })] },
+    {
+      ...bo,
+      preguntes: [pregunta(false, 1, { mostres: [{ eq: "<b>x</b> = 2", etiqueta: "PAS_AILLAR", escrit: 1, bo: 2 }] })],
+    },
   ],
   ["101 preguntes", { ...bo, preguntes: Array(101).fill(pregunta(true, 1)) }],
 ];
@@ -277,7 +295,16 @@ const PROVES = [
   ["el nivell 3, la segona amb ajuda", [...Array(5).fill(pregunta(true, 1)), pregunta(true, 1, { ajuda: true })]],
   ["el nivell 2, a mitges", Array(3).fill(pregunta(true, 1))],
   // the second chance (David, 2026-12-19): the first not well done has a spare of the same level; the second ends it
-  ["una errada i la de reserva ben feta", [pregunta(true, 1), pregunta(false, 2), ...Array(5).fill(pregunta(true, 1)), pregunta(false, 2), pregunta(false, 2)]],
+  [
+    "una errada i la de reserva ben feta",
+    [
+      pregunta(true, 1),
+      pregunta(false, 2),
+      ...Array(5).fill(pregunta(true, 1)),
+      pregunta(false, 2),
+      pregunta(false, 2),
+    ],
+  ],
   ["dues errades seguides", [pregunta(true, 1), pregunta(false, 2), pregunta(true, 3)]],
   ["tot ben fet amb una reserva", [pregunta(false, 2), ...Array(15).fill(pregunta(true, 1))]],
 ];
@@ -357,7 +384,8 @@ export async function genera() {
       const preguntes = [];
       let errades = 0;
       for (const p of tot) {
-        if (errades > RESERVA_PROVA || preguntes.filter((q) => T.bona(q)).length >= preguntesProva - RESERVA_PROVA) break;
+        if (errades > RESERVA_PROVA || preguntes.filter((q) => T.bona(q)).length >= preguntesProva - RESERVA_PROVA)
+          break;
         preguntes.push(p);
         if (!T.bona(p)) errades++;
       }

@@ -53,9 +53,11 @@ export const T = {
   // the two golden buttons at the foot of the menu (David's decision): each opens its line below them
   premiKanji: "力",
   premiKanjiNom: "Què vol dir 力?",
-  premiKanjiText: "力 (chikara) és un caràcter japonès que vol dir «força». 努力 (doryoku) vol dir «esforç»: la força que dediques cada dia per superar-te.",
+  premiKanjiText:
+    "力 (chikara) és un caràcter japonès que vol dir «força». 努力 (doryoku) vol dir «esforç»: la força que dediques cada dia per superar-te.",
   premiMaryam: "Maryam",
-  premiMaryamText: "Aquest lloc web està dedicat a la memòria de Maryam Mirzakhani (1977–2017), una matemàtica brillant que va guanyar la Medalla Fields.",
+  premiMaryamText:
+    "Aquest lloc web està dedicat a la memòria de Maryam Mirzakhani (1977–2017), una matemàtica brillant que va guanyar la Medalla Fields.",
   // The optional «MS-DOS 1988» look (docs/estil-dos.md; all to David's sentence review). premiKanjiTextDos is the
   // kanji's sentence without 努 (the DOS font draws 力 only): the modern look keeps premiKanjiText as it was.
   estilNom: "Estil",

@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=117";
-import { desplaca } from "../engine/dies.js?v=117";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=117";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=117";
-import { entre } from "../engine/dies.js?v=117";
-import { mateixAlumne } from "../engine/model.js?v=117";
+import { minutsSessio } from "../engine/temps.js?v=118";
+import { desplaca } from "../engine/dies.js?v=118";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=118";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=118";
+import { entre } from "../engine/dies.js?v=118";
+import { mateixAlumne } from "../engine/model.js?v=118";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -258,7 +258,15 @@ function opcionsDe(sessions, R, errors, prova) {
         continue;
       }
       const r = R && R.get && R.get(d.resource);
-      const tanda = Array.isArray(d.preguntes) && d.preguntes.length && r && r.returns && !r.repas && r.app === "operacions" && !d.atzar && d.resource !== prova;
+      const tanda =
+        Array.isArray(d.preguntes) &&
+        d.preguntes.length &&
+        r &&
+        r.returns &&
+        !r.repas &&
+        r.app === "operacions" &&
+        !d.atzar &&
+        d.resource !== prova;
       if (!tanda) continue;
       if (abans === null) abans = vistes;
       (abans ? despres : sense).push(...d.preguntes);
@@ -666,7 +674,10 @@ export function deixemDosDies(sessions, R, temes, passos, errors) {
   }
   const ordre = [...dies.keys()].sort();
   if (ordre.length < 2) return null;
-  const fluixos = (dia) => [...dies.get(dia).entries()].filter(([, sets]) => sets.every((ps) => ps.filter((p) => p.bona).length / ps.length < 0.8 - 1e-9));
+  const fluixos = (dia) =>
+    [...dies.get(dia).entries()].filter(([, sets]) =>
+      sets.every((ps) => ps.filter((p) => p.bona).length / ps.length < 0.8 - 1e-9)
+    );
   const [abans, darrer] = ordre.slice(-2);
   const ara = fluixos(darrer);
   const ahir = new Set(fluixos(abans).map(([r]) => r));
@@ -682,7 +693,11 @@ export function deixemDosDies(sessions, R, temes, passos, errors) {
   const codis = {};
   for (const p of preguntes) for (const c of p.codis || []) if (errors && errors[c]) codis[c] = (codis[c] || 0) + 1;
   const codi = Object.entries(codis).sort((a, b) => b[1] - a[1])[0];
-  const error = top ? nomErrada(V, top[0]) : codi ? `s'equivoca en ${errors[codi[0]].alumne || errors[codi[0]].nom}` : null;
+  const error = top
+    ? nomErrada(V, top[0])
+    : codi
+      ? `s'equivoca en ${errors[codi[0]].alumne || errors[codi[0]].nom}`
+      : null;
   const mostres = preguntes.flatMap((p) => p.mostres || []);
   const m = mostres[mostres.length - 1];
   const r = R && R.get(recurs);
@@ -868,7 +883,9 @@ export function perADilluns(files) {
       };
     } else if (i.deixem) {
       const d = i.deixem;
-      const mostra = d.mostra ? ` Una resposta seva: a ${d.mostra.eq} va escriure x = ${d.mostra.escrit} (és x = ${d.mostra.bo}).` : "";
+      const mostra = d.mostra
+        ? ` Una resposta seva: a ${d.mostra.eq} va escriure x = ${d.mostra.escrit} (és x = ${d.mostra.bo}).`
+        : "";
       m = {
         tipus: "encallat",
         motiu:

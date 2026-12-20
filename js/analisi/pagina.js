@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=117";
-import { descodificaRic } from "../io/codiric.js?v=117";
-import { nouModel } from "../engine/model.js?v=117";
+import { diaDe } from "../io/rellotge.js?v=118";
+import { descodificaRic } from "../io/codiric.js?v=118";
+import { nouModel } from "../engine/model.js?v=118";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -21,8 +21,8 @@ import {
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=117";
-import { esc } from "../voice/narrator.js?v=117";
+} from "./informe.js?v=118";
+import { esc } from "../voice/narrator.js?v=118";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -305,7 +305,9 @@ function opcions(i) {
   return (
     `<div class="bloc ample"><h3>Preguntes d'opcions</h3>` +
     `<p><b>${num(o.preguntes)}</b> preguntes · encertades ${num(o.encert, "%")} · ${num(o.escalfaments)} escalfaments · ${num(o.repassos)} repassos</p>` +
-    (o.errors.length ? `<p>Errors de l'opció triada: ${o.errors.map((e) => `${esc(e.nom)} <b>${num(e.n)}</b>`).join(" · ")}</p>` : "") +
+    (o.errors.length
+      ? `<p>Errors de l'opció triada: ${o.errors.map((e) => `${esc(e.nom)} <b>${num(e.n)}</b>`).join(" · ")}</p>`
+      : "") +
     `<p>Tandes d'operacions del dia, després de preguntes d'opcions: ${tanda(t.despres)} · sense: ${tanda(t.sense)}</p>` +
     `<p class="mut">Un sol intent entre quatre opcions: a l'atzar se n'encerta una de cada quatre. No compten a les altres xifres de l'informe.</p></div>`
   );

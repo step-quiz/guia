@@ -23,14 +23,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=117";
-import { exits } from "./engine/exits.js?v=117";
-import { cursEscolarDe } from "./engine/dies.js?v=117";
-import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=117";
-import { adreca } from "./io/launch.js?v=117";
-import { diaDe } from "./io/rellotge.js?v=117";
-import { T } from "./voice/templates.ca.js?v=117";
-import { posaVars } from "./voice/narrator.js?v=117";
+import * as C from "./engine/conversation.js?v=118";
+import { exits } from "./engine/exits.js?v=118";
+import { cursEscolarDe } from "./engine/dies.js?v=118";
+import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=118";
+import { adreca } from "./io/launch.js?v=118";
+import { diaDe } from "./io/rellotge.js?v=118";
+import { T } from "./voice/templates.ca.js?v=118";
+import { posaVars } from "./voice/narrator.js?v=118";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -180,9 +180,13 @@ export function vista(model, e) {
       const compte =
         t && t.capitols && it.node === "fi"
           ? "\n" +
-            posaVars(T[model.vocab === "simple" ? "compteSimple" : "compteSerie"], { n: t.fets.length, de: t.capitols }) +
+            posaVars(T[model.vocab === "simple" ? "compteSimple" : "compteSerie"], {
+              n: t.fets.length,
+              de: t.capitols,
+            }) +
             (cap && cap.allargada
-              ? "\n" + posaVars(T[model.vocab === "simple" ? "allargadaSimple" : "allargadaSerie"], { mes: cap.allargada })
+              ? "\n" +
+                posaVars(T[model.vocab === "simple" ? "allargadaSimple" : "allargadaSerie"], { mes: cap.allargada })
               : "")
           : "";
       const ara =
@@ -219,9 +223,16 @@ export function vista(model, e) {
         encallat: encalla ? docent : null,
         // the end of an episode (review UX/UI v81, E5): the topic, the episode just done and the season's episodes,
         // in the look of the student's world
-        episodi: compte && escala
-          ? { tema: escala.titol, n: t.fets.length, de: t.capitols, simple: model.vocab === "simple", estetica: e.estetica }
-          : null,
+        episodi:
+          compte && escala
+            ? {
+                tema: escala.titol,
+                n: t.fets.length,
+                de: t.capitols,
+                simple: model.vocab === "simple",
+                estetica: e.estetica,
+              }
+            : null,
       };
     }
     return benvinguda(model, e);

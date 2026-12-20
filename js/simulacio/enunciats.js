@@ -41,7 +41,10 @@ import {
   genRepte2 as potRepte2,
   genRepte3 as potRepte3,
 } from "../../vendor/operacions/js/potencies/math-engine.js";
-import { generaRepte4 as potRepte4, generaRepte5 as potRepte5 } from "../../vendor/operacions/js/potencies/reptes-nous.js";
+import {
+  generaRepte4 as potRepte4,
+  generaRepte5 as potRepte5,
+} from "../../vendor/operacions/js/potencies/reptes-nous.js";
 import { PROBLEMS as PROBLEMES_TR, problemaDeNivell } from "../../vendor/operacions/js/triangle-rectangle/problemes.js";
 
 /** step-quiz.net's generators use Math.random: `U` is lent to them while `fer` runs (the same seed, the same text). */
@@ -144,7 +147,10 @@ function textPotencia(p) {
 const POTENCIES = { 1: potRepte1, 2: potRepte2, 3: potRepte3, 4: potRepte4, 5: potRepte5 };
 /** A triangle of triangle-rectangle.html as plain text (a the hypotenuse, b and c the legs). */
 function textTriangle(p) {
-  const dades = ["a", "b", "c"].filter((k) => p.given[k] !== undefined).map((k) => `${k} = ${p.given[k]}`).join(", ");
+  const dades = ["a", "b", "c"]
+    .filter((k) => p.given[k] !== undefined)
+    .map((k) => `${k} = ${p.given[k]}`)
+    .join(", ");
   return `${dades}; ${p.find} = ?`;
 }
 
@@ -220,7 +226,11 @@ export function enunciat(r, i, n, estat, U) {
         // as the page does with guia=: the level test's sign of each step, a set's ?signe= (increases or decreases
         // only) and only the final amount (review «Coherència», T1: the simulator showed decreases in the increases' sets)
         if (prova) {
-          const q = generaPreguntaPE(ProvaPE.tipusDe(i), ProvaPE.NIVELL, { signe: ProvaPE.signeDe(i), dosCamins: true, resultatPrimer: true });
+          const q = generaPreguntaPE(ProvaPE.tipusDe(i), ProvaPE.NIVELL, {
+            signe: ProvaPE.signeDe(i),
+            dosCamins: true,
+            resultatPrimer: true,
+          });
           return { text: q.enunciat, mates: false, nivell: ProvaPE.pasDe(i) };
         }
         const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
@@ -276,8 +286,15 @@ export function enunciat(r, i, n, estat, U) {
         const e = prova && escalaProva(r);
         const nivell = e ? Prova.nivellDe(e, i) : Number(param(r, "nivell")) || 0;
         if (!estat.triangles) estat.triangles = new Set();
-        const p = nivell ? problemaDeNivell(nivell, estat.triangles) : PROBLEMES_TR[Math.floor(Math.random() * PROBLEMES_TR.length)];
-        return { text: textTriangle(p), mates: true, solucio: `${p.find} = ${p.answer}`, ...(e ? { nivell: Prova.passDe(e, i) } : {}) };
+        const p = nivell
+          ? problemaDeNivell(nivell, estat.triangles)
+          : PROBLEMES_TR[Math.floor(Math.random() * PROBLEMES_TR.length)];
+        return {
+          text: textTriangle(p),
+          mates: true,
+          solucio: `${p.find} = ${p.answer}`,
+          ...(e ? { nivell: Prova.passDe(e, i) } : {}),
+        };
       }
       default:
         return null; // repas, calc: no statement here

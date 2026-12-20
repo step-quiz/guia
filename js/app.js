@@ -15,20 +15,20 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=117";
-import * as C from "./engine/conversation.js?v=117";
-import { creaStore } from "./io/store.js?v=117";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=117";
-import { token } from "./io/launch.js?v=117";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=117";
-import * as P from "./pestanyes.js?v=117";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=117";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=117";
-import { vistaHTML } from "./ui/screen.js?v=117";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=117";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=117";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=117";
-import * as dos from "./ui/dosPantalla.js?v=117";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=118";
+import * as C from "./engine/conversation.js?v=118";
+import { creaStore } from "./io/store.js?v=118";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=118";
+import { token } from "./io/launch.js?v=118";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=118";
+import * as P from "./pestanyes.js?v=118";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=118";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=118";
+import { vistaHTML } from "./ui/screen.js?v=118";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=118";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=118";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=118";
+import * as dos from "./ui/dosPantalla.js?v=118";
 import {
   LS,
   VOCABS,
@@ -47,17 +47,25 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=117";
-import { pintaProgres } from "./ui/progres.js?v=117";
-import { imant, vigila } from "./ui/imant.js?v=117";
-import { BOMBOLLES_MAX, ENTRA_BOMBOLLA, MOU as MOU_SISTEMA, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=117";
-import { acusament } from "./voice/acusament.js?v=117";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=117";
-import { festa } from "./ui/festa.js?v=117";
-import { gest, marcaAvatar } from "./ui/gest.js?v=117";
-import { T } from "./voice/templates.ca.js?v=117";
-import { omple } from "./voice/narrator.js?v=117";
-import { BETA, VERSIO } from "./versio.js?v=117";
+} from "./ui/menu.js?v=118";
+import { pintaProgres } from "./ui/progres.js?v=118";
+import { imant, vigila } from "./ui/imant.js?v=118";
+import {
+  BOMBOLLES_MAX,
+  ENTRA_BOMBOLLA,
+  MOU as MOU_SISTEMA,
+  SURT_ALTRES,
+  SURT_SOLA,
+  SURT_TRIADA,
+  entraOpcions,
+} from "./ui/coreografia.js?v=118";
+import { acusament } from "./voice/acusament.js?v=118";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=118";
+import { festa } from "./ui/festa.js?v=118";
+import { gest, marcaAvatar } from "./ui/gest.js?v=118";
+import { T } from "./voice/templates.ca.js?v=118";
+import { omple } from "./voice/narrator.js?v=118";
+import { BETA, VERSIO } from "./versio.js?v=118";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -429,7 +437,11 @@ function pinta(v, { focus = true } = {}) {
   pilotSimple();
   // the end screen after «Necessito uns altres reptes»: the same screen plus one bubble, so only that bubble enters
   const nomesBombolla =
-    !!vista && vista.tipus === "final" && v.tipus === "final" && vista.repte === "pot" && (v.repte === "fet" || v.repte === "no");
+    !!vista &&
+    vista.tipus === "final" &&
+    v.tipus === "final" &&
+    vista.repte === "pot" &&
+    (v.repte === "fet" || v.repte === "no");
   vista = v;
   const mou = MOU();
   if (mou) arrel.setAttribute("data-anim", "entra");
@@ -568,7 +580,8 @@ const ACCIONS = {
   obre: (i, e, el) => {
     if (obrint) return "deixa";
     const href = el && el.getAttribute("href");
-    const novaPestanya = !el || el.target === "_blank" || (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1));
+    const novaPestanya =
+      !el || el.target === "_blank" || (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1));
     const t = tk;
     const nota = (dibuixa = true) =>
       pas(
@@ -877,7 +890,8 @@ ACCIONS.estilPantalla = (i) => {
   pintaEstil();
   if (vista) pinta(vista, { focus: false });
   progres();
-  const f = nou === "dos" ? dos.focusEstil : () => document.querySelector("#estil-pantalla [aria-pressed=true]")?.focus();
+  const f =
+    nou === "dos" ? dos.focusEstil : () => document.querySelector("#estil-pantalla [aria-pressed=true]")?.focus();
   f();
 };
 

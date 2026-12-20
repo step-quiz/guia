@@ -82,8 +82,12 @@ for (const t of temes.values())
       if (id && !NIVELL_DE.has(id)) NIVELL_DE.set(id, { t, n: l.n });
 // a level's prerequisite (and the topic's other detours: centesimes, errorsOpcions) practises what comes before it
 for (const t of temes.values()) {
-  for (const l of t.nivells || []) if (l.prerequisit && !NIVELL_DE.has(l.prerequisit)) NIVELL_DE.set(l.prerequisit, { t, n: Math.max(1, l.n - 1) });
-  const altres = [t.centesimes && t.centesimes.recurs, ...Object.values((t.errorsOpcions && t.errorsOpcions.prerequisits) || {})];
+  for (const l of t.nivells || [])
+    if (l.prerequisit && !NIVELL_DE.has(l.prerequisit)) NIVELL_DE.set(l.prerequisit, { t, n: Math.max(1, l.n - 1) });
+  const altres = [
+    t.centesimes && t.centesimes.recurs,
+    ...Object.values((t.errorsOpcions && t.errorsOpcions.prerequisits) || {}),
+  ];
   for (const id of altres) if (id && !NIVELL_DE.has(id)) NIVELL_DE.set(id, { t, n: 1 });
 }
 const familiaDe = (t, n) => `L${Math.min(6, Math.max(1, Math.round(posicio(t, n))))}`;
@@ -94,7 +98,10 @@ function familia(resource) {
   const x = NIVELL_DE.get(resource);
   if (x && x.n >= 1) return familiaDe(x.t, x.n);
   const c = CONSOLIDA_DE.get(resource);
-  if (c) return [c.consolida.desDe - 2, c.consolida.desDe - 1, c.consolida.desDe].filter((n) => n >= 1).map((n) => familiaDe(c, n));
+  if (c)
+    return [c.consolida.desDe - 2, c.consolida.desDe - 1, c.consolida.desDe]
+      .filter((n) => n >= 1)
+      .map((n) => familiaDe(c, n));
   return null;
 }
 const exemple = (resource) => {
@@ -234,7 +241,7 @@ function fesActivitat(al, resource, atzar) {
     const per = (t.provaEscala && t.provaEscala.perPas) || T.PER_NIVELL_PROVA;
     const llista = passos.flatMap((n, i) => Array(Array.isArray(per) ? per[i] : per).fill(n));
     let errades = 0;
-    for (let pos = 0; pos < llista.length; ) {
+    for (let pos = 0; pos < llista.length;) {
       const nivell = llista[pos];
       const k = t === EQ ? `L${nivell}` : familiaDe(t, nivell);
       const pb0 = al.pb(k);

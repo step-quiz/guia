@@ -18,7 +18,7 @@
  * The page around accepts these messages only from its own origin and only from the window of its own layer
  * (js/pestanyes.js retornDeMarc): a result still counts only for the activity awaited, by its token (js/io/retorn.js).
  */
-import { GUIA } from "../webs.js?v=117";
+import { GUIA } from "../webs.js?v=118";
 
 export function enMarc(win) {
   try {
@@ -52,7 +52,7 @@ export function reenvia(win) {
   const mateix = mateixOrigen(win);
   if (m.tipus === "guia-tanca" && !mateix) return false;
   // to the page around's own origin when it is known (a mismatched targetOrigin still logs an error in the console)
-  const pare = mateix ? win.location.origin : ((win.location.ancestorOrigins || [])[0] || null);
+  const pare = mateix ? win.location.origin : (win.location.ancestorOrigins || [])[0] || null;
   const totes = destinacions(win.location.origin);
   for (const o of pare && totes.includes(pare) ? [pare] : totes) {
     try {

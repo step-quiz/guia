@@ -15,8 +15,8 @@
  * is kept); «nou» (a schema newer than this page, e.g. after a
  * deploy is rolled back) is not written over at all: `desa` refuses until the page knows that schema.
  */
-import { SCHEMA, nouModel } from "../engine/model.js?v=117";
-import { escurca } from "./codiric.js?v=117";
+import { SCHEMA, nouModel } from "../engine/model.js?v=118";
+import { escurca } from "./codiric.js?v=118";
 
 export const CLAU = "guia:v1";
 export const COPIA = CLAU + ":bak";
@@ -66,7 +66,11 @@ const MIGRACIONS = {
 function renomena(m) {
   const sistemes = m.temporada && m.temporada.tema === "sistemes";
   const nou = (id) =>
-    id === "repas.full5.problemes" ? (sistemes ? "repas.full5.problemes.sistemes" : "repas.full5.problemes.equacions") : id;
+    id === "repas.full5.problemes"
+      ? sistemes
+        ? "repas.full5.problemes.sistemes"
+        : "repas.full5.problemes.equacions"
+      : id;
   for (const k of ["pla", "plaActivitat"]) {
     const a = m.convo && m.convo[k];
     if (a && typeof a === "object" && a.resource) a.resource = nou(a.resource);

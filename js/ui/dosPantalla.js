@@ -6,7 +6,7 @@
  *
  * Only while html[data-estil="dos"]; `atura()` removes everything it made, so the modern look is as it was.
  */
-import { barraHTML, dosHTML, liniaHTML, mesuraGrid, obrintHTML, peuHTML, premiHTML } from "./dos.js?v=117";
+import { barraHTML, dosHTML, liniaHTML, mesuraGrid, obrintHTML, peuHTML, premiHTML } from "./dos.js?v=118";
 
 const arrel = document.documentElement;
 let ganxos = { potCanviar: () => false, redibuixa: () => {}, vista: () => null };
@@ -67,8 +67,12 @@ export function html(v) {
 }
 
 /** The answer chosen (js/app.js `clic`): its words, and Maryam's last bubble, for «Tu: …» and the modern look's history. */
-export const anterior = (el) => ({ text: escapa(el.dataset.ult || ""), resposta: el.dataset.text || el.textContent.trim() });
-const escapa = (s) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+export const anterior = (el) => ({
+  text: escapa(el.dataset.ult || ""),
+  resposta: el.dataset.text || el.textContent.trim(),
+});
+const escapa = (s) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 /** A button's label after a change (the copied code): keeps the `< … >` look. */
 export const etiquetaBoto = (t) => `< ${t} >`;
@@ -158,7 +162,7 @@ function mouCursor(e) {
   const torn = document.getElementById("torn");
   const r = torn.getBoundingClientRect();
   const cw = r.width / grid.cols;
-  const ch = (16 * grid.s);
+  const ch = 16 * grid.s;
   const c = Math.floor((e.clientX - r.left) / cw);
   const f = Math.floor((e.clientY + window.scrollY) / ch);
   if (c < 0 || c >= grid.cols) return void (cursor.hidden = true);
@@ -188,7 +192,8 @@ function clicContinuacio(e) {
 // a click outside the bar closes the drop-down; one on an item closes it after the action has run
 function clicMenu(e) {
   if (obert === null) return;
-  if (e.target.closest && e.target.closest(".dos-baixa [data-acc]")) return void setTimeout(() => tancaMenu({ focus: false }), 0);
+  if (e.target.closest && e.target.closest(".dos-baixa [data-acc]"))
+    return void setTimeout(() => tancaMenu({ focus: false }), 0);
   if (!(e.target.closest && e.target.closest("#dos-barra"))) tancaMenu({ focus: false });
 }
 function tecla(e) {
@@ -249,7 +254,15 @@ export function atura() {
   if (!engegat) return;
   engegat = false;
   tancaPremi();
-  for (const e of [barra, linia, peu, cursor, document.getElementById("dos-premi"), document.getElementById("dos-obrint")]) e && e.remove();
+  for (const e of [
+    barra,
+    linia,
+    peu,
+    cursor,
+    document.getElementById("dos-premi"),
+    document.getElementById("dos-obrint"),
+  ])
+    e && e.remove();
   barra = linia = peu = cursor = null;
   obert = null;
   document.removeEventListener("pointermove", mouCursor);
