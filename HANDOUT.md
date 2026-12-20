@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 113 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 114 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 114 (2026-12-20):** step S3 of `OBSERVACIONS-v105.md` (`OBSERVACIONS.md`): «Copia el codi» on every end screen, in the row of the completion card (`.fi-fila`; CHANGELOG v114; reverses review decision C7). Next: S4 (end-screen layout in the viewport), then P2 of `PLAN.md`.
 - **Version 113 (2026-12-20):** optional «MS-DOS 1988» look (see the section at the end); verified by `tests/dos.js` and `tests/navegador/estil-dos.py`. Open: `MS-DOS.md` §2.1, §2.5, §2.6.
 - **Version 112 (2026-12-20):** task A2 of `OPTIMIZATION.md`, family 2 (`siJaSap` → rule `jaSap`); no behaviour change.
 - **Version 111 (2026-12-20):** task A2 of `OPTIMIZATION.md`, family 1 (`cal`/`sino` → `regles`); no behaviour change.

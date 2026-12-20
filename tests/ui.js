@@ -119,6 +119,24 @@ module.exports = (async () => {
     assert.ok(!final.includes("tancaPestanya") && !final.includes('id="tancat"'), "el final no té el botó de tancar la pestanya");
   });
 
+  // «Copia el codi» on every end screen (version 114): one button, in the row of the completion card; the reminder
+  // note only when Maryam gives it, and then still one button
+  check("final: «Copia el codi» sempre, un sol botó, a la fila de la targeta", () => {
+    const ep = { n: 1, de: 6, tema: "Potències", simple: true };
+    const variants = [{}, { episodi: ep }, { episodi: ep, recorda: { docent: "el teu professor" } }, { recorda: { docent: "el teu professor" } }, { episodi: ep, repte: "pot" }, { episodi: ep, repte: "fet" }, { episodi: ep, encallat: "el teu professor" }];
+    for (const extra of variants) {
+      const h = vistaHTML({ tipus: "final", text: "Gràcies!", ...extra });
+      const clau = JSON.stringify(Object.keys(extra));
+      assert.strictEqual((h.match(/id="copia"/g) || []).length, 1, `un sol #copia ${clau}`);
+      assert.strictEqual((h.match(/data-acc="copia"/g) || []).length, 1, `un sol data-acc=copia ${clau}`);
+      const fila = h.match(/<div class="fi-fila">[\s\S]*?<\/section><\/div><\/div>/);
+      assert.ok(fila && fila[0].includes('id="copia"'), `el botó és dins de .fi-fila ${clau}`);
+      assert.strictEqual(fila[0].includes("avis-codi"), !!extra.recorda, `la nota només amb el recordatori ${clau}`);
+      assert.strictEqual(fila[0].includes('class="fi-ep'), !!extra.episodi, `la targeta només amb episodi ${clau}`);
+      assert.ok(h.indexOf('class="fi-fila"') < h.indexOf('<div class="opcions final">'), `la fila va abans de les respostes ${clau}`);
+    }
+  });
+
   check("plantilles", () => {
     const fonts = ["js/ui/screen.js", "js/app.js", "js/vistes.js", "js/ui/menu.js", "js/ui/progres.js", "js/voice/acusament.js"].map((f) => read(f)).join("\n");
     const usades = new Set([...fonts.matchAll(/tx\("(\w+)"\s*[,)]/g), ...fonts.matchAll(/\bT\.(\w+)/g)].map((m) => m[1]));

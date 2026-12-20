@@ -12,9 +12,9 @@
  * spacers are aria-hidden; a clickable that wraps onto several rows has its first row as the real element and the
  * others as aria-hidden continuations (data-g) that the shell (js/ui/dosPantalla.js) links to it.
  */
-import { esc, html, posaVars } from "../voice/narrator.js?v=113";
-import { T } from "../voice/templates.ca.js?v=113";
-import { BETA, VERSIO } from "../versio.js?v=113";
+import { esc, html, posaVars } from "../voice/narrator.js?v=114";
+import { T } from "../voice/templates.ca.js?v=114";
+import { BETA, VERSIO } from "../versio.js?v=114";
 
 /** 力 is two cells: the two halves of the bitmap, in the font's private-use glyphs (vendor/fonts/dos-vga.woff2). */
 export const KANJI = "\uE000\uE001";
@@ -434,12 +434,13 @@ export function dibuixa(v, { cols = MAX_COLS, rows = 25 } = {}) {
       c.radio(T.veureExits, accio("exits", T.veureExits, { text: clean(T.veureExits) }));
       c.radio(T.unaMicaMes, accio("unaMes", T.unaMicaMes, { text: clean(T.unaMicaMes) }));
       c.blank();
+      // «Copia el codi» on every end screen (as in screen.js); the reminder only when Maryam gives it
       if (v.recorda) {
         c.par(tp("recordaCodi", { docent: v.recorda.docent }));
         c.blank();
-        codiCol(c, true);
-        extra = codiExtra();
       }
+      codiCol(c, true);
+      extra = codiExtra();
       if (v.encallat) {
         c.par(tp("encallat", { docent: v.encallat }));
         c.blank();

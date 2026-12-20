@@ -15,20 +15,20 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=113";
-import * as C from "./engine/conversation.js?v=113";
-import { creaStore } from "./io/store.js?v=113";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=113";
-import { token } from "./io/launch.js?v=113";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=113";
-import * as P from "./pestanyes.js?v=113";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=113";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=113";
-import { vistaHTML } from "./ui/screen.js?v=113";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=113";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=113";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=113";
-import * as dos from "./ui/dosPantalla.js?v=113";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=114";
+import * as C from "./engine/conversation.js?v=114";
+import { creaStore } from "./io/store.js?v=114";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=114";
+import { token } from "./io/launch.js?v=114";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=114";
+import * as P from "./pestanyes.js?v=114";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=114";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=114";
+import { vistaHTML } from "./ui/screen.js?v=114";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=114";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=114";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=114";
+import * as dos from "./ui/dosPantalla.js?v=114";
 import {
   LS,
   VOCABS,
@@ -47,17 +47,17 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=113";
-import { pintaProgres } from "./ui/progres.js?v=113";
-import { imant, vigila } from "./ui/imant.js?v=113";
-import { BOMBOLLES_MAX, ENTRA_BOMBOLLA, MOU as MOU_SISTEMA, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=113";
-import { acusament } from "./voice/acusament.js?v=113";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=113";
-import { festa } from "./ui/festa.js?v=113";
-import { gest, marcaAvatar } from "./ui/gest.js?v=113";
-import { T } from "./voice/templates.ca.js?v=113";
-import { omple } from "./voice/narrator.js?v=113";
-import { BETA, VERSIO } from "./versio.js?v=113";
+} from "./ui/menu.js?v=114";
+import { pintaProgres } from "./ui/progres.js?v=114";
+import { imant, vigila } from "./ui/imant.js?v=114";
+import { BOMBOLLES_MAX, ENTRA_BOMBOLLA, MOU as MOU_SISTEMA, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=114";
+import { acusament } from "./voice/acusament.js?v=114";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=114";
+import { festa } from "./ui/festa.js?v=114";
+import { gest, marcaAvatar } from "./ui/gest.js?v=114";
+import { T } from "./voice/templates.ca.js?v=114";
+import { omple } from "./voice/narrator.js?v=114";
+import { BETA, VERSIO } from "./versio.js?v=114";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -404,7 +404,7 @@ function vistaDe() {
 
 // The rich code (js/io/codiric.js) is made after the view is drawn; «Copia el codi» waits for it.
 function ompleCodi(v) {
-  if (!document.getElementById("copia")) return; // the end of a session shows it only with the reminder
+  if (!document.getElementById("copia")) return; // every end screen and the code view have the button; the guard is for the rest
   codificaRic(model).then(
     (c) => {
       if (vista !== v) return; // the student has already moved on

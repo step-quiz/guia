@@ -13,7 +13,8 @@ Source: David's `observacions.txt` (5 changes; change 5 has 10 numbered screensh
 | ---- | ----- | ------------ |
 | S1 — remove «Vull tancar aquesta pestanya» | **done** (2026-12-20) | 109 |
 | S2 — the «reptes» acknowledgement as a Maryam bubble | **done** (2026-12-20) | 110 |
-| S3 … S11 | pending | — |
+| S3 — «Copia el codi» on every end screen | **done** (2026-12-20) | 114 |
+| S4 … S11 | pending | — |
 
 Notes from S1: the repo was at version 108 when S1 started (106–108 only split `temporada.js`, no behaviour change; the
 diagnoses below still hold). Line numbers quoted below are those of version 105: re-check them with `grep` before editing.
@@ -210,7 +211,12 @@ document what happens). Text unchanged (it is in `templates.ca.js:153-154`; any 
 **Acceptance:** Playwright: after clicking the dashed button, `.maryam` bubble with the text is the next sibling
 block after `.fi-ep`; the dashed button is gone; no `<p class="nota">` carries it.
 
-### S3 — «Copia el codi» always on the end screen (change 4) · guia
+### S3 — «Copia el codi» always on the end screen (change 4) · guia — **DONE in version 114**
+
+Done as specified; D1 (David): the label stays «Copia el codi». The end view is `.fi-fila` (card + `.fi-copia`); the card now
+shrinks to share the row (260–390 px), so the S4 height budget starts from this layout. `tests/ui.js` («Copia el codi»
+sempre) and `tests/navegador/escenaris.py` carry the checks; the `.fi-ep + .repte-resp` selector of S2's browser check
+became `.fi-fila + .repte-resp`.
 
 Render `codi(true)` on every end screen, **in the same row as the completion card** (CSS: a flex row, `flex-wrap`, the
 card keeps `max-width: 390px`; below it on narrow screens). Always call `ompleCodi` for `final` (the early return at

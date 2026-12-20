@@ -12,12 +12,11 @@ the *how* and the per-step status:
 | (backlog) | `TODO.md` §D, `HANDOUT.md` §1 | recu / cb / calc, review blocks, pilot |
 
 Read order for a cold start: `HANDOUT.md` → `CLAUDE.md` → **this file** → the tracker of the step you are on.
-The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P2 (2026-12-20)** (§0 handoff added; I1/P0.5 done).
+The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P3 (2026-12-20)** (P0.1 confirmed; I3/S3 done in version 114).
 
 ## 0. Immediate work — cold-start handoff (2026-12-20; update or delete each item as it is done)
 
-**State:** `main` = page version 113 (+ the docs ZIPs `GUIA-PLAN` and `GUIA-P0`, no bump). Full tier 31/31, lint 0 errors / 75
-warnings, `tests/navegador/estil-dos.py` 29/29 (measured 2026-12-20). Nothing is half-built: no branch, no pending code.
+**State:** `main` = page version 114 (S3 on top of 113; 113 verified deployed by David). Nothing is half-built: no branch, no pending code.
 
 **Setup (do it first, ~2 min).** `git clone https://github.com/step-quiz/guia` (the github.com *page* fetched by a web tool may be
 a stale cache; read files from `raw.githubusercontent.com/step-quiz/guia/main/<file>`). `git fetch` and compare `js/versio.js`
@@ -27,7 +26,7 @@ foreground), `npx --yes eslint@9 . --quiet`. Browser scenarios: `python3 tests/n
 stop at `[data-acc=anat]` (known, David runs them). Sandbox traps: a command over 300 s is killed with no output; background
 processes die when the command returns; **never `pkill -f servidor.py`** (it matches and kills your own shell).
 
-**Order (David's decision):** 1) ~~P0.5~~ (done) · 2) P1 (S3, then S4) · then P2…P6 of §3. One ZIP per step, shown to David first.
+**Order (David's decision):** 1) ~~P0.5~~ (done) · 2) P1: ~~S3~~ (done, v114), then S4 · then P2…P6 of §3. One ZIP per step, shown to David first.
 
 ### I1 — P0.5: DONE (2026-12-20) — David answered all 12 points «keep as it is»; no code change (`MS-DOS.md` §2.6). Text below kept as history.
 Create ONE review artifact (user preferences: ≥ 5 points → artifact with ids, decision buttons, comment field, autosave,
@@ -41,22 +40,11 @@ the new texts in `js/voice/templates.ca.js`: `estilNom`, `estil_modern`, `estil_
 力 dialog's full-screen black backdrop (menu bar hidden while open): accept or change. Applying answers = a ZIP with a
 bump (served files) + CHANGELOG `## Version N` + `docs/estil-dos.md` decision record + `MS-DOS.md`.
 
-### I2 — P0.1 (David, by hand; ask him if not confirmed)
-guia.step-quiz.net shows «Versió 113»; ☰ → Estil → «MS-DOS 1988» persists after reload; the last `unzip-upload.yml` run kept
-the commit. If a ZIP was rejected, read the log of the step «Executa les proves» before anything else.
+### I2 — P0.1: DONE (David confirmed 2026-12-20): version 113 deployed, «MS-DOS 1988» persists, the upload workflow kept the commit.
 
-### I3 — P1/S3: «Copia el codi» on every end screen (guia only; behaviour change; V; golden unchanged)
-Spec: `OBSERVACIONS.md` §2 S3 and §1 Change 4 (it **reverses review decision C7**; say so in CHANGELOG, ARCHITECTURE §12 and
-the comment above `codi()`). Files: `js/ui/screen.js` `case "final"` (`codi(true)` today rendered only when `v.recorda`),
-`js/app.js` (`ompleCodi` early return, ~L399), `css/guia.css` (flex row with `.fi-ep`, `flex-wrap`, card `max-width: 390px`),
-`js/ui/dos.js` (the DOS view must keep action parity: `tests/dos.js` checks it), `js/simulacio/aran.js:403` presses `{ acc: "copia" }`
-(keep it working). One `#copia` only; when `v.recorda` keep the note `T.recordaCodi` but no second button; keep `T.copia`/`T.copiat`,
-`guia:copiat`, the textarea fallback, the hover rule (thick black border + light-grey background). **Ask first (dialog):** D1 —
-keep the label «Copia el codi» (recommended) or reword (then sentence review before writing). Prove: `node scripts/bump.mjs`,
-`npm run test:full`, `npm run lint`, `npm run golden` unchanged, `tests/ui.js` (new inline-script hashes go in `_headers`),
-a check that `descodificaRic` accepts the copied `TM2.` code (`tests/io.js` round trip), browser walk at 360 px. Docs:
-README/ARCHITECTURE §12, CHANGELOG `## Version 114`, `OBSERVACIONS.md` status table (S3 done), `PLAN.md` §4, `HANDOUT.md` §0.
-Update the DOS renderer too if the end view changes.
+### I3 — P1/S3: DONE in version 114 (2026-12-20)
+«Copia el codi» on every end screen, one `#copia` in the row of the completion card (`.fi-fila`); D1: label kept. Details: `CHANGELOG.md`
+Version 114, `OBSERVACIONS.md` S3, `ARCHITECTURE.md` §12. Note for S4: the card now shares the row with the button (260–390 px).
 
 ### I4 — P1/S4: end-screen layout in the viewport (after S3 is on `main`)
 Spec: `OBSERVACIONS.md` §2 S4. Goal: at first render every answer, including the dashed button (`T.repteDemana`), is fully
@@ -192,11 +180,12 @@ Then the plan's definition of done (`OPTIMIZATION.md` §9) and **G1-a** (wire `g
 
 | Step | State | Page version | Notes |
 | ---- | ----- | ------------ | ----- |
-| P0.1 | pending (David) | 113 | verify deployment |
+| P0.1 | done (David) | 113 | deployment verified |
 | P0.2, P0.3, P0.4 | done | 113 | full tier 31/31, lint 0 errors; `estil-dos.py` 29/29; docs fixed |
 | P0.5 | done | 113 | 12 points, all «keep»; docs only (`MS-DOS.md` §2.6, `docs/estil-dos.md`) |
 | S1, S2 | done | 109, 110 | `OBSERVACIONS.md` |
-| S3, S4 | pending | | P1 |
+| S3 | done | 114 | `OBSERVACIONS.md` |
+| S4 | pending | | P1 |
 | A2 families 1, 2 | done | 111, 112 | |
 | A2-3, A2-4, F1, L2 (13 left), L3+L5 | pending | | P2 |
 | S5 … S9 | pending | | P3 |

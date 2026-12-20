@@ -124,7 +124,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 113")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 114")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -207,9 +207,12 @@ with sync_playwright() as p:
     tria(pg, "Ho he trobat massa difícil")
     # (version 57, David: the end says only that, and the sessions done; the first day is session 1)
     ok("final: «La sessió d'avui s'ha acabat» i el recompte", text(pg) == "La sessió d'avui s'ha acabat, moltes gràcies!Portes fetes 1 de 6 sessions.", text(pg))
-    # (review «Coherència de la conversa» C7, 2026-12-18: answers alike on the right, no «copy the code» button
-    # unless Maryam reminds the student to send it; version 109: no «close the tab», a page the student opened cannot)
-    ok("final: dues respostes iguals, a la dreta, sense «›» ni el botó del codi", pg.locator("#copia").count() == 0
+    # (answers alike on the right, no «›»; version 109: no «close the tab», a page the student opened cannot; version 114:
+    # «Copia el codi» on every end screen, in the row of the card, enabled once the code is made)
+    pg.wait_for_selector("#torn .fi-fila #copia:not([disabled])", timeout=2000)
+    ok("final: «Copia el codi» sempre, un sol botó, actiu, a la fila de la targeta", pg.locator("#copia").count() == 1
+       and pg.locator("#torn .fi-fila > .fi-copia #copia").count() == 1)
+    ok("final: dues respostes iguals, a la dreta, sense «›»", pg.locator("#torn .opcions.final .opcio").count() == 2
        and pg.locator("#torn .opcions.final .opcio").all_text_contents() == ["Vull veure els meus objectius", "Vull fer la següent sessió, avui"]
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final')).alignItems") in ("flex-end", "flow-end")
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final .opcio'), '::after').content") == "none"
@@ -221,11 +224,11 @@ with sync_playwright() as p:
     # (version 110, OBSERVACIONS S2: the answer is a Maryam bubble right after the card, before the answers; no plain note;
     # only that bubble enters, the rest of the screen does not blink)
     ok("final: el repte és una bombolla després de la targeta, abans de les respostes",
-       pg.locator("#torn .fi-ep + .repte-resp .b").count() == 1 and pg.locator("#torn .repte-resp + .opcions.final").count() == 1
+       pg.locator("#torn .fi-fila + .repte-resp .b").count() == 1 and pg.locator("#torn .repte-resp + .opcions.final").count() == 1
        and pg.locator("#torn p.nota").filter(has_text="Ho tinc apuntat").count() == 0 and pg.locator("#torn p.nota").filter(has_text="D'acord: la propera").count() == 0)
     ok("final: només entra la bombolla nova",
        pg.get_attribute("#torn", "data-nomes-bombolla") is not None
-       and pg.evaluate("getComputedStyle(document.querySelector('#torn .fi-ep')).animationName") == "none"
+       and pg.evaluate("getComputedStyle(document.querySelector('#torn .fi-fila')).animationName") == "none"
        and pg.evaluate("getComputedStyle(document.querySelector('#torn #missatge .b')).animationName") == "none"
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .repte-resp .b')).animationName") == "guia-entra")
     ok("final: cap botó «tancar la pestanya» ni línia d'estat (versió 109)", pg.locator("#torn [data-acc=tancaPestanya]").count() == 0 and pg.locator("#tancat").count() == 0)

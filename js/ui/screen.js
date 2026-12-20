@@ -15,11 +15,11 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=113";
-import { T } from "../voice/templates.ca.js?v=113";
-import { ESTETIQUES } from "./estetiques.js?v=113";
-import { TIPUS } from "../engine/exits.js?v=113";
-import { postits } from "./postit.js?v=113";
+import { esc, html, omple } from "../voice/narrator.js?v=114";
+import { T } from "../voice/templates.ca.js?v=114";
+import { ESTETIQUES } from "./estetiques.js?v=114";
+import { TIPUS } from "../engine/exits.js?v=114";
+import { postits } from "./postit.js?v=114";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -108,7 +108,8 @@ const obre = (acc, href, text, returns) =>
 // The code is long and never shown (David's decision): only «Copia el codi». It is made
 // after the view is drawn (it takes a few ms); js/app.js fills #codi and enables the button. #codi becomes visible
 // only if the browser refuses to copy, so that the student can select it and copy it by hand.
-// `nu` (the end of a session, David's decision): no card, no title, no note, only the button, among the others
+// `nu` (the end of a session): no card, no title, no note, only the button. Every end screen has it, beside the
+// completion card (David's decision): a student who never opens the menu would never save the code.
 const codi = (nu = false) =>
   (nu
     ? `<section class="codi nu" aria-label="${tx("codiTitol")}">`
@@ -190,16 +191,17 @@ export function vistaHTML(v) {
         (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "")
       );
     case "final":
-      // the end of the session: two answers alike, on the student's side: the objectives, the next session today. No
-      // «close the tab» (a page the student opened can never close itself) and no «copy the code to change PC» (rare, and
-      // the menu has it), except when Maryam reminds the student to send the code to the teacher (vistes.recordaCodi):
-      // then «Copia el codi» comes with the reminder.
+      // the end of the session: the completion card with «Copia el codi» in the same row (it wraps under the card on a
+      // narrow screen), then two answers alike, on the student's side: the objectives, the next session today. No «close
+      // the tab» (a page the student opened can never close itself). When Maryam reminds the student to send the code
+      // to the teacher (vistes.recordaCodi) the reminder sits above the same single button.
       return (
         missatge(html(v.text)) +
-        fiEpisodi(v.episodi) +
+        `<div class="fi-fila">${fiEpisodi(v.episodi)}<div class="fi-copia">` +
+        (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { docent: v.recorda.docent })}</p>` : "") +
+        `${codi(true)}</div></div>` +
         repteBombolla(v.repte) +
         `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>` +
-        (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { docent: v.recorda.docent })}</p>` + codi(true) : "") +
         (v.encallat ? `<p class="nota">${tx("encallat", { docent: v.encallat })}</p>` : "") +
         (v.repte === "pot" ? `<div class="opcions">${boto("repte", tx("repteDemana"), { cls: "apart" })}</div>` : "")
       );

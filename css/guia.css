@@ -315,7 +315,7 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 }
 .codi .opcio { justify-content: center; text-align: center; }
 .codi > .opcio { display: inline-flex; }
-/* the end of a session: the code's button alone, the first of three buttons alike, none with «›» */
+/* the end of a session: the code's button alone, in the row of the completion card (.fi-fila), none with «›» */
 .codi.nu { margin: 28px 0 0; padding: 0; background: none; border: 0; border-radius: 0; }
 .codi.nu > .opcio, .opcions.final > .opcio { justify-content: flex-start; text-align: left; width: 100%; max-width: 390px; }
 .opcions.final { margin-top: 12px; }
@@ -636,7 +636,12 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 .fi-ep .t { margin: 4px 0 12px; font-size: 23px; line-height: 1.15; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; }
 .fi-ep .eps { display: flex; flex-wrap: wrap; gap: 7px; }
 .fi-ep .eps i { width: 30px; height: 10px; border-radius: 99px; background: rgba(255, 255, 255, 0.18); }
-.fi-ep + .codi.nu { margin-top: 18px; }
+/* The card and «Copia el codi» in one row; the button wraps under the card when the column is narrow */
+.fi-fila { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 14px 18px; margin: 26px 0 0; }
+.fi-fila > .fi-ep { flex: 1 1 260px; max-width: 390px; margin: 0; }
+.fi-copia { flex: 1 1 240px; max-width: 390px; }
+.fi-copia > .codi.nu { margin: 0; }
+.fi-copia > .avis-codi { margin: 0 0 10px; }
 .fi-ep.kp { background: radial-gradient(120% 90% at 50% -20%, #3B0A5E 0%, #12061F 70%); color: #FFF4FB; }
 .fi-ep.kp .t { background: linear-gradient(90deg, #FF5FC8, #B78CFF, #5FE3FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .fi-ep.kp .eps i.f { background: linear-gradient(90deg, #FF5FC8, #5FE3FF); box-shadow: 0 0 10px #FF5FC8; }

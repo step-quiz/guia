@@ -1172,8 +1172,8 @@ names skills, errors and plans by their ids, never by their positions, so the co
   `MOSTRES_CODI` = 20, the newest (`limitaMostres`, David's decision: a whole season's would add about 5 000
   characters; the cap, about 300). The browser's own model keeps them all until the season closes; `bona` is worked out again on reading (`retorn.bona`), so a change of `INTENTS_BONA` re-reads all history.
 - **Size:** a whole course (179 school days × 3 activities × 10 questions, random data) ≈ 37–43 KB.
-- **On screen:** never shown (A1). «El meu codi» shows «Copia el codi» (the end of a session only with the reminder to
-  send it to the teacher, version 89), enabled once the code is
+- **On screen:** never shown (A1). «El meu codi» shows «Copia el codi», and so does every end screen (since version 114; with the
+  reminder to send it to the teacher when it is due, version 89), enabled once the code is
   made (async `CompressionStream`); the code is shown, selected, only if the browser refuses to copy.
 - **Pasting:** `envia` sends `TM2.…` to `descodificaRic` (spaces, line breaks and a lower-case prefix forgiven), any
   any other text is `illegible`. A code from a newer Maryam → `T.codi_versio`. **Before replacing this
@@ -1301,7 +1301,11 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   closes only a tab a script opened, and the student opens this page, so `window.close()` never worked). Since version
   110 the answer to «Necessito uns altres reptes» (`repteFet`/`repteNo`) is a continuation bubble (`.repte-resp`, no tail)
   between the card and the answers; after the click `pinta` marks `#torn[data-nomes-bombolla]` and only that bubble
-  enters (the rest of the screen is the same, so it does not blink). The avatar's
+  enters (the rest of the screen is the same, so it does not blink). Since version 114 «Copia el codi» is on every end
+  screen (it reverses review decision C7, which kept it in the menu and showed it at the end only with the reminder):
+  one button (`#copia`, enabled once the code is made), in the same row as the card (`.fi-fila`: card + `.fi-copia`,
+  `flex-wrap`, so it goes under the card on a narrow column); when `recorda` is set the reminder note sits above that
+  same button, never a second one. The DOS view keeps parity (`js/ui/dos.js`). The avatar's
   footer motif is off since version 82 (David),
   kept commented in `css/guia.css`.
 - **Maryam writes in chat bubbles** (David's review «Bombolles i acusaments», 2026-12-17; version 83). Her text is
@@ -1368,7 +1372,7 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
 - **`#prova`** (or `?prova=1`): the waiting view adds the mock's violet box with every result's `sim`, sent as a
   measured result, to walk every branch. Not visible without it.
 - **Memory.** The model is saved after every step (`store.js`); without storage, a notice says so and the day still
-  works. Codes: under «El meu codi», with «Copia el codi» (at the end of a session only with the reminder).
+  works. Codes: under «El meu codi», with «Copia el codi» (also on every end screen, version 114).
 - **Robustness.** If the first view is not drawn within 6 s (a file that did not load, an old browser that fails on
   the modules), the page reloads once by itself, then a notice asks to reload (`#vigia`, with the phase reached);
   `nomodule` browsers get their own notice; content that cannot be loaded shows «No he pogut carregar la conversa»

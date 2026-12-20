@@ -1,6 +1,26 @@
 # CHANGELOG — `guia` (Mates-PRO)
 
-Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (2026-12-20) — `PLAN.md` §0: handoff of the immediate work for a cold-start Claude (docs only)
+Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
+below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
+
+## Version 114 (2026-12-20) — S3: «Copia el codi» on every end screen
+
+- **Behaviour change (David's decision, `OBSERVACIONS.md` S3; it reverses review decision C7).** Until now the end of a
+  session showed «Copia el codi» only when Maryam reminded the student to send the code to the teacher (`v.recorda`); a student
+  who never opens the menu never saved the code. Now every end screen has it: one `#copia` button in the same row as the
+  completion card (`js/ui/screen.js` `case "final"`: `.fi-fila` = card + `.fi-copia`; `css/guia.css`, `flex-wrap`, the card keeps
+  `max-width: 390px` and the button goes under it on a narrow column). When the reminder is due its note sits above the same
+  button; there is never a second one. The code is always computed (`ompleCodi` in `js/app.js` finds the button), `guia:copiat`,
+  the textarea fallback and the hover rule are unchanged. D1: the label stays «Copia el codi» (no new student text).
+- **DOS view** (`js/ui/dos.js`): the same button on every end screen, same actions as `screen.js` (`tests/dos.js` passes).
+- **Tests:** `tests/ui.js` (every variant of the final view: one `#copia`, inside `.fi-fila`, the note only with the reminder, the
+  card only with an episode); `tests/navegador/escenaris.py` (the end-screen check now expects the button, and S2's selector is
+  `.fi-fila + .repte-resp`). The copied code is the one `codificaRic` makes, already round-tripped by `tests/io.js`.
+- **Also (docs):** the intro of this file had been cut in two by an earlier insertion; repaired. `ARCHITECTURE.md` §12 and the
+  «On screen» notes of the code, `OBSERVACIONS.md` (S3 done), `PLAN.md` (P0.1 confirmed by David, S3 done), `HANDOUT.md` §0.
+- Next: S4 (end-screen layout in the viewport).
+
+## Sense versió (2026-12-20) — `PLAN.md` §0: handoff of the immediate work for a cold-start Claude (docs only)
 
 - New §0 in `PLAN.md`: state, setup and sandbox traps, and the four immediate items I1–I4 (P0.5 review artifact of the open DOS
   decisions, P0.1 deployment check, S3 «Copia el codi» always, S4 end-screen layout) with files, decisions to ask and proofs.
@@ -21,9 +41,6 @@ Newest first. One entry per page version from 38 on, and, since 2026-12-20, one 
 - **Docs fixed:** the «No fet» line of version 113 below is out of date (`tests/dos.js`, `test:full`, lint, the scenario and the
   README/ARCHITECTURE/HANDOUT section all exist now); `MS-DOS.md` status, `HANDOUT.md` §0 (versions 111–113), `CLAUDE.md` suite
   list, `PLAN.md` §4.
-
-## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
-below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
 ## Sense versió (2026-12-20) — `PLAN.md`: the master plan of the three pending streams (docs only)
 
