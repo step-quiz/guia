@@ -12,11 +12,11 @@ the *how* and the per-step status:
 | (backlog) | `TODO.md` §D, `HANDOUT.md` §1 | recu / cb / calc, review blocks, pilot |
 
 Read order for a cold start: `HANDOUT.md` → `CLAUDE.md` → **this file** → the tracker of the step you are on.
-The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P3 (2026-12-20)** (P0.1 confirmed; I3/S3 done in version 114).
+The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P3 (2026-12-20)** (S4 done in version 115; P1 closed).
 
 ## 0. Immediate work — cold-start handoff (2026-12-20; update or delete each item as it is done)
 
-**State:** `main` = page version 114 (S3 on top of 113; 113 verified deployed by David). Nothing is half-built: no branch, no pending code.
+**State:** `main` = page version 115 (S4 on top of 114). Nothing is half-built: no branch, no pending code.
 
 **Setup (do it first, ~2 min).** `git clone https://github.com/step-quiz/guia` (the github.com *page* fetched by a web tool may be
 a stale cache; read files from `raw.githubusercontent.com/step-quiz/guia/main/<file>`). `git fetch` and compare `js/versio.js`
@@ -26,7 +26,7 @@ foreground), `npx --yes eslint@9 . --quiet`. Browser scenarios: `python3 tests/n
 stop at `[data-acc=anat]` (known, David runs them). Sandbox traps: a command over 300 s is killed with no output; background
 processes die when the command returns; **never `pkill -f servidor.py`** (it matches and kills your own shell).
 
-**Order (David's decision):** 1) ~~P0.5~~ (done) · 2) P1: ~~S3~~ (done, v114), then S4 · then P2…P6 of §3. One ZIP per step, shown to David first.
+**Order (David's decision):** 1) ~~P0.5~~ (done) · 2) ~~P1~~ (S3 v114, S4 v115, done) · then P2…P6 of §3 (next: A2-3). One ZIP per step, shown to David first.
 
 ### I1 — P0.5: DONE (2026-12-20) — David answered all 12 points «keep as it is»; no code change (`MS-DOS.md` §2.6). Text below kept as history.
 Create ONE review artifact (user preferences: ≥ 5 points → artifact with ids, decision buttons, comment field, autosave,
@@ -46,14 +46,8 @@ bump (served files) + CHANGELOG `## Version N` + `docs/estil-dos.md` decision re
 «Copia el codi» on every end screen, one `#copia` in the row of the completion card (`.fi-fila`); D1: label kept. Details: `CHANGELOG.md`
 Version 114, `OBSERVACIONS.md` S3, `ARCHITECTURE.md` §12. Note for S4: the card now shares the row with the button (260–390 px).
 
-### I4 — P1/S4: end-screen layout in the viewport (after S3 is on `main`)
-Spec: `OBSERVACIONS.md` §2 S4. Goal: at first render every answer, including the dashed button (`T.repteDemana`), is fully
-inside the viewport at 1366×768, 1280×720, 390×844 and 360 px, and nothing interactive is under `.llicencia`
-(`position: fixed; bottom: 6px`; `--llic-reserva` 52 px, `css/guia.css` ~L28, 373, 550, 564–565). Tools in order: freed height
-(S1+S3); `--llic-reserva` as bottom padding of `main` at all widths; scroll the stack into view after rendering `final`
-(instant under `prefers-reduced-motion`); only then tighten margins. Touch targets stay ≥ 44 px. New browser check in
-`tests/navegador/` (bounding boxes of `.opcions button` and the dashed button inside `innerHeight`, not intersecting
-`.llicencia`), also in DOS mode.
+### I4 — P1/S4: DONE in version 115 (2026-12-20)
+End-screen stack inside the viewport; `tests/navegador/final-viewport.py`; details in `CHANGELOG.md` Version 115.
 
 ### After I4
 Continue with P2 (`OPTIMIZATION.md` §1b; A2 family 3 first). Each step: its tracker row, `PLAN.md` §4 and a CHANGELOG entry
@@ -185,7 +179,7 @@ Then the plan's definition of done (`OPTIMIZATION.md` §9) and **G1-a** (wire `g
 | P0.5 | done | 113 | 12 points, all «keep»; docs only (`MS-DOS.md` §2.6, `docs/estil-dos.md`) |
 | S1, S2 | done | 109, 110 | `OBSERVACIONS.md` |
 | S3 | done | 114 | `OBSERVACIONS.md` |
-| S4 | pending | | P1 |
+| S4 | done | 115 | `OBSERVACIONS.md`; P1 closed |
 | A2 families 1, 2 | done | 111, 112 | |
 | A2-3, A2-4, F1, L2 (13 left), L3+L5 | pending | | P2 |
 | S5 … S9 | pending | | P3 |

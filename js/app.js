@@ -15,20 +15,20 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=114";
-import * as C from "./engine/conversation.js?v=114";
-import { creaStore } from "./io/store.js?v=114";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=114";
-import { token } from "./io/launch.js?v=114";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=114";
-import * as P from "./pestanyes.js?v=114";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=114";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=114";
-import { vistaHTML } from "./ui/screen.js?v=114";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=114";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=114";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=114";
-import * as dos from "./ui/dosPantalla.js?v=114";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=115";
+import * as C from "./engine/conversation.js?v=115";
+import { creaStore } from "./io/store.js?v=115";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=115";
+import { token } from "./io/launch.js?v=115";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=115";
+import * as P from "./pestanyes.js?v=115";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=115";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=115";
+import { vistaHTML } from "./ui/screen.js?v=115";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=115";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=115";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=115";
+import * as dos from "./ui/dosPantalla.js?v=115";
 import {
   LS,
   VOCABS,
@@ -47,17 +47,17 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=114";
-import { pintaProgres } from "./ui/progres.js?v=114";
-import { imant, vigila } from "./ui/imant.js?v=114";
-import { BOMBOLLES_MAX, ENTRA_BOMBOLLA, MOU as MOU_SISTEMA, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=114";
-import { acusament } from "./voice/acusament.js?v=114";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=114";
-import { festa } from "./ui/festa.js?v=114";
-import { gest, marcaAvatar } from "./ui/gest.js?v=114";
-import { T } from "./voice/templates.ca.js?v=114";
-import { omple } from "./voice/narrator.js?v=114";
-import { BETA, VERSIO } from "./versio.js?v=114";
+} from "./ui/menu.js?v=115";
+import { pintaProgres } from "./ui/progres.js?v=115";
+import { imant, vigila } from "./ui/imant.js?v=115";
+import { BOMBOLLES_MAX, ENTRA_BOMBOLLA, MOU as MOU_SISTEMA, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=115";
+import { acusament } from "./voice/acusament.js?v=115";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=115";
+import { festa } from "./ui/festa.js?v=115";
+import { gest, marcaAvatar } from "./ui/gest.js?v=115";
+import { T } from "./voice/templates.ca.js?v=115";
+import { omple } from "./voice/narrator.js?v=115";
+import { BETA, VERSIO } from "./versio.js?v=115";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -515,6 +515,12 @@ function pinta(v, { focus = true } = {}) {
   if (focus) {
     const m = document.getElementById("entrada") || document.getElementById("missatge");
     if (m) m.focus();
+  }
+  // the end screen: its last answer must be reachable above the fixed licence line (scroll-margin in css/guia.css);
+  // a no-op when it is already in view, instant when the student prefers reduced motion
+  if (v.tipus === "final") {
+    const ultim = arrel.lastElementChild;
+    if (ultim) ultim.scrollIntoView({ block: "nearest", behavior: MOU() ? "smooth" : "auto" });
   }
 }
 

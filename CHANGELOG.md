@@ -3,6 +3,18 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 115 (2026-12-20) — S4: the end screen inside the viewport
+
+- **Layout (`css/guia.css`, `js/app.js`).** `main` keeps `--llic-reserva` as bottom padding at every width (it was only on the
+  wide layouts), so nothing interactive sits under the fixed `.llicencia`; after drawing a `final` view `pinta` scrolls the stack
+  into view (`scrollIntoView({block:"nearest"})`, smooth only when motion is allowed; `#torn > :last-child` has a
+  `scroll-margin-bottom` of the reserve); on screens ≤ 520 px the card/button row, the reminder note and the answers have tighter
+  spacing. Touch targets unchanged (≥ 44 px; «Copia el codi» 48 px). No student text, no engine change (golden identical).
+- **New check `tests/navegador/final-viewport.py`** (runs in Claude's sandbox, starts its own server): the worst end screen (card,
+  reminder, both answers, dashed «Necessito uns altres reptes») at 1366×768, 1280×720, 390×844 and 360×740: every button inside
+  `innerHeight` at first render and none under `.llicencia`. Red proof: at 360×640 the answers fall at 656 and 755 px (not
+  fixable without scrolling, which the scroll in `pinta` covers). Not covered: DOS mode (grid layout, own scroll).
+
 ## Version 114 (2026-12-20) — S3: «Copia el codi» on every end screen
 
 - **Behaviour change (David's decision, `OBSERVACIONS.md` S3; it reverses review decision C7).** Until now the end of a

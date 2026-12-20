@@ -14,7 +14,8 @@ Source: David's `observacions.txt` (5 changes; change 5 has 10 numbered screensh
 | S1 — remove «Vull tancar aquesta pestanya» | **done** (2026-12-20) | 109 |
 | S2 — the «reptes» acknowledgement as a Maryam bubble | **done** (2026-12-20) | 110 |
 | S3 — «Copia el codi» on every end screen | **done** (2026-12-20) | 114 |
-| S4 … S11 | pending | — |
+| S4 — end-screen layout in the viewport | **done** (2026-12-20) | 115 |
+| S5 … S11 | pending | — |
 
 Notes from S1: the repo was at version 108 when S1 started (106–108 only split `temporada.js`, no behaviour change; the
 diagnoses below still hold). Line numbers quoted below are those of version 105: re-check them with `grep` before editing.
@@ -230,7 +231,9 @@ season). Rewrite the comment above `codi()` and the C7 comment in `screen.js`; A
 **Acceptance:** every end screen has `#copia` enabled within ~100 ms of rendering; one `#copia` only; clicking copies
 a `TM2.` code that `descodificaRic` accepts (`tests/io.js` round trip); mobile 360 px: the button wraps under the card.
 
-### S4 — End-screen layout in the viewport (change 5 *5*) · guia
+### S4 — End-screen layout in the viewport (change 5 *5*) · guia — **DONE in version 115**
+
+Tools (b), (c) and (d) used; check: `tests/navegador/final-viewport.py` (4 viewports, 360 px measured at 360×740; DOS mode not covered).
 
 Do it after S1-S3. Goals: at first render **every student answer, including the dashed button, is fully inside the
 viewport at 1366×768 and 1280×720** (Chromebooks), and on 390×844; nothing interactive is ever under `.llicencia`.
