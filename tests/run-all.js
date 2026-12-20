@@ -128,6 +128,7 @@ const TESTS = [
   { file: "coherencia.mjs", label: "coherència" },
   { file: "enunciats.mjs", label: "enunciats" },
   { file: "efectes.mjs", label: "efectes dels resultats" },
+  { file: "retorn-motor.mjs", label: "retorn al motor" },
   { file: "simulacio.mjs", label: "simulació" },
   { file: "promeses.mjs", label: "promeses", slow: true },
 ];

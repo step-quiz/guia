@@ -3,6 +3,33 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 125 (2026-12-20) — L2: `retorn` split by path
+
+Task L2 of `OPTIMIZATION.md`: `retorn` (`js/engine/conversation.js`, complexity 37), what the engine does when an activity comes
+back, is split by path. No change of behaviour, no student text.
+
+- `retorn` now reads in order: the node and its activity, the resource, a `tornada` resource's return without questions
+  (`senseLlistaDeTornada`), the record in today's session (`anotaTornada`, with the minutes in `minutsDeLaTornada`), the questions
+  (`ajuntaPreguntes`, as it was), the result that holds, its effects and the turn that follows, and that turn's «has millorat»
+  (`marcaMillora`). Complexity: `retorn` 37 → 10, `marcaMillora` 16, the others 8 or less. The comments went with their code, as
+  they were; `retorn` is still exported with the same signature.
+- **`tests/retorn-motor.mjs` pinned it first** (new, in `run-all.js`): hand-made cases of every path, with a small dialog of its
+  own. The golden traces left 13 of the function's 29 conditions at one side only, and `test:full` reached only 3 of those 13: the
+  `tornada` return with an empty list, the minutes of a return with no `visible` (the `durada` and the plan's minutes), the
+  default scale of pauses, a session with no `avui`, a call without `ctx` or without catalog, a resource that is not in the
+  catalog, the «no result holds» turn with `ctx`, a next turn that is an end or that decides by itself. With the new test every
+  condition of `retorn` is reached on both sides, but two (`if (m.convo)` and `if (seg.convo)`: dead code, see below).
+- **How sharp it is:** 70 single mutations of the old function: 59 caught at the first try; 8 new cases for the live ones, so 67 of
+  70. The 3 that stay are equivalent: `r.font` for `res.font` (`r` is `res` plus `score` and `codes`), `efectesDe(…, r, r, m)` (it
+  reads only `res.font` of the last one) and `ctx.temes.get(seg.temporada && …)` (`Map.get(undefined)` is `undefined`).
+- **Proof of «identical»:** 700 000 random inputs (three seeds: every kind of node, return, model, catalog, `ctx` and dialog, a
+  fifth of them an error in both) give the same model, or the same error, in version 124's function and in this one, and neither
+  changes its inputs.
+- **Not touched, reported:** two guards of `retorn` can never be false: `if (m.convo)` (the `node()` at the top throws first when
+  there is no `convo`) and `if (seg.convo)` (`ves` always leaves one). They are kept as they were; a refactor does not remove them.
+- Checks: `npm run golden` identical to version 101; `CAPITOLS_RAPID=1 npm run test:full`; `npm run lint` (0 errors, the
+  warnings of `complexity` go from 6 to 5); `prettier --check` of the file touched.
+
 ## Version 124 (2026-12-20) — L2: `efectesDe` split by rule
 
 Task L2 of `OPTIMIZATION.md`: `efectesDe` (`js/engine/conversation.js`, complexity 38), what a result does to the learner model,

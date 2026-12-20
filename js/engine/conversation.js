@@ -42,9 +42,9 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=124";
-import { entre } from "./dies.js?v=124";
-import { tempsActiu } from "./temps.js?v=124";
+import { aplica, copia, skill } from "./model.js?v=125";
+import { entre } from "./dies.js?v=125";
+import { tempsActiu } from "./temps.js?v=125";
 import {
   aLAtzar,
   jaSap,
@@ -82,7 +82,7 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=124";
+} from "./temporada.js?v=125";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -882,42 +882,70 @@ function comAraNo(D, m, ctx) {
 
 export const DEMA_ACABAT = "un repàs del que ja domines";
 
+/**
+ * A resource that only brings the student back (`tornada`: «Mira com es resol» with «Torna a la Maryam» at its last
+ * step) sends no questions: coming back is «Ja ho he vist», with the minutes it really took.
+ */
+function senseLlistaDeTornada(recurs, res) {
+  if (!(recurs.tornada && Array.isArray(res.preguntes) && !res.preguntes.length)) return res;
+  const { preguntes, ...resta } = res;
+  return { ...resta, answer: "fet" };
+}
+
+/**
+ * The minutes a return adds to today's chosen time (§5.2): what the activity really took when the sibling says so, else
+ * what it should take. Its active minutes when the sibling sends them (visible, without the long pauses: what the time
+ * bar shows, so Maryam never says the time is up while the bar says 2 of 15; version 98), else its whole duration.
+ */
+function minutsDeLaTornada(a, recurs, res) {
+  const actiu = Number.isInteger(res.visible)
+    ? tempsActiu({ visible: res.visible, pauses: res.pauses }, recurs.pausa ?? 3)
+    : null;
+  return actiu !== null ? Math.ceil(actiu / 60) : res.durada ? Math.ceil(res.durada / 60) : a.minutes;
+}
+
+/** What came back goes into today's session (`m.avui.done`), with when it was done, and its minutes into today's time. */
+function anotaTornada(m, a, recurs, res, ctx) {
+  // `exit`: the set that ends a weak day on a success (temporada PASSOS.exit, A3): at most one a day;
+  // `embranzida`: the level a step back was for (PASSOS.embranzida, A4): once a level a season
+  m.avui.done.push({
+    resource: a.resource,
+    ...(a.exit ? { exit: true } : {}),
+    ...(a.embranzida ? { embranzida: a.embranzida } : {}),
+    ...res,
+  });
+  // when in today's session it was done, in active minutes (the progress bar's highlights)
+  if (ctx && ctx.R)
+    m.avui.done[m.avui.done.length - 1].minut = Math.round(10 * minutsSessio(m.avui, ctx.R, ctx.pausaConversa)) / 10;
+  m.avui.usats = (m.avui.usats || 0) + minutsDeLaTornada(a, recurs, res);
+}
+
+/**
+ * A2 (version 99): a set that did better than the one before it of the same activity: the turn that comes right after
+ * it says so (its {millora}), that turn only, once. `seg`: the model after the result's turn, changed in place.
+ */
+function marcaMillora(D, seg, res, ctx) {
+  if (seg.convo) delete seg.convo.millora;
+  const tanda = Array.isArray(res.preguntes) && res.preguntes.length && res.font !== "alumne";
+  if (tanda && seg.convo && seg.avui && D.nodes[seg.convo.node] && D.nodes[seg.convo.node].millora) {
+    const escala = ctx && ctx.temes && seg.temporada && ctx.temes.get(seg.temporada.tema);
+    const mi = millora(seg.avui.done, seg.sessions, ctx && ctx.R, escala && escala.prova);
+    if (mi && mi.total === mi.totalAbans)
+      seg.convo.millora = { node: seg.convo.node, abans: mi.abans, ara: mi.ara, total: mi.total };
+  }
+  return seg;
+}
+
 export function retorn(D, R, model, res, ctx) {
   const n = node(D, model);
   const a = activitat(D, model);
   if (!a) throw new Error("conversa: aquest torn no és una activitat");
   const id = model.convo.node;
   const recurs = (R && R.get(a.resource)) || {};
-  // a resource that only brings the student back (`tornada`: «Mira com es resol» with «Torna a la
-  // Maryam» at its last step) sends no questions: coming back is «Ja ho he vist», with the minutes it really took
-  if (recurs.tornada && Array.isArray(res.preguntes) && !res.preguntes.length) {
-    const { preguntes, ...resta } = res;
-    res = { ...resta, answer: "fet" };
-  }
+  res = senseLlistaDeTornada(recurs, res);
   const m = copia(model);
   m.pending = null;
-  if (m.avui) {
-    // `exit`: the set that ends a weak day on a success (temporada PASSOS.exit, A3): at most one a day;
-    // `embranzida`: the level a step back was for (PASSOS.embranzida, A4): once a level a season
-    m.avui.done.push({
-      resource: a.resource,
-      ...(a.exit ? { exit: true } : {}),
-      ...(a.embranzida ? { embranzida: a.embranzida } : {}),
-      ...res,
-    });
-    // when in today's session it was done, in active minutes (the progress bar's highlights)
-    if (ctx && ctx.R)
-      m.avui.done[m.avui.done.length - 1].minut = Math.round(10 * minutsSessio(m.avui, ctx.R, ctx.pausaConversa)) / 10;
-    // Today's chosen time (§5.2): what the activity really took when the sibling says so, else what it should take.
-    // Its active minutes when the sibling sends them (visible, without the long pauses: what the time bar shows, so
-    // Maryam never says the time is up while the bar says 2 of 15; version 98), else its whole duration.
-    const actiu = Number.isInteger(res.visible)
-      ? tempsActiu({ visible: res.visible, pauses: res.pauses }, recurs.pausa ?? 3)
-      : null;
-    m.avui.usats =
-      (m.avui.usats || 0) +
-      (actiu !== null ? Math.ceil(actiu / 60) : res.durada ? Math.ceil(res.durada / 60) : a.minutes);
-  }
+  if (m.avui) anotaTornada(m, a, recurs, res, ctx);
   let r = res;
   if (Array.isArray(res.preguntes)) {
     const q = ajuntaPreguntes(D, m, id, recurs, res, ctx);
@@ -929,26 +957,14 @@ export function retorn(D, R, model, res, ctx) {
     if (res.font === "alumne") m.convo.informat = true;
     else delete m.convo.informat;
   }
-  if (hit) {
-    const seg = ves(
-      D,
-      errorOpcionsDe(centesimesDe(aplicaTot(m, efectesDe(hit, n, a, r, res, m), ctx), n, a, r, ctx), n, a, ctx),
-      hit.to,
-      ctx
-    );
-    // A2 (version 99): a set that did better than the one before it of the same activity: the turn that comes right
-    // after it says so (its {millora}), that turn only, once
-    if (seg.convo) delete seg.convo.millora;
-    const tanda = Array.isArray(res.preguntes) && res.preguntes.length && res.font !== "alumne";
-    if (tanda && seg.convo && seg.avui && D.nodes[seg.convo.node] && D.nodes[seg.convo.node].millora) {
-      const escala = ctx && ctx.temes && seg.temporada && ctx.temes.get(seg.temporada.tema);
-      const mi = millora(seg.avui.done, seg.sessions, ctx && ctx.R, escala && escala.prova);
-      if (mi && mi.total === mi.totalAbans)
-        seg.convo.millora = { node: seg.convo.node, abans: mi.abans, ara: mi.ara, total: mi.total };
-    }
-    return seg;
-  }
-  return senseCoincidencia(D, m, id, ctx);
+  if (!hit) return senseCoincidencia(D, m, id, ctx);
+  const seg = ves(
+    D,
+    errorOpcionsDe(centesimesDe(aplicaTot(m, efectesDe(hit, n, a, r, res, m), ctx), n, a, r, ctx), n, a, ctx),
+    hit.to,
+    ctx
+  );
+  return marcaMillora(D, seg, res, ctx);
 }
 
 // the plan's steps whose set may start the topic's ÷100 detour: the level's own sets, not the detour's, the level
