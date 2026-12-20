@@ -42,9 +42,9 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=116";
-import { entre } from "./dies.js?v=116";
-import { tempsActiu } from "./temps.js?v=116";
+import { aplica, copia, skill } from "./model.js?v=117";
+import { entre } from "./dies.js?v=117";
+import { tempsActiu } from "./temps.js?v=117";
 import {
   aLAtzar,
   jaSap,
@@ -82,7 +82,7 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=116";
+} from "./temporada.js?v=117";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -241,7 +241,6 @@ const aplicaTot = (model, effects, ctx) => {
 
 /** «a, b i c» */
 const llista = (xs) => (xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} i ${xs[xs.length - 1]}`);
-
 /** Whether a node is the spaced review (pas "repas"): it comes after the day's plan, so leaving it leaves nothing. */
 // the spaced review at the end of a chapter, and the one the student chose at its start («Un repàs»)
 const PASSOS_REPAS = new Set(["repas", "repasAra", "mRepas"]);
@@ -254,7 +253,14 @@ const PASSOS_PROVA = new Set(["prova", "final"]);
 // the warm-up (pas "escalfa", E5) is on top of the day's plan as a review is: leaving it leaves nothing, time never stops it
 // the three questions that end a weak day on a success (pas "exit", A3 of the review «L'Aran i la coherència tutorial") too
 const PASSOS_DE_MES = new Set([...PASSOS_REPAS, "escalfa", "exit"]);
-const esRepas = (D, id) => !!(id && D.nodes[id] && PASSOS_DE_MES.has(D.nodes[id].pas));
+/** The rule `pla` of a node (a "pla" node carries exactly one): its `args.pas` is the step of the plan, its exits `buit`, `tandes`, `araNo`. */
+const reglaPla = (nd) => ((nd && nd.regles) || []).find((r) => r.regla === "pla");
+/** The step of the chapter's plan a node asks for (undefined for a node that is not a "pla" node). */
+export const pasDe = (nd) => (reglaPla(nd) ? reglaPla(nd).args.pas : undefined);
+/** Where «Ara no» goes instead of `defaults.decline`: the node's `araNo` (activity) or the exit `araNo` of its rule `pla`. */
+const araNoDe = (nd) => (nd ? nd.araNo || (reglaPla(nd) && reglaPla(nd).sortides.araNo) : undefined);
+
+const esRepas = (D, id) => !!(id && D.nodes[id] && PASSOS_DE_MES.has(pasDe(D.nodes[id])));
 
 /**
  * Who teaches the student, as Maryam says it: «el teu professor», «la teva professora», or both
@@ -375,7 +381,7 @@ function exigeixNode(D, to) {
 
 /**
  * The rules a turn may carry (`regles`): name → (cx) → null (the turn stays) or the name of an exit. `cx` = { m, escala,
- * ctx, args, D, id }. A condition («the day's choice» is only there when it holds) leaves by the exit `sino` when it does not.
+ * ctx, args, sortides, fix, D, id }. A condition («the day's choice» is only there when it holds) leaves by the exit `sino` when it does not.
  */
 const siNo = (toca) => (cx) => (toca(cx) ? null : "sino");
 const REGLES = {
@@ -391,6 +397,23 @@ const REGLES = {
   // answer (`args.opcio`, else the first) really leads to an activity of one of the steps `args.passos` today; else exit
   // `sino`, because a promise that cannot be kept must not be made
   segueix: ({ D, id, m, ctx, args }) => (seguira(D, m, id, ctx, args) ? null : "sino"),
+  // `pla` (the chapters): the plan chooses its activity now (`fix`: the one a previous visit chose, to open it again as
+  // it was; the node then stays, with `m.convo.pla` set); with nothing to offer, exit `buit`, or `tandes` when what is
+  // missing is only time for one more set today (never a «you master it all»). The level test of chapter 0 is a step
+  // too, pas "prova": the season's topic's own test, temes.json `prova`. The exit `araNo` is never left by: it is where
+  // «Ara no» goes (`araNoDe`).
+  pla: ({ m, escala, ctx, args, sortides, fix }) => {
+    const p = fix ? copia(fix) : planifica(m, args.pas, escala, ctx && ctx.R);
+    if (p) {
+      m.convo.pla = p;
+      // the level of the day is fixed by the session's first set (or worked example) of the ladder: a set that masters
+      // it must not move «el pas següent» nor «una altra tanda del teu pas» one level further
+      if (m.avui && !Number.isInteger(m.avui.nivellDia) && ["practica", "resolucio"].includes(args.pas) && p.nivell > 0)
+        m.avui.nivellDia = p.nivell;
+      return null;
+    }
+    return sortides.tandes && !quedenTandes(m, ctx && ctx.R) ? "tandes" : "buit";
+  },
   jaSap: ({ m, escala, ctx }) => {
     if (!m.temporada || m.temporada.zero || !jaSap(m, escala)) return null;
     Object.assign(m, fixaInicial(m, nivellConegut(m, escala), escala, ctx.day));
@@ -400,21 +423,20 @@ const REGLES = {
 
 /**
  * The turns `ves` does not stop at: the ones that decide by themselves where the conversation goes on. Each has its
- * own mechanism below. A mechanism returns the id of the node to go on from, or null when it has nothing to say (for
- * the "pla" mechanism: when the plan was set and the conversation stops there). Each one works on the copy `m`.
+ * rules (`regles`, REGLES above). A rule returns the exit to go on by, or null when it has nothing to say (the rule `pla`:
+ * when the plan was set and the conversation stops there). Each one works on the copy `m`.
  */
-const esMecanisme = (nd) => Boolean(nd) && (nd.type === "pla" || Boolean(nd.regles));
 
 /**
  * `regles`: the rules a turn carries, in order (each `{ regla, args?, sortides }`, REGLES below). A rule either leaves the
  * turn in place (null) or names one of its exits, which `sortides` maps to the node to go on from; the first rule that
  * leaves wins. With every rule in place, the turn is the one to say or choose.
  */
-function mecanismeRegles(D, m, to, escala, ctx) {
+function mecanismeRegles(D, m, to, escala, ctx, fix) {
   for (const r of D.nodes[to].regles || []) {
     const regla = REGLES[r.regla];
     if (!regla) throw new Error(`conversa: regla desconeguda ${r.regla}`);
-    const sortida = regla({ D, id: to, m, escala, ctx, args: r.args });
+    const sortida = regla({ D, id: to, m, escala, ctx, args: r.args, sortides: r.sortides, fix });
     if (sortida === null) continue;
     exigeixNode(D, r.sortides && r.sortides[sortida]);
     return r.sortides[sortida];
@@ -423,44 +445,16 @@ function mecanismeRegles(D, m, to, escala, ctx) {
 }
 
 /**
- * `pla` (the chapters): the plan chooses its activity now (`fix`: the one a previous visit chose, to open it again as
- * it was); with nothing to offer, on to its «buit» — or to its «buitTandes» when what is missing is only time for one
- * more set today, never to a «you master it all». (The level test of chapter 0 is a step too, pas "prova": the
- * season's topic's own test, temes.json `prova`.)
- */
-function mecanismePla(D, m, to, fix, escala, ctx) {
-  const nd = D.nodes[to];
-  const p = fix ? copia(fix) : planifica(m, nd.pas, escala, ctx && ctx.R);
-  if (p) {
-    m.convo.pla = p;
-    // the level of the day is fixed by the session's first set (or worked example) of the ladder: a set that masters
-    // it must not move «el pas següent» nor «una altra tanda del teu pas» one level further (review «Coherència», S1)
-    if (m.avui && !Number.isInteger(m.avui.nivellDia) && ["practica", "resolucio"].includes(nd.pas) && p.nivell > 0)
-      m.avui.nivellDia = p.nivell;
-    return null;
-  }
-  const buit = nd.buitTandes && !quedenTandes(m, ctx && ctx.R) ? nd.buitTandes : nd.buit;
-  exigeixNode(D, buit);
-  return buit;
-}
-
-/**
  * Walks the turns that decide by themselves, from `to` on, until one to say or choose, or one whose plan is set;
  * returns its id. Chained "pla" turns with nothing to offer would never end, hence the guard.
  */
 function recorreMecanismes(D, m, to, ctx, fix) {
-  for (let k = 0; esMecanisme(D.nodes[to]); k++) {
+  for (let k = 0; D.nodes[to] && D.nodes[to].regles; k++) {
     if (k > 20) throw new Error("conversa: massa torns «pla» seguits sense activitat");
     const escala = ctx && ctx.temes && temaDe(m) && ctx.temes.get(temaDe(m));
-    const salt = mecanismeRegles(D, m, to, escala, ctx);
-    if (salt !== null) {
-      to = salt;
-      continue;
-    }
-    if (D.nodes[to].type !== "pla") break; // a turn to say or choose; the level test after all
-    const buit = mecanismePla(D, m, to, k === 0 ? fix : undefined, escala, ctx);
-    if (buit === null) break;
-    to = buit;
+    const salt = mecanismeRegles(D, m, to, escala, ctx, k === 0 ? fix : undefined);
+    if (salt === null) break; // a turn to say or choose, or one whose plan is set
+    to = salt;
   }
   return to;
 }
@@ -518,7 +512,7 @@ function seguira(D, m, id, ctx, args) {
   prova.convo.node = id;
   const r = ves(D, prova, o.to, ctx);
   const n = r.convo && D.nodes[r.convo.node];
-  return !!(n && n.type === "pla" && r.convo.pla && args.passos.includes(n.pas));
+  return !!(n && n.type === "pla" && r.convo.pla && args.passos.includes(pasDe(n)));
 }
 
 /**
@@ -815,7 +809,7 @@ export function rebutja(D, model, ctx) {
   if (m.avui && !esRepas(D, model.convo.node)) m.avui.plantat = true;
   // a turn may say where «Ara no» goes instead (`araNo`: the review chosen at the start goes on to the day's plan)
   const n = D.nodes[model.convo.node];
-  if (n.araNo) return ves(D, m, n.araNo, ctx);
+  if (araNoDe(n)) return ves(D, m, araNoDe(n), ctx);
   if (!m.dema) m.dema = dec.tomorrow;
   return ves(D, m, dec.to, ctx);
 }
@@ -869,7 +863,7 @@ function comAraNo(D, m, ctx) {
   // the set came back with too few questions (or at random), twice: as «Ara no»
   if (m.avui && !esRepas(D, m.convo && m.convo.node)) m.avui.plantat = true;
   const n = m.convo && D.nodes[m.convo.node];
-  if (n && n.araNo) return ves(D, m, n.araNo, ctx);
+  if (n && araNoDe(n)) return ves(D, m, araNoDe(n), ctx);
   if (!m.dema) m.dema = dec.tomorrow;
   return ves(D, m, dec.to, ctx);
 }
@@ -945,7 +939,7 @@ export function retorn(D, R, model, res, ctx) {
 const PASSOS_CENTESIMES = new Set(["practica", "seguent", "baixa", "comprova"]);
 /** After a set of the chapters' plan: the topic's ÷100 detour, if the set brought its code often enough. */
 function centesimesDe(m, n, a, r, ctx) {
-  if (n.type !== "pla" || !PASSOS_CENTESIMES.has(n.pas) || !r.codes || !m.temporada || !ctx || !ctx.temes) return m;
+  if (n.type !== "pla" || !PASSOS_CENTESIMES.has(pasDe(n)) || !r.codes || !m.temporada || !ctx || !ctx.temes) return m;
   return centesimes(m, ctx.temes.get(m.temporada.tema), ctx.R, r.codes, a.nivell, ctx.day);
 }
 
@@ -978,7 +972,7 @@ function ajuntaPreguntes(D, m, id, recurs, res, ctx) {
   // offers to do it again calmly (defaults.rapida, as «pocs»), then as «Ara no». Not a level test (pas prova, final).
   const n = D.nodes[id];
   // not multiple-choice questions (`opcions`): four options in view are answered in seconds by design
-  if (n.type === "pla" && !PASSOS_PROVA.has(n.pas) && recurs.returns && !recurs.opcions && res.font !== "alumne" && D.defaults.rapida) {
+  if (n.type === "pla" && !PASSOS_PROVA.has(pasDe(n)) && recurs.returns && !recurs.opcions && res.font !== "alumne" && D.defaults.rapida) {
     if (aLAtzar(preguntes, res.durada)) {
       if (m.avui) m.avui.done[m.avui.done.length - 1].atzar = true;
       if (!repetida(m, id)) {
@@ -991,7 +985,7 @@ function ajuntaPreguntes(D, m, id, recurs, res, ctx) {
   }
   const r = { ...res, ...resum(preguntes) };
   // the spaced review (pas "repas"): only a first attempt counts, since it keeps a level mastered for weeks
-  if (n.type === "pla" && PASSOS_REPAS.has(n.pas))
+  if (n.type === "pla" && PASSOS_REPAS.has(pasDe(n)))
     r.score = preguntes.filter((p) => p.bona && p.intents === 1).length / preguntes.length;
   if (preguntes.some((p) => Number.isInteger(p.nivell))) {
     // the topic's own test may test only some levels (temes.json provaEscala)
@@ -1011,19 +1005,19 @@ function efectesDe(hit, n, a, r, res, m) {
   // decision; with "gap", one 3/5 would take the known level from 5 to 1, and each level would need two new days).
   if (n.type === "pla" && a.returns && typeof r.score === "number" && (a.skills || []).length) {
     const ev = { ...((e && e.ev) || {}) };
-    const fluix = n.pas === "consolida" ? "learn" : "gap";
+    const fluix = pasDe(n) === "consolida" ? "learn" : "gap";
     // the spaced review (pas "repas"): 3 of 3 "ok" (the next interval), 2 of 3 "hold" (still
     // mastered, the same interval again), ≤ 1 "gap" (the level of the day again)
     const repas = r.score >= 1 - 1e-9 ? "ok" : r.score >= 2 / 3 - 1e-9 ? "hold" : "gap";
     // multiple-choice questions (`opcions`, E4): they confirm a level, never make it mastered nor take it away: all
     // well done "hold", anything else "learn" (temporada.recursRepas: the level stays due, operacions comes next)
     const opcions = a.opcions ? (r.score >= 1 - 1e-9 ? "hold" : "learn") : null;
-    for (const s of a.skills) ev[s] = opcions || (PASSOS_CONFIRMA.has(n.pas) ? repas : r.score >= 0.8 ? "ok" : fluix);
+    for (const s of a.skills) ev[s] = opcions || (PASSOS_CONFIRMA.has(pasDe(n)) ? repas : r.score >= 0.8 ? "ok" : fluix);
     e = { ...(e || {}), ev };
     // the check of a level the test only assumed (audit E2), done badly: the start goes down below it, as «baixa»
     const t = m && m.temporada;
     if (
-      PASSOS_CONFIRMA.has(n.pas) &&
+      PASSOS_CONFIRMA.has(pasDe(n)) &&
       !opcions &&
       repas === "gap" &&
       t &&

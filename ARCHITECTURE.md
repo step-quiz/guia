@@ -333,11 +333,8 @@ belong to the types `self` and `activity`, which no dialog uses yet.
 | `skill` | `self` | The skill the self-report is about. |
 | `activity` | `activity` | `{ resource, label, minutes, purpose }` (the resource holds url and returns). |
 | `results` | `activity`, `pla` | The outcomes of the activity, `{ when, to, sim, effects? }`; the first match wins. |
-| `araNo` | `activity`, `pla` | Where «Ara no» goes instead of `defaults.decline`. |
+| `araNo` | `activity` | Where «Ara no» goes instead of `defaults.decline` (on a `pla` node: the exit `araNo` of its rule `pla`). |
 | `sensAraNo` | `activity`, `pla` | No «Ara no» at all (the level test). |
-| `pas` | `pla` | The step of the chapter's plan the node asks `temporada.planifica` for. |
-| `buit` | `pla` | Where to go when the plan has nothing to offer. |
-| `buitTandes` | `pla` | Where to go when only today's sets are used up, instead of `buit`. |
 
 A **`pla`** node (the chapters, `content/dialogs/capitol.json`; chapter 0's level test) has no activity of its own: when the
 conversation reaches it, `temporada.planifica(model, pas, escala, R)` chooses one from `content/temes.json` (each level
@@ -352,8 +349,7 @@ on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the
 
 `conversation.ves` is the one move of the conversation to a node. It walks the turns that decide by themselves
 (`recorreMecanismes`, stopping after 20 chained ones) with one function per mechanism, tried in this order:
-`mecanismeRegles` (`regles`, the rules of `REGLES`, `segueix` among them) and, for a `pla` node,
-`mecanismePla`; each returns the node to go on from, or `null` when it has nothing to say. `exigeixNode` is the only
+`mecanismeRegles` (`regles`, the rules of `REGLES`: `segueix`, and `pla` for a `pla` node, which carries `args: { pas }` and the exits `buit`, `tandes`, `araNo`); each returns the node to go on from, or `null` when it has nothing to say. `exigeixNode` is the only
 place that throws for a node that does not exist. After the walk come the time guard (`noHiCap`), the close of the
 session and `saltaSiUna`. Its last argument is `{ fix, acceptada }` (the activity to open again, and whether the student
 accepted it).

@@ -78,6 +78,7 @@ editing, and re-measure before trusting a number.
 
 **Revision log** (newest first; one line per revision):
 
+- R19 (2026-12-20) — A2 `DONE`: fourth family, `pla` → rule `pla` (`GUIA-A2-pla-v117.zip`, page version 117); A2-c answered by David (`araNo` an exit of the rule; `sensAraNo`, `saltaSiUna` stay flags). Next: F1.
 - R18 (2026-12-20) — A2 `IN PROGRESS`: third family, `segueix*` → rule `segueix` (`GUIA-A2-segueix-v116.zip`, page version 116). Next: family 4 (`pla`).
 - R17 (2026-12-20) — A2 still `IN PROGRESS`: second family, `siJaSap` → `jaSap` (`GUIA-A2-jasap-v112.zip`, page version 112, cumulative with v111). Next: family 3 (`segueix*`).
 - R16 (2026-12-20) — A2 `IN PROGRESS`: design answered by David (§6 A2-a, A2-b); first family `cal`/`sino` → `regles` (`GUIA-A2-cal-v111.zip`, page version 111); §5 A2 «Design taken» added. Next: A2 family 2 (`siJaSap`).
@@ -716,7 +717,7 @@ under `docs/architecture/` or in the core; link check passes; `test:full` green 
 | A1-c | `dies` (a private alias of `entre`) is used by several modules | **Taken as the proposal recommends:** each module that needs it imports `entre` from `dies.js` itself (`import { entre as dies }` where that keeps the code identical); `base.js` does not export an alias |
 | A2-a | Design of «JSON = text + connections» | **ANSWERED (2026-12-20): named handle + named exits** (recommended option) |
 | A2-b | `segueix*` grouping (A3 follow-up) | **ANSWERED (2026-12-20): disappears with A2** (rule `segueix` with arguments and one exit) |
-| A2-c | What to do with `araNo`, `sensAraNo`, `saltaSiUna` (not routing at entry) | **OPEN, for family 4.** Proposal to bring then: `araNo` → an exit of the `pla` rule; `sensAraNo` and `saltaSiUna` stay as node flags read when the turn is shown, unless a better shape appears |
+| A2-c | What to do with `araNo`, `sensAraNo`, `saltaSiUna` (not routing at entry) | **ANSWERED (2026-12-20, David): the plan's proposal.** (was: OPEN, for family 4.** Proposal to bring then: `araNo` → an exit of the `pla` rule; `sensAraNo` and `saltaSiUna` stay as node flags read when the turn is shown, unless a better shape appears |
 | G1-a | Wire `tests/golden.mjs` into `run-all.js` (the upload gate)? | **Recommended: not during the plan** (run by hand, §7.1); wire it when the plan ends only if David wants a permanent guard, with the rule that a behaviour change rewrites the fixture |
 | F1 | `npm run format` would reformat 14 `js/` files (15 at v101; `temporada.js` became clean with A1) (plus `scripts/`, `tools/`) that are not Prettier-clean at v101 | **Recommended:** a ZIP of its own, formatting only, before L2 (behaviour-preserving; one bump; golden identical); until then every ZIP formats only the code it adds · or leave them as they are |
 | D1-a | Annex layout | `docs/architecture/` as proposed · other |

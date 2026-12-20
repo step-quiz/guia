@@ -63,7 +63,7 @@ function retorns(D, it, m) {
   const rar = !((m.avui && m.avui.repetides) || []).length ? [{ score: 0.5, font: "web" }] : [];
   if (!r.returns) return [{ answer: "fet" }, { answer: "no" }, "araNo", ...rar];
   const t = m.temporada && temes.get(m.temporada.tema);
-  const pas = D.nodes[m.convo.node] && D.nodes[m.convo.node].pas;
+  const pas = D.nodes[m.convo.node] && C.pasDe(D.nodes[m.convo.node]);
   if (t && (pas === "prova" || pas === "final" || it.resource === t.prova)) {
     const n = (t.provaEscala ? t.provaEscala.passos : [1, 2, 3, 4, 5]).length;
     const poques = r.minim ? [{ ...prova(t, 0), preguntes: [] }] : [];

@@ -77,7 +77,7 @@ function retorns(D, it, m) {
   const rar = !((m.avui && m.avui.repetides) || []).length ? [{ score: 0.5, font: "web" }] : [];
   if (!r.returns) return [{ answer: "fet" }, { answer: "no" }, "araNo", ...rar];
   const t = m.temporada && temes.get(m.temporada.tema);
-  const pas = D.nodes[m.convo.node] && D.nodes[m.convo.node].pas;
+  const pas = D.nodes[m.convo.node] && C.pasDe(D.nodes[m.convo.node]);
   if (t && (pas === "prova" || pas === "final" || it.resource === t.prova)) {
     const n = (t.provaEscala ? t.provaEscala.passos : [1, 2, 3, 4, 5]).length;
     const poques = r.minim ? [{ ...prova(t, 0), preguntes: [] }] : []; // nothing answered: «En pots fer algun més?»
@@ -139,7 +139,7 @@ function sessio(m, rnd, nom) {
     }
     cami.push(lloc);
     if (it.t === "activity") {
-      const pas = D.nodes[node].type === "pla" ? D.nodes[node].pas : "activitat";
+      const pas = D.nodes[node].type === "pla" ? C.pasDe(D.nodes[node]) : "activitat";
       // «Un repàs» is kept by the review at the start (repasAra) as well
       if (deute && (deute.pas === true || deute.pas.includes(pas) || (deute.pas.includes("repas") && pas === "repasAra"))) deute = null;
       const rs = retorns(D, it, m);

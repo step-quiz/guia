@@ -23,14 +23,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=116";
-import { exits } from "./engine/exits.js?v=116";
-import { cursEscolarDe } from "./engine/dies.js?v=116";
-import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=116";
-import { adreca } from "./io/launch.js?v=116";
-import { diaDe } from "./io/rellotge.js?v=116";
-import { T } from "./voice/templates.ca.js?v=116";
-import { posaVars } from "./voice/narrator.js?v=116";
+import * as C from "./engine/conversation.js?v=117";
+import { exits } from "./engine/exits.js?v=117";
+import { cursEscolarDe } from "./engine/dies.js?v=117";
+import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=117";
+import { adreca } from "./io/launch.js?v=117";
+import { diaDe } from "./io/rellotge.js?v=117";
+import { T } from "./voice/templates.ca.js?v=117";
+import { posaVars } from "./voice/narrator.js?v=117";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -90,7 +90,7 @@ export function caixaProva(model, e) {
   const n = e.DS[model.convo.dialog].nodes[model.convo.node];
   const escala = model.temporada && e.temes.get(model.temporada.tema);
   const boto = (x) => ({ text: C.paraulesTema(x.sim, escala), res: simula(x.when) });
-  if (n.type !== "pla" || !["prova", "final"].includes(n.pas) || !escala || !escala.provaEscala)
+  if (n.type !== "pla" || !["prova", "final"].includes(C.pasDe(n)) || !escala || !escala.provaEscala)
     return n.results.map(boto);
   return [0, ...escala.provaEscala.passos]
     .map((k) => ({

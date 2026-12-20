@@ -6,8 +6,8 @@
  * code keeps taking them from there.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { entre } from "./dies.js?v=116";
-import { nivellPartida, totsFets } from "./base.js?v=116";
+import { entre } from "./dies.js?v=117";
+import { nivellPartida, totsFets } from "./base.js?v=117";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;

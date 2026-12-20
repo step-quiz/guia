@@ -75,9 +75,7 @@
     },
     "provaNivell": {
       "type": "pla",
-      "pas": "prova",
       "text": "{provaIntro}",
-      "buit": "seguim",
       "results": [
         {
           "when": {
@@ -95,7 +93,10 @@
         }
       ],
       "sensAraNo": true,
-      "regles": [{ "regla": "jaSap", "sortides": { "jaSap": "seguim" } }]
+      "regles": [
+        { "regla": "jaSap", "sortides": { "jaSap": "seguim" } },
+        { "regla": "pla", "args": { "pas": "prova" }, "sortides": { "buit": "seguim" } }
+      ]
     },
     "seguim": {
       "type": "say",

@@ -76,9 +76,8 @@
     },
     "mRepas": {
       "type": "pla",
-      "pas": "mRepas",
+      "regles": [{ "regla": "pla", "args": { "pas": "mRepas" }, "sortides": { "buit": "mProblemes" } }],
       "text": "Un repàs ràpid d'una cosa que ja domines, perquè no se t'oblidi.",
-      "buit": "mProblemes",
       "results": [
         {
           "when": {
@@ -150,9 +149,8 @@
     },
     "mProblemes": {
       "type": "pla",
-      "pas": "mProblemes",
+      "regles": [{ "regla": "pla", "args": { "pas": "mProblemes" }, "sortides": { "buit": "res" } }],
       "text": "I ara, un full de problemes, perquè no perdis la pràctica.",
-      "buit": "res",
       "results": [
         {
           "when": {

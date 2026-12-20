@@ -20,7 +20,9 @@ const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
 const FEELINGS = new Set(["be", "encallat", "dificil", "facil"]);
 // The rules a node may carry in `regles` (A2): name → the exits it can leave by (conversation.js REGLES: a rule returns null,
 // the turn stays, or the name of one of these). `sortides` of an entry must hold exactly those exits, each a node.
-const REGLES = new Map([["valoracio", ["sino"]], ["tria", ["sino"]], ["prioritat", ["sino"]], ["pregunta", ["sino"]], ["altreTema", ["sino"]], ["jaSap", ["jaSap"]], ["segueix", ["sino"]]]);
+const reglaPla = (n) => (n.regles || []).find((r) => r.regla === "pla");
+const pasDe = (n) => (reglaPla(n) ? reglaPla(n).args.pas : undefined);
+const REGLES = new Map([["valoracio", [["sino"], []]], ["tria", [["sino"], []]], ["prioritat", [["sino"], []]], ["pregunta", [["sino"], []]], ["altreTema", [["sino"], []]], ["jaSap", [["jaSap"], []]], ["segueix", [["sino"], []]], ["pla", [["buit"], ["tandes", "araNo"]]]]);
 const MARK = /\\(?![nbum])/; // the only marks allowed in texts are \n, \b, \u and \m
 
 // The vocabulary of a node: the keys each node `type` may carry (A3, OPTIMIZATION.md). A key outside its type's list fails,
@@ -35,7 +37,7 @@ const NODE_KEYS = {
   choose: [...TEXT_KEYS, ...VARIANTS, "options", "saltaSiUna", "temes", "regles"],
   self: [...TEXT_KEYS, ...VARIANTS, "options", "skill"],
   activity: [...TEXT_KEYS, ...VARIANTS, "activity", "results", "araNo", "sensAraNo"],
-  pla: [...TEXT_KEYS, ...VARIANTS, "pas", "results", "buit", "buitTandes", "araNo", "sensAraNo", "regles"],
+  pla: [...TEXT_KEYS, ...VARIANTS, "results", "sensAraNo", "regles"],
   end: [...TEXT_KEYS],
 };
 const VOCABULARI = [...new Set(Object.values(NODE_KEYS).flat())];
@@ -125,8 +127,8 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   // (page version 52: also what goes with the ladder after the plan, `acompanyaDespres`, and the calc worksheet after it, whose «buit» leads to the review;
   // version 98: the review's «buit» leads to `exit`, the three questions that end a weak day on a success, A3)
   const final = (to, k = 0) =>
-    k < 4 && N[to] && N[to].type === "pla" && ["repas", "acompanyaDespres", "calc", "exit"].includes(N[to].pas) && N[N[to].buit] &&
-    (N[N[to].buit].type !== "pla" || final(N[to].buit, k + 1));
+    k < 4 && N[to] && N[to].type === "pla" && ["repas", "acompanyaDespres", "calc", "exit"].includes(pasDe(N[to])) && N[reglaPla(N[to]).sortides.buit] &&
+    (N[reglaPla(N[to]).sortides.buit].type !== "pla" || final(reglaPla(N[to]).sortides.buit, k + 1));
   const nt = D.defaults && D.defaults.noTime;
   if (!nt || !N[nt.to] || N[nt.to].type === "activity" || (N[nt.to].type === "pla" && !final(nt.to))) fail("defaults.noTime.to must name an existing node that is not an activity (where an activity that does not fit in the time goes)");
   else text("defaults.noTime.tomorrow", nt.tomorrow);
@@ -139,7 +141,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   const extra = [dec && dec.to, nm && nm.to, nt && nt.to, pc && pc.to, ra0 && ra0.to].filter(Boolean);
   const out = (n) =>
     (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(extra)
-    : n.type === "pla" ? (n.results || []).map((r) => r.to).concat(extra, [n.buit], n.buitTandes ? [n.buitTandes] : [])
+    : n.type === "pla" ? (n.results || []).map((r) => r.to).concat(extra)
     : (n.options || []).flatMap((o) => (o.dialeg ? [] : o.siBe ? [o.to, o.siBe.to] : [o.to])))
     .concat((n.regles || []).flatMap((r) => Object.values(r.sortides || {})), n.araNo ? [n.araNo] : [], n.temes ? [n.temes.to] : [])
     .filter((t) => t !== "@activitat");
@@ -154,9 +156,11 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         const q = `${id} regles[${i}]`;
         for (const k of Object.keys(r)) if (![ "regla", "args", "sortides"].includes(k)) fail(`${q}: «${k}» is not a key of a rule (regla, args, sortides)`);
         const ex = REGLES.get(r.regla);
+        const [req, opc] = ex || [[], []];
+        const ks = r.sortides && typeof r.sortides === "object" ? Object.keys(r.sortides) : [];
         if (!ex) fail(`${q}: «regla» is ${[...REGLES.keys()].join(", ")}`);
-        else if (!r.sortides || typeof r.sortides !== "object" || Object.keys(r.sortides).sort().join() !== [...ex].sort().join() || !Object.values(r.sortides).every((t) => N[t] && t !== id))
-          fail(`${q}: «sortides» holds exactly the exits of ${r.regla} (${ex.join(", ")}), each naming another node`);
+        else if (!ks.length || !req.every((k) => ks.includes(k)) || !ks.every((k) => req.includes(k) || opc.includes(k)) || !Object.values(r.sortides).every((t) => N[t] && t !== id))
+          fail(`${q}: «sortides» holds the exits of ${r.regla} (${req.join(", ")}; optional: ${opc.join(", ") || "none"}), each naming another node`);
         // `segueix` (a turn that promises what comes next): the steps of the plan it announces and the answer that keeps it
         if (r.regla === "segueix") {
           const a = r.args || {};
@@ -165,7 +169,13 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
           if (a.opcio !== undefined && !Number.isInteger(a.opcio)) fail(`${q}: «args.opcio» is the index of an answer`);
           if (!o || o.to === "@activitat" || o.dialeg || !N[o.to]) fail(`${q}: «segueix» needs an answer (args.opcio) to a node of this dialog`);
           if (!["say", "choose"].includes(n.type)) fail(`${q}: «segueix» is for a turn that says or asks`);
-        } else if (r.args !== undefined) fail(`${q}: «args» is only for rules that take them (segueix)`);
+        } else if (r.regla === "pla") {
+          // the chapters' plan: the step it asks for; «tandes» (optional) is where to go when only today's sets are used up
+          if (!r.args || !PASSOS.has(r.args.pas)) fail(`${q}: «args.pas» is a step of the plan`);
+          if (n.type !== "pla") fail(`${q}: the rule «pla» is for a pla node`);
+          const t = r.sortides && r.sortides.tandes;
+          if (t && N[t] && N[t].type === "pla" && !final(t)) fail(`${q}: «tandes» must name an existing node that is not a pla (or the spaced review)`);
+        } else if (r.args !== undefined) fail(`${q}: «args» is only for rules that take them (segueix, pla)`);
       });
     }
     text(id, n.text);
@@ -175,20 +185,17 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     if (/\{novetats\}/.test(n.text) && !("senseNovetats" in n)) fail(`${id}: {novetats} needs «senseNovetats» (the words when there is nothing new)`);
     if (n.type === "end") { if (n.options || n.results) fail(`${id}: an end node has no way out`); continue; }
     if (n.type === "pla") {
-      if (!PASSOS.has(n.pas)) fail(`${id}: unknown pas ${n.pas}`);
-      if (!N[n.buit]) fail(`${id}: «buit» (where to go when the plan has nothing) must name an existing node`);
-      // «buitTandes» (optional): where to go when only today's sets are used up (P5; audit B1)
-      if ("buitTandes" in n && (!N[n.buitTandes] || (N[n.buitTandes].type === "pla" && !final(n.buitTandes)))) fail(`${id}: «buitTandes» must name an existing node that is not a pla (or the spaced review)`);
+      if ((n.regles || []).filter((r) => r.regla === "pla").length !== 1) fail(`${id}: a pla node carries the rule «pla» once, in regles`);
       if (n.activity || n.options) fail(`${id}: a pla node has results only; the plan chooses the activity`);
       if (!Array.isArray(n.results) || !n.results.length) fail(`${id}: a pla node needs results`);
       (n.results || []).forEach((r, i) => {
         const w = r.when || {}, where = `${id} result ${i + 1}`;
-        if (SENSE_TORNADA.has(n.pas)) { if (w.answer !== "fet" && w.answer !== "no") fail(`${where}: «Mira com es resol» branches on answer fet/no`); }
-        else if (n.pas === "prova") {
+        if (SENSE_TORNADA.has(pasDe(n))) { if (w.answer !== "fet" && w.answer !== "no") fail(`${where}: «Mira com es resol» branches on answer fet/no`); }
+        else if (pasDe(n) === "prova") {
           // chapter 0's level test: its return gives the starting level, { temporada: { zero: "prova" } }
           if (!("nivell" in w)) fail(`${where}: the level test branches on nivell`);
           if (!(r.effects && r.effects.temporada && r.effects.temporada.zero === "prova")) fail(`${where}: the level test sets { temporada: { zero: "prova" } }`);
-        } else if (n.pas === "final") {
+        } else if (pasDe(n) === "final") {
           // the season's final test (step 5): the level test's return, or the student's report
           if (!("nivell" in w) && w.font !== "alumne") fail(`${where}: the final test branches on nivell (or font: alumne)`);
           if (!(r.effects && r.effects.temporada && r.effects.temporada.final === "prova")) fail(`${where}: the final test sets { temporada: { final: "prova" } }`);
@@ -314,7 +321,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   if (!tt || tt.type !== "choose" || !tt.temes) errors.push("primer-dia: startTema must name a choose node with «temes» («Quin tema vols millorar?»)");
   else {
     const z = N[tt.temes.to];
-    if (!z || z.type !== "pla" || z.pas !== "prova") errors.push(`primer-dia: the topic's choice must go on to its level test (a pla node, pas "prova"), not ${tt.temes.to}`);
+    if (!z || z.type !== "pla" || pasDe(z) !== "prova") errors.push(`primer-dia: the topic's choice must go on to its level test (a pla node, pas "prova"), not ${tt.temes.to}`);
     if (D.startSeason !== tt.temes.to) errors.push(`primer-dia: chapter 0 left halfway (startSeason) must go to the level test ${tt.temes.to}`);
   }
 }
