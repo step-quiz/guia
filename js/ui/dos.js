@@ -12,9 +12,9 @@
  * spacers are aria-hidden; a clickable that wraps onto several rows has its first row as the real element and the
  * others as aria-hidden continuations (data-g) that the shell (js/ui/dosPantalla.js) links to it.
  */
-import { esc, html, posaVars } from "../voice/narrator.js?v=129";
-import { T } from "../voice/templates.ca.js?v=129";
-import { BETA, VERSIO } from "../versio.js?v=129";
+import { esc, html, posaVars } from "../voice/narrator.js?v=130";
+import { T } from "../voice/templates.ca.js?v=130";
+import { BETA, VERSIO } from "../versio.js?v=130";
 
 /** 力 is two cells: the two halves of the bitmap, in the font's private-use glyphs (vendor/fonts/dos-vga.woff2). */
 export const KANJI = "\uE000\uE001";
@@ -224,6 +224,7 @@ class Col {
     this.ctls = [];
     this.espaiPar = espaiPar;
     this.titolRef = null;
+    this.extra = ""; // HTML that goes under the window (the code's text area), set by the drawing of a view
   }
   blank(n = 1) {
     this.y += n;
@@ -370,188 +371,208 @@ function evolucio(c, v) {
   c.blank();
 }
 
+/** Maryam's block of a turn: her header, her paragraphs, a blank row. Returns the last paragraph (the `ult` of the turn's answers). */
+function maryam(c, v, ...textos) {
+  capcalera(c, v);
+  const ps = paragrafs(...textos);
+  c.pars(ps);
+  c.blank();
+  return ultima(ps);
+}
+
+/** The link to an activity: its label in brackets, then the button; without `returns` it opens in a new tab. */
+function enllac(c, label, acc, href, text, returns) {
+  if (label) {
+    c.par(`[ ${label} ]`);
+    c.blank();
+  }
+  const a = accio(acc, returns === false ? `${text} ${T.pestanyaNova}` : text, {
+    tag: "a",
+    extra: { href, ...(returns === false ? { target: "_blank", rel: "noopener" } : {}) },
+  });
+  c.boto(text, a);
+  c.blank();
+}
+
+/** A question answered with two rows: yes (the given action and label) and «no» (back). */
+function siNo(c, v, text, si, acc) {
+  maryam(c, v, text);
+  c.radio(si, accio(acc, si, { text: clean(si) }));
+  c.radio(T.no, accio("torna", T.no, { text: clean(T.no) }));
+  c.blank();
+}
+
+function dibuixaError(c, v) {
+  maryam(c, v, T.errorCarrega);
+  if (v.detall) {
+    c.par(v.detall);
+    c.blank();
+  }
+}
+
+function dibuixaTorn(c, v) {
+  const ult = maryam(c, v, v.text);
+  respostes(c, v.opcions, "tria", { ult });
+  c.blank();
+}
+
+function dibuixaEspera(c, v) {
+  maryam(c, v, ...(v.returns ? [T.espera] : [T.esperaLlibre, T.hoHasFet]));
+  enllac(c, v.label, "reobre", v.href, T.obreDeNou, v.returns);
+  if (v.sensAnat || v.aviat || v.returns) {
+    c.par(v.sensAnat ? T.esperaProva : v.aviat ? T.esperaAviat : T.siTancada);
+    c.blank();
+  }
+  respostes(c, v.opcions, "anat");
+  if (v.prova) {
+    c.blank();
+    c.par(T.prova);
+    c.blank();
+    respostes(c, v.prova, "prova");
+  }
+  c.blank();
+}
+
+/** The completion card of the end screen: the topic, the episode (or session) and one `[#]` per step done. */
+function caixaEpisodi(c, ep) {
+  const marques = Array.from({ length: ep.de }, (_, k) => (k < ep.n ? "[#]" : "[ ]")).join(" ");
+  c.caixa([ep.tema.toUpperCase(), ep.simple ? tp("fiSessio", { n: ep.n }) : tp("fiEpisodi", { n: ep.n }), marques], 34);
+}
+
+function dibuixaFinal(c, v) {
+  maryam(c, v, v.text);
+  if (v.episodi) {
+    caixaEpisodi(c, v.episodi);
+    c.blank();
+  }
+  if (v.repte === "fet" || v.repte === "no") {
+    c.par(v.repte === "fet" ? T.repteFet : T.repteNo);
+    c.blank();
+  }
+  c.radio(T.veureExits, accio("exits", T.veureExits, { text: clean(T.veureExits) }));
+  c.radio(T.unaMicaMes, accio("unaMes", T.unaMicaMes, { text: clean(T.unaMicaMes) }));
+  c.blank();
+  // «Copia el codi» on every end screen (as in screen.js); the reminder only when Maryam gives it
+  if (v.recorda) {
+    c.par(tp("recordaCodi", { docent: v.recorda.docent }));
+    c.blank();
+  }
+  codiCol(c, true);
+  c.extra = codiExtra();
+  if (v.encallat) {
+    c.par(tp("encallat", { docent: v.encallat }));
+    c.blank();
+  }
+  if (v.repte === "pot") {
+    c.boto(T.repteDemana, accio("repte", T.repteDemana));
+    c.blank();
+  }
+}
+
+function dibuixaCodi(c) {
+  codiCol(c, false);
+  c.boto(T.torna, accio("torna", T.torna));
+  c.blank();
+  c.extra = codiExtra();
+}
+
+function dibuixaExits(c, v) {
+  maryam(c, v, T.exMissatge);
+  evolucio(c, v);
+  c.boto(T.torna, accio("torna", T.torna));
+  c.blank();
+}
+
+/** The real form of the code's box, laid over the window (its text box is the one the student types in). */
+const formulariCodi = (v) => {
+  const desc = `entra-ajuda${v.error ? " entra-error" : ""}`;
+  return (
+    `<form id="dos-entra" class="dos-ctl" data-acc="envia" novalidate><label class="sr" for="entrada">${esc(T.entraTitol)}</label>` +
+    `<input id="entrada" name="codi" type="text" value="${esc(v.valor || "")}" autocomplete="off" autocapitalize="characters" ` +
+    `spellcheck="false" aria-describedby="${desc}">` +
+    `<p class="sr" id="entra-ajuda">${esc(T.entraAjuda)}</p>` +
+    (v.error ? `<p class="sr" id="entra-error" role="alert">${esc(T["codi_" + v.error])}</p>` : "") +
+    `</form>`
+  );
+};
+
+function dibuixaEntraCodi(c, v) {
+  maryam(c, v, T.entraTitol);
+  c.ctl(3, formulariCodi(v));
+  c.blank();
+  c.mut(T.entraAjuda);
+  c.blank();
+  if (v.error) {
+    c.mut(T["codi_" + v.error]);
+    c.blank();
+  }
+  c.boto(T.continua, accio(null, T.continua, { tag: "submit", id: "dos-envia" }));
+  c.boto(T.torna, accio("torna", T.torna));
+  c.blank();
+}
+
+const textBenvinguda = (v) =>
+  T.holaDeNou +
+  (v.millora ? "\n" + posaVars(T.millorat, v.millora) : "") +
+  (v.dema ? "\n" + posaVars(T.quedat, { dema: v.dema }) : "") +
+  (v.capitol ? "" : "\n" + T.aprenent);
+
+/** A day as d/m/yyyy; anything else (a missing or damaged date) as «-». */
+const diaCurt = (d) =>
+  typeof d === "string" && d.length === 10 ? `${+d.slice(8, 10)}/${+d.slice(5, 7)}/${d.slice(0, 4)}` : "-";
+
+function dibuixaCodiAntic(c, v) {
+  const dies = { codi: diaCurt(v.codi), local: diaCurt(v.local) };
+  siNo(c, v, posaVars(v.diferent ? T.codiDiferent : T.codiAntic, dies), T.usaCodi, "usaCodi");
+}
+
+/** One drawing per kind of view (screen.js `VISTES`): each draws into the column `c`; the HTML that goes under the window, if any, is `c.extra`. */
+const DIBUIXOS = {
+  carregant: (c, v) => {
+    maryam(c, v, T.carregant);
+  },
+  error: dibuixaError,
+  torn: dibuixaTorn,
+  activitat: (c, v) => {
+    maryam(c, v, v.text);
+    enllac(c, v.label, "obre", v.href, T.somHi, v.returns);
+  },
+  espera: dibuixaEspera,
+  final: dibuixaFinal,
+  codi: dibuixaCodi,
+  exits: dibuixaExits,
+  entraCodi: dibuixaEntraCodi,
+  benvinguda: (c, v) => {
+    maryam(c, v, textBenvinguda(v));
+    c.boto(T.comencem, accio("comencem", T.comencem));
+    c.blank();
+  },
+  altra: (c, v) => {
+    maryam(c, v, v.retorn ? T.altraRetorn : T.altra);
+    c.boto(T.continuaAqui, accio("continuaAqui", T.continuaAqui));
+    c.blank();
+  },
+  canviTema: (c, v) => siNo(c, v, posaVars(T.canviTema, { deTema: v.deTema }), T.siCanvia, "siCanvia"),
+  segur: (c, v) => siNo(c, v, T.segur, T.siDeNou, "confirma"),
+  codiAntic: dibuixaCodiAntic,
+};
+
 /**
  * The window of a view: { b: Buf of `cols` cells, ctls, extra }. Exported for tests/dos.js, which looks at the cells.
  * `rows`: the rows the screen has (the space between Maryam's paragraphs only when there are 30 or more).
  */
 export function dibuixa(v, { cols = MAX_COLS, rows = 25 } = {}) {
+  if (!Object.hasOwn(DIBUIXOS, v.tipus)) throw new Error(`dos: vista desconeguda ${v.tipus}`);
   const Wf = Math.min(cols - 4, MAX_FINESTRA);
   const c = new Col(Wf - 6, rows >= 30);
-  let extra = "";
-  let ult = "";
-  const maryam = (...textos) => {
-    capcalera(c, v);
-    const ps = paragrafs(...textos);
-    c.pars(ps);
-    c.blank();
-    ult = ultima(ps);
-  };
-  const activitat = (label, acc, href, text, returns) => {
-    if (label) {
-      c.par(`[ ${label} ]`);
-      c.blank();
-    }
-    const a = accio(acc, returns === false ? `${text} ${T.pestanyaNova}` : text, {
-      tag: "a",
-      extra: { href, ...(returns === false ? { target: "_blank", rel: "noopener" } : {}) },
-    });
-    c.boto(text, a);
-    c.blank();
-  };
-  switch (v.tipus) {
-    case "carregant":
-      maryam(T.carregant);
-      break;
-    case "error":
-      maryam(T.errorCarrega);
-      if (v.detall) {
-        c.par(v.detall);
-        c.blank();
-      }
-      break;
-    case "torn":
-      maryam(v.text);
-      respostes(c, v.opcions, "tria", { ult });
-      c.blank();
-      break;
-    case "activitat":
-      maryam(v.text);
-      activitat(v.label, "obre", v.href, T.somHi, v.returns);
-      break;
-    case "espera":
-      maryam(...(v.returns ? [T.espera] : [T.esperaLlibre, T.hoHasFet]));
-      activitat(v.label, "reobre", v.href, T.obreDeNou, v.returns);
-      if (v.sensAnat || v.aviat || v.returns) {
-        c.par(v.sensAnat ? T.esperaProva : v.aviat ? T.esperaAviat : T.siTancada);
-        c.blank();
-      }
-      respostes(c, v.opcions, "anat");
-      if (v.prova) {
-        c.blank();
-        c.par(T.prova);
-        c.blank();
-        respostes(c, v.prova, "prova");
-      }
-      c.blank();
-      break;
-    case "final": {
-      maryam(v.text);
-      if (v.episodi) {
-        const ep = v.episodi;
-        const marques = Array.from({ length: ep.de }, (_, k) => (k < ep.n ? "[#]" : "[ ]")).join(" ");
-        c.caixa(
-          [ep.tema.toUpperCase(), ep.simple ? tp("fiSessio", { n: ep.n }) : tp("fiEpisodi", { n: ep.n }), marques],
-          34
-        );
-        c.blank();
-      }
-      if (v.repte === "fet" || v.repte === "no") {
-        c.par(v.repte === "fet" ? T.repteFet : T.repteNo);
-        c.blank();
-      }
-      c.radio(T.veureExits, accio("exits", T.veureExits, { text: clean(T.veureExits) }));
-      c.radio(T.unaMicaMes, accio("unaMes", T.unaMicaMes, { text: clean(T.unaMicaMes) }));
-      c.blank();
-      // «Copia el codi» on every end screen (as in screen.js); the reminder only when Maryam gives it
-      if (v.recorda) {
-        c.par(tp("recordaCodi", { docent: v.recorda.docent }));
-        c.blank();
-      }
-      codiCol(c, true);
-      extra = codiExtra();
-      if (v.encallat) {
-        c.par(tp("encallat", { docent: v.encallat }));
-        c.blank();
-      }
-      if (v.repte === "pot") {
-        c.boto(T.repteDemana, accio("repte", T.repteDemana));
-        c.blank();
-      }
-      break;
-    }
-    case "codi":
-      codiCol(c, false);
-      c.boto(T.torna, accio("torna", T.torna));
-      c.blank();
-      extra = codiExtra();
-      break;
-    case "exits":
-      maryam(T.exMissatge);
-      evolucio(c, v);
-      c.boto(T.torna, accio("torna", T.torna));
-      c.blank();
-      break;
-    case "entraCodi": {
-      maryam(T.entraTitol);
-      const desc = `entra-ajuda${v.error ? " entra-error" : ""}`;
-      c.ctl(
-        3,
-        `<form id="dos-entra" class="dos-ctl" data-acc="envia" novalidate><label class="sr" for="entrada">${esc(T.entraTitol)}</label>` +
-          `<input id="entrada" name="codi" type="text" value="${esc(v.valor || "")}" autocomplete="off" autocapitalize="characters" ` +
-          `spellcheck="false" aria-describedby="${desc}">` +
-          `<p class="sr" id="entra-ajuda">${esc(T.entraAjuda)}</p>` +
-          (v.error ? `<p class="sr" id="entra-error" role="alert">${esc(T["codi_" + v.error])}</p>` : "") +
-          `</form>`
-      );
-      c.blank();
-      c.mut(T.entraAjuda);
-      c.blank();
-      if (v.error) {
-        c.mut(T["codi_" + v.error]);
-        c.blank();
-      }
-      c.boto(T.continua, accio(null, T.continua, { tag: "submit", id: "dos-envia" }));
-      c.boto(T.torna, accio("torna", T.torna));
-      c.blank();
-      break;
-    }
-    case "benvinguda":
-      maryam(
-        T.holaDeNou +
-          (v.millora ? "\n" + posaVars(T.millorat, v.millora) : "") +
-          (v.dema ? "\n" + posaVars(T.quedat, { dema: v.dema }) : "") +
-          (v.capitol ? "" : "\n" + T.aprenent)
-      );
-      c.boto(T.comencem, accio("comencem", T.comencem));
-      c.blank();
-      break;
-    case "altra":
-      maryam(v.retorn ? T.altraRetorn : T.altra);
-      c.boto(T.continuaAqui, accio("continuaAqui", T.continuaAqui));
-      c.blank();
-      break;
-    case "canviTema":
-      maryam(posaVars(T.canviTema, { deTema: v.deTema }));
-      c.radio(T.siCanvia, accio("siCanvia", T.siCanvia, { text: clean(T.siCanvia) }));
-      c.radio(T.no, accio("torna", T.no, { text: clean(T.no) }));
-      c.blank();
-      break;
-    case "segur":
-      maryam(T.segur);
-      c.radio(T.siDeNou, accio("confirma", T.siDeNou, { text: clean(T.siDeNou) }));
-      c.radio(T.no, accio("torna", T.no, { text: clean(T.no) }));
-      c.blank();
-      break;
-    case "codiAntic": {
-      const dia = (d) =>
-        typeof d === "string" && d.length === 10 ? `${+d.slice(8, 10)}/${+d.slice(5, 7)}/${d.slice(0, 4)}` : "-";
-      const dies = { codi: dia(v.codi), local: dia(v.local) };
-      maryam(posaVars(v.diferent ? T.codiDiferent : T.codiAntic, dies));
-      c.radio(T.usaCodi, accio("usaCodi", T.usaCodi, { text: clean(T.usaCodi) }));
-      c.radio(T.no, accio("torna", T.no, { text: clean(T.no) }));
-      c.blank();
-      break;
-    }
-    default:
-      throw new Error(`dos: vista desconeguda ${v.tipus}`);
-  }
+  DIBUIXOS[v.tipus](c, v);
   const alt = c.y + 2;
   const b = new Buf(cols, alt + 2);
   const x0 = Math.floor((cols - Wf) / 2);
   b.caixa(x0, 1, Wf, alt, clean(T.marca));
   b.blit(c.b, x0 + 3, 2);
   const ctls = c.ctls.map((k) => ({ ...k, x: k.x + x0 + 3, y: k.y + 2 }));
-  return { b, ctls, extra };
+  return { b, ctls, extra: c.extra };
 }
 
 const ctlHTML = (k) =>

@@ -15,20 +15,20 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=129";
-import * as C from "./engine/conversation.js?v=129";
-import { creaStore } from "./io/store.js?v=129";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=129";
-import { token } from "./io/launch.js?v=129";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=129";
-import * as P from "./pestanyes.js?v=129";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=129";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=129";
-import { vistaHTML } from "./ui/screen.js?v=129";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=129";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=129";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=129";
-import * as dos from "./ui/dosPantalla.js?v=129";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=130";
+import * as C from "./engine/conversation.js?v=130";
+import { creaStore } from "./io/store.js?v=130";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=130";
+import { token } from "./io/launch.js?v=130";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=130";
+import * as P from "./pestanyes.js?v=130";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=130";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=130";
+import { vistaHTML } from "./ui/screen.js?v=130";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=130";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=130";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=130";
+import * as dos from "./ui/dosPantalla.js?v=130";
 import {
   LS,
   VOCABS,
@@ -47,9 +47,9 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=129";
-import { pintaProgres } from "./ui/progres.js?v=129";
-import { imant, vigila } from "./ui/imant.js?v=129";
+} from "./ui/menu.js?v=130";
+import { pintaProgres } from "./ui/progres.js?v=130";
+import { imant, vigila } from "./ui/imant.js?v=130";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -58,14 +58,14 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=129";
-import { acusament } from "./voice/acusament.js?v=129";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=129";
-import { festa } from "./ui/festa.js?v=129";
-import { gest, marcaAvatar } from "./ui/gest.js?v=129";
-import { T } from "./voice/templates.ca.js?v=129";
-import { omple } from "./voice/narrator.js?v=129";
-import { BETA, VERSIO } from "./versio.js?v=129";
+} from "./ui/coreografia.js?v=130";
+import { acusament } from "./voice/acusament.js?v=130";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=130";
+import { festa } from "./ui/festa.js?v=130";
+import { gest, marcaAvatar } from "./ui/gest.js?v=130";
+import { T } from "./voice/templates.ca.js?v=130";
+import { omple } from "./voice/narrator.js?v=130";
+import { BETA, VERSIO } from "./versio.js?v=130";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades

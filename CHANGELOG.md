@@ -3,6 +3,22 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 130 (2026-12-20) — L2: `dibuixa` split into one drawing per kind of view
+
+Task L2 of `OPTIMIZATION.md`: `dibuixa` (`js/ui/dos.js`, complexity 43), the «MS-DOS 1988» look's renderer, a `switch` of 14 cases, becomes a
+table `DIBUIXOS` with one function per kind of view; `dibuixa` looks the kind up (`Object.hasOwn`) and throws «vista desconeguda» as before.
+No change of behaviour, no student text. **This closes L2: 15 of 15.**
+
+- Helpers out of the closures: `maryam`, `enllac`, `siNo` (the three yes/no questions), `caixaEpisodi`, `formulariCodi`, `textBenvinguda`,
+  `diaCurt`, and one function per kind with logic (`dibuixaFinal`, `dibuixaEspera`, `dibuixaEntraCodi`…). The HTML under the window is now
+  `Col.extra`, not a local of `dibuixa`. Complexity: `dibuixa` 43 → 6. Lint: 0 errors, one `no-shadow` warning less in the count of `complexity`.
+- **`tests/dos-fixat.mjs` pinned it first** (new; by hand like `tests/golden.mjs`, not in `run-all.js`; fixture `tests/fixtures/dos-v129.json`,
+  written with the version 129 code): 564 views (14 kinds × 40, random width 40-100 and height, plus unknown kinds), each with a hash of the
+  cells/controls/`extra` and a hash of the `dosHTML`. The split code gives the same 564 pairs.
+- **Sharpness:** 257 single mutations of the new code, 255 caught, 2 equivalent (`slice(8, 11)` of a 10-char string; `rows = 26`, the threshold is 30).
+  60 000 random views (fields mixed between kinds) give identical output in the old and the new code.
+- Gate: `test:full` green, golden identical, `dos-fixat` identical, lint 0 errors. Version 129 → 130.
+
 ## Version 129 (2026-12-20) — L2: `pinta` split by region of the screen
 
 Task L2 of `OPTIMIZATION.md`: `pinta` (`js/app.js`, complexity 42) becomes a short sequence of named functions: `nomesBombollaDe`, `canviaTorn` (the new turn, the kept avatar, the bubbles' count), `esperaEntrada` (`quiet`, the inert controls, the quiet hover), `repintaQuanArribi` (the delayed redraw of the waiting screen), `celebra` (the chapter's animation), `marcaLlest` (first drawing: `data-llest`, the watchdog's notice, the retry note) and `enfoca` (focus and scroll). No change of behaviour, no student text: the order of every effect is the one of version 128.

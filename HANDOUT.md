@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 128 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 130 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 130 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `dibuixa` (`js/ui/dos.js`) split into a table `DIBUIXOS`, pinned first by the new `tests/dos-fixat.mjs` (564 views; run it by hand after touching `js/ui/dos.js`); no behaviour change. **L2 is done: 15 of 15.** Next: L3+L5 (`arrenca()` of `js/app.js`).
 - **Version 129 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `pinta` (`js/app.js`) split by region of the screen, pinned first by the new browser test `tests/navegador/pinta-fixat.py` (284 snapshots of the DOM; run it by hand after touching `pinta` or what it calls: start the server in the same shell command, see the file's header); no behaviour change. L2: 14 of 15 done; next `dibuixa` (`js/ui/dos.js`).
 - **Version 128 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `vistaHTML` (`js/ui/screen.js`) is now a table of one renderer per kind of view, pinned first by the new `tests/pantalles-fixat.mjs` (563 screens hashed; run it by hand after touching `js/ui/screen.js`, `js/ui/postit.js` or the templates; a meant change of a text rewrites its fixture); no behaviour change. L2: 13 of 15 done; next `pinta`.
 - **Version 127 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `fesla` (`js/simulacio/aran.js`) split by step, pinned first by the new `tests/aran-fixat.mjs` (210 walks of the simulation hashed; run it by hand after touching `js/simulacio/`); no behaviour change. L2: 12 of 15 done; next `vistaHTML`.
