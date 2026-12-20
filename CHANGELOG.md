@@ -1,7 +1,20 @@
 # CHANGELOG — `guia` (Mates-PRO)
 
-Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
+Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
+
+## Sense versió (2026-12-20) — `PLAN.md`: the master plan of the three pending streams (docs only)
+
+- **New `PLAN.md`** (repo root): the order and the status of `MS-DOS.md`, `OBSERVACIONS.md` and `OPTIMIZATION.md` in seven
+  phases (P0 close version 113 → P1 end screen S3-S4 → P2 engine refactor A2/F1/L2/L3+L5 → P3 operacions S5-S9 → P4 S10 →
+  P5 S11 → P6 L4/D2/D1), with the decisions each step still needs, the rule «refactors and behaviour changes never share a
+  ZIP», the parallel-work protocol and the backlog. Decided by David on 2026-12-20.
+- **CHANGELOG rule changed (David):** every ZIP gets an entry; a ZIP that changes no served file uses this heading. It
+  overrides the older «no CHANGELOG entry for tests/docs-only ZIPs» sentences of `OPTIMIZATION.md` §1b.
+- **`CLAUDE.md`**: «Read first» now names `PLAN.md`. **`OPTIMIZATION.md`**: §1b rule 6 points to the new rule.
+- Noticed, **not fixed here** (P0.4): the entry of version 113 below says `tests/dos.js` is not done while `MS-DOS.md` says it
+  exists, and `HANDOUT.md` §0 stops at version 110.
+- No served file changed: no bump, no proof needed beyond `tests/versions.js` staying green.
 
 ## Version 113 — estil «MS-DOS 1988» (opció B): implementat, NO verificat en navegador
 

@@ -34,7 +34,8 @@ repositori, si n'hi ha més avall, manen sobre aquestes quan diuen una altra cos
 gets one thing at a time: a short conversation, activities from the sibling sites, a short close. Memory lives in the
 browser, portable by a continuation code. Phase 1 has no AI; the code is built so that phase 2 can add it.
 
-**Read first:** `HANDOUT.md` (cold-start briefing: state, open work, next step), then `ARCHITECTURE.md` (design
+**Read first:** `HANDOUT.md` (cold-start briefing: state, open work, next step), then `PLAN.md` (the master plan: what comes
+next, in which ZIP, and the CHANGELOG rule: every ZIP gets an entry, `## Sense versió (date)` when no served file changes), then `ARCHITECTURE.md` (design
 reference; the code is ground truth). The site is `index.html` + `css/` + `js/` (ES modules: serve it with
 `python3 -m http.server`); `content/skills.json` is the skill graph (algebraic language → linear equation → linear
 systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `prototip/maqueta.html` is built from it

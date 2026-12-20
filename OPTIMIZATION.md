@@ -112,7 +112,8 @@ editing, and re-measure before trusting a number.
    Notes, not only in chat.
 5. **Pick up from the log.** A cold-start Claude starts at the first row that is not `DONE`, respecting §4's order,
    and re-measures any figure before trusting it.
-6. Also add the usual `CHANGELOG.md` entry for the version (rule 3.7); this file tracks the *plan*, `CHANGELOG.md` the
+6. Also add the usual `CHANGELOG.md` entry for the version (rule 3.7); **since 2026-12-20 a ZIP with no bump gets one too,
+   headed `## Sense versió (date)` (`PLAN.md` §2: it overrides the «no CHANGELOG entry» notes of the rows above)**; this file tracks the *plan*, `CHANGELOG.md` the
    *releases*. Do not put this tracking into code comments (L4 would remove it).
 
 ---
