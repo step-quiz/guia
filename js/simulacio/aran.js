@@ -23,15 +23,15 @@
  *   exercici { act, k, n, enunciat, nivell?, res: { encert, intents, segons }, bona, atzar, atura }
  *   abandona   the student closes Maryam's tab · absent   not today · fi   the day is over · acabada   the season ended
  */
-import * as C from "../engine/conversation.js?v=126";
-import { aplica, nouModel } from "../engine/model.js?v=126";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=126";
-import { lectiu } from "../engine/exits.js?v=126";
-import { desplaca } from "../engine/dies.js?v=126";
-import { ANAT, prepara, vista } from "../vistes.js?v=126";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=126";
-import { Alumne, atzar, pesa } from "./alumne.js?v=126";
-import * as E from "./enunciats.js?v=126";
+import * as C from "../engine/conversation.js?v=127";
+import { aplica, nouModel } from "../engine/model.js?v=127";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=127";
+import { lectiu } from "../engine/exits.js?v=127";
+import { desplaca } from "../engine/dies.js?v=127";
+import { ANAT, prepara, vista } from "../vistes.js?v=127";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=127";
+import { Alumne, atzar, pesa } from "./alumne.js?v=127";
+import * as E from "./enunciats.js?v=127";
 
 /** The term simulated (the audit's): from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
@@ -283,47 +283,17 @@ function* fesla(c, D, day, tk) {
   const a = C.activitat(D, c.m);
   const r = c.K.R.get(a.resource);
   const act = actDe(c, r, a);
-  const { P, U, al } = c;
   yield fr(c, day, { t: "web", fase: "obre", act });
-  if (r.tornada) {
-    // «Mira com es resol»: one worked example, «Torna a la Maryam» at its last step
-    const mira = !(P.noMira && U() < P.noMira);
-    if (mira && Number.isInteger(a.nivell) && a.nivell > 0) al.apren(`${c.escala.id}:${a.nivell}`, P.lrEx);
-    const s = mira ? 60 + Math.floor(U() * 90) : 15;
-    c.ara += s * 1000;
-    yield fr(c, day, { t: "web", fase: "exemple", act, enunciat: E.exemple(r, c.UE), mirat: mira, segons: s });
-    torna(c, D, day, r, tk, { durada: s, visible: s, preguntes: [] });
-    yield fr(c, day, { t: "web", fase: "torna", act, bones: null, n: 0 });
-    return;
-  }
-  const atzarTanda = !!(P.atzar && U() < P.atzar && !act.prova);
+  if (r.tornada) return yield* miraExemple(c, D, day, tk, r, a, act);
+  const atzarTanda = !!(c.P.atzar && c.U() < c.P.atzar && !act.prova);
   const preguntes = [];
   const estatAct = E.nouEstat();
   const total = act.n || PER_FULL;
   for (let i = 0; i < total; i++) {
     // a level test asks the question of its position (the questions well done so far: the spare repeats it, v101)
     const en = E.enunciat(r, act.prova ? E.posicio(preguntes) : i, total, estatAct, c.UE);
-    const res = al.resposta(familia(c, r, a, i, en), atzarTanda);
-    const p = { encert: res.encert, intents: res.intents, ajuda: false, segons: res.segons };
-    if (r.opcions) {
-      // multiple choice (version 87): one attempt, the four options in view; not known at the first try, a guess
-      // (1 in 4); a wrong option brings its error tag; quicker than writing the steps
-      p.encert = (res.encert && res.intents === 1) || U() < 0.25;
-      p.intents = 1;
-      p.segons = Math.max(5, Math.round(res.segons / 3));
-      p.id = (new URL(r.url).searchParams.get("ids") || "").split(",")[i] || undefined;
-      if (!p.encert) p.errors = [ETIQUETES_OPCIONS[Math.floor(U() * ETIQUETES_OPCIONS.length)]];
-    }
-    if (r.tria) {
-      // an operacions page of multiple-choice questions (triangle-rectangle.html, `tria`): one attempt as well, and a
-      // guess when not known; its sets count as any set
-      p.encert = (res.encert && res.intents === 1) || U() < 0.25;
-      p.intents = 1;
-      p.segons = Math.max(5, Math.round(res.segons / 2));
-    }
-    // the level of the question goes with it where step-quiz.net sends it: the level tests, every equation of a set
-    if (en && Number.isInteger(en.nivell)) p.nivell = en.nivell;
-    if (r.act === "percentatges" && !res.encert && U() > P.p0.ENT) p.errors = [CENTESIMES[Math.floor(U() * 4)]];
+    const res = c.al.resposta(familia(c, r, a, i, en), atzarTanda);
+    const p = respostaDe(c, r, i, en, res);
     preguntes.push(p);
     const bona = p.encert && p.intents <= 2;
     const atura = act.prova && !E.continua(r, preguntes);
@@ -341,6 +311,56 @@ function* fesla(c, D, day, tk) {
     });
     if (atura) break;
   }
+  const bones = tancaTanda(c, D, day, tk, r, act, preguntes);
+  yield fr(c, day, { t: "web", fase: "torna", act, bones, n: preguntes.length });
+}
+
+/** «Mira com es resol»: one worked example, «Torna a la Maryam» at its last step. */
+function* miraExemple(c, D, day, tk, r, a, act) {
+  const { P, U, al } = c;
+  const mira = !(P.noMira && U() < P.noMira);
+  if (mira && Number.isInteger(a.nivell) && a.nivell > 0) al.apren(`${c.escala.id}:${a.nivell}`, P.lrEx);
+  const s = mira ? 60 + Math.floor(U() * 90) : 15;
+  c.ara += s * 1000;
+  yield fr(c, day, { t: "web", fase: "exemple", act, enunciat: E.exemple(r, c.UE), mirat: mira, segons: s });
+  torna(c, D, day, r, tk, { durada: s, visible: s, preguntes: [] });
+  yield fr(c, day, { t: "web", fase: "torna", act, bones: null, n: 0 });
+}
+
+/**
+ * The answer the student sends for question `i`, from `res` (what it would do on the page): the multiple-choice pages
+ * and the level of the question change it, and a percentages problem done wrong brings its ÷100 slip.
+ */
+function respostaDe(c, r, i, en, res) {
+  const { P, U } = c;
+  const p = { encert: res.encert, intents: res.intents, ajuda: false, segons: res.segons };
+  if (r.opcions) opcioMultiple(c, r, i, res, p);
+  if (r.tria) triaDePagina(c, res, p);
+  // the level of the question goes with it where step-quiz.net sends it: the level tests, every equation of a set
+  if (en && Number.isInteger(en.nivell)) p.nivell = en.nivell;
+  if (r.act === "percentatges" && !res.encert && U() > P.p0.ENT) p.errors = [CENTESIMES[Math.floor(U() * 4)]];
+  return p;
+}
+
+/** Multiple choice (version 87): one attempt, the four options in view; not known at the first try, a guess (1 in 4); a wrong option brings its error tag; quicker than writing the steps. */
+function opcioMultiple(c, r, i, res, p) {
+  const { U } = c;
+  p.encert = (res.encert && res.intents === 1) || U() < 0.25;
+  p.intents = 1;
+  p.segons = Math.max(5, Math.round(res.segons / 3));
+  p.id = (new URL(r.url).searchParams.get("ids") || "").split(",")[i] || undefined;
+  if (!p.encert) p.errors = [ETIQUETES_OPCIONS[Math.floor(U() * ETIQUETES_OPCIONS.length)]];
+}
+
+/** An operacions page of multiple-choice questions (triangle-rectangle.html, `tria`): one attempt as well, and a guess when not known; its sets count as any set. */
+function triaDePagina(c, res, p) {
+  p.encert = (res.encert && res.intents === 1) || c.U() < 0.25;
+  p.intents = 1;
+  p.segons = Math.max(5, Math.round(res.segons / 2));
+}
+
+/** The set is over: its time, today's count (not for a level test; a review is not a set of the day) and its return to Maryam. → the questions well done */
+function tancaTanda(c, D, day, tk, r, act, preguntes) {
   const s = preguntes.reduce((x, q) => x + q.segons, 0);
   c.ara += (s + 20) * 1000;
   const bones = preguntes.filter((q) => q.encert && q.intents <= 2).length;
@@ -350,7 +370,7 @@ function* fesla(c, D, day, tk) {
     if (!r.repas) c.avui.sets.push(bones / preguntes.length);
   }
   torna(c, D, day, r, tk, { durada: s + 20, visible: s + 15, preguntes });
-  yield fr(c, day, { t: "web", fase: "torna", act, bones, n: preguntes.length });
+  return bones;
 }
 
 // ------------------------------------------------------------------------------------------------- one visit

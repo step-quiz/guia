@@ -3,6 +3,24 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 127 (2026-12-20) — L2: `fesla` split by step
+
+Task L2 of `OPTIMIZATION.md`: `fesla` (`js/simulacio/aran.js`, complexity 32), the generator that does an open activity frame by frame
+in the simulation of the five Aran (`simulador.html`), is split by step. No change of behaviour: the simulation yields the same frames
+in the same order and draws the same numbers from the student's chance (`U()`), so every walk is the same as in version 126.
+
+- `fesla` now reads: the activity opened, then either `miraExemple` (a `tornada` resource: one worked example and the return) or
+  the questions, each answer built by `respostaDe` (with `opcioMultiple` for the multiple-choice pages and `triaDePagina` for the
+  operacions `tria` pages), and `tancaTanda` (the set's time, today's count and the return to Maryam). Complexity: `fesla` 32 → 9, the
+  new functions 7 or less. Lint: 65 → 64 warnings, 0 errors. The comments went with their code.
+- **`tests/aran-fixat.mjs` pinned it first** (new; run by hand like `tests/golden.mjs`, not in `run-all.js`; fixture
+  `tests/fixtures/aran-v126.json`): 210 walks (7 topics × 5 Aran × 6 seeds, to the end of the season or of the term), each with a hash of
+  every frame and of Maryam's model at the end of every day. The fixture was written with the version 126 code; the split code gives the
+  same 210 hashes. A change of the simulation that is meant rewrites it (`node tests/aran-fixat.mjs --escriu`).
+- **How sharp it is:** 54 single mutations of the new functions, all caught (3 first stayed alive, the question's `id` and the `+ 20` of
+  the set's duration, which reach only the model: the model of every day went into the hash).
+- Gate: `test:full` green (36 tests, `CAPITOLS_RAPID`), `npx eslint@9 . --quiet` 0 errors. The golden is not affected (the engine is untouched). Version 126 → 127.
+
 ## Version 126 (2026-12-20) — L2: `diu` split by family of placeholder
 
 Task L2 of `OPTIMIZATION.md`: `diu` (`js/engine/conversation.js`, complexity 34), the text the student sees, is split by family of
