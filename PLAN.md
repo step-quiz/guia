@@ -12,7 +12,7 @@ the *how* and the per-step status:
 | (backlog) | `TODO.md` §D, `HANDOUT.md` §1 | recu / cb / calc, review blocks, pilot |
 
 Read order for a cold start: `HANDOUT.md` → `CLAUDE.md` → **this file** → the tracker of the step you are on.
-The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P1 (2026-12-20)** (§0 handoff added).
+The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P2 (2026-12-20)** (§0 handoff added; I1/P0.5 done).
 
 ## 0. Immediate work — cold-start handoff (2026-12-20; update or delete each item as it is done)
 
@@ -27,9 +27,9 @@ foreground), `npx --yes eslint@9 . --quiet`. Browser scenarios: `python3 tests/n
 stop at `[data-acc=anat]` (known, David runs them). Sandbox traps: a command over 300 s is killed with no output; background
 processes die when the command returns; **never `pkill -f servidor.py`** (it matches and kills your own shell).
 
-**Order (David's decision):** 1) P0.5 · 2) P1 (S3, then S4) · then P2…P6 of §3. One ZIP per step, shown to David first.
+**Order (David's decision):** 1) ~~P0.5~~ (done) · 2) P1 (S3, then S4) · then P2…P6 of §3. One ZIP per step, shown to David first.
 
-### I1 — P0.5: review artifact of the open DOS decisions (David decides; no code)
+### I1 — P0.5: DONE (2026-12-20) — David answered all 12 points «keep as it is»; no code change (`MS-DOS.md` §2.6). Text below kept as history.
 Create ONE review artifact (user preferences: ≥ 5 points → artifact with ids, decision buttons, comment field, autosave,
 «N answered» counter, «No answer» filter; if autosave is impossible, say so before he answers; chat gets 2–3 sentences and
 the link; he later says «Revisa artifact»: read his answers, answer each point, apply what he approved). Points, from
@@ -194,7 +194,7 @@ Then the plan's definition of done (`OPTIMIZATION.md` §9) and **G1-a** (wire `g
 | ---- | ----- | ------------ | ----- |
 | P0.1 | pending (David) | 113 | verify deployment |
 | P0.2, P0.3, P0.4 | done | 113 | full tier 31/31, lint 0 errors; `estil-dos.py` 29/29; docs fixed |
-| P0.5 | pending (David) | | one review artifact |
+| P0.5 | done | 113 | 12 points, all «keep»; docs only (`MS-DOS.md` §2.6, `docs/estil-dos.md`) |
 | S1, S2 | done | 109, 110 | `OBSERVACIONS.md` |
 | S3, S4 | pending | | P1 |
 | A2 families 1, 2 | done | 111, 112 | |

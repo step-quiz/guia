@@ -35,5 +35,8 @@ Estat: **fet (versió 113); verificat en Chromium, no en lector de pantalla ni m
 - `tests/dos.js` (fast tier): geometria, cobertura de la font, paritat d'accions amb el modern, accessibilitat, `estil.js`, abast del CSS.
 - «Obrint l'activitat…» és una caixa opaca només de la mida del diàleg (no tapa files senceres).
 - `exemplePla`: `\br` és un espai.
-- El peu DOS abreuja la llicència (decisió pendent de David).
+- El peu DOS abreuja la llicència (decisió de David, 2026-12-20: es manté curt).
 - Sense verificar: lector de pantalla, mòbil real, tornada des de la capa.
+
+## Revisió de decisions (2026-12-20)
+David ha respost els 12 punts amb «mantenir»: peu DOS curt (M1), glif 力 de 16×16 tal com és (M2), `\br` → espai (M3), els vuit textos nous sense canvis (M4: `estilNom`, `estil_modern`, `estil_dos`, `premiMaryamDos`, `premiKanjiTextDos`, `dosObrint`, `dosAjuda`, `dosTu`) i el fons negre dels diàlegs (M5). Cap canvi de codi.

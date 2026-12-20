@@ -5,6 +5,11 @@ Newest first. One entry per page version from 38 on, and, since 2026-12-20, one 
 - New §0 in `PLAN.md`: state, setup and sandbox traps, and the four immediate items I1–I4 (P0.5 review artifact of the open DOS
   decisions, P0.1 deployment check, S3 «Copia el codi» always, S4 end-screen layout) with files, decisions to ask and proofs.
 
+## Sense versió (2026-12-20) — P0.5: David's decisions on the «MS-DOS 1988» look (docs only)
+
+- David answered the 12 points of the review artifact (`MS-DOS.md` §2.6): all «keep as it is» (short DOS footer, hand-drawn 力, `\br` → space, the eight new texts, black dialog backdrop). No code change, no bump.
+- Recorded in `MS-DOS.md` §2.6, `docs/estil-dos.md` and `PLAN.md` (§0 I1, §4: P0.5 done). Next: I3 (S3, «Copia el codi»).
+
 ## Sense versió (2026-12-20) — P0 of `PLAN.md`: version 113 closed (tests and docs only)
 
 - **Verified in Claude's sandbox on `main` (version 113):** `CAPITOLS_RAPID=1 npm run test:full` green (31/31, «Estil DOS correcte»

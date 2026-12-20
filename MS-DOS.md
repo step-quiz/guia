@@ -22,7 +22,7 @@ Fixed in this round: lint errors (`prefer-const`, `CSS` → `window.CSS`); «Obr
 
 ## 2. Pending tasks (priority order)
 
-**Status (2026-12-20, PLAN.md P0):** task 2 DONE (full tier 31/31, lint 0 errors / 75 warnings), task 3 DONE (`tests/navegador/estil-dos.py`, 29/29), task 4 DONE (CHANGELOG «Sense versió» 2026-12-20). Open: task 1 (David, by hand), task 5 (devices), task 6 (David's decisions, one review artifact).
+**Status (2026-12-20, PLAN.md P0):** task 2 DONE (full tier 31/31, lint 0 errors / 75 warnings), task 3 DONE (`tests/navegador/estil-dos.py`, 29/29), task 4 DONE (CHANGELOG «Sense versió» 2026-12-20). Open: task 1 (David, by hand), task 5 (devices). Task 6 DONE (2026-12-20: all kept).
 
 
 1. **Verify the deployment.** Check that `unzip-upload.yml` kept the commit, that https://guia.step-quiz.net/ shows version 113, and that *Estil → MS-DOS 1988* in the ☰ menu persists after reload.
@@ -36,7 +36,7 @@ Fixed in this round: lint errors (`prefer-const`, `CSS` → `window.CSS`); «Obr
    - keyboard-only flow (Tab / Enter / Escape in menus and dialogs);
    - `prefers-reduced-motion` (cursor blink, progress bar);
    - the day line `EQUACIONS [####…]` with a progress bar (only the topic text was seen).
-6. **Decisions for David:**
+6. **Decisions for David — DECIDED 2026-12-20 (review artifact, 12 points): keep everything as it is. M1 DOS footer stays short; M2 the hand-drawn 力 stays; M3 `\br` → space confirmed; M4 the eight texts (`estilNom`, `estil_modern`, `estil_dos`, `premiMaryamDos`, `premiKanjiTextDos`, `dosObrint`, `dosAjuda`, `dosTu`) stay as written; M5 the black backdrop stays. No code change. Nothing is pending here. The list below is the history of the questions:**
    - DOS footer is shortened (`Versió N · © 2026 David Arso Civil · INS Miquel Tarradell · CC BY-NC-SA 4.0`); the modern footer also has «Departament de Matemàtiques» and «Contingut/Codi: MIT». Ask whether to use the full strings.
    - The 力 avatar is a hand-drawn 16×16 glyph over two PUA cells; it reads correctly but is crude. Ask whether to refine it.
    - `\br` → space (was ` ; `, which produced «= ; 0,20»). Confirm.
