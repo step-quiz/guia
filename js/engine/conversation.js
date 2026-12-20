@@ -42,9 +42,9 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=110";
-import { entre } from "./dies.js?v=110";
-import { tempsActiu } from "./temps.js?v=110";
+import { aplica, copia, skill } from "./model.js?v=111";
+import { entre } from "./dies.js?v=111";
+import { tempsActiu } from "./temps.js?v=111";
 import {
   aLAtzar,
   jaSap,
@@ -82,7 +82,7 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=110";
+} from "./temporada.js?v=111";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -374,12 +374,26 @@ function exigeixNode(D, to) {
 }
 
 /**
+ * The rules a turn may carry (`regles`): name → (cx) → null (the turn stays) or the name of an exit. `cx` = { m, escala,
+ * ctx, args }. A condition («the day's choice» is only there when it holds) leaves by the exit `sino` when it does not.
+ */
+const siNo = (toca) => (cx) => (toca(cx) ? null : "sino");
+const REGLES = {
+  valoracio: siNo(({ m, ctx }) => valoracioToca(m, ctx && ctx.day)),
+  tria: siNo(({ m, escala, ctx }) => triaToca(m, escala, ctx && ctx.R)),
+  prioritat: siNo(({ m, escala }) => prioritatToca(m, escala)),
+  pregunta: siNo(({ m, escala }) => preguntaToca(m, escala)),
+  // a maintenance visit («tema acabat»): another topic may be started
+  altreTema: siNo(({ m, ctx }) => altreTema(m, ctx && ctx.temes)),
+};
+
+/**
  * The turns `ves` does not stop at: the ones that decide by themselves where the conversation goes on. Each has its
  * own mechanism below. A mechanism returns the id of the node to go on from, or null when it has nothing to say (for
  * the "pla" mechanism: when the plan was set and the conversation stops there). Each one works on the copy `m`.
  */
 const esMecanisme = (nd) =>
-  Boolean(nd) && (nd.type === "pla" || Boolean(nd.cal) || Boolean(nd.siJaSap) || Boolean(nd.segueix));
+  Boolean(nd) && (nd.type === "pla" || Boolean(nd.regles) || Boolean(nd.siJaSap) || Boolean(nd.segueix));
 
 /**
  * `siJaSap`: the level test of a new season, when the sets have already shown the levels (audit E2): not taken again;
@@ -393,12 +407,21 @@ function mecanismeSiJaSap(D, m, to, escala, ctx) {
   return nd.siJaSap;
 }
 
-/** `cal`: a turn with a condition (the day's choice): there only when it holds, else `sino`. */
-function mecanismeCondicio(D, m, to, escala, ctx) {
-  const nd = D.nodes[to];
-  if (!nd.cal || condicio(nd.cal, m, escala, ctx)) return null;
-  exigeixNode(D, nd.sino);
-  return nd.sino;
+/**
+ * `regles`: the rules a turn carries, in order (each `{ regla, args?, sortides }`, REGLES below). A rule either leaves the
+ * turn in place (null) or names one of its exits, which `sortides` maps to the node to go on from; the first rule that
+ * leaves wins. With every rule in place, the turn is the one to say or choose.
+ */
+function mecanismeRegles(D, m, to, escala, ctx) {
+  for (const r of D.nodes[to].regles || []) {
+    const regla = REGLES[r.regla];
+    if (!regla) throw new Error(`conversa: regla desconeguda ${r.regla}`);
+    const sortida = regla({ m, escala, ctx, args: r.args });
+    if (sortida === null) continue;
+    exigeixNode(D, r.sortides && r.sortides[sortida]);
+    return r.sortides[sortida];
+  }
+  return null;
 }
 
 /**
@@ -445,7 +468,7 @@ function recorreMecanismes(D, m, to, ctx, fix) {
     const escala = ctx && ctx.temes && temaDe(m) && ctx.temes.get(temaDe(m));
     const salt =
       mecanismeSiJaSap(D, m, to, escala, ctx) ??
-      mecanismeCondicio(D, m, to, escala, ctx) ??
+      mecanismeRegles(D, m, to, escala, ctx) ??
       mecanismeSegueix(D, m, to, ctx);
     if (salt !== null) {
       to = salt;
@@ -499,17 +522,6 @@ export const VALORACIO_DIES = 7;
 export function valoracioToca(model, day) {
   if (!day) return true;
   return !(model.sessions || []).some((s) => s.feeling && s.day && entre(s.day, day) < VALORACIO_DIES);
-}
-
-/** The conditions a turn may ask for (`cal`): "tria", the day's choice (temporada.triaToca). */
-function condicio(nom, m, escala, ctx) {
-  if (nom === "valoracio") return valoracioToca(m, ctx && ctx.day);
-  if (nom === "tria") return triaToca(m, escala, ctx && ctx.R);
-  if (nom === "prioritat") return prioritatToca(m, escala);
-  if (nom === "pregunta") return preguntaToca(m, escala);
-  // a maintenance visit («tema acabat»): another topic may be started (audit B1)
-  if (nom === "altreTema") return altreTema(m, ctx && ctx.temes);
-  throw new Error(`conversa: condició desconeguda ${nom}`);
 }
 
 /**
@@ -632,7 +644,7 @@ export function inicia(D, model, ctx) {
   if (D.startDocent && (on === D.start || on === D.startChapter) && !(m.profile && m.profile.docent))
     on = D.startDocent;
   m.convo = { dialog: D.id, node: null, path: [] };
-  // the first turn is reached as any other (ves): a turn with a condition (`cal`: the maintenance visit's offer of
+  // the first turn is reached as any other (ves): a turn with a condition (`regles`: the maintenance visit's offer of
   // another topic) only when it holds, the level test of chapter 0 left halfway (startSeason, a "pla" step) is the
   // season's own topic's, and a turn with one answer only (`saltaSiUna`) is not asked
   return ves(D, sessioNova(m, ctx), on, ctx);

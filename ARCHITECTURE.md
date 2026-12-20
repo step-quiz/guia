@@ -294,8 +294,9 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
                                             // resolucio, reveure, practica, seguent, consolida, final, desvia, baixa,
                                             // comprova, embranzida, repas, repasAra, calc, exit; araNo?: where «Ara no» goes instead of
                                             // defaults.decline; sensAraNo: no «Ara no» at all
-// a choose node may carry `cal` ("tria") and `sino`: it is shown only when the condition holds, else the talk goes on
-// at `sino`; `temes: { to }` in place of options: one answer per topic of content/temes.json (§4.1); `saltaSiUna`:
+// a choose node may carry `regles: [{ regla: "tria", sortides: { sino } }]`: it is shown only when the rule leaves it in
+// place, else the talk goes on at the exit's node (a condition's exit is `sino`; the rules are `conversation.js` REGLES);
+// `temes: { to }` in place of options: one answer per topic of content/temes.json (§4.1); `saltaSiUna`:
 // with one answer shown, it is taken by itself; `siJaSap`: where to go when the student already masters what it
 // offers; an option may carry `siBe: { to, min, preguntes }` (go to `to` first when today's questions are ≥ min well
 // done, at least `preguntes`) and `dialeg` (its `to` is a turn of another dialog, same session); D.startDocent: the
@@ -305,13 +306,13 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
 // what comes next today carries `segueix: [pas…]` (the plan's steps it announces), optionally `segueixOpcio` (the
 // answer that keeps it; default 0) and `segueixSino` (where the talk goes instead): `conversation.ves` tries that
 // answer on a copy (`seguira`) and shows the node only if it really reaches an activity of one of those steps today
-// (a plan set, not cut by the time), else goes to `segueixSino`. A node's `cal` is checked first. And an answer to
+// (a plan set, not cut by the time), else goes to `segueixSino`. A node's `regles` are checked first. And an answer to
 // `@activitat` (the student accepted the same activity again) is never cut by the minutes chosen (`ves`, `acceptada`).
 ```
 
 **Node keys** — the whole vocabulary of a node, frozen by `tests/dialogs.js` (`NODE_KEYS`: a key outside its type's list
 fails the test, naming the node; a new key needs its row here in the same change). Only node keys are frozen: the keys of
-an option, a result or `defaults` are not. 24 of the 26 keys are used by today's three dialogs; `skill` and `activity`
+an option, a result or `defaults` are not. 23 of the 25 keys are used by today's three dialogs; `skill` and `activity`
 belong to the types `self` and `activity`, which no dialog uses yet.
 
 | Key | Node types | What it holds |
@@ -328,8 +329,7 @@ belong to the types `self` and `activity`, which no dialog uses yet.
 | `options` | `say`, `choose`, `self` | The student's answers (`say`: 1; `choose`/`self`: 2–5). |
 | `temes` | `choose` | `{ to }`, in place of `options`: one answer per topic of `content/temes.json`. |
 | `saltaSiUna` | `say`, `choose` | With one answer shown, the talk takes it by itself. |
-| `cal` | `choose` | Condition (`tria`, `prioritat`, `pregunta`, `valoracio`, `altreTema`) under which the node is shown. |
-| `sino` | `choose` | Where the talk goes when `cal` does not hold. |
+| `regles` | `choose` | The node's rules, in order: `[{ regla, args?, sortides }]`. A rule (a name of `conversation.js` `REGLES`, which holds the logic) either leaves the node in place or names one of its exits, and `sortides` maps each exit to the node to go on from; the first rule that leaves wins. Today every rule is a condition under which the node is shown (`tria`, `prioritat`, `pregunta`, `valoracio`, `altreTema`) with the one exit `sino`. `tests/dialogs.js` (`REGLES`) lists each rule's exits. |
 | `segueix` | `say`, `choose` | The plan steps the node's words promise for today. |
 | `segueixOpcio` | `say`, `choose` | Which answer keeps that promise (default 0). |
 | `segueixSino` | `say`, `choose` | Where the talk goes when the promise cannot be kept today. |
@@ -356,7 +356,7 @@ on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the
 
 `conversation.ves` is the one move of the conversation to a node. It walks the turns that decide by themselves
 (`recorreMecanismes`, stopping after 20 chained ones) with one function per mechanism, tried in this order:
-`mecanismeSiJaSap` (`siJaSap`), `mecanismeCondicio` (`cal`), `mecanismeSegueix` (`segueix*`) and, for a `pla` node,
+`mecanismeSiJaSap` (`siJaSap`), `mecanismeRegles` (`regles`, the rules of `REGLES`), `mecanismeSegueix` (`segueix*`) and, for a `pla` node,
 `mecanismePla`; each returns the node to go on from, or `null` when it has nothing to say. `exigeixNode` is the only
 place that throws for a node that does not exist. After the walk come the time guard (`noHiCap`), the close of the
 session and `saltaSiUna`. Its last argument is `{ fix, acceptada }` (the activity to open again, and whether the student
@@ -628,8 +628,8 @@ optional but `provaEscala`.
   undoes it (the step is a `pas`).
 - **The maintenance visits offer the other topic** (B1): `manteniment.json` starts at `nouTema` («Ja domines tot el
   que tinc {deTema}. Vols començar un tema nou?», «Sí, un tema nou» → `triaTema` of the first day by `dialeg`; «Avui
-  no: fem un repàs» → `mRepas`), a `choose` with `cal: "altreTema"`, `sino: "hola"`: every visit while another topic
-  can be chosen (`inicia` reaches the first node through `ves`, so its `cal` holds).
+  no: fem un repàs» → `mRepas`), a `choose` with the rule `altreTema` (exit `sino` → `hola`): every visit while another topic
+  can be chosen (`inicia` reaches the first node through `ves`, so its rule leaves it in place).
 
 In the dialogs: `startSeason` / `startChapter` (where a returning student starts: chapter 0 left halfway, or a season
 under way: nothing is asked again; `conversation.inicia`); a node's or an option's `simple` (its text in the plain
@@ -796,7 +796,7 @@ A i B»).
   one day (`mastery.estat`); the next session goes on to the next level (one level each time, never straight to the
   problems); its spaced review at +2 days is the second day (3 or 2 of 3 confirm it, ≤ 1 opens it again). Only then
   does the end text add `challengeUp` («, amb un pas més difícil»; before, it was added whatever the score).
-- *The day's choice* (C8 with T1, T2): node `triaDia` (`cal: "tria"`, `sino: "veure"`, after `comprova`), «Avui tries
+- *The day's choice* (C8 with T1, T2): node `triaDia` (rule `tria`, exit `sino` → `veure`, after `comprova`), «Avui tries
   tu: comencem amb un repàs o amb un pas nou?» only when it is real (`temporada.triaToca`: the level of the day has no
   evidence yet and some mastered level above the start can be reviewed), at most once every `TRIA_CADA` = 3 chapters,
   `TRIA_IGUAL` = 6 after «M'és igual», once a day (`temporada.tria` = `{ day, r }`). «Un repàs» → pas `repasAra`: a

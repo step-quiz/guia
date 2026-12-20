@@ -128,8 +128,7 @@
     },
     "tancament": {
       "type": "choose",
-      "cal": "valoracio",
-      "sino": "fi",
+      "regles": [{ "regla": "valoracio", "sortides": { "sino": "fi" } }],
       "text": "Ja has acabat la sessió d'avui. Com creus que t'ha anat?",
       "options": [
         {

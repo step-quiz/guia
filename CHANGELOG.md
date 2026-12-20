@@ -3,6 +3,26 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 111 (2026-12-20) — dialog rules move into JS: `cal`/`sino` become `regles` (plan `OPTIMIZATION.md`, task A2, first family; nothing the student sees changes)
+
+- **Design (David's answers, A2-a and A2-b):** a node refers to a rule of JS by a **name** and leaves by a **named exit**;
+  the logic stays in `js/engine/conversation.js`, the JSON keeps only the names and the connections. `segueix*` will not be
+  grouped: it disappears, as a rule with arguments, in a later family. A node carries an ordered list, `regles: [{ regla,
+  args?, sortides }]` (a list and not one rule, because `nouTema` of `manteniment.json` will carry two).
+- **`js/engine/conversation.js`**: `condicio()` is now the registry `REGLES` (name → function that returns `null`, the turn
+  stays, or the name of an exit; the five conditions `valoracio`, `tria`, `prioritat`, `pregunta`, `altreTema` leave by
+  `sino`), and `mecanismeCondicio` is `mecanismeRegles`, which walks a node's rules in order and takes the first exit.
+  Same place in the chain (after `siJaSap`, before `segueix`). An unknown rule or a missing exit throws, as before.
+- **`content/dialogs/*.json`**: the 6 nodes with `"cal"` + `"sino"` (`triaDia`, `prioritat`, `problemes`, `tancament` ×2,
+  `nouTema`) carry `"regles": [{ "regla": …, "sortides": { "sino": … } }]`. No node id, no text and no connection changed.
+- **`tests/dialogs.js`**: `cal` and `sino` leave the vocabulary and `regles` enters (25 keys); a table `REGLES` lists the
+  exits each rule may leave by and checks every entry (known rule, exactly those exits, each a node); the edges of the graph
+  include the exits of the rules. **`ARCHITECTURE.md`** §3.5: row `regles` in place of `cal` and `sino`, and the prose.
+  **`prototip/maqueta.html`** rebuilt (`construeix.py`: only the embedded dialog changed, the map is the same).
+- **Proof:** `npm run golden` identical to version 101 byte for byte (6063 sessions); `npm run test:full` green; lint 0
+  errors; `tests/dialogs.js` goes red, naming the node, for an unknown rule, for a wrong exit name and for an exit that names
+  no node, and for the old `cal` key.
+
 ## Version 110 (2026-12-20) — the answer to «Necessito uns altres reptes» is a bubble of Maryam's (David's observation 5 *6*, step S2 of `OBSERVACIONS-v105.md`)
 
 - **Why:** after the click, «D'acord: la propera sessió farem un pas més difícil.» (`repteFet`) or «Ho tinc apuntat…» (`repteNo`)

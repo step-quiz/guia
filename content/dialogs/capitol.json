@@ -527,8 +527,7 @@
     },
     "triaDia": {
       "type": "choose",
-      "cal": "tria",
-      "sino": "prioritat",
+      "regles": [{ "regla": "tria", "sortides": { "sino": "prioritat" } }],
       "text": "Avui tries tu: comencem amb un repàs o amb un pas nou?",
       "options": [
         {
@@ -637,8 +636,7 @@
     },
     "prioritat": {
       "type": "choose",
-      "cal": "prioritat",
-      "sino": "problemes",
+      "regles": [{ "regla": "prioritat", "sortides": { "sino": "problemes" } }],
       "text": "{prioritatPregunta}",
       "options": [
         {
@@ -663,8 +661,7 @@
     },
     "problemes": {
       "type": "choose",
-      "cal": "pregunta",
-      "sino": "acompanyaAbans",
+      "regles": [{ "regla": "pregunta", "sortides": { "sino": "acompanyaAbans" } }],
       "text": "{preguntaNivell}",
       "options": [
         {
@@ -1147,8 +1144,7 @@
     },
     "tancament": {
       "type": "choose",
-      "cal": "valoracio",
-      "sino": "fi",
+      "regles": [{ "regla": "valoracio", "sortides": { "sino": "fi" } }],
       "text": "Ja has acabat la sessió d'avui. Com creus que t'ha anat?",
       "options": [
         {
