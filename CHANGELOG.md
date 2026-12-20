@@ -3,6 +3,30 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 123 (2026-12-20) — L2: `falla` split by field family
+
+Task L2 of `OPTIMIZATION.md`: `falla` (`js/io/retorn.js`, complexity 41), the strict validator of what a sibling site sends back,
+is split by family of fields. No change of behaviour, no student text.
+
+- `falla` keeps the order of the codes, which is the contract (form → token → act → time → questions) and now reads as five
+  lines. Behind it: `esObjecte`, `esText` (a string that passes a pattern: a number or a one-element list is not one),
+  `pausesBones`, `errorsBons`, `preguntaBona` (`encert` and `intents`, then the optional fields) and `OPCIONALS`, one table with
+  the rule of each optional field of a question (`ajuda`, `segons`, `id`, `nivell`, `pistes`, `opcions`, `resolucio`, `mostres`,
+  `errors`: absent is fine, present it must pass). `mostresBones` is as it was.
+- **`tests/retorn.js` pinned it first** (the old test refused 23 returns, one example per family: of 57 single mutations of
+  the old `falla`, 31 went unnoticed). The new check «límits i tipus de cada família de camps» has, per field, the case just
+  inside the limit (read) and the one just outside (refused with the family's code), the confusions of type (`tk` or `act` as
+  a number, `errors: "AB"`, a tag as a one-element list that would be read as text, `null` payloads, questions and samples),
+  the order of the codes when several things are wrong, what is ignored (keys the validator does not know are neither
+  refused nor passed on; a sample must have exactly its four keys) and a return made of limits read whole.
+- **How sharp it is:** 58 single mutations of the validator, tried by hand: 56 caught. The two left are equivalent: a value
+  that is not an object (a question or a sample) is refused anyway, since it has no fields.
+- **Proof of «identical»:** 200 000 random payloads (82 000 accepted, 118 000 refused) give the same `llegeix` result in version
+  122's code and in this one.
+- Checks: `npm run golden` identical to version 101; `CAPITOLS_RAPID=1 npm run test:full`; `npm run lint` (0 errors, the
+  warnings of `complexity` go from 8 to 7); `prettier --check` of the file touched. `ARCHITECTURE.md` §7: the ignored keys are
+  now said.
+
 ## Version 122 (2026-12-20) — L2: `deixemDosDies`, `opcionsDe` and `onSEquivoca` split
 
 Task L2 of `OPTIMIZATION.md`: the three functions of `js/analisi/informe.js` that were still over `complexity` 30 are split;

@@ -22,8 +22,8 @@
  *                                               preguntes: [{ …, bona, codis }] }
  *   accepta(model, actual, R, ret) → { ok: true, obre } | { motiu }   whether Maryam takes this result (below)
  */
-import { PAUSES_MAX } from "./rellotge.js?v=122";
-import { WEBS } from "../webs.js?v=122";
+import { PAUSES_MAX } from "./rellotge.js?v=123";
+import { WEBS } from "../webs.js?v=123";
 
 /** The apps that send results back (js/webs.js). */
 export const APPS = WEBS.filter((w) => w.retorna).map((w) => w.app);
@@ -109,35 +109,42 @@ const mostresBones = (ms) =>
       Object.keys(m).length === 4
   );
 
-/** The first thing wrong with a payload, or null. Anything unexpected rejects the whole return. */
+const esObjecte = (x) => Boolean(x) && typeof x === "object" && !Array.isArray(x);
+const esText = (v, re) => typeof v === "string" && re.test(v);
+const esBool = (v) => typeof v === "boolean";
+const PREGUNTES_MAX = 100;
+const ERRORS_MAX = 20;
+
+const pausesBones = (ps) => Array.isArray(ps) && ps.length <= PAUSES_MAX && ps.every((p) => enter(p, 0, DIA));
+const errorsBons = (es) => Array.isArray(es) && es.length <= ERRORS_MAX && es.every((t) => esText(t, ETIQUETA));
+
+/** The fields of a question that may be missing: absent is fine, present it must pass its rule. */
+const OPCIONALS = {
+  ajuda: esBool,
+  segons: (v) => enter(v, 0, DIA),
+  id: (v) => esText(v, ID),
+  nivell: (v) => enter(v, 1, 9),
+  pistes: (v) => enter(v, 0, 20),
+  opcions: esBool,
+  resolucio: esBool,
+  mostres: mostresBones,
+  errors: errorsBons,
+};
+const opcionalsBons = (p) => Object.entries(OPCIONALS).every(([k, bo]) => p[k] === undefined || bo(p[k]));
+const preguntaBona = (p) => esObjecte(p) && esBool(p.encert) && enter(p.intents, 1, 20) && opcionalsBons(p);
+
+/**
+ * The first thing wrong with a payload, or null. Anything unexpected rejects the whole return. The families are
+ * checked in this order, and the order is the contract (the code says which one failed): form, token, act, time,
+ * questions.
+ */
 function falla(d) {
-  if (!d || typeof d !== "object" || Array.isArray(d)) return "forma";
-  if (typeof d.tk !== "string" || !TOKEN.test(d.tk)) return "token";
-  if (typeof d.act !== "string" || !ID.test(d.act)) return "act";
-  if (!enter(d.durada, 0, DIA) || !enter(d.visible, 0, DIA)) return "temps";
-  if (!Array.isArray(d.pauses) || d.pauses.length > PAUSES_MAX || !d.pauses.every((p) => enter(p, 0, DIA)))
-    return "temps";
-  if (!Array.isArray(d.preguntes) || d.preguntes.length > 100) return "preguntes";
-  for (const p of d.preguntes) {
-    if (!p || typeof p !== "object" || typeof p.encert !== "boolean" || !enter(p.intents, 1, 20)) return "preguntes";
-    if (p.ajuda !== undefined && typeof p.ajuda !== "boolean") return "preguntes";
-    if (p.segons !== undefined && !enter(p.segons, 0, DIA)) return "preguntes";
-    if (p.id !== undefined && (typeof p.id !== "string" || !ID.test(p.id))) return "preguntes";
-    if (p.nivell !== undefined && !enter(p.nivell, 1, 9)) return "preguntes";
-    if (p.pistes !== undefined && !enter(p.pistes, 0, 20)) return "preguntes";
-    if (p.opcions !== undefined && typeof p.opcions !== "boolean") return "preguntes";
-    if (p.resolucio !== undefined && typeof p.resolucio !== "boolean") return "preguntes";
-    if (p.mostres !== undefined && !mostresBones(p.mostres)) return "preguntes";
-    if (
-      p.errors !== undefined &&
-      !(
-        Array.isArray(p.errors) &&
-        p.errors.length <= 20 &&
-        p.errors.every((t) => typeof t === "string" && ETIQUETA.test(t))
-      )
-    )
-      return "preguntes";
-  }
+  if (!esObjecte(d)) return "forma";
+  if (!esText(d.tk, TOKEN)) return "token";
+  if (!esText(d.act, ID)) return "act";
+  if (!enter(d.durada, 0, DIA) || !enter(d.visible, 0, DIA) || !pausesBones(d.pauses)) return "temps";
+  const qs = d.preguntes;
+  if (!Array.isArray(qs) || qs.length > PREGUNTES_MAX || !qs.every(preguntaBona)) return "preguntes";
   return null;
 }
 

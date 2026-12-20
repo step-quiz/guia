@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 122 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 123 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 123 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `falla` (`js/io/retorn.js`) split by family of fields, pinned first by a new check of `tests/retorn.js` (limits and types of every field, order of the codes); no behaviour change. 7 functions left over `complexity` 30: `dibuixa`, `efectesDe`, `retorn`, `vistaHTML`, `diu`, `fesla`, `pinta`. Next: `efectesDe`, `retorn`, `diu` (`js/engine/conversation.js`; golden).
 - **Version 122 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `deixemDosDies`, `opcionsDe` and `onSEquivoca` (`js/analisi/informe.js`) split, pinned first by 20 more hand-made cases of `tests/informe-fixat.mjs` (120 cases); no behaviour change. 8 functions left over `complexity` 30: `dibuixa`, `falla`, `efectesDe`, `retorn`, `vistaHTML`, `diu`, `fesla`, `pinta`. Next: `falla` (`js/io/retorn.js`).
 - **Version 121 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `informe` (`js/analisi/informe.js`) split by section of the report, pinned first by `tests/informe-fixat.mjs` (100 cases, fixture `tests/fixtures/informe-v120.json`); no behaviour change. 11 functions left over `complexity` 30 (3 more in `informe.js`: `deixemDosDies`, `opcionsDe`, `onSEquivoca`). Next: those three.
 - **Version 120 (2026-12-20):** task L2 of `OPTIMIZATION.md`: the `enunciat` arrow of `js/simulacio/enunciats.js` split into one function per kind of activity (table `ENUNCIATS`), pinned first by `tests/enunciats.mjs` (157 cases, fixture `tests/fixtures/enunciats-v119.json`); no behaviour change. 12 functions left over `complexity` 30. Next: `informe` (`js/analisi/informe.js`).

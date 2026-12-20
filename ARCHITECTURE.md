@@ -1052,7 +1052,7 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
   (§10, js/analisi/informe.js). In guia mode and outside the level test, operacions also makes the 1st, 3rd and 5th
   equation of each set of the set's own level (B1: a level-4 set of 5 has at least 3 with brackets).
 
-- `llegeix` (`js/io/retorn.js`) rejects the whole result on anything unexpected: token `[0-9A-Z]{8}`, `act`
+- `llegeix` (`js/io/retorn.js`) rejects the whole result on any field that is wrong (keys it does not know, in the payload or in a question, are ignored and not passed on; the order of the codes is form, token, act, time, questions): token `[0-9A-Z]{8}`, `act`
   `[\w.-]{1,40}`, `durada`, `visible`, `segons` integers 0–86 400, at most 1000 pauses, at most 100 questions,
   `intents` 1–20, at most 20 tags of `[A-Z][A-Z0-9_]{0,39}`, `id` `[\w.-]{1,40}`, `nivell` an integer 1–9, `pistes`
 an integer 0–20, `opcions` and `resolucio` booleans (only `true` and non-zero `pistes` are kept), `mostres` at most 2
