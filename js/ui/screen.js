@@ -15,11 +15,11 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=109";
-import { T } from "../voice/templates.ca.js?v=109";
-import { ESTETIQUES } from "./estetiques.js?v=109";
-import { TIPUS } from "../engine/exits.js?v=109";
-import { postits } from "./postit.js?v=109";
+import { esc, html, omple } from "../voice/narrator.js?v=110";
+import { T } from "../voice/templates.ca.js?v=110";
+import { ESTETIQUES } from "./estetiques.js?v=110";
+import { TIPUS } from "../engine/exits.js?v=110";
+import { postits } from "./postit.js?v=110";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -82,6 +82,13 @@ const fiEpisodi = (ep) => {
     `<div class="eps" aria-hidden="true">${marques}</div></section>`
   );
 };
+// The answer to «Necessito uns altres reptes» (David, OBSERVACIONS-v105 S2): a bubble of Maryam's, a continuation (no
+// second name line, no tail), between the card and the student's answers. It is not inside `.maryam`, so the turn's
+// entrance does not time it with the options; css/guia.css .repte-resp, and app.js `pinta` when it is the only change.
+const repteBombolla = (r) =>
+  r === "fet" || r === "no"
+    ? `<div class="repte-resp"><div class="text">${bombolles(r === "fet" ? tx("repteFet") : tx("repteNo"))}</div></div>`
+    : "";
 const etiqueta = (label) => (label ? `<p class="etiqueta">${esc(label)}</p>` : "");
 const nomEnrere = () => tx("enrere").replace(/^←\s*/, "");
 const enrere = (v) =>
@@ -190,14 +197,11 @@ export function vistaHTML(v) {
       return (
         missatge(html(v.text)) +
         fiEpisodi(v.episodi) +
+        repteBombolla(v.repte) +
         `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>` +
         (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { docent: v.recorda.docent })}</p>` + codi(true) : "") +
         (v.encallat ? `<p class="nota">${tx("encallat", { docent: v.encallat })}</p>` : "") +
-        (v.repte === "pot"
-          ? `<div class="opcions">${boto("repte", tx("repteDemana"), { cls: "apart" })}</div>`
-          : v.repte
-            ? `<p class="nota">${v.repte === "fet" ? tx("repteFet") : tx("repteNo")}</p>`
-            : "")
+        (v.repte === "pot" ? `<div class="opcions">${boto("repte", tx("repteDemana"), { cls: "apart" })}</div>` : "")
       );
     case "codi":
       return codi() + `<div class="opcions">${boto("torna", tx("torna"))}</div>`;

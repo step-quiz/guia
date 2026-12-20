@@ -506,6 +506,14 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
 #torn[data-anim="entra"] .text > .esc:nth-child(8) { animation: guia-escriu .3s linear 1.9s; }
 #torn[data-anim="entra"] .text > .esc:nth-child(10) { animation: guia-escriu .3s linear 2.45s; }
 #torn[data-anim="entra"] > :not(.maryam) { animation: guia-entra-amunt .25s ease-out .45s both; }
+/* The answer to «reptes» (js/ui/screen.js repteBombolla): a bubble that continues Maryam's turn, with no tail. When it is
+   the only change (js/app.js pinta, data-nomes-bombolla) nothing else of the screen enters again: only the bubble. */
+.repte-resp .text .b:first-child { border-top-left-radius: 12px; }
+.repte-resp .text .b:first-child::before { content: none; }
+#torn[data-anim="entra"][data-nomes-bombolla] .maryam :is(.qui, .b, .esc, .hist),
+#torn[data-anim="entra"][data-nomes-bombolla] > :not(.maryam, .repte-resp),
+#torn[data-anim="entra"][data-nomes-bombolla] .repte-resp { animation: none; }
+#torn[data-anim="entra"][data-nomes-bombolla] .repte-resp .text .b { animation: guia-entra .25s ease-out both; }
 #torn[data-bombolles="2"][data-anim="entra"] > :not(.maryam) { animation-delay: 1s; }
 #torn[data-bombolles="3"][data-anim="entra"] > :not(.maryam) { animation-delay: 1.55s; }
 #torn[data-bombolles="4"][data-anim="entra"] > :not(.maryam) { animation-delay: 2.1s; }

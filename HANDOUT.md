@@ -6,8 +6,11 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 109 (2026-12-20)
+## 0. State — page version 110 (2026-12-20)
 
+- **Version 110 (2026-12-20):** step S2 of `OBSERVACIONS-v105.md`: the answer to «Necessito uns altres reptes» (`repteFet`,
+  `repteNo`) is a Maryam bubble between the episode card and the answers, and only that bubble animates (`#torn[data-nomes-bombolla]`,
+  CHANGELOG v110). Next: S3 (the file's §2 and status table).
 - **Version 109 (2026-12-20):** step S1 of `OBSERVACIONS-v105.md` (David's five observations, fixed one step per ZIP):
   the end screen lost «Vull tancar aquesta pestanya» (`tancaPestanya`, `noTanca`, `#tancat`), which could never work
   (CHANGELOG v109). Next: S2 (see that file, §2, and its status table). Read it before touching the end screen.

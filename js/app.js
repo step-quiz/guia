@@ -15,18 +15,18 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=109";
-import * as C from "./engine/conversation.js?v=109";
-import { creaStore } from "./io/store.js?v=109";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=109";
-import { token } from "./io/launch.js?v=109";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=109";
-import * as P from "./pestanyes.js?v=109";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=109";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=109";
-import { vistaHTML } from "./ui/screen.js?v=109";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=109";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=109";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=110";
+import * as C from "./engine/conversation.js?v=110";
+import { creaStore } from "./io/store.js?v=110";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=110";
+import { token } from "./io/launch.js?v=110";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=110";
+import * as P from "./pestanyes.js?v=110";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=110";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=110";
+import { vistaHTML } from "./ui/screen.js?v=110";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=110";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=110";
 import {
   LS,
   VOCABS,
@@ -44,17 +44,17 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=109";
-import { pintaProgres } from "./ui/progres.js?v=109";
-import { imant, vigila } from "./ui/imant.js?v=109";
-import { BOMBOLLES_MAX, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=109";
-import { acusament } from "./voice/acusament.js?v=109";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=109";
-import { festa } from "./ui/festa.js?v=109";
-import { gest, marcaAvatar } from "./ui/gest.js?v=109";
-import { T } from "./voice/templates.ca.js?v=109";
-import { omple } from "./voice/narrator.js?v=109";
-import { BETA, VERSIO } from "./versio.js?v=109";
+} from "./ui/menu.js?v=110";
+import { pintaProgres } from "./ui/progres.js?v=110";
+import { imant, vigila } from "./ui/imant.js?v=110";
+import { BOMBOLLES_MAX, ENTRA_BOMBOLLA, MOU, SURT_ALTRES, SURT_SOLA, SURT_TRIADA, entraOpcions } from "./ui/coreografia.js?v=110";
+import { acusament } from "./voice/acusament.js?v=110";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=110";
+import { festa } from "./ui/festa.js?v=110";
+import { gest, marcaAvatar } from "./ui/gest.js?v=110";
+import { T } from "./voice/templates.ca.js?v=110";
+import { omple } from "./voice/narrator.js?v=110";
+import { BETA, VERSIO } from "./versio.js?v=110";
 
 const arrel = document.getElementById("torn");
 const avis = document.getElementById("avis");
@@ -419,6 +419,9 @@ function pilotSimple() {
 
 function pinta(v, { focus = true } = {}) {
   pilotSimple();
+  // the end screen after «Necessito uns altres reptes»: the same screen plus one bubble, so only that bubble enters
+  const nomesBombolla =
+    !!vista && vista.tipus === "final" && v.tipus === "final" && vista.repte === "pot" && (v.repte === "fet" || v.repte === "no");
   vista = v;
   const mou = MOU();
   if (mou) arrel.setAttribute("data-anim", "entra");
@@ -432,13 +435,14 @@ function pinta(v, { focus = true } = {}) {
   const quiNou = nou.querySelector(".maryam > .qui");
   if (quiVell && quiNou) quiNou.replaceWith(quiVell);
   arrel.toggleAttribute("data-mateixa", !!(quiVell && quiNou));
+  arrel.toggleAttribute("data-nomes-bombolla", nomesBombolla);
   arrel.classList.remove("marxa");
   arrel.replaceChildren(...nou.childNodes);
   // the options wait for the last bubble (C2)
   const nb = Math.min(arrel.querySelectorAll("#missatge > .b").length, BOMBOLLES_MAX);
   if (nb > 1) arrel.setAttribute("data-bombolles", String(nb));
   else arrel.removeAttribute("data-bombolles");
-  espera = mou ? entraOpcions(nb) : 0;
+  espera = mou ? (nomesBombolla ? ENTRA_BOMBOLLA : entraOpcions(nb)) : 0;
   quiet = espera ? Date.now() + espera : 0;
   // While the options fade in, `clic` ignores them (`quiet`); a keyboard or screen-reader user could still reach and
   // «press» them with no effect. So the controls are inert for that time too: not focusable, not

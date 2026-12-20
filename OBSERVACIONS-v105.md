@@ -12,12 +12,17 @@ Source: David's `observacions.txt` (5 changes; change 5 has 10 numbered screensh
 | Step | State | Page version |
 | ---- | ----- | ------------ |
 | S1 — remove «Vull tancar aquesta pestanya» | **done** (2026-12-20) | 109 |
-| S2 … S11 | pending | — |
+| S2 — the «reptes» acknowledgement as a Maryam bubble | **done** (2026-12-20) | 110 |
+| S3 … S11 | pending | — |
 
 Notes from S1: the repo was at version 108 when S1 started (106–108 only split `temporada.js`, no behaviour change; the
 diagnoses below still hold). Line numbers quoted below are those of version 105: re-check them with `grep` before editing.
 The browser walks (`tests/navegador/*.py`) stop at `[data-acc=anat]` in Claude's sandbox even on an untouched version 108,
-so they have to be run on David's side; pure-Node tests (`tests/ui.js`) carry the assertions of each step as well.
+so they have to be run on David's side; pure-Node tests (`tests/ui.js`) carry the assertions of each step as well. A CSS
+rule can still be checked in Claude's sandbox: Chromium starts there, so load `css/guia.css` into a minimal page with
+Playwright and read `getComputedStyle` (as done for S2).
+
+S2 decisions (David): both `repteFet` and `repteNo` are bubbles; only the new bubble animates (`data-nomes-bombolla`).
 
 Repositories involved (clone them side by side): `guia` (this one), `operacions` (step-quiz.net: the activities and
 the boards). `repas` is **not** touched.
@@ -194,7 +199,7 @@ test. Bump version.
 **Acceptance:** the end screen has exactly two student answers («Vull veure els meus objectius», «Vull fer la següent
 sessió, avui»); `grep -r "tancaPestanya\|noTanca" js css tests content` is empty; `npm run test:full` green.
 
-### S2 — The «reptes» acknowledgement as a Maryam bubble (change 5 *6*) · guia
+### S2 — The «reptes» acknowledgement as a Maryam bubble (change 5 *6*) · guia — **DONE in version 110**
 
 Render `repteFet` and `repteNo` (both: same element, same position; ask David only if he wants `repteNo` left as is)
 as a Maryam bubble **directly after `fiEpisodi(...)` and before `.opcions.final`**. Reuse `bombolles()` inside the

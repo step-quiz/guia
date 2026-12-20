@@ -4,6 +4,6 @@
  * (tests/ui.js checks that they agree). ?v= is what makes a new version a new address: _headers lets the browser keep
  * /js/* and /css/* for good.
  */
-export const VERSIO = 109;
+export const VERSIO = 110;
 /** Beta: the footer shows «Versió N». David's decision: not in the final version: set BETA = false then. */
 export const BETA = true;

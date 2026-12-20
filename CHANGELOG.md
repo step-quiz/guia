@@ -3,6 +3,27 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 110 (2026-12-20) — the answer to «Necessito uns altres reptes» is a bubble of Maryam's (David's observation 5 *6*, step S2 of `OBSERVACIONS-v105.md`)
+
+- **Why:** after the click, «D'acord: la propera sessió farem un pas més difícil.» (`repteFet`) or «Ho tinc apuntat…» (`repteNo`)
+  showed as a plain grey `<p class="nota">` under the answers, outside Maryam's voice. David's decisions: both texts, unchanged
+  (no sentence review), and only the new bubble animates.
+- **`js/ui/screen.js`** (`case "final"`): `repteBombolla(v.repte)` renders `<div class="repte-resp"><div class="text">` with
+  `bombolles()`, between `fiEpisodi()` and `.opcions.final`; the `<p class="nota">` is gone. It is a continuation bubble: it is not
+  inside `.maryam` (no second name line, no `#missatge`, `gest` and `data-mateixa` are untouched), and `css/guia.css` takes its tail off.
+- **Choreography:** «repte» is not in `SURTEN`, so the click redraws the whole `final` view at once. `pinta` (`js/app.js`) now sees
+  «same `final` view, `repte` goes from `pot` to `fet`/`no`» and sets `#torn[data-nomes-bombolla]`; `css/guia.css` then cancels the
+  entrance of Maryam's first bubbles, the card and the answers, and keeps `guia-entra` (0.25 s) on the new bubble only. The controls
+  are inert for `ENTRA_BOMBOLLA` (0.25 s, `js/ui/coreografia.js`) instead of the whole turn's 0.45 s+. A fresh load of an end screen
+  whose challenge was already answered (reload, other tab) gets the normal entrance, the bubble coming with the card.
+- **Tests:** `tests/ui.js` renders `repte` = `fet`, `no` and `pot`: order card → bubble → answers, bubble text, no note, button only
+  with `pot`. `tests/navegador/escenaris.py`: the bubble is `.fi-ep + .repte-resp`, no `p.nota`, and the computed animation names
+  (none on the card and on Maryam's first bubble, `guia-entra` on the new one).
+- **Proof:** `npm run golden` identical to version 101 (6063 sessions); fast tier, `engine.js`, `promeses.mjs` green; lint 0 errors
+  (71 warnings, as before). The animation rules were also checked in Chromium on a minimal page with the real `css/guia.css` (with
+  and without `data-nomes-bombolla`). `escenaris.py` itself does not reach the end screen in Claude's sandbox (stops at
+  `[data-acc=anat]`, also on version 108 untouched): to run on David's side.
+
 ## Version 109 (2026-12-20) — the end of a session no longer offers «Vull tancar aquesta pestanya» (David's observation 5 *7*, step S1 of `OBSERVACIONS-v105.md`)
 
 - **Why:** the student opens `guia` by hand, not from a script, so `window.close()` is refused by every browser and the

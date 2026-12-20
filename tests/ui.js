@@ -101,6 +101,17 @@ module.exports = (async () => {
     assert.ok(canvi.includes("El que has fet de percentatges queda desat") && canvi.includes('data-acc="siCanvia"') && canvi.includes('data-acc="torna"'));
     const altra = VISTES.filter((v) => v.tipus === "altra").map(vistaHTML);
     assert.ok(altra[0].includes(N.esc(T.altraRetorn)) && altra[1].includes(N.esc(T.altra)) && altra.every((h) => h.includes('data-acc="continuaAqui"')));
+    // the answer to «Necessito uns altres reptes» (version 110): a bubble after the card and before the answers, never a
+    // plain note; the button only while it can still be asked
+    for (const [r, k] of [["fet", "repteFet"], ["no", "repteNo"]]) {
+      const h = vistaHTML({ tipus: "final", text: "Gràcies!", episodi: { n: 1, de: 6, tema: "Potències", simple: true }, repte: r });
+      const [card, bombolla, respostes] = ['class="fi-ep', 'class="repte-resp"', '<div class="opcions final">'].map((s) => h.indexOf(s));
+      assert.ok(card > 0 && card < bombolla && bombolla < respostes, `repte ${r}: targeta, bombolla, respostes`);
+      assert.ok(h.includes(`<p class="b">${N.esc(T[k])}</p>`) && !h.includes(`<p class="nota">${N.esc(T[k])}`), `repte ${r}: el text és una bombolla`);
+      assert.ok(!h.includes('data-acc="repte"'), `repte ${r}: ja no hi ha el botó`);
+    }
+    const pot = vistaHTML({ tipus: "final", text: "Gràcies!", repte: "pot" });
+    assert.ok(pot.includes('data-acc="repte"') && !pot.includes("repte-resp"), "repte «pot»: el botó, cap bombolla");
     // the end of a session (version 109): two answers, «veure els objectius» and «la següent sessió, avui»; no «close the tab»
     const final = vistaHTML(VISTES.find((v) => v.tipus === "final"));
     const respostesFinal = [...final.match(/<div class="opcions final">[\s\S]*?<\/div>/)[0].matchAll(/data-acc="(\w+)"/g)].map((m) => m[1]);

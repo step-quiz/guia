@@ -1299,7 +1299,10 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   completada» with «Sèries» off) with the topic and one mark per episode, in the world's look (`.fi-ep`). Since
   version 109 the end offers two answers alike, on the right: «Vull veure els meus objectius», «Vull fer la següent
   sessió, avui» (version 89 to 108 also had «Vull tancar aquesta pestanya: ja hem acabat»; removed because a browser
-  closes only a tab a script opened, and the student opens this page, so `window.close()` never worked). The avatar's
+  closes only a tab a script opened, and the student opens this page, so `window.close()` never worked). Since version
+  110 the answer to «Necessito uns altres reptes» (`repteFet`/`repteNo`) is a continuation bubble (`.repte-resp`, no tail)
+  between the card and the answers; after the click `pinta` marks `#torn[data-nomes-bombolla]` and only that bubble
+  enters (the rest of the screen is the same, so it does not blink). The avatar's
   footer motif is off since version 82 (David),
   kept commented in `css/guia.css`.
 - **Maryam writes in chat bubbles** (David's review «Bombolles i acusaments», 2026-12-17; version 83). Her text is
