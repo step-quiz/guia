@@ -3,6 +3,22 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 109 (2026-12-20) — the end of a session no longer offers «Vull tancar aquesta pestanya» (David's observation 5 *7*, step S1 of `OBSERVACIONS-v105.md`)
+
+- **Why:** the student opens `guia` by hand, not from a script, so `window.close()` is refused by every browser and the
+  button only ever answered «El navegador no em deixa tancar-la…». It was a button that never worked.
+- **`js/ui/screen.js`** (`case "final"`): `<div class="opcions final">` holds two answers, `exits` («Vull veure els meus
+  objectius») and `unaMes` («Vull fer la següent sessió, avui»); the `<p id="tancat" role="status">` line is gone.
+  **`js/app.js`**: the `tancaPestanya` action is gone. **`js/voice/templates.ca.js`**: `tancaPestanya` and `noTanca` are gone.
+  `css/` needed nothing: `.opcions.final` is generic.
+- **Tests:** `tests/navegador/escenaris.py` expects the two answers and asserts there is no `[data-acc=tancaPestanya]` nor
+  `#tancat`, and no longer clicks the button; `tests/ui.js` renders the `final` view and asserts its `data-acc` list is
+  exactly `["exits", "unaMes"]`. `ARCHITECTURE.md` (the student's world, end of a session) updated.
+- **Proof:** `grep -r "tancaPestanya\|noTanca" js css content` is empty; `npm run test:full` green (the fast tier and
+  `engine.js`, `promeses.mjs` run separately), `npm run golden` identical to version 101 byte for byte (6063 sessions),
+  lint 0 errors (71 warnings, as before). The browser walk `escenaris.py` could not be run to its end in the session's
+  sandbox (it stops at `[data-acc=anat]` before the end screen, the same way on version 108 untouched): to run on David's side.
+
 ## Version 108 (2026-12-19) — `temporada.js`, sixth and last module out: `passos.js` (plan `OPTIMIZATION.md`, task A1; nothing the student sees changes)
 
 - **`js/engine/passos.js` (new, 14 declarations, 377 lines)**: the plan of a chapter — the table of steps (`PASSOS`) and

@@ -124,7 +124,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 108")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 109")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -207,10 +207,10 @@ with sync_playwright() as p:
     tria(pg, "Ho he trobat massa difícil")
     # (version 57, David: the end says only that, and the sessions done; the first day is session 1)
     ok("final: «La sessió d'avui s'ha acabat» i el recompte", text(pg) == "La sessió d'avui s'ha acabat, moltes gràcies!Portes fetes 1 de 6 sessions.", text(pg))
-    # (review «Coherència de la conversa» C7, 2026-12-18: three answers alike on the right, no «copy the code» button
-    # unless Maryam reminds the student to send it; «Vull tancar aquesta pestanya»)
-    ok("final: tres respostes iguals, a la dreta, sense «›» ni el botó del codi", pg.locator("#copia").count() == 0
-       and pg.locator("#torn .opcions.final .opcio").all_text_contents() == ["Vull veure els meus objectius", "Vull fer la següent sessió, avui", "Vull tancar aquesta pestanya: ja hem acabat"]
+    # (review «Coherència de la conversa» C7, 2026-12-18: answers alike on the right, no «copy the code» button
+    # unless Maryam reminds the student to send it; version 109: no «close the tab», a page the student opened cannot)
+    ok("final: dues respostes iguals, a la dreta, sense «›» ni el botó del codi", pg.locator("#copia").count() == 0
+       and pg.locator("#torn .opcions.final .opcio").all_text_contents() == ["Vull veure els meus objectius", "Vull fer la següent sessió, avui"]
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final')).alignItems") in ("flex-end", "flow-end")
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final .opcio'), '::after').content") == "none"
        and len(set(pg.evaluate("[...document.querySelectorAll('#torn .opcions.final .opcio')].map(b => getComputedStyle(b).fontWeight + getComputedStyle(b).backgroundColor)"))) == 1)
@@ -218,8 +218,7 @@ with sync_playwright() as p:
     pg.click("#torn [data-acc=repte]"); pg.wait_for_timeout(300)
     ok("final: el repte, contestat i sense botó", pg.locator("#torn [data-acc=repte]").count() == 0
        and ("més difícil" in pg.text_content("#torn") or "tanda d'aquest pas" in pg.text_content("#torn")), (pg.text_content("#torn") or "")[-120:])
-    opcio(pg, "tancaPestanya", "Vull tancar aquesta pestanya"); pg.wait_for_timeout(500)
-    ok("final: si el navegador no la tanca, la Maryam ho diu", "Tanca tu la finestra" in (pg.text_content("#tancat") or ""), pg.text_content("#tancat") or "")
+    ok("final: cap botó «tancar la pestanya» ni línia d'estat (versió 109)", pg.locator("#torn [data-acc=tancaPestanya]").count() == 0 and pg.locator("#tancat").count() == 0)
     ok("final: «Vull fer una mica més»", pg.locator("#torn [data-acc=unaMes]").count() == 1)
     ok("final: «Mira els teus èxits», el primer", pg.locator("#torn .opcions .opcio").first.get_attribute("data-acc") == "exits")
     opcio(pg, "exits", "Vull veure els meus objectius"); pg.wait_for_timeout(80)

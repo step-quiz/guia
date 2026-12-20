@@ -1297,9 +1297,10 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   circle, the day's bar and the main button (only «on»: hover, pressed, chosen; at rest every answer, the main one
   included, is a 10 % light grey with an edge in the student's colour); the end of a session shows a card «Episodi N completat» («Sessió N
   completada» with «Sèries» off) with the topic and one mark per episode, in the world's look (`.fi-ep`). Since
-  version 89 the end offers three answers alike, on the right: «Vull veure els meus objectius», «Vull fer la següent
-  sessió, avui», «Vull tancar aquesta pestanya: ja hem acabat» (`tancaPestanya`: a browser closes only a tab a
-  script opened; when it refuses, `noTanca`). The avatar's footer motif is off since version 82 (David),
+  version 109 the end offers two answers alike, on the right: «Vull veure els meus objectius», «Vull fer la següent
+  sessió, avui» (version 89 to 108 also had «Vull tancar aquesta pestanya: ja hem acabat»; removed because a browser
+  closes only a tab a script opened, and the student opens this page, so `window.close()` never worked). The avatar's
+  footer motif is off since version 82 (David),
   kept commented in `css/guia.css`.
 - **Maryam writes in chat bubbles** (David's review «Bombolles i acusaments», 2026-12-17; version 83). Her text is
   split at each line break into WhatsApp-like bubbles (`screen.bombolles`, `css/guia.css` `.text .b`): white on the

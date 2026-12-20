@@ -15,11 +15,11 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=108";
-import { T } from "../voice/templates.ca.js?v=108";
-import { ESTETIQUES } from "./estetiques.js?v=108";
-import { TIPUS } from "../engine/exits.js?v=108";
-import { postits } from "./postit.js?v=108";
+import { esc, html, omple } from "../voice/narrator.js?v=109";
+import { T } from "../voice/templates.ca.js?v=109";
+import { ESTETIQUES } from "./estetiques.js?v=109";
+import { TIPUS } from "../engine/exits.js?v=109";
+import { postits } from "./postit.js?v=109";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -183,15 +183,14 @@ export function vistaHTML(v) {
         (v.prova ? `<div class="prova"><p>${tx("prova")}</p>${opcions(v.prova, "prova")}</div>` : "")
       );
     case "final":
-      // the end of the session (David, review «Coherència de la conversa» C7, 2026-12-18): three answers alike, on the
-      // student's side: the objectives, the next session today, close the tab. No «copy the code to change PC» (rare,
-      // and the menu has it), except when Maryam reminds the student to send the code to the teacher (vistes.recordaCodi):
+      // the end of the session: two answers alike, on the student's side: the objectives, the next session today. No
+      // «close the tab» (a page the student opened can never close itself) and no «copy the code to change PC» (rare, and
+      // the menu has it), except when Maryam reminds the student to send the code to the teacher (vistes.recordaCodi):
       // then «Copia el codi» comes with the reminder.
       return (
         missatge(html(v.text)) +
         fiEpisodi(v.episodi) +
-        `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}${boto("tancaPestanya", tx("tancaPestanya"))}</div>` +
-        `<p class="nota" id="tancat" role="status"></p>` +
+        `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>` +
         (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { docent: v.recorda.docent })}</p>` + codi(true) : "") +
         (v.encallat ? `<p class="nota">${tx("encallat", { docent: v.encallat })}</p>` : "") +
         (v.repte === "pot"

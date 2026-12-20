@@ -174,10 +174,6 @@ export const T = {
   // The final screen: one more short session the same day
   unaMicaMes: "Vull fer la següent sessió, avui",
   veureExits: "Vull veure els meus objectius",
-  // the end of a session (David, C7): close the tab; browsers let a page close only a tab it opened itself, so
-  // when they refuse, Maryam says so (noTanca, to David's sentence review)
-  tancaPestanya: "Vull tancar aquesta pestanya: ja hem acabat",
-  noTanca: "El navegador no em deixa tancar-la. Tanca tu la finestra: la feina ja està desada.",
   // a question with 2–4 answers, as a WhatsApp poll (C8): the group's name for screen readers only (David's sentence
   // review, 2026-12-18: no visible caption on the poll)
   triaUna: "Tria'n una",

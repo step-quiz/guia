@@ -6,8 +6,11 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 108 (2026-12-19)
+## 0. State — page version 109 (2026-12-20)
 
+- **Version 109 (2026-12-20):** step S1 of `OBSERVACIONS-v105.md` (David's five observations, fixed one step per ZIP):
+  the end screen lost «Vull tancar aquesta pestanya» (`tancaPestanya`, `noTanca`, `#tancat`), which could never work
+  (CHANGELOG v109). Next: S2 (see that file, §2, and its status table). Read it before touching the end screen.
 - **Version 108 (2026-12-19):** task A1 of `OPTIMIZATION.md`, step 6 of 6 — **A1 is done**: `js/engine/passos.js` (the
   plan of a chapter: `PASSOS`, `planifica`, the day's minutes) split out of `temporada.js`, which is now a barrel over
   six modules (CHANGELOG v108); no change of behaviour (golden traces identical to version 101). Next of that plan:
