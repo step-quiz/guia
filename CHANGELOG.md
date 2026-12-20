@@ -3,6 +3,30 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 124 (2026-12-20) — L2: `efectesDe` split by rule
+
+Task L2 of `OPTIMIZATION.md`: `efectesDe` (`js/engine/conversation.js`, complexity 38), what a result does to the learner model,
+is split by rule. No change of behaviour, no student text.
+
+- `efectesDe` now reads as four lines: the set's evidence (`efectesDelSet`), the hypothesis if the student said it
+  (`comHipotesi`, as it was) and the level a test reached (`nivellDelTest`). Behind it: `valorDelSet` (the value every skill of a
+  set gets: «hold»/«learn» for multiple-choice questions, the review's `valorDeRepas`, else ok from 80 % and gap, or learn on the
+  review worksheet), `valorDeRepas` (3 of 3 ok, 2 of 3 hold, less gap) and `baixaPerRepas` (a review or a step back done badly
+  at a level the start already holds). The value was computed once per skill and was the same for each: it is computed once.
+  `ENTER` and `DOS_TERCOS` are the two tolerances of 1e-9 that were inline.
+- `efectesDe` is exported (as `comHipotesi`, `coincideix` and `resum` are), so that a test can call it.
+- **`tests/efectes.mjs` pinned it first** (new, in `run-all.js`): hand-made cases of every rule, at both sides of each limit
+  (80 %, 1 and 2/3 with their tolerance, the level against the start with and without `corregit`, `nivell` as a text or a
+  fraction, no model, no `temporada`, `zero` and `final` with other keys, the student's own word). The golden traces were not
+  enough: 3 of the function's 41 branches are never reached by them.
+- **How sharp it is:** 37 single mutations of the old function: 36 caught at the first try; the one that was not (a review of
+  level 0 with no model would have lowered the start) has its case now, so 37 of 37.
+- **Proof of «identical»:** 300 000 random inputs (every step of the plan, scores around each limit, levels, models, effects
+  with and without `ev`, `hyp` and `temporada`) give the same effects, down to the order of the keys, in version 123's
+  function and in this one.
+- Checks: `npm run golden` identical to version 101; `CAPITOLS_RAPID=1 npm run test:full`; `npm run lint` (0 errors, the
+  warnings of `complexity` go from 7 to 6); `prettier --check` of the file touched.
+
 ## Version 123 (2026-12-20) — L2: `falla` split by field family
 
 Task L2 of `OPTIMIZATION.md`: `falla` (`js/io/retorn.js`, complexity 41), the strict validator of what a sibling site sends back,

@@ -42,9 +42,9 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=123";
-import { entre } from "./dies.js?v=123";
-import { tempsActiu } from "./temps.js?v=123";
+import { aplica, copia, skill } from "./model.js?v=124";
+import { entre } from "./dies.js?v=124";
+import { tempsActiu } from "./temps.js?v=124";
 import {
   aLAtzar,
   jaSap,
@@ -82,7 +82,7 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=123";
+} from "./temporada.js?v=124";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -1019,47 +1019,79 @@ function ajuntaPreguntes(D, m, id, recurs, res, ctx) {
   return { r };
 }
 
-/** The effects of the result that holds, completed with what only the result itself can say. */
-function efectesDe(hit, n, a, r, res, m) {
-  let e = hit.effects;
-  // The chapters' plan (a "pla" node): a set of the level's questions is evidence on the level's skills, ok from
-  // 80 % well done (the rule of mastery), gap below; as with every result, a hypothesis if the student said it.
-  // The review worksheet (pas "consolida") mixes the skills of several levels, most of them already mastered: below
-  // 80 % it says "learn", never "gap", so one weak sheet does not take away levels the student mastered (David's
-  // decision; with "gap", one 3/5 would take the known level from 5 to 1, and each level would need two new days).
-  if (n.type === "pla" && a.returns && typeof r.score === "number" && (a.skills || []).length) {
-    const ev = { ...((e && e.ev) || {}) };
-    const fluix = pasDe(n) === "consolida" ? "learn" : "gap";
-    // the spaced review (pas "repas"): 3 of 3 "ok" (the next interval), 2 of 3 "hold" (still
-    // mastered, the same interval again), ≤ 1 "gap" (the level of the day again)
-    const repas = r.score >= 1 - 1e-9 ? "ok" : r.score >= 2 / 3 - 1e-9 ? "hold" : "gap";
-    // multiple-choice questions (`opcions`, E4): they confirm a level, never make it mastered nor take it away: all
-    // well done "hold", anything else "learn" (temporada.recursRepas: the level stays due, operacions comes next)
-    const opcions = a.opcions ? (r.score >= 1 - 1e-9 ? "hold" : "learn") : null;
-    for (const s of a.skills)
-      ev[s] = opcions || (PASSOS_CONFIRMA.has(pasDe(n)) ? repas : r.score >= 0.8 ? "ok" : fluix);
-    e = { ...(e || {}), ev };
-    // the check of a level the test only assumed (audit E2), done badly: the start goes down below it, as «baixa»
-    const t = m && m.temporada;
-    if (
-      PASSOS_CONFIRMA.has(pasDe(n)) &&
-      !opcions &&
-      repas === "gap" &&
-      t &&
-      Number.isInteger(a.nivell) &&
-      a.nivell <= nivellPartida(t) &&
-      !(e.temporada || {}).baixa
-    )
-      e = { ...e, temporada: { ...(e.temporada || {}), baixa: true } };
-  }
-  if (res.font === "alumne") e = comHipotesi(e);
-  // chapter 0 (§4.1): { zero: "prova" } takes the level the test reached
-  if (e && e.temporada && e.temporada.zero === "prova")
-    e = { ...e, temporada: { zero: Number.isInteger(r.nivell) ? r.nivell : 0 } };
-  // the end of the season (step 5): { final: "prova" } takes the level the final test reached
-  if (e && e.temporada && e.temporada.final === "prova")
-    e = { ...e, temporada: { final: res.font === "alumne" ? null : Number.isInteger(r.nivell) ? r.nivell : 0 } };
+const ENTER = 1 - 1e-9;
+const DOS_TERCOS = 2 / 3 - 1e-9;
+
+/**
+ * What a set says about its skills, from its score (the same for each of them). A set of the level's questions is
+ * evidence on the level's skills, ok from 80 % well done (the rule of mastery), gap below. The review worksheet (pas
+ * "consolida") mixes the skills of several levels, most of them already mastered: below 80 % it says "learn", never
+ * "gap", so one weak sheet does not take away levels the student mastered (David's decision; with "gap", one 3/5 would
+ * take the known level from 5 to 1, and each level would need two new days).
+ */
+function valorDelSet(pas, a, score) {
+  // multiple-choice questions (`opcions`, E4): they confirm a level, never make it mastered nor take it away: all
+  // well done "hold", anything else "learn" (temporada.recursRepas: the level stays due, operacions comes next)
+  if (a.opcions) return score >= ENTER ? "hold" : "learn";
+  if (PASSOS_CONFIRMA.has(pas)) return valorDeRepas(score);
+  return score >= 0.8 ? "ok" : pas === "consolida" ? "learn" : "gap";
+}
+
+/** The spaced review (pas "repas"): 3 of 3 "ok" (the next interval), 2 of 3 "hold" (still mastered, the same interval again), ≤ 1 "gap" (the level of the day again). */
+const valorDeRepas = (score) => (score >= ENTER ? "ok" : score >= DOS_TERCOS ? "hold" : "gap");
+
+/**
+ * The check of a level the test only assumed (audit E2), done badly: the start goes down below it, as «baixa». Only
+ * for a review or a step back, never for multiple-choice questions, and only at the level the start already holds.
+ */
+function baixaPerRepas(pas, a, score, m) {
+  const t = m && m.temporada;
+  return (
+    PASSOS_CONFIRMA.has(pas) &&
+    !a.opcions &&
+    valorDeRepas(score) === "gap" &&
+    Boolean(t) &&
+    Number.isInteger(a.nivell) &&
+    a.nivell <= nivellPartida(t)
+  );
+}
+
+/**
+ * The chapters' plan (a "pla" node) whose set came back with a score: its evidence on the activity's skills, and the
+ * start going down when a review of a level the test only assumed went badly. As with every result, a hypothesis if the
+ * student said it (the caller).
+ */
+function efectesDelSet(e, n, a, r, m) {
+  const pas = pasDe(n);
+  const valor = valorDelSet(pas, a, r.score);
+  const ev = { ...((e && e.ev) || {}) };
+  for (const s of a.skills) ev[s] = valor;
+  e = { ...(e || {}), ev };
+  if (baixaPerRepas(pas, a, r.score, m) && !(e.temporada || {}).baixa)
+    e = { ...e, temporada: { ...(e.temporada || {}), baixa: true } };
   return e;
+}
+
+/**
+ * The level a level test reached goes where the dialog said: { zero: "prova" } (chapter 0, §4.1) takes the level the
+ * test reached, { final: "prova" } (the end of the season, step 5) the level of the final test, none if the student
+ * only said it. Each one replaces the whole `temporada` of the effects.
+ */
+function nivellDelTest(e, r, res) {
+  const nivell = Number.isInteger(r.nivell) ? r.nivell : 0;
+  if (e && e.temporada && e.temporada.zero === "prova") e = { ...e, temporada: { zero: nivell } };
+  if (e && e.temporada && e.temporada.final === "prova")
+    e = { ...e, temporada: { final: res.font === "alumne" ? null : nivell } };
+  return e;
+}
+
+/** The effects of the result that holds, completed with what only the result itself can say. */
+export function efectesDe(hit, n, a, r, res, m) {
+  let e = hit.effects;
+  if (n.type === "pla" && a.returns && typeof r.score === "number" && (a.skills || []).length)
+    e = efectesDelSet(e, n, a, r, m);
+  if (res.font === "alumne") e = comHipotesi(e);
+  return nivellDelTest(e, r, res);
 }
 
 /**
