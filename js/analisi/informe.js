@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=121";
-import { desplaca } from "../engine/dies.js?v=121";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=121";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=121";
-import { entre } from "../engine/dies.js?v=121";
-import { mateixAlumne } from "../engine/model.js?v=121";
+import { minutsSessio } from "../engine/temps.js?v=122";
+import { desplaca } from "../engine/dies.js?v=122";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=122";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=122";
+import { entre } from "../engine/dies.js?v=122";
+import { mateixAlumne } from "../engine/model.js?v=122";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -209,6 +209,66 @@ function preguntesIErrors(sessions, errors, R) {
 
 const esOpcions = (R, d) => !!(R && R.get && d && d.resource && R.get(d.resource) && R.get(d.resource).opcions);
 
+/** A closed season's session in short (codiric.resumSessio): its own figures for these questions. */
+function recullResumOpcions(acc, s) {
+  if (s.opcions) {
+    acc.preguntes += s.opcions;
+    acc.encerts += s.opcionsBe || 0;
+    acc.escalfaments += s.opcionsEscalfa || 0;
+    acc.repassos += s.opcionsRepas || 0;
+    for (const [c, n] of Object.entries(s.opcionsCodis || {})) acc.errs.set(c, (acc.errs.get(c) || 0) + n);
+  }
+  if (s.op) (s.opcionsAbans ? acc.resDespres : acc.resSense).push(s.op);
+}
+
+/** The questions of one multiple-choice activity: how many, how many right, which errors. */
+function recullPreguntesOpcions(acc, R, d) {
+  if (R.get(d.resource).escalfa) acc.escalfaments++;
+  else acc.repassos++;
+  for (const p of d.preguntes || []) {
+    acc.preguntes++;
+    if (p.encert) acc.encerts++;
+    for (const c of p.codis || []) acc.errs.set(c, (acc.errs.get(c) || 0) + 1);
+  }
+}
+
+/** Whether `d` is one of the day's operacions sets: not a review, the level test, a worksheet of repas, at random. */
+function esTandaDelDia(R, d, prova) {
+  const r = R && R.get && R.get(d.resource);
+  return !!(
+    Array.isArray(d.preguntes) &&
+    d.preguntes.length &&
+    r &&
+    r.returns &&
+    !r.repas &&
+    r.app === "operacions" &&
+    !d.atzar &&
+    d.resource !== prova
+  );
+}
+
+/** One session's activities: the questions, and the sets by whether questions came before the day's first set. */
+function recullSessioOpcions(acc, s, R, prova) {
+  let vistes = false,
+    abans = null; // were there questions before the day's first set
+  for (const d of s.done || []) {
+    if (esOpcions(R, d)) {
+      vistes = true;
+      recullPreguntesOpcions(acc, R, d);
+      continue;
+    }
+    if (!esTandaDelDia(R, d, prova)) continue;
+    if (abans === null) abans = vistes;
+    (abans ? acc.despres : acc.sense).push(...d.preguntes);
+  }
+}
+
+/** Sets in the groups: how many questions (closed seasons' sessions included) and the % well done. */
+function resumTandes(xs, rs) {
+  const n = xs.length + rs.reduce((a, [k]) => a + k, 0);
+  return { n, bones: pct(xs.filter((p) => p.bona).length + rs.reduce((a, [, b]) => a + b, 0), n) };
+}
+
 /**
  * The multiple-choice questions of repas (David's review «Encaix de repas», E11, for the pilot): how many, how many
  * right (one attempt: 25 % by guessing), the errors their wrong options diagnose, and whether the day's set went
@@ -220,72 +280,31 @@ const esOpcions = (R, d) => !!(R && R.get && d && d.resource && R.get(d.resource
  * (`sense`), % well done. A first look, not a proof: the two groups are not the same days nor the same levels.
  */
 function opcionsDe(sessions, R, errors, prova) {
-  let preguntes = 0,
-    encerts = 0,
-    escalfaments = 0,
-    repassos = 0;
-  const errs = new Map();
-  const despres = [],
-    sense = [];
-  const resDespres = [],
-    resSense = []; // [questions, well done] of closed seasons' sessions
-  for (const s of sessions) {
-    if (s.resum) {
-      // a closed season's session in short (codiric.resumSessio): its own figures for these questions
-      if (s.opcions) {
-        preguntes += s.opcions;
-        encerts += s.opcionsBe || 0;
-        escalfaments += s.opcionsEscalfa || 0;
-        repassos += s.opcionsRepas || 0;
-        for (const [c, n] of Object.entries(s.opcionsCodis || {})) errs.set(c, (errs.get(c) || 0) + n);
-      }
-      if (s.op) (s.opcionsAbans ? resDespres : resSense).push(s.op);
-      continue;
-    }
-    const done = s.done || [];
-    let vistes = false,
-      abans = null; // were there questions before the day's first set
-    for (const d of done) {
-      if (esOpcions(R, d)) {
-        vistes = true;
-        if (R.get(d.resource).escalfa) escalfaments++;
-        else repassos++;
-        for (const p of d.preguntes || []) {
-          preguntes++;
-          if (p.encert) encerts++;
-          for (const c of p.codis || []) errs.set(c, (errs.get(c) || 0) + 1);
-        }
-        continue;
-      }
-      const r = R && R.get && R.get(d.resource);
-      const tanda =
-        Array.isArray(d.preguntes) &&
-        d.preguntes.length &&
-        r &&
-        r.returns &&
-        !r.repas &&
-        r.app === "operacions" &&
-        !d.atzar &&
-        d.resource !== prova;
-      if (!tanda) continue;
-      if (abans === null) abans = vistes;
-      (abans ? despres : sense).push(...d.preguntes);
-    }
-  }
-  if (!preguntes) return null;
-  const resum = (xs, rs) => {
-    const n = xs.length + rs.reduce((a, [k]) => a + k, 0);
-    return { n, bones: pct(xs.filter((p) => p.bona).length + rs.reduce((a, [, b]) => a + b, 0), n) };
+  const acc = {
+    preguntes: 0,
+    encerts: 0,
+    escalfaments: 0,
+    repassos: 0,
+    errs: new Map(),
+    despres: [],
+    sense: [],
+    resDespres: [],
+    resSense: [], // [questions, well done] of closed seasons' sessions
   };
+  for (const s of sessions) {
+    if (s.resum) recullResumOpcions(acc, s);
+    else recullSessioOpcions(acc, s, R, prova);
+  }
+  if (!acc.preguntes) return null;
   return {
-    preguntes,
-    encert: pct(encerts, preguntes),
-    escalfaments,
-    repassos,
-    errors: [...errs]
+    preguntes: acc.preguntes,
+    encert: pct(acc.encerts, acc.preguntes),
+    escalfaments: acc.escalfaments,
+    repassos: acc.repassos,
+    errors: [...acc.errs]
       .map(([codi, n]) => ({ codi, nom: (errors && errors[codi] && errors[codi].nom) || codi, n }))
       .sort((x, y) => y.n - x.n),
-    tandes: { despres: resum(despres, resDespres), sense: resum(sense, resSense) },
+    tandes: { despres: resumTandes(acc.despres, acc.resDespres), sense: resumTandes(acc.sense, acc.resSense) },
   };
 }
 
@@ -485,53 +504,76 @@ export function vocabulari(passos) {
     }
   return V;
 }
-function onSEquivoca(sessions, darrer, V) {
-  if (!darrer) return null;
-  const pas = {},
-    den = {},
-    nivells = new Map(),
-    repas = { preguntes: 0, pistes: 0, ambPistes: 0, opcions: 0, resolucio: 0 };
-  let hiHa = false;
+/** The level a question belongs to, counted only for operacions (the sets mark each equation in guia mode). */
+function recullNivell(acc, d, p) {
+  if (d.app !== "operacions" || !Number.isInteger(p.nivell)) return;
+  const n =
+    acc.nivells.get(p.nivell) || acc.nivells.set(p.nivell, { nivell: p.nivell, fetes: 0, bones: 0 }).get(p.nivell);
+  n.fetes++;
+  if (p.bona) n.bones++;
+}
+
+/** repas's questions, with the hints, options and worked solutions they used. */
+function recullRepas(acc, d, p) {
+  if (d.app !== "repas") return;
+  const repas = acc.repas;
+  repas.preguntes++;
+  if (p.pistes) [repas.pistes, repas.ambPistes] = [repas.pistes + p.pistes, repas.ambPistes + 1];
+  if (p.opcions) repas.opcions++;
+  if (p.resolucio) repas.resolucio++;
+  if (p.pistes || p.opcions || p.resolucio) acc.hiHa = true;
+}
+
+/** What the questions of the last DIES_ON days up to `darrer` say: steps, slips, levels and repas's hints. */
+function recullOnSEquivoca(sessions, darrer, V) {
+  const acc = {
+    pas: {},
+    den: {},
+    nivells: new Map(),
+    repas: { preguntes: 0, pistes: 0, ambPistes: 0, opcions: 0, resolucio: 0 },
+    hiHa: false,
+  };
   for (const s of sessions) {
     if (s.resum || !s.day || entre(s.day, darrer) >= DIES_ON) continue;
     for (const d of s.done || [])
       for (const p of d.preguntes || []) {
         for (const t of p.errors || []) {
-          if (V.nomPas[t]) pas[t] = (pas[t] || 0) + 1;
-          if (V.nomErrada[t]) den[t] = (den[t] || 0) + 1;
+          if (V.nomPas[t]) acc.pas[t] = (acc.pas[t] || 0) + 1;
+          if (V.nomErrada[t]) acc.den[t] = (acc.den[t] || 0) + 1;
         }
-        if (d.app === "operacions" && Number.isInteger(p.nivell)) {
-          const n =
-            nivells.get(p.nivell) || nivells.set(p.nivell, { nivell: p.nivell, fetes: 0, bones: 0 }).get(p.nivell);
-          n.fetes++;
-          if (p.bona) n.bones++;
-        }
-        if (d.app === "repas") {
-          repas.preguntes++;
-          if (p.pistes) [repas.pistes, repas.ambPistes] = [repas.pistes + p.pistes, repas.ambPistes + 1];
-          if (p.opcions) repas.opcions++;
-          if (p.resolucio) repas.resolucio++;
-          if (p.pistes || p.opcions || p.resolucio) hiHa = true;
-        }
+        recullNivell(acc, d, p);
+        recullRepas(acc, d, p);
       }
   }
-  const llista = (o, noms) =>
-    Object.entries(o)
-      .map(([tag, n]) => ({ tag, nom: noms[tag], n }))
-      .sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom));
-  const passos = llista(pas, V.nomPas);
-  // each slip under the step it belongs to, in the steps' order: «En treure parèntesis: suma el número de fora… 2»
-  const errades = V.ordre
+  return acc;
+}
+
+/** The tags counted, most first, with their names. */
+const llistaDeTags = (o, noms) =>
+  Object.entries(o)
+    .map(([tag, n]) => ({ tag, nom: noms[tag], n }))
+    .sort((a, b) => b.n - a.n || a.nom.localeCompare(b.nom));
+
+/** Each slip under the step it belongs to, in the steps' order: «En treure parèntesis: suma el número de fora… 2». */
+function erradesPerPas(den, V) {
+  return V.ordre
     .map((tag) => ({
       pas: tag,
       nomPas: V.nomPas[tag],
-      llista: llista(Object.fromEntries(Object.entries(den).filter(([t]) => V.pasDe[t] === tag)), V.nomErrada),
+      llista: llistaDeTags(Object.fromEntries(Object.entries(den).filter(([t]) => V.pasDe[t] === tag)), V.nomErrada),
     }))
     .filter((g) => g.llista.length);
+}
+
+function onSEquivoca(sessions, darrer, V) {
+  if (!darrer) return null;
+  const acc = recullOnSEquivoca(sessions, darrer, V);
+  const passos = llistaDeTags(acc.pas, V.nomPas);
+  const errades = erradesPerPas(acc.den, V);
   // a level counted only when the sets mark each equation (operacions in guia mode): the level test's questions too
-  const perNivell = [...nivells.values()].sort((a, b) => a.nivell - b.nivell);
-  if (!passos.length && !errades.length && !perNivell.length && !hiHa) return null;
-  return { dies: DIES_ON, passos, errades, perNivell, repas: hiHa ? repas : null };
+  const perNivell = [...acc.nivells.values()].sort((a, b) => a.nivell - b.nivell);
+  if (!passos.length && !errades.length && !perNivell.length && !acc.hiHa) return null;
+  return { dies: DIES_ON, passos, errades, perNivell, repas: acc.hiHa ? acc.repas : null };
 }
 
 /**
@@ -647,6 +689,55 @@ export function encallatNivell(sessions, passos) {
   return { nivell, equacions: ps.length, pas: pas ? V.nomPas[pas[0]] : null };
 }
 
+/** The practice of each level of the ladder (a level's `practica` in temes). */
+function practiquesDe(temes) {
+  const practiques = new Map(); // a level's practice → its level's name for the teacher
+  for (const t of (temes && temes.values ? [...temes.values()] : temes) || [])
+    for (const l of t.nivells || []) if (l.practica && l.n >= 1) practiques.set(l.practica, true);
+  return practiques;
+}
+
+/** The sets of the ladder's practices by day and resource: day → Map(resource → [questions of each set]). */
+function tandesPerDia(sessions, practiques) {
+  const dies = new Map();
+  for (const s of sessions || []) {
+    if (s.resum || !s.day) continue;
+    for (const d of s.done || []) {
+      const ps = d.preguntes || [];
+      if (!practiques.has(d.resource) || !ps.length || d.atzar || d.font === "alumne" || d.parcial) continue;
+      const dia = dies.get(s.day) || dies.set(s.day, new Map()).get(s.day);
+      const r = dia.get(d.resource) || dia.set(d.resource, []).get(d.resource);
+      r.push(ps);
+    }
+  }
+  return dies;
+}
+
+/** The practice where no set of the last day was well done (≥ 80 %) and none of the day before either. */
+function practicaEnFracas(dies, abans, darrer) {
+  const fluixos = (dia) =>
+    [...dies.get(dia).entries()].filter(([, sets]) =>
+      sets.every((ps) => ps.filter((p) => p.bona).length / ps.length < 0.8 - 1e-9)
+    );
+  const ara = fluixos(darrer);
+  const ahir = new Set(fluixos(abans).map(([r]) => r));
+  return ara.find(([r]) => ahir.has(r));
+}
+
+/** What failed most in those questions: a step or slip of the siblings, else Maryam's own code in the student's words. */
+function errorMesFrequent(preguntes, passos, errors) {
+  const V = vocabulari(passos);
+  const compte = {};
+  for (const p of preguntes) for (const t of p.errors || []) if (nomErrada(V, t)) compte[t] = (compte[t] || 0) + 1;
+  const top = Object.entries(compte).sort((a, b) => b[1] - a[1])[0];
+  // no step named by the sibling: Maryam's own codes (content/errors.json), in the student's words
+  const codis = {};
+  for (const p of preguntes) for (const c of p.codis || []) if (errors && errors[c]) codis[c] = (codis[c] || 0) + 1;
+  const codi = Object.entries(codis).sort((a, b) => b[1] - a[1])[0];
+  if (top) return nomErrada(V, top[0]);
+  return codi ? `s'equivoca en ${errors[codi[0]].alumne || errors[codi[0]].nom}` : null;
+}
+
 /**
  * Two days in a row of «Ho deixem per avui» on the same step (review «L'Aran i la coherència tutorial», E1, version 99):
  * the student's last two days with a set of the ladder (a level's `practica` in temes) both worked on the same
@@ -658,46 +749,15 @@ export function encallatNivell(sessions, passos) {
  * ({ eq, escrit, bo }), or null. The analyser's only: Maryam decides nothing with it.
  */
 export function deixemDosDies(sessions, R, temes, passos, errors) {
-  const practiques = new Map(); // a level's practice → its level's name for the teacher
-  for (const t of (temes && temes.values ? [...temes.values()] : temes) || [])
-    for (const l of t.nivells || []) if (l.practica && l.n >= 1) practiques.set(l.practica, true);
-  const dies = new Map(); // day → Map(resource → { sets: [{ bones, n, preguntes }] })
-  for (const s of sessions || []) {
-    if (s.resum || !s.day) continue;
-    for (const d of s.done || []) {
-      const ps = d.preguntes || [];
-      if (!practiques.has(d.resource) || !ps.length || d.atzar || d.font === "alumne" || d.parcial) continue;
-      const dia = dies.get(s.day) || dies.set(s.day, new Map()).get(s.day);
-      const r = dia.get(d.resource) || dia.set(d.resource, []).get(d.resource);
-      r.push(ps);
-    }
-  }
+  const dies = tandesPerDia(sessions, practiquesDe(temes));
   const ordre = [...dies.keys()].sort();
   if (ordre.length < 2) return null;
-  const fluixos = (dia) =>
-    [...dies.get(dia).entries()].filter(([, sets]) =>
-      sets.every((ps) => ps.filter((p) => p.bona).length / ps.length < 0.8 - 1e-9)
-    );
   const [abans, darrer] = ordre.slice(-2);
-  const ara = fluixos(darrer);
-  const ahir = new Set(fluixos(abans).map(([r]) => r));
-  const hit = ara.find(([r]) => ahir.has(r));
+  const hit = practicaEnFracas(dies, abans, darrer);
   if (!hit) return null;
   const recurs = hit[0];
   const preguntes = [abans, darrer].flatMap((dia) => dies.get(dia).get(recurs).flat());
-  const V = vocabulari(passos);
-  const compte = {};
-  for (const p of preguntes) for (const t of p.errors || []) if (nomErrada(V, t)) compte[t] = (compte[t] || 0) + 1;
-  const top = Object.entries(compte).sort((a, b) => b[1] - a[1])[0];
-  // no step named by the sibling: Maryam's own codes (content/errors.json), in the student's words
-  const codis = {};
-  for (const p of preguntes) for (const c of p.codis || []) if (errors && errors[c]) codis[c] = (codis[c] || 0) + 1;
-  const codi = Object.entries(codis).sort((a, b) => b[1] - a[1])[0];
-  const error = top
-    ? nomErrada(V, top[0])
-    : codi
-      ? `s'equivoca en ${errors[codi[0]].alumne || errors[codi[0]].nom}`
-      : null;
+  const error = errorMesFrequent(preguntes, passos, errors);
   const mostres = preguntes.flatMap((p) => p.mostres || []);
   const m = mostres[mostres.length - 1];
   const r = R && R.get(recurs);

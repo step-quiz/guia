@@ -3,6 +3,33 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 122 (2026-12-20) — L2: `deixemDosDies`, `opcionsDe` and `onSEquivoca` split
+
+Task L2 of `OPTIMIZATION.md`: the three functions of `js/analisi/informe.js` that were still over `complexity` 30 are split;
+the file has none left.
+
+- `deixemDosDies` (43): `practiquesDe` (the ladder's practices), `tandesPerDia`, `practicaEnFracas` (no set of the last day
+  well done, nor of the day before) and `errorMesFrequent` (a step or slip of the siblings, else Maryam's own code in the
+  student's words); `deixemDosDies` only puts them together and builds the answer.
+- `opcionsDe` (35): `recullResumOpcions` (a closed season's session), `recullSessioOpcions` with `recullPreguntesOpcions` and
+  `esTandaDelDia`, and `resumTandes`; the figures travel in one accumulator.
+- `onSEquivoca` (32): `recullOnSEquivoca` with `recullNivell` and `recullRepas`, `llistaDeTags` and `erradesPerPas`.
+
+Every expression is the one it was and the report has the same keys in the same order. No change of behaviour, no student text.
+
+- **`tests/informe-fixat.mjs`** (v121) gets 20 cases made by hand, recorded **before** the split from the code of version 121
+  (the fixture keeps its file name, `tests/fixtures/informe-v120.json`, and now has 120 cases): multiple-choice questions before
+  and after the day's first set, a warm-up and a review, closed seasons' sessions, what is not a set (at random, the level test,
+  a worksheet, no questions, unknown resource); two days at the same step with a step, a slip, only Maryam's codes, no clue, a
+  good last day, another resource, a single day, three days, partial or at-random sets and two samples; «On s'equivoca» with the
+  window of `DIES_ON`, unknown tags, repas with only a hint, an option or a worked solution, and ties. Each case checks that it
+  reaches (or not) the field it is about.
+- **How sharp it is:** 31 mutations of the new code, tried by hand: 29 caught. The two it does not catch change nothing with the
+  real data: the app test of a set (`operacions` against «not repas»: no other app returns a result) and `l.n >= 1` (no level 0
+  has a practice).
+- Checks: `npm run golden` identical to version 101; `CAPITOLS_RAPID=1 npm run test:full`; `npm run lint` (0 errors, the
+  warnings of `complexity` go from 11 to 8); `prettier --check` of the files touched.
+
 ## Version 121 (2026-12-20) — L2: `informe` split by section of the report
 
 Task L2 of `OPTIMIZATION.md`: `informe` (`js/analisi/informe.js`, complexity 45) builds the student's report from one function
