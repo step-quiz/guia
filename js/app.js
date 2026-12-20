@@ -15,20 +15,20 @@
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=128";
-import * as C from "./engine/conversation.js?v=128";
-import { creaStore } from "./io/store.js?v=128";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=128";
-import { token } from "./io/launch.js?v=128";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=128";
-import * as P from "./pestanyes.js?v=128";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=128";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=128";
-import { vistaHTML } from "./ui/screen.js?v=128";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=128";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=128";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=128";
-import * as dos from "./ui/dosPantalla.js?v=128";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=129";
+import * as C from "./engine/conversation.js?v=129";
+import { creaStore } from "./io/store.js?v=129";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=129";
+import { token } from "./io/launch.js?v=129";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=129";
+import * as P from "./pestanyes.js?v=129";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=129";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=129";
+import { vistaHTML } from "./ui/screen.js?v=129";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=129";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=129";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=129";
+import * as dos from "./ui/dosPantalla.js?v=129";
 import {
   LS,
   VOCABS,
@@ -47,9 +47,9 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=128";
-import { pintaProgres } from "./ui/progres.js?v=128";
-import { imant, vigila } from "./ui/imant.js?v=128";
+} from "./ui/menu.js?v=129";
+import { pintaProgres } from "./ui/progres.js?v=129";
+import { imant, vigila } from "./ui/imant.js?v=129";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -58,14 +58,14 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=128";
-import { acusament } from "./voice/acusament.js?v=128";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=128";
-import { festa } from "./ui/festa.js?v=128";
-import { gest, marcaAvatar } from "./ui/gest.js?v=128";
-import { T } from "./voice/templates.ca.js?v=128";
-import { omple } from "./voice/narrator.js?v=128";
-import { BETA, VERSIO } from "./versio.js?v=128";
+} from "./ui/coreografia.js?v=129";
+import { acusament } from "./voice/acusament.js?v=129";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=129";
+import { festa } from "./ui/festa.js?v=129";
+import { gest, marcaAvatar } from "./ui/gest.js?v=129";
+import { T } from "./voice/templates.ca.js?v=129";
+import { omple } from "./voice/narrator.js?v=129";
+import { BETA, VERSIO } from "./versio.js?v=129";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -433,22 +433,20 @@ function pilotSimple() {
   if (PILOT_SIMPLE && model && model.vocab !== "simple") model = { ...model, vocab: "simple" };
 }
 
-function pinta(v, { focus = true } = {}) {
-  pilotSimple();
-  // the end screen after «Necessito uns altres reptes»: the same screen plus one bubble, so only that bubble enters
-  const nomesBombolla =
+// the end screen after «Necessito uns altres reptes»: the same screen plus one bubble, so only that bubble enters
+function nomesBombollaDe(v) {
+  return (
     !!vista &&
     vista.tipus === "final" &&
     v.tipus === "final" &&
     vista.repte === "pot" &&
-    (v.repte === "fet" || v.repte === "no");
-  vista = v;
-  const mou = MOU();
-  if (mou) arrel.setAttribute("data-anim", "entra");
-  else arrel.removeAttribute("data-anim");
-  let espera = 0;
-  // No blinks: Maryam's icon and name stay on screen from one turn to the next (the same node is
-  // kept); only what changes is drawn again.
+    (v.repte === "fet" || v.repte === "no")
+  );
+}
+
+// No blinks: Maryam's icon and name stay on screen from one turn to the next (the same node is
+// kept); only what changes is drawn again. Returns the number of bubbles (the options wait for the last one, C2).
+function canviaTorn(v, nomesBombolla) {
   const nou = document.createElement("div");
   nou.innerHTML = dos.actiu() ? dos.html(v) : vistaHTML(v);
   const quiVell = arrel.querySelector(".maryam > .qui");
@@ -458,15 +456,18 @@ function pinta(v, { focus = true } = {}) {
   arrel.toggleAttribute("data-nomes-bombolla", nomesBombolla);
   arrel.classList.remove("marxa");
   arrel.replaceChildren(...nou.childNodes);
-  // the options wait for the last bubble (C2)
   const nb = Math.min(arrel.querySelectorAll("#missatge > .b").length, BOMBOLLES_MAX);
   if (nb > 1) arrel.setAttribute("data-bombolles", String(nb));
   else arrel.removeAttribute("data-bombolles");
-  espera = mou ? (nomesBombolla ? ENTRA_BOMBOLLA : entraOpcions(nb)) : 0;
+  return nb;
+}
+
+// While the options fade in, `clic` ignores them (`quiet`); a keyboard or screen-reader user could still reach and
+// «press» them with no effect. So the controls are inert for that time too: not focusable, not
+// clickable, not in the accessibility tree. Same set as the guard in `clic`: every [data-acc] of the turn but forms.
+function esperaEntrada(mou, nomesBombolla, nb) {
+  const espera = mou ? (nomesBombolla ? ENTRA_BOMBOLLA : entraOpcions(nb)) : 0;
   quiet = espera ? Date.now() + espera : 0;
-  // While the options fade in, `clic` ignores them (`quiet`); a keyboard or screen-reader user could still reach and
-  // «press» them with no effect. So the controls are inert for that time too: not focusable, not
-  // clickable, not in the accessibility tree. Same set as the guard in `clic`: every [data-acc] of the turn but forms.
   if (mou) {
     const controls = [...arrel.querySelectorAll("[data-acc]:not(form)")];
     for (const c of controls) c.inert = true;
@@ -477,10 +478,10 @@ function pinta(v, { focus = true } = {}) {
   // An answer that appears under a still mouse is not «chosen»: no hover until the mouse moves
   arrel.classList.add("quiet-hover");
   arrel.addEventListener("pointermove", () => arrel.classList.remove("quiet-hover"), { once: true });
-  numera(); // before imant: a number shown by the keyboard is part of the answer's width
-  imant(arrel);
-  if (v.tipus === "final" || v.tipus === "codi") ompleCodi(v);
-  // the answers of «Com t'ha anat?» come a few minutes after the activity was opened
+}
+
+// the answers of «Com t'ha anat?» come a few minutes after the activity was opened
+function repintaQuanArribi(v) {
   if (v.tipus === "espera" && v.aviat)
     setTimeout(
       () => {
@@ -488,42 +489,46 @@ function pinta(v, { focus = true } = {}) {
       },
       Math.max(0, v.aviat - Date.now()) + 500
     );
-  progres();
-  // never on top of the chapter's animation
-  gest(arrel, { mou: mou && !(v.festa && celebrat !== v.festa) });
-  if (v.festa && celebrat !== v.festa && !dos.actiu()) {
-    // the chapter's little animation, over the top of Maryam's column; nothing can be clicked on it
-    celebrat = v.festa;
+}
+
+// the chapter's little animation, over the top of Maryam's column; nothing can be clicked on it
+function celebra(v) {
+  if (!(v.festa && celebrat !== v.festa && !dos.actiu())) return;
+  celebrat = v.festa;
+  try {
+    sessionStorage.setItem("guia:festa", String(v.festa));
+  } catch {
+    /* no storage: a reload within the minute would play it again */
+  }
+  const capa = document.createElement("div");
+  capa.className = "festa";
+  capa.setAttribute("aria-hidden", "true");
+  arrel.appendChild(capa);
+  // just below Maryam's words, so that they stay readable while it plays (over the code's box: nothing is lost)
+  const mq = arrel.querySelector(".maryam");
+  if (mq) capa.style.top = `${mq.offsetTop + mq.offsetHeight + 4}px`;
+  if (festa(capa, llegeixEstetica(LS))) setTimeout(() => capa.remove(), 4000);
+  else capa.remove();
+}
+
+function marcaLlest(v) {
+  if (document.documentElement.hasAttribute("data-llest")) return;
+  document.documentElement.setAttribute("data-llest", "1");
+  // a slow load that ended well: the watchdog's notice, if it came up meanwhile, goes
+  const vigia = document.getElementById("vigia");
+  if (vigia && v.tipus !== "error") vigia.hidden = true;
+  // Drawn: a later failure in this tab may retry once again. Not on the error view: the reload itself aborts the
+  // pending requests, and the dying page would draw the error and forget the retry (a reload every 6 s, found in
+  // the browser test).
+  if (v.tipus !== "error")
     try {
-      sessionStorage.setItem("guia:festa", String(v.festa));
+      sessionStorage.removeItem("guia:reintent");
     } catch {
-      /* no storage: a reload within the minute would play it again */
+      /* no storage */
     }
-    const capa = document.createElement("div");
-    capa.className = "festa";
-    capa.setAttribute("aria-hidden", "true");
-    arrel.appendChild(capa);
-    // just below Maryam's words, so that they stay readable while it plays (over the code's box: nothing is lost)
-    const mq = arrel.querySelector(".maryam");
-    if (mq) capa.style.top = `${mq.offsetTop + mq.offsetHeight + 4}px`;
-    if (festa(capa, llegeixEstetica(LS))) setTimeout(() => capa.remove(), 4000);
-    else capa.remove();
-  }
-  if (!document.documentElement.hasAttribute("data-llest")) {
-    document.documentElement.setAttribute("data-llest", "1");
-    // a slow load that ended well: the watchdog's notice, if it came up meanwhile, goes
-    const vigia = document.getElementById("vigia");
-    if (vigia && v.tipus !== "error") vigia.hidden = true;
-    // Drawn: a later failure in this tab may retry once again. Not on the error view: the reload itself aborts the
-    // pending requests, and the dying page would draw the error and forget the retry (a reload every 6 s, found in
-    // the browser test).
-    if (v.tipus !== "error")
-      try {
-        sessionStorage.removeItem("guia:reintent");
-      } catch {
-        /* no storage */
-      }
-  }
+}
+
+function enfoca(v, focus) {
   if (focus) {
     const m = document.getElementById("entrada") || document.getElementById("missatge");
     if (m) m.focus();
@@ -534,6 +539,27 @@ function pinta(v, { focus = true } = {}) {
     const ultim = arrel.lastElementChild;
     if (ultim) ultim.scrollIntoView({ block: "nearest", behavior: MOU() ? "smooth" : "auto" });
   }
+}
+
+function pinta(v, { focus = true } = {}) {
+  pilotSimple();
+  const nomesBombolla = nomesBombollaDe(v);
+  vista = v;
+  const mou = MOU();
+  if (mou) arrel.setAttribute("data-anim", "entra");
+  else arrel.removeAttribute("data-anim");
+  const nb = canviaTorn(v, nomesBombolla);
+  esperaEntrada(mou, nomesBombolla, nb);
+  numera(); // before imant: a number shown by the keyboard is part of the answer's width
+  imant(arrel);
+  if (v.tipus === "final" || v.tipus === "codi") ompleCodi(v);
+  repintaQuanArribi(v);
+  progres();
+  // never on top of the chapter's animation
+  gest(arrel, { mou: mou && !(v.festa && celebrat !== v.festa) });
+  celebra(v);
+  marcaLlest(v);
+  enfoca(v, focus);
 }
 
 /** A step of the conversation: remember the model for «Enrere», apply the step, save, draw. */

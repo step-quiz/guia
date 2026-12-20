@@ -3,6 +3,14 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 129 (2026-12-20) — L2: `pinta` split by region of the screen
+
+Task L2 of `OPTIMIZATION.md`: `pinta` (`js/app.js`, complexity 42) becomes a short sequence of named functions: `nomesBombollaDe`, `canviaTorn` (the new turn, the kept avatar, the bubbles' count), `esperaEntrada` (`quiet`, the inert controls, the quiet hover), `repintaQuanArribi` (the delayed redraw of the waiting screen), `celebra` (the chapter's animation), `marcaLlest` (first drawing: `data-llest`, the watchdog's notice, the retry note) and `enfoca` (focus and scroll). No change of behaviour, no student text: the order of every effect is the one of version 128.
+
+- Pinned first by the new browser test `tests/navegador/pinta-fixat.py` (by hand, not in `run-all.js`, like the golden): it loads the real page, exposes `pinta` through a route that appends one line to the browser's copy of `app.js` (the file on disk is not touched), and draws 284 seeded views in sequences (the end screen's «pot» → «fet»/«no», the festa's guard, the reminder, the first drawing, the day's bar, a view the renderer refuses) in four looks (modern/MS-DOS × motion/reduced motion), with timers fired by hand, a fixed `Date.now` and a seeded `Math.random`. Fixture `tests/fixtures/pinta-v128.json`, written from the version 128 `app.js`; the new code gives the same 284. 18 mutations of the old `pinta` were tried: all caught (`APP_JS=<copy>` serves a mutated `app.js`).
+- `npm run test:full` 36/36, `npm run golden` identical, `tests/pantalles-fixat.mjs` identical, lint 0 errors and no `complexity` warning left in `js/app.js`.
+- Left of L2: `dibuixa` (`js/ui/dos.js`).
+
 ## Version 128 (2026-12-20) — L2: `vistaHTML` split into one renderer per kind of view
 
 Task L2 of `OPTIMIZATION.md`: `vistaHTML` (`js/ui/screen.js`, complexity 34), the modern look's renderer, a `switch` of 14 cases, becomes a

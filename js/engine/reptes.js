@@ -7,11 +7,11 @@
  * the rest of the code keeps taking them from there.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { copia } from "./model.js?v=128";
-import { estat as estatDe } from "./mastery.js?v=128";
-import { entre } from "./dies.js?v=128";
-import { nivellActual, nivellPartida, totsFets } from "./base.js?v=128";
-import { opcionsAvui, repasDe, repasPendent } from "./repas.js?v=128";
+import { copia } from "./model.js?v=129";
+import { estat as estatDe } from "./mastery.js?v=129";
+import { entre } from "./dies.js?v=129";
+import { nivellActual, nivellPartida, totsFets } from "./base.js?v=129";
+import { opcionsAvui, repasDe, repasPendent } from "./repas.js?v=129";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
