@@ -20,7 +20,7 @@ const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
 const FEELINGS = new Set(["be", "encallat", "dificil", "facil"]);
 // The rules a node may carry in `regles` (A2): name → the exits it can leave by (conversation.js REGLES: a rule returns null,
 // the turn stays, or the name of one of these). `sortides` of an entry must hold exactly those exits, each a node.
-const REGLES = new Map([["valoracio", ["sino"]], ["tria", ["sino"]], ["prioritat", ["sino"]], ["pregunta", ["sino"]], ["altreTema", ["sino"]]]);
+const REGLES = new Map([["valoracio", ["sino"]], ["tria", ["sino"]], ["prioritat", ["sino"]], ["pregunta", ["sino"]], ["altreTema", ["sino"]], ["jaSap", ["jaSap"]]]);
 const MARK = /\\(?![nbum])/; // the only marks allowed in texts are \n, \b, \u and \m
 
 // The vocabulary of a node: the keys each node `type` may carry (A3, OPTIMIZATION.md). A key outside its type's list fails,
@@ -36,7 +36,7 @@ const NODE_KEYS = {
   choose: [...TEXT_KEYS, ...VARIANTS, ...SEGUEIX, "options", "saltaSiUna", "temes", "regles"],
   self: [...TEXT_KEYS, ...VARIANTS, "options", "skill"],
   activity: [...TEXT_KEYS, ...VARIANTS, "activity", "results", "araNo", "sensAraNo"],
-  pla: [...TEXT_KEYS, ...VARIANTS, "pas", "results", "buit", "buitTandes", "araNo", "sensAraNo", "siJaSap"],
+  pla: [...TEXT_KEYS, ...VARIANTS, "pas", "results", "buit", "buitTandes", "araNo", "sensAraNo", "regles"],
   end: [...TEXT_KEYS],
 };
 const VOCABULARI = [...new Set(Object.values(NODE_KEYS).flat())];
@@ -147,6 +147,19 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   for (const [id, n] of Object.entries(N)) {
     if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
     for (const k of Object.keys(n)) if (!NODE_KEYS[n.type].includes(k)) fail(`${id}: «${k}» is not a key of a ${n.type} node (allowed: ${NODE_KEYS[n.type].join(", ")}); a new key goes into NODE_KEYS and the «Node keys» table of ARCHITECTURE.md §3.5`);
+    // the rules of a turn (`regles`, in order, each `{ regla, sortides }` with the exits that rule can leave by): any node
+    if ("regles" in n) {
+      const r0 = n.regles;
+      if (!Array.isArray(r0) || !r0.length || !["choose", "pla"].includes(n.type)) fail(`${id}: «regles» is a non-empty list, on a choose or pla node`);
+      else r0.forEach((r, i) => {
+        const q = `${id} regles[${i}]`;
+        for (const k of Object.keys(r)) if (![ "regla", "args", "sortides"].includes(k)) fail(`${q}: «${k}» is not a key of a rule (regla, args, sortides)`);
+        const ex = REGLES.get(r.regla);
+        if (!ex) fail(`${q}: «regla» is ${[...REGLES.keys()].join(", ")}`);
+        else if (!r.sortides || typeof r.sortides !== "object" || Object.keys(r.sortides).sort().join() !== [...ex].sort().join() || !Object.values(r.sortides).every((t) => N[t] && t !== id))
+          fail(`${q}: «sortides» holds exactly the exits of ${r.regla} (${ex.join(", ")}), each naming another node`);
+      });
+    }
     text(id, n.text);
     if ("simple" in n) text(id + " simple", n.simple); // the text in the plain vocabulary (§4.1)
     // the end of a season (step 5): {novetats} = the levels gained; with none, senseNovetats (never a failure, B4)
@@ -224,21 +237,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         skill(id, n.skill);
         if (o.some((x) => !REPORTS.has(x.report))) fail(`${id}: every self-report option needs report domino/oblidat/no_entes/mai`);
       }
-      // a turn shown only when its conditions hold (the day's choice, a maintenance visit's offer): `regles`, in order, each
-      // `{ regla, sortides }` with the exits that rule can leave by; and an answer that today's questions contradict
-      // (`siBe`: { to, min, preguntes })
-      if ("regles" in n) {
-        const r0 = n.regles;
-        if (!Array.isArray(r0) || !r0.length || n.type !== "choose") fail(`${id}: «regles» is a non-empty list, on a choose node`);
-        else r0.forEach((r, i) => {
-          const q = `${id} regles[${i}]`;
-          for (const k of Object.keys(r)) if (![ "regla", "args", "sortides"].includes(k)) fail(`${q}: «${k}» is not a key of a rule (regla, args, sortides)`);
-          const ex = REGLES.get(r.regla);
-          if (!ex) fail(`${q}: «regla» is ${[...REGLES.keys()].join(", ")}`);
-          else if (!r.sortides || typeof r.sortides !== "object" || Object.keys(r.sortides).sort().join() !== [...ex].sort().join() || !Object.values(r.sortides).every((t) => N[t] && t !== id))
-            fail(`${q}: «sortides» holds exactly the exits of ${r.regla} (${ex.join(", ")}), each naming another node`);
-        });
-      }
+      // an answer that today's questions contradict (`siBe`: { to, min, preguntes }): see the options below
       // A2 (version 99): {millora} goes with the node's own `millora` sentence, and that sentence with {millora}
       const ambMillora = typeof n.text === "string" && n.text.includes("{millora}");
       if (ambMillora !== (typeof n.millora === "string") || (n.millora !== undefined && typeof n.millora !== "string"))

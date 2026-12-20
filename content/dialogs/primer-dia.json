@@ -95,7 +95,7 @@
         }
       ],
       "sensAraNo": true,
-      "siJaSap": "seguim"
+      "regles": [{ "regla": "jaSap", "sortides": { "jaSap": "seguim" } }]
     },
     "seguim": {
       "type": "say",

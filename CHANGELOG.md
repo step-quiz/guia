@@ -3,6 +3,20 @@
 Newest first. One entry per page version from 38 on. What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 112 (2026-12-20) — `siJaSap` becomes the rule `jaSap` (plan `OPTIMIZATION.md`, task A2, second family; nothing the student sees changes)
+
+- **`js/engine/conversation.js`**: `mecanismeSiJaSap` is gone; its logic is the rule `jaSap` of the registry `REGLES` (the
+  season's level test is not taken again when the sets already showed the levels: it fixes the start from what Maryam knows,
+  `fixaInicial`, and leaves by the exit `jaSap`). `esMecanisme` and the chain (`regles` → `segueix` → `pla`) lose the old key.
+- **`content/dialogs/primer-dia.json`**: `provaNivell` carries `"regles": [{ "regla": "jaSap", "sortides": { "jaSap":
+  "seguim" } }]` instead of `"siJaSap": "seguim"`. No id, text or connection changed.
+- **`tests/dialogs.js`**: `siJaSap` leaves the vocabulary (24 keys), `regles` is also allowed on `pla`, the table `REGLES`
+  gains `jaSap` (exit `jaSap`), and the rules are validated for **every** node type (before, only for the ones with options).
+  The exit of `siJaSap` was never checked to exist and is now an edge of the graph. **`ARCHITECTURE.md`** §3.5 and
+  **`prototip/maqueta.html`** (embedded dialog) follow.
+- **Proof:** `npm run golden` identical to version 101 byte for byte; `npm run test:full` green; lint 0 errors, same
+  warnings; `tests/dialogs.js` red for a wrong exit name, an exit naming no node and an unknown rule on `provaNivell`.
+
 ## Version 111 (2026-12-20) — dialog rules move into JS: `cal`/`sino` become `regles` (plan `OPTIMIZATION.md`, task A2, first family; nothing the student sees changes)
 
 - **Design (David's answers, A2-a and A2-b):** a node refers to a rule of JS by a **name** and leaves by a **named exit**;

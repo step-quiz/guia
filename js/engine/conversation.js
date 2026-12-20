@@ -42,9 +42,9 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=111";
-import { entre } from "./dies.js?v=111";
-import { tempsActiu } from "./temps.js?v=111";
+import { aplica, copia, skill } from "./model.js?v=112";
+import { entre } from "./dies.js?v=112";
+import { tempsActiu } from "./temps.js?v=112";
 import {
   aLAtzar,
   jaSap,
@@ -82,7 +82,7 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=111";
+} from "./temporada.js?v=112";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -385,6 +385,13 @@ const REGLES = {
   pregunta: siNo(({ m, escala }) => preguntaToca(m, escala)),
   // a maintenance visit («tema acabat»): another topic may be started
   altreTema: siNo(({ m, ctx }) => altreTema(m, ctx && ctx.temes)),
+  // the level test of a new season, when the sets have already shown the levels: not taken again, the season starts
+  // from what Maryam knows (exit `jaSap`)
+  jaSap: ({ m, escala, ctx }) => {
+    if (!m.temporada || m.temporada.zero || !jaSap(m, escala)) return null;
+    Object.assign(m, fixaInicial(m, nivellConegut(m, escala), escala, ctx.day));
+    return "jaSap";
+  },
 };
 
 /**
@@ -392,20 +399,7 @@ const REGLES = {
  * own mechanism below. A mechanism returns the id of the node to go on from, or null when it has nothing to say (for
  * the "pla" mechanism: when the plan was set and the conversation stops there). Each one works on the copy `m`.
  */
-const esMecanisme = (nd) =>
-  Boolean(nd) && (nd.type === "pla" || Boolean(nd.regles) || Boolean(nd.siJaSap) || Boolean(nd.segueix));
-
-/**
- * `siJaSap`: the level test of a new season, when the sets have already shown the levels (audit E2): not taken again;
- * the season starts from what Maryam knows.
- */
-function mecanismeSiJaSap(D, m, to, escala, ctx) {
-  const nd = D.nodes[to];
-  if (!nd.siJaSap || !m.temporada || m.temporada.zero || !jaSap(m, escala)) return null;
-  const f = fixaInicial(m, nivellConegut(m, escala), escala, ctx.day);
-  Object.assign(m, f);
-  return nd.siJaSap;
-}
+const esMecanisme = (nd) => Boolean(nd) && (nd.type === "pla" || Boolean(nd.regles) || Boolean(nd.segueix));
 
 /**
  * `regles`: the rules a turn carries, in order (each `{ regla, args?, sortides }`, REGLES below). A rule either leaves the
@@ -467,7 +461,6 @@ function recorreMecanismes(D, m, to, ctx, fix) {
     if (k > 20) throw new Error("conversa: massa torns «pla» seguits sense activitat");
     const escala = ctx && ctx.temes && temaDe(m) && ctx.temes.get(temaDe(m));
     const salt =
-      mecanismeSiJaSap(D, m, to, escala, ctx) ??
       mecanismeRegles(D, m, to, escala, ctx) ??
       mecanismeSegueix(D, m, to, ctx);
     if (salt !== null) {

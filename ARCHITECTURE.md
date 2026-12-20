@@ -297,8 +297,8 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
 // a choose node may carry `regles: [{ regla: "tria", sortides: { sino } }]`: it is shown only when the rule leaves it in
 // place, else the talk goes on at the exit's node (a condition's exit is `sino`; the rules are `conversation.js` REGLES);
 // `temes: { to }` in place of options: one answer per topic of content/temes.json (§4.1); `saltaSiUna`:
-// with one answer shown, it is taken by itself; `siJaSap`: where to go when the student already masters what it
-// offers; an option may carry `siBe: { to, min, preguntes }` (go to `to` first when today's questions are ≥ min well
+// with one answer shown, it is taken by itself; a `pla` node may carry the rule `jaSap` (exit `jaSap`: where to go
+// when the student already masters what it offers); an option may carry `siBe: { to, min, preguntes }` (go to `to` first when today's questions are ≥ min well
 // done, at least `preguntes`) and `dialeg` (its `to` is a turn of another dialog, same session); D.startDocent: the
 // turn a season's student who was never asked who teaches them starts at, once; D.startTema, startSeason,
 // startNoSeason, startNewYear: the turns a conversation starts at.
@@ -312,7 +312,7 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
 
 **Node keys** — the whole vocabulary of a node, frozen by `tests/dialogs.js` (`NODE_KEYS`: a key outside its type's list
 fails the test, naming the node; a new key needs its row here in the same change). Only node keys are frozen: the keys of
-an option, a result or `defaults` are not. 23 of the 25 keys are used by today's three dialogs; `skill` and `activity`
+an option, a result or `defaults` are not. 23 of the 24 keys are used by today's three dialogs; `skill` and `activity`
 belong to the types `self` and `activity`, which no dialog uses yet.
 
 | Key | Node types | What it holds |
@@ -329,7 +329,7 @@ belong to the types `self` and `activity`, which no dialog uses yet.
 | `options` | `say`, `choose`, `self` | The student's answers (`say`: 1; `choose`/`self`: 2–5). |
 | `temes` | `choose` | `{ to }`, in place of `options`: one answer per topic of `content/temes.json`. |
 | `saltaSiUna` | `say`, `choose` | With one answer shown, the talk takes it by itself. |
-| `regles` | `choose` | The node's rules, in order: `[{ regla, args?, sortides }]`. A rule (a name of `conversation.js` `REGLES`, which holds the logic) either leaves the node in place or names one of its exits, and `sortides` maps each exit to the node to go on from; the first rule that leaves wins. Today every rule is a condition under which the node is shown (`tria`, `prioritat`, `pregunta`, `valoracio`, `altreTema`) with the one exit `sino`. `tests/dialogs.js` (`REGLES`) lists each rule's exits. |
+| `regles` | `choose`, `pla` | The node's rules, in order: `[{ regla, args?, sortides }]`. A rule (a name of `conversation.js` `REGLES`, which holds the logic) either leaves the node in place or names one of its exits, and `sortides` maps each exit to the node to go on from; the first rule that leaves wins. A condition (`tria`, `prioritat`, `pregunta`, `valoracio`, `altreTema`) leaves by `sino` when it does not hold; `jaSap` (a `pla` node: the level test of a new season, when the sets have already shown the levels) fixes the season's start from what Maryam knows and leaves by `jaSap`. `tests/dialogs.js` (`REGLES`) lists each rule's exits. |
 | `segueix` | `say`, `choose` | The plan steps the node's words promise for today. |
 | `segueixOpcio` | `say`, `choose` | Which answer keeps that promise (default 0). |
 | `segueixSino` | `say`, `choose` | Where the talk goes when the promise cannot be kept today. |
@@ -341,7 +341,6 @@ belong to the types `self` and `activity`, which no dialog uses yet.
 | `pas` | `pla` | The step of the chapter's plan the node asks `temporada.planifica` for. |
 | `buit` | `pla` | Where to go when the plan has nothing to offer. |
 | `buitTandes` | `pla` | Where to go when only today's sets are used up, instead of `buit`. |
-| `siJaSap` | `pla` | Where to go when the student already masters what the step offers. |
 
 A **`pla`** node (the chapters, `content/dialogs/capitol.json`; chapter 0's level test) has no activity of its own: when the
 conversation reaches it, `temporada.planifica(model, pas, escala, R)` chooses one from `content/temes.json` (each level
@@ -356,7 +355,7 @@ on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the
 
 `conversation.ves` is the one move of the conversation to a node. It walks the turns that decide by themselves
 (`recorreMecanismes`, stopping after 20 chained ones) with one function per mechanism, tried in this order:
-`mecanismeSiJaSap` (`siJaSap`), `mecanismeRegles` (`regles`, the rules of `REGLES`), `mecanismeSegueix` (`segueix*`) and, for a `pla` node,
+`mecanismeRegles` (`regles`, the rules of `REGLES`), `mecanismeSegueix` (`segueix*`) and, for a `pla` node,
 `mecanismePla`; each returns the node to go on from, or `null` when it has nothing to say. `exigeixNode` is the only
 place that throws for a node that does not exist. After the walk come the time guard (`noHiCap`), the close of the
 session and `saltaSiUna`. Its last argument is `{ fix, acceptada }` (the activity to open again, and whether the student
