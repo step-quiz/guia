@@ -1,6 +1,11 @@
 # CHANGELOG — `guia` (Mates-PRO)
 
-Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (2026-12-20) — P0 of `PLAN.md`: version 113 closed (tests and docs only)
+Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (2026-12-20) — `PLAN.md` §0: handoff of the immediate work for a cold-start Claude (docs only)
+
+- New §0 in `PLAN.md`: state, setup and sandbox traps, and the four immediate items I1–I4 (P0.5 review artifact of the open DOS
+  decisions, P0.1 deployment check, S3 «Copia el codi» always, S4 end-screen layout) with files, decisions to ask and proofs.
+
+## Sense versió (2026-12-20) — P0 of `PLAN.md`: version 113 closed (tests and docs only)
 
 - **Verified in Claude's sandbox on `main` (version 113):** `CAPITOLS_RAPID=1 npm run test:full` green (31/31, «Estil DOS correcte»
   included); `npx eslint@9 .` 0 errors, 75 warnings (the baseline).

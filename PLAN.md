@@ -12,7 +12,67 @@ the *how* and the per-step status:
 | (backlog) | `TODO.md` §D, `HANDOUT.md` §1 | recu / cb / calc, review blocks, pilot |
 
 Read order for a cold start: `HANDOUT.md` → `CLAUDE.md` → **this file** → the tracker of the step you are on.
-The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P0 (2026-12-20)**.
+The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P1 (2026-12-20)** (§0 handoff added).
+
+## 0. Immediate work — cold-start handoff (2026-12-20; update or delete each item as it is done)
+
+**State:** `main` = page version 113 (+ the docs ZIPs `GUIA-PLAN` and `GUIA-P0`, no bump). Full tier 31/31, lint 0 errors / 75
+warnings, `tests/navegador/estil-dos.py` 29/29 (measured 2026-12-20). Nothing is half-built: no branch, no pending code.
+
+**Setup (do it first, ~2 min).** `git clone https://github.com/step-quiz/guia` (the github.com *page* fetched by a web tool may be
+a stale cache; read files from `raw.githubusercontent.com/step-quiz/guia/main/<file>`). `git fetch` and compare `js/versio.js`
+with 113 before building any ZIP (David edits in parallel). Tests: `CAPITOLS_RAPID=1 npm run test:full` (~2 min, in the
+foreground), `npx --yes eslint@9 . --quiet`. Browser scenarios: `python3 tests/navegador/servidor.py . 8765 &` and
+`sleep 1` and the script **in the same shell command**; Chromium works in the sandbox (`estil-dos.py` runs); other scenarios may
+stop at `[data-acc=anat]` (known, David runs them). Sandbox traps: a command over 300 s is killed with no output; background
+processes die when the command returns; **never `pkill -f servidor.py`** (it matches and kills your own shell).
+
+**Order (David's decision):** 1) P0.5 · 2) P1 (S3, then S4) · then P2…P6 of §3. One ZIP per step, shown to David first.
+
+### I1 — P0.5: review artifact of the open DOS decisions (David decides; no code)
+Create ONE review artifact (user preferences: ≥ 5 points → artifact with ids, decision buttons, comment field, autosave,
+«N answered» counter, «No answer» filter; if autosave is impossible, say so before he answers; chat gets 2–3 sentences and
+the link; he later says «Revisa artifact»: read his answers, answer each point, apply what he approved). Points, from
+`MS-DOS.md` §2.6: **M1** DOS footer shortened (`Versió N · © 2026 David Arso Civil · INS Miquel Tarradell · CC BY-NC-SA 4.0`) vs
+the modern one (also «Departament de Matemàtiques», «Contingut/Codi: MIT»); **M2** the hand-drawn 力 avatar (16×16 over two PUA
+cells): refine or keep; **M3** `\br` → space (was ` ; `, which gave «= ; 0,20»): confirm; **M4** sentence-by-sentence review of
+the new texts in `js/voice/templates.ca.js`: `estilNom`, `estil_modern`, `estil_dos`, `premiMaryamDos`, `premiKanjiTextDos`
+(avoids 努, not in the font), `dosObrint`, `dosAjuda`, `dosTu` (one point each; show current text, ask «keep / change»); **M5** the
+力 dialog's full-screen black backdrop (menu bar hidden while open): accept or change. Applying answers = a ZIP with a
+bump (served files) + CHANGELOG `## Version N` + `docs/estil-dos.md` decision record + `MS-DOS.md`.
+
+### I2 — P0.1 (David, by hand; ask him if not confirmed)
+guia.step-quiz.net shows «Versió 113»; ☰ → Estil → «MS-DOS 1988» persists after reload; the last `unzip-upload.yml` run kept
+the commit. If a ZIP was rejected, read the log of the step «Executa les proves» before anything else.
+
+### I3 — P1/S3: «Copia el codi» on every end screen (guia only; behaviour change; V; golden unchanged)
+Spec: `OBSERVACIONS.md` §2 S3 and §1 Change 4 (it **reverses review decision C7**; say so in CHANGELOG, ARCHITECTURE §12 and
+the comment above `codi()`). Files: `js/ui/screen.js` `case "final"` (`codi(true)` today rendered only when `v.recorda`),
+`js/app.js` (`ompleCodi` early return, ~L399), `css/guia.css` (flex row with `.fi-ep`, `flex-wrap`, card `max-width: 390px`),
+`js/ui/dos.js` (the DOS view must keep action parity: `tests/dos.js` checks it), `js/simulacio/aran.js:403` presses `{ acc: "copia" }`
+(keep it working). One `#copia` only; when `v.recorda` keep the note `T.recordaCodi` but no second button; keep `T.copia`/`T.copiat`,
+`guia:copiat`, the textarea fallback, the hover rule (thick black border + light-grey background). **Ask first (dialog):** D1 —
+keep the label «Copia el codi» (recommended) or reword (then sentence review before writing). Prove: `node scripts/bump.mjs`,
+`npm run test:full`, `npm run lint`, `npm run golden` unchanged, `tests/ui.js` (new inline-script hashes go in `_headers`),
+a check that `descodificaRic` accepts the copied `TM2.` code (`tests/io.js` round trip), browser walk at 360 px. Docs:
+README/ARCHITECTURE §12, CHANGELOG `## Version 114`, `OBSERVACIONS.md` status table (S3 done), `PLAN.md` §4, `HANDOUT.md` §0.
+Update the DOS renderer too if the end view changes.
+
+### I4 — P1/S4: end-screen layout in the viewport (after S3 is on `main`)
+Spec: `OBSERVACIONS.md` §2 S4. Goal: at first render every answer, including the dashed button (`T.repteDemana`), is fully
+inside the viewport at 1366×768, 1280×720, 390×844 and 360 px, and nothing interactive is under `.llicencia`
+(`position: fixed; bottom: 6px`; `--llic-reserva` 52 px, `css/guia.css` ~L28, 373, 550, 564–565). Tools in order: freed height
+(S1+S3); `--llic-reserva` as bottom padding of `main` at all widths; scroll the stack into view after rendering `final`
+(instant under `prefers-reduced-motion`); only then tighten margins. Touch targets stay ≥ 44 px. New browser check in
+`tests/navegador/` (bounding boxes of `.opcions button` and the dashed button inside `innerHeight`, not intersecting
+`.llicencia`), also in DOS mode.
+
+### After I4
+Continue with P2 (`OPTIMIZATION.md` §1b; A2 family 3 first). Each step: its tracker row, `PLAN.md` §4 and a CHANGELOG entry
+(`## Version N` if a served file changed, else `## Sense versió (date)`) go in the same ZIP; delivery message to David in Catalan
+with numbered copy-paste steps (`git pull` → upload ZIP to `_uploads/` → `git pull`).
+
+---
 
 ## 1. Rules that bind every step (from CLAUDE.md / the trackers; restated only where the plan depends on them)
 
