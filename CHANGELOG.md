@@ -3,6 +3,25 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 121 (2026-12-20) — L2: `informe` split by section of the report
+
+Task L2 of `OPTIMIZATION.md`: `informe` (`js/analisi/informe.js`, complexity 45) builds the student's report from one function
+per section: `sessionsDe` (the sessions, with today's if it is over), `tempsDe` (total, per week, the last 7 days, average,
+chosen minutes), `destresesDe`, `sentimentsDe`, `codisDiesDe` and `detallDe` (a row a session, the summarised ones included).
+`informe` calls them in the same places of the same object, so the report has the same keys in the same order. No change of
+behaviour, no student text, nothing the analyser page draws differently.
+
+- **New check `tests/informe-fixat.mjs`** (in `tests/run-all.js`, label «informe fixat»), written and recorded **before** the
+  split: 100 cases against `tests/fixtures/informe-v120.json` (one SHA-256 of the report's canonical JSON, keys sorted, from the
+  code of version 120): the report of the five Aran on each of the seven topics after 2, 9 and 24 days and at the end of their walk,
+  the empty model, and three models made by hand for what the simulated students never have (evidence of skills, sessions
+  without minutes, a summarised session, today's session finished, over or already in the list), the last two on two dates.
+  `node tests/informe-fixat.mjs --escriu` rewrites the fixture, only for a change that was meant.
+- **How sharp it is:** 14 mutations of the new code, tried by hand: 14 caught. `encallat`, `encallatNivell`, `mostres` and
+  `rebutjades` are `null`/empty in every simulated case (they are made by other functions, which this step does not touch).
+- Checks: `npm run golden` identical to version 101; `CAPITOLS_RAPID=1 npm run test:full`; `npm run lint` (0 errors, the
+  warnings of `complexity` go from 12 to 11); `prettier --check` of the files touched.
+
 ## Version 120 (2026-12-20) — L2: the `enunciat` arrow split by kind of activity
 
 Task L2 of `OPTIMIZATION.md`: the arrow inside `enunciat` (`js/simulacio/enunciats.js`, complexity 48: a `switch` of eleven

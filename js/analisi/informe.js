@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=120";
-import { desplaca } from "../engine/dies.js?v=120";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=120";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=120";
-import { entre } from "../engine/dies.js?v=120";
-import { mateixAlumne } from "../engine/model.js?v=120";
+import { minutsSessio } from "../engine/temps.js?v=121";
+import { desplaca } from "../engine/dies.js?v=121";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=121";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=121";
+import { entre } from "../engine/dies.js?v=121";
+import { mateixAlumne } from "../engine/model.js?v=121";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -726,10 +726,88 @@ function minutsSetmana(sessions, minutsDeSessio, darrer) {
   return Math.round(m);
 }
 
-/** The facts of one student. */
-export function informe(model, { cal, R, errors, passos, skills, temes, pausaConversa = 3, avui } = {}) {
+/** The student's sessions, with today's if it is over and not in the list yet. */
+function sessionsDe(model) {
   const sessions = (model.sessions || []).slice();
   if (model.avui && model.avui.fi && !sessions.some((s) => s.inici === model.avui.inici)) sessions.push(model.avui);
+  return sessions;
+}
+
+/** Time: the total, a week's average, the last 7 days against MINUTS_SETMANA, a session's average and what was chosen. */
+function tempsDe(sessions, minutsDeSessio, primer, darrer, avui) {
+  const total = minutsDeSessio.reduce((a, b) => a + b, 0);
+  // minutes a week, from the first day to the last one (or today): a week at least, so a first day is not ×7
+  const fins = avui && darrer && avui > darrer ? avui : darrer;
+  const setmanes = primer && fins ? Math.max(1, (entre(primer, fins) + 1) / 7) : null;
+  return {
+    total: Math.round(total),
+    perSetmana: setmanes ? Math.round(total / setmanes) : null,
+    // the last 7 days up to the newest code (or today), against MINUTS_SETMANA (E2)
+    setmana: minutsSetmana(sessions, minutsDeSessio, fins),
+    mitjana: minutsDeSessio.length ? Math.round(mitjana(minutsDeSessio)) : null,
+    triat: mitjana(sessions.map((s) => s.minutes).filter(Number.isFinite)),
+  };
+}
+
+/** The skills of the model with their evidence, as the teacher reads them. */
+function destresesDe(model, skills) {
+  return Object.entries(model.skills || {}).map(([id, s]) => {
+    const sk = skills && skills.find((k) => k.id === id);
+    const ev = s.ev || [];
+    return {
+      id,
+      titol: sk ? sk.title : id,
+      estat: s.st,
+      proves: ev.length,
+      ok: ev.filter((e) => e.r === "ok").length,
+      autoinforme: s.self || null,
+    };
+  });
+}
+
+/** How many sessions ended with each feeling. */
+function sentimentsDe(sessions) {
+  const sentiments = {};
+  for (const s of sessions) if (s.feeling) sentiments[s.feeling] = (sentiments[s.feeling] || 0) + 1;
+  return sentiments;
+}
+
+/** The last day each error code came (the class table of the last two weeks). */
+function codisDiesDe(sessions) {
+  const codisDies = {};
+  for (const s of sessions)
+    for (const d of s.done || [])
+      for (const p of d.preguntes || [])
+        for (const c of p.codis || []) if (!codisDies[c] || codisDies[c] < s.day) codisDies[c] = s.day;
+  return codisDies;
+}
+
+/** One row a session, for the detail table: a summarised session (`resum`) counts what it kept. */
+function detallDe(sessions, minutsDeSessio, R, temporadaDe) {
+  return sessions.map((s, k) => {
+    const ps = (s.done || []).filter((d) => !esOpcions(R, d)).flatMap((d) => d.preguntes || []); // E11: apart
+    const np = s.resum ? s.preguntes || 0 : ps.length;
+    const nb = s.resum ? s.bones || 0 : ps.filter((p) => p.bona).length;
+    return {
+      dia: s.day,
+      triats: s.minutes || null,
+      minuts: Math.round(minutsDeSessio[k]),
+      activitats: s.resum ? s.activitats || 0 : (s.done || []).length,
+      preguntes: np,
+      bones: pct(nb, np),
+      sentiment: s.feeling || null,
+      capitol: s.capitol || null,
+      temporada: temporadaDe(s),
+      atzar: s.resum ? s.atzar || 0 : (s.done || []).filter((d) => d.atzar).length, // sets answered at random
+      // activities the student only said how they went, without a result from the site
+      informats: s.resum ? s.informats || 0 : (s.done || []).filter((d) => d.font === "alumne").length,
+    };
+  });
+}
+
+/** The facts of one student. */
+export function informe(model, { cal, R, errors, passos, skills, temes, pausaConversa = 3, avui } = {}) {
+  const sessions = sessionsDe(model);
   const dies = [...new Set(sessions.map((s) => s.day).filter(Boolean))].sort();
   const primer = dies[0] || null;
   const darrer = dies[dies.length - 1] || null;
@@ -745,35 +823,8 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
   const tema = (model.temporada && model.temporada.tema) || (model.acabat && model.acabat.tema);
   const escalaT = temes && tema && (temes.get ? temes.get(tema) : null);
   const encalla = encallat(sessions, R, escalaT && escalaT.prova);
-  const total = minutsDeSessio.reduce((a, b) => a + b, 0);
-  // minutes a week, from the first day to the last one (or today): a week at least, so a first day is not ×7
-  const fins = avui && darrer && avui > darrer ? avui : darrer;
-  const setmanes = primer && fins ? Math.max(1, (entre(primer, fins) + 1) / 7) : null;
-
-  const destreses = Object.entries(model.skills || {}).map(([id, s]) => {
-    const sk = skills && skills.find((k) => k.id === id);
-    const ev = s.ev || [];
-    return {
-      id,
-      titol: sk ? sk.title : id,
-      estat: s.st,
-      proves: ev.length,
-      ok: ev.filter((e) => e.r === "ok").length,
-      autoinforme: s.self || null,
-    };
-  });
 
   const { temporades, temporadaDe } = temporadesDe(model, sessions, minutsDeSessio, temes);
-
-  const sentiments = {};
-  for (const s of sessions) if (s.feeling) sentiments[s.feeling] = (sentiments[s.feeling] || 0) + 1;
-
-  // the last day each error code came (the class table of the last two weeks)
-  const codisDies = {};
-  for (const s of sessions)
-    for (const d of s.done || [])
-      for (const p of d.preguntes || [])
-        for (const c of p.codis || []) if (!codisDies[c] || codisDies[c] < s.day) codisDies[c] = s.day;
 
   return {
     curs: (model.profile && model.profile.curs) || null,
@@ -782,14 +833,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
     primer,
     darrer,
     regularitat: { lectius, fets: lectiusFets, pct: pct(lectiusFets, lectius), ratxa: ara, record },
-    temps: {
-      total: Math.round(total),
-      perSetmana: setmanes ? Math.round(total / setmanes) : null,
-      // the last 7 days up to the newest code (or today), against MINUTS_SETMANA (E2)
-      setmana: minutsSetmana(sessions, minutsDeSessio, fins),
-      mitjana: minutsDeSessio.length ? Math.round(mitjana(minutsDeSessio)) : null,
-      triat: mitjana(sessions.map((s) => s.minutes).filter(Number.isFinite)),
-    },
+    temps: tempsDe(sessions, minutsDeSessio, primer, darrer, avui),
     preguntes: {
       total: preguntes,
       encert: pct(encerts, preguntes),
@@ -800,12 +844,12 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
     activitats,
     opcions: opcionsDe(sessions, R, errors, escalaT && escalaT.prova),
     errors: errors_,
-    destreses,
+    destreses: destresesDe(model, skills),
     calibracio: model.calib && model.calib.total ? { encerta: model.calib.agree, de: model.calib.total } : null,
-    sentiments,
+    sentiments: sentimentsDe(sessions),
     calibratge: calibratge(sessions, temes),
     nivells: nivellsAra(model, temes, R, sessions, avui),
-    codisDies,
+    codisDies: codisDiesDe(sessions),
     dema: model.dema || null,
     encallat: encalla,
     encallatNivell: encallatNivell(sessions, passos),
@@ -816,25 +860,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
     acabat: model.acabat && model.acabat.tema ? model.acabat : null,
     temporades,
     temporada: temporades.length ? temporades[temporades.length - 1] : null, // the last one: under way, or the last closed
-    detall: sessions.map((s, k) => {
-      const ps = (s.done || []).filter((d) => !esOpcions(R, d)).flatMap((d) => d.preguntes || []); // E11: apart
-      const np = s.resum ? s.preguntes || 0 : ps.length;
-      const nb = s.resum ? s.bones || 0 : ps.filter((p) => p.bona).length;
-      return {
-        dia: s.day,
-        triats: s.minutes || null,
-        minuts: Math.round(minutsDeSessio[k]),
-        activitats: s.resum ? s.activitats || 0 : (s.done || []).length,
-        preguntes: np,
-        bones: pct(nb, np),
-        sentiment: s.feeling || null,
-        capitol: s.capitol || null,
-        temporada: temporadaDe(s),
-        atzar: s.resum ? s.atzar || 0 : (s.done || []).filter((d) => d.atzar).length, // sets answered at random
-        // activities the student only said how they went, without a result from the site
-        informats: s.resum ? s.informats || 0 : (s.done || []).filter((d) => d.font === "alumne").length,
-      };
-    }),
+    detall: detallDe(sessions, minutsDeSessio, R, temporadaDe),
     exits: exits(model, { cal, R, errors, pausaConversa, avui }),
   };
 }
