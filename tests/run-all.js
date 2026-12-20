@@ -125,6 +125,7 @@ const TESTS = [
   { file: "postit.mjs", label: "núvol de temes" },
   { file: "germans.mjs", label: "germans" },
   { file: "coherencia.mjs", label: "coherència" },
+  { file: "enunciats.mjs", label: "enunciats" },
   { file: "simulacio.mjs", label: "simulació" },
   { file: "promeses.mjs", label: "promeses", slow: true },
 ];

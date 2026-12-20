@@ -3,6 +3,30 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 120 (2026-12-20) — L2: the `enunciat` arrow split by kind of activity
+
+Task L2 of `OPTIMIZATION.md`: the arrow inside `enunciat` (`js/simulacio/enunciats.js`, complexity 48: a `switch` of eleven
+cases with their statements inline) is now a table, `ENUNCIATS`, from the `act` of an activity to one function per kind
+(`enunciatEquacions`, `enunciatEnters`, `enunciatExpressionsAlgebraiques`, `enunciatLlenguatgeAlgebraic`, `enunciatMcdMcm`,
+`enunciatFraccions`, `enunciatFraccioDecimalPercentatge`, `enunciatPercentatges`, `enunciatSistemesEquacions` with
+`generaSistema`, `enunciatPotencies`, `enunciatTriangleRectangle`); `enunciat` only lends the chance, finds the function and
+calls it (an `act` outside the table, repas or calc, still gives `null`). Every expression, comment and order of calls to the
+generators is the one it was, so the seeded chance is drawn in the same order. No change of behaviour, no student text.
+
+- **New check `tests/enunciats.mjs`** (in `tests/run-all.js`, label «enunciats»), written and recorded **before** the split:
+  157 cases against `tests/fixtures/enunciats-v119.json` (taken from the code of version 119): every activity of
+  `content/resources.json` as a set and as a level test, 20 more addresses (every parameter the arrow reads: `nivell`,
+  `formes`, `tipus`, `signe`, `metode`, `repte`, `lletres`, `modalitat`, `escala`/`per`, `prova=nivell`), four walks of 40
+  questions and the example of every «Mira com es resol», each with a seeded chance and a fresh state. `node
+  tests/enunciats.mjs --escriu` rewrites the fixture, only for a change that was meant.
+- **How sharp it is** (16 mutations of the new code, tried by hand): 12 are caught. The four it does not catch do not change
+  what the function returns on these inputs: `dosCamins` of `percentatges` (it does not touch the statement),
+  `nivell` of a level test of `equacions` (the same number as `nivellEq`), the default `tipus` of `fraccions` (only
+  `producte` and the level test read it) and the 30 retries of `sistemes-equacions` (the generators did not repeat in 40
+  questions).
+- Checks: `npm run golden` identical to version 101; `CAPITOLS_RAPID=1 npm run test:full`; `npm run lint` (0 errors, the
+  warnings of `complexity` go from 13 to 12); `prettier --check` of the two files.
+
 ## Version 119 (2026-12-20) — L2: `vista` split by view type
 
 Task L2 of `OPTIMIZATION.md`: `vista` (`js/vistes.js`, complexity 51) is now a dispatcher over `vistaFinal` (with `compteDe` and `repteDe`), `vistaActivitat` and `vistaEspera`; every expression is the one it was. No change of behaviour (`tests/vistes.mjs`, the simulation and UI suites, golden identical to version 101).

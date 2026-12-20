@@ -154,151 +154,177 @@ function textTriangle(p) {
   return `${dades}; ${p.find} = ?`;
 }
 
+/** The statement of each kind of activity: (r, i, n, estat, prova) → { text, mates, solucio?, nivell?, nivellEq? }. */
+function enunciatEquacions(r, i, n, estat, prova) {
+  const eq = MathEngine.generateEquation(i, {
+    nivell: Number(param(r, "nivell")) || 0,
+    leftToRight: false,
+    totalOperations: n,
+    prova,
+    formes: param(r, "formes"),
+    pur: !prova && i % 2 === 0, // guia mode: the 1st, 3rd and 5th equation of the set's own level
+  });
+  const nivellEq = MathEngine.nivellEscala(eq);
+  return {
+    text: textEquacio(eq),
+    mates: true,
+    solucio: `x = ${signe(eq.xSol)}`,
+    nivell: prova ? ProvaEQ.nivellDe(i) : nivellEq,
+    nivellEq,
+  };
+}
+
+function enunciatEnters(r, i) {
+  const t = generateExpression(i);
+  return { text: textEnters(t), mates: true, solucio: signe(valorEnters(t)) };
+}
+
+function enunciatExpressionsAlgebraiques(r, i, n) {
+  const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
+  const q = generaPreguntaEA(tipusEA(param(r, "tipus") || "", i, n), nivell, param(r, "lletres") === "2");
+  return { text: q.text, mates: true };
+}
+
+function enunciatLlenguatgeAlgebraic(r, i, n, estat) {
+  const q = QuestionBank.pick(estat.usades);
+  estat.usades.push(q.index);
+  return { text: deTex(q.question.text), mates: false, solucio: signe(deTex(q.question.answer)) };
+}
+
+function enunciatMcdMcm(r, i) {
+  const [a, b] = generatePair(i);
+  const [fa, fb] = [primeFactorization(a), primeFactorization(b)];
+  return {
+    text: `m.c.d. i m.c.m. de ${a} i ${b}`,
+    mates: true,
+    solucio: `m.c.d. = ${computeMCD(fa, fb)}, m.c.m. = ${computeMCM(fa, fb)}`,
+  };
+}
+
+function enunciatFraccions(r, i, n, estat, prova) {
+  // the activity's own generator is inside its page (fraccions.js); «Mira com es resol» has the same, pure
+  // (js/fraccions/resolucio.js exercici: «com l'activitat»): 1–3 sums and differences, 4 products and quotients
+  const tipus = (param(r, "tipus") || "suma").toLowerCase();
+  const nivell = prova ? ProvaFR.nivellDe(tipus, i) : Number(param(r, "nivell")) || 3;
+  const ex = ResolucioFR.exercici(tipus === "producte" ? 4 : nivell);
+  return {
+    text: textFraccions(ex),
+    mates: true,
+    solucio: solucioFraccions(ex),
+    ...(prova ? { nivell } : {}),
+  };
+}
+
+function enunciatFraccioDecimalPercentatge(r, i, n) {
+  const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
+  const q = generaPreguntaFD(nivell, param(r, "modalitat") === "b" ? "b" : "a");
+  const pas = q.passos[0];
+  return {
+    text: `${deTex(pas.enunciat)} ${q.donada === "dibuix" ? `(un dibuix de ${q.valor[0]}/${q.valor[1]})` : deTex(q.text)}`,
+    mates: false,
+    solucio: deTex(pas.linia),
+  };
+}
+
+function enunciatPercentatges(r, i, n, estat, prova) {
+  // as the page does with guia=: the level test's sign of each step, a set's ?signe= (increases or decreases
+  // only) and only the final amount (review «Coherència», T1: the simulator showed decreases in the increases' sets)
+  if (prova) {
+    const q = generaPreguntaPE(ProvaPE.tipusDe(i), ProvaPE.NIVELL, {
+      signe: ProvaPE.signeDe(i),
+      dosCamins: true,
+      resultatPrimer: true,
+    });
+    return { text: q.enunciat, mates: false, nivell: ProvaPE.pasDe(i) };
+  }
+  const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
+  const tipus = tipusPE(param(r, "tipus") || "", nivell);
+  const signe = Number(param(r, "signe")) || 0;
+  // (and, as the page with guia=: the first question of a variation asks the factor, the third of the increases
+  // and of the price before is VAT's, the hundredths in context: review «Coherència», M2, P3, M4)
+  const q = generaPreguntaPE(tipus, nivell, {
+    unaXifra: i === Math.min(1, n - 1),
+    signe,
+    dosCamins: i !== 0,
+    iva: i === 2 && ((tipus === "variacio" && signe === 1) || tipus === "inversPreu"),
+    formes: param(r, "formes"),
+    resultatPrimer: true, // the percentage of a quantity: the result first, then the decimal (2026-12-18)
+  });
+  return { text: q.enunciat, mates: false };
+}
+
+/** A system of the page's own generator for the question i (the level test's, a method's or a type's). */
+function generaSistema(r, i, prova) {
+  if (prova) {
+    const x = ProvaSE.repteDe(i);
+    return x.repte === 1 ? genRepte1(i) : genRepte2(i, { tipus: x.tipus });
+  }
+  if (param(r, "metode") === "substitucio") return genRepte1(i);
+  return genRepte2(i, (param(r, "tipus") || "") === "multiplica" ? { tipus: "multiply" } : undefined);
+}
+
+function enunciatSistemesEquacions(r, i, n, estat, prova) {
+  // the page never repeats a system in a session (usedProblems)
+  let p;
+  for (let k = 0; k < 30; k++) {
+    p = generaSistema(r, i, prova);
+    if (!estat.sistemes.has(textSistema(p))) break;
+  }
+  estat.sistemes.add(textSistema(p));
+  return {
+    text: textSistema(p),
+    mates: true,
+    solucio: solucioSistema(p),
+    ...(prova ? { nivell: ProvaSE.nivellDe(i) } : {}),
+  };
+}
+
+function enunciatPotencies(r, i, n, estat, prova) {
+  const e = prova && escalaProva(r);
+  const repte = e ? Prova.nivellDe(e, i) : Number(param(r, "repte")) || 1;
+  let p;
+  for (let k = 0; k < 30; k++) {
+    p = POTENCIES[repte](e ? Prova.dinsDelNivell(e, i) : i); // as the page: each level of the test starts anew
+    if (!estat.usades.includes(textPotencia(p))) break;
+  }
+  estat.usades.push(textPotencia(p));
+  return { text: textPotencia(p), mates: true, ...(e ? { nivell: Prova.passDe(e, i) } : {}) };
+}
+
+function enunciatTriangleRectangle(r, i, n, estat, prova) {
+  const e = prova && escalaProva(r);
+  const nivell = e ? Prova.nivellDe(e, i) : Number(param(r, "nivell")) || 0;
+  if (!estat.triangles) estat.triangles = new Set();
+  const p = nivell
+    ? problemaDeNivell(nivell, estat.triangles)
+    : PROBLEMES_TR[Math.floor(Math.random() * PROBLEMES_TR.length)];
+  return {
+    text: textTriangle(p),
+    mates: true,
+    solucio: `${p.find} = ${p.answer}`,
+    ...(e ? { nivell: Prova.passDe(e, i) } : {}),
+  };
+}
+
+/** The statement of each activity of step-quiz.net by its `act`; repas and calc have none here. */
+const ENUNCIATS = {
+  equacions: enunciatEquacions,
+  enters: enunciatEnters,
+  "expressions-algebraiques": enunciatExpressionsAlgebraiques,
+  "llenguatge-algebraic": enunciatLlenguatgeAlgebraic,
+  "mcd-mcm": enunciatMcdMcm,
+  fraccions: enunciatFraccions,
+  "fraccio-decimal-percentatge": enunciatFraccioDecimalPercentatge,
+  percentatges: enunciatPercentatges,
+  "sistemes-equacions": enunciatSistemesEquacions,
+  potencies: enunciatPotencies,
+  "triangle-rectangle": enunciatTriangleRectangle,
+};
+
 export function enunciat(r, i, n, estat, U) {
   return ambAtzar(U, () => {
     const prova = esProva(r);
-    switch (r.act) {
-      case "equacions": {
-        const eq = MathEngine.generateEquation(i, {
-          nivell: Number(param(r, "nivell")) || 0,
-          leftToRight: false,
-          totalOperations: n,
-          prova,
-          formes: param(r, "formes"),
-          pur: !prova && i % 2 === 0, // guia mode: the 1st, 3rd and 5th equation of the set's own level
-        });
-        const nivellEq = MathEngine.nivellEscala(eq);
-        return {
-          text: textEquacio(eq),
-          mates: true,
-          solucio: `x = ${signe(eq.xSol)}`,
-          nivell: prova ? ProvaEQ.nivellDe(i) : nivellEq,
-          nivellEq,
-        };
-      }
-      case "enters": {
-        const t = generateExpression(i);
-        return { text: textEnters(t), mates: true, solucio: signe(valorEnters(t)) };
-      }
-      case "expressions-algebraiques": {
-        const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
-        const q = generaPreguntaEA(tipusEA(param(r, "tipus") || "", i, n), nivell, param(r, "lletres") === "2");
-        return { text: q.text, mates: true };
-      }
-      case "llenguatge-algebraic": {
-        const q = QuestionBank.pick(estat.usades);
-        estat.usades.push(q.index);
-        return { text: deTex(q.question.text), mates: false, solucio: signe(deTex(q.question.answer)) };
-      }
-      case "mcd-mcm": {
-        const [a, b] = generatePair(i);
-        const [fa, fb] = [primeFactorization(a), primeFactorization(b)];
-        return {
-          text: `m.c.d. i m.c.m. de ${a} i ${b}`,
-          mates: true,
-          solucio: `m.c.d. = ${computeMCD(fa, fb)}, m.c.m. = ${computeMCM(fa, fb)}`,
-        };
-      }
-      case "fraccions": {
-        // the activity's own generator is inside its page (fraccions.js); «Mira com es resol» has the same, pure
-        // (js/fraccions/resolucio.js exercici: «com l'activitat»): 1–3 sums and differences, 4 products and quotients
-        const tipus = (param(r, "tipus") || "suma").toLowerCase();
-        const nivell = prova ? ProvaFR.nivellDe(tipus, i) : Number(param(r, "nivell")) || 3;
-        const ex = ResolucioFR.exercici(tipus === "producte" ? 4 : nivell);
-        return {
-          text: textFraccions(ex),
-          mates: true,
-          solucio: solucioFraccions(ex),
-          ...(prova ? { nivell } : {}),
-        };
-      }
-      case "fraccio-decimal-percentatge": {
-        const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
-        const q = generaPreguntaFD(nivell, param(r, "modalitat") === "b" ? "b" : "a");
-        const pas = q.passos[0];
-        return {
-          text: `${deTex(pas.enunciat)} ${q.donada === "dibuix" ? `(un dibuix de ${q.valor[0]}/${q.valor[1]})` : deTex(q.text)}`,
-          mates: false,
-          solucio: deTex(pas.linia),
-        };
-      }
-      case "percentatges": {
-        // as the page does with guia=: the level test's sign of each step, a set's ?signe= (increases or decreases
-        // only) and only the final amount (review «Coherència», T1: the simulator showed decreases in the increases' sets)
-        if (prova) {
-          const q = generaPreguntaPE(ProvaPE.tipusDe(i), ProvaPE.NIVELL, {
-            signe: ProvaPE.signeDe(i),
-            dosCamins: true,
-            resultatPrimer: true,
-          });
-          return { text: q.enunciat, mates: false, nivell: ProvaPE.pasDe(i) };
-        }
-        const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
-        const tipus = tipusPE(param(r, "tipus") || "", nivell);
-        const signe = Number(param(r, "signe")) || 0;
-        // (and, as the page with guia=: the first question of a variation asks the factor, the third of the increases
-        // and of the price before is VAT's, the hundredths in context: review «Coherència», M2, P3, M4)
-        const q = generaPreguntaPE(tipus, nivell, {
-          unaXifra: i === Math.min(1, n - 1),
-          signe,
-          dosCamins: i !== 0,
-          iva: i === 2 && ((tipus === "variacio" && signe === 1) || tipus === "inversPreu"),
-          formes: param(r, "formes"),
-          resultatPrimer: true, // the percentage of a quantity: the result first, then the decimal (2026-12-18)
-        });
-        return { text: q.enunciat, mates: false };
-      }
-      case "sistemes-equacions": {
-        const genera = () => {
-          if (prova) {
-            const x = ProvaSE.repteDe(i);
-            return x.repte === 1 ? genRepte1(i) : genRepte2(i, { tipus: x.tipus });
-          }
-          if (param(r, "metode") === "substitucio") return genRepte1(i);
-          return genRepte2(i, (param(r, "tipus") || "") === "multiplica" ? { tipus: "multiply" } : undefined);
-        };
-        // the page never repeats a system in a session (usedProblems)
-        let p;
-        for (let k = 0; k < 30; k++) {
-          p = genera();
-          if (!estat.sistemes.has(textSistema(p))) break;
-        }
-        estat.sistemes.add(textSistema(p));
-        return {
-          text: textSistema(p),
-          mates: true,
-          solucio: solucioSistema(p),
-          ...(prova ? { nivell: ProvaSE.nivellDe(i) } : {}),
-        };
-      }
-      case "potencies": {
-        const e = prova && escalaProva(r);
-        const repte = e ? Prova.nivellDe(e, i) : Number(param(r, "repte")) || 1;
-        let p;
-        for (let k = 0; k < 30; k++) {
-          p = POTENCIES[repte](e ? Prova.dinsDelNivell(e, i) : i); // as the page: each level of the test starts anew
-          if (!estat.usades.includes(textPotencia(p))) break;
-        }
-        estat.usades.push(textPotencia(p));
-        return { text: textPotencia(p), mates: true, ...(e ? { nivell: Prova.passDe(e, i) } : {}) };
-      }
-      case "triangle-rectangle": {
-        const e = prova && escalaProva(r);
-        const nivell = e ? Prova.nivellDe(e, i) : Number(param(r, "nivell")) || 0;
-        if (!estat.triangles) estat.triangles = new Set();
-        const p = nivell
-          ? problemaDeNivell(nivell, estat.triangles)
-          : PROBLEMES_TR[Math.floor(Math.random() * PROBLEMES_TR.length)];
-        return {
-          text: textTriangle(p),
-          mates: true,
-          solucio: `${p.find} = ${p.answer}`,
-          ...(e ? { nivell: Prova.passDe(e, i) } : {}),
-        };
-      }
-      default:
-        return null; // repas, calc: no statement here
-    }
+    return Object.hasOwn(ENUNCIATS, r.act) ? ENUNCIATS[r.act](r, i, n, estat, prova) : null; // repas, calc: no statement here
   });
 }
 

@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 119 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 120 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 120 (2026-12-20):** task L2 of `OPTIMIZATION.md`: the `enunciat` arrow of `js/simulacio/enunciats.js` split into one function per kind of activity (table `ENUNCIATS`), pinned first by `tests/enunciats.mjs` (157 cases, fixture `tests/fixtures/enunciats-v119.json`); no behaviour change. 12 functions left over `complexity` 30. Next: `informe` (`js/analisi/informe.js`).
 - **Version 119 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `vista` split by view type (`js/vistes.js`); no behaviour change. 13 functions left over `complexity` 30 (incl. `dibuixa` of `js/ui/dos.js`, new since v113). Next: the `enunciats.js` arrow, then `informe`.
 - **Version 118 (2026-12-20):** task F1 of `OPTIMIZATION.md`: Prettier over `js/`, `scripts/`, `tools/` (formatting only; golden identical). Next: L2 (the 13 functions over `complexity` 30).
 - **Version 117 (2026-12-20):** task A2 of `OPTIMIZATION.md`, family 4 (`pla` → rule `pla`; A2-c: `araNo` an exit, the flags stay); no behaviour change (golden identical). **A2 is done.** Next: F1 (formatting only).

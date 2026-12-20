@@ -18,7 +18,7 @@
  * The page around accepts these messages only from its own origin and only from the window of its own layer
  * (js/pestanyes.js retornDeMarc): a result still counts only for the activity awaited, by its token (js/io/retorn.js).
  */
-import { GUIA } from "../webs.js?v=119";
+import { GUIA } from "../webs.js?v=120";
 
 export function enMarc(win) {
   try {
