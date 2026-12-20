@@ -130,6 +130,20 @@ generators, verbatim copies)                                                    
 Dependency rule: `ui → voice → engine ← io`. The engine never imports `io`, `voice` or `ui` (`tests/engine.js`
 checks its imports). `app.js` wires them.
 
+### 2.1 One-letter names
+
+Kept short on purpose, not renamed. The block at the top of `js/app.js` is the same list; the files that import `C` or
+`T` point to it.
+
+| Name | Meaning | Where |
+| ---- | ------- | ----- |
+| `D` | the dialog on screen (`model.convo.dialog`); also «the dialog» passed to a function (`torn(D, R, model)`) | `js/app.js`, `js/engine/conversation.js`, `js/vistes.js`, `js/simulacio/aran.js` |
+| `DS` | the dialogs by id: `primer-dia`, `capitol`, `manteniment` | `js/app.js` |
+| `R` | the resources by id (`content/resources.json`); the `R` parameter of the conversation functions. `js/ui/festa.js` has an unrelated local `R` (a random integer) | `js/app.js`, `js/engine/` |
+| `C` | `import * as C` of `js/engine/conversation.js` | `js/app.js`, `js/vistes.js`, `js/simulacio/aran.js` |
+| `P` | `import * as P` of `js/pestanyes.js`. `js/simulacio/pagina.js` has an unrelated local `P` (a person of `PERSONES`) | `js/app.js`, `tests/vistes.mjs` |
+| `T` | the screen's sentences (`js/voice/templates.ca.js`). **In `tests/*`, `T` is usually the `js/engine/temporada.js` namespace** (`tests/acusament.mjs`: the sentences) | `js/ui/*.js`, `js/vistes.js`, `js/voice/acusament.js`, `js/app.js` |
+
 ## 3. Content model
 
 ### 3.1 Skill graph — `content/skills.json` [A2]

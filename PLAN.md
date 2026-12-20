@@ -12,11 +12,11 @@ the *how* and the per-step status:
 | (backlog) | `TODO.md` §D, `HANDOUT.md` §1 | recu / cb / calc, review blocks, pilot |
 
 Read order for a cold start: `HANDOUT.md` → `CLAUDE.md` → **this file** → the tracker of the step you are on.
-The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P11 (2026-12-20)** (`dibuixa` done in version 130: L2 closed).
+The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P12 (2026-12-20)** (`arrenca` split and the glossary in version 131: L3+L5 done).
 
 ## 0. Immediate work — cold-start handoff (2026-12-20; update or delete each item as it is done)
 
-**State:** `main` = page version 130 after this ZIP (L2 closed: `dibuixa` of `js/ui/dos.js`, on top of 129 `pinta`, 128 `vistaHTML` of `js/ui/screen.js`, on top of 127 `fesla`, 126 `diu`, 125 `retorn`, 124 `efectesDe`, 123 `falla`, 122 the rest of `informe.js`, 121 `informe`, 120 the `enunciats.js` arrow and 119 `vista`). Nothing is half-built: no branch, no pending code.
+**State:** `main` = page version 131 after this ZIP (L3+L5: `arrenca` of `js/app.js` split, glossary; on top of 130, L2 closed: `dibuixa` of `js/ui/dos.js`, on top of 129 `pinta`, 128 `vistaHTML` of `js/ui/screen.js`, on top of 127 `fesla`, 126 `diu`, 125 `retorn`, 124 `efectesDe`, 123 `falla`, 122 the rest of `informe.js`, 121 `informe`, 120 the `enunciats.js` arrow and 119 `vista`). Nothing is half-built: no branch, no pending code.
 
 **Setup (do it first, ~2 min).** `git clone https://github.com/step-quiz/guia` (the github.com *page* fetched by a web tool may be
 a stale cache; read files from `raw.githubusercontent.com/step-quiz/guia/main/<file>`). `git fetch` and compare `js/versio.js`
@@ -26,7 +26,7 @@ foreground), `npx --yes eslint@9 . --quiet`. Browser scenarios: `python3 tests/n
 stop at `[data-acc=anat]` (known, David runs them). Sandbox traps: a command over 300 s is killed with no output; background
 processes die when the command returns; **never `pkill -f servidor.py`** (it matches and kills your own shell).
 
-**Order (David's decision):** 1) ~~P0.5~~ (done) · 2) ~~P1~~ (S3 v114, S4 v115, done) · then P2…P6 of §3 (A2-3, A2-4, F1 done in v116–v118; L2 in progress, `vista` done in v119, the `enunciats.js` arrow in v120, `informe` in v121, the rest of `informe.js` in v122, `falla` in v123, `efectesDe` in v124, `retorn` in v125, `diu` in v126, `fesla` in v127, `vistaHTML` in v128, `pinta` in v129, `dibuixa` in v130: L2 done; next: L3+L5). One ZIP per step, shown to David first.
+**Order (David's decision):** 1) ~~P0.5~~ (done) · 2) ~~P1~~ (S3 v114, S4 v115, done) · then P2…P6 of §3 (A2-3, A2-4, F1 done in v116–v118; L2 in progress, `vista` done in v119, the `enunciats.js` arrow in v120, `informe` in v121, the rest of `informe.js` in v122, `falla` in v123, `efectesDe` in v124, `retorn` in v125, `diu` in v126, `fesla` in v127, `vistaHTML` in v128, `pinta` in v129, `dibuixa` in v130: L2 done; L3+L5 in v131; next: P3, S5 first, which needs David's decision D2 and the operacions repo). One ZIP per step, shown to David first.
 
 ### I1 — P0.5: DONE (2026-12-20) — David answered all 12 points «keep as it is»; no code change (`MS-DOS.md` §2.6). Text below kept as history.
 Create ONE review artifact (user preferences: ≥ 5 points → artifact with ids, decision buttons, comment field, autosave,
@@ -50,7 +50,7 @@ Version 114, `OBSERVACIONS.md` S3, `ARCHITECTURE.md` §12. Note for S4: the card
 End-screen stack inside the viewport; `tests/navegador/final-viewport.py`; details in `CHANGELOG.md` Version 115.
 
 ### After I4
-Continue with P2 (`OPTIMIZATION.md` §1b; A2 family 3 first). Each step: its tracker row, `PLAN.md` §4 and a CHANGELOG entry
+Continue with P3 (§3: S5 first; it needs David's decision D2 and touches the operacions repo). Each step: its tracker row, `PLAN.md` §4 and a CHANGELOG entry
 (`## Version N` if a served file changed, else `## Sense versió (date)`) go in the same ZIP; delivery message to David in Catalan
 with numbered copy-paste steps (`git pull` → upload ZIP to `_uploads/` → `git pull`).
 
@@ -185,7 +185,7 @@ Then the plan's definition of done (`OPTIMIZATION.md` §9) and **G1-a** (wire `g
 | A2-4 | done | 117 | A2 family 4; A2-c answered (David) |
 | F1 | done | 118 | formatting only; Prettier clean over `js/`, `scripts/`, `tools/` |
 | L2 | done | 130 | 15 of 15: `dibuixa` (v130, pinned first by `tests/dos-fixat.mjs`) was the last |
-| L3+L5 | next | | P2 |
+| L3+L5 | done | 131 | `arrenca` → 7 functions in the original order (the plan named 4), glossary in `js/app.js` and `ARCHITECTURE.md` §2.1; start trace identical to v130 |
 | S5 … S9 | pending | | P3 |
 | S10 | pending | | P4 |
 | S11 | pending | | P5 |

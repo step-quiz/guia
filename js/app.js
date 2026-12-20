@@ -14,21 +14,33 @@
  * Two tabs: the last one opened or used is Maryam; the others say «Continuem a l'altra pestanya» and stop writing.
  * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
  * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
+ *
+ * One-letter names (kept short on purpose; they are not renamed). Other files point here:
+ *   D   the dialog on screen (model.convo.dialog); in js/engine/conversation.js, js/vistes.js and js/simulacio/aran.js a
+ *       local `D` is also «the dialog» of a function (torn(D, R, model)).
+ *   DS  the dialogs by id: primer-dia, capitol, manteniment.
+ *   R   the resources by id (content/resources.json); the `R` parameter of the conversation functions. js/ui/festa.js
+ *       has an unrelated local `R` (a random integer).
+ *   C   `import * as C` of js/engine/conversation.js (here, js/vistes.js, js/simulacio/aran.js).
+ *   P   `import * as P` of js/pestanyes.js (here, tests/vistes.mjs). js/simulacio/pagina.js has an unrelated local `P`
+ *       (a person of PERSONES).
+ *   T   the screen's sentences (js/voice/templates.ca.js) everywhere in js/. In tests/*, `T` is usually the
+ *       js/engine/temporada.js namespace (tests/acusament.mjs: the sentences).
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=130";
-import * as C from "./engine/conversation.js?v=130";
-import { creaStore } from "./io/store.js?v=130";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=130";
-import { token } from "./io/launch.js?v=130";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=130";
-import * as P from "./pestanyes.js?v=130";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=130";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=130";
-import { vistaHTML } from "./ui/screen.js?v=130";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=130";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=130";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=130";
-import * as dos from "./ui/dosPantalla.js?v=130";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=131";
+import * as C from "./engine/conversation.js?v=131";
+import { creaStore } from "./io/store.js?v=131";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=131";
+import { token } from "./io/launch.js?v=131";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=131";
+import * as P from "./pestanyes.js?v=131";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=131";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=131";
+import { vistaHTML } from "./ui/screen.js?v=131";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=131";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=131";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=131";
+import * as dos from "./ui/dosPantalla.js?v=131";
 import {
   LS,
   VOCABS,
@@ -47,9 +59,9 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=130";
-import { pintaProgres } from "./ui/progres.js?v=130";
-import { imant, vigila } from "./ui/imant.js?v=130";
+} from "./ui/menu.js?v=131";
+import { pintaProgres } from "./ui/progres.js?v=131";
+import { imant, vigila } from "./ui/imant.js?v=131";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -58,14 +70,14 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=130";
-import { acusament } from "./voice/acusament.js?v=130";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=130";
-import { festa } from "./ui/festa.js?v=130";
-import { gest, marcaAvatar } from "./ui/gest.js?v=130";
-import { T } from "./voice/templates.ca.js?v=130";
-import { omple } from "./voice/narrator.js?v=130";
-import { BETA, VERSIO } from "./versio.js?v=130";
+} from "./ui/coreografia.js?v=131";
+import { acusament } from "./voice/acusament.js?v=131";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=131";
+import { festa } from "./ui/festa.js?v=131";
+import { gest, marcaAvatar } from "./ui/gest.js?v=131";
+import { T } from "./voice/templates.ca.js?v=131";
+import { omple } from "./voice/narrator.js?v=131";
+import { BETA, VERSIO } from "./versio.js?v=131";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -958,8 +970,8 @@ window.addEventListener("pageshow", (e) => {
   if (model) pinta(actual(), { focus: false });
 });
 
-/** The page starts here: js/main.js calls it once every module has been read. */
-export async function arrenca() {
+/** The menu's own wiring: the golden window, the getters of the menu's rows, the magnet that follows the window. */
+function connectaMenu() {
   connectaPremi();
   connecta(
     () => model && model.vocab,
@@ -972,6 +984,10 @@ export async function arrenca() {
     () => !!(model && temes && C.altreTema(model, temes))
   );
   vigila(arrel);
+}
+
+/** «MS-DOS 1988» if it was chosen, then the brand, the labels of the menu, the colour and the avatar. */
+function pintaMarca() {
   // «MS-DOS 1988» chosen earlier: index.html already set html[data-estil] before the first paint; the shell builds the rest
   if (llegeixEstil(LS) === "dos") aplicaEstil("dos", document.documentElement, LS);
   dos.connecta({
@@ -1009,6 +1025,10 @@ export async function arrenca() {
   marcaAvatar(llegeixEstetica(LS));
   aplicaColor(llegeixColor(LS), document.documentElement, LS); // an unknown stored value → violet
   document.title = T.titol;
+}
+
+/** What the whole page listens to: clicks, the form, the clock, leaving the page, another tab. */
+function connectaEsdeveniments() {
   document.addEventListener("click", clic);
   // A middle click also opens «Som-hi» in a new tab: note the activity as opened, as with a normal click.
   document.addEventListener("auxclick", (e) => {
@@ -1052,6 +1072,10 @@ export async function arrenca() {
     passiva = v;
     pinta({ tipus: "altra", retorn: passiva.retorn }, { focus: false });
   });
+}
+
+/** Reads content/*.json. False, with the error on screen, when the content cannot be read. */
+async function carregaContingut() {
   document.documentElement.setAttribute("data-fase", "dades");
   try {
     const [dlg, dcap, dman, res, er, tm, calendari] = await Promise.all([
@@ -1073,8 +1097,13 @@ export async function arrenca() {
     idx = index(er.errors);
   } catch (e) {
     pinta({ tipus: "error", detall: String((e && e.message) || e) }, { focus: false });
-    return;
+    return false;
   }
+  return true;
+}
+
+/** The memory: what is saved (or a new model), the notices, the return from an activity. */
+function carregaMemoria() {
   document.documentElement.setAttribute("data-fase", "memoria");
   store = memoria();
   model = store.carrega() || { ...nouModel(), vocab: "simple" };
@@ -1099,12 +1128,21 @@ export async function arrenca() {
   // a result that does not count is not ignored in silence: already noted, another activity's…
   if (ret && !ret.error && !rep(ret)) mostraAvis(T.retornIgnorat);
   anotaTemps();
+}
+
+/** The first screen. False, with the error on screen, when it cannot be drawn. */
+function pintaPrimera() {
   try {
     pinta(actual(), { focus: false });
   } catch (e) {
     pinta({ tipus: "error", detall: String((e && e.message) || e) }, { focus: false });
-    return;
+    return false;
   }
+  return true;
+}
+
+/** What only makes sense once the first screen is there: messages, the minutes, the keyboard, the folding menu. */
+function connectaEntrada() {
   window.addEventListener("message", missatge);
   setInterval(() => document.visibilityState === "visible" && model && progres(), 20000); // the time goes on
   document.addEventListener("keydown", (e) => {
@@ -1121,4 +1159,19 @@ export async function arrenca() {
     },
     true
   );
+}
+
+/**
+ * The page starts here: js/main.js calls it once every module has been read. The order is the page's: what the
+ * listeners and the brand need exists before the content is read, the content before the memory, the memory before
+ * the first screen, and what reacts to the student's use after it.
+ */
+export async function arrenca() {
+  connectaMenu();
+  pintaMarca();
+  connectaEsdeveniments();
+  if (!(await carregaContingut())) return;
+  carregaMemoria();
+  if (!pintaPrimera()) return;
+  connectaEntrada();
 }

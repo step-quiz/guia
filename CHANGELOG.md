@@ -3,6 +3,28 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 131 (2026-12-20) — L3+L5: `arrenca()` split into seven functions, and the glossary of the one-letter names
+
+Tasks L3 and L5 of `OPTIMIZATION.md`. `arrenca()` of `js/app.js` (~150 lines doing eight jobs) is now an index of seven
+functions, called in **the same order as the original lines** (what the listeners and the brand need exists before the
+content is read, the content before the memory, the memory before the first screen): `connectaMenu` (the golden window, the
+menu's getters, the magnet), `pintaMarca` («MS-DOS 1988» if chosen, the brand, the labels, the colour, the avatar),
+`connectaEsdeveniments` (click, form, clock, leaving the page, another tab), `carregaContingut` (the JSON; false with the
+error on screen), `carregaMemoria` (the saved model, the notices, the return from an activity), `pintaPrimera` (the first
+screen; false with the error on screen) and `connectaEntrada` (messages, the minutes, the keyboard, the folding menu).
+The plan named four of them; the other three exist because the original interleaves the wiring of the menu, the brand and
+the listeners, and attaches a last group of listeners only after the first screen is up. No change of behaviour, no student text.
+
+- The lines moved verbatim (checked by comparing the sorted lines of the old body with the new ones).
+- L5: a glossary of `D`, `DS`, `R`, `C`, `P`, `T` at the top of `js/app.js` (rows checked against the code: `R` also has an
+  unrelated local in `js/ui/festa.js`, `P` in `js/simulacio/pagina.js`, and in `tests/*` `T` is `temporada.js`), a one-line pointer
+  where `C` or `T` are imported (7 files, comments only) and `ARCHITECTURE.md` §2.1 with the same table. Names are not renamed.
+- Proof: a trace of the start (every `addEventListener`, `data-fase`, `fetch`, timer and `replaceState`, in order, plus the
+  final text of the screen) is identical between version 130 and this one in four scenarios (modern, DOS, content that cannot
+  be read, an invalid hash). `npm run test:full` 36/36, `npm run golden`, `tests/aran-fixat.mjs`, `tests/pantalles-fixat.mjs`,
+  `tests/dos-fixat.mjs`, `tests/navegador/pinta-fixat.py` (284 snapshots), `estil-dos.py` (29/29) and `final-viewport.py` pass;
+  lint 0 errors, 61 warnings (as before; `no-shadow` 7, as before); Prettier clean.
+
 ## Version 130 (2026-12-20) — L2: `dibuixa` split into one drawing per kind of view
 
 Task L2 of `OPTIMIZATION.md`: `dibuixa` (`js/ui/dos.js`, complexity 43), the «MS-DOS 1988» look's renderer, a `switch` of 14 cases, becomes a
