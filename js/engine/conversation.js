@@ -42,9 +42,9 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=115";
-import { entre } from "./dies.js?v=115";
-import { tempsActiu } from "./temps.js?v=115";
+import { aplica, copia, skill } from "./model.js?v=116";
+import { entre } from "./dies.js?v=116";
+import { tempsActiu } from "./temps.js?v=116";
 import {
   aLAtzar,
   jaSap,
@@ -82,7 +82,7 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=115";
+} from "./temporada.js?v=116";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -375,7 +375,7 @@ function exigeixNode(D, to) {
 
 /**
  * The rules a turn may carry (`regles`): name → (cx) → null (the turn stays) or the name of an exit. `cx` = { m, escala,
- * ctx, args }. A condition («the day's choice» is only there when it holds) leaves by the exit `sino` when it does not.
+ * ctx, args, D, id }. A condition («the day's choice» is only there when it holds) leaves by the exit `sino` when it does not.
  */
 const siNo = (toca) => (cx) => (toca(cx) ? null : "sino");
 const REGLES = {
@@ -387,6 +387,10 @@ const REGLES = {
   altreTema: siNo(({ m, ctx }) => altreTema(m, ctx && ctx.temes)),
   // the level test of a new season, when the sets have already shown the levels: not taken again, the season starts
   // from what Maryam knows (exit `jaSap`)
+  // a turn that promises what comes next («torna-ho a provar», «avui practicarem», «fem un repàs»): said only when its
+  // answer (`args.opcio`, else the first) really leads to an activity of one of the steps `args.passos` today; else exit
+  // `sino`, because a promise that cannot be kept must not be made
+  segueix: ({ D, id, m, ctx, args }) => (seguira(D, m, id, ctx, args) ? null : "sino"),
   jaSap: ({ m, escala, ctx }) => {
     if (!m.temporada || m.temporada.zero || !jaSap(m, escala)) return null;
     Object.assign(m, fixaInicial(m, nivellConegut(m, escala), escala, ctx.day));
@@ -399,7 +403,7 @@ const REGLES = {
  * own mechanism below. A mechanism returns the id of the node to go on from, or null when it has nothing to say (for
  * the "pla" mechanism: when the plan was set and the conversation stops there). Each one works on the copy `m`.
  */
-const esMecanisme = (nd) => Boolean(nd) && (nd.type === "pla" || Boolean(nd.regles) || Boolean(nd.segueix));
+const esMecanisme = (nd) => Boolean(nd) && (nd.type === "pla" || Boolean(nd.regles));
 
 /**
  * `regles`: the rules a turn carries, in order (each `{ regla, args?, sortides }`, REGLES below). A rule either leaves the
@@ -410,24 +414,12 @@ function mecanismeRegles(D, m, to, escala, ctx) {
   for (const r of D.nodes[to].regles || []) {
     const regla = REGLES[r.regla];
     if (!regla) throw new Error(`conversa: regla desconeguda ${r.regla}`);
-    const sortida = regla({ m, escala, ctx, args: r.args });
+    const sortida = regla({ D, id: to, m, escala, ctx, args: r.args });
     if (sortida === null) continue;
     exigeixNode(D, r.sortides && r.sortides[sortida]);
     return r.sortides[sortida];
   }
   return null;
-}
-
-/**
- * `segueix`: a turn that promises what comes next (the steps it announces, «torna-ho a provar», «avui el
- * practicarem», «fem un repàs»): said only when its answer (`segueixOpcio`, else the first) really leads to an
- * activity of one of those steps today; else `segueixSino` (version 98, «Sí, amb calma» ended the session).
- */
-function mecanismeSegueix(D, m, to, ctx) {
-  const nd = D.nodes[to];
-  if (!nd.segueix || seguira(D, m, to, ctx)) return null;
-  exigeixNode(D, nd.segueixSino);
-  return nd.segueixSino;
 }
 
 /**
@@ -460,9 +452,7 @@ function recorreMecanismes(D, m, to, ctx, fix) {
   for (let k = 0; esMecanisme(D.nodes[to]); k++) {
     if (k > 20) throw new Error("conversa: massa torns «pla» seguits sense activitat");
     const escala = ctx && ctx.temes && temaDe(m) && ctx.temes.get(temaDe(m));
-    const salt =
-      mecanismeRegles(D, m, to, escala, ctx) ??
-      mecanismeSegueix(D, m, to, ctx);
+    const salt = mecanismeRegles(D, m, to, escala, ctx);
     if (salt !== null) {
       to = salt;
       continue;
@@ -518,17 +508,17 @@ export function valoracioToca(model, day) {
 }
 
 /**
- * Whether turn `id` (with `segueix`) keeps its word: its first answer (or answer `segueixOpcio`) leads, today, to an
- * activity of one of the steps it names (a "pla" node whose plan is set, not cut by the time). Tried on a copy.
+ * Whether turn `id` (rule `segueix`) keeps its word: its first answer (or answer `args.opcio`) leads, today, to an
+ * activity of one of the steps `args.passos` (a "pla" node whose plan is set, not cut by the time). Tried on a copy.
  */
-function seguira(D, m, id, ctx) {
-  const o = (D.nodes[id].options || [])[D.nodes[id].segueixOpcio || 0];
+function seguira(D, m, id, ctx, args) {
+  const o = (D.nodes[id].options || [])[args.opcio || 0];
   if (!o || o.to === "@activitat" || o.dialeg || !D.nodes[o.to]) return false;
   const prova = copia(m);
   prova.convo.node = id;
   const r = ves(D, prova, o.to, ctx);
   const n = r.convo && D.nodes[r.convo.node];
-  return !!(n && n.type === "pla" && r.convo.pla && D.nodes[id].segueix.includes(n.pas));
+  return !!(n && n.type === "pla" && r.convo.pla && args.passos.includes(n.pas));
 }
 
 /**

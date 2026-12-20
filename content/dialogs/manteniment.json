@@ -32,7 +32,10 @@
   "nodes": {
     "nouTema": {
       "type": "choose",
-      "regles": [{ "regla": "altreTema", "sortides": { "sino": "hola" } }],
+      "regles": [
+        { "regla": "altreTema", "sortides": { "sino": "hola" } },
+        { "regla": "segueix", "args": { "passos": ["mRepas", "mProblemes"], "opcio": 1 }, "sortides": { "sino": "nouTemaRes" } }
+      ],
       "text": "Ja domines tot el que tinc {deTema}. Vols començar un tema nou?",
       "options": [
         {
@@ -44,13 +47,7 @@
           "text": "Avui no: fem un repàs",
           "to": "mRepas"
         }
-      ],
-      "segueix": [
-        "mRepas",
-        "mProblemes"
-      ],
-      "segueixOpcio": 1,
-      "segueixSino": "nouTemaRes"
+      ]
     },
     "nouTemaRes": {
       "type": "choose",

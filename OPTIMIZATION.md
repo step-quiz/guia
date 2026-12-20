@@ -78,6 +78,7 @@ editing, and re-measure before trusting a number.
 
 **Revision log** (newest first; one line per revision):
 
+- R18 (2026-12-20) — A2 `IN PROGRESS`: third family, `segueix*` → rule `segueix` (`GUIA-A2-segueix-v116.zip`, page version 116). Next: family 4 (`pla`).
 - R17 (2026-12-20) — A2 still `IN PROGRESS`: second family, `siJaSap` → `jaSap` (`GUIA-A2-jasap-v112.zip`, page version 112, cumulative with v111). Next: family 3 (`segueix*`).
 - R16 (2026-12-20) — A2 `IN PROGRESS`: design answered by David (§6 A2-a, A2-b); first family `cal`/`sino` → `regles` (`GUIA-A2-cal-v111.zip`, page version 111); §5 A2 «Design taken» added. Next: A2 family 2 (`siJaSap`).
 - R15 (2026-12-19) — A1 `DONE`: sixth and last module, `passos.js` (`GUIA-A1-passos-v108.zip`, page version 108); §5 A1 «Step 6» added; F1 corrected to 14 files. Next: A2 (needs David's design OK).

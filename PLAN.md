@@ -16,7 +16,7 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work — cold-start handoff (2026-12-20; update or delete each item as it is done)
 
-**State:** `main` = page version 115 (S4 on top of 114). Nothing is half-built: no branch, no pending code.
+**State:** `main` = page version 116 after this ZIP (A2-3 on top of 115). Nothing is half-built: no branch, no pending code.
 
 **Setup (do it first, ~2 min).** `git clone https://github.com/step-quiz/guia` (the github.com *page* fetched by a web tool may be
 a stale cache; read files from `raw.githubusercontent.com/step-quiz/guia/main/<file>`). `git fetch` and compare `js/versio.js`
@@ -26,7 +26,7 @@ foreground), `npx --yes eslint@9 . --quiet`. Browser scenarios: `python3 tests/n
 stop at `[data-acc=anat]` (known, David runs them). Sandbox traps: a command over 300 s is killed with no output; background
 processes die when the command returns; **never `pkill -f servidor.py`** (it matches and kills your own shell).
 
-**Order (David's decision):** 1) ~~P0.5~~ (done) · 2) ~~P1~~ (S3 v114, S4 v115, done) · then P2…P6 of §3 (next: A2-3). One ZIP per step, shown to David first.
+**Order (David's decision):** 1) ~~P0.5~~ (done) · 2) ~~P1~~ (S3 v114, S4 v115, done) · then P2…P6 of §3 (A2-3 done in v116; next: A2-4). One ZIP per step, shown to David first.
 
 ### I1 — P0.5: DONE (2026-12-20) — David answered all 12 points «keep as it is»; no code change (`MS-DOS.md` §2.6). Text below kept as history.
 Create ONE review artifact (user preferences: ≥ 5 points → artifact with ids, decision buttons, comment field, autosave,
@@ -181,7 +181,8 @@ Then the plan's definition of done (`OPTIMIZATION.md` §9) and **G1-a** (wire `g
 | S3 | done | 114 | `OBSERVACIONS.md` |
 | S4 | done | 115 | `OBSERVACIONS.md`; P1 closed |
 | A2 families 1, 2 | done | 111, 112 | |
-| A2-3, A2-4, F1, L2 (13 left), L3+L5 | pending | | P2 |
+| A2-3 | done | 116 | `OPTIMIZATION.md` A2 family 3 |
+| A2-4, F1, L2 (13 left), L3+L5 | pending | | P2 |
 | S5 … S9 | pending | | P3 |
 | S10 | pending | | P4 |
 | S11 | pending | | P5 |

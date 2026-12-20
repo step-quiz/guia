@@ -303,10 +303,10 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
 // turn a season's student who was never asked who teaches them starts at, once; D.startTema, startSeason,
 // startNoSeason, startNewYear: the turns a conversation starts at.
 // Version 99 («Maryam keeps her word», after «Sí, amb calma» ended a session): a say or choose node whose words promise
-// what comes next today carries `segueix: [pas…]` (the plan's steps it announces), optionally `segueixOpcio` (the
-// answer that keeps it; default 0) and `segueixSino` (where the talk goes instead): `conversation.ves` tries that
-// answer on a copy (`seguira`) and shows the node only if it really reaches an activity of one of those steps today
-// (a plan set, not cut by the time), else goes to `segueixSino`. A node's `regles` are checked first. And an answer to
+// what comes next today carries the rule `segueix` (`regles: [{ regla: "segueix", args: { passos: [pas…], opcio? },
+// sortides: { sino } }]`: the plan's steps it announces, the answer that keeps it, default 0, and where the talk goes
+// instead): `conversation.ves` tries that answer on a copy (`seguira`) and shows the node only if it really reaches an
+// activity of one of those steps today (a plan set, not cut by the time), else goes to `sino`. And an answer to
 // `@activitat` (the student accepted the same activity again) is never cut by the minutes chosen (`ves`, `acceptada`).
 ```
 
@@ -329,10 +329,7 @@ belong to the types `self` and `activity`, which no dialog uses yet.
 | `options` | `say`, `choose`, `self` | The student's answers (`say`: 1; `choose`/`self`: 2–5). |
 | `temes` | `choose` | `{ to }`, in place of `options`: one answer per topic of `content/temes.json`. |
 | `saltaSiUna` | `say`, `choose` | With one answer shown, the talk takes it by itself. |
-| `regles` | `choose`, `pla` | The node's rules, in order: `[{ regla, args?, sortides }]`. A rule (a name of `conversation.js` `REGLES`, which holds the logic) either leaves the node in place or names one of its exits, and `sortides` maps each exit to the node to go on from; the first rule that leaves wins. A condition (`tria`, `prioritat`, `pregunta`, `valoracio`, `altreTema`) leaves by `sino` when it does not hold; `jaSap` (a `pla` node: the level test of a new season, when the sets have already shown the levels) fixes the season's start from what Maryam knows and leaves by `jaSap`. `tests/dialogs.js` (`REGLES`) lists each rule's exits. |
-| `segueix` | `say`, `choose` | The plan steps the node's words promise for today. |
-| `segueixOpcio` | `say`, `choose` | Which answer keeps that promise (default 0). |
-| `segueixSino` | `say`, `choose` | Where the talk goes when the promise cannot be kept today. |
+| `regles` | `say`, `choose`, `pla` | The node's rules, in order: `[{ regla, args?, sortides }]`. A rule (a name of `conversation.js` `REGLES`, which holds the logic) either leaves the node in place or names one of its exits, and `sortides` maps each exit to the node to go on from; the first rule that leaves wins. A condition (`tria`, `prioritat`, `pregunta`, `valoracio`, `altreTema`) leaves by `sino` when it does not hold; `jaSap` (a `pla` node: the level test of a new season, when the sets have already shown the levels) fixes the season's start from what Maryam knows and leaves by `jaSap`. `tests/dialogs.js` (`REGLES`) lists each rule's exits. |
 | `skill` | `self` | The skill the self-report is about. |
 | `activity` | `activity` | `{ resource, label, minutes, purpose }` (the resource holds url and returns). |
 | `results` | `activity`, `pla` | The outcomes of the activity, `{ when, to, sim, effects? }`; the first match wins. |
@@ -355,7 +352,7 @@ on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the
 
 `conversation.ves` is the one move of the conversation to a node. It walks the turns that decide by themselves
 (`recorreMecanismes`, stopping after 20 chained ones) with one function per mechanism, tried in this order:
-`mecanismeRegles` (`regles`, the rules of `REGLES`), `mecanismeSegueix` (`segueix*`) and, for a `pla` node,
+`mecanismeRegles` (`regles`, the rules of `REGLES`, `segueix` among them) and, for a `pla` node,
 `mecanismePla`; each returns the node to go on from, or `null` when it has nothing to say. `exigeixNode` is the only
 place that throws for a node that does not exist. After the walk come the time guard (`noHiCap`), the close of the
 session and `saltaSiUna`. Its last argument is `{ fix, acceptada }` (the activity to open again, and whether the student

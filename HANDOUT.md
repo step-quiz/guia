@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 115 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 116 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 116 (2026-12-20):** task A2 of `OPTIMIZATION.md`, family 3 (`segueix*` → rule `segueix`); no behaviour change (golden identical). Next: A2-4 (`pla`).
 - **Version 115 (2026-12-20):** step S4 of `OBSERVACIONS.md`: the end screen fits the viewport (`--llic-reserva` padding at all widths, scroll into view in `pinta`, tighter spacing ≤ 520 px); check `tests/navegador/final-viewport.py`. Next: P2 of `PLAN.md` (A2-3).
 - **Version 114 (2026-12-20):** step S3 of `OBSERVACIONS-v105.md` (`OBSERVACIONS.md`): «Copia el codi» on every end screen, in the row of the completion card (`.fi-fila`; CHANGELOG v114; reverses review decision C7). Next: S4 (end-screen layout in the viewport), then P2 of `PLAN.md`.
 - **Version 113 (2026-12-20):** optional «MS-DOS 1988» look (see the section at the end); verified by `tests/dos.js` and `tests/navegador/estil-dos.py`. Open: `MS-DOS.md` §2.1, §2.5, §2.6.

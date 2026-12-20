@@ -3,6 +3,10 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 116 (2026-12-20) — A2-3: the rule `segueix`
+
+Task A2 of `OPTIMIZATION.md`, family 3: `segueix`/`segueixOpcio`/`segueixSino` become the rule `segueix` (`args: { passos, opcio }`, exit `sino`) in `regles`; `mecanismeSegueix` and the three keys are gone (7 nodes: 6 in `capitol.json`, 1 in `manteniment.json`, where it joins `altreTema`). `tests/dialogs.js` validates the rule; `ARCHITECTURE.md` follows. No change of behaviour: golden identical to version 101.
+
 ## Version 115 (2026-12-20) — S4: the end screen inside the viewport
 
 - **Layout (`css/guia.css`, `js/app.js`).** `main` keeps `--llic-reserva` as bottom padding at every width (it was only on the

@@ -20,7 +20,7 @@ const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
 const FEELINGS = new Set(["be", "encallat", "dificil", "facil"]);
 // The rules a node may carry in `regles` (A2): name → the exits it can leave by (conversation.js REGLES: a rule returns null,
 // the turn stays, or the name of one of these). `sortides` of an entry must hold exactly those exits, each a node.
-const REGLES = new Map([["valoracio", ["sino"]], ["tria", ["sino"]], ["prioritat", ["sino"]], ["pregunta", ["sino"]], ["altreTema", ["sino"]], ["jaSap", ["jaSap"]]]);
+const REGLES = new Map([["valoracio", ["sino"]], ["tria", ["sino"]], ["prioritat", ["sino"]], ["pregunta", ["sino"]], ["altreTema", ["sino"]], ["jaSap", ["jaSap"]], ["segueix", ["sino"]]]);
 const MARK = /\\(?![nbum])/; // the only marks allowed in texts are \n, \b, \u and \m
 
 // The vocabulary of a node: the keys each node `type` may carry (A3, OPTIMIZATION.md). A key outside its type's list fails,
@@ -30,10 +30,9 @@ const MARK = /\\(?![nbum])/; // the only marks allowed in texts are \n, \b, \u a
 // the schema (§3.5) and the checks below already give it.
 const TEXT_KEYS = ["type", "text", "simple", "valora"]; // every node: its words (plain vocabulary), and whether it judges a result
 const VARIANTS = ["dominat", "alumne", "senseNovetats", "simpleSenseNovetats", "millora"]; // other wordings of `text`, chosen by conversation.diu
-const SEGUEIX = ["segueix", "segueixOpcio", "segueixSino"]; // a turn that promises what comes next
 const NODE_KEYS = {
-  say: [...TEXT_KEYS, ...VARIANTS, ...SEGUEIX, "options", "saltaSiUna"],
-  choose: [...TEXT_KEYS, ...VARIANTS, ...SEGUEIX, "options", "saltaSiUna", "temes", "regles"],
+  say: [...TEXT_KEYS, ...VARIANTS, "options", "saltaSiUna", "regles"],
+  choose: [...TEXT_KEYS, ...VARIANTS, "options", "saltaSiUna", "temes", "regles"],
   self: [...TEXT_KEYS, ...VARIANTS, "options", "skill"],
   activity: [...TEXT_KEYS, ...VARIANTS, "activity", "results", "araNo", "sensAraNo"],
   pla: [...TEXT_KEYS, ...VARIANTS, "pas", "results", "buit", "buitTandes", "araNo", "sensAraNo", "regles"],
@@ -142,7 +141,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     (n.type === "activity" ? (n.results || []).map((r) => r.to).concat(extra)
     : n.type === "pla" ? (n.results || []).map((r) => r.to).concat(extra, [n.buit], n.buitTandes ? [n.buitTandes] : [])
     : (n.options || []).flatMap((o) => (o.dialeg ? [] : o.siBe ? [o.to, o.siBe.to] : [o.to])))
-    .concat((n.regles || []).flatMap((r) => Object.values(r.sortides || {})), n.segueix ? [n.segueixSino] : [], n.araNo ? [n.araNo] : [], n.temes ? [n.temes.to] : [])
+    .concat((n.regles || []).flatMap((r) => Object.values(r.sortides || {})), n.araNo ? [n.araNo] : [], n.temes ? [n.temes.to] : [])
     .filter((t) => t !== "@activitat");
   for (const [id, n] of Object.entries(N)) {
     if (!TYPES.has(n.type)) { fail(`${id}: unknown type ${n.type}`); continue; }
@@ -150,7 +149,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     // the rules of a turn (`regles`, in order, each `{ regla, sortides }` with the exits that rule can leave by): any node
     if ("regles" in n) {
       const r0 = n.regles;
-      if (!Array.isArray(r0) || !r0.length || !["choose", "pla"].includes(n.type)) fail(`${id}: «regles» is a non-empty list, on a choose or pla node`);
+      if (!Array.isArray(r0) || !r0.length || !["say", "choose", "pla"].includes(n.type)) fail(`${id}: «regles» is a non-empty list, on a say, choose or pla node`);
       else r0.forEach((r, i) => {
         const q = `${id} regles[${i}]`;
         for (const k of Object.keys(r)) if (![ "regla", "args", "sortides"].includes(k)) fail(`${q}: «${k}» is not a key of a rule (regla, args, sortides)`);
@@ -158,6 +157,15 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         if (!ex) fail(`${q}: «regla» is ${[...REGLES.keys()].join(", ")}`);
         else if (!r.sortides || typeof r.sortides !== "object" || Object.keys(r.sortides).sort().join() !== [...ex].sort().join() || !Object.values(r.sortides).every((t) => N[t] && t !== id))
           fail(`${q}: «sortides» holds exactly the exits of ${r.regla} (${ex.join(", ")}), each naming another node`);
+        // `segueix` (a turn that promises what comes next): the steps of the plan it announces and the answer that keeps it
+        if (r.regla === "segueix") {
+          const a = r.args || {};
+          const o = (n.options || [])[a.opcio || 0];
+          if (!Array.isArray(a.passos) || !a.passos.length || !a.passos.every((p) => PASSOS.has(p))) fail(`${q}: «args.passos» lists steps of the plan`);
+          if (a.opcio !== undefined && !Number.isInteger(a.opcio)) fail(`${q}: «args.opcio» is the index of an answer`);
+          if (!o || o.to === "@activitat" || o.dialeg || !N[o.to]) fail(`${q}: «segueix» needs an answer (args.opcio) to a node of this dialog`);
+          if (!["say", "choose"].includes(n.type)) fail(`${q}: «segueix» is for a turn that says or asks`);
+        } else if (r.args !== undefined) fail(`${q}: «args» is only for rules that take them (segueix)`);
       });
     }
     text(id, n.text);
@@ -243,16 +251,6 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       if (ambMillora !== (typeof n.millora === "string") || (n.millora !== undefined && typeof n.millora !== "string"))
         fail(`${id}: «{millora}» in its text and a «millora» sentence go together`);
       if (typeof n.millora === "string" && !["{abans}", "{ara}", "{total}"].every((k) => n.millora.includes(k))) fail(`${id}: «millora» says {abans}, {ara} and {total}`);
-      // version 98 («Sí, amb calma» ended the session): a turn that promises what comes next (`segueix`: the steps of
-      // the plan it announces) names where to go when that will not happen today, and the answer that leads there
-      if ("segueix" in n) {
-        const o = (n.options || [])[n.segueixOpcio || 0];
-        if (!Array.isArray(n.segueix) || !n.segueix.length || !n.segueix.every((p) => PASSOS.has(p))) fail(`${id}: «segueix» lists steps of the plan`);
-        if (!N[n.segueixSino] || n.segueixSino === id) fail(`${id}: «segueixSino» names another node`);
-        if (!o || o.to === "@activitat" || o.dialeg || !N[o.to]) fail(`${id}: «segueix» needs an answer (segueixOpcio) to a node of this dialog`);
-        if (!["say", "choose"].includes(n.type)) fail(`${id}: «segueix» is for a turn that says or asks`);
-      }
-      for (const k of Object.keys(n)) if (["segueixSino", "segueixOpcio"].includes(k) && !("segueix" in n)) fail(`${id}: «${k}» without «segueix»`);
       o.forEach((x, i) => {
         // `dialeg` (page version 52): the talk goes on at node `to` of another dialog, the same session
         if (x.dialeg) {

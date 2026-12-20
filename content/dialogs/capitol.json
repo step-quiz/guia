@@ -314,6 +314,7 @@
     },
     "baixaBe": {
       "type": "say",
+      "regles": [{ "regla": "segueix", "args": { "passos": ["resolucio", "practica"] }, "sortides": { "sino": "baixaBeDema" } }],
       "valora": true,
       "text": "Aquest pas et surt bé. Tornem al d'ara.",
       "options": [
@@ -322,12 +323,7 @@
           "to": "veure"
         }
       ],
-      "alumne": "D'acord, ho tinc apuntat. Tornem al pas d'ara.",
-      "segueix": [
-        "resolucio",
-        "practica"
-      ],
-      "segueixSino": "baixaBeDema"
+      "alumne": "D'acord, ho tinc apuntat. Tornem al pas d'ara."
     },
     "baixaBeDema": {
       "type": "say",
@@ -390,6 +386,7 @@
     },
     "comprovaBe": {
       "type": "say",
+      "regles": [{ "regla": "segueix", "args": { "passos": ["resolucio", "practica"] }, "sortides": { "sino": "comprovaBeDema" } }],
       "valora": true,
       "text": "Això et surt bé. Tornem {aElTema}.",
       "options": [
@@ -398,12 +395,7 @@
           "to": "veure"
         }
       ],
-      "alumne": "D'acord, ho tinc apuntat. Tornem {aElTema}.",
-      "segueix": [
-        "resolucio",
-        "practica"
-      ],
-      "segueixSino": "comprovaBeDema"
+      "alumne": "D'acord, ho tinc apuntat. Tornem {aElTema}."
     },
     "comprovaBeDema": {
       "type": "say",
@@ -455,6 +447,7 @@
     },
     "embranzidaBe": {
       "type": "say",
+      "regles": [{ "regla": "segueix", "args": { "passos": ["resolucio", "practica"] }, "sortides": { "sino": "embranzidaBeDema" } }],
       "valora": true,
       "text": "Això ja et surt bé. Tornem al pas actual.",
       "options": [
@@ -462,15 +455,11 @@
           "text": "Som-hi",
           "to": "veure"
         }
-      ],
-      "segueix": [
-        "resolucio",
-        "practica"
-      ],
-      "segueixSino": "embranzidaBeDema"
+      ]
     },
     "embranzidaMal": {
       "type": "say",
+      "regles": [{ "regla": "segueix", "args": { "passos": ["resolucio", "practica"] }, "sortides": { "sino": "embranzidaMalDema" } }],
       "valora": true,
       "text": "Aquest pas ha quedat oblidat: avui el practicarem.",
       "options": [
@@ -478,12 +467,7 @@
           "text": "D'acord",
           "to": "veure"
         }
-      ],
-      "segueix": [
-        "resolucio",
-        "practica"
-      ],
-      "segueixSino": "embranzidaMalDema"
+      ]
     },
     "embranzidaBeDema": {
       "type": "say",
@@ -620,6 +604,7 @@
     },
     "repasAraMal": {
       "type": "say",
+      "regles": [{ "regla": "segueix", "args": { "passos": ["resolucio", "practica"] }, "sortides": { "sino": "repasMal" } }],
       "valora": true,
       "text": "Això s'ha refredat una mica. Avui hi tornarem.",
       "options": [
@@ -627,12 +612,7 @@
           "text": "D'acord",
           "to": "veure"
         }
-      ],
-      "segueix": [
-        "resolucio",
-        "practica"
-      ],
-      "segueixSino": "repasMal"
+      ]
     },
     "prioritat": {
       "type": "choose",
@@ -850,6 +830,7 @@
     },
     "malament": {
       "type": "say",
+      "regles": [{ "regla": "segueix", "args": { "passos": ["practica"] }, "sortides": { "sino": "deixem" } }],
       "text": "{millora}Aquesta tanda t'ha costat. Llegeix amb calma què et demana cada problema i torna-ho a provar.",
       "millora": "Has millorat! Fixa't: la vegada anterior en vas fer {abans} de {total} bé, i ara {ara}.",
       "options": [
@@ -857,11 +838,7 @@
           "text": "D'acord",
           "to": "repeteix"
         }
-      ],
-      "segueix": [
-        "practica"
-      ],
-      "segueixSino": "deixem"
+      ]
     },
     "reveure": {
       "type": "pla",

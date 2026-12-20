@@ -6,7 +6,7 @@
  *
  * Only while html[data-estil="dos"]; `atura()` removes everything it made, so the modern look is as it was.
  */
-import { barraHTML, dosHTML, liniaHTML, mesuraGrid, obrintHTML, peuHTML, premiHTML } from "./dos.js?v=115";
+import { barraHTML, dosHTML, liniaHTML, mesuraGrid, obrintHTML, peuHTML, premiHTML } from "./dos.js?v=116";
 
 const arrel = document.documentElement;
 let ganxos = { potCanviar: () => false, redibuixa: () => {}, vista: () => null };
