@@ -23,14 +23,14 @@
  *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
-import * as C from "./engine/conversation.js?v=118";
-import { exits } from "./engine/exits.js?v=118";
-import { cursEscolarDe } from "./engine/dies.js?v=118";
-import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=118";
-import { adreca } from "./io/launch.js?v=118";
-import { diaDe } from "./io/rellotge.js?v=118";
-import { T } from "./voice/templates.ca.js?v=118";
-import { posaVars } from "./voice/narrator.js?v=118";
+import * as C from "./engine/conversation.js?v=119";
+import { exits } from "./engine/exits.js?v=119";
+import { cursEscolarDe } from "./engine/dies.js?v=119";
+import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=119";
+import { adreca } from "./io/launch.js?v=119";
+import { diaDe } from "./io/rellotge.js?v=119";
+import { T } from "./voice/templates.ca.js?v=119";
+import { posaVars } from "./voice/narrator.js?v=119";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -161,120 +161,137 @@ const benvinguda = (model, e) => ({
 // com es resol»): the waiting view's wording and note, and the link's opener
 const tornaAMaryam = (r) => r.returns || r.tornada === true;
 
+/**
+ * «Portes fetes 2 de 6 sessions» (David; «episodis» with «Sèries») and, if the season grew, its extension: under the
+ * end screen's text, only in a season, at the closing turn; else "".
+ */
+function compteDe(model, it) {
+  const t = model.temporada;
+  const cap = model.avui.capitol;
+  if (!(t && t.capitols && it.node === "fi")) return "";
+  const simple = model.vocab === "simple";
+  return (
+    "\n" +
+    posaVars(T[simple ? "compteSimple" : "compteSerie"], { n: t.fets.length, de: t.capitols }) +
+    (cap && cap.allargada
+      ? "\n" + posaVars(T[simple ? "allargadaSimple" : "allargadaSerie"], { mes: cap.allargada })
+      : "")
+  );
+}
+
+/**
+ * «Necessito uns altres reptes» left the weekly close for the end screen (David's decision): offered while a season is
+ * under way, then what came of it.
+ */
+function repteDe(model, it) {
+  const t = model.temporada;
+  if (!(t && t.capitols && it.node === "fi")) return null;
+  return model.avui.repte ? "fet" : model.avui.repteDemanat ? "no" : "pot";
+}
+
+/**
+ * The end screen (with the code) on the day the session ENDED: one begun yesterday and finished today, or across
+ * midnight, is still today's; any other day it is the greeting. A new chapter still has its little animation, once,
+ * right after it ends (not after a reload later on).
+ */
+function vistaFinal(model, e, it) {
+  if (!(model.avui && (model.avui.fi ? diaDe(model.avui.fi) : model.avui.day) === e.avui)) return benvinguda(model, e);
+  const cap = model.avui.capitol;
+  const t = model.temporada;
+  const compte = compteDe(model, it);
+  const ara =
+    cap && cap.estat === "nou" && model.avui.fi && e.ara - model.avui.fi < 60000 && e.celebrat !== model.avui.inici;
+  const repte = repteDe(model, it);
+  // the code to the teacher, and a student stuck (audit E4)
+  const primer = ((model.sessions || []).find((s) => Number.isFinite(s.inici)) || {}).inici;
+  // shown again on every redraw of the session it was first shown in
+  const recorda =
+    (e.recordat &&
+      e.recordat.sessio === model.avui.inici &&
+      e.recordat.des === (Number.isFinite(e.copiat) ? e.copiat : primer)) ||
+    recordaCodi(e.ara, e.copiat, primer, e.recordat);
+  const escala = t && e.temes && e.temes.get(t.tema);
+  const encalla = encallat(model.sessions, e.R, escala && escala.prova);
+  const docent = C.docent(model);
+  return {
+    tipus: "final",
+    text: it.text + compte,
+    festa: ara ? model.avui.inici : null,
+    repte,
+    recorda: recorda ? { des: Number.isFinite(e.copiat) ? e.copiat : primer, sessio: model.avui.inici, docent } : null,
+    encallat: encalla ? docent : null,
+    // the end of an episode (review UX/UI v81, E5): the topic, the episode just done and the season's episodes,
+    // in the look of the student's world
+    episodi:
+      compte && escala
+        ? {
+            tema: escala.titol,
+            n: t.fets.length,
+            de: t.capitols,
+            simple: model.vocab === "simple",
+            estetica: e.estetica,
+          }
+        : null,
+  };
+}
+
+/** The waiting view: the activity is open in its tab and the student has not come back (or says what happened). */
+function vistaEspera(model, e, it, D, r) {
+  // a result's label for the mock buttons, with the topic's words («{provaTotes}»)
+  const sim = (x) => C.paraulesTema(x.sim, model.temporada && e.temes.get(model.temporada.tema));
+  const results = D.nodes[it.node].results;
+  const obert = model.pending.obert;
+  const aviat = r.returns && Number.isFinite(obert) && e.ara - obert < ESPERA_ANAT ? obert + ESPERA_ANAT : null;
+  return {
+    tipus: "espera",
+    label: it.label,
+    href: adreca(r, model.pending.token, e.host),
+    returns: tornaAMaryam(r),
+    sensAnat: !!it.sensAraNo,
+    aviat: it.sensAraNo ? null : aviat,
+    opcions:
+      it.sensAraNo || aviat
+        ? []
+        : r.returns
+          ? ANAT.map((a) => ({ text: a.text }))
+          : results.map((x) => ({ text: sim(x) })),
+    prova: e.prova && r.returns ? caixaProva(model, e).map((b) => ({ text: b.text })) : null,
+    enrere: !!e.enrere,
+  };
+}
+
+/** An activity turn: the invitation to open the activity (or the waiting view once it is open). */
+function vistaActivitat(model, e, it, D) {
+  const r = e.R.get(it.resource);
+  if (model.pending) return vistaEspera(model, e, it, D, r);
+  const token = e.testimoni();
+  return {
+    tipus: "activitat",
+    text: it.text,
+    label: it.label,
+    href: adreca(r, token, e.host),
+    returns: tornaAMaryam(r),
+    sensAraNo: it.sensAraNo,
+    enrere: !!e.enrere,
+    oferta: { token, resource: it.resource, node: it.node },
+  };
+}
+
 export function vista(model, e) {
   if (!model.convo) return benvinguda(model, e);
   const D = e.DS[model.convo.dialog];
   const it = C.torn(D, e.R, model, e.temes);
-  const enrere = !!e.enrere;
-  // a result's label for the mock buttons, with the topic's words («{provaTotes}»)
-  const sim = (x) => C.paraulesTema(x.sim, model.temporada && e.temes.get(model.temporada.tema));
-  if (it.t === "end") {
-    // the end screen (with the code) on the day the session ENDED: one begun yesterday and finished today, or across
-    // midnight, is still today's
-    if (model.avui && (model.avui.fi ? diaDe(model.avui.fi) : model.avui.day) === e.avui) {
-      // «La sessió d'avui s'ha acabat, moltes gràcies!» and, in a season, «Portes fetes 2 de 6 sessions» (David;
-      // «episodis» with «Sèries»): the sessions done, today's included if it counted. A new chapter still has its
-      // little animation, once, right after it ends (not after a reload later on).
-      const cap = model.avui.capitol;
-      const t = model.temporada;
-      const compte =
-        t && t.capitols && it.node === "fi"
-          ? "\n" +
-            posaVars(T[model.vocab === "simple" ? "compteSimple" : "compteSerie"], {
-              n: t.fets.length,
-              de: t.capitols,
-            }) +
-            (cap && cap.allargada
-              ? "\n" +
-                posaVars(T[model.vocab === "simple" ? "allargadaSimple" : "allargadaSerie"], { mes: cap.allargada })
-              : "")
-          : "";
-      const ara =
-        cap && cap.estat === "nou" && model.avui.fi && e.ara - model.avui.fi < 60000 && e.celebrat !== model.avui.inici;
-      // «Necessito uns altres reptes» left the weekly close for the end screen (David's decision): offered while a
-      // season is under way, then what came of it
-      const repte =
-        t && t.capitols && it.node === "fi"
-          ? model.avui.repte
-            ? "fet"
-            : model.avui.repteDemanat
-              ? "no"
-              : "pot"
-          : null;
-      // the code to the teacher, and a student stuck (audit E4)
-      const primer = ((model.sessions || []).find((s) => Number.isFinite(s.inici)) || {}).inici;
-      // shown again on every redraw of the session it was first shown in
-      const recorda =
-        (e.recordat &&
-          e.recordat.sessio === model.avui.inici &&
-          e.recordat.des === (Number.isFinite(e.copiat) ? e.copiat : primer)) ||
-        recordaCodi(e.ara, e.copiat, primer, e.recordat);
-      const escala = t && e.temes && e.temes.get(t.tema);
-      const encalla = encallat(model.sessions, e.R, escala && escala.prova);
-      const docent = C.docent(model);
-      return {
-        tipus: "final",
-        text: it.text + compte,
-        festa: ara ? model.avui.inici : null,
-        repte,
-        recorda: recorda
-          ? { des: Number.isFinite(e.copiat) ? e.copiat : primer, sessio: model.avui.inici, docent }
-          : null,
-        encallat: encalla ? docent : null,
-        // the end of an episode (review UX/UI v81, E5): the topic, the episode just done and the season's episodes,
-        // in the look of the student's world
-        episodi:
-          compte && escala
-            ? {
-                tema: escala.titol,
-                n: t.fets.length,
-                de: t.capitols,
-                simple: model.vocab === "simple",
-                estetica: e.estetica,
-              }
-            : null,
-      };
-    }
-    return benvinguda(model, e);
-  }
-  if (it.t === "activity") {
-    const r = e.R.get(it.resource);
-    if (model.pending) {
-      const results = D.nodes[it.node].results;
-      const obert = model.pending.obert;
-      const aviat = r.returns && Number.isFinite(obert) && e.ara - obert < ESPERA_ANAT ? obert + ESPERA_ANAT : null;
-      return {
-        tipus: "espera",
-        label: it.label,
-        href: adreca(r, model.pending.token, e.host),
-        returns: tornaAMaryam(r),
-        sensAnat: !!it.sensAraNo,
-        aviat: it.sensAraNo ? null : aviat,
-        opcions:
-          it.sensAraNo || aviat
-            ? []
-            : r.returns
-              ? ANAT.map((a) => ({ text: a.text }))
-              : results.map((x) => ({ text: sim(x) })),
-        prova: e.prova && r.returns ? caixaProva(model, e).map((b) => ({ text: b.text })) : null,
-        enrere,
-      };
-    }
-    const token = e.testimoni();
-    return {
-      tipus: "activitat",
-      text: it.text,
-      label: it.label,
-      href: adreca(r, token, e.host),
-      returns: tornaAMaryam(r),
-      sensAraNo: it.sensAraNo,
-      enrere,
-      oferta: { token, resource: it.resource, node: it.node },
-    };
-  }
+  if (it.t === "end") return vistaFinal(model, e, it);
+  if (it.t === "activity") return vistaActivitat(model, e, it, D);
   // the topics' choice is a cloud of post-its, coloured by the session's day (js/ui/postit.js)
   const nuvol = it.options.length > 0 && it.options.every((o) => o.exemple);
-  return { tipus: "torn", text: it.text, opcions: it.options, enrere, ...(nuvol ? { nuvol: e.avui || "" } : {}) };
+  return {
+    tipus: "torn",
+    text: it.text,
+    opcions: it.options,
+    enrere: !!e.enrere,
+    ...(nuvol ? { nuvol: e.avui || "" } : {}),
+  };
 }
 
 export function vistaExits(model, e) {

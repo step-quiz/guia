@@ -19,8 +19,8 @@
  *
  * The analyser keeps the days in a row (ratxes) for the teacher.
  */
-import { desplaca, diaSetmana } from "./dies.js?v=118";
-import { minutsSessio } from "./temps.js?v=118";
+import { desplaca, diaSetmana } from "./dies.js?v=119";
+import { minutsSessio } from "./temps.js?v=119";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
 export const SESSIONS_SETMANA = 3; // David's decision

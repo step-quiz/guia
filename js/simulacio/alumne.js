@@ -13,8 +13,8 @@
  * p = the probability of a right first attempt; a second attempt succeeds with 0.5·p (two attempts: maxintents=2);
  * «well done» (pb) = right at the first or second attempt.
  */
-import { PERSONES, VEL } from "./persones.js?v=118";
-import { diaSetmana, entre, numero } from "../engine/dies.js?v=118";
+import { PERSONES, VEL } from "./persones.js?v=119";
+import { diaSetmana, entre, numero } from "../engine/dies.js?v=119";
 
 /** A seeded generator of numbers in [0, 1) (mulberry32): the same seed, the same sequence. */
 export function atzar(llavor) {

@@ -3,6 +3,10 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 119 (2026-12-20) — L2: `vista` split by view type
+
+Task L2 of `OPTIMIZATION.md`: `vista` (`js/vistes.js`, complexity 51) is now a dispatcher over `vistaFinal` (with `compteDe` and `repteDe`), `vistaActivitat` and `vistaEspera`; every expression is the one it was. No change of behaviour (`tests/vistes.mjs`, the simulation and UI suites, golden identical to version 101).
+
 ## Version 118 (2026-12-20) — F1: Prettier over `js/`, `scripts/`, `tools/`
 
 Task F1 of `OPTIMIZATION.md`: formatting only. `prettier --write` over the 18 files that were not clean (16 in `js/`, `scripts/contracte.mjs`, `tools/aran/aran.mjs`); `npx prettier@3 --check js scripts tools` is now clean. One bump for the served files. No change of behaviour: golden identical to version 101.

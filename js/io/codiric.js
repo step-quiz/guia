@@ -18,8 +18,8 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=118";
-import { entre } from "../engine/dies.js?v=118";
+import { bona } from "./retorn.js?v=119";
+import { entre } from "../engine/dies.js?v=119";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
