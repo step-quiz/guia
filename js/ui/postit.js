@@ -9,7 +9,7 @@
  * The example's handwriting: `\br` breaks the line, `\frac{a}{b}` and `a/b` are fractions, `\cdot` is ·, `\cdots` is
  * ⋯, and «;» splits a system's equations (drawn with a brace). tests/temes.js checks every example against it.
  */
-import { esc } from "../voice/narrator.js?v=134";
+import { esc } from "../voice/narrator.js?v=135";
 
 // how far a note may turn (degrees) and move (px)
 export const GIR = 3;

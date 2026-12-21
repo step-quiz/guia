@@ -3,6 +3,13 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 135 (2026-12-21) — S11: the effort strip
+
+- A 10 px strip at the right of `index.html` fills from the bottom with the season's effort (`js/engine/franja.js`,
+  `js/ui/franja.js`, `css/guia.css`): active minutes of finished sessions, at most 30 a day, full at 90; one motif per
+  avatar. David's decisions D7 = capped minutes, D8 = per season, D9 = the six motifs as rendered, D10 = strip only.
+- Choices to confirm with David: the fixed goal of 90, the aria-label «Esforç acumulat» (sentence review pending).
+
 ## Version 134 (2026-12-21) — S10: a clean level test is not asked again
 
 Behaviour change (`js/engine/passos.js`; David's decisions D6 = (a) and «one set at the top»).

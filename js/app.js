@@ -27,20 +27,20 @@
  *   T   the screen's sentences (js/voice/templates.ca.js) everywhere in js/. In tests/*, `T` is usually the
  *       js/engine/temporada.js namespace (tests/acusament.mjs: the sentences).
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=134";
-import * as C from "./engine/conversation.js?v=134";
-import { creaStore } from "./io/store.js?v=134";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=134";
-import { token } from "./io/launch.js?v=134";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=134";
-import * as P from "./pestanyes.js?v=134";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=134";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=134";
-import { vistaHTML } from "./ui/screen.js?v=134";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=134";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=134";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=134";
-import * as dos from "./ui/dosPantalla.js?v=134";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=135";
+import * as C from "./engine/conversation.js?v=135";
+import { creaStore } from "./io/store.js?v=135";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=135";
+import { token } from "./io/launch.js?v=135";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=135";
+import * as P from "./pestanyes.js?v=135";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=135";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=135";
+import { vistaHTML } from "./ui/screen.js?v=135";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=135";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=135";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=135";
+import * as dos from "./ui/dosPantalla.js?v=135";
 import {
   LS,
   VOCABS,
@@ -59,9 +59,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=134";
-import { pintaProgres } from "./ui/progres.js?v=134";
-import { imant, vigila } from "./ui/imant.js?v=134";
+} from "./ui/menu.js?v=135";
+import { pintaProgres } from "./ui/progres.js?v=135";
+import { franja } from "./engine/franja.js?v=135";
+import { pintaFranja } from "./ui/franja.js?v=135";
+import { imant, vigila } from "./ui/imant.js?v=135";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -70,14 +72,14 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=134";
-import { acusament } from "./voice/acusament.js?v=134";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=134";
-import { festa } from "./ui/festa.js?v=134";
-import { gest, marcaAvatar } from "./ui/gest.js?v=134";
-import { T } from "./voice/templates.ca.js?v=134";
-import { omple } from "./voice/narrator.js?v=134";
-import { BETA, VERSIO } from "./versio.js?v=134";
+} from "./ui/coreografia.js?v=135";
+import { acusament } from "./voice/acusament.js?v=135";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=135";
+import { festa } from "./ui/festa.js?v=135";
+import { gest, marcaAvatar } from "./ui/gest.js?v=135";
+import { T } from "./voice/templates.ca.js?v=135";
+import { omple } from "./voice/narrator.js?v=135";
+import { BETA, VERSIO } from "./versio.js?v=135";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -125,6 +127,7 @@ const ctx = () => ({ day: avui(), ara: Date.now(), temes, R, pausaConversa, dial
 // the progress bar with what it shows (js/ui/progres.js)
 const progres = () => {
   pintaProgres({ model, R, pausaConversa, avui: avui(), passiva, anotaTemps, temes });
+  pintaFranja(franja(model));
   if (dos.actiu()) dos.linies(); // the DOS look draws the day's line from what the modern one has just set
 };
 

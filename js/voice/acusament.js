@@ -15,8 +15,8 @@
  * when there is no figure. The level test gets none: its next turn («Gràcies! Ja sé per on començar.») says it.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "./templates.ca.js?v=134";
-import { posaVars } from "./narrator.js?v=134";
+import { T } from "./templates.ca.js?v=135";
+import { posaVars } from "./narrator.js?v=135";
 
 /** 1 or 2, alternating by day ("YYYY-MM-DD"). */
 export const variant = (day) =>

@@ -1444,3 +1444,7 @@ exercise of step-quiz.net **with its real statement**.
 
 ## DOS style («MS-DOS 1988»)
 Optional look (`guia:estil`, `html[data-estil="dos"]`): `js/ui/estil.js` (persistence), `js/ui/dos.js` (pure renderer: same views and `data-acc` as `screen.js`, drawn on an 8×16 character grid), `js/ui/dosPantalla.js` (shell: menu bar, status bar, block cursor, dialogs, «Obrint l'activitat…»), `css/dos.css` (all rules scoped; the activity layer `.capa` is untouched). Tests: `tests/dos.js`. Decisions: `docs/estil-dos.md`.
+
+**Effort strip (version 135).** `js/engine/franja.js` (pure: the season's finished sessions, active minutes capped per
+day, never correctness) → `js/ui/franja.js` (a fixed 10 px element, drawn from `pintaProgres`' caller in `js/app.js`);
+motifs by `html[data-avatar]` in `css/guia.css`.

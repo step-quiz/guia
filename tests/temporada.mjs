@@ -3,6 +3,7 @@ import assert from "node:assert";
 import fs from "node:fs";
 import { nouModel } from "../js/engine/model.js";
 import * as T from "../js/engine/temporada.js";
+import { franja } from "../js/engine/franja.js";
 
 const temes = JSON.parse(fs.readFileSync(new URL("../content/temes.json", import.meta.url), "utf8")).temes;
 const skills = new Set(JSON.parse(fs.readFileSync(new URL("../content/skills.json", import.meta.url), "utf8")).skills.map((s) => s.id));
@@ -247,6 +248,16 @@ check("pas repetit sense cap de damunt: una sola tanda si va bé, una altra si v
   assert.strictEqual(pla(), pot.nivells[top].practica);
   assert.strictEqual(pla(tanda(4)), null, "cap «altra tanda»");
   assert.strictEqual(pla(tanda(2)), pot.nivells[top].practica, "fluixa: es pot repetir");
+});
+
+check("la franja d'esforç: sessions de la temporada, 30 minuts per dia com a molt, mai encerts", () => {
+  const m = T.comenca(nouModel(), "equacions", "2027-01-11");
+  const amb = (...s) => franja({ ...m, sessions: s.map(([day, minutsActius]) => ({ day, minutsActius, done: [] })) });
+  assert.strictEqual(amb(), 0);
+  assert.strictEqual(amb(["2027-01-01", 50]), 0, "abans de la temporada");
+  assert.strictEqual(amb(["2027-01-11", 1]), 0.05, "el mínim visible");
+  assert.strictEqual(amb(["2027-01-11", 100], ["2027-01-11", 100]), 30 / 90, "el topall del dia");
+  assert.strictEqual(amb(["2027-01-11", 30], ["2027-01-12", 30], ["2027-01-13", 30], ["2027-01-14", 30]), 1);
 });
 
 if (errors.length) {

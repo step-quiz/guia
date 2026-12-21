@@ -6,9 +6,9 @@
  * re-exports every public name, so the rest of the code keeps taking them from there.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { copia } from "./model.js?v=134";
-import { entre } from "./dies.js?v=134";
-import { feta, nivellConegut, nivellPartida } from "./base.js?v=134";
+import { copia } from "./model.js?v=135";
+import { entre } from "./dies.js?v=135";
+import { feta, nivellConegut, nivellPartida } from "./base.js?v=135";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;

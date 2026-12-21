@@ -766,3 +766,20 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 2000; background:
 .capa-tanca:focus-visible { outline: 2px solid var(--v); outline-offset: 2px; }
 .capa-marc { flex: 1; width: 100%; border: 0; background: #FFFFFF; }
 @media (prefers-reduced-motion: reduce) { .capa { animation: none; } }
+
+/* The effort strip (js/ui/franja.js): fills from the bottom, one motif per avatar. */
+.franja { position: fixed; top: 0; right: 0; bottom: 0; width: 10px; z-index: 40; pointer-events: none;
+  display: flex; flex-direction: column; justify-content: flex-end; background: rgb(128 128 128 / 0.14); }
+.franja[hidden] { display: none; }
+.franja > div { height: var(--ple, 0%); background: var(--v); }
+@media (prefers-reduced-motion: no-preference) { .franja > div { transition: height .6s ease-out; } }
+[data-avatar="escenari"] .franja > div { background: repeating-linear-gradient(0deg, var(--v) 0 3px, transparent 3px 5px);
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 4px); mask: repeating-linear-gradient(90deg, #000 0 2px, transparent 2px 4px); }
+[data-avatar="cinema"] .franja > div { background: radial-gradient(circle, var(--card) 0 1.6px, transparent 2px) 0 100% / 10px 8px, var(--v); }
+[data-avatar="magia"] .franja > div {
+  -webkit-mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='14'><path d='M5 0L6.3 5.7L10 7L6.3 8.3L5 14L3.7 8.3L0 7L3.7 5.7Z'/></svg>") repeat-y bottom;
+  mask: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='14'><path d='M5 0L6.3 5.7L10 7L6.3 8.3L5 14L3.7 8.3L0 7L3.7 5.7Z'/></svg>") repeat-y bottom; }
+[data-avatar="esports"] .franja > div { background: radial-gradient(circle, var(--v) 0 3.5px, transparent 4px) 0 100% / 10px 12px; }
+[data-avatar="manga"] .franja > div { background: repeating-linear-gradient(60deg, var(--v) 0 2px, transparent 2px 5px); }
+[data-avatar="videojocs"] .franja > div { background: repeating-linear-gradient(0deg, var(--v) 0 8px, transparent 8px 10px); }
+@media print { .franja { display: none; } }
