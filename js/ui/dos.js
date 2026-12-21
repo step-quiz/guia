@@ -12,10 +12,10 @@
  * spacers are aria-hidden; a clickable that wraps onto several rows has its first row as the real element and the
  * others as aria-hidden continuations (data-g) that the shell (js/ui/dosPantalla.js) links to it.
  */
-import { esc, html, posaVars } from "../voice/narrator.js?v=136";
+import { esc, html, posaVars } from "../voice/narrator.js?v=137";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=136";
-import { BETA, VERSIO } from "../versio.js?v=136";
+import { T } from "../voice/templates.ca.js?v=137";
+import { BETA, VERSIO } from "../versio.js?v=137";
 
 /** 力 is two cells: the two halves of the bitmap, in the font's private-use glyphs (vendor/fonts/dos-vga.woff2). */
 export const KANJI = "\uE000\uE001";
@@ -683,6 +683,7 @@ export function peuHTML({ cols, resposta = "" }) {
     `${BETA ? posaVars(T.versio, { n: VERSIO }) + " · " : ""}© 2026 David Arso Civil · INS Miquel Tarradell · CC BY-NC-SA 4.0`
   );
   for (const l of wrap(llic, cols - 2)) b.put(1, b.rows, l, { f: true });
+  for (const l of wrap(clean(T.dosLletra), cols - 2)) b.put(1, b.rows, l, { f: true });
   const estat = [];
   if (resposta) estat.push(clean(posaVars(T.dosTu, { resposta })));
   estat.push(clean(T.dosAjuda));

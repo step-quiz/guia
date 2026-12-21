@@ -15,12 +15,12 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=136";
+import { esc, html, omple } from "../voice/narrator.js?v=137";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=136";
-import { ESTETIQUES } from "./estetiques.js?v=136";
-import { TIPUS } from "../engine/exits.js?v=136";
-import { postits } from "./postit.js?v=136";
+import { T } from "../voice/templates.ca.js?v=137";
+import { ESTETIQUES } from "./estetiques.js?v=137";
+import { TIPUS } from "../engine/exits.js?v=137";
+import { postits } from "./postit.js?v=137";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -31,7 +31,7 @@ const boto = (acc, contingut, { i, cls } = {}) =>
   `<button type="button" class="${cls || "opcio"}" data-acc="${acc}"${i === undefined ? "" : ` data-i="${i}"`}>${contingut}</button>`;
 
 // Maryam's icon: 力 (lì, «effort»), two strokes drawn as a path — no CJK font is needed or downloaded.
-export const ICONA =
+const ICONA =
   '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4.5 8.2H18.6V16.8Q18.6 20.6 14.6 19.9' +
   'M11.4 3.2V9.4Q10.9 16.4 4 20.2" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" ' +
   'stroke-linejoin="round"/></svg>';

@@ -6,7 +6,7 @@
  * re-export (`feta`, `fet`, `fetAbans`, `encaraNo`, `darrera`, `totsFets`, `tandesAvui`) are for the engine's own modules.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { copia } from "./model.js?v=136";
+import { copia } from "./model.js?v=137";
 
 export const DURADES = [6, 9, 12];
 
@@ -149,10 +149,20 @@ export function nivellAssolit(model, escala) {
   return Math.max(...nivells);
 }
 
-/** Whether a resource was done in this season (since its first day), today included. */
+/**
+ * Whether a finished session (or a done item of `totsFets`) belongs to season t: by the season number it carries; older
+ * ones, without it, by day. The day alone mixes up the two seasons of the day one closes and the next starts.
+ */
+export const deLaTemporada = (s, t) =>
+  Number.isInteger(s.temporada) ? s.temporada === t.n : s.day >= t.inici && (!t.fi || s.day <= t.fi);
+
+/** The finished sessions of the season under way (every one with no season). */
+const sessionsDeLaTemporada = (model) =>
+  (model.sessions || []).filter((s) => !model.temporada || deLaTemporada(s, model.temporada));
+
+/** Whether a resource was done in this season, today included. */
 export function fet(model, resource) {
-  const des = (model.temporada && model.temporada.inici) || "";
-  const totes = (model.sessions || []).filter((s) => s.day >= des).flatMap((s) => s.done || []);
+  const totes = sessionsDeLaTemporada(model).flatMap((s) => s.done || []);
   if (model.avui && !model.avui.fi) totes.push(...(model.avui.done || []));
   // «No ho he pogut veure» does not count as seen
   for (let i = totes.length - 1; i >= 0; i--) if (!feta(totes[i])) totes.splice(i, 1);
@@ -161,8 +171,7 @@ export function fet(model, resource) {
 
 /** How many times this season the student answered «Encara no» to a resource that does not return. */
 export function encaraNo(model, resource) {
-  const des = (model.temporada && model.temporada.inici) || "";
-  const totes = (model.sessions || []).filter((s) => s.day >= des).flatMap((s) => s.done || []);
+  const totes = sessionsDeLaTemporada(model).flatMap((s) => s.done || []);
   if (model.avui && !model.avui.fi) totes.push(...(model.avui.done || []));
   return totes.filter((d) => d.resource === resource && d.answer === "no").length;
 }
@@ -172,10 +181,9 @@ export const CALC_VEGADES = 2;
 
 /** Whether a resource was done in this season before today (today's session left out). */
 export function fetAbans(model, resource) {
-  const des = (model.temporada && model.temporada.inici) || "";
   const avui = model.avui && model.avui.day;
-  return (model.sessions || [])
-    .filter((s) => s.day >= des && s.day !== avui)
+  return sessionsDeLaTemporada(model)
+    .filter((s) => s.day !== avui)
     .some((s) => (s.done || []).some((d) => d.resource === resource && feta(d)));
 }
 
@@ -202,7 +210,7 @@ export const darrera = (model, s) => {
 export const totsFets = (model) =>
   (model.sessions || [])
     .concat(model.avui ? [model.avui] : [])
-    .flatMap((s) => (s.done || []).map((d) => ({ ...d, day: s.day })));
+    .flatMap((s) => (s.done || []).map((d) => ({ ...d, day: s.day, temporada: s.temporada })));
 
 /**
  * The questions of today's sets: every question that came back today, but not those of a set

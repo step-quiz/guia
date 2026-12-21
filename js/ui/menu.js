@@ -3,12 +3,12 @@
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=136";
-import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=136";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=136";
-import { ESTILS, llegeixEstil } from "./estil.js?v=136";
-import { posaVars } from "../voice/narrator.js?v=136";
-import { DURADES } from "../engine/temporada.js?v=136";
+import { T } from "../voice/templates.ca.js?v=137";
+import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=137";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=137";
+import { ESTILS, llegeixEstil } from "./estil.js?v=137";
+import { posaVars } from "../voice/narrator.js?v=137";
+import { DURADES } from "../engine/temporada.js?v=137";
 
 let vocab = () => null;
 let temporada = () => null;
@@ -77,7 +77,7 @@ const ICONES_MODE = {
   clar: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
   fosc: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></svg>',
 };
-export function pintaMode() {
+function pintaMode() {
   const fila = document.getElementById("mode");
   if (!fila) return;
   const actual = llegeixMode(LS);
@@ -121,7 +121,7 @@ export const LS = (() => {
     return null; // storage forbidden: the colour lasts until the page closes
   }
 })();
-export function pintaColors() {
+function pintaColors() {
   const caixa = document.getElementById("colors");
   const actual = llegeixColor(LS);
   caixa.setAttribute("aria-label", T.triaColor);

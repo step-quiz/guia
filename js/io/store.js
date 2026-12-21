@@ -15,8 +15,8 @@
  * is kept); «nou» (a schema newer than this page, e.g. after a
  * deploy is rolled back) is not written over at all: `desa` refuses until the page knows that schema.
  */
-import { SCHEMA, nouModel } from "../engine/model.js?v=136";
-import { escurca } from "./codiric.js?v=136";
+import { SCHEMA, nouModel } from "../engine/model.js?v=137";
+import { escurca } from "./codiric.js?v=137";
 
 export const CLAU = "guia:v1";
 export const COPIA = CLAU + ":bak";
@@ -28,7 +28,7 @@ export const COPIA = CLAU + ":bak";
  * not each question or activity inside them.
  */
 const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
-export function usable(m) {
+function usable(m) {
   return (
     obj(m) &&
     obj(m.profile) &&

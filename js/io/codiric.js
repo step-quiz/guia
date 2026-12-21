@@ -18,11 +18,12 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=136";
-import { entre } from "../engine/dies.js?v=136";
+import { bona } from "./retorn.js?v=137";
+import { entre } from "../engine/dies.js?v=137";
+import { deLaTemporada } from "../engine/temporada.js?v=137";
 
 export const PREFIX = "TM2.";
-export const VERSIO_RIC = 2;
+const VERSIO_RIC = 2;
 const MAX_BYTES = 8 * 1024 * 1024; // a decoded code larger than this is not a code of ours
 
 export const esRic = (text) => typeof text === "string" && text.trim().toUpperCase().startsWith(PREFIX);
@@ -126,14 +127,8 @@ export function resumSessio(s) {
   return r;
 }
 
-/**
- * Whether a session belongs to a closed season: by the season's number it carries, else (older
- * sessions) by its day. The day alone mixed up the two seasons of the day one closes and the next starts.
- */
-const tancada = (historial, s) =>
-  Number.isInteger(s.temporada)
-    ? s.temporada > 0 && (historial || []).some((h) => h.n === s.temporada)
-    : (historial || []).some((h) => h.inici && h.fi && s.day >= h.inici && s.day <= h.fi);
+/** Whether a session belongs to a closed season. */
+const tancada = (historial, s) => (historial || []).some((h) => h.fi && deLaTemporada(s, h));
 
 /**
  * The model with the sessions of its closed seasons in short (resumSessio), as the code carries them and as this
@@ -149,11 +144,11 @@ export function escurca(model) {
 
 // Samples of failed answers travel only from the last 14 days before the student's latest session, and at most 20,
 // the newest (David's decision): the whole season's would add about 5,000 characters to the code.
-export const MOSTRES_DIES = 14;
-export const MOSTRES_CODI = 20;
+const MOSTRES_DIES = 14;
+const MOSTRES_CODI = 20;
 
 /** Drops, in place, the samples outside that window (the sessions as the code carries them, before compacting). */
-export function limitaMostres(sessions) {
+function limitaMostres(sessions) {
   const ss = (sessions || []).filter((s) => s && typeof s.day === "string" && Array.isArray(s.done));
   if (!ss.length) return;
   const darrer = ss.reduce((a, s) => (s.day > a ? s.day : a), ss[0].day);

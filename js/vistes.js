@@ -24,14 +24,14 @@
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "./engine/conversation.js?v=136";
-import { exits } from "./engine/exits.js?v=136";
-import { cursEscolarDe } from "./engine/dies.js?v=136";
-import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=136";
-import { adreca } from "./io/launch.js?v=136";
-import { diaDe } from "./io/rellotge.js?v=136";
-import { T } from "./voice/templates.ca.js?v=136";
-import { posaVars } from "./voice/narrator.js?v=136";
+import * as C from "./engine/conversation.js?v=137";
+import { exits } from "./engine/exits.js?v=137";
+import { cursEscolarDe } from "./engine/dies.js?v=137";
+import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=137";
+import { adreca } from "./io/launch.js?v=137";
+import { diaDe } from "./io/rellotge.js?v=137";
+import { T } from "./voice/templates.ca.js?v=137";
+import { posaVars } from "./voice/narrator.js?v=137";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -62,7 +62,8 @@ export const simula = (w) =>
 
 /**
  * A level test that reached level k, read with the topic's `provaEscala` (temes.json): every level tested up to k
- * with its questions well done, then two not well done of the next level tested, if any (the second chance: the first has a spare).
+ * with its questions well done at the first attempt, then two not well done of the next level tested, if any (the second
+ * chance: the first has a spare). `intents` as a real test returns them, so that S10 (`repetit`) acts as for a student.
  */
 const provaFinsEscala = (k, { passos, perPas }) => [
   ...passos
@@ -71,13 +72,14 @@ const provaFinsEscala = (k, { passos, perPas }) => [
       Array.from({ length: Array.isArray(perPas) ? perPas[passos.indexOf(l)] : perPas }, () => ({
         bona: true,
         codis: [],
+        intents: 1,
         nivell: l,
       }))
     ),
   ...passos
     .filter((l) => l > k)
     .slice(0, 1)
-    .flatMap((l) => [0, 1].map(() => ({ bona: false, codis: [], nivell: l }))),
+    .flatMap((l) => [0, 1].map(() => ({ bona: false, codis: [], intents: 2, nivell: l }))),
 ];
 
 /**

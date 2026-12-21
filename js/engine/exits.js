@@ -19,11 +19,11 @@
  *
  * The analyser keeps the days in a row (ratxes) for the teacher.
  */
-import { desplaca, diaSetmana } from "./dies.js?v=136";
-import { minutsSessio } from "./temps.js?v=136";
+import { desplaca, diaSetmana } from "./dies.js?v=137";
+import { minutsSessio } from "./temps.js?v=137";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
-export const SESSIONS_SETMANA = 3; // David's decision
+const SESSIONS_SETMANA = 3; // David's decision
 const SENSE_TORNAR = 5; // questions of the same activity without the error, after its last time (at least)
 
 /**

@@ -6,7 +6,7 @@
  *
  * Only while html[data-estil="dos"]; `atura()` removes everything it made, so the modern look is as it was.
  */
-import { barraHTML, dosHTML, liniaHTML, mesuraGrid, obrintHTML, peuHTML, premiHTML } from "./dos.js?v=136";
+import { barraHTML, dosHTML, liniaHTML, mesuraGrid, obrintHTML, peuHTML, premiHTML } from "./dos.js?v=137";
 
 const arrel = document.documentElement;
 let ganxos = { potCanviar: () => false, redibuixa: () => {}, vista: () => null };
@@ -94,7 +94,6 @@ export function tancaMenu({ focus = true } = {}) {
     if (b) b.focus();
   }
 }
-export const menuObert = () => obert !== null;
 
 // ---- The golden dialogs («力 Què vol dir?», «Maryam Mirzakhani»): a window drawn with characters in a <dialog> ----
 export function premi(i) {

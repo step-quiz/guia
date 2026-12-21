@@ -23,12 +23,20 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=136";
-import { desplaca } from "../engine/dies.js?v=136";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=136";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=136";
-import { entre } from "../engine/dies.js?v=136";
-import { mateixAlumne } from "../engine/model.js?v=136";
+import { minutsSessio } from "../engine/temps.js?v=137";
+import { desplaca } from "../engine/dies.js?v=137";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=137";
+import {
+  deLaTemporada,
+  encallat,
+  guany,
+  maxim,
+  nivellConegut,
+  nivellPartida,
+  repasDe,
+} from "../engine/temporada.js?v=137";
+import { entre } from "../engine/dies.js?v=137";
+import { mateixAlumne } from "../engine/model.js?v=137";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -342,7 +350,7 @@ function calibratge(sessions, temes) {
  * (mastered in one day with «Necessito uns altres reptes», not confirmed yet) or «no» (not yet); and the days since
  * the last evidence on it, when more than 30.
  */
-export const DIES_SENSE_EVIDENCIA = 30;
+const DIES_SENSE_EVIDENCIA = 30;
 function nivellsAra(model, temes, R, sessions, avui) {
   const t = model.temporada;
   const escala = t && temes && temes.get && temes.get(t.tema);
@@ -402,13 +410,11 @@ export function errorsDeClasse(files, errors, dies = 14) {
  * days; and which season a session belongs to.
  */
 function temporadesDe(model, sessions, minutsDeSessio, temes) {
-  // The season a session belongs to: the number it carries, 0 = none; older sessions by their day.
-  // By day only, the session of the day one season closes and the next starts counted in both.
   const periodes = (model.historial || []).map((h) => ({ n: h.n, inici: h.inici, fi: h.fi }));
   if (model.temporada) periodes.push({ n: model.temporada.n, inici: model.temporada.inici, fi: null });
   const temporadaDe = (s) => {
     if (Number.isInteger(s.temporada)) return s.temporada > 0 ? s.temporada : null;
-    const p = periodes.find((x) => s.day >= x.inici && (!x.fi || s.day <= x.fi));
+    const p = periodes.find((x) => deLaTemporada(s, x));
     return p ? p.n : null;
   };
   const delPeriode = (num) => {
@@ -663,8 +669,8 @@ export function perComentar(files, passos) {
  * Only the equations a sibling marked with their level. → { nivell, equacions, pas } (pas: the step that failed most
  * in them, or null) for the highest such level, or null. The analyser's only: Maryam decides nothing with it.
  */
-export const ENCALLAT_EQUACIONS = 10;
-export const ENCALLAT_SEGUIDES = 3;
+const ENCALLAT_EQUACIONS = 10;
+const ENCALLAT_SEGUIDES = 3;
 export function encallatNivell(sessions, passos) {
   const V = vocabulari(passos);
   const per = new Map(); // level → { seguides, despres: questions since the last run of ENCALLAT_SEGUIDES, errors }
@@ -932,8 +938,8 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
  * going fast (FA_RAPID: 85 % well done over 20 questions or more in the last two weeks, and a level mastered).
  * One reason per student: the most urgent.
  */
-export const PER_A_DILLUNS = 6;
-export const SENSE_CODI = 7;
+const PER_A_DILLUNS = 6;
+const SENSE_CODI = 7;
 function vaRapid(inf) {
   const t = inf.temporada;
   if (

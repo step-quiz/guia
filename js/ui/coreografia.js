@@ -9,7 +9,7 @@
 // Clicks inside the turn are ignored until the options start to appear, and while a choice leaves.
 // Reduced motion (the system setting): no animation and no wait, in the same order.
 export const MOU = () => !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-export const ENTRA_OPCIONS = 450; // ms: 0.25 s message + 0.2 s idle
+const ENTRA_OPCIONS = 450; // ms: 0.25 s message + 0.2 s idle
 export const ENTRA_BOMBOLLA = 250; // ms: a bubble that comes alone onto a screen that stays (the answer to «reptes»)
 // With the bubbles: each bubble after the first comes 0.55 s later (0.3 s of
 // «escrivint…», then 0.25 s in); the options come 0.2 s after the last (at most 6 bubbles are timed).

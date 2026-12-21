@@ -39,7 +39,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 136")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 137")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -216,7 +216,7 @@ with sync_playwright() as p:
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
 
-    # 3. Test mode: the violet box of the level test; level 5, then chapter 1 repeats it and goes on to level 6
+    # 3. Test mode: the violet box of the level test; a clean level 5, then chapter 1 goes on to level 6 (S10)
     ctx, pg, errs = nova(b)
     pg.goto(BASE + "#prova"); pg.wait_for_selector("#missatge")
     for f in INICI[:-1]:
@@ -227,16 +227,15 @@ with sync_playwright() as p:
     opcio(pg, "prova", boto_prova(5))
     ok("#prova: nivell 5", guardat(pg)["temporada"]["nivellInicial"] == 5, str(guardat(pg)["temporada"]))
     tria(pg, "30 minuts")
-    # (since version 98 chapter 1 repeats the level the test placed. The yes-question of the problems (D3) belongs to
-    # level 7 and is checked in tests/capitols.mjs. With #prova the S10 skip (version 134) never applies: the box's
-    # questions carry no `intents`.)
-    ok("nivell 5: el capítol 1 repeteix el nivell 5", "resoldràs unes quantes equacions" in text(pg)
-       and "equacions.html?nivell=4" in (pg.get_attribute("a[data-acc=obre]", "href") or ""), pg.get_attribute("a[data-acc=obre]", "href"))
-    obre(pg); opcio(pg, "prova", "4 de 5 o més, ben fetes")
-    ok("la repetició, bé: «Aquest pas ja et surt»", "Aquest pas ja et surt" in text(pg), text(pg)[:80])
-    tria(pg, "Gràcies!")
-    ok("després, el pas següent: el nivell 6", "Provem el pas següent" in text(pg)
-       and "equacions.html?nivell=5" in (pg.get_attribute("a[data-acc=obre]", "href") or ""), text(pg)[:80])
+    # (the box's questions are clean at the first attempt, so S10 (version 134) skips the repetition of level 5: chapter 1
+    # starts level 6 with its «Mira com es resol». The yes-question of the problems (D3) belongs to level 7 and is checked
+    # in tests/capitols.mjs.)
+    href = pg.get_attribute("a[data-acc=obre]", "href") or ""
+    ok("nivell 5 net: sense repetició, el pas 6 comença amb «Mira com es resol»", "comencem un pas nou" in text(pg)
+       and "resolucio.html?activitat=equacions&nivell=5" in href, href)
+    obre(pg)
+    pg.locator("#torn button", has_text="Ja ho he vist").first.click(); pg.wait_for_timeout(400)
+    ok("després, la tanda del pas 6", "equacions.html?nivell=5" in (pg.get_attribute("a[data-acc=obre]", "href") or ""), text(pg)[:80])
     peu(pg, "deNou"); opcio(pg, "confirma", "Sí")
     for f in [*INICI[:-1], "@prova0"]:
         tria(pg, f)

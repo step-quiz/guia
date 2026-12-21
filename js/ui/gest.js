@@ -3,7 +3,7 @@
  * «?»), one time in three a short CSS animation of the chosen avatar plays next to her name. The drawing and the
  * motion are all in css/guia.css (.gest, and the footer motif, which also follows html[data-avatar]).
  */
-export const PROBABILITAT = 1 / 3;
+const PROBABILITAT = 1 / 3;
 // pieces of each avatar's gesture: how many empty elements css/guia.css draws
 const PECES = { escenari: 1, cinema: 1, magia: 2, esports: 1, manga: 3, videojocs: 1 };
 

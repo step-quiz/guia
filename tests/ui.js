@@ -138,7 +138,7 @@ module.exports = (async () => {
   });
 
   check("plantilles", () => {
-    const fonts = ["js/ui/screen.js", "js/app.js", "js/vistes.js", "js/ui/menu.js", "js/ui/progres.js", "js/voice/acusament.js"].map((f) => read(f)).join("\n");
+    const fonts = ["js/ui/screen.js", "js/app.js", "js/vistes.js", "js/ui/menu.js", "js/ui/progres.js", "js/voice/acusament.js", "js/ui/dos.js", "js/ui/franja.js"].map((f) => read(f)).join("\n");
     const usades = new Set([...fonts.matchAll(/tx\("(\w+)"\s*[,)]/g), ...fonts.matchAll(/\bT\.(\w+)/g)].map((m) => m[1]));
     for (const e of ["versio", "illegible"]) usades.add("codi_" + e); // tx("codi_" + error)
     for (const [id] of COLORS) usades.add("color_" + id); // T["color_" + id] (js/app.js, the swatches)
@@ -284,6 +284,14 @@ module.exports = (async () => {
     const llistats = scriptSrc.split(/\s+/).filter((x) => x.startsWith("'sha256-"));
     assert.strictEqual(new Set(llistats).size, llistats.length, "script-src: un hash repetit a la CSP de _headers");
     for (const x of llistats) assert.ok(esperats.has(x), `script-src: ${x} no és de cap script en línia; treu-lo de _headers`);
+    // the mock of the first day has a policy of its own (/prototip/*), with exactly its inline scripts
+    const proto = (cap.match(/^\/prototip\/\*\n(?:  .*\n)*?  Content-Security-Policy: (.*)$/m) || [])[1] || "";
+    const maq = fs.readFileSync(path.join(ROOT, "prototip", "maqueta.html"), "utf8");
+    const deMaq = [...maq.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)].map(
+      (m) => `'sha256-${crypto.createHash("sha256").update(m[1], "utf8").digest("base64")}'`
+    );
+    const aProto = proto.split(/[\s;]+/).filter((x) => x.startsWith("'sha256-"));
+    assert.deepStrictEqual([...aProto].sort(), [...deMaq].sort(), "_headers /prototip/*: els hashes han de ser els dels scripts de prototip/maqueta.html (python3 prototip/construeix.py els canvia)");
   });
 
   // The activity's layer (P2, js/io/marc.js): the CSP lets frames come only from Maryam herself (the inner page that

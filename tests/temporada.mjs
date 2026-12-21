@@ -4,6 +4,7 @@ import fs from "node:fs";
 import { nouModel } from "../js/engine/model.js";
 import * as T from "../js/engine/temporada.js";
 import { franja } from "../js/engine/franja.js";
+import { fet, fetAbans, encaraNo } from "../js/engine/base.js";
 
 const temes = JSON.parse(fs.readFileSync(new URL("../content/temes.json", import.meta.url), "utf8")).temes;
 const skills = new Set(JSON.parse(fs.readFileSync(new URL("../content/skills.json", import.meta.url), "utf8")).skills.map((s) => s.id));
@@ -259,6 +260,73 @@ check("la franja d'esforç: sessions de la temporada, 30 minuts per dia com a mo
   assert.strictEqual(amb(["2027-01-11", 100], ["2027-01-11", 100]), 30 / 90, "el topall del dia");
   assert.strictEqual(amb(["2027-01-11", 30], ["2027-01-12", 30], ["2027-01-13", 30], ["2027-01-14", 30]), 1);
 });
+
+// Which season a session belongs to: the number it carries, the day only for older sessions (review «Auditoria v101–v136»,
+// B1, B2). The day alone mixed up the two seasons of the day the student changes topic.
+const DIA2 = "2027-01-11";
+const dues = () => {
+  const m = T.comenca(nouModel(), "equacions", "2027-01-04");
+  m.historial = [{ n: 1, tema: "fraccions", inici: "2027-01-04", fi: DIA2 }];
+  m.temporada = { ...m.temporada, n: 2, inici: DIA2 };
+  return m;
+};
+check("la franja: només la temporada de cada sessió (el dia d'un canvi de tema)", () => {
+  const m = dues();
+  const amb = (...s) => franja({ ...m, sessions: s });
+  assert.strictEqual(amb({ day: DIA2, temporada: 1, minutsActius: 25 }, { day: DIA2, temporada: 2, minutsActius: 3 }), 0.05);
+  assert.strictEqual(amb({ day: DIA2, minutsActius: 25 }), 25 / 90, "una sessió antiga, sense número: pel dia");
+  const tancada = { ...m, temporada: null, sessions: [{ day: "2027-01-05", temporada: 1, minutsActius: 20 }, { day: "2027-01-20", temporada: 0 }] };
+  assert.strictEqual(franja(tancada), 20 / 90, "tancada: les sessions de després no hi sumen");
+  let abans = 0;
+  for (let d = 0; d < 8; d++) {
+    const f = amb(...Array.from({ length: d }, (_, i) => ({ day: `2027-01-${String(11 + i).padStart(2, "0")}`, temporada: 2, minutsActius: 17 })));
+    assert.ok(f >= abans, "només creix");
+    abans = f;
+  }
+});
+check("fet, fetAbans, encaraNo: una activitat de la temporada d'abans, el mateix dia, no compta", () => {
+  const m = dues();
+  const X = "op.equacions.n1";
+  const Y = "op.equacions.n2";
+  m.sessions = [{ day: DIA2, temporada: 1, done: [{ resource: X, act: 100 }, { resource: Y, answer: "no" }] }];
+  m.avui = { day: "2027-01-12", done: [] };
+  assert.deepStrictEqual([fet(m, X), fetAbans(m, X), encaraNo(m, Y)], [false, false, 0]);
+  m.sessions[0].temporada = 2;
+  assert.deepStrictEqual([fet(m, X), fetAbans(m, X), encaraNo(m, Y)], [true, true, 1]);
+  delete m.sessions[0].temporada;
+  assert.strictEqual(fet(m, X), true, "sense número: pel dia");
+});
+check("S10, casos que faltaven: prova en dues sessions, la d'una altra temporada, avui ja tancat", () => {
+  const eqs = temes.find((t) => t.id === "equacions");
+  const prova = (n, intents) => ({ resource: eqs.prova, preguntes: intents.map((i) => ({ nivell: 3, bona: i > 0, intents: i || 2 })) });
+  const base = () => T.durada(T.fixaInicial(T.comenca(nouModel(), "equacions", DIA2), 3, eqs, DIA2), 6);
+  let m = base();
+  const n = m.temporada.n;
+  m.sessions = [{ day: DIA2, temporada: n, done: [prova(n, [1])] }, { day: DIA2, temporada: n, done: [prova(n, [1])] }];
+  assert.strictEqual(T.repetit(m, eqs, 4), 0, "dues sessions, una pregunta neta a cada una: n'hi ha prou");
+  m = base();
+  m.sessions = [{ day: DIA2, temporada: n + 7, done: [prova(n, [0])] }, { day: DIA2, temporada: n, done: [prova(n, [1, 1])] }];
+  assert.strictEqual(T.repetit(m, eqs, 4), 0, "l'error d'una altra temporada, el mateix dia, no compta");
+  m = base();
+  const sessio = { day: DIA2, temporada: n, done: [prova(n, [1])], fi: 1 };
+  m.sessions = [sessio];
+  m.avui = sessio;
+  assert.strictEqual(T.repetit(m, eqs, 4), 3, "avui ja tancat no es compta dues vegades");
+});
+const { codificaRic, descodificaRic } = await import("../js/io/codiric.js");
+try {
+  // a real change of topic: season 1 closed and season 2 started the same day, one session in each
+  let m = T.comenca(nouModel(), "fraccions", "2027-01-04");
+  m.sessions = [{ day: "2027-01-05", temporada: m.temporada.n, minutsActius: 12, minutes: 15, done: [] }];
+  m = T.comenca(T.tanca(m, "no-acabada", DIA2), "equacions", DIA2);
+  m.sessions.push({ day: DIA2, temporada: m.temporada.n, minutsActius: 9, minutes: 15, done: [] });
+  const { model } = await descodificaRic(await codificaRic(m), nouModel);
+  assert.strictEqual(franja(m), 9 / 90);
+  assert.strictEqual(franja(model), franja(m), "la franja, igual abans i després del codi");
+  ok++;
+} catch (e) {
+  errors.push(`la franja i el codi: ${e.message}`);
+}
 
 if (errors.length) {
   console.log(errors.map((e) => "  ✗ " + e).join("\n"));

@@ -6,8 +6,8 @@
  * them from there.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { copia } from "./model.js?v=136";
-import { nivellPartida, totsFets } from "./base.js?v=136";
+import { copia } from "./model.js?v=137";
+import { deLaTemporada, nivellPartida, totsFets } from "./base.js?v=137";
 
 /**
  * Pedagogy step 2 (David's decision): when a level stalls, Maryam goes down to the skill below it.
@@ -125,7 +125,7 @@ export function errorOpcions(model, escala, R, nivell, day) {
   const vistos = {};
   for (const d of totsFets(model)) {
     const r = R.get(d.resource);
-    if (!r || !r.opcions || !d.day || d.day < t.inici || !Array.isArray(d.preguntes)) continue;
+    if (!r || !r.opcions || !d.day || !deLaTemporada(d, t) || !Array.isArray(d.preguntes)) continue;
     for (const p of d.preguntes) for (const k of new Set(p.codis || [])) vistos[k] = (vistos[k] || 0) + 1;
   }
   const fets = t.errorsOpcions || [];

@@ -8,7 +8,7 @@
  * last gap counts (David's decision): «ok, gap, gap, gap, ok» is still learning, not mastered. Also mastered on one "ok"
  * day: that day's «Necessito uns altres reptes» with a set ≥ 80 % (`repte`).
  */
-export const FIABLE = { cases: 5, ratio: 0.8 };
+const FIABLE = { cases: 5, ratio: 0.8 };
 
 export function fiable(calib) {
   return calib.total >= FIABLE.cases && calib.agree / calib.total >= FIABLE.ratio;

@@ -7,14 +7,11 @@
  * the rest of the code keeps taking them from there.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { copia } from "./model.js?v=136";
-import { estat as estatDe } from "./mastery.js?v=136";
-import { entre } from "./dies.js?v=136";
-import { nivellActual, nivellPartida, totsFets } from "./base.js?v=136";
-import { opcionsAvui, repasDe, repasPendent } from "./repas.js?v=136";
-
-// Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
-const dies = entre;
+import { copia } from "./model.js?v=137";
+import { estat as estatDe } from "./mastery.js?v=137";
+import { entre as dies } from "./dies.js?v=137";
+import { nivellActual, nivellPartida, totsFets } from "./base.js?v=137";
+import { opcionsAvui, repasDe, repasPendent } from "./repas.js?v=137";
 
 /** At most one warm-up every DIES_ESCALFA days (the rules of the multiple-choice questions: repas.js, OPCIONS_SESSIO). */
 export const DIES_ESCALFA = 7;

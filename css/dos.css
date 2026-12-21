@@ -4,6 +4,9 @@
 @font-face { font-family: "DosVga"; font-style: normal; font-weight: 400; font-display: block;
   src: url("../vendor/fonts/dos-vga.woff2") format("woff2"); }
 
+/* the effort strip has no place on the character grid (David, 2026-12-21) */
+html[data-estil="dos"] .franja { display: none; }
+
 html[data-estil="dos"] {
   /* David's decision: white ink; #AAAAAA is the authentic DOS grey (a one-line change) */
   --dos-ink: #FFFFFF;

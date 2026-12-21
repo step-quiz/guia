@@ -24,15 +24,15 @@
  *   abandona   the student closes Maryam's tab · absent   not today · fi   the day is over · acabada   the season ended
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "../engine/conversation.js?v=136";
-import { aplica, nouModel } from "../engine/model.js?v=136";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=136";
-import { lectiu } from "../engine/exits.js?v=136";
-import { desplaca } from "../engine/dies.js?v=136";
-import { ANAT, prepara, vista } from "../vistes.js?v=136";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=136";
-import { Alumne, atzar, pesa } from "./alumne.js?v=136";
-import * as E from "./enunciats.js?v=136";
+import * as C from "../engine/conversation.js?v=137";
+import { aplica, nouModel } from "../engine/model.js?v=137";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=137";
+import { lectiu } from "../engine/exits.js?v=137";
+import { desplaca } from "../engine/dies.js?v=137";
+import { ANAT, prepara, vista } from "../vistes.js?v=137";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=137";
+import { Alumne, atzar, pesa } from "./alumne.js?v=137";
+import * as E from "./enunciats.js?v=137";
 
 /** The term simulated: from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";

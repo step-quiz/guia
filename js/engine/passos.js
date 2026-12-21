@@ -8,10 +8,11 @@
  * keeps taking them from there.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { entre } from "./dies.js?v=136";
+import { entre as dies } from "./dies.js?v=137";
 import {
   CALC_VEGADES,
   darrera,
+  deLaTemporada,
   encaraNo,
   fet,
   fetAbans,
@@ -19,8 +20,8 @@ import {
   nivellActual,
   nivellPartida,
   tandesAvui,
-} from "./base.js?v=136";
-import { capitolDe } from "./tanca.js?v=136";
+} from "./base.js?v=137";
+import { capitolDe } from "./tanca.js?v=137";
 import {
   desviacio,
   encallat,
@@ -28,12 +29,10 @@ import {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=136";
-import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=136";
-import { acompanyant, enPausa, escalfament } from "./reptes.js?v=136";
+} from "./desviacions.js?v=137";
+import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=137";
+import { acompanyant, enPausa, escalfament } from "./reptes.js?v=137";
 
-// Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
-const dies = entre;
 /** The minutes still free today: the ones the student chose, less the ones really used (usats). */
 const resten = (model) => ((model.avui && model.avui.minutes) || 15) - ((model.avui && model.avui.usats) || 0);
 /** About a set's minutes (the labels say «uns 8 minuts»): the day keeps one for what goes with the topic. */
@@ -101,9 +100,9 @@ const PASSOS = {
       return null;
     return pla(l.practica, l.n, l.skills);
   },
-  resolucio: ({ model, n, nivell, pla, repetit }) => {
+  resolucio: ({ model, n, nivell, pla, esRepetit }) => {
     // the level repeated at the season's start (repeteixDarrer) was passed in the test: no «Mira com es resol»
-    if (!nivell || !nivell.resolucio || repetit) return null;
+    if (!nivell || !nivell.resolucio || esRepetit) return null;
     // shown the first time the level is the level of the day, even if «el pas següent» already tried it: the
     // condition is «this worked example not seen this season», not «no evidence yet». A
     // level may list several (Potències' step 1: product, quotient, power of a power): the first one not seen yet,
@@ -116,8 +115,8 @@ const PASSOS = {
     const ps = nivell ? pissarres(nivell) : [];
     return ps.length ? pla(ps.find((id) => !fet(model, id)) || ps[0], n, nivell.skills) : null;
   },
-  practica: ({ model, escala, n, nivell, tanda, pla, repetit }) => {
-    if (!nivell || !nivell.practica || (repetit && prouDUnaTanda(model, escala, nivell)) || !tanda()) return null;
+  practica: ({ model, escala, n, nivell, tanda, pla, esRepetit }) => {
+    if (!nivell || !nivell.practica || (esRepetit && prouDUnaTanda(model, escala, nivell)) || !tanda()) return null;
     return pla(nivell.practica, n, nivell.skills);
   },
   seguent: ({ model, t, escala, n, tanda, pla, R }) => {
@@ -275,8 +274,7 @@ export function repetit(model, escala, n0) {
  * repetition (David's decision), and so is a test whose questions the model no longer has.
  */
 function segurALaProva(model, escala, p) {
-  const des = model.temporada.inici;
-  const fets = (model.sessions || []).filter((s) => s.day >= des).flatMap((s) => s.done || []);
+  const fets = (model.sessions || []).filter((s) => deLaTemporada(s, model.temporada)).flatMap((s) => s.done || []);
   if (model.avui && !model.avui.fi) fets.push(...(model.avui.done || []));
   const qs = fets
     .filter((d) => d.resource === escala.prova && !d.atzar)
@@ -385,7 +383,7 @@ export function planifica(model, pas, escala, R) {
     t,
     escala,
     n,
-    repetit: !!rep,
+    esRepetit: !!rep,
     nivell: escala.nivells.find((l) => l.n === n),
     tanda: () =>
       quedenTandes(model, R) &&

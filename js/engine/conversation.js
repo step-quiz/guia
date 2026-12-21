@@ -42,9 +42,9 @@
  *               { t: "end", node, text }
  * Texts keep their marks (\n, \b, \u); the narrator renders them.
  */
-import { aplica, copia, skill } from "./model.js?v=136";
-import { entre } from "./dies.js?v=136";
-import { tempsActiu } from "./temps.js?v=136";
+import { aplica, copia, skill } from "./model.js?v=137";
+import { entre } from "./dies.js?v=137";
+import { tempsActiu } from "./temps.js?v=137";
 import {
   aLAtzar,
   jaSap,
@@ -82,7 +82,7 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=136";
+} from "./temporada.js?v=137";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -524,7 +524,7 @@ function ves(D, model, to, ctx, { fix, acceptada = false } = {}) {
  * «Com creus que t'ha anat?» once a week (David's decision): asked when no session of the last VALORACIO_DIES days
  * answered it (a session that answered it keeps its `feeling`); the other days the session ends without the question.
  */
-export const VALORACIO_DIES = 7;
+const VALORACIO_DIES = 7;
 export function valoracioToca(model, day) {
   if (!day) return true;
   return !(model.sessions || []).some((s) => s.feeling && s.day && entre(s.day, day) < VALORACIO_DIES);
@@ -829,7 +829,7 @@ export function obre(D, R, model, token) {
   return m;
 }
 
-export const ARA_NO_MAX = 20; // «Ara no» kept per session (more says nothing new)
+const ARA_NO_MAX = 20; // «Ara no» kept per session (more says nothing new)
 
 export function rebutja(D, model, ctx) {
   const a = activitat(D, model);
@@ -903,7 +903,7 @@ function comAraNo(D, m, ctx) {
   return ves(D, m, dec.to, ctx);
 }
 
-export const DEMA_ACABAT = "un repàs del que ja domines";
+const DEMA_ACABAT = "un repàs del que ja domines";
 
 /**
  * A resource that only brings the student back (`tornada`: «Mira com es resol» with «Torna a la Maryam» at its last

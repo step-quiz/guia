@@ -69,6 +69,8 @@ export const T = {
   dosObrint: "Obrint l'activitat…",
   dosAjuda: "Clica amb el ratolí, o Tab i Intro",
   dosTu: "Tu: {resposta}",
+  dosLletra: "Lletra PxPlus IBM VGA 8x16, © VileR (int10h.org), CC BY-SA 4.0",
+  franjaNom: "Esforç acumulat",
   // The session's progress bar, top right: active minutes of the minutes chosen
   progres: "{n} de {de} min",
   progresEtiqueta: "Temps de feina d'avui",

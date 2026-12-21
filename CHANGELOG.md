@@ -4,6 +4,30 @@ Newest first. One entry per page version from 38 on, and, since 2026-12-20, one 
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
 
+
+## Version 137 (2026-12-21) — review «Auditoria v101–v136», ZIP 2: which season a session belongs to; the test box; small fixes
+
+- **One rule for «of the season»** (B1, B2): `deLaTemporada(sessió, temporada)` (`js/engine/base.js`, re-exported by
+  `temporada.js`): the season number every closed session carries, the day only for older sessions without it. Used by
+  the effort strip (`franja.js`), `fet`, `encaraNo`, `fetAbans`, `segurALaProva` (S10), `errorOpcions` (`totsFets` items
+  carry their session's `temporada`), `codiric.js` (closed seasons) and the analyser (`informe.js`). Before, the day alone
+  decided, and on the day a student changes topic the new season took the old one's minutes (a strip at 31 % instead of
+  5 %) and, for a resource in both, its activities. Golden (6064), aran-fixat (210) and informe-fixat (117) unchanged: only
+  that day changes. New tests (`tests/temporada.mjs`): the strip on a change of topic, after a close, only growing, the
+  same before and after the code; `fet`/`fetAbans`/`encaraNo`; S10 with a test in two sessions, another season's error the
+  same day, today already closed.
+- **The violet test box** (B3, `js/vistes.js` `provaFinsEscala`): its questions carry `intents` (1 well done, 2 not), as a
+  real test returns them, so `#prova` shows S10 as a student would see it. The level found is unchanged.
+- **Look** (E1, E2, E4): the strip is hidden in the «MS-DOS 1988» look (`css/dos.css`); its label is `T.franjaNom`; the DOS
+  footer credits the font, `T.dosLletra` (both texts to David's sentence review).
+  `tests/fixtures/pinta.json` rewritten on purpose: its 142 DOS snapshots differ by that footer line only (checked: without
+  it, 284/284 as before); `tests/fixtures/registre.json` updated.
+- **`_headers`** (E3): `/prototip/*` has its own policy with the inline scripts of `prototip/maqueta.html`, so the mock
+  works on the site; `tests/ui.js` checks those hashes against the built file.
+- **Dead code** (C3): `menuObert` removed; the four `const dies = entre` copies are an import alias; 25 exports nobody
+  imported are module-private; the flag `repetit` of the step functions is `esRepetit` (it hid the function `repetit`).
+  (`tests/dialogs.js` keeps its own `pasDe`: it is a CommonJS checker that does not load the engine.)
+
 ## Sense versió (2026-12-21) — review «Auditoria v101–v136», ZIP 1: the checks back to green (tests, tooling, docs)
 
 - **Tests.** `tests/navegador/pinta-fixat.py` leaves the effort strip (`#franja`, added by `progres`) out of the frozen body:

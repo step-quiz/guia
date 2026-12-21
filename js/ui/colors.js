@@ -12,7 +12,7 @@ export const CLAU = "guia:color";
  * and the student cannot change them), «Clar» and «Fosc» set html[data-theme] (css/guia.css has both). localStorage
  * "guia:mode"; index.html applies it before the first paint, as the colour.
  */
-export const CLAU_MODE = "guia:mode";
+const CLAU_MODE = "guia:mode";
 export const MODES = ["auto", "clar", "fosc"];
 export function llegeixMode(ls) {
   try {
