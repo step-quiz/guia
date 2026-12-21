@@ -6,6 +6,24 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+
+## Version 139 (2026-12-21) — review «Auditoria v101–v136», ZIP 3: no typing dots; one switch for the MS-DOS look
+
+- **U1 (David):** the «escrivint…» dots between two of Maryam's bubbles are gone: they recalled a chat-bot. In their
+  0.3 s the next bubble shows empty, at its final size, and then its words come in (0.25 s), so nothing moves and the
+  student sees that a sentence is being made. The timings of a turn do not change (0.55 s a bubble). Each bubble's words
+  are in a `<span>` (`js/ui/screen.js` bombolles); `css/guia.css`: `guia-buida`, the `.esc` rules removed. Under reduced
+  motion, as before: everything at once.
+- **U2 (David):** the menu's «Estil» row (two buttons) is one Apple-style switch, «Estil MS-DOS 1988»: off (the default)
+  the modern look, on the MS-DOS one; on, its track takes the student's colour (`--v`), never green. A real
+  `role="switch"` with `aria-checked`. In the MS-DOS look, the «Aparença» menu has one checkbox, `[X] MS-DOS 1988`:
+  unticking it is the way back to the modern look (David: it must be easy). The text `estil_modern` is no longer used.
+- **Tests:** `tests/navegador/estil-dos.py` and `menu.py` follow the switch (one `role="switch"`, off by default).
+  `tests/fixtures/pantalles.json` and `pinta.json` rewritten on purpose (the bubbles' markup and the style row changed;
+  `dos.json` unchanged), recorded in `tests/fixtures/registre.json`.
+- **Gate defect fixed:** `tests/run-all.js` ignored a CommonJS test that exports a promise and resolves `false` (so
+  `tests/dos.js` could fail unseen). Such a test now fails the run.
+
 ## Version 138 (2026-12-21) — review «Auditoria v101–v136», ZIP 2b: minimal comments (comments only)
 
 - **David's rule (R4):** minimal comments, because the code keeps growing. 22 files of `js/` and 3 of `css/`: module headers

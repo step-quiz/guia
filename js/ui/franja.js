@@ -1,5 +1,5 @@
 /** Draws the effort strip (js/engine/franja.js); its motif per avatar is in css/guia.css. */
-import { T } from "../voice/templates.ca.js?v=138";
+import { T } from "../voice/templates.ca.js?v=139";
 
 export function pintaFranja(fraccio) {
   let el = document.getElementById("franja");

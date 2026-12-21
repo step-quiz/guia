@@ -3,12 +3,12 @@
  * Pure: a view in (js/vistes.js), an HTML string out (tests/ui.js renders every kind). Clickables carry data-acc and
  * data-i. Dialog texts go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=138";
+import { esc, html, omple } from "../voice/narrator.js?v=139";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=138";
-import { ESTETIQUES } from "./estetiques.js?v=138";
-import { TIPUS } from "../engine/exits.js?v=138";
-import { postits } from "./postit.js?v=138";
+import { T } from "../voice/templates.ca.js?v=139";
+import { ESTETIQUES } from "./estetiques.js?v=139";
+import { TIPUS } from "../engine/exits.js?v=139";
+import { postits } from "./postit.js?v=139";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -25,15 +25,14 @@ const ICONA =
   'stroke-linejoin="round"/></svg>';
 
 // `abans` (David's decision): the «back» icon, just before the question
-// Maryam's words in chat bubbles (David's decision): one bubble
-// per line of her text; between two bubbles, «escrivint…» (three dots, css/guia.css .esc) while the next one comes.
-const ESCRIVINT = '<span class="esc" aria-hidden="true"><span><i></i><i></i><i></i></span></span>';
+// Maryam's words in chat bubbles (David's decision): one bubble per line of her text. A bubble after the first shows
+// empty, at its final size, before its words come in (css/guia.css guia-buida): no chat-bot dots.
 export const bombolles = (contingut) =>
   String(contingut)
     .split("<br>")
     .filter((l) => l.trim() !== "")
-    .map((l) => `<p class="b">${l}</p>`)
-    .join(ESCRIVINT);
+    .map((l) => `<p class="b"><span>${l}</span></p>`)
+    .join("");
 // The last exchange (Maryam's last bubble and the student's answer), faded, above the question; never clickable
 const anterior = (a) =>
   a

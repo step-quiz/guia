@@ -22,8 +22,9 @@ with sync_playwright() as p:
     pg.click("[data-acc=menu]")
     ok("☰ desplega els dos grups", vis("#menu") and pg.text_content("#g-feina") == "Dades" and pg.text_content("#g-aparenca") == "Aparença")
     # PILOT (David, 2026-12-18): no «Sèries» and no 6/9/12 in the menu (commented out in index.html)
-    ok("les opcions (cap «Canviar de tema» sense tema; cap «Sèries» al pilot)", [t.strip() for t in pg.locator("#menu .fila > button:visible").all_text_contents()] == ["El meu codi", "Carregar un codi", "Començar de nou", "Color", "✦Avatar"],
+    ok("les opcions (cap «Canviar de tema» sense tema; cap «Sèries» al pilot)", [t.strip() for t in pg.locator("#menu .fila > button:not([role=switch]):visible").all_text_contents()] == ["El meu codi", "Carregar un codi", "Començar de nou", "Color", "✦Avatar"],
        str([t.strip() for t in pg.locator("#menu .fila > button").all_text_contents()]))
+    ok("«Estil MS-DOS 1988»: un interruptor, apagat", pg.locator("#estil-pantalla [role=switch]").is_visible() and pg.get_attribute("#estil-pantalla [role=switch]", "aria-checked") == "false")
     ok("«Començar de nou», a «Dades», just després de «Canviar de tema»", pg.locator("#menu .fila [data-acc=canviaTema] + [data-acc=deNou]").count() == 1)
     ok("pilot: cap «Sèries» ni cap 6/9/12", pg.locator("[data-acc=series]").count() == 0 and pg.locator("[data-acc=sessions]").count() == 0 and pg.locator("#g-sessions").count() == 0)
     ok("cap «Els meus èxits» al menú", pg.locator("#menu [data-acc=exits]").count() == 0)

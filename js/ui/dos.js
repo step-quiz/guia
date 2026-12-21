@@ -4,10 +4,10 @@
  * cells, inverse video for hover and focus (David's decision). Every clickable is a real <button>/<a> with an
  * aria-label; frame characters are aria-hidden.
  */
-import { esc, html, posaVars } from "../voice/narrator.js?v=138";
+import { esc, html, posaVars } from "../voice/narrator.js?v=139";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=138";
-import { BETA, VERSIO } from "../versio.js?v=138";
+import { T } from "../voice/templates.ca.js?v=139";
+import { BETA, VERSIO } from "../versio.js?v=139";
 
 /** 力 is two cells: the two halves of the bitmap, in the font's private-use glyphs (vendor/fonts/dos-vga.woff2). */
 export const KANJI = "\uE000\uE001";
@@ -596,8 +596,8 @@ export function elementsMenu(grup, { potCanviar = false, estil = "dos" } = {}) {
     ];
   if (grup === 1)
     return [
-      [`(${estil === "dos" ? "*" : " "}) ${T.estil_dos}`, "estilPantalla", 1],
-      [`(${estil === "modern" ? "*" : " "}) ${T.estil_modern}`, "estilPantalla", 0],
+      // one checkbox, as the modern switch: unticking it is the way back to the modern look (David's decision)
+      [`[${estil === "dos" ? "X" : " "}] ${T.estil_dos}`, "estilPantalla", estil === "dos" ? 0 : 1],
     ];
   return [
     [T.premiKanjiNom, "premi", 0],

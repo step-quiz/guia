@@ -107,7 +107,7 @@ module.exports = (async () => {
       const h = vistaHTML({ tipus: "final", text: "Gràcies!", episodi: { n: 1, de: 6, tema: "Potències", simple: true }, repte: r });
       const [card, bombolla, respostes] = ['class="fi-ep', 'class="repte-resp"', '<div class="opcions final">'].map((s) => h.indexOf(s));
       assert.ok(card > 0 && card < bombolla && bombolla < respostes, `repte ${r}: targeta, bombolla, respostes`);
-      assert.ok(h.includes(`<p class="b">${N.esc(T[k])}</p>`) && !h.includes(`<p class="nota">${N.esc(T[k])}`), `repte ${r}: el text és una bombolla`);
+      assert.ok(h.includes(`<p class="b"><span>${N.esc(T[k])}</span></p>`) && !h.includes(`<p class="nota">${N.esc(T[k])}`), `repte ${r}: el text és una bombolla`);
       assert.ok(!h.includes('data-acc="repte"'), `repte ${r}: ja no hi ha el botó`);
     }
     const pot = vistaHTML({ tipus: "final", text: "Gràcies!", repte: "pot" });
@@ -148,7 +148,7 @@ module.exports = (async () => {
     for (const id of ["escenari", "cinema", "magia", "esports", "manga", "videojocs"]) { usades.add("est_" + id); if (id !== "manga") usades.add("sub_" + id); } // manga has no subtitle
     for (const v of ["Serie", "Simple"]) usades.add("compte" + v); // the end of a session (js/vistes.js)
     for (const v of ["Serie", "Simple"]) usades.add("allargada" + v); // a season that grew (js/vistes.js, A6, v98)
-    usades.add("estil_modern"); usades.add("premiMaryamDos"); usades.add("premiKanjiTextDos"); for (const k of ["dosObrint", "dosAjuda", "dosTu", "estilNom", "estil_dos"]) usades.add(k); // js/ui/dos.js, menu.js // T["estil_" + e] (js/ui/menu.js, «Estil»)
+    usades.add("premiMaryamDos"); usades.add("premiKanjiTextDos"); for (const k of ["dosObrint", "dosAjuda", "dosTu", "estilNom", "estil_dos"]) usades.add(k); // js/ui/dos.js, menu.js // T["estil_" + e] (js/ui/menu.js, «Estil»)
     usades.add("copia"); // the code's button (screen.codi)
     for (const v of ["Serie", "Simple"]) for (const s of ["", "Sense"]) usades.add("sessions" + v + s); // the menu (js/ui/menu.js)
     const html = read("index.html");

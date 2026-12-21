@@ -3,12 +3,12 @@
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=138";
-import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=138";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=138";
-import { ESTILS, llegeixEstil } from "./estil.js?v=138";
-import { posaVars } from "../voice/narrator.js?v=138";
-import { DURADES } from "../engine/temporada.js?v=138";
+import { T } from "../voice/templates.ca.js?v=139";
+import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=139";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=139";
+import { ESTILS, llegeixEstil } from "./estil.js?v=139";
+import { posaVars } from "../voice/narrator.js?v=139";
+import { DURADES } from "../engine/temporada.js?v=139";
 
 let vocab = () => null;
 let temporada = () => null;
@@ -92,19 +92,17 @@ function pintaMode() {
     "</span>";
   fila.setAttribute("aria-label", T.modeNom);
 }
-// ---- «Estil»: the modern look or «MS-DOS 1988» (js/ui/estil.js); the action is `estilPantalla` (js/app.js) ----
+// ---- «Estil MS-DOS 1988»: one switch, off = the modern look (David's decision); action `estilPantalla` (js/app.js) ----
 export function pintaEstil() {
   const fila = document.getElementById("estil-pantalla");
   if (!fila) return;
-  const actual = llegeixEstil(LS);
+  const dos = llegeixEstil(LS) === "dos";
+  const nom = `${T.estilNom} ${T.estil_dos}`;
   fila.innerHTML =
-    `<span class="nom-sessions">${T.estilNom}</span><span class="tria-sessions">` +
-    ESTILS.map(
-      (e, i) =>
-        `<button type="button" class="enllac" data-acc="estilPantalla" data-i="${i}" aria-pressed="${e === actual}">${T["estil_" + e]}</button>`
-    ).join("") +
-    "</span>";
-  fila.setAttribute("aria-label", T.estilNom);
+    `<span class="nom-sessions" id="nom-interruptor">${nom}</span>` +
+    `<button type="button" class="interruptor" role="switch" aria-checked="${dos}" aria-labelledby="nom-interruptor" ` +
+    `data-acc="estilPantalla" data-i="${ESTILS.indexOf(dos ? "modern" : "dos")}"><span aria-hidden="true"></span></button>`;
+  fila.removeAttribute("aria-label");
 }
 export function triaMode(i) {
   aplicaMode(MODES[i], document.documentElement, LS);

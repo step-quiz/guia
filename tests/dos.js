@@ -178,13 +178,14 @@ module.exports = (async () => {
     }
   });
 
-  check("barra de menú: tres grups; el desplegable marca l'estil actiu amb (*)", () => {
+  check("barra de menú: tres grups; «Aparença», una casella [X] MS-DOS 1988 que torna al modern", () => {
     const g = D.GRUPS();
     assert.strictEqual(g.length, 3);
     const dos = D.elementsMenu(1, { estil: "dos" }).map((x) => x[0]);
     const mod = D.elementsMenu(1, { estil: "modern" }).map((x) => x[0]);
-    assert.ok(dos[0].startsWith("(*)") && dos[1].startsWith("( )"));
-    assert.ok(mod[0].startsWith("( )") && mod[1].startsWith("(*)"));
+    const acc = D.elementsMenu(1, { estil: "dos" })[0];
+    assert.deepStrictEqual([dos, mod], [["[X] MS-DOS 1988"], ["[ ] MS-DOS 1988"]]);
+    assert.ok(acc[1] === "estilPantalla" && acc[2] === 0, "desmarcar-la és tornar al modern (ESTILS[0])");
     assert.ok(!D.elementsMenu(0, { potCanviar: false }).some((x) => x[1] === "canviaTema"));
     assert.ok(D.elementsMenu(0, { potCanviar: true }).some((x) => x[1] === "canviaTema"));
     assert.ok(D.barraHTML({ cols: 80 }).includes('aria-expanded="false"') && D.barraHTML({ cols: 80, obert: 1 }).includes('aria-expanded="true"'));

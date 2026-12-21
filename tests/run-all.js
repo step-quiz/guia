@@ -167,6 +167,20 @@ for (const { file, label, slow } of TESTS) {
       process.exit(1);
     });
   } else {
-    require("./" + file);
+    // a CommonJS test may export a promise (tests/dos.js): false or a rejection is a failure, not a message only
+    const r = require("./" + file);
+    if (r && typeof r.then === "function")
+      r.then(
+        (ok) => {
+          if (ok === false) {
+            console.error("✗ " + (label || file));
+            process.exitCode = 1;
+          }
+        },
+        (e) => {
+          console.error("✗ " + (label || file) + ": " + (e && e.message));
+          process.exitCode = 1;
+        }
+      );
   }
 }

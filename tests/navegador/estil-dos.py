@@ -93,8 +93,9 @@ with sync_playwright() as p:
     pg.goto(BASE); pg.wait_for_selector("#missatge")
     ok("de sèrie: modern, sense cap clau «guia:estil»", not dos(pg) and estil(pg) is None)
     pg.click("[data-acc=menu]")
-    fila = pg.locator("#estil-pantalla [data-acc=estilPantalla]")
-    ok("el menú modern té la fila «Estil» amb dues opcions, la moderna marcada", fila.count() == 2 and pg.get_attribute("#estil-pantalla [data-i='0']", "aria-pressed") == "true" and pg.get_attribute("#estil-pantalla [data-i='1']", "aria-pressed") == "false")
+    sw = pg.locator("#estil-pantalla [role=switch]")
+    ok("el menú modern té l'interruptor «Estil MS-DOS 1988», apagat", sw.count() == 1 and sw.get_attribute("aria-checked") == "false"
+       and pg.text_content("#nom-interruptor") == "Estil MS-DOS 1988" and sw.get_attribute("data-acc") == "estilPantalla")
     pg.click("[data-acc=menu]")
 
     # the day up to the activity card, in the modern look
@@ -153,7 +154,7 @@ with sync_playwright() as p:
     ok("«Aparença» de la barra DOS torna al modern: sense data-estil i sense la clau", not dos(pg) and estil(pg) is None)
     ok("modern: el model desat no ha canviat i #missatge és visible", model(pg) == abans2 and pg.locator("#missatge").is_visible())
     pg.click("[data-acc=menu]")
-    ok("modern: la fila «Estil» marca la moderna", pg.get_attribute("#estil-pantalla [data-i='0']", "aria-pressed") == "true")
+    ok("modern: l'interruptor torna a estar apagat", pg.get_attribute("#estil-pantalla [role=switch]", "aria-checked") == "false")
     pg.click("[data-acc=menu]")
     ok("cap error a la pàgina (modern ⇄ DOS ⇄ capa)", not errs, "; ".join(errs[:3]))
 

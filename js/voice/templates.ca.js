@@ -61,7 +61,6 @@ export const T = {
   // The optional «MS-DOS 1988» look (docs/estil-dos.md; all to David's sentence review). premiKanjiTextDos is the
   // kanji's sentence without 努 (the DOS font draws 力 only): the modern look keeps premiKanjiText as it was.
   estilNom: "Estil",
-  estil_modern: "Modern",
   estil_dos: "MS-DOS 1988",
   premiMaryamDos: "Maryam Mirzakhani",
   premiKanjiTextDos:

@@ -13,13 +13,25 @@
       "versio": 134,
       "motiu": "recorded at version 120, extended at 122 (120 cases); rewritten at version 134 by S10 (117 cases)"
     },
-    "enunciats.json": { "versio": 119, "motiu": "recorded at version 119, before the L2 split of js/simulacio/enunciats.js" },
-    "pantalles.json": { "versio": 127, "motiu": "recorded at version 127, before the L2 split of js/ui/screen.js" },
-    "pinta.json": {
-      "versio": 137,
-      "motiu": "recorded at version 128, before the L2 split of pinta (js/app.js); rewritten at version 137 by E4 (the DOS footer credits its font): the 142 snapshots of the DOS look"
+    "enunciats.json": {
+      "versio": 119,
+      "motiu": "recorded at version 119, before the L2 split of js/simulacio/enunciats.js"
     },
-    "dos.json": { "versio": 129, "motiu": "recorded at version 129, before the L2 split of js/ui/dos.js" },
-    "primer-dia.json": { "versio": 97, "motiu": "the first day of version 51, last updated at version 97" }
+    "pantalles.json": {
+      "versio": 139,
+      "motiu": "recorded at version 127, before the L2 split of js/ui/screen.js; rewritten at version 139 by U1 (each bubble's words in a <span>, no typing dots): 489 views, none otherwise (checked with the old bubbles)"
+    },
+    "pinta.json": {
+      "versio": 139,
+      "motiu": "recorded at version 128; rewritten at 137 by E4 (the DOS footer's font credit) and at 139 by U1 and U2 (the bubbles' markup, the style switch): none otherwise (checked with the old screen.js, menu.js and dos.js)"
+    },
+    "dos.json": {
+      "versio": 129,
+      "motiu": "recorded at version 129, before the L2 split of js/ui/dos.js"
+    },
+    "primer-dia.json": {
+      "versio": 97,
+      "motiu": "the first day of version 51, last updated at version 97"
+    }
   }
 }

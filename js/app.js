@@ -6,20 +6,20 @@
  * Short names: D the dialog on screen, DS the dialogs by id, R the resources by id, C conversation.js, P pestanyes.js,
  * T the screen's sentences.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=138";
-import * as C from "./engine/conversation.js?v=138";
-import { creaStore } from "./io/store.js?v=138";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=138";
-import { token } from "./io/launch.js?v=138";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=138";
-import * as P from "./pestanyes.js?v=138";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=138";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=138";
-import { vistaHTML } from "./ui/screen.js?v=138";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=138";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=138";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=138";
-import * as dos from "./ui/dosPantalla.js?v=138";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=139";
+import * as C from "./engine/conversation.js?v=139";
+import { creaStore } from "./io/store.js?v=139";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=139";
+import { token } from "./io/launch.js?v=139";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=139";
+import * as P from "./pestanyes.js?v=139";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=139";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=139";
+import { vistaHTML } from "./ui/screen.js?v=139";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=139";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=139";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=139";
+import * as dos from "./ui/dosPantalla.js?v=139";
 import {
   LS,
   VOCABS,
@@ -38,11 +38,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=138";
-import { pintaProgres } from "./ui/progres.js?v=138";
-import { franja } from "./engine/franja.js?v=138";
-import { pintaFranja } from "./ui/franja.js?v=138";
-import { imant, vigila } from "./ui/imant.js?v=138";
+} from "./ui/menu.js?v=139";
+import { pintaProgres } from "./ui/progres.js?v=139";
+import { franja } from "./engine/franja.js?v=139";
+import { pintaFranja } from "./ui/franja.js?v=139";
+import { imant, vigila } from "./ui/imant.js?v=139";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -51,14 +51,14 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=138";
-import { acusament } from "./voice/acusament.js?v=138";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=138";
-import { festa } from "./ui/festa.js?v=138";
-import { gest, marcaAvatar } from "./ui/gest.js?v=138";
-import { T } from "./voice/templates.ca.js?v=138";
-import { omple } from "./voice/narrator.js?v=138";
-import { BETA, VERSIO } from "./versio.js?v=138";
+} from "./ui/coreografia.js?v=139";
+import { acusament } from "./voice/acusament.js?v=139";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=139";
+import { festa } from "./ui/festa.js?v=139";
+import { gest, marcaAvatar } from "./ui/gest.js?v=139";
+import { T } from "./voice/templates.ca.js?v=139";
+import { omple } from "./voice/narrator.js?v=139";
+import { BETA, VERSIO } from "./versio.js?v=139";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -898,8 +898,7 @@ ACCIONS.estilPantalla = (i) => {
   pintaEstil();
   if (vista) pinta(vista, { focus: false });
   progres();
-  const f =
-    nou === "dos" ? dos.focusEstil : () => document.querySelector("#estil-pantalla [aria-pressed=true]")?.focus();
+  const f = nou === "dos" ? dos.focusEstil : () => document.querySelector("#estil-pantalla [role=switch]")?.focus();
   f();
 };
 

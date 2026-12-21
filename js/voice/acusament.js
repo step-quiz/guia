@@ -4,8 +4,8 @@
  * by day. The thresholds: 80 % or more, 50 % or more, less.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "./templates.ca.js?v=138";
-import { posaVars } from "./narrator.js?v=138";
+import { T } from "./templates.ca.js?v=139";
+import { posaVars } from "./narrator.js?v=139";
 
 /** 1 or 2, alternating by day ("YYYY-MM-DD"). */
 export const variant = (day) =>

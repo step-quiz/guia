@@ -57,6 +57,6 @@ David answered the 12 points «keep»: short DOS footer (M1), the 16×16 力 gly
 new texts unchanged (M4: `estilNom`, `estil_modern`, `estil_dos`, `premiMaryamDos`, `premiKanjiTextDos`, `dosObrint`,
 `dosAjuda`, `dosTu`) and the black backdrop of the dialogs (M5). No code change.
 
-## Pending (David, 2026-12-21)
-The «Estil» row becomes one Apple-style switch, «Estil MS-DOS 1988» (off = modern, the default; on = MS-DOS 1988; the
+## The switch (version 139)
+The «Estil» row became one Apple-style switch, «Estil MS-DOS 1988» (off = modern, the default; on = MS-DOS 1988; the
 track in the student's colour, not green): point U2 of the review «Auditoria v101–v136», `PLAN.md` §7.
