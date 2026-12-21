@@ -3,6 +3,16 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Sense versió (2026-12-21) — S5: the flash when an activity opens (fixed in `operacions`, docs only here)
+
+- Measured in Chromium (CPU ×4, 40 ms latency, the activity in an iframe): the 10 operacions pages Maryam opens flash the menu
+  or an empty shell for 280–665 ms before the real screen. Fixed in the `operacions` repository (`OPERACIONS-S5-flaix.zip`):
+  `js/arrenca-guia.js` hides the page while it starts when the address has `guia=`, `repte=` or `prova=`; `js/arrencada.js`
+  shows it right after the page chose its screen; a 4 s safety timer. David's decision D2: global, all ten pages. After the fix,
+  11 of 11 addresses show one single state, the final one.
+- Recorded in `OBSERVACIONS.md` (S5 result, with the deviations and what is pending) and `PLAN.md` (§0, §4, P13). The guia
+  version does not change (131). Pending from S5: the `repas` pages (`preguntes.html`, `full.html`; other repository).
+
 ## Version 131 (2026-12-20) — L3+L5: `arrenca()` split into seven functions, and the glossary of the one-letter names
 
 Tasks L3 and L5 of `OPTIMIZATION.md`. `arrenca()` of `js/app.js` (~150 lines doing eight jobs) is now an index of seven

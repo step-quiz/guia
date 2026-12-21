@@ -12,11 +12,11 @@ the *how* and the per-step status:
 | (backlog) | `TODO.md` §D, `HANDOUT.md` §1 | recu / cb / calc, review blocks, pilot |
 
 Read order for a cold start: `HANDOUT.md` → `CLAUDE.md` → **this file** → the tracker of the step you are on.
-The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P12 (2026-12-20)** (`arrenca` split and the glossary in version 131: L3+L5 done).
+The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P13 (2026-12-21)** (S5 done in `operacions`, no guia version change).
 
 ## 0. Immediate work — cold-start handoff (2026-12-20; update or delete each item as it is done)
 
-**State:** `main` = page version 131 after this ZIP (L3+L5: `arrenca` of `js/app.js` split, glossary; on top of 130, L2 closed: `dibuixa` of `js/ui/dos.js`, on top of 129 `pinta`, 128 `vistaHTML` of `js/ui/screen.js`, on top of 127 `fesla`, 126 `diu`, 125 `retorn`, 124 `efectesDe`, 123 `falla`, 122 the rest of `informe.js`, 121 `informe`, 120 the `enunciats.js` arrow and 119 `vista`). Nothing is half-built: no branch, no pending code.
+**State:** `main` = page version 131 after this ZIP (L3+L5: `arrenca` of `js/app.js` split, glossary; on top of 130, L2 closed: `dibuixa` of `js/ui/dos.js`, on top of 129 `pinta`, 128 `vistaHTML` of `js/ui/screen.js`, on top of 127 `fesla`, 126 `diu`, 125 `retorn`, 124 `efectesDe`, 123 `falla`, 122 the rest of `informe.js`, 121 `informe`, 120 the `enunciats.js` arrow and 119 `vista`). S5 is shipped in the `operacions` repository (2026-12-21, `OPERACIONS-S5-flaix.zip`: guia stays at 131). Nothing is half-built: no branch, no pending code.
 
 **Setup (do it first, ~2 min).** `git clone https://github.com/step-quiz/guia` (the github.com *page* fetched by a web tool may be
 a stale cache; read files from `raw.githubusercontent.com/step-quiz/guia/main/<file>`). `git fetch` and compare `js/versio.js`
@@ -26,7 +26,7 @@ foreground), `npx --yes eslint@9 . --quiet`. Browser scenarios: `python3 tests/n
 stop at `[data-acc=anat]` (known, David runs them). Sandbox traps: a command over 300 s is killed with no output; background
 processes die when the command returns; **never `pkill -f servidor.py`** (it matches and kills your own shell).
 
-**Order (David's decision):** 1) ~~P0.5~~ (done) · 2) ~~P1~~ (S3 v114, S4 v115, done) · then P2…P6 of §3 (A2-3, A2-4, F1 done in v116–v118; L2 in progress, `vista` done in v119, the `enunciats.js` arrow in v120, `informe` in v121, the rest of `informe.js` in v122, `falla` in v123, `efectesDe` in v124, `retorn` in v125, `diu` in v126, `fesla` in v127, `vistaHTML` in v128, `pinta` in v129, `dibuixa` in v130: L2 done; L3+L5 in v131; next: P3, S5 first, which needs David's decision D2 and the operacions repo). One ZIP per step, shown to David first.
+**Order (David's decision):** 1) ~~P0.5~~ (done) · 2) ~~P1~~ (S3 v114, S4 v115, done) · then P2…P6 of §3 (A2-3, A2-4, F1 done in v116–v118; L2 in progress, `vista` done in v119, the `enunciats.js` arrow in v120, `informe` in v121, the rest of `informe.js` in v122, `falla` in v123, `efectesDe` in v124, `retorn` in v125, `diu` in v126, `fesla` in v127, `vistaHTML` in v128, `pinta` in v129, `dibuixa` in v130: L2 done; L3+L5 in v131; S5 in `operacions` on 2026-12-21 (D2 = global, all ten pages); next: P3 continues with S6+S7, which need D3). One ZIP per step, shown to David first.
 
 ### I1 — P0.5: DONE (2026-12-20) — David answered all 12 points «keep as it is»; no code change (`MS-DOS.md` §2.6). Text below kept as history.
 Create ONE review artifact (user preferences: ≥ 5 points → artifact with ids, decision buttons, comment field, autosave,
@@ -133,7 +133,7 @@ Exit: every §1b row except L4, D2, D1 is `DONE`; `npm run lint` has **0 `comple
 
 | ID | Step | Decision first | Depends |
 | -- | ---- | -------------- | ------- |
-| S5 | flash when an activity opens (measure with CPU throttling ×4 first, then the head-snippet fix, audit every `returns: true` page) | **D2** global vs behind `?guia=` | — |
+| S5 | flash when an activity opens (measure with CPU throttling ×4 first, then the head-snippet fix, audit every `returns: true` page) — **done 2026-12-21** in `operacions` (the `repas` pages are not audited) | **D2** answered: global | — |
 | S6+S7 | no repeated green result (S6) + stretchy parentheses (S7), **same ZIP** | D2 (S6, S7), **D3** CSS/SVG brackets vs KaTeX *with a render of both* | S5 *soft* (same repo, same D2) |
 | S8 | first error → hint without the result; last error → full explanation | **D4** permanent rule for every operacions activity?; **review artifact** with every message code, its current text and the proposed hint (≥ 5 points) | D2 |
 | S9 | board example = first exercise of the set (level 5 first, then audit levels 1–7) | **D5** (a) deterministic first example + set order (recommended) · (b) · (c); sentence review of any new board sentence | — |
@@ -186,7 +186,8 @@ Then the plan's definition of done (`OPTIMIZATION.md` §9) and **G1-a** (wire `g
 | F1 | done | 118 | formatting only; Prettier clean over `js/`, `scripts/`, `tools/` |
 | L2 | done | 130 | 15 of 15: `dibuixa` (v130, pinned first by `tests/dos-fixat.mjs`) was the last |
 | L3+L5 | done | 131 | `arrenca` → 7 functions in the original order (the plan named 4), glossary in `js/app.js` and `ARCHITECTURE.md` §2.1; start trace identical to v130 |
-| S5 … S9 | pending | | P3 |
+| S5 | done (2026-12-21) | 131 (guia unchanged) | `operacions` only: `js/arrenca-guia.js`, `js/arrencada.js`, 10 pages; D2 = global; `repas` pages pending |
+| S6 … S9 | pending | | P3 |
 | S10 | pending | | P4 |
 | S11 | pending | | P5 |
 | L4, D2, D1 | pending | | P6 |

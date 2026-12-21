@@ -15,7 +15,8 @@ Source: David's `observacions.txt` (5 changes; change 5 has 10 numbered screensh
 | S2 — the «reptes» acknowledgement as a Maryam bubble | **done** (2026-12-20) | 110 |
 | S3 — «Copia el codi» on every end screen | **done** (2026-12-20) | 114 |
 | S4 — end-screen layout in the viewport | **done** (2026-12-20) | 115 |
-| S5 … S11 | pending | — |
+| S5 — the flash when an activity opens | **done in `operacions`** (2026-12-21; the 8 pages of the audit that live in `repas` are pending) | 131 (no guia change) |
+| S6 … S11 | pending | — |
 
 Notes from S1: the repo was at version 108 when S1 started (106–108 only split `temporada.js`, no behaviour change; the
 diagnoses below still hold). Line numbers quoted below are those of version 105: re-check them with `grep` before editing.
@@ -265,6 +266,29 @@ tighten spacing of `.opcions.final`/`.fi-ep` margins. Do not shrink touch target
 **Decision D2 (ask):** apply globally (recommended: pure rendering bug, no visible change without those parameters) or
 gated behind `?guia=` only.
 **Acceptance:** with 4× CPU throttling, in no sampled frame is a screen other than the final one visible.
+
+**Result (S5, 2026-12-21; shipped as `OPERACIONS-S5-flaix.zip`, repository `operacions`; no guia version change):**
+- **Measured before** (Chromium, the activity in an iframe, CPU ×4, 40 ms latency, one sample per painted frame; the pages
+  were opened with `guia=`): all 10 operacions pages (11 addresses) flash. `potencies` and `sistemes-equacions` show the menu
+  «Selecciona un repte» for 280–665 ms (72–88 ms without throttling); the other eight (`percentatges`, `equacions`,
+  `fraccions`, `triangle-rectangle`, `llenguatge-algebraic`, `enters`, `expressions-algebraiques`, `mcd-mcm`) show an empty shell
+  (title and an empty card) for 307–646 ms (62–141 ms without throttling). Screencasts of `potencies` and `percentatges`
+  confirm it. The `amb-maryam` elements («Codi», «Mira com es resol») did not show in any sampled frame.
+- **Decision D2 (David, 2026-12-21): global** (not only behind `?guia=`), and **all ten pages**, not only the two with a menu.
+- **The fix:** `js/arrenca-guia.js`, a classic synchronous script in the `<head>` of each of the 10 pages, before the style
+  sheets: with `guia=`, `repte=` or `prova=` in the address it puts the class `arrenca-guia` on `<html>`;
+  `css/shared.css` hides the body under it (page background colour already set); `js/arrencada.js` (imported by `js/game-core.js`)
+  removes it with `setTimeout(0)`, i.e. right after the page module chose its screen. A 4 s safety timer in the script shows the
+  page anyway if that module never loads. Without those parameters nothing changes.
+- **Deviations from the plan text:** (1) an **external** script, not an inline one: `tests/check-repo.js` forbids inline JS other
+  than `window.APP_CONFIG` and classic `js/…` scripts, so `js/arrenca-guia.js` is the single documented exception
+  (`CLASSICS_PERMESOS`, `CONTRIBUTING.md`); (2) the skeleton of item 3 is not needed: the page background is set while hidden.
+- **Measured after:** 11 of 11 addresses with exactly one visible state, the final one, at CPU ×4; `tests/arrencada-guia.test.js`
+  (static, in `run-all.js`) and `tests/navegador/flaix-guia.js` (38 checks: the 11 addresses, the control without parameters, the
+  safety timer). `check-repo`, `esm`, `modules`, `guia`, `contracte-guia`, `intents-guia` and the Maryam browser walks pass.
+- **Not done / for later:** the `repas` pages that Maryam opens (`preguntes.html`, `full.html`; other repository) were not
+  audited; D2 already says global, so the same two files and one `<script>` line apply. In the first painted frames the iframe is
+  still white (`.capa-marc`, `css/guia.css`) before the page's grey background: it is not a screen, it was left alone.
 
 ### S6 — Do not repeat the green result after a correct answer (change 5 *4*) · operacions
 
