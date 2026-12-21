@@ -2,12 +2,12 @@
   "nota": "Which page version each fixture of tests/fixtures/ holds, and why it was last rewritten. The pinning tests print it. A ZIP that rewrites a fixture on purpose (an approved change of behaviour) updates its entry here, and its CHANGELOG entry says how many cases changed.",
   "fixtures": {
     "golden.json": {
-      "versio": 141,
-      "motiu": "recorded at version 101; rewritten at version 134 by S10 (the test → set repetition rule): 6064 sessions, 1 more than at 101; at 141 by David's sentence review (`repasAraMal` «Això caldrà reforçar-ho una mica.»): 9 of 6064 sessions, same paths (checked with the old texts)."
+      "versio": 142,
+      "motiu": "recorded at version 101; rewritten at version 134 by S10 (the test → set repetition rule): 6064 sessions, 1 more than at 101; at 141 by David's sentence review (`repasAraMal` «Això caldrà reforçar-ho una mica.»): 9 of 6064 sessions, same paths (checked with the old texts); at 142 by R1 (`repasMal`, `mMal`): 302 of 6064 sessions, same paths (checked with the old texts)."
     },
     "aran.json": {
-      "versio": 141,
-      "motiu": "recorded at version 126; rewritten at version 134 by S10; at 141 by David's sentence review (`repasAraMal` «Això caldrà reforçar-ho una mica.»): 2 walks (equacions/Aran-3/44, potencies/Aran-3/11), none otherwise (checked with the old texts)."
+      "versio": 142,
+      "motiu": "recorded at version 126; rewritten at version 134 by S10; at 141 by David's sentence review (`repasAraMal` «Això caldrà reforçar-ho una mica.»): 2 walks (equacions/Aran-3/44, potencies/Aran-3/11), none otherwise (checked with the old texts); at 142 by R1 («Això caldrà reforçar-ho una mica.» in `repasMal` and `mMal`): 31 walks, none otherwise (checked with the old texts)."
     },
     "informe.json": {
       "versio": 134,
@@ -23,7 +23,7 @@
     },
     "pinta.json": {
       "versio": 141,
-      "motiu": "recorded at version 128; rewritten at 137 by E4 (the DOS footer's font credit) and at 139 by U1 and U2 (the bubbles' markup, the style switch): none otherwise (checked with the old screen.js, menu.js and dos.js); at 141 by David's sentence review (the progress mark's title «A partir d'aquí, la sessió ja compta»): 24 snapshots, none otherwise (full snapshots diffed against the old code)."
+      "motiu": "recorded at version 128; rewritten at 137 by E4 (the DOS footer's font credit) and at 139 by U1 and U2 (the bubbles' markup, the style switch): none otherwise (checked with the old screen.js, menu.js and dos.js); at 141 by David's sentence review (the progress mark's title «A partir d'aquí, la sessió ja compta»): 24 snapshots, none otherwise (full snapshots diffed against the old code); rewritten again at 141 when the snapshot stopped holding the answers' measured widths (js/ui/imant.js, px from the system font: GitHub's runner differs), no change to the page."
     },
     "dos.json": {
       "versio": 141,

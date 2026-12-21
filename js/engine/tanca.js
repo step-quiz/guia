@@ -2,9 +2,9 @@
  * js/engine/tanca.js — registering and closing a session, the chapters, the season's stop and its end (ARCHITECTURE.md
  * §4.1, David's decision). Imports only model.js, dies.js and base.js; temporada.js re-exports its names. Pure.
  */
-import { copia } from "./model.js?v=141";
-import { entre as dies } from "./dies.js?v=141";
-import { feta, nivellConegut, nivellPartida } from "./base.js?v=141";
+import { copia } from "./model.js?v=142";
+import { entre as dies } from "./dies.js?v=142";
+import { feta, nivellConegut, nivellPartida } from "./base.js?v=142";
 
 export const MINUTS_CAPITOL = 15; // David's decision: at least 15 minutes
 

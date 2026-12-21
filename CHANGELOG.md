@@ -7,6 +7,28 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 142 (2026-12-21) — the nightly run green on GitHub; the end screen fits; R1, C1; David's audit decisions
+
+- **Nightly (first GitHub run failed):** `pinta-fixat` hashed the answers' measured widths (`js/ui/imant.js`, px from
+  the system font, which differs on GitHub's runner): the snapshot drops them (`pinta.json` rewritten, 20 snapshots,
+  no page change). `escenaris.py`: GitHub's headless Chromium opens no tab on Ctrl+click; `pestanya_nova` opens one by
+  hand then, and checks Maryam opened no layer (the fallback path exercised on purpose: 131 checks).
+- **The end screen fits** (David: a scrollbar at 1920×1080, 150 %): with the cinema, màgia, esports and manga looks the
+  card's title took two lines and the page overflowed by 9–26 px at 1280×665 / 1366×657. The card takes more of its row
+  (title on one line) and, on computer windows up to 720 px high, the spacing is tighter. `final-viewport.py`: the six
+  looks, two bubbles, 1366×768, 1280×720, 1280×665, 1366×657, 1280×600, 390×844, and no page scroll from 760 px wide
+  (28 end screens failed with the old CSS); 360×740 dropped (phones are not a target).
+- **R1:** «Això caldrà reforçar-ho una mica.» also opens `repasMal` and `mMal`. Golden 302 of 6064 sessions (same
+  paths) and `aran.json` 31 walks rewritten, each checked with the old texts.
+- **C1:** `tests/capitols.mjs` says the walk was skipped under `CAPITOLS_RAPID` instead of «0 camins … sense bucles».
+- **David's audit decisions** (artifact «Auditoria v140: què en penso», slug `d0893ba2-8cb8-4262-80dd-974b7aa536bc`):
+  yes, before the beta: P1 (+E1, C2), P3, A1–A3, C3 (renames only), C4, C5, D1, D2, I4 (sentence review), R1, C1. After
+  the pilot: P2, I2 (mock-up after the beta), I3. No: I1. D3: the teacher's per-student code is wanted (docs fixed,
+  `docs/FASE2-GENER.md` §3); design questions first. E2 (one file per topic) goes before any new topic, and David plans
+  new topics before the pilot. PLAN §7.
+- **operacions** (`OPERACIONS-resum-maryam.zip`): a finished activity reopened from Maryam showed the «Resum» with the
+  trophy; now the closing strip («Ja està, gràcies!» + «Torna a la Maryam»).
+
 ## Version 141 (2026-12-21) — David's sentence review (step 6) and checks (step 5): texts, the strip, the switch
 
 - **Texts** (artifact «Guia: textos per revisar abans de la beta», slug `be8d50e0-3a32-4002-98f0-7ffd550c0da0`; db

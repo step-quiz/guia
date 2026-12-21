@@ -115,6 +115,8 @@ SNAP = r"""(estable) => {
   const GEST = /<span class="gest"[^>]*><i><\/i><\/span>/g;
   // the effort strip (#franja, js/ui/franja.js, version 135) is appended to <body> by `progres`, not by `pinta`
   const FRANJA = /<div id="franja"[^>]*>[\s\S]*?<\/div><\/div>/g;
+  // the answers' widths (js/ui/imant.js) are measured in px: they follow the machine's system font, not `pinta`
+  const AMPLE = /(class="opcio[^"]*"[^>]*?) style="width: [\d.]+px;"/g;
   const arrel = document.getElementById('torn');
   const attrs = {};
   for (const a of arrel.attributes) attrs[a.name] = a.value;
@@ -129,8 +131,8 @@ SNAP = r"""(estable) => {
   const vigia = document.getElementById('vigia');
   const r = {
     attrs, ctrl,
-    arrel: arrel.innerHTML.replace(GEST, ''),
-    body: document.body.innerHTML.replace(/ discreta"/g, '"').replace(/Versió \d+/g, 'Versió N').replace(/\?v=\d+/g, '?v=N').replace(/<script[\s\S]*?<\/script>/g, '').replace(GEST, '').replace(FRANJA, ''),
+    arrel: arrel.innerHTML.replace(GEST, '').replace(AMPLE, '$1'),
+    body: document.body.innerHTML.replace(AMPLE, '$1').replace(/ discreta"/g, '"').replace(/Versió \d+/g, 'Versió N').replace(/\?v=\d+/g, '?v=N').replace(/<script[\s\S]*?<\/script>/g, '').replace(GEST, '').replace(FRANJA, ''),
     arrelEnfocat: ae ? (ae.id || ae.tagName) : null,
     llest: document.documentElement.getAttribute('data-llest'),
     vigiaAmagat: vigia ? vigia.hidden : null,

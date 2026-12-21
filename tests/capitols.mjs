@@ -494,7 +494,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   // ≤ 1 of 3: a gap; the level of the day again from the next session (not today: the review is the day's last thing)
   v = [];
   m = unDia(base(), 15, respon(1), {}, dia("2027-02-04"), v);
-  assert.equal(v.find((it) => it.node === "repasMal").text, "Això s'ha refredat una mica. La propera sessió hi tornarem.");
+  assert.equal(v.find((it) => it.node === "repasMal").text, "Això caldrà reforçar-ho una mica. La propera sessió hi tornarem.");
   assert.deepEqual([un(m).st, T.nivellActual(m, eq), estat(m)], ["gap", 1, "nou"], "1 de 3: el nivell 1 torna; el capítol compta");
   v = [];
   unDia(m, 15, respon(3), {}, dia("2027-02-05"), v);
@@ -804,4 +804,4 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.ok(!v2.some((it) => it.node === "tancament") && v2.at(-1).node === "fi", "dos dies després: sense «Com creus que t'ha anat?»");
   casos++;
 }
-console.log(`Capítols correctes: ${camins} camins del diàleg dels capítols (${casos} casos: 15/30/45 minuts, cada nivell inicial, capítol normal i darrer, nivell encallat, desviació en curs i repàs pendent; les quatre correccions de la versió 47, la línia de pedagogia de la 48 i el tracte, els reptes i la tria de la 49; els textos sense tema de la 51; el llenguatge algebraic i els problemes de la 52), sense bucles; «complet» només amb tot dominat; «@activitat» reobre la mateixa activitat.`);
+console.log(`Capítols correctes: ${process.env.CAPITOLS_RAPID ? "recorregut dels camins omès (CAPITOLS_RAPID): el fa la comprovació nocturna" : `${camins} camins del diàleg dels capítols`} (${casos} casos: 15/30/45 minuts, cada nivell inicial, capítol normal i darrer, nivell encallat, desviació en curs i repàs pendent; les quatre correccions de la versió 47, la línia de pedagogia de la 48 i el tracte, els reptes i la tria de la 49; els textos sense tema de la 51; el llenguatge algebraic i els problemes de la 52)${process.env.CAPITOLS_RAPID ? "" : ", sense bucles"}; «complet» només amb tot dominat; «@activitat» reobre la mateixa activitat.`);

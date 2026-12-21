@@ -3,7 +3,7 @@ count at the end, also when a scenario stops on an exception (exit code 1 if a c
 import os
 os.makedirs(os.environ.get("CAPTURES", "/tmp/guia-captures/"), exist_ok=True)
 import atexit, base64, json, re, sys
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as TempsEsgotat
 from comu import *  # noqa: F401,F403 — peu, nova, tria, opcio, obre, fes_prova, retorn_web, BASE, LNA…
 from comu import BASE, LNA, SHOTS, INICI, INICI4, TEMES  # (named, for the reader)
 
@@ -18,6 +18,19 @@ def ok(name, cond, extra=""):
 # A scenario that stops on an exception still leaves the count (the checks before it were printed as they ran).
 interromput = []
 _hook = sys.excepthook
+
+def pestanya_nova(ctx, pg, sel):
+    """Ctrl+click on the activity link: Maryam marks the activity and lets the browser open it in a new tab. Some
+    headless builds (GitHub's runner) open no tab for a modified click; then the tab is opened by hand, which is what
+    the scenarios need (the return arrives in another tab), and the layer must not have opened."""
+    try:
+        with ctx.expect_page(timeout=8000) as np_:
+            pg.click(sel, modifiers=["Control"])
+        return np_.value
+    except TempsEsgotat:
+        ok("Ctrl+clic: la Maryam no obre la capa (el navegador no ha obert cap pestanya: l'obro a mà)", pg.locator(".capa").count() == 0)
+        return ctx.new_page()
+
 def _excepcio(tipus, valor, tb):
     interromput.append(f"{tipus.__name__}: {str(valor).splitlines()[0] if str(valor) else ''}")
     _hook(tipus, valor, tb)
@@ -39,7 +52,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 141")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 142")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -315,9 +328,7 @@ with sync_playwright() as p:
     href = pg.locator("a[data-acc=obre]").get_attribute("href")
     ok("retorn: l'activitat porta guia=", "equacions.html" in href and "&guia=" in href, href)
     tk = href.split("guia=")[1][:8]
-    with ctx.expect_page() as np_:  # Ctrl: the student asks for a new tab (two tabs, the old one steps aside)
-        pg.click("a[data-acc=obre]", modifiers=["Control"])
-    act = np_.value
+    act = pestanya_nova(ctx, pg, "a[data-acc=obre]")  # the student asks for a new tab (two tabs, the old one steps aside)
     act.on("pageerror", lambda e: errs.append("activitat: " + str(e)))
     pg.wait_for_timeout(150)
     def retorn(dades):
@@ -462,9 +473,7 @@ with sync_playwright() as p:
         pg.wait_for_selector("a[data-acc=obre]")
         tk = pg.get_attribute("a[data-acc=obre]", "href").split("guia=")[1][:8]
         if cas != "sense «Som-hi»":
-            with ctx.expect_page() as np_:
-                pg.click("a[data-acc=obre]", modifiers=["Control"])
-            np_.value.close(); pg.wait_for_timeout(200)
+            pestanya_nova(ctx, pg, "a[data-acc=obre]").close(); pg.wait_for_timeout(200)
             pg.click("[data-acc=enrere]"); pg.wait_for_selector("a[data-acc=obre]"); pg.wait_for_timeout(200)
             ok(f"retorn {cas}: «← Enrere» torna a l'enllaç", desat(pg).get("pending") is None)
         act = ctx.new_page(); act.on("pageerror", lambda e: errs.append("activitat: " + str(e)))

@@ -139,7 +139,7 @@
     "mMal": {
       "type": "say",
       "valora": true,
-      "text": "Això s'ha refredat una mica. La propera sessió hi tornarem amb calma.",
+      "text": "Això caldrà reforçar-ho una mica. La propera sessió hi tornarem amb calma.",
       "options": [
         {
           "text": "D'acord",

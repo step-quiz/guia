@@ -102,7 +102,9 @@ lloc de multiplicar — 7 alumnes. Exemple: 3(x + 2) → 5»). **F2 direction ap
 is not Maryam's voice but a help inside operacions at the failing step, buttons only («Una pista», «Un pas semblant
 resolt», «Ja ho tinc»), no free chat, enabled by the teacher; nothing is built now. **Discarded — do not propose
 again:** C4 (the class's current topic driving the content: guia is timeless, for students who want to reinforce
-what they have not mastered), B5 (find-the-error items: too demanding for these students), D5 (a teacher's code sent to Maryam).
+what they have not mastered), B5 (find-the-error items: too demanding for these students). D5 (a teacher's code sent to Maryam) is superseded: David
+(2026-12-21) wants it, as D1 of `docs/REVISIO-PROPOSTES.md` (approved): one code per student that configures Maryam
+for that student; design note and David's questions first.
 
 ## 4. Phase 2 — late January, with the pilot's data
 

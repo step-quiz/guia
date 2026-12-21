@@ -1025,7 +1025,7 @@
     "repasMal": {
       "type": "say",
       "valora": true,
-      "text": "Això s'ha refredat una mica. La propera sessió hi tornarem.",
+      "text": "Això caldrà reforçar-ho una mica. La propera sessió hi tornarem.",
       "options": [
         {
           "text": "D'acord",
