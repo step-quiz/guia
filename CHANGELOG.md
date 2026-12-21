@@ -3,6 +3,10 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Sense versió (2026-12-21) — D2: the layer diagram
+
+- `ARCHITECTURE.md` §2 redrawn from the real folders, with the allowed imports between layers. Docs only.
+
 ## Version 136 (2026-12-21) — L4: comments without their chronicle
 
 - `js/`: comments keep the rule, the reason and «David's decision»; dates, version numbers, audit and review ids are

@@ -61,74 +61,63 @@ primary-level roots (e.g. dividing by 1000, km↔cm) because deep gaps are real 
 ## 2. Layers
 
 ```
-content/   (JSON, hand-authored, reviewed by David)      ← what exists
-  temes.json         the topics: ladders of levels, words, level tests, rules (§4.1); its `note` is the schema
-  skills.json        skill graph (nodes + prerequisite edges)
-  resources.json     catalog of activities in sibling sites, per skill [R2]
-  errors.json        error-code catalog (shared vocabulary) [A3]
-  dialogs/*.json     conversation graph: the tutor's own content [D1]: primer-dia (chapter 0), capitol, manteniment
-  calendari.json     the school years (§4); recu.json: the curriculum map's skills (scripts/recu.mjs)
+content/        hand-authored JSON, reviewed by David: what exists
+  temes.json (the topics; its `note` is the schema), skills.json, resources.json, errors.json,
+  dialogs/{primer-dia,capitol,manteniment}.json, calendari.json, recu.json
 
-js/engine/ (pure ES modules, no DOM)                      ← what to do
-  model.js           learner model + effects of the dialogs on it (aplica), calibration   [done]
-  mastery.js         skill state from evidence [S3]                                       [done]
-  conversation.js    walks a dialog over the model; emits intents (§6)                    [done]
-  temps.js           active time of a record { visible, pauses } with a scale (§7.3)      [done]
-  temporada.js       the barrel: re-exports the public names of the season modules below, so importers do not change [done]
-  passos.js          the chapter's plan by level: a table of steps (PASSOS), planifica, the day's minutes (on every module below; §4.1, §5) [done]
-  base.js            the season's levels, its start and what has been done: the leaf (§4.1) [done]
-  tanca.js           chapters, registering and closing a session, the stop, the season's end (on base.js; §4.1) [done]
-  desviacions.js     the stalled level, the detours to a prerequisite, the student stuck (on base.js; §4.1) [done]
-  repas.js           the spaced review of the mastered levels and its multiple-choice questions (on base.js, dies.js; §4.1, §5.2) [done]
-  reptes.js          the warm-up, the challenge, the day's choices and the level's question (on base.js, repas.js; §4.1) [done]
-  dies.js            every day computation («YYYY-MM-DD»: numero, desplaca, entre, cursEscolarDe) [done]
-  temps.js           also minutsSessio: the only count of a session's active minutes        [done]
-  review.js          spaced repetition scheduler [S2]                                     (later)
-  epochs.js          decides when to open a "new conversation" (re-check goals) [D1]      (later)
-  (js/package.json marks js/ as ES modules for node; the browser ignores it)
+js/engine/      what to do: pure ES modules (no DOM, storage, clock or chance)
+  model.js         learner model and the dialogs' effects on it
+  mastery.js       skill state from evidence
+  conversation.js  walks a dialog over the model; emits intents (§6)
+  temporada.js     barrel of the season modules: base.js (levels, start, what was done), passos.js (the chapter's
+                   plan), tanca.js (chapters, sessions, stop, end), desviacions.js (stalls, detours), repas.js
+                   (spaced review), reptes.js (warm-up, challenge, the day's choices)  (§4.1, §5)
+  dies.js          every day computation
+  temps.js         active minutes, the only count (§7.3)
+  exits.js         «La meva evolució»
+  franja.js        the effort strip's fraction
 
-js/main.js           the page's entry point: imports js/app.js and calls arrenca()
-js/app.js            the wiring: the tab's state (one block at its top), actions, start-up (arrenca), and the side
-                     effects of a view (vistaDe: save, the token of the activity on screen, its offer noted)
-js/vistes.js         what the screen shows for a model: prepara, vista, vistaExits, ANAT, simula — pure, every
-                     input in `e` (no DOM, storage, clock or chance), tested with node (tests/vistes.mjs)
-js/pestanyes.js      which tab is Maryam: reclama (localStorage "guia:pestanya"), altra (the storage event),
-                     retornDeMissatge (a result posted by a sibling, by ORIGENS) — pure, tested with node
-js/webs.js           the sibling sites (app, origin, GitHub copy, whether it returns) and Maryam's own addresses: the
-                     only list, read by launch.js (copies), pestanyes.js (ORIGENS), retorn.js (APPS) and the tests
-js/ui/               screen.js (views → HTML), menu.js (the ☰ menu), progres.js (progress bar),
-                     imant.js (answers' widths), coreografia.js (timings), colors.js, estetiques.js, festa.js
+js/voice/       how it is said
+  narrator.js (marks → safe HTML), templates.ca.js (every screen sentence outside the dialogs),
+  acusament.js (the words on coming back from an activity)
 
-js/io/                                                     ← side effects, thin
-  store.js           localStorage, versioned key, try/catch, quota handling; closed seasons in short (§4) [done]
-  codiric.js         the rich code, version 2: everything, copy-paste only (§8.2)           [done]
-  (engine) exits.js  «La meva evolució»: Força (weeks), Victòria, Superació, Esforç, Objectiu (pure)  [done]
-  (ui) estetiques.js the six looks of the achievements, chosen next to «Color»; css/exits.css [done]
-  analisi/informe.js the teacher's analyser, pure: finds TM2 codes in pasted text, facts, CSV  [done]
-  analisi/pagina.js  analitzador.html: class table (sortable, CSV), class errors, one report per student [done]
-  launch.js          activity address + token (guia=) from resources.json                 [done]
-  retorn.js          reads, checks and translates what a sibling sends back (§7) (pure)    [done]
-  rellotge.js        a page's clock: visible time and pauses (§7.3) (pure)                [done]
+js/io/          side effects, thin
+  store.js (localStorage), codiric.js (the continuation code, §8.2), launch.js (activity address + token),
+  retorn.js (what a sibling sends back, §7), rellotge.js (visible time and pauses), marc.js (activity in the layer)
 
-js/voice/                                                  ← how it is said
-  narrator.js        phase 1: renders the marks of a text as safe HTML (html, pla, omple) [done]
-  templates.ca.js    every sentence of the screen that is not in a dialog                 [done]
-  (phase 2) llm.js   intent → text; falls back to the dialog's text on any error
+js/ui/          the screen
+  screen.js (view → HTML), menu.js, progres.js, imant.js, coreografia.js, colors.js, estetiques.js, estil.js,
+  dos.js + dosPantalla.js (the MS-DOS look), postit.js, gest.js, festa.js, franja.js
 
-js/ui/                                                     ← one thing at a time
-  screen.js          one view → HTML: Maryam's message + 1 to 5 choices, an activity card, the code [done]
-  colors.js          the student's accent colour: 16 colours, localStorage "guia:color" (TODO B) [done]
-  map.js             the skill map that lights up [S5]                                    (later)
+js/analisi/     the teacher's analyser: informe.js (pure), pagina.js (analitzador.html)
+js/simulacio/   the simulation of the five Aran (§13): aran.js, alumne.js, persones.js, enunciats.js, pagina.js
+vendor/operacions/  verbatim copies of step-quiz.net's generators (simulation only)
 
-js/app.js            wires the layers, keeps the model, saves after every step (§12)      [done]
-js/versio.js         VERSIO (§1)                                                          [done]
-
-simulador.html, js/simulacio/ (the teacher's simulation of the five Aran, §13), vendor/operacions/ (step-quiz.net's
-generators, verbatim copies)                                                              [done]
+js/main.js      entry point: calls arrenca()
+js/app.js       the wiring: the tab's state, actions, start-up, the side effects of a view
+js/vistes.js    what the screen shows for a model (pure, tests/vistes.mjs)
+js/pestanyes.js which tab is Maryam
+js/webs.js      the only list of sibling sites
+js/versio.js    VERSIO (§1)
 ```
 
-Dependency rule: `ui → voice → engine ← io`. The engine never imports `io`, `voice` or `ui` (`tests/engine.js`
-checks its imports). `app.js` wires them.
+### Dependency rule: the allowed imports between layers
+
+Taken from the real import graph. Besides its own folder, each may import only:
+
+| From | May import |
+| ---- | ---------- |
+| `engine/`, `voice/`, `webs.js`, `versio.js` | nothing |
+| `io/` | `engine/`, `webs.js` |
+| `ui/` | `engine/`, `voice/`, `versio.js` |
+| `vistes.js` | `engine/`, `io/`, `voice/` |
+| `pestanyes.js` | `io/`, `webs.js` |
+| `analisi/` | `engine/`, `io/`, `voice/` |
+| `simulacio/` | `engine/`, `io/`, `ui/`, `voice/`, `vistes.js`, `versio.js`, `vendor/operacions/` |
+| `app.js` | `engine/`, `io/`, `ui/`, `voice/`, `vistes.js`, `pestanyes.js`, `versio.js` |
+| `main.js` | `app.js`, `io/` |
+
+`tests/engine.js` checks only the engine's row.
 
 ### 2.1 One-letter names
 

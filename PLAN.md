@@ -16,7 +16,7 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
-**2026-12-21, v136: L4 done.** Next: D2, then D1 (`OPTIMIZATION.md`; D1-a, the annex layout, is David's). Then ask G1-a.
+**2026-12-21, v136: L4 and D2 done.** (Proposed to David, not done: a test of the §2 import table.) Next: D2, then D1 (`OPTIMIZATION.md`; D1-a, the annex layout, is David's). Then ask G1-a.
 
 **2026-12-21, v135: S11 done** (effort strip). Pending: David checks it in a browser (six avatars, light/dark, phone), confirms the goal of 90 min and the label «Esforç acumulat»; `tools/aran` table of S10. Next: P6.
 
@@ -203,7 +203,8 @@ Then the plan's definition of done (`OPTIMIZATION.md` §9) and **G1-a** (wire `g
 | S10 | done (2026-12-21) | 134 | D6 = (a), `repetit` in `js/engine/passos.js`; Aran before/after table pending |
 | S11 | done (2026-12-21) | 135 | D7–D10 answered; browser check pending |
 | L4 | done (2026-12-21) | 136 | comments only, AST identical |
-| D2, D1 | pending | | P6 |
+| D2 | done (2026-12-21) | 136 | docs only |
+| D1 | pending | | P6 |
 
 ## 5. Backlog (not scheduled; do not start without David)
 
