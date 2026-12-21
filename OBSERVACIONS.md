@@ -17,7 +17,9 @@ Source: David's `observacions.txt` (5 changes; change 5 has 10 numbered screensh
 | S4 — end-screen layout in the viewport | **done** (2026-12-20) | 115 |
 | S5 — the flash when an activity opens | **done in `operacions`** (2026-12-21; the 8 pages of the audit that live in `repas` are pending) | 131 (no guia change) |
 | S6, S7 | DONE 2026-12-21 (operacions `OPERACIONS-S6S7-passos.zip` + guia v132) | D3 = A (CSS brackets) |
-| S8 … S11 | pending | — |
+| S8 | done (2026-12-21) | 133 |
+| S9 | **done in `operacions`** (2026-12-21; board not yet tried by David) | 133 (no guia change) |
+| S10, S11 | pending | — |
 
 Notes from S1: the repo was at version 108 when S1 started (106–108 only split `temporada.js`, no behaviour change; the
 diagnoses below still hold). Line numbers quoted below are those of version 105: re-check them with `grep` before editing.
@@ -341,6 +343,8 @@ other operacions activities that return (do not change them without his OK).
 the second wrong choice the full explanation appears.
 
 ### S9 — Board example = the set's first exercise (change 5 *8*, *9+10*) · operacions
+
+**DONE (2026-12-21, `operacions` only; guia stays at 133).** D5 = (a). Built: `ResolucioPT.exercici(nivell, { maryam: '1' })` (`js/potencies/resolucio.js`) asks generators 3/4/5 for `opIdx` 0: level 5 `to_sci` with a positive exponent, level 6 a⁻ⁿ, level 7 a product; `resolucio.js` sets `maryam=1` only with `?guia=` for activities with `maryamSempre` (Potències, `js/resolucio/activitats.js`). Without `?guia=` the kinds stay random. Test PT3 in `tests/coherencia-maryam.test.js` (300 openings per level). Checked in Chromium (40 openings per level, no JS errors). Limits: «Un altre exercici» is hidden with `?guia=`, so the set-order half of D5 has no effect; levels 1-4 and the audit of other topics were not changed; level 4 includes −(−t)ⁿ, which no set asks (left as is). Pending: David tries the board.
 
 Make what the board shows match what the student is asked next, in the same order and with the same words
 (CLAUDE.md «Coherence with the siblings»; `docs/temes/README.md` checklist).

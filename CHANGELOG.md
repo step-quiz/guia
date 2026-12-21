@@ -3,6 +3,13 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Sense versió (2026-12-21) — S9: the board's first example is the set's first exercise (done in `operacions`, docs only here)
+
+- `operacions` only (`OPERACIONS-S9-exemple-primer.zip`): with `?guia=`, the Potències boards of levels 5, 6 and 7 open on the kind of the set's first exercise (scientific notation `to_sci` with a positive exponent, a⁻ⁿ, a product). Without `?guia=` the kinds are random as before. D5 = (a). `vendor/operacions/` does not change (Potències' board and controller are not vendored).
+- «Un altre exercici» is hidden with `?guia=`: the set-order half of D5 has no effect.
+- Same day, `operacions` (`OPERACIONS-repte3-intents.zip`): in Potències repte 3, «Mantissa incorrecta.» and «Exponent incorrecte.» now cost an attempt (they used to count as soft warnings). Audit of the hint-first rule: `operacions` `PENDING.md` §2c.
+- Tests: `operacions` `tests/coherencia-maryam.test.js` PT3 and `tests/potencies-repte3.test.js`; the full `operacions` tier passes. Golden and guia tests are untouched.
+
 ## Version 133 (2026-12-21)
 
 S8: vendor refresh of operacions (Potències levels 4-5: hint on the first error, full explanation on the last attempt, only with `?guia=`). New permanent rule in `CLAUDE.md`.

@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 131 (2026-12-20). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 133 (2026-12-21). Master plan: `PLAN.md` (read it after this file)
 
+- **Versions 132–133 (2026-12-21):** S6+S7 (v132) and S8 (v133) of `OBSERVACIONS.md`, vendor refreshes of operacions (CHANGELOG v132, v133). S9 (board example = the set's first exercise) is done in `operacions` only, guia stays at 133 (`Sense versió` entry). Next: S10 (`PLAN.md` §0, D6).
 - **Version 131 (2026-12-20):** tasks L3+L5 of `OPTIMIZATION.md`: `arrenca()` (`js/app.js`) is an index of seven functions in the original order (`connectaMenu`, `pintaMarca`, `connectaEsdeveniments`, `carregaContingut`, `carregaMemoria`, `pintaPrimera`, `connectaEntrada`), and the one-letter names (`D`, `DS`, `R`, `C`, `P`, `T`) have a glossary at the top of `js/app.js` and in `ARCHITECTURE.md` §2.1; no behaviour change (the start trace is identical to v130; golden and the fixtures green). After touching `arrenca` or what it calls, run `tests/navegador/pinta-fixat.py` by hand. Next: P3 of `PLAN.md` (S5 first; it needs David's decision D2).
 - **Version 130 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `dibuixa` (`js/ui/dos.js`) split into a table `DIBUIXOS`, pinned first by the new `tests/dos-fixat.mjs` (564 views; run it by hand after touching `js/ui/dos.js`); no behaviour change. **L2 is done: 15 of 15.** Next: L3+L5 (`arrenca()` of `js/app.js`).
 - **Version 129 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `pinta` (`js/app.js`) split by region of the screen, pinned first by the new browser test `tests/navegador/pinta-fixat.py` (284 snapshots of the DOM; run it by hand after touching `pinta` or what it calls: start the server in the same shell command, see the file's header); no behaviour change. L2: 14 of 15 done; next `dibuixa` (`js/ui/dos.js`).
