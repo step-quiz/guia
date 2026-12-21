@@ -130,3 +130,5 @@ item 00 has the details.
 
 **Block 2, built in version 96** (CHANGELOG v96; OPERACIONS ZIP first): R2, M1, M2, M3 in operacions, M4 in context, P3.
 Its new student texts go to David's sentence review before the ZIPs.
+
+**A1 of «L'Aran i la coherència tutorial», amended (2026-12-21, v134, David):** no repetition after a clean level test (see `ARCHITECTURE.md`, `repeteixDarrer`).

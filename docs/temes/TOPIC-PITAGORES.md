@@ -33,3 +33,5 @@ Artifact «Mates-PRO · Textos de Potències i Pitàgores», https://claude.ai/a
 `00b588da-57fa-43d5-b2eb-bdec8ad04c01`). Every text approved as Claude wrote it (`titol`, `paraules`, the four level
 `nom`s, level 4's `pregunta`, the two new skills' titles, the resources' `label`s) but one: the post-it's `exemple`,
 «a² = 3² + 4²» → **«a² = b² + c²»** (David).
+
+**2026-12-21, v134 (David, every topic):** after a clean level test (≥ 2 questions of the passed step, all right at the first attempt) chapter 1 starts at the step above; with no step above, one set of the passed step.

@@ -19,7 +19,8 @@ Source: David's `observacions.txt` (5 changes; change 5 has 10 numbered screensh
 | S6, S7 | DONE 2026-12-21 (operacions `OPERACIONS-S6S7-passos.zip` + guia v132) | D3 = A (CSS brackets) |
 | S8 | done (2026-12-21) | 133 |
 | S9 | **done in `operacions`** (2026-12-21; board not yet tried by David) | 133 (no guia change) |
-| S10, S11 | pending | — |
+| S10 | done (2026-12-21): D6 = (a), one set at the top, minutes after the test; Aran table pending | 134 |
+| S11 | pending | — |
 
 Notes from S1: the repo was at version 108 when S1 started (106–108 only split `temporada.js`, no behaviour change; the
 diagnoses below still hold). Line numbers quoted below are those of version 105: re-check them with `grep` before editing.

@@ -59,26 +59,29 @@ let s = zero;
 assert.deepEqual([s.convo.dialog, s.convo.node, s.temporada.capitols, s.temporada.nivellInicial, s.avui.usats], ["capitol", "temps", 6, 3, 0]);
 assert.deepEqual(D.nodes.seguim.options.map((o) => o.text), ["Sí, continuem"], "cap «Ho deixem per avui»");
 // chapter 1 repeats the level the test passed, so the season starts with a success (repeteixDarrer on every topic
-// since version 98, review «L'Aran i la coherència tutorial» A1): the set of level 3, no «Mira com es resol»
-const a1 = C.torn(DC, R, C.tria(DC, s, 0, ctx), temes);
+// since version 98, review «L'Aran i la coherència tutorial» A1) when the test left a doubt about it: one of level 3's
+// questions needed the second attempt
+const duptosa = prova(3);
+duptosa.preguntes[7].intents = 2;
+const amb = C.retorn(D, R, C.obre(D, R, m, "ABCD2345"), duptosa, ctx);
+assert.equal(amb.temporada.nivellInicial, 3);
+const a1 = C.torn(DC, R, C.tria(DC, amb, 0, ctx), temes);
 assert.deepEqual([a1.node, a1.resource], ["practica", eq.nivells.find((l) => l.n === 3).practica], "el capítol 1 repeteix el nivell 3 (A1)");
-// what follows checks «Mira com es resol» the first day, on the same topic without the repetition
-const temesS = new Map([...temes].map(([k, t]) => [k, k === "equacions" ? { ...t, repeteixDarrer: undefined } : t]));
-const ctxS = { ...ctx, temes: temesS };
-s = C.tria(DC, s, 0, ctxS); // 15 minutes
-const pla = C.torn(DC, R, s, temesS);
-assert.deepEqual([pla.node, pla.resource], ["veure", eq.nivells.find((l) => l.n === 4).resolucio], "sense repetir: el capítol 1 comença al nivell 4, amb «Mira com es resol»");
+// every question of level 3 right at the first attempt: chapter 1 starts at level 4, with its «Mira com es resol»
+s = C.tria(DC, s, 0, ctx); // 15 minutes
+const pla = C.torn(DC, R, s, temes);
+assert.deepEqual([pla.node, pla.resource], ["veure", eq.nivells.find((l) => l.n === 4).resolucio], "prova neta: el capítol 1 comença al nivell 4, amb «Mira com es resol»");
 assert.equal(C.triaDialeg(DS, s, DIA), DC, "i des d'ara, els capítols");
 // «Mira com es resol» comes back with «Torna a la Maryam» since version 53 (`tornada`): no questions; it is «Ja ho
 // he vist», with the minutes it really took; its link carries the token; 1 minute at levels 1–2, 2 at 3–5
 const rv = R.get(pla.resource);
 assert.deepEqual([rv.tornada, rv.returns, /[?&]guia=ABCD2346$/.test(adreca(rv, "ABCD2346"))], [true, false, true]);
 assert.deepEqual([R.get("op.resolucio.equacions1a").label, R.get("op.resolucio.equacions2").label], ["Mira com es resol · 1 minut", "Mira com es resol · uns 2 minuts"]);
-const web = C.retorn(DC, R, C.obre(DC, R, s, "ABCD2346"), { font: "web", app: "operacions", act: "resolucio", durada: 70, visible: 65, pauses: [], preguntes: [] }, ctxS);
+const web = C.retorn(DC, R, C.obre(DC, R, s, "ABCD2346"), { font: "web", app: "operacions", act: "resolucio", durada: 70, visible: 65, pauses: [], preguntes: [] }, ctx);
 assert.deepEqual([web.convo.node, web.avui.usats, web.avui.done.at(-1).answer, "preguntes" in web.avui.done.at(-1)], ["practica", 2, "fet", false]);
 // with 15 minutes the level test is not the day's one set: after «Mira com es resol», the set of the level
-s = C.retorn(DC, R, C.obre(DC, R, s, "ABCD2346"), { answer: "fet" }, ctxS);
-assert.deepEqual([C.torn(DC, R, s, temesS).node, s.avui.desDe], ["practica", 1], "la prova del capítol 0 no gasta la tanda");
+s = C.retorn(DC, R, C.obre(DC, R, s, "ABCD2346"), { answer: "fet" }, ctx);
+assert.deepEqual([C.torn(DC, R, s, temes).node, s.avui.desDe], ["practica", 1], "la prova del capítol 0 no gasta la tanda");
 // 4. Every path of the first day: it ends or goes on in the chapters; no old diagnosis node is left
 const vells = ["tema", "eq", "z6", "durada", "unpas", "prob", "lletres", "temps", "temporada", "curs", "actZero", "actZeroPct"];
 for (const v of vells) assert.ok(!D.nodes[v], `${v} ja no hi és`);

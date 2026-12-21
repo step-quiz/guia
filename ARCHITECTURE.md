@@ -596,6 +596,9 @@ optional but `provaEscala`.
   version 98** (review «L'Aran i la coherència tutorial» A1, https://claude.ai/artifact/GDe98Sai8YCseGrmdGCjAF: a
   season starts with a success); it was Percentatges' alone. No effect when the test passed no level (p = 0): such a
   student's first success is meant to come from the guided set (B1, a later block).
+  Since version 134 (David's decision) the repetition is skipped when at least two test questions of that level were all
+  well done at the first attempt and the level above exists and is not waiting for a yes; with such a test and nothing
+  above, the repeated level takes one set (`js/engine/passos.js` `segurALaProva`, `prouDUnaTanda`).
 - `centesimes: { codi, minim, recurs }`: a set of the level (pla steps `practica`, `seguent`, `baixa`, `comprova`)
   whose return carries `codi` (`PCT_CENTESIMES`: operacions' `SENSE_100`, `DECIMAL_5`, `PER_100`, `COMA`) at least
   `minim` times starts the detour at once (`temporada.centesimes`, from `conversation.retorn`) to the level's own

@@ -8,7 +8,7 @@
  * keeps taking them from there.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { entre } from "./dies.js?v=133";
+import { entre } from "./dies.js?v=134";
 import {
   CALC_VEGADES,
   darrera,
@@ -19,8 +19,8 @@ import {
   nivellActual,
   nivellPartida,
   tandesAvui,
-} from "./base.js?v=133";
-import { capitolDe } from "./tanca.js?v=133";
+} from "./base.js?v=134";
+import { capitolDe } from "./tanca.js?v=134";
 import {
   desviacio,
   encallat,
@@ -28,9 +28,9 @@ import {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=133";
-import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=133";
-import { acompanyant, enPausa, escalfament } from "./reptes.js?v=133";
+} from "./desviacions.js?v=134";
+import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=134";
+import { acompanyant, enPausa, escalfament } from "./reptes.js?v=134";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -117,8 +117,10 @@ const PASSOS = {
     const ps = nivell ? pissarres(nivell) : [];
     return ps.length ? pla(ps.find((id) => !fet(model, id)) || ps[0], n, nivell.skills) : null;
   },
-  practica: ({ n, nivell, tanda, pla }) =>
-    nivell && nivell.practica && tanda() ? pla(nivell.practica, n, nivell.skills) : null,
+  practica: ({ model, escala, n, nivell, tanda, pla, repetit }) => {
+    if (!nivell || !nivell.practica || (repetit && prouDUnaTanda(model, escala, nivell)) || !tanda()) return null;
+    return pla(nivell.practica, n, nivell.skills);
+  },
   seguent: ({ model, t, escala, n, tanda, pla, R }) => {
     const l2 = escala.nivells.find((l) => l.n === n + 1);
     if (!l2 || enPausa(t, escala, l2.n)) return null; // not the level that waits for a yes
@@ -249,8 +251,11 @@ const PASSOS = {
 /**
  * A topic with `repeteixDarrer` (temes.json; every topic since version 98, review «L'Aran i la coherència tutorial» A1;
  * Percentatges' alone before): the season's first chapter starts by practising the level the test placed
- * (nivellPartida), not the one above it, so the student begins with a success. Only in chapter 1, and only while that level was not practised on an earlier day of the season; then the usual rule
- * (the level above every mastered one). → the level to repeat, or 0.
+ * (nivellPartida), not the one above it, so the student begins with a success. Only in chapter 1, and only while that
+ * level was not practised on an earlier day of the season; then the usual rule (the level above every mastered one).
+ * Not when the test left no doubt about that level (`segurALaProva`) and there is a level above to go to: asking it
+ * again would only repeat the test (David's decision). With none above (the last step, or one that waits for a yes) it
+ * is repeated, but in one set (`PASSOS.practica`). → the level to repeat, or 0.
  */
 export function repetit(model, escala, n0) {
   const t = model.temporada;
@@ -261,7 +266,36 @@ export function repetit(model, escala, n0) {
   const l = escala.nivells.find((x) => x.n === p);
   // the whole of chapter 1's day works on it, as on any chapter's level: its set, then «el pas següent» (p + 1)
   if (!l || !l.practica || fetAbans(model, l.practica)) return 0;
+  const damunt = escala.nivells.find((x) => x.n === p + 1);
+  if (damunt && damunt.practica && !enPausa(t, escala, damunt.n) && segurALaProva(model, escala, p)) return 0;
   return p;
+}
+
+/**
+ * Whether the season's level tests leave no doubt about level `p`: at least two of its questions, every one of them well
+ * done at the first attempt (so no spare either). One question (Percentatges' steps 4 and 6) is too little to skip the
+ * repetition (David's decision), and so is a test whose questions the model no longer has.
+ */
+function segurALaProva(model, escala, p) {
+  const des = model.temporada.inici;
+  const fets = (model.sessions || []).filter((s) => s.day >= des).flatMap((s) => s.done || []);
+  if (model.avui && !model.avui.fi) fets.push(...(model.avui.done || []));
+  const qs = fets
+    .filter((d) => d.resource === escala.prova && !d.atzar)
+    .flatMap((d) => d.preguntes || [])
+    .filter((q) => q.nivell === p);
+  return qs.length >= 2 && qs.every((q) => q.bona && q.intents === 1);
+}
+
+/**
+ * A repeated level the test left no doubt about (so there was none above to go to, `repetit`) takes one set: once
+ * today's went well, no «una altra tanda» of it. A weak one may still be done again («repeteix»).
+ */
+function prouDUnaTanda(model, escala, nivell) {
+  const d = ((model.avui && model.avui.done) || []).filter((x) => x.resource === nivell.practica && x.preguntes).pop();
+  if (!d || !d.preguntes.length) return false;
+  const be = d.preguntes.filter((q) => q.bona).length / d.preguntes.length >= 0.8 - 1e-9;
+  return be && segurALaProva(model, escala, nivell.n);
 }
 
 /**

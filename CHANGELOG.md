@@ -3,6 +3,17 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 134 (2026-12-21) — S10: a clean level test is not asked again
+
+Behaviour change (`js/engine/passos.js`; David's decisions D6 = (a) and «one set at the top»).
+- Chapter 1 no longer repeats the level the test placed when at least two test questions of that level were all well
+  done at the first attempt **and** the level above exists and is not waiting for a yes: it starts at the level above,
+  with its «Mira com es resol». Otherwise it repeats, as before (one question, as Percentatges' steps 4 and 6, is too little).
+- Clean test with nothing above: one set of the level (no «una altra tanda» after a good one; a weak one may be redone).
+- «How many minutes?» stays after the test (David).
+- Fixtures rewritten (`golden-v101.json`, informe, aran): identical with the new rule switched off, so every difference comes from it.
+- Not done: the before/after table of `tools/aran` (weak path Aran-4, Aran-5 first).
+
 ## Sense versió (2026-12-21) — S9: the board's first example is the set's first exercise (done in `operacions`, docs only here)
 
 - `operacions` only (`OPERACIONS-S9-exemple-primer.zip`): with `?guia=`, the Potències boards of levels 5, 6 and 7 open on the kind of the set's first exercise (scientific notation `to_sci` with a positive exponent, a⁻ⁿ, a product). Without `?guia=` the kinds are random as before. D5 = (a). `vendor/operacions/` does not change (Potències' board and controller are not vendored).

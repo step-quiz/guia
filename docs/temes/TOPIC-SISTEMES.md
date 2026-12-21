@@ -64,3 +64,5 @@ level has a verified activity). Student texts reviewed by David, sentence by sen
   diagnoses of a substitution review spoke of adding the equations.
 - R1, S1, S2 (engine, every topic): the worked example the first day a level is the level of the day; the next step is
   the level right after the set done; the quiet day after «Ho he trobat massa difícil».
+
+**2026-12-21, v134 (David, every topic):** after a clean level test (≥ 2 questions of the passed step, all right at the first attempt) chapter 1 starts at the step above; with no step above, one set of the passed step.

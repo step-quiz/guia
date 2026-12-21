@@ -208,6 +208,47 @@ check("tandes fluixes: les darreres seguides de cada destresa; un nivell sense d
   assert.deepStrictEqual([T.fluixes(d, { skills: ["alg.eq1.un-pas"] }), T.fluixes(d, { skills: ["alg.eq1.un-pas"] }, "2027-01-03")], [3, 1]);
 });
 
+check("repetir el pas de la prova: no, si les seves preguntes han sortit bé al primer intent i n'hi ha un de damunt", () => {
+  const sis = temes.find((t) => t.id === "sistemes");
+  const pct = temes.find((t) => t.id === "percentatges");
+  const DIA = "2027-01-11";
+  // a season placed at `p` whose test asked level p the questions `intents` (0: not well done)
+  const amb = (escala, p, intents) => {
+    const m = T.durada(T.fixaInicial(T.comenca(nouModel(), escala.id, DIA), p, escala, DIA), 6);
+    const preguntes = intents.map((i) => ({ nivell: p, bona: i > 0, intents: i || 2 }));
+    m.sessions = [{ day: DIA, done: [{ resource: escala.prova, preguntes }] }];
+    return m;
+  };
+  const rep = (escala, p, intents) => T.repetit(amb(escala, p, intents), escala, p + 1);
+  assert.strictEqual(rep(eq, 3, [1, 1, 1]), 0, "neta: al pas següent");
+  assert.strictEqual(rep(eq, 3, [1, 2, 1]), 3, "un segon intent: es repeteix");
+  assert.strictEqual(rep(eq, 3, [1, 0, 1, 1]), 3, "amb la de reserva: es repeteix");
+  assert.strictEqual(rep(pct, 4, [1]), 4, "una sola pregunta és massa poc");
+  assert.strictEqual(rep(eq, 7, [1, 1, 1]), 7, "cap pas damunt");
+  // the step above waits for a yes (`pregunta`): repeated meanwhile, not once it is said
+  const s = amb(sis, 2, [1, 1]);
+  assert.strictEqual(T.repetit(s, sis, 3), 2);
+  s.temporada.preguntats = { 3: { r: "si", day: DIA } };
+  assert.strictEqual(T.repetit(s, sis, 3), 0);
+});
+check("pas repetit sense cap de damunt: una sola tanda si va bé, una altra si va fluixa", () => {
+  const R = new Map(JSON.parse(fs.readFileSync(new URL("../content/resources.json", import.meta.url), "utf8")).resources.map((r) => [r.id, r]));
+  const pot = temes.find((t) => t.id === "potencies");
+  const top = T.maxim(pot);
+  const DIA = "2027-01-11";
+  let m = T.durada(T.fixaInicial(T.comenca(nouModel(), "potencies", DIA), top, pot, DIA), 6);
+  const provat = { resource: pot.prova, preguntes: [1, 2].map(() => ({ nivell: top, bona: true, intents: 1 })) };
+  const tanda = (bones) => ({ resource: pot.nivells[top].practica, preguntes: [0, 1, 2, 3, 4].map((i) => ({ bona: i < bones, intents: 1 })) });
+  const pla = (...fetes) => {
+    m = { ...m, avui: { day: DIA, minutes: 30, nivellDia: top, done: [provat, ...fetes] } };
+    const p = T.planifica(m, "practica", pot, R);
+    return p && p.resource;
+  };
+  assert.strictEqual(pla(), pot.nivells[top].practica);
+  assert.strictEqual(pla(tanda(4)), null, "cap «altra tanda»");
+  assert.strictEqual(pla(tanda(2)), pot.nivells[top].practica, "fluixa: es pot repetir");
+});
+
 if (errors.length) {
   console.log(errors.map((e) => "  ✗ " + e).join("\n"));
   process.exit(1);

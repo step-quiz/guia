@@ -43,3 +43,5 @@ approved as Claude wrote it (`titol`, `exemple` «2³ · 2⁵», every `paraules
 - R2 (version 96): level 1 practises product, quotient and power of a power: its `resolucio` lists the three boards
   (`op.resolucio.potencies1–3`), shown one a day, the first one not seen yet.
 - R1, S1, S2 (engine, every topic), as in TOPIC-SISTEMES.md.
+
+**2026-12-21, v134 (David, every topic):** after a clean level test (≥ 2 questions of the passed step, all right at the first attempt) chapter 1 starts at the step above; with no step above, one set of the passed step.

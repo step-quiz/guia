@@ -61,3 +61,5 @@ of Equacions level 5 (denominators).
   `23a–d`) add integers, negatives and brackets, and operacions only adds or subtracts two positive fractions; a
   level needs 3 questions of its set's form.
 - R1, S1, S2 (engine, every topic), as in TOPIC-SISTEMES.md.
+
+**2026-12-21, v134 (David, every topic):** after a clean level test (≥ 2 questions of the passed step, all right at the first attempt) chapter 1 starts at the step above; with no step above, one set of the passed step.

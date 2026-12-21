@@ -6,8 +6,8 @@
  * them from there.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { copia } from "./model.js?v=133";
-import { nivellPartida, totsFets } from "./base.js?v=133";
+import { copia } from "./model.js?v=134";
+import { nivellPartida, totsFets } from "./base.js?v=134";
 
 /**
  * Pedagogy step 2 (David's decision): when a level stalls, Maryam goes down to the skill below it.

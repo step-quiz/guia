@@ -16,6 +16,8 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
+**2026-12-21, v134: S10 done** (D6 = (a); clean test with nothing above = one set; minutes stay after the test). Pending: `tools/aran` before/after table (weak path Aran-4/5 first; compare `main` before v134 with v134), David to try it in a browser, and the S9 board / S8 point 4. Next: S11 (needs D7–D10).
+
 **2026-12-21, v133: S8 done** (not yet checked in a browser; reports of S8 point 4 pending). **S9 done in `operacions` only** (`OPERACIONS-S9-exemple-primer.zip`; D5 = (a); guia stays at 133, no vendor refresh: Potències' board and controller are not vendored: only `math-engine.js` and `reptes-nous.js` are, and they did not change). Also done in `operacions`: Potències repte 3 now costs an attempt on «Mantissa/Exponent incorrecte» (`OPERACIONS-repte3-intents.zip`, upload it after S9). Next: S10 (needs D6); David still has to try the S9 board and S8's point 4 in a browser. Open audit items of the hint-first rule (`percentatges`, `sistemes-equacions`, others unverified) are in `operacions` `PENDING.md` §2c.
 
 ## 0-prev. Immediate work — cold-start handoff (2026-12-20; update or delete each item as it is done)
@@ -194,7 +196,7 @@ Then the plan's definition of done (`OPTIMIZATION.md` §9) and **G1-a** (wire `g
 | S6, S7 | done (2026-12-21) | 132 | operacions + guia vendor refresh |
 | S8 | done (2026-12-21) | 133 | D4 = permanent rule; browser acceptance pending |
 | S9 | done (2026-12-21) | 133 (guia unchanged) | `operacions` only: with `?guia=` Potències boards 5, 6, 7 open on the kind of the set's first exercise (`maryamSempre`, `opcions.maryam`); D5 = (a); «Un altre exercici» is hidden with `?guia=`, so the set-order half of D5 has no effect; test PT3 in `tests/coherencia-maryam.test.js`; browser: 40 openings per level checked in Chromium |
-| S10 | pending | | P4 |
+| S10 | done (2026-12-21) | 134 | D6 = (a), `repetit` in `js/engine/passos.js`; Aran before/after table pending |
 | S11 | pending | | P5 |
 | L4, D2, D1 | pending | | P6 |
 
