@@ -33,6 +33,7 @@ const NAVEGADOR = [
   "eines",
   "vel",
   "estil-dos",
+  "franja",
   "final-viewport",
   "paraules",
 ].map((n) => [n, ["python3", `tests/navegador/${n}.py`]]);

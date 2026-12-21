@@ -283,8 +283,11 @@ function opcio(al, D, it, m, dia) {
       return amb(P.prioritat);
     case "problemes":
       return amb(P.problemes);
-    case "tancament":
-      return amb(P.tanca(avg));
+    case "tancament": {
+      // three answers; the personas' 4th, «Necessito uns altres reptes», is the end screen's button (reptes, below)
+      const parells = P.tanca(avg).filter(([k]) => k < 3);
+      return parells.length ? amb(parells) : 0;
+    }
     case "docent":
     case "docentAra":
       return al.docent ?? (al.docent = U() < 0.5 ? 0 : 1);
@@ -303,6 +306,15 @@ function opcio(al, D, it, m, dia) {
     default:
       return 0;
   }
+}
+
+/** Whether the student presses «Necessito uns altres reptes» today: the persona's weight of that close answer. */
+function reptes(P, dia) {
+  const avg = dia.sets.length ? dia.sets.reduce((s, x) => s + x, 0) / dia.sets.length : 0;
+  const parells = P.tanca(avg);
+  const tot = parells.reduce((s, [, w]) => s + w, 0);
+  const vol = parells.filter(([k]) => k === 3).reduce((s, [, w]) => s + w, 0);
+  return tot > 0 && U() < vol / tot;
 }
 
 /**
@@ -372,6 +384,12 @@ function visita(st, day, { unaMes = false } = {}) {
     const clau = `${D.id}:${it.node}`;
     if (it.t === "end") {
       pantalla(clau, it.text, { t: "end" });
+      // the end screen offers «Necessito uns altres reptes» while a season is under way (js/vistes.js repteDe)
+      const t = m.temporada;
+      if (it.node === "fi" && t && t.capitols && m.avui && !m.avui.repte && !m.avui.repteDemanat && reptes(P, dia)) {
+        m = T.demanaRepte(m, EQ, day);
+        reg.repte = true;
+      }
       break;
     }
     // Aran-5 may close the tab at any screen

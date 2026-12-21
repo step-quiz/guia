@@ -21,10 +21,9 @@ Days come from `content/calendari.json` (`exits.lectiu`); a term = 2027-01-11 �
 
 **Since page version 72** the personas live in `js/simulacio/persones.js` (`persones.mjs` here re-exports them, the
 numbers unchanged), shared with `simulador.html`, which walks them live, on every topic, through the real engine and
-step-quiz.net's generators (`js/simulacio/`, ARCHITECTURE §13). Known gap of this tool: its `opcio` still answers
-the weekly close (`tancament`) with a 4th answer, «Necessito uns altres reptes», which is now a button of the end
-screen; the index falls on the 3rd answer, «Ho he trobat massa difícil» (Aran-1 and Aran-2 after a good day).
-`js/simulacio/aran.js` presses the button instead.
+step-quiz.net's generators (`js/simulacio/`, ARCHITECTURE §13). The weekly close (`tancament`) has three answers; a
+persona's weight for a 4th one, «Necessito uns altres reptes», is the chance of pressing that button of the end screen
+(`reptes`, as `js/simulacio/aran.js`; fixed at page version 140: the index used to fall on «Ho he trobat massa difícil»).
 
 **Fixed 2026-12-19 (review «L'Aran i la coherència tutorial»):** `FAMILIA` only knew the equations' activities, and a
 set it did not know was answered **wrong every time** (`al.pregunta(undefined)`). A term walks several topics (a

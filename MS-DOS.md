@@ -29,7 +29,7 @@ Fixed in this round: lint errors (`prefer-const`, `CSS` → `window.CSS`); «Obr
 2. **Run the full tier.** `npm run test:full` was last green (31/31) BEFORE the `obrintHTML`/`\br`/lint edits. Rerun it (in 300 s chunks if the sandbox has a limit; `CAPITOLS_RAPID=1` shortens `capitols.mjs`) plus `npm run lint` (baseline: 0 errors, ~75 warnings).
 3. **Write `tests/navegador/estil-dos.py`** (Playwright, same harness as the other scenarios). Scenario: set DOS from the modern menu; play the first day; open the activity layer (it must stay modern and keep a normal cursor, no `cursor:none` on `.capa`); return; switch back to Modern; reload and check the style persists.
 4. **`CHANGELOG.md`.** Add: opaque «Obrint l'activitat…» box, `\br` as space, `tests/dos.js`, lint fixes, docs for the style. Bump with `node scripts/bump.mjs` (and `--empremtes` for `tests/versions.json`) after any served-file change.
-5. **Unverified (needs a real device or network):**
+5. **Unverified (needs a real device or network):** now in David's checks artifact (`54c13faa-ba2c-4f5b-8be5-f922a7f21963`, points M2, M5, M7, M8, L5, K1; CHANGELOG v140).
    - screen reader (VoiceOver/NVDA): window = `role="group"` labelled by `#dos-titol`; frames and padding are `aria-hidden`; check reading order and that menus announce `aria-expanded`;
    - real phone: touch targets, virtual keyboard with the code `<textarea>`, orientation change;
    - return from the activity layer (iframe needs external network; the local server cannot load it);

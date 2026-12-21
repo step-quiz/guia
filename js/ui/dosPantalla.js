@@ -6,7 +6,7 @@
  *
  * Only while html[data-estil="dos"]; `atura()` removes everything it made, so the modern look is as it was.
  */
-import { barraHTML, dosHTML, liniaHTML, mesuraGrid, obrintHTML, peuHTML, premiHTML } from "./dos.js?v=139";
+import { barraHTML, dosHTML, liniaHTML, mesuraGrid, obrintHTML, peuHTML, premiHTML } from "./dos.js?v=140";
 
 const arrel = document.documentElement;
 let ganxos = { potCanviar: () => false, redibuixa: () => {}, vista: () => null };
@@ -134,23 +134,33 @@ export const premiObert = () => {
   return !!(d && d.open);
 };
 
-// ---- «Obrint l'activitat…» (no wait with reduced motion, David's decision) ----
+// ---- «Obrint l'activitat…» (no wait with reduced motion, David's decision); one at a time ----
+let obrintT = null;
+let obrintFi = null;
 export function obrint(fi) {
+  if (obrintT) return;
   if (!mou()) return void fi();
   const el = document.createElement("div");
   el.id = "dos-obrint";
   document.body.appendChild(el);
   let k = 0;
   el.innerHTML = obrintHTML(grid.cols, k);
-  const t = setInterval(() => {
+  obrintFi = fi;
+  obrintT = setInterval(() => {
     k++;
     el.innerHTML = obrintHTML(grid.cols, Math.min(k, 10));
-    if (k >= 10) {
-      clearInterval(t);
-      el.remove();
-      fi();
-    }
+    if (k >= 10) acabaObrint();
   }, 55);
+}
+/** Ends «Obrint» now (its time is up, or the look is switched off): the activity the student asked for opens. */
+function acabaObrint() {
+  if (!obrintT) return;
+  clearInterval(obrintT);
+  const fi = obrintFi;
+  obrintT = obrintFi = null;
+  const el = document.getElementById("dos-obrint");
+  if (el) el.remove();
+  fi();
 }
 
 // ---- The block cursor, snapped to the cell under the mouse ----
@@ -276,6 +286,7 @@ export function atura() {
   window.removeEventListener("resize", alRedimensionar);
   arrel.style.removeProperty("--dos-s");
   arrel.style.removeProperty("--dos-cols");
+  acabaObrint();
 }
 
 /** The «Aparença» group of the menu bar, focused: where the student lands after choosing the style there. */

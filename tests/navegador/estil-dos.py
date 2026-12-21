@@ -172,6 +172,34 @@ with sync_playwright() as p:
     ok("cap error després de recarregar i canviar la mida", not errs, "; ".join(errs[:3]))
     ctx.close()
 
+    # «Obrint l'activitat…» (550 ms, only with motion): one at a time, and switching look during it opens the layer once
+    ctx, pg, errs = nova(b, viewport={"width": 1100, "height": 900}, reduced_motion="no-preference")
+    pg.route("https://step-quiz.net/**", lambda r: r.fulfill(status=200, content_type="text/html", body="<!doctype html><p>Activitat</p>"))
+    pg.goto(BASE); pg.wait_for_selector("#missatge")
+    for f in [*INICI, "15 minuts"]:
+        tria(pg, f)
+    pg.wait_for_selector("a[data-acc=obre]"); pg.wait_for_timeout(1500)
+    a_dos(pg); pg.wait_for_timeout(400)
+    pg.evaluate("""() => { window.__capes = 0; new MutationObserver((ms) => { for (const m of ms) for (const n of m.addedNodes)
+        if (n.classList && n.classList.contains('capa')) window.__capes++; }).observe(document.body, { childList: true }); }""")
+    pg.evaluate("""() => { document.querySelector('a.dos-k[data-acc=obre]').click();
+        document.querySelector('[data-acc=dosMenu][data-i="1"]').click();
+        document.querySelector('.dos-baixa [data-acc=estilPantalla][data-i="0"]').click(); }""")
+    ok("Obrint: canviar a modern a mig «Obrint» no deixa cap rastre DOS", not dos(pg) and pg.locator("#dos-obrint").count() == 0)
+    pg.wait_for_timeout(900)
+    ok("Obrint: l'activitat s'obre una vegada, en modern", pg.evaluate("window.__capes") == 1 and pg.locator(".capa").count() == 1 and not dos(pg),
+       f"capes {pg.evaluate('window.__capes')}")
+    pg.click(".capa-tanca"); pg.wait_for_timeout(300)
+    a_dos(pg); pg.wait_for_timeout(400)
+    pg.evaluate("window.__capes = 0")
+    pg.evaluate("() => { const a = document.querySelector('a.dos-k[data-acc=reobre]'); a.click(); a.click(); }")
+    pg.wait_for_timeout(120)
+    ok("Obrint: dos clics a «Obre-la de nou» fan un sol «Obrint»", pg.locator("#dos-obrint").count() == 1)
+    pg.wait_for_timeout(900)
+    ok("Obrint: … i una sola capa", pg.evaluate("window.__capes") == 1 and pg.locator("#dos-obrint").count() == 0, f"capes {pg.evaluate('window.__capes')}")
+    ok("Obrint: cap error a la pàgina", not errs, "; ".join(errs[:3]))
+    ctx.close()
+
     # only the exact value «dos» activates it
     for valor in ["DOS", "1", "modern", "dos "]:
         ctx, pg, errs = nova(b, viewport={"width": 1100, "height": 900})

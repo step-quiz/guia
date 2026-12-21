@@ -7,6 +7,31 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 140 (2026-12-21) — review «Auditoria v101–v136», ZIP 4: «Obrint» one at a time; the strip test; the S10 table
+
+- **V4:** `js/ui/dosPantalla.js` `obrint` keeps its timer: a second call while «Obrint l'activitat…» runs is ignored
+  (two quick taps on «Obre-la de nou» opened two boxes and two layers), and `atura()` (switching to the modern look
+  during it) ends it at once and opens the activity the student asked for. `tests/navegador/estil-dos.py`: 34 checks
+  (the double tap was red before the fix).
+- **V3:** `tests/navegador/franja.py` (new, in `npm run a-ma`): the strip at 360, 768 and 1280 px × the six avatars ×
+  three states (first screen, activity card, ☰ open): 10 px on the right edge, full height, filled from the bottom,
+  the avatar's motif, no clicks, covers no control, no horizontal overflow; hidden in the MS-DOS look. 167 checks; a
+  60 px strip makes 72 of them fail.
+- **V2:** `tools/aran/aran.mjs` answered the weekly close with a 4th answer that is now the end screen's button, so the
+  index fell on «Ho he trobat massa difícil» (Aran-1, Aran-2). Now three answers, and the persona's weight of the 4th
+  is the chance of pressing «Necessito uns altres reptes» (as `js/simulacio/aran.js`). Effect (40 seeds): Aran-1
+  0 → 18 challenges a term and 16.8 → 20.0 seasons finished; Aran-2 0 → 10 and 15.0 → 16.9.
+- **S10 table (V2), 200 seeds per persona, seed 11, this engine with the rule off → on (nothing else differs):** the
+  weak path does not move (Aran-4: sessions ending weak 46 % → 46 %, no set well done 26 % → 26 %; Aran-5: 65 % → 66 %,
+  39 % → 40 %). Aran-1 (clean tests): after the test, 4.32 → 3.67 sets and 19.6 → 16.3 questions; first season 9.9 →
+  9.2 days, 5.0 → 4.7 visits. Aran-2, Aran-3: within noise. Shown to David in the checks artifact (point D1).
+- **T5:** the nightly workflow (`tests-nit.yml`, edited by David on the GitHub web) also runs `npm run a-ma -- --node`
+  and a Playwright job with `npm run a-ma -- --navegador`.
+- **Checks by David:** artifact «Guia: comprovacions per a la beta» (slug `54c13faa-ba2c-4f5b-8be5-f922a7f21963`,
+  https://claude.ai/artifact/BU2GSRDaTft31RSpWCV7YN; db `respostes/<id>` {decisio: be|falla|nopot|parlem, or
+  si|no|despres|parlem for D1–D2; comentari; t}, `replica/<id>` {text} by Claude): 17 checks on a phone, with a screen
+  reader, with the keyboard and on the web, and decisions D1 (keep S10) and D2 (the strip's spoken percentage).
+
 ## Version 139 (2026-12-21) — review «Auditoria v101–v136», ZIP 3: no typing dots; one switch for the MS-DOS look
 
 - **U1 (David):** the «escrivint…» dots between two of Maryam's bubbles are gone: they recalled a chat-bot. In their
