@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=135";
-import { descodificaRic } from "../io/codiric.js?v=135";
-import { nouModel } from "../engine/model.js?v=135";
+import { diaDe } from "../io/rellotge.js?v=136";
+import { descodificaRic } from "../io/codiric.js?v=136";
+import { nouModel } from "../engine/model.js?v=136";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -21,8 +21,8 @@ import {
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=135";
-import { esc } from "../voice/narrator.js?v=135";
+} from "./informe.js?v=136";
+import { esc } from "../voice/narrator.js?v=136";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -131,7 +131,7 @@ const COLS = [
   ["regularitat", "Regularitat", (f) => f.inf.regularitat.pct, true],
   ["ratxa", "Dies seguits", (f) => f.inf.regularitat.ratxa, true],
   ["minuts", "Minuts", (f) => f.inf.temps.total, true],
-  // E2 (version 99): the active minutes of the last 7 days, against the evidence review's dose (MINUTS_SETMANA)
+  // The active minutes of the last 7 days, against the evidence review's dose (MINUTS_SETMANA)
   ["setmana", "Minuts 7 dies", (f) => f.inf.temps.setmana, true],
   ["preguntes", "Preguntes", (f) => f.inf.preguntes.total, true],
   ["bones", "Ben fetes", (f) => f.inf.preguntes.bones, true],
@@ -147,11 +147,11 @@ const COLS = [
   ["guany", "Guany", (f) => (f.inf.temporada ? f.inf.temporada.guany : null), true],
   ["arano", "«Ara no»", (f) => (f.inf.rebutjades ? f.inf.rebutjades.n : 0), true],
   ["darrer", "Darrer dia", (f) => f.inf.darrer || "", false],
-  // audit E4 and B1: stuck, an old code (days behind the newest code pasted), «tema acabat»
+  // Stuck, an old code (days behind the newest code pasted), «tema acabat»
   ["avis", "Avís", (f) => avis(f), false],
 ];
 
-/** What needs the teacher (audit E4): stuck, a code days older than the newest one pasted, «tema acabat» (B1). */
+/** What needs the teacher: stuck, a code days older than the newest one pasted, «tema acabat». */
 function avis(f) {
   const nou = files
     .map((x) => x.inf.darrer)
@@ -196,7 +196,7 @@ function ordena() {
 
 const classe = (v, baix, alt) => (v === null ? "" : v < baix ? "baix" : v >= alt ? "alt" : "");
 
-/** E2: the minutes of the last 7 days, with a small bar up to MINUTS_SETMANA·2 and its mark at MINUTS_SETMANA. */
+/** The minutes of the last 7 days, with a small bar up to MINUTS_SETMANA·2 and its mark at MINUTS_SETMANA. */
 function setmana(v) {
   if (!Number.isFinite(v)) return `<td class="n">—</td>`;
   const ple = Math.min(100, Math.round((50 * v) / MINUTS_SETMANA));
@@ -249,7 +249,7 @@ function errorsClasse() {
   );
 }
 
-// D2: the class's most repeated slips in the equations, each with one real example and no names, to project
+// The class's most repeated slips in the equations, each with one real example and no names, to project
 const signe = (v) => String(v).replace("-", "−");
 function comentar() {
   const llista = perComentar(files, ctx && ctx.passos);
@@ -269,7 +269,7 @@ function comentar() {
   );
 }
 
-// D3: who needs the teacher this week, with the reason and one thing to do
+// Who needs the teacher this week, with the reason and one thing to do
 function dilluns() {
   const llista = perADilluns(files);
   if (!llista.length) return `<p class="mut">Ningú no necessita res especial aquesta setmana.</p>`;
@@ -296,7 +296,7 @@ function araNo(i) {
   );
 }
 
-// E11 (David, 2026-12-18): the multiple-choice questions of repas, apart from every other figure
+// David's decision: the multiple-choice questions of repas, apart from every other figure
 function opcions(i) {
   const o = i.opcions;
   if (!o) return "";
@@ -313,7 +313,7 @@ function opcions(i) {
   );
 }
 
-// D1: the equations' steps that fail, the equations of each level, and repas's hints (last two weeks)
+// The equations' steps that fail, the equations of each level, and repas's hints (last two weeks)
 function onSEquivoca(i) {
   const o = i.onSEquivoca;
   if (!o) return "";

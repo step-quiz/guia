@@ -5,7 +5,7 @@
  * in as `U` (a seeded generator), so the same seed gives the same student.
  *
  * The model is the audit's (tools/aran/aran.mjs), extended from the equations to every topic of content/temes.json
- * without a number per topic (David's decision, 2026-12-16): level n of a topic behaves as the point `posicio(escala,
+ * without a number per topic (David's decision): level n of a topic behaves as the point `posicio(escala,
  * n)` of the persona's curve L1..L6 (the equations' ladder). A family is
  *   "<topic id>:<level>"  a level of a topic's ladder («equacions:3», «percentatges:5»);
  *   "ENT" | "DIST" | "LLA" the persona's own integers, parentheses and algebraic language;
@@ -13,8 +13,8 @@
  * p = the probability of a right first attempt; a second attempt succeeds with 0.5·p (two attempts: maxintents=2);
  * «well done» (pb) = right at the first or second attempt.
  */
-import { PERSONES, VEL } from "./persones.js?v=135";
-import { diaSetmana, entre, numero } from "../engine/dies.js?v=135";
+import { PERSONES, VEL } from "./persones.js?v=136";
+import { diaSetmana, entre, numero } from "../engine/dies.js?v=136";
 
 /** A seeded generator of numbers in [0, 1) (mulberry32): the same seed, the same sequence. */
 export function atzar(llavor) {

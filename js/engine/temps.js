@@ -3,9 +3,9 @@
  *
  * A record { visible, pauses } (js/io/rellotge.js, or what a sibling sent back) says how long a page was visible
  * and every pause of a minute or more without touching anything. A pause may be work (thinking, or solving on paper:
- * David, «són alumnes amb dificultats»), so it counts in full up to the scale of the activity
+ * David's decision: these students find it hard), so it counts in full up to the scale of the activity
  * (`pausa`, minutes, in content/resources.json; `pausaConversa` for Maryam's own page); only what goes beyond it is
- * taken away. The scale depends on how hard the work is assumed to be, and David may change it at any time: the
+ * taken away. The scale depends on how hard the work is assumed to be, and it is David's decision, to change at any time: the
  * record keeps the raw pauses, so a new scale applies to old sessions too.
  */
 /**

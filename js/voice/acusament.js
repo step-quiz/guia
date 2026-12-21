@@ -1,22 +1,21 @@
 /**
- * js/voice/acusament.js — what Maryam says first when the student comes back from an activity (David's review
- * «Bombolles i acusaments», 2026-12-17, A1–A4; CHANGELOG v83). Pure: the result in, one short line out ("" = none).
+ * js/voice/acusament.js — what Maryam says first when the student comes back from an activity (CHANGELOG v83, David's decision). Pure: the result in, one short line out ("" = none).
  *
- * The line goes on the first line of Maryam's next message, in bold (A1, manner 2), so with the bubbles (C2) it is
- * a bubble of its own. Two variants alternate by day, so that it does not always sound the same (A2).
+ * The line goes on the first line of Maryam's next message, in bold (manner 2), so with the bubbles it is
+ * a bubble of its own. Two variants alternate by day, so that it does not always sound the same.
  *   a set with questions: «Has tornat amb {k} de {n} bé. Molt bé!» (80 % or more) · «{k} de {n} bé. Anem bé.» (50 %
  *     or more) · «Segueix treballant, molts ànims.» (less); k = the questions done well, n = all of them
  *   a worked example back («Mira com es resol», `tornada`): «Molt bé, has vist un exemple de com es resol.»
  *   a sheet that does not return (calculator, book: «Ho he fet»): «Fitxa feta, gràcies!»
  *   the student says how it went (the waiting view's answers, `font: "alumne"`): «D'acord, m'ho apunto.»
  *   «No l'he pogut fer»: «Entesos.»
- * A3: when Maryam's next turn already judges the result (`valora: true` in the dialog; tests/dialogs.js checks that
+ * When Maryam's next turn already judges the result (`valora: true` in the dialog; tests/dialogs.js checks that
  * every turn reached by a result says true or false), the line gives the figure only («{k} de {n} bé.»), or nothing
  * when there is no figure. The level test gets none: its next turn («Gràcies! Ja sé per on començar.») says it.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "./templates.ca.js?v=135";
-import { posaVars } from "./narrator.js?v=135";
+import { T } from "./templates.ca.js?v=136";
+import { posaVars } from "./narrator.js?v=136";
 
 /** 1 or 2, alternating by day ("YYYY-MM-DD"). */
 export const variant = (day) =>

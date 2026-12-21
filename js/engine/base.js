@@ -6,7 +6,7 @@
  * re-export (`feta`, `fet`, `fetAbans`, `encaraNo`, `darrera`, `totsFets`, `tandesAvui`) are for the engine's own modules.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { copia } from "./model.js?v=135";
+import { copia } from "./model.js?v=136";
 
 export const DURADES = [6, 9, 12];
 
@@ -57,10 +57,10 @@ export function fixaInicial(model, nivell, escala, day) {
 }
 
 /** Questions per level of the level test (operacions js/equacions/prova-nivell.js PER_NIVELL): fewer say too little. */
-export const PER_NIVELL_PROVA = 3; // David's decision (audit «Maryam i els cinc Aran» E2): 3 a level, 15 in all
+export const PER_NIVELL_PROVA = 3; // David's decision: 3 a level, 15 in all
 
 /**
- * The second chance (David, 2026-12-19, «Pregunta de reserva», every topic): a question not well done does not stop
+ * The second chance (every topic, David's decision): a question not well done does not stop
  * the test; the next one is a spare of the same level (operacions js/prova-reserva.js), and the test stops at the
  * second one not well done. So a level passes with its questions WELL DONE (the spare among them), and the test's
  * size is its levels' questions + RESERVA_PROVA (temes.json's tests open with `totaloperations` = that).
@@ -71,7 +71,7 @@ export const RESERVA_PROVA = 1;
  * The level the test reached. By default (the equations' test) it tests every level from 1, PER_NIVELL_PROVA
  * questions each. A topic may say otherwise with `provaEscala: { passos, perPas }` (temes.json): only those levels
  * are tested, `perPas` questions each, and a level left untested counts as passed once the next tested one passes
- * (percentatges: steps 2, 3, 5, 6, one problem each, so passing 3 places at 3 and passing 5 also gives 4; David, B1).
+ * (percentatges: steps 2, 3, 5, 6, one problem each, so passing 3 places at 3 and passing 5 also gives 4, David's decision).
  * A level passes with perPas questions well done; questions after the (RESERVA_PROVA + 1)th not well done are not
  * read (the sibling stops there).
  */
@@ -167,7 +167,7 @@ export function encaraNo(model, resource) {
   return totes.filter((d) => d.resource === resource && d.answer === "no").length;
 }
 
-/** A calc worksheet is offered at most this many times a season (David: «Encara no» → once more, then dropped). */
+/** A calc worksheet is offered at most this many times a season (then dropped, David's decision). */
 export const CALC_VEGADES = 2;
 
 /** Whether a resource was done in this season before today (today's session left out). */
@@ -219,14 +219,14 @@ export function fetAvui(model, escala) {
 export function novetats(t, escala, model) {
   if (!t || !escala || !Number.isInteger(t.nivellFinal)) return [];
   const des = nivellPartida(t); // the levels the student really gained: from the corrected start, if «baixa» corrected it
-  // only levels shown by sets (mastered), never by the final test alone (David's decision, audit E2): a lucky test of
+  // only levels shown by sets (mastered), never by the final test alone (David's decision): a lucky test of
   // two or three equations a level announced «Ara ja resols …» what a weak student could not do
   const mostrat = (l) => !model || l.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered");
   return escala.nivells.filter((l) => l.n > des && l.n <= t.nivellFinal && l.nom && mostrat(l)).map((l) => l.nom);
 }
 
 /**
- * Evidence of the topic's levels already (audit E2): a skill of a level ≥ 1 with an «ok». Then a new season does not
+ * Evidence of the topic's levels already: a skill of a level ≥ 1 with an «ok». Then a new season does not
  * take the level test again: it starts from what the sets showed (nivellConegut).
  */
 export function jaSap(model, escala) {
@@ -238,5 +238,5 @@ export function jaSap(model, escala) {
   );
 }
 
-/** Every level of the topic mastered (problems included): «tema acabat» (audit B1). */
+/** Every level of the topic mastered (problems included): «tema acabat». */
 export const totDominat = (model, escala) => !!escala && nivellConegut(model, escala) >= maxim(escala);

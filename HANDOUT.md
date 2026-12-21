@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 135 (2026-12-21). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 136 (2026-12-21). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 136 (2026-12-21):** L4: comments without their chronicle. Next: D2, D1.
 - **Version 135 (2026-12-21):** S11: the effort strip (CHANGELOG v135). Browser check pending.
 - **Version 134 (2026-12-21):** S10: chapter 1 skips the repetition after a clean level test (CHANGELOG v134). Pending: `tools/aran` before/after table. Next: S11 (D7–D10).
 - **Versions 132–133 (2026-12-21):** S6+S7 (v132) and S8 (v133) of `OBSERVACIONS.md`, vendor refreshes of operacions (CHANGELOG v132, v133). S9 (board example = the set's first exercise) is done in `operacions` only, guia stays at 133 (`Sense versió` entry). Next: S10 (`PLAN.md` §0, D6).

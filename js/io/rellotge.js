@@ -4,7 +4,7 @@
  *   visible  seconds the page was visible (time with the page hidden, or closed, never counts);
  *   pauses   every stretch of PAUSA_MIN seconds or more without a click, a key, a touch or the wheel while the
  *            page was visible, in seconds (a pause ends with the next interaction or when the page is hidden).
- * How much of a pause still counts as work depends on the activity (a scale per resource, decided by David) and
+ * How much of a pause still counts as work depends on the activity (a scale per resource, David's decision) and
  * is worked out later by js/engine/temps.js. operacions and repas keep the same record by the same rules and send
  * it with «Torna a la Maryam»; Maryam keeps her own for the conversation.
  *

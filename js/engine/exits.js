@@ -10,7 +10,7 @@
  *   forca      weeks in a row with the week's days done (setmanes: SESSIONS_SETMANA days worked, or as many as the
  *              week's school days when it has fewer; a week without school days neither breaks nor adds; the week
  *              under way breaks nothing before it ends): { n } now, or { record } if the current run is shorter
- *              than the best one (David's decision: weeks, not days — a missed day must not wipe out a month)
+ *              than the best one (not days — a missed day must not wipe out a month, David's decision)
  *   victoria   questions well done: at the first or second attempt, without help (retorn.bona): { n }
  *   superacio  an error that came back at least twice and has not come back since, for at least max(5, twice its
  *              usual gap) questions of the same activity (superada): { codi } (the most recent one)
@@ -19,8 +19,8 @@
  *
  * The analyser keeps the days in a row (ratxes) for the teacher.
  */
-import { desplaca, diaSetmana } from "./dies.js?v=135";
-import { minutsSessio } from "./temps.js?v=135";
+import { desplaca, diaSetmana } from "./dies.js?v=136";
+import { minutsSessio } from "./temps.js?v=136";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
 export const SESSIONS_SETMANA = 3; // David's decision

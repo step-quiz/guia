@@ -6,16 +6,16 @@
  * The same view objects and the same actions as the modern look (js/ui/screen.js vistaHTML): every clickable carries
  * the same data-acc (+ data-i) and the activity links keep their href. Only the drawing changes: a grid of 8×16
  * cells (`cols` wide), a window drawn with `+ - |`, answers as `( ) text` rows, buttons as `< text >`, inverse video
- * for hover and focus (css/dos.css; David's decision, the one exception to the repository's hover rule).
+ * for hover and focus (css/dos.css, the one exception to the repository's hover rule, David's decision).
  *
  * Accessibility: every clickable is a real <button>/<a> with an aria-label (the clean label); frame characters and
  * spacers are aria-hidden; a clickable that wraps onto several rows has its first row as the real element and the
  * others as aria-hidden continuations (data-g) that the shell (js/ui/dosPantalla.js) links to it.
  */
-import { esc, html, posaVars } from "../voice/narrator.js?v=135";
+import { esc, html, posaVars } from "../voice/narrator.js?v=136";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=135";
-import { BETA, VERSIO } from "../versio.js?v=135";
+import { T } from "../voice/templates.ca.js?v=136";
+import { BETA, VERSIO } from "../versio.js?v=136";
 
 /** 力 is two cells: the two halves of the bitmap, in the font's private-use glyphs (vendor/fonts/dos-vga.woff2). */
 export const KANJI = "\uE000\uE001";

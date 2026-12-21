@@ -1,6 +1,6 @@
 /**
  * The effort strip at the right edge of the page: how much of the season the student has worked, as a fraction. It
- * measures constancy, never correctness (David's decisions): active minutes of the finished sessions of the season, at
+ * measures constancy, never correctness (David's decision): active minutes of the finished sessions of the season, at
  * most MINUTS_DIA a day, so that many days beat one long day. Full at META minutes: six chapters of 15, a fixed figure
  * so that a season that grows (`allarga`) never empties the strip. Pure, and it only grows within a season.
  */

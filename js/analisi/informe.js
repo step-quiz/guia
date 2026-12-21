@@ -15,7 +15,7 @@
  *   errorsDeClasse(files, dies = 14)    → [{ codi, nom, alumnes: [noms] }]  each error code of the class in the last
  *                                         `dies` days before the newest session of any code
  *   perADilluns(files)                  → [{ nom, index, motiu, accio, tipus }]  at most PER_A_DILLUNS students who need
- *                                         the teacher this week, most urgent first (D3)
+ *                                         the teacher this week, most urgent first
  *
  * The series (ARCHITECTURE §4.1, step 6): the teacher sees the seasons in absolute figures: the level at the
  * start, now (or at the end), the top of the ladder, the normalized gain, the chapters and the effort.
@@ -23,12 +23,12 @@
  * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
  * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
  */
-import { minutsSessio } from "../engine/temps.js?v=135";
-import { desplaca } from "../engine/dies.js?v=135";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=135";
-import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=135";
-import { entre } from "../engine/dies.js?v=135";
-import { mateixAlumne } from "../engine/model.js?v=135";
+import { minutsSessio } from "../engine/temps.js?v=136";
+import { desplaca } from "../engine/dies.js?v=136";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=136";
+import { encallat, guany, maxim, nivellConegut, nivellPartida, repasDe } from "../engine/temporada.js?v=136";
+import { entre } from "../engine/dies.js?v=136";
+import { mateixAlumne } from "../engine/model.js?v=136";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -131,7 +131,7 @@ function regularitat(dies, cal, avui) {
 }
 
 /** The questions, by activity and in order (with their progress), the totals, and the errors (with «superat»).
- * Multiple-choice questions (`opcions` resources, E11) are left out: one attempt among four options is another
+ * Multiple-choice questions (`opcions` resources) are left out: one attempt among four options is another
  * measure (opcionsDe). */
 function preguntesIErrors(sessions, errors, R) {
   const perAct = new Map();
@@ -270,7 +270,7 @@ function resumTandes(xs, rs) {
 }
 
 /**
- * The multiple-choice questions of repas (David's review «Encaix de repas», E11, for the pilot): how many, how many
+ * The multiple-choice questions of repas (for the pilot, David's decision): how many, how many
  * right (one attempt: 25 % by guessing), the errors their wrong options diagnose, and whether the day's set went
  * better after them. → null when the student never had one, else
  *   { preguntes, encert (%), escalfaments, repassos, errors: [{ codi, nom, n }],
@@ -457,7 +457,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
           Math.max(nivellConegut(model, escala), nivellConegut(model, escala, nivellPartida(t)))
         : t.nivellInicial;
     const max = t.maxim || (escala ? maxim(escala) : null);
-    // from the corrected start when «baixa» corrected it (David, 2026-12-17), as temporada.tanca
+    // from the corrected start when «baixa» corrected it (David's decision), as temporada.tanca
     const g = guany(Number.isInteger(t.corregit) ? t.corregit : t.nivellInicial, ara, max);
     temporades.push({
       n: t.n,
@@ -482,7 +482,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
 }
 
 /**
- * «On s'equivoca» (D1): the raw tags the siblings send in guia mode, which Maryam keeps as they come and never turns
+ * «On s'equivoca»: the raw tags the siblings send in guia mode, which Maryam keeps as they come and never turns
  * into decisions (ARCHITECTURE §7.2): the equations' step that failed (PAS_*) and, clearing denominators, which known
  * slip (DEN_*); the equations of each level of the ladder, and how many well done; repas's hints, options and worked
  * solutions. The last DIES_ON days up to the student's last session. null when the codes carry none of it (sites
@@ -607,7 +607,7 @@ function rebutjadesDe(sessions, darrer, R) {
 }
 
 /**
- * «Per comentar a classe» (D2, with the samples of A3): the class's most repeated slips in operacions' equations,
+ * «Per comentar a classe» (with the samples): the class's most repeated slips in operacions' equations,
  * by slip, each with how many students made it and one real example, never a name. A slip is a sample's tag: the
  * most specific one the sibling found (a slip of `vocabulari`), else the step's. Window: the last DIES_ON days
  * before the class's newest session, as «Errors de la classe». The analyser's only.
@@ -658,7 +658,7 @@ export function perComentar(files, passos) {
 }
 
 /**
- * Stuck on one level of the ladder (D3), sooner than `encallat` (4 sessions): ENCALLAT_EQUACIONS equations of the
+ * Stuck on one level of the ladder, sooner than `encallat` (4 sessions): ENCALLAT_EQUACIONS equations of the
  * same level, since the student last got ENCALLAT_SEGUIDES of that level well done in a row, without getting them.
  * Only the equations a sibling marked with their level. → { nivell, equacions, pas } (pas: the step that failed most
  * in them, or null) for the highest such level, or null. The analyser's only: Maryam decides nothing with it.
@@ -739,7 +739,7 @@ function errorMesFrequent(preguntes, passos, errors) {
 }
 
 /**
- * Two days in a row of «Ho deixem per avui» on the same step (review «L'Aran i la coherència tutorial», E1, version 99):
+ * Two days in a row of «Ho deixem per avui» on the same step:
  * the student's last two days with a set of the ladder (a level's `practica` in temes) both worked on the same
  * practice, and on neither day was one of its sets well done (≥ 80 %; sets at random or only reported do not count).
  * That is when Maryam has said «Ho deixem per avui» twice at the same step: the moment for a person (the evidence
@@ -774,7 +774,7 @@ export function deixemDosDies(sessions, R, temes, passos, errors) {
 
 /**
  * The active minutes of the last 7 days (the newest code's day and the 6 before it), against MINUTS_SETMANA: the
- * evidence review's dose (§3.4: about 30–35 minutes a week for practice to tell; E2, version 99).
+ * evidence review's dose (§3.4: about 30–35 minutes a week for practice to tell).
  */
 export const MINUTS_SETMANA = 35;
 function minutsSetmana(sessions, minutsDeSessio, darrer) {
@@ -802,7 +802,7 @@ function tempsDe(sessions, minutsDeSessio, primer, darrer, avui) {
   return {
     total: Math.round(total),
     perSetmana: setmanes ? Math.round(total / setmanes) : null,
-    // the last 7 days up to the newest code (or today), against MINUTS_SETMANA (E2)
+    // the last 7 days up to the newest code (or today), against MINUTS_SETMANA
     setmana: minutsSetmana(sessions, minutsDeSessio, fins),
     mitjana: minutsDeSessio.length ? Math.round(mitjana(minutsDeSessio)) : null,
     triat: mitjana(sessions.map((s) => s.minutes).filter(Number.isFinite)),
@@ -845,7 +845,7 @@ function codisDiesDe(sessions) {
 /** One row a session, for the detail table: a summarised session (`resum`) counts what it kept. */
 function detallDe(sessions, minutsDeSessio, R, temporadaDe) {
   return sessions.map((s, k) => {
-    const ps = (s.done || []).filter((d) => !esOpcions(R, d)).flatMap((d) => d.preguntes || []); // E11: apart
+    const ps = (s.done || []).filter((d) => !esOpcions(R, d)).flatMap((d) => d.preguntes || []); // apart
     const np = s.resum ? s.preguntes || 0 : ps.length;
     const nb = s.resum ? s.bones || 0 : ps.filter((p) => p.bona).length;
     return {
@@ -879,7 +879,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
   const minutsDeSessio = sessions.map((s) => minutsSessio(s, R, pausaConversa));
 
   const { activitats, errors_, preguntes, encerts, bones, ajudes, semblaFet } = preguntesIErrors(sessions, errors, R);
-  // audit E4: stuck (the last sessions with sets, none ≥ 80 %), and «tema acabat» (audit B1)
+  // Stuck (the last sessions with sets, none ≥ 80 %), and «tema acabat»
   const tema = (model.temporada && model.temporada.tema) || (model.acabat && model.acabat.tema);
   const escalaT = temes && tema && (temes.get ? temes.get(tema) : null);
   const encalla = encallat(sessions, R, escalaT && escalaT.prova);
@@ -926,7 +926,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
 }
 
 /**
- * «Per a dilluns» (D3): the students who need the teacher this week, at most PER_A_DILLUNS, most urgent first, each
+ * «Per a dilluns»: the students who need the teacher this week, at most PER_A_DILLUNS, most urgent first, each
  * with the reason in a few words and one thing to do. In this order: stuck on a level (encallatNivell), stuck for
  * sessions (encallat), no code for SENSE_CODI days or more before the newest code pasted, the topic finished, and
  * going fast (FA_RAPID: 85 % well done over 20 questions or more in the last two weeks, and a level mastered).
@@ -1213,8 +1213,7 @@ export function agrupaAlumnes(trobats, models) {
 }
 
 /**
- * retorn(inf, nom) → a short paragraph of feedback for one student (David, 2026-12-17: the teacher should not have to
- * read between the lines): steadiness, level, questions well done and one thing to do, by fixed rules (no AI). The
+ * retorn(inf, nom) → a short paragraph of feedback for one student (David's decision): steadiness, level, questions well done and one thing to do, by fixed rules (no AI). The
  * page shows it editable, with «Copia»; the details stay below. Texts not yet put to David's sentence review.
  */
 export function retorn(inf, nom) {

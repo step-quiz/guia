@@ -6,7 +6,7 @@
  *
  * Only while html[data-estil="dos"]; `atura()` removes everything it made, so the modern look is as it was.
  */
-import { barraHTML, dosHTML, liniaHTML, mesuraGrid, obrintHTML, peuHTML, premiHTML } from "./dos.js?v=135";
+import { barraHTML, dosHTML, liniaHTML, mesuraGrid, obrintHTML, peuHTML, premiHTML } from "./dos.js?v=136";
 
 const arrel = document.documentElement;
 let ganxos = { potCanviar: () => false, redibuixa: () => {}, vista: () => null };
@@ -135,7 +135,7 @@ export const premiObert = () => {
   return !!(d && d.open);
 };
 
-// ---- «Obrint l'activitat…» (David: about a second; no wait with reduced motion) ----
+// ---- «Obrint l'activitat…» (no wait with reduced motion, David's decision) ----
 export function obrint(fi) {
   if (!mou()) return void fi();
   const el = document.createElement("div");

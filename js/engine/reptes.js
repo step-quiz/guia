@@ -1,5 +1,5 @@
 /**
- * js/engine/reptes.js — what the student is asked or may ask for (ARCHITECTURE.md §4.1; David's decisions). The warm-up's
+ * js/engine/reptes.js — what the student is asked or may ask for (ARCHITECTURE.md §4.1, David's decision). The warm-up's
  * questions (`escalfament`, `DIES_ESCALFA`), «Necessito uns altres reptes» (`repte`, `demanaRepte`), the day's choice
  * between a review and a new step (`triaToca`, `triat`), which goes first, the ladder or the skill that goes with it
  * (`prioritatToca`, `prioritzat`, `acompanyant`) and the question that starts a level (`preguntaToca`, `preguntat`,
@@ -7,11 +7,11 @@
  * the rest of the code keeps taking them from there.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { copia } from "./model.js?v=135";
-import { estat as estatDe } from "./mastery.js?v=135";
-import { entre } from "./dies.js?v=135";
-import { nivellActual, nivellPartida, totsFets } from "./base.js?v=135";
-import { opcionsAvui, repasDe, repasPendent } from "./repas.js?v=135";
+import { copia } from "./model.js?v=136";
+import { estat as estatDe } from "./mastery.js?v=136";
+import { entre } from "./dies.js?v=136";
+import { nivellActual, nivellPartida, totsFets } from "./base.js?v=136";
+import { opcionsAvui, repasDe, repasPendent } from "./repas.js?v=136";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
@@ -19,13 +19,13 @@ const dies = entre;
 /** At most one warm-up every DIES_ESCALFA days (the rules of the multiple-choice questions: repas.js, OPCIONS_SESSIO). */
 export const DIES_ESCALFA = 7;
 
-/** The warm-up's level today: { nivell, recurs } or null (E5). */
+/** The warm-up's level today: { nivell, recurs } or null. */
 export function escalfament(model, escala, R, day) {
   const t = model.temporada;
   if (!t || !escala || day === t.inici || opcionsAvui(model, R)) return null;
   const escalfes = new Set(escala.nivells.map((l) => l.opcions && l.opcions.escalfa).filter(Boolean));
   if (totsFets(model).some((d) => escalfes.has(d.resource) && d.day && dies(d.day, day) < DIES_ESCALFA)) return null;
-  // a review due today is the day's recall already (E10: one moment of questions at most): no warm-up
+  // a review due today is the day's recall already (one moment of questions at most): no warm-up
   if (repasPendent(model, escala, day)) return null;
   // nor on a day of the day's choice («Un repàs o un pas nou?»): the student chooses the recall then
   if (triaToca(model, escala, R)) return null;
@@ -69,7 +69,7 @@ export function repte(model, escala, day) {
 }
 
 /**
- * «Necessito uns altres reptes» on the end screen (David's decision: it left the weekly close): repte, then
+ * «Necessito uns altres reptes» on the end screen (David's decision): repte, then
  * noted in today's session (`challenge` "up", as the close's answer did) and in model.avui.repteDemanat (asked once).
  */
 export function demanaRepte(model, escala, day) {

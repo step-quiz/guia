@@ -1,6 +1,6 @@
 /**
  * js/simulacio/pagina.js — simulador.html: the teacher watches the five Aran (js/simulacio/persones.js) live, each
- * walking Maryam's real engine (js/simulacio/aran.js), on the same school days (David's decisions, 2026-12-16):
+ * walking Maryam's real engine (js/simulacio/aran.js), on the same school days (David's decision):
  *   · first the topic; then the five start together on the first day, and the days go on until each one has finished
  *     the first season (or the 18th of June);
  *   · five columns, each a phone with the very screen the student sees (js/ui/screen.js vistaHTML), the answer they
@@ -11,15 +11,15 @@
  * one student at a time (tabs). The address keeps the topic and the seed (?tema=…&llavor=…): the same simulation again.
  * The page writes nothing anywhere (no storage: a teacher who also uses Maryam in this browser keeps their own work).
  */
-import { VERSIO } from "../versio.js?v=135";
-import { index } from "../io/retorn.js?v=135";
-import { vistaHTML } from "../ui/screen.js?v=135";
-import { esc } from "../voice/narrator.js?v=135";
-import { postits } from "../ui/postit.js?v=135";
-import { festa } from "../ui/festa.js?v=135";
-import { codificaRic } from "../io/codiric.js?v=135";
-import { PERSONES } from "./persones.js?v=135";
-import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=135";
+import { VERSIO } from "../versio.js?v=136";
+import { index } from "../io/retorn.js?v=136";
+import { vistaHTML } from "../ui/screen.js?v=136";
+import { esc } from "../voice/narrator.js?v=136";
+import { postits } from "../ui/postit.js?v=136";
+import { festa } from "../ui/festa.js?v=136";
+import { codificaRic } from "../io/codiric.js?v=136";
+import { PERSONES } from "./persones.js?v=136";
+import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=136";
 
 const arrel = document.getElementById("sim");
 const NOMS = Object.keys(PERSONES);
@@ -77,8 +77,8 @@ const ordinal = (n) => (n === 1 ? "1r" : n === 2 ? "2n" : `${n}`);
 
 // ------------------------------------------------------------------------------------------------ timings
 // How long each thing stays on screen at speed ×1 (ms): long enough to read it.
-/** Every time on screen, slower than ×1's first version (David: a quarter of the speed). */
-const LENT = 2; // David, 2026-12-17: the standard (×1) is v73's ×2
+/** Every time on screen, slower than ×1's first version (David's decision). */
+const LENT = 2; // David's decision: the standard (×1) speed
 const LLEGIR = (v) => Math.min(3500, 1100 + 25 * String(v.text || v.label || "").length);
 function durades(f) {
   switch (f.t) {
@@ -348,7 +348,7 @@ function nouDia() {
   return true;
 }
 
-// ---- The codes for the analyser (David, 2026-12-17): each Friday, as the class routine asks, and at the end ----
+// ---- The codes for the analyser (David's decision): each Friday, as the class routine asks, and at the end ----
 /** What each student would send on `day` (a Friday, or the end): their model then, if they have worked at all. */
 function desaCodis(day, final = false) {
   if (!day) return;

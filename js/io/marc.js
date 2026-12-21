@@ -1,5 +1,5 @@
 /**
- * js/io/marc.js — the activity inside Maryam's own page (review «Propostes de canvis», P2; ARCHITECTURE §7.2).
+ * js/io/marc.js — the activity inside Maryam's own page (ARCHITECTURE §7.2).
  *
  * An activity that returns opens in a layer over the conversation (js/app.js obreCapa): an <iframe> with the sibling's
  * page. The sibling does not know it is framed: its «Torna a la Maryam» finds no window.opener and goes to Maryam's
@@ -18,7 +18,7 @@
  * The page around accepts these messages only from its own origin and only from the window of its own layer
  * (js/pestanyes.js retornDeMarc): a result still counts only for the activity awaited, by its token (js/io/retorn.js).
  */
-import { GUIA } from "../webs.js?v=135";
+import { GUIA } from "../webs.js?v=136";
 
 export function enMarc(win) {
   try {

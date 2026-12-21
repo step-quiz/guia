@@ -15,12 +15,12 @@
  *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
  * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=135";
+import { esc, html, omple } from "../voice/narrator.js?v=136";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=135";
-import { ESTETIQUES } from "./estetiques.js?v=135";
-import { TIPUS } from "../engine/exits.js?v=135";
-import { postits } from "./postit.js?v=135";
+import { T } from "../voice/templates.ca.js?v=136";
+import { ESTETIQUES } from "./estetiques.js?v=136";
+import { TIPUS } from "../engine/exits.js?v=136";
+import { postits } from "./postit.js?v=136";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -37,7 +37,7 @@ export const ICONA =
   'stroke-linejoin="round"/></svg>';
 
 // `abans` (David's decision): the «back» icon, just before the question
-// Maryam's words in chat bubbles (David's review «Bombolles i acusaments», 2026-12-17: B1 WhatsApp, C1, C2): one bubble
+// Maryam's words in chat bubbles (David's decision): one bubble
 // per line of her text; between two bubbles, «escrivint…» (three dots, css/guia.css .esc) while the next one comes.
 const ESCRIVINT = '<span class="esc" aria-hidden="true"><span><i></i><i></i><i></i></span></span>';
 export const bombolles = (contingut) =>
@@ -46,7 +46,7 @@ export const bombolles = (contingut) =>
     .filter((l) => l.trim() !== "")
     .map((l) => `<p class="b">${l}</p>`)
     .join(ESCRIVINT);
-// B5: the last exchange (Maryam's last bubble and the student's answer), faded, above the question; never clickable
+// The last exchange (Maryam's last bubble and the student's answer), faded, above the question; never clickable
 const anterior = (a) =>
   a
     ? `<div class="hist" aria-hidden="true" inert><p class="b">${a.text}</p><p class="b jo">${esc(a.resposta)}</p></div>`
@@ -55,9 +55,8 @@ const missatge = (contingut, abans = "", ant = null) =>
   `<div class="maryam"><p class="qui"><span class="avatar">${ICONA}</span>${tx("maryam")}</p>${anterior(ant)}` +
   `<div class="pregunta">${abans}<div class="text" id="missatge" tabindex="-1">${bombolles(contingut)}</div></div></div>`;
 
-// A question of Maryam's with 2–4 answers is a poll, as in WhatsApp (David's review «Coherència de la conversa», C8,
-// 2026-12-18): one white card on her side, «Tria'n una», a row with a circle for each answer; no counts. A single
-// answer («D'acord») and longer lists are answers on the student's side (C1). `enquesta` gives the class and the
+// A question of Maryam's with 2–4 answers is a poll, as in WhatsApp (David's decision): one white card on her side, «Tria'n una», a row with a circle for each answer; no counts. A single
+// answer («D'acord») and longer lists are answers on the student's side. `enquesta` gives the class and the
 // group's name for the buttons' container.
 const POLL_MIN = 2,
   POLL_MAX = 4;
@@ -71,7 +70,7 @@ const opcions = (llista, acc) =>
 // «Enrere» as an icon before the question (David's decision): a circle with ◀◀; its name for screen readers
 const ICONA_ENRERE =
   '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M11.6 8.2v7.6L6.4 12zM17.6 8.2v7.6L12.4 12z" fill="currentColor"/></svg>';
-// The end of an episode (review UX/UI v81, E5): a card in the look of the student's world (css/guia.css .fi-ep): the
+// The end of an episode: a card in the look of the student's world (css/guia.css .fi-ep): the
 // topic, «Episodi N completat» («Sessió N completada» with «Sèries» off) and one mark per episode of the season.
 const fiEpisodi = (ep) => {
   if (!ep) return "";
@@ -84,7 +83,7 @@ const fiEpisodi = (ep) => {
     `<div class="eps" aria-hidden="true">${marques}</div></section>`
   );
 };
-// The answer to «Necessito uns altres reptes» (David, OBSERVACIONS-v105 S2): a bubble of Maryam's, a continuation (no
+// The answer to «Necessito uns altres reptes» (David's decision): a bubble of Maryam's, a continuation (no
 // second name line, no tail), between the card and the student's answers. It is not inside `.maryam`, so the turn's
 // entrance does not time it with the options; css/guia.css .repte-resp, and app.js `pinta` when it is the only change.
 const repteBombolla = (r) =>
@@ -165,9 +164,9 @@ const confirma = (text, si, no) => missatge(text) + `${contenidor(2)}${si}${no}<
 
 /** The activity's card: the label (none on the level test's) and «D'acord», the one button on any card. */
 const targetaActivitat = (v) =>
-  // no label on the level test's card (David: the card says nothing but «D'acord»)
+  // no label on the level test's card (David's decision)
   `<div class="activitat${v.label ? "" : " nua"}">${etiqueta(v.label)}` +
-  // one button only (David: «massa opcions per dir que ara no»): «D'acord», no «Ara no» on any card. The
+  // one button only (David's decision): «D'acord», no «Ara no» on any card. The
   // engine's `rebutja` and the dialogs' «Ara no» paths stay: «No l'he pogut fer», while waiting, still uses them
   `<div class="fila">${obre("obre", v.href, tx("somHi"), v.returns)}</div></div>`;
 
@@ -220,8 +219,7 @@ const VISTES = {
   activitat: (v) => missatge(html(v.text), enrere(v), v.anterior) + targetaActivitat(v),
   espera: (v) =>
     missatge(v.returns ? tx("espera") : `${tx("esperaLlibre")}<br>${tx("hoHasFet")}`, enrere(v)) +
-    // «Torna a obrir l'activitat» is the main button, green like «D'acord» (David, 2026-12-18: «gairebé no es veu on
-    // ha de clicar»); the answers below are for an activity already closed
+    // «Torna a obrir l'activitat» is the main button, green like «D'acord» (David's decision); the answers below are for an activity already closed
     `<div class="activitat">${etiqueta(v.label)}<div class="fila">${obre("reobre", v.href, tx("obreDeNou"), v.returns)}</div></div>` +
     notaEspera(v) +
     opcions(v.opcions, "anat") +
@@ -237,8 +235,7 @@ const VISTES = {
         (v.dema ? "<br>" + tx("quedat", { dema: v.dema }) : "") +
         (v.capitol ? "" : "<br>" + tx("aprenent"))
     ) +
-    // no «No sóc jo: vull començar de zero» (David: «si això li passa a algun alumne, ja l'ajudaré jo
-    // personalment»); «Començar de nou» is still in the menu
+    // no «No sóc jo: vull començar de zero» (David's decision); «Començar de nou» is still in the menu
     `<div class="opcions">${boto("comencem", tx("comencem"))}</div>`,
   altra: (v) =>
     missatge(v.retorn ? tx("altraRetorn") : tx("altra")) +

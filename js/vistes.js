@@ -24,14 +24,14 @@
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "./engine/conversation.js?v=135";
-import { exits } from "./engine/exits.js?v=135";
-import { cursEscolarDe } from "./engine/dies.js?v=135";
-import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=135";
-import { adreca } from "./io/launch.js?v=135";
-import { diaDe } from "./io/rellotge.js?v=135";
-import { T } from "./voice/templates.ca.js?v=135";
-import { posaVars } from "./voice/narrator.js?v=135";
+import * as C from "./engine/conversation.js?v=136";
+import { exits } from "./engine/exits.js?v=136";
+import { cursEscolarDe } from "./engine/dies.js?v=136";
+import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=136";
+import { adreca } from "./io/launch.js?v=136";
+import { diaDe } from "./io/rellotge.js?v=136";
+import { T } from "./voice/templates.ca.js?v=136";
+import { posaVars } from "./voice/narrator.js?v=136";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -62,8 +62,7 @@ export const simula = (w) =>
 
 /**
  * A level test that reached level k, read with the topic's `provaEscala` (temes.json): every level tested up to k
- * with its questions well done, then two not well done of the next level tested, if any (the second chance: the
- * first has a spare, version 101).
+ * with its questions well done, then two not well done of the next level tested, if any (the second chance: the first has a spare).
  */
 const provaFinsEscala = (k, { passos, perPas }) => [
   ...passos
@@ -102,13 +101,12 @@ export function caixaProva(model, e) {
 }
 
 /**
- * «Com t'ha anat?» while waiting for an activity that returns: only once it has been open ESPERA_ANAT ms (David's
- * decision: not a way of skipping the work), and never for the level test (`sensAraNo`: it cannot be skipped).
+ * «Com t'ha anat?» while waiting for an activity that returns: only once it has been open ESPERA_ANAT ms (David's decision), and never for the level test (`sensAraNo`: it cannot be skipped).
  */
 export const ESPERA_ANAT = 3 * 60 * 1000;
 
 /**
- * «Copia el codi i envia'l…» on the end screen (audit E4, David's schedule): 7 days after the code was last copied
+ * «Copia el codi i envia'l…» on the end screen (David's decision): 7 days after the code was last copied
  * (or after the first session, if it never was); not copied after that reminder: 5 days later; then every 3 days
  * until it is copied. `copiat` and `recordat` ({ des, darrer, k }) live in this browser (js/app.js, localStorage):
  * `des` is the copy (or first session) the reminders count from, `k` how many came since.
@@ -152,7 +150,7 @@ function milloraDarrera(model, e) {
 const benvinguda = (model, e) => ({
   tipus: "benvinguda",
   dema: model.dema,
-  // A2 (version 99): the last session's newest set did better than the one before it of the same activity
+  // The last session's newest set did better than the one before it of the same activity
   millora: milloraDarrera(model, e),
   // «Avui comencem una temporada nova» only when a new season does start (not for a chapter nor «tema acabat»)
   capitol: C.triaDialeg(e.DS, model, e.avui) !== e.DS["primer-dia"],
@@ -163,7 +161,7 @@ const benvinguda = (model, e) => ({
 const tornaAMaryam = (r) => r.returns || r.tornada === true;
 
 /**
- * «Portes fetes 2 de 6 sessions» (David; «episodis» with «Sèries») and, if the season grew, its extension: under the
+ * «Portes fetes 2 de 6 sessions» («episodis» with «Sèries», David's decision) and, if the season grew, its extension: under the
  * end screen's text, only in a season, at the closing turn; else "".
  */
 function compteDe(model, it) {
@@ -203,7 +201,7 @@ function vistaFinal(model, e, it) {
   const ara =
     cap && cap.estat === "nou" && model.avui.fi && e.ara - model.avui.fi < 60000 && e.celebrat !== model.avui.inici;
   const repte = repteDe(model, it);
-  // the code to the teacher, and a student stuck (audit E4)
+  // the code to the teacher, and a student stuck
   const primer = ((model.sessions || []).find((s) => Number.isFinite(s.inici)) || {}).inici;
   // shown again on every redraw of the session it was first shown in
   const recorda =
@@ -221,7 +219,7 @@ function vistaFinal(model, e, it) {
     repte,
     recorda: recorda ? { des: Number.isFinite(e.copiat) ? e.copiat : primer, sessio: model.avui.inici, docent } : null,
     encallat: encalla ? docent : null,
-    // the end of an episode (review UX/UI v81, E5): the topic, the episode just done and the season's episodes,
+    // the end of an episode: the topic, the episode just done and the season's episodes,
     // in the look of the student's world
     episodi:
       compte && escala

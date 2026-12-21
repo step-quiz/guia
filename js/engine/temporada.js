@@ -1,5 +1,5 @@
 /**
- * js/engine/temporada.js — the series, its seasons and their chapters (ARCHITECTURE.md §4.1; David's decisions).
+ * js/engine/temporada.js — the series, its seasons and their chapters (ARCHITECTURE.md §4.1, David's decision).
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  *
  *   The series   = the student: profile and every skill's evidence. It never ends and nothing in it is erased.
@@ -7,7 +7,7 @@
  *                  chapter 0 (the level test, «el capítol promo»: it is not one of the 6/9/12) and ends with the
  *                  level test again inside its last chapter.
  *   A chapter    = a day's session that counts: ≥ MINUTS_CAPITOL active minutes and ≥ 1 activity finished, or
- *                  today's plan done (planFet: a set finished, the plan not left; David's decision). Only
+ *                  today's plan done (planFet: a set finished, the plan not left, David's decision). Only
  *                  one per day; another session the same day is «the director's cut» of that chapter: its minutes
  *                  count as effort, not as a new chapter.
  *
@@ -28,7 +28,7 @@
  *   planFet(sessio, R)                     → bool    today's plan done: ≥ 1 set of questions finished, not answered
  *                                                    at random (aLAtzar), and the plan not left by the student
  *   aLAtzar(preguntes, durada)             → bool    a set answered at random: quick (SEGONS_MIN), ≤ BONES_ATZAR well done
- *   tancaSessio(model, sessio, minuts, R, escala) → model   registra (and A6, allarga), and what it meant in model.avui.capitol:
+ *   tancaSessio(model, sessio, minuts, R, escala) → model   registra (and allarga), and what it meant in model.avui.capitol:
  *                                                    { estat: "nou" | "tall" | "no", n, de } (null: nothing to say)
  *   capitolDe(temporada, day)              → { n, de } | null   the chapter of a day, for the screen (n 0: chapter 0)
  *   novetats(temporada, escala)            → [noms]  the levels gained in the season, by their plain names (`nom` in
@@ -38,13 +38,12 @@
  *                                                    (above the starting level and every level mastered); > maxim: all
  *   nivellAssolit(model, escala)           → n       the highest level of a topic Maryam knows the student reached, in
  *                                                    any season (a topic's `requereix` asks it of another topic)
- *   planifica(model, pas, escala, R)       → plan | null   the activity of a step of the chapter's plan (David's
- *                                                    review «Pla del capítol»): { resource, nivell, skills,
+ *   planifica(model, pas, escala, R)       → plan | null   the activity of a step of the chapter's plan (David's decision): { resource, nivell, skills,
  *                                                    label, minutes, returns }; null when that step has nothing to offer
  *   quedenTandes(model, R)                 → bool    whether today's minutes allow another set
  *   nivellPartida(temporada)               → n       the start Maryam works from: the level test's, or the one
  *                                                    corrected by «baixa» (`corregit`)
- *   millora(done, sessions, R, prova)      → { abans, ara, total, totalAbans } | null   a set that did better (A2)
+ *   millora(done, sessions, R, prova)      → { abans, ara, total, totalAbans } | null   a set that did better
  *   fluixes(model, nivell, desDe?)         → n       sets below 80 % in a row, the latest ones, on a level (after desDe)
  *   desviacio(model)                       → detour | null   the detour to a prerequisite under way
  *   comprovat(model, pla, desvia, day)     → model   the prerequisite was checked: a detour starts if `desvia`
@@ -69,8 +68,8 @@
  * improvement (David's decision). Wording is the screen's job, in either vocabulary (model.vocab).
  */
 // re-exported, so that the engine and the page may take every season helper from one module
-export { cursEscolarDe } from "./dies.js?v=135";
-export { minutsSessio } from "./temps.js?v=135";
+export { cursEscolarDe } from "./dies.js?v=136";
+export { minutsSessio } from "./temps.js?v=136";
 // The season engine lives in modules of js/engine/ by layer; this file only re-exports their public names, so every
 // importer keeps taking the season helpers from here. base.js: levels, the start of a season, what has been done.
 export {
@@ -92,7 +91,7 @@ export {
   recomana,
   RESERVA_PROVA,
   totDominat,
-} from "./base.js?v=135";
+} from "./base.js?v=136";
 // tanca.js: registering and closing a session, chapters, the season's stop and its end.
 export {
   aLAtzar,
@@ -112,7 +111,7 @@ export {
   SEGONS_MIN,
   tanca,
   tancaSessio,
-} from "./tanca.js?v=135";
+} from "./tanca.js?v=136";
 // desviacions.js: the stalled level (weak sets in a row), the detours to a prerequisite, the student stuck.
 export {
   baixat,
@@ -127,7 +126,7 @@ export {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=135";
+} from "./desviacions.js?v=136";
 // repas.js: the spaced review of the mastered levels and the multiple-choice questions that go with it.
 export {
   INTERVALS_REPAS,
@@ -137,7 +136,7 @@ export {
   repasDe,
   repasFetAvui,
   repasPendent,
-} from "./repas.js?v=135";
+} from "./repas.js?v=136";
 // reptes.js: the warm-up, the challenge, the day's choices and the level's question.
 export {
   DIES_ESCALFA,
@@ -154,7 +153,7 @@ export {
   TRIA_IGUAL,
   triaToca,
   triat,
-} from "./reptes.js?v=135";
+} from "./reptes.js?v=136";
 // passos.js: the plan of a chapter, its steps and the minutes of the day.
 export {
   DIES_PROBLEMES,
@@ -166,4 +165,4 @@ export {
   planifica,
   quedenTandes,
   repetit,
-} from "./passos.js?v=135";
+} from "./passos.js?v=136";

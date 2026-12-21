@@ -15,8 +15,8 @@
  * is kept); «nou» (a schema newer than this page, e.g. after a
  * deploy is rolled back) is not written over at all: `desa` refuses until the page knows that schema.
  */
-import { SCHEMA, nouModel } from "../engine/model.js?v=135";
-import { escurca } from "./codiric.js?v=135";
+import { SCHEMA, nouModel } from "../engine/model.js?v=136";
+import { escurca } from "./codiric.js?v=136";
 
 export const CLAU = "guia:v1";
 export const COPIA = CLAU + ":bak";
@@ -59,7 +59,7 @@ const MIGRACIONS = {
 };
 
 /**
- * Resources renamed after a student may have one pending (version 97, review «Coherència de tots els temes», E2): the
+ * Resources renamed after a student may have one pending: the
  * problems of worksheet 5 are now one list for the equations and one for the systems. A plan saved with the old id
  * opens the list of its season's topic.
  */

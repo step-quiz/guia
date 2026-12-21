@@ -3,12 +3,12 @@
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=135";
-import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=135";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=135";
-import { ESTILS, llegeixEstil } from "./estil.js?v=135";
-import { posaVars } from "../voice/narrator.js?v=135";
-import { DURADES } from "../engine/temporada.js?v=135";
+import { T } from "../voice/templates.ca.js?v=136";
+import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=136";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=136";
+import { ESTILS, llegeixEstil } from "./estil.js?v=136";
+import { posaVars } from "../voice/narrator.js?v=136";
+import { DURADES } from "../engine/temporada.js?v=136";
 
 let vocab = () => null;
 let temporada = () => null;
@@ -21,7 +21,7 @@ export const connecta = (f, g, h, k) => {
   if (k) potCanviar = k;
 };
 
-/** «Canviar de tema» (E1): there only while another topic could be chosen (conversation.altreTema). */
+/** «Canviar de tema»: there only while another topic could be chosen (conversation.altreTema). */
 export function pintaTema() {
   const b = document.querySelector("[data-acc=canviaTema]");
   if (b) b.hidden = !potCanviar();
@@ -71,7 +71,7 @@ export function pintaEstils() {
   ).join("");
 }
 
-// ---- Light, dark or the system's (js/ui/colors.js, review UX/UI v81, E6): «Mode» Auto · Clar · Fosc ----
+// ---- Light, dark or the system's (js/ui/colors.js): «Mode» Auto · Clar · Fosc ----
 const ICONES_MODE = {
   auto: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>',
   clar: '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
@@ -155,7 +155,7 @@ export function obreMenu() {
   document.querySelector("[data-acc=menu]").setAttribute("aria-expanded", "true");
 }
 /**
- * The two golden buttons (David, 2026-12-18): each opens its line in a window of its own, in the middle of the screen
+ * The two golden buttons (David's decision): each opens its line in a window of its own, in the middle of the screen
  * (a modal <dialog>: the rest dimmed, the focus kept inside, Escape closes it). × or a click outside it closes it too.
  */
 let premiDe = null; // the golden button that opened the window: the focus goes back to it

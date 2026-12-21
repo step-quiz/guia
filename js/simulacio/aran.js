@@ -24,17 +24,17 @@
  *   abandona   the student closes Maryam's tab · absent   not today · fi   the day is over · acabada   the season ended
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "../engine/conversation.js?v=135";
-import { aplica, nouModel } from "../engine/model.js?v=135";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=135";
-import { lectiu } from "../engine/exits.js?v=135";
-import { desplaca } from "../engine/dies.js?v=135";
-import { ANAT, prepara, vista } from "../vistes.js?v=135";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=135";
-import { Alumne, atzar, pesa } from "./alumne.js?v=135";
-import * as E from "./enunciats.js?v=135";
+import * as C from "../engine/conversation.js?v=136";
+import { aplica, nouModel } from "../engine/model.js?v=136";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=136";
+import { lectiu } from "../engine/exits.js?v=136";
+import { desplaca } from "../engine/dies.js?v=136";
+import { ANAT, prepara, vista } from "../vistes.js?v=136";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=136";
+import { Alumne, atzar, pesa } from "./alumne.js?v=136";
+import * as E from "./enunciats.js?v=136";
 
-/** The term simulated (the audit's): from the second term's first day to the end of the school year. */
+/** The term simulated: from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
 export const FI = "2027-06-18";
 /** Where Maryam is served (the siblings' addresses on the cards are the real ones). */
@@ -179,7 +179,7 @@ function estat(c, day) {
 const fr = (c, day, f) => ({ ...f, estat: estat(c, day) });
 
 // ------------------------------------------------------------------------------------------------- the choices
-/** The option a persona picks at a turn (the audit's opcio, on today's dialogs). */
+/** The option a persona picks at a turn (on today's dialogs). */
 function opcio(c, it) {
   const { P, U } = c;
   const n = it.options.length;
@@ -203,7 +203,7 @@ function opcio(c, it) {
     case "problemes":
       return amb(P.problemes);
     case "tancament": {
-      // the weekly close: «M'ha anat bé», «…m'he bloquejat…», «Ho he trobat massa difícil»; the audit's 4th answer,
+      // the weekly close: «M'ha anat bé», «…m'he bloquejat…», «Ho he trobat massa difícil»; the personas' 4th answer,
       // «Necessito uns altres reptes», is the end screen's button now (reptes, below)
       const parells = P.tanca(avg).filter(([i]) => i < 3);
       return parells.length ? amb(parells) : 0;
@@ -218,7 +218,7 @@ function opcio(c, it) {
       return 0;
   }
 }
-/** Whether the student presses «Necessito uns altres reptes» today: the audit's weight of that close answer. */
+/** Whether the student presses «Necessito uns altres reptes» today: the persona's weight of that close answer. */
 function reptes(c) {
   const avg = c.avui.sets.length ? c.avui.sets.reduce((s, x) => s + x, 0) / c.avui.sets.length : 0;
   const parells = c.P.tanca(avg);
@@ -250,7 +250,7 @@ function familia(c, r, a, i, en) {
 /** The sibling's tab, as the page draws it. */
 function actDe(c, r, a) {
   const prova = r.id === c.escala.prova;
-  // repas/preguntes.html (multiple choice, version 87): n= of its ids
+  // repas/preguntes.html (multiple choice): n= of its ids
   const u = new URL(r.url).searchParams;
   const n = r.opcions ? Number(u.get("n")) : Number(u.get("totaloperations")) || (r.app === "repas" ? PER_FULL : 0);
   return {
@@ -343,7 +343,7 @@ function respostaDe(c, r, i, en, res) {
   return p;
 }
 
-/** Multiple choice (version 87): one attempt, the four options in view; not known at the first try, a guess (1 in 4); a wrong option brings its error tag; quicker than writing the steps. */
+/** Multiple choice: one attempt, the four options in view; not known at the first try, a guess (1 in 4); a wrong option brings its error tag; quicker than writing the steps. */
 function opcioMultiple(c, r, i, res, p) {
   const { U } = c;
   p.encert = (res.encert && res.intents === 1) || U() < 0.25;
@@ -414,8 +414,7 @@ function* espera(c, v, day) {
 }
 
 /**
- * The end screen: «Copia el codi» when Maryam reminds it, «Necessito uns altres reptes», «Vull fer una mica més» (not
- * once the season has ended: the simulation stops there, David's decision). → { unaMes }
+ * The end screen: «Copia el codi» when Maryam reminds it, «Necessito uns altres reptes», «Vull fer una mica més» (not once the season has ended: the simulation stops there, David's decision). → { unaMes }
  */
 function* final(c, v, day, unaMes) {
   const { P, U } = c;

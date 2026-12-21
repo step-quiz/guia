@@ -1,21 +1,21 @@
 /**
- * js/engine/repas.js — the spaced review of the mastered levels (ARCHITECTURE.md §5.2; David's decisions). When a level
+ * js/engine/repas.js — the spaced review of the mastered levels (ARCHITECTURE.md §5.2, David's decision). When a level
  * comes back (`INTERVALS_REPAS`, `repasDe`, `repasPendent`), what has been done today (`repasFetAvui`, `opcionsAvui`) and
  * which resource a review uses, operacions or the multiple-choice questions by turns (`recursRepas`, `plaRepas`,
  * `OPCIONS_SESSIO`). Imports only dies.js and base.js; temporada.js re-exports every public name, so the rest of the
  * code keeps taking them from there.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { entre } from "./dies.js?v=135";
-import { nivellPartida, totsFets } from "./base.js?v=135";
+import { entre } from "./dies.js?v=136";
+import { nivellPartida, totsFets } from "./base.js?v=136";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
 
 /**
- * The spaced review of mastered levels (ARCHITECTURE §5.2; pedagogy step 4, with David's
+ * The spaced review of mastered levels (ARCHITECTURE §5.2; with David's
  * decisions). A level mastered by sets comes back INTERVALS_REPAS days (calendar) after its last review or "ok":
- * +2, +7, +21, +60, and then every 60 days for good (the review never closes). k = the "ok" days since the last
+ * +2, +7, +21, +60, and then every 60 days for good. k = the "ok" days since the last
  * "gap", minus the two that made it mastered, picks the interval. A review is 3 equations of the level, and only a
  * first attempt counts; it has three outcomes: 3 of 3 is "ok" (the next interval), 2 of 3 is "hold" (still
  * mastered, the same interval again from today), ≤ 1 is "gap" (the level of the day again from the next session).
@@ -58,7 +58,7 @@ export function repasPendent(model, escala, day, totsElsDominats = false) {
   }
   if (millor) return millor;
   // a level the level test only assumed (≤ the start) and no set ever showed: checked with the same short review,
-  // the lowest first, when no review is due (audit E2; a weak result corrects the start, conversation.efectesDe)
+  // the lowest first, when no review is due (a weak result corrects the start, conversation.efectesDe)
   for (const l of escala.nivells.filter((x) => x.n >= 1 && x.n <= des))
     if (l.repas && l.skills.length && l.skills.every((s) => !((model.skills[s] && model.skills[s].ev) || []).length))
       return { nivell: l.n, recurs: l.repas, skills: l.skills, retard: -1, suposat: true };
@@ -66,19 +66,18 @@ export function repasPendent(model, escala, day, totsElsDominats = false) {
 }
 
 /**
- * Multiple-choice questions of repas (David's review «Encaix de repas», 2026-12-18: E3–E6, E8, E10). A level may list
+ * Multiple-choice questions of repas (David's decision). A level may list
  * `opcions` { repas, escalfa } in content/temes.json: two resources of repas/preguntes.html with `opcions: true`
  * (3 and 2 of the level's questions, one attempt each, the four options in view). They never make a level mastered:
  * all well done is "hold" (still mastered, the same interval again), anything else "learn" (no effect on mastery);
  * never "ok", never "gap" (conversation.efectesDe). With four options a guess is right 25 % of the time.
- *   · the spaced review alternates (E6): operacions, then the questions, then operacions… The first review after a
+ *   · the spaced review alternates: operacions, then the questions, then operacions… The first review after a
  *     level is mastered is operacions; one wrong question leaves the level due, so the next review (operacions, by
  *     the alternation) comes the next session.
- *   · the warm-up (E5): 2 questions of a mastered level that is not due, before the day's plan; at most once every
+ *   · the warm-up: 2 questions of a mastered level that is not due, before the day's plan; at most once every
  *     DIES_ESCALFA days, never the season's first day. No evidence at all: recall practice only, so that it never
  *     puts off a review (and with it the operacions sets where the steps are seen).
- *   · at most one moment of questions a session (E10: ≤ OPCIONS_SESSIO): no warm-up on a day a review is due (the
- *     review is that day's recall); a review is operacions when there were questions today already.
+ *   · at most one moment of questions a session (≤ OPCIONS_SESSIO): no warm-up on a day a review is due; a review is operacions when there were questions today already.
  */
 export const OPCIONS_SESSIO = 3;
 
@@ -97,7 +96,7 @@ export function opcionsAvui(model, R) {
     .reduce((k, d) => k + (Array.isArray(d.preguntes) ? d.preguntes.length : 0), 0);
 }
 
-/** The resource of a level's review due (repasPendent's): operacions or its questions, by turns (E6, E10). */
+/** The resource of a level's review due (repasPendent's): operacions or its questions, by turns. */
 export function recursRepas(model, escala, rev, R) {
   const l = escala.nivells.find((x) => x.n === rev.nivell);
   const q = l && l.opcions && l.opcions.repas;

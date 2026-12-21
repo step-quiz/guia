@@ -1,13 +1,13 @@
 /**
- * js/ui/progres.js — the day's line at the top of Maryam's column (review UX/UI v81, K3): the topic and the episode,
+ * js/ui/progres.js — the day's line at the top of Maryam's column: the topic and the episode,
  * the progress bar and the minutes. What they show
  * comes in as arguments; they read no state of their own.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=135";
-import { posaVars } from "../voice/narrator.js?v=135";
-import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=135";
-import { minutsSessio } from "../engine/temps.js?v=135";
+import { T } from "../voice/templates.ca.js?v=136";
+import { posaVars } from "../voice/narrator.js?v=136";
+import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=136";
+import { minutsSessio } from "../engine/temps.js?v=136";
 
 /**
  * The session's progress bar: it fills with today's active minutes (Maryam's

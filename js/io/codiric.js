@@ -18,8 +18,8 @@
  * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
  * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
  */
-import { bona } from "./retorn.js?v=135";
-import { entre } from "../engine/dies.js?v=135";
+import { bona } from "./retorn.js?v=136";
+import { entre } from "../engine/dies.js?v=136";
 
 export const PREFIX = "TM2.";
 export const VERSIO_RIC = 2;
@@ -74,12 +74,12 @@ function expandeixPreguntes(done) {
 }
 
 /** A session of a closed season, in short. */
-// repas's multiple-choice questions (version 87, E11): known by what the sibling said it was, without the catalogue
+// repas's multiple-choice questions: known by what the sibling said it was, without the catalogue
 const esOpcions = (d) => d && d.app === "repas" && d.act === "preguntes";
 export function resumSessio(s) {
   if (s.resum) return s;
   const done = s.done || [];
-  // their own figures, apart: one attempt among four options is another measure (E11)
+  // their own figures, apart: one attempt among four options is another measure
   const ps = done.filter((d) => !esOpcions(d)).flatMap((d) => d.preguntes || []);
   const r = {
     day: s.day,
@@ -90,7 +90,7 @@ export function resumSessio(s) {
     encerts: ps.filter((p) => p.encert).length,
     ajudes: ps.filter((p) => p.ajuda).length,
   };
-  // E11 in short: the multiple-choice questions (how many, right, their codes, warm-ups) and the session's operacions
+  // In short: the multiple-choice questions (how many, right, their codes, warm-ups) and the session's operacions
   // sets (questions, well done), and whether questions came before the first of those sets
   const po = done.filter(esOpcions).flatMap((d) => d.preguntes || []);
   // (a set of the day: not a review nor the level test, whose ids end so: tests/resources.js, tests/temes.js)

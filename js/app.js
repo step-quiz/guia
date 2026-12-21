@@ -27,20 +27,20 @@
  *   T   the screen's sentences (js/voice/templates.ca.js) everywhere in js/. In tests/*, `T` is usually the
  *       js/engine/temporada.js namespace (tests/acusament.mjs: the sentences).
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=135";
-import * as C from "./engine/conversation.js?v=135";
-import { creaStore } from "./io/store.js?v=135";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=135";
-import { token } from "./io/launch.js?v=135";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=135";
-import * as P from "./pestanyes.js?v=135";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=135";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=135";
-import { vistaHTML } from "./ui/screen.js?v=135";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=135";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=135";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=135";
-import * as dos from "./ui/dosPantalla.js?v=135";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=136";
+import * as C from "./engine/conversation.js?v=136";
+import { creaStore } from "./io/store.js?v=136";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=136";
+import { token } from "./io/launch.js?v=136";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=136";
+import * as P from "./pestanyes.js?v=136";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=136";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=136";
+import { vistaHTML } from "./ui/screen.js?v=136";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=136";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=136";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=136";
+import * as dos from "./ui/dosPantalla.js?v=136";
 import {
   LS,
   VOCABS,
@@ -59,11 +59,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=135";
-import { pintaProgres } from "./ui/progres.js?v=135";
-import { franja } from "./engine/franja.js?v=135";
-import { pintaFranja } from "./ui/franja.js?v=135";
-import { imant, vigila } from "./ui/imant.js?v=135";
+} from "./ui/menu.js?v=136";
+import { pintaProgres } from "./ui/progres.js?v=136";
+import { franja } from "./engine/franja.js?v=136";
+import { pintaFranja } from "./ui/franja.js?v=136";
+import { imant, vigila } from "./ui/imant.js?v=136";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -72,14 +72,14 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=135";
-import { acusament } from "./voice/acusament.js?v=135";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=135";
-import { festa } from "./ui/festa.js?v=135";
-import { gest, marcaAvatar } from "./ui/gest.js?v=135";
-import { T } from "./voice/templates.ca.js?v=135";
-import { omple } from "./voice/narrator.js?v=135";
-import { BETA, VERSIO } from "./versio.js?v=135";
+} from "./ui/coreografia.js?v=136";
+import { acusament } from "./voice/acusament.js?v=136";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=136";
+import { festa } from "./ui/festa.js?v=136";
+import { gest, marcaAvatar } from "./ui/gest.js?v=136";
+import { T } from "./voice/templates.ca.js?v=136";
+import { omple } from "./voice/narrator.js?v=136";
+import { BETA, VERSIO } from "./versio.js?v=136";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -211,8 +211,7 @@ function reclama(retorn) {
  * A result sent back by a sibling (§7). It counts only for the activity Maryam opened with that token and is still
  * waiting for (so never twice, nor from another student's link), and only if it comes from that activity's site.
  */
-// ---- What Maryam says first when the student comes back (js/voice/acusament.js; review «Bombolles i acusaments»
-// A1–A4) and the last exchange shown above the next question (B5). Both live in memory only, for the next view.
+// ---- What Maryam says first when the student comes back (js/voice/acusament.js) and the last exchange shown above the next question. Both live in memory only, for the next view.
 let acusa = "";
 let anterior = null;
 /** The line for the result that took `abans` to `despres` (no: «No l'he pogut fer»). */
@@ -285,9 +284,9 @@ function missatge(e) {
   window.focus();
 }
 
-// ---- The activity in a layer over the conversation (review «Propostes de canvis» P2; js/io/marc.js) ----
-// David's decision (P2, «provem-ho ara, abans del pilot»): an activity that returns opens over Maryam's page, in a
-// frame, and her page never leaves. false → the activity takes the whole tab again (version 85's way), untouched.
+// ---- The activity in a layer over the conversation (js/io/marc.js) ----
+// David's decision: an activity that returns opens over Maryam's page, in a
+// frame, and her page never leaves. false → the activity takes the whole tab again, untouched.
 const CAPA = true;
 let capa = null; // the open layer: { el, marc, inerts }
 
@@ -411,7 +410,7 @@ function vistaDe() {
   acusa = "";
   anterior = null;
   if (v.oferta) ofereix(v.oferta);
-  // a reminder to send the code (audit E4): noted once, for the session it is shown in
+  // a reminder to send the code: noted once, for the session it is shown in
   if (v.recorda) {
     const r = llegeixLS("guia:recordat");
     if (!(r && r.sessio === v.recorda.sessio))
@@ -440,7 +439,7 @@ function ompleCodi(v) {
   );
 }
 
-// PILOT (David, 2026-12-18): no series, seasons or episodes during the pilot: the plain words («tema», «sessió») for
+// PILOT (David's decision): no series, seasons or episodes during the pilot: the plain words («tema», «sessió») for
 // everyone, also for a code saved with «Sèries» on. Back to the student's choice: PILOT_SIMPLE = false (and the
 // switch in index.html).
 const PILOT_SIMPLE = true;
@@ -460,7 +459,7 @@ function nomesBombollaDe(v) {
 }
 
 // No blinks: Maryam's icon and name stay on screen from one turn to the next (the same node is
-// kept); only what changes is drawn again. Returns the number of bubbles (the options wait for the last one, C2).
+// kept); only what changes is drawn again. Returns the number of bubbles (the options wait for the last one).
 function canviaTorn(v, nomesBombolla) {
   const nou = document.createElement("div");
   nou.innerHTML = dos.actiu() ? dos.html(v) : vistaHTML(v);
@@ -636,7 +635,7 @@ const ACCIONS = {
     if (!novaPestanya && !PROVA) {
       obrint = true; // a second click before the page leaves must not note a token-less opening over this one
       setTimeout(() => (obrint = false), 3000);
-      // the same tab (David, 2026-12-18): no «waiting» screen, which showed for a blink before the page left; the
+      // the same tab (David's decision): no «waiting» screen, which showed for a blink before the page left; the
       // page fades to 80 % black in 0.3 s and the activity comes (Maryam fades in again, 0.2 s, when it comes back)
       nota(false);
       if (!(model && model.pending && model.pending.token === t)) return pinta(actual());
@@ -710,7 +709,7 @@ const ACCIONS = {
   },
   estils: () => desplega("estils"),
   // «Sessions de la temporada»: 6, 9 or 12, never fewer than the chapters already done
-  // PILOT (David, 2026-12-18): a plan of 6 sessions; the menu has no 6/9/12 (index.html), so this is never called.
+  // PILOT (David's decision): a plan of 6 sessions; the menu has no 6/9/12 (index.html), so this is never called.
   sessions: (i) => {
     const t = model.temporada;
     const n = DURADES[i];
@@ -721,7 +720,7 @@ const ACCIONS = {
     const b = document.querySelector(`[data-acc=sessions][data-i="${i}"]`);
     if (b) b.focus();
   },
-  // PILOT (David, 2026-12-18): no «Sèries» switch in the menu (index.html), so this is never called; see pilotSimple.
+  // PILOT (David's decision): no «Sèries» switch in the menu (index.html), so this is never called; see pilotSimple.
   series: () => {
     // «Sèries» on: the series' words (sèrie, temporada, capítol); off: plain ones (tema, sessió). Part of the model, so
     // they travel with the code; the turn on screen is said again with them
@@ -745,7 +744,7 @@ const ACCIONS = {
     if (!["codi", "entraCodi", "segur", "canviTema", "codiAntic"].includes(vista.tipus)) tornada = vista;
     pinta({ tipus: "segur" });
   },
-  // «Canviar de tema» (E1): first its confirmation, on a screen of its own
+  // «Canviar de tema»: first its confirmation, on a screen of its own
   canviaTema: () => {
     plegaMenu({ focus: false });
     if (!C.altreTema(model, temes)) return pintaTema();
@@ -812,7 +811,7 @@ const ACCIONS = {
 async function envia(form) {
   if (passiva) return;
   const valor = form.elements.codi.value;
-  // a rich code (TM2.…); the short codes of the code's version 1 are not read (nobody has one)
+  // a rich code (TM2.…); the short codes of the code's first format are not read (nobody has one)
   const r = esRic(valor) ? await descodificaRic(valor, nouModel) : { error: "illegible" };
   if (passiva) return;
   if (r.error) return pinta({ tipus: "entraCodi", error: r.error, valor: esRic(valor) ? "" : valor });
@@ -880,7 +879,7 @@ function clic(e) {
   const acc = ACCIONS[el.dataset.acc];
   if (!acc) return;
   const i = el.dataset.i === undefined ? undefined : Number(el.dataset.i);
-  // B5: an answer chosen in the conversation is shown, faded, above the next question, with Maryam's last bubble
+  // An answer chosen in the conversation is shown, faded, above the next question, with Maryam's last bubble
   if (el.dataset.acc === "tria" && arrel.contains(el) && dos.actiu()) anterior = dos.anterior(el);
   else if (el.dataset.acc === "tria" && arrel.contains(el)) {
     const ult = [...arrel.querySelectorAll("#missatge > .b")].pop();
@@ -936,7 +935,7 @@ ACCIONS.estilPantalla = (i) => {
   f();
 };
 
-// ---- Keys 1–9 choose an answer, Enter the only one (review UX/UI v81, K1) ----
+// ---- Keys 1–9 choose an answer, Enter the only one ----
 // What can be chosen in the turn, in reading order: the answers, the post-its, the activity's button; never the mock
 // box of #prova. Each one is numbered (data-n); the numbers show only once the keyboard has chosen (#torn.teclat).
 const triables = () =>
@@ -1017,7 +1016,7 @@ function pintaMarca() {
   document.querySelector("[data-acc=colors] .nom-color").textContent = T.color;
   // «Els meus èxits» is not in the menu (David's decision); the end of a session still offers them
   document.querySelector("[data-acc=estils] .nom-estil").textContent = T.estil;
-  // PILOT (David, 2026-12-18): no «Sèries» switch in the menu during the pilot (index.html)
+  // PILOT (David's decision): no «Sèries» switch in the menu during the pilot (index.html)
   // document.querySelector("[data-acc=series] .nom-series").textContent = T.series;
   document.querySelector("[data-acc=carregaCodi]").textContent = T.carregaCodi;
   document.querySelector("[data-acc=canviaTema]").textContent = T.canviaTema;

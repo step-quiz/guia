@@ -3,6 +3,11 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Version 136 (2026-12-21) — L4: comments without their chronicle
+
+- `js/`: comments keep the rule, the reason and «David's decision»; dates, version numbers, audit and review ids are
+  gone (this file and git keep the history). Comments only: the AST of the 50 files is identical without positions.
+
 ## Version 135 (2026-12-21) — S11: the effort strip
 
 - A 10 px strip at the right of `index.html` fills from the bottom with the season's effort (`js/engine/franja.js`,

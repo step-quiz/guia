@@ -1,19 +1,19 @@
 /**
  * js/engine/tanca.js — registering and closing a session, the chapters, the season's stop and its end
- * (ARCHITECTURE.md §4.1; David's decisions). What counts as a chapter (`compta`, `planFet`, `aLAtzar`), how a finished
+ * (ARCHITECTURE.md §4.1, David's decision). What counts as a chapter (`compta`, `planFet`, `aLAtzar`), how a finished
  * session is recorded (`registra`, `tancaSessio`, `allarga`), the stop and the new school year (`aturada`, `repren`) and
  * the season going to the history (`fixaFinal`, `tanca`, `guany`). Imports only model.js, dies.js and base.js; temporada.js
  * re-exports every public name, so the rest of the code keeps taking them from there.
  * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
  */
-import { copia } from "./model.js?v=135";
-import { entre } from "./dies.js?v=135";
-import { feta, nivellConegut, nivellPartida } from "./base.js?v=135";
+import { copia } from "./model.js?v=136";
+import { entre } from "./dies.js?v=136";
+import { feta, nivellConegut, nivellPartida } from "./base.js?v=136";
 
 // Days between two "YYYY-MM-DD", by the civil calendar (dies.js: the engine never uses the clock's objects).
 const dies = entre;
 
-export const MINUTS_CAPITOL = 15; // David: «com a mínim 15 minuts»
+export const MINUTS_CAPITOL = 15; // David's decision: at least 15 minutes
 
 export const DIES_ATURADA = 14;
 
@@ -84,15 +84,14 @@ export function registra(model, sessio, minuts, provaFeta = false, pla = false) 
     ja.minuts += minuts;
     ja.talls = (ja.talls || 0) + 1;
   } else if (fets.length < t.capitols && (provaFeta || pla || compta(minuts, activitats))) {
-    // provaFeta: the season's final test done this session makes the chapter count, whatever its minutes (David's
-    // decision: the test alone is ~8 minutes, and the last chapter would be lost)
+    // provaFeta: the season's final test done this session makes the chapter count, whatever its minutes (and the last chapter would be lost, David's decision)
     fets.push({ day: sessio.day, minuts, talls: 0 });
   }
   return m;
 }
 
 /**
- * A season without progress goes on (review «L'Aran i la coherència tutorial», A6, David 2026-12-19): when the next
+ * A season without progress goes on (David's decision): when the next
  * chapter would be the last one (the final test) and no step was mastered since the start (nivellPartida), the season
  * gets ALLARGA_CAPITOLS more chapters, once, if it is younger than ALLARGA_DIES days: the final test comes when there
  * is something to show, or after about a month at most; a season that still gains nothing ends as before (and
@@ -141,7 +140,7 @@ export function tancaSessio(model, sessio, minuts, R, escala) {
         ? { estat: "nou", n: i + 1, de: t.capitols }
         : { estat: "no", n: fets.length + 1, de: t.capitols };
   if (m === model) m = copia(model);
-  // A6: the next chapter would be the last one and nothing new was mastered: more chapters
+  // The next chapter would be the last one and nothing new was mastered: more chapters
   if (capitol.estat === "nou" && allarga(m, escala, sessio.day)) {
     capitol.allargada = ALLARGA_CAPITOLS;
     capitol.de = m.temporada.capitols;
@@ -208,7 +207,7 @@ export function tanca(model, estat, day) {
       ...(Number.isInteger(t.corregit) ? { corregit: t.corregit } : {}), // «baixa» corrected the start
       nivellFinal: t.nivellFinal,
       maxim: t.maxim,
-      // from the corrected start when «baixa» corrected it (David, 2026-12-17: a test placed too high gave −300 %)
+      // from the corrected start when «baixa» corrected it (David's decision)
       guany: guany(Number.isInteger(t.corregit) ? t.corregit : t.nivellInicial, t.nivellFinal, t.maxim),
       ...(t.novetats ? { novetats: t.novetats } : {}), // what the student saw at the end (step 5)
     },

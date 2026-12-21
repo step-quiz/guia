@@ -8,7 +8,7 @@
 export const CLAU = "guia:color";
 
 /**
- * Light or dark (review UX/UI v81, E6): «Auto» follows the system (the school's Chromebooks are managed, usually light,
+ * Light or dark: «Auto» follows the system (the school's Chromebooks are managed, usually light,
  * and the student cannot change them), «Clar» and «Fosc» set html[data-theme] (css/guia.css has both). localStorage
  * "guia:mode"; index.html applies it before the first paint, as the colour.
  */

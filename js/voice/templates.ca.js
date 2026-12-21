@@ -6,7 +6,7 @@
  */
 export const T = {
   // Page and frame
-  // The header (David's decision: design «targeta», compact, left)
+  // The header (compact, left, David's decision)
   titol: "Mates-PRO",
   marca: "Mates-PRO",
   maryam: "Maryam",
@@ -45,7 +45,7 @@ export const T = {
   triaEstil: "Tria el teu avatar",
   // the words of the series (temporada, capítol) on, or plain ones (tema, sessió) off: a switch
   series: "Sèries",
-  // light or dark (review UX/UI v81, E6; to David's sentence review)
+  // light or dark (to David's sentence review)
   modeNom: "Mode",
   mode_auto: "Auto",
   mode_clar: "Clar",
@@ -81,13 +81,12 @@ export const T = {
   // the end of a session (David's decision): how many of the season's sessions are done, today's included
   compteSerie: "Portes fets {n} de {de} episodis.",
   compteSimple: "Portes fetes {n} de {de} sessions.",
-  // a season without a new step goes on (temporada.allarga, A6 of the review «L'Aran i la coherència tutorial»)
+  // a season without a new step goes on (temporada.allarga)
   allargadaSerie: "Hem afegit {mes} episodis a aquesta temporada: seguim amb aquest pas, que ja ho tenim.",
   allargadaSimple: "Hem afegit {mes} sessions a aquest tema: seguim amb aquest pas, que ets a punt de dominar-lo.",
-  // the end-of-episode card of the end screen (review UX/UI v81, E5; to David's sentence review)
+  // the end-of-episode card of the end screen (to David's sentence review)
   fiEpisodi: "Episodi {n} completat",
-  // what Maryam says first when the student comes back from an activity (js/voice/acusament.js; David's review
-  // «Bombolles i acusaments», A2, his wording where he changed it)
+  // what Maryam says first when the student comes back from an activity (js/voice/acusament.js, his wording where he changed it, David's decision)
   ackRes1: "Molt bé, has vist un exemple de com es resol.",
   ackRes2: "Perfecte: ara ja saps com es fa.",
   ackBe1: "Has tornat amb {k} de {n} bé. Molt bé!",
@@ -99,7 +98,7 @@ export const T = {
   ackFitxa: "Fitxa feta, gràcies!",
   ackAlumne: "D'acord, m'ho apunto.",
   ackNo: "Entesos.",
-  // A3: the next turn already judges the result: the figure only (to David's sentence review)
+  // The next turn already judges the result: the figure only (to David's sentence review)
   ackXifra: "{k} de {n} bé.",
   fiSessio: "Sessió {n} completada",
   exTitol: "La meva evolució",
@@ -149,7 +148,7 @@ export const T = {
   // A sibling activity
   somHi: "D'acord",
   pestanyaNova: "(s'obre en una pestanya nova)",
-  // The activity's layer over the conversation (js/app.js obreCapa; P2): its name for screen readers and its button
+  // The activity's layer over the conversation (js/app.js obreCapa): its name for screen readers and its button
   capaNom: "Activitat",
   capaTanca: "Tanca ✕",
   obreDeNou: "Torna a obrir l'activitat",
@@ -159,7 +158,7 @@ export const T = {
   esperaAviat: "Si la tanques sense prémer «Torna a la Maryam», d'aquí a uns minuts podràs dir-me com t'ha anat.",
   esperaProva: "Si l'has tancada, torna-la a obrir: la necessito per saber per on començar.",
   // the end screen, while a season is under way: «Necessito uns altres reptes» (it left the weekly close)
-  // the end screen (audit E4): the code to the teacher, and a student stuck
+  // the end screen: the code to the teacher, and a student stuck
   recordaCodi: "Fa dies que no copies el teu codi. Copia'l i envia'l a {docent}.",
   encallat: "Fa uns quants dies que les tandes et costen. Explica-ho a {docent}: t'ajudarà.",
   repteDemana: "Necessito uns altres reptes, perquè aquests són massa fàcils per a mi",
@@ -187,8 +186,7 @@ export const T = {
   // The final screen: one more short session the same day
   unaMicaMes: "Vull fer la següent sessió, avui",
   veureExits: "Vull veure els meus objectius",
-  // a question with 2–4 answers, as a WhatsApp poll (C8): the group's name for screen readers only (David's sentence
-  // review, 2026-12-18: no visible caption on the poll)
+  // a question with 2–4 answers, as a WhatsApp poll: the group's name for screen readers only (David's decision)
   triaUna: "Tria'n una",
   torna: "Torna",
   // in the menu, beside «Començar de nou»: always there, whatever is on screen
@@ -201,7 +199,7 @@ export const T = {
 
   // Coming back
   holaDeNou: "Hola de nou!",
-  // A2 (version 99): the last session's newest set did better than the one before it of the same activity
+  // The last session's newest set did better than the one before it of the same activity
   millorat: "L'últim dia vas millorar: en vas fer {ara} de {total} bé, i la vegada anterior {abans}.",
   quedat: "L'últim dia vam quedar que la propera sessió treballaríem {dema}.",
   aprenent: "Avui comencem una temporada nova.",

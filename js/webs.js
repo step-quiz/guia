@@ -6,7 +6,7 @@
  *
  *   app      the name a result carries (#r1.<app>.…) and resources.json's `app`
  *   origen   where it is served (Cloudflare Pages)
- *   mirall   its GitHub Pages copy (David's decision: used when Cloudflare does not serve step-quiz.net), or null
+ *   mirall   its GitHub Pages copy (David's decision), or null
  *   retorna  it sends results back to Maryam («Torna a la Maryam», ARCHITECTURE §7.2)
  *
  * A module and not a content/*.json file: the three readers need it synchronously, before any fetch, and a JSON

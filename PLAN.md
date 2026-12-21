@@ -16,6 +16,8 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
+**2026-12-21, v136: L4 done.** Next: D2, then D1 (`OPTIMIZATION.md`; D1-a, the annex layout, is David's). Then ask G1-a.
+
 **2026-12-21, v135: S11 done** (effort strip). Pending: David checks it in a browser (six avatars, light/dark, phone), confirms the goal of 90 min and the label «Esforç acumulat»; `tools/aran` table of S10. Next: P6.
 
 **2026-12-21, v134: S10 done** (D6 = (a); clean test with nothing above = one set; minutes stay after the test). Pending: `tools/aran` before/after table (weak path Aran-4/5 first; compare `main` before v134 with v134), David to try it in a browser, and the S9 board / S8 point 4. Next: S11 (needs D7–D10).
@@ -200,7 +202,8 @@ Then the plan's definition of done (`OPTIMIZATION.md` §9) and **G1-a** (wire `g
 | S9 | done (2026-12-21) | 133 (guia unchanged) | `operacions` only: with `?guia=` Potències boards 5, 6, 7 open on the kind of the set's first exercise (`maryamSempre`, `opcions.maryam`); D5 = (a); «Un altre exercici» is hidden with `?guia=`, so the set-order half of D5 has no effect; test PT3 in `tests/coherencia-maryam.test.js`; browser: 40 openings per level checked in Chromium |
 | S10 | done (2026-12-21) | 134 | D6 = (a), `repetit` in `js/engine/passos.js`; Aran before/after table pending |
 | S11 | done (2026-12-21) | 135 | D7–D10 answered; browser check pending |
-| L4, D2, D1 | pending | | P6 |
+| L4 | done (2026-12-21) | 136 | comments only, AST identical |
+| D2, D1 | pending | | P6 |
 
 ## 5. Backlog (not scheduled; do not start without David)
 

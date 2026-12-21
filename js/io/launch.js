@@ -2,10 +2,10 @@
  * js/io/launch.js — the address that opens a sibling activity (ARCHITECTURE.md §7).
  * A resource that returns a result gets &guia=<token> (8 base32 characters, kept in model.pending): with it, the
  * sibling shows «Torna a la Maryam» and sends the result back with the token (js/io/retorn.js reads it). The name is
- * David's («mode guia»): with any guia= the siblings show their extra help; only a token Maryam made brings a
+ * David's decision (guide mode): with any guia= the siblings show their extra help; only a token Maryam made brings a
  * result back. A resource that does not return (llibre, calc) opens as it is.
  */
-import { WEBS, MIRALL } from "../webs.js?v=135";
+import { WEBS, MIRALL } from "../webs.js?v=136";
 
 const ALFABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 

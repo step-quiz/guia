@@ -1,6 +1,5 @@
 /**
- * js/simulacio/enunciats.js — the statement of each exercise a simulated student does at step-quiz.net (David's
- * decision: «amb un enunciat real»), made by step-quiz.net's own generators: the copies in vendor/operacions/
+ * js/simulacio/enunciats.js — the statement of each exercise a simulated student does at step-quiz.net (David's decision), made by step-quiz.net's own generators: the copies in vendor/operacions/
  * (scripts/operacions.mjs; never edited here). Each activity is generated as its page does with the parameters of its
  * address in content/resources.json (?nivell=, ?formes=, ?tipus=, ?metode=, ?prova=nivell…), and in guia mode (Maryam
  * opens it with ?guia=). Only the wording of a statement as plain text is ours (the pages draw it with HTML or KaTeX).
@@ -228,7 +227,7 @@ function enunciatFraccioDecimalPercentatge(r, i, n) {
 
 function enunciatPercentatges(r, i, n, estat, prova) {
   // as the page does with guia=: the level test's sign of each step, a set's ?signe= (increases or decreases
-  // only) and only the final amount (review «Coherència», T1: the simulator showed decreases in the increases' sets)
+  // only) and only the final amount (never decreases in a set of increases)
   if (prova) {
     const q = generaPreguntaPE(ProvaPE.tipusDe(i), ProvaPE.NIVELL, {
       signe: ProvaPE.signeDe(i),
@@ -240,15 +239,14 @@ function enunciatPercentatges(r, i, n, estat, prova) {
   const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
   const tipus = tipusPE(param(r, "tipus") || "", nivell);
   const signe = Number(param(r, "signe")) || 0;
-  // (and, as the page with guia=: the first question of a variation asks the factor, the third of the increases
-  // and of the price before is VAT's, the hundredths in context: review «Coherència», M2, P3, M4)
+  // (and, as the page with guia=: the first question of a variation asks the factor, the third of the increases and of the price before is VAT's)
   const q = generaPreguntaPE(tipus, nivell, {
     unaXifra: i === Math.min(1, n - 1),
     signe,
     dosCamins: i !== 0,
     iva: i === 2 && ((tipus === "variacio" && signe === 1) || tipus === "inversPreu"),
     formes: param(r, "formes"),
-    resultatPrimer: true, // the percentage of a quantity: the result first, then the decimal (2026-12-18)
+    resultatPrimer: true, // the percentage of a quantity: the result first, then the decimal
   });
   return { text: q.enunciat, mates: false };
 }
