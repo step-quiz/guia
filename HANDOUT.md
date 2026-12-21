@@ -3,7 +3,7 @@
 Audience: a new Claude session. Talk to David in Catalan; every `.md` is English. Read this file, then `CLAUDE.md`
 (the rules), then `ARCHITECTURE.md` (how it works: §2 the layers, §4.1 the series, §12 the screen). **One fact, one
 place:** this file says what there is, where it lives and what is open; `CLAUDE.md` holds the rules, `ARCHITECTURE.md`
-how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
+(the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
 ## 0. State — page version 136 (2026-12-21). Master plan: `PLAN.md` (read it after this file)

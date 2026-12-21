@@ -36,7 +36,8 @@ browser, portable by a continuation code. Phase 1 has no AI; the code is built s
 
 **Read first:** `HANDOUT.md` (cold-start briefing: state, open work, next step), then `PLAN.md` (the master plan: what comes
 next, in which ZIP, and the CHANGELOG rule: every ZIP gets an entry, `## Sense versió (date)` when no served file changes), then `ARCHITECTURE.md` (design
-reference; the code is ground truth). The site is `index.html` + `css/` + `js/` (ES modules: serve it with
+reference, the core of 13 KB; the rest is in `docs/architecture/`, found by the «Where the rest lives» table: read only the annex of
+your task; the code is ground truth). The site is `index.html` + `css/` + `js/` (ES modules: serve it with
 `python3 -m http.server`); `content/skills.json` is the skill graph (algebraic language → linear equation → linear
 systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `prototip/maqueta.html` is built from it
 (`python3 prototip/construeix.py`).

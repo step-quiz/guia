@@ -326,18 +326,18 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
   }
 }
 
-// Every key a node may carry is documented: ARCHITECTURE.md §3.5 has a «Node keys» table where each one stands alone in
+// Every key a node may carry is documented: ARCHITECTURE §3.5 (docs/architecture/content-model.md) has a «Node keys» table where each one stands alone in
 // backticks (an inline code span equal to the key, outside the fenced schema block).
 {
-  const arq = fs.readFileSync(path.join(ROOT, "ARCHITECTURE.md"), "utf8");
+  const arq = fs.readFileSync(path.join(ROOT, "docs", "architecture", "content-model.md"), "utf8");
   const ini = arq.search(/^### 3\.5 /m);
-  if (ini < 0) errors.push("ARCHITECTURE.md: the section «### 3.5» (the conversation graph) is not there; if it moved, retarget this check");
+  if (ini < 0) errors.push("docs/architecture/content-model.md: the section «### 3.5» (the conversation graph) is not there; if it moved, retarget this check");
   else {
     const resta = arq.slice(arq.indexOf("\n", ini) + 1); // after the heading line, so that the next heading is the next section's
     const fi = resta.search(/^#{2,3} /m);
     const prosa = (fi < 0 ? resta : resta.slice(0, fi)).replace(/^```[\s\S]*?^```/gm, "");
     const codi = new Set([...prosa.matchAll(/`([^`\n]+)`/g)].map((m) => m[1]));
-    for (const k of VOCABULARI) if (!codi.has(k)) errors.push(`ARCHITECTURE.md §3.5: the node key «${k}» is allowed by tests/dialogs.js but has no row in the «Node keys» table`);
+    for (const k of VOCABULARI) if (!codi.has(k)) errors.push(`ARCHITECTURE §3.5 (docs/architecture/content-model.md): the node key «${k}» is allowed by tests/dialogs.js but has no row in the «Node keys» table`);
   }
 }
 

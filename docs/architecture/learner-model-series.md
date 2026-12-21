@@ -1,0 +1,185 @@
+# Architecture annex — Learner model: the series, the first day, the topics and chapter 0
+
+Sections: §4.1 (first part). Part of [`ARCHITECTURE.md`](../../ARCHITECTURE.md) (the core: purpose, deployment, layers and the map of the annexes).
+The text below was moved verbatim from `ARCHITECTURE.md` (task D1): the section numbers are the ones that the code, the tests and the other documents cite.
+
+### 4.1 The series: seasons and chapters
+
+David's metaphor of a streaming series is the structure of the whole product:
+
+- **The series** = the student: profile and every skill's evidence (`skills`, `calib`). It never ends and nothing in it
+  is erased: a new season restarts the *conversation* («gairebé de zero»: the topic chosen again), not what Maryam
+  knows (A2). Who teaches the student is asked on the first day and at a new school year (§4 «Not asked any more»).
+- **A season** (`model.temporada`) = one topic of `content/temes.json`, of 6, 9 or 12 chapters (the pilot: 6, no choice,
+  version 90); a season with no step gained grows once by `ALLARGA_CAPITOLS` = 3 (A6, version 98, below). One at a time;
+  starting it again closes it as `no-acabada` (A3), «Canviar de tema» as `canvi-tema`. It opens with **chapter 0** (the
+  level test, «el capítol promo»; not one of the 6/9/12, A7). It has 6 chapters (S1); the student may change it to 9
+  or 12 in the menu (§12), never asked (`recomana`, 1–2 levels missing → 6, 3–4 → 9, ≥ 5 → 12, only words
+  `{capitols}`). Its last chapter ends with the same level test (B2). **A season with no step gained goes on** (A6,
+  version 98, `temporada.allarga`, called by `tancaSessio`): when a new chapter leaves one chapter to go (the next
+  would be the final test) and no level was mastered above the start (`nivellConegut ≤ nivellPartida`), the season
+  gets `ALLARGA_CAPITOLS` = 3 more chapters, **once** (`temporada.allargada`), and only while it is younger than
+  `ALLARGA_DIES` = 28 days: the final test comes when there is something to show, or after about a month. The
+  chapter's end screen says so under its count (`avui.capitol.allargada`, templates `allargadaSerie`/`allargadaSimple`:
+  «Hem afegit 3 episodis a aquesta temporada: seguim amb aquest pas, que ja ho tenim.»). ≥ 14 days without
+  a chapter: Maryam asks whether to go on or start another (A6); a new school year closes it (`curs-nou`).
+- **A chapter** = a day's session with ≥ 15 active minutes (`temps.js` with the pause scale) and ≥ 1 activity
+  finished (A4: David asked for 15), **or today's plan done** (David's decision:
+  `temporada.planFet`: ≥ 1 set of questions finished with its `minim` questions, not answered at random — `aLAtzar`:
+  median < 10 s a question and ≤ 2 of 5 well done — and the plan not left by the student: `model.avui.plantat`, set by
+  «Ara no», by leaving at `obert`/`pocs`/`rapida`, or by a set back with too few questions, or at random, twice; never
+  at the spaced review, which comes after the plan: there «Ara no» only skips it, B1). A spaced review is not the
+  plan (`planFet` skips `repas` resources). With 15 minutes chosen the
+  plan is one set, so the minutes alone asked ≈ 3 minutes a question. One per day; another session the same day is **«the director's cut»** of that
+  chapter: its minutes add to the chapter's effort, it is not a new chapter (A5, David's words).
+- **Vocabulary** (`model.vocab`, David's general comment): the student chooses between the series words («Temporada 1
+  · Equacions · Capítol 4 de 9») and plain ones (objectiu, tema, sessió), in the menu's «Aparença» group; series
+  words by default, Maryam never asks. The «Esports» avatar's «TEMPORADA 2026-27»
+  becomes «CURS 2026-27» (A1).
+- **Topics as data** (D1; David's decision, with 15–20 topics to come). A topic is its entry in
+  `content/temes.json` (the file's `note` is the schema), its resources in `content/resources.json` and, if needed,
+  skills in `content/skills.json`; no dialog names a topic, and adding one touches no code. The topics now:
+  «Equacions», «Percentatges», «Sistemes d'equacions», «Sumar i restar fraccions», «Multiplicar i dividir fraccions»
+  (decision records: `docs/temes/`). What makes it data:
+  - **its words** (`paraules`): every placeholder of the dialogs about the topic, `{tema}`, `{elTema}`, `{aElTema}`,
+    `{deTema}`, `{unesQuantes}`, `{unesComPrimerDia}`, `{alguna}`, `{provaTotes}` (a test-box label), `{provaIntro}`
+    (the first words of its level test) and the priority question's three (`conversation.PARAULES_TEMA`,
+    `paraulesTema`; `torn(D, R, model, temes)` fills them from the season's topic; tomorrow's plan is stored already
+    filled). `tests/dialogs.js` refuses a dialog that names a topic or an unknown placeholder;
+  - **its choice**: «Quin tema vols millorar?» (`primer-dia` `triaTema`) is a turn with `temes: { to }`, whose answers
+    are the topics, in the file's order (`conversation.opcions`: the topic's `titol` and `exemple`, on to `to`,
+    starting its season); the screen draws them as a cloud of post-its (§12);
+  - **its level test**: chapter 0 is the plan step `"prova"` (`primer-dia` `provaNivell`), which opens the season's
+    topic's `prova` (as the final test, pas `"final"`), read with the topic's `provaEscala` { passos, perPas }; the
+    sibling's test asks `perPas` questions of each level tested, each returning its `nivell`;
+  - **its rules**: optional fields read by the engine for every topic (`acompanya`, `consolida`, `pregunta`,
+    `prerequisit`, `requereix`, `repeteixDarrer`, `centesimes`, `calc`). A new rule is a new field, first in
+    `tests/temes.js`, then in the note.
+  `tests/temes.js` checks every topic's data (every field known; resources of the right kind; each level ≥ 1 with skills
+  of its own, since two levels sharing a skill would be mastered together; `repas` on every level but the last;
+  `provaEscala` = the sibling's totaloperations; `requereix` without circles), and `tests/temes-temporada.mjs` lives a
+  whole season of each topic from its data. `tests/coherencia.mjs` checks that the data fit together (review «Coherència», T2): no level depends in the skill graph on a later level, no «Mira com es resol» shared by two levels (but the pairs listed until operacions splits them), the review worksheet only reviews levels up to its `desDe`, a calc worksheet belongs to its level, and the engine's next step is the level right after the set just done. 4t uses the 3r ladders until step-quiz.net has 2nd-degree equations.
+- **Measuring progress** (B1–B5): the level test is a ladder (the topic's `perPas` questions a level, from low up,
+  stops at the first level not passed) run inside the sibling site in one trip, with fresh but equivalent items (the seed). The starting
+  level is never below what Maryam already knew (`nivellConegut`: the defence against a test done badly on purpose,
+  B5). Progress «proportional to effort» = the **normalized gain** (final − initial) / (max − initial) next to the
+  effort (chapters, active minutes, questions); what counts as proportional will be calibrated from the first year's
+  data, not invented (B3). **Levels and gain are for the teacher only** (absolute figures in the analyser); the
+  student sees only relative signs of improvement, never a level number or a failure (B1, B4): at the end of a
+  season, **the new things they can do**, by the levels' plain names («Ara ja resols equacions amb parèntesis»). The
+  measure is
+  formative: it does not grade (B5); if it ever does, the final test is taken in class.
+- **Data** (C1–C3): no server and no personal data. The backup is the teacher's: each chapter's code goes to the
+  teacher, and the analyser offers «Copia el darrer codi» to give it back (C2). Closed seasons are kept in short in the
+  code and in the browser (C3; their detail is in the teacher's detailed CSV). No «No sóc jo» for shared computers
+  (C4: no). No migration of students' data needed (C5: nobody has used it yet). No exam dates, no season history
+  screen and no season achievements (E1, E2: no).
+
+**The first day** (David's principle: «that Maryam gets to work ASAP with the student, so that
+she doesn't lose his/her attention and motivation»). `primer-dia.json` is chapter 0 only: «Hola!», who teaches the
+student (`docent`; the course is not asked), the topic (`triaTema`; with one topic open it is taken
+by itself, `saltaSiUna`), then the topic's level test (`provaNivell`, the plan step `"prova"`, with no label and no
+number of questions; `sensAraNo`: no «Ara no», since without the test the tutoring makes no sense, and a student who
+leaves comes back to it, `startSeason`). The test is opened with `maxintents=2` (well done = 1st or 2nd attempt). Its
+result goes on at once, the same session, to chapter 1's plan (`seguim`, one answer and `saltaSiUna`, hands over with
+`dialeg: "capitol"` to its `temps`: «Quanta estona…»), with `avui.usats = 0` and `avui.desDe`, so the level test spends
+neither the chapter's minutes nor its sets (`tandesAvui` counts from `desDe`). The season has 6 sessions (S1); its
+length is changed in the menu (§12), never asked. The end screen of a season's first day says what the series is
+(`serieSerie`, `serieSimple`); the first day is chapter 1 when its session counts. A new school year (`cursNou`) asks
+who teaches the student again; a season just finished goes straight to the topic's choice (`startNoSeason`). The old
+first day (with the diagnosis) is kept as `tests/fixtures/primer-dia-v51.json` for the engine's whole-path walk
+(`tests/engine.js`); `tests/primer-dia.mjs` walks the current one.
+
+**What goes with the topic (D2).** A topic may give `acompanya`: a skill practised beside its ladder
+(Equacions: the algebraic language, `alg.traduir`, `op.llenguatge-algebraic`, its review `…repas`). At the start of
+chapter 2, and then every `PRIORITAT_CADA` = 4 chapters while it is not mastered, the chapter asks «Aquests dies, què
+vols treballar més: resoldre equacions o llenguatge algebraic?» (node `prioritat`, `cal: "prioritat"`,
+`temporada.prioritat = { r: "tema" | "acompanya", day }`). The chosen one starts each chapter (pla steps
+`acompanyaAbans` before `veure`; `acompanyaDespres` before the spaced review); the other gets one set if the minutes
+allow: when it is not the priority, the ladder's further sets (the next step, the review sheet, a second set of the
+level) leave the day's last set to it (`reserva` in passos.js). It is mastered like a level and has its spaced
+reviews (`repasPendent`). Not before chapter 2: on chapter 1 it is the ladder first and the algebraic language after.
+
+**A level that waits for the student's yes (D3).** A level may give `pregunta` (Equacions, level 6: «Ja
+resols equacions amb denominadors. Vols que fem problemes amb equacions?»). Until the student says «Sí» the level is
+paused (`enPausa`: the plan stays one level below, and `seguent` never offers it); the question comes (node
+`problemes`, `cal: "pregunta"`) the first day the level is due, and after «Encara no» again `PREGUNTA_PAUSA` = 3
+chapters later (`temporada.preguntats[n] = { r: "si" | "no", day }`).
+
+**A topic's own rules** (David's decisions; the first ones for Percentatges,
+`docs/percentatges/GUIA-percentatges-plan.md`). Fields of a topic in `content/temes.json`, read for every topic; all
+optional but `provaEscala`.
+- `provaEscala: { passos, perPas }`: its level test tests only those levels, `perPas` questions each
+  (`nivellDeProva(preguntes, provaEscala)`, called by `conversation.ajuntaPreguntes` with the season's topic). A level
+  left untested counts as passed once the next tested one passes; the first tested level without its perPas questions
+  well done stops it (version 101: one question not well done has a spare of its level; the second ends the test).
+  Equacions `[1–5]`, 3 each; Percentatges `[1, 3, 4, 6]` with `perPas` `[2, 2, 1, 1]` (a list: one count per step; David's decision of 2026-12-16, a single lucky or unlucky problem placed the student; the steps of the 7-step ladder of the review «Coherència», version 95: 1 calcular, 2 quin % és, 3 augments, 4 rebaixes, 5 preu d'abans, 6 encadenats, 7 problemes) (operacions' «Aquest no el sé» ends the
+  test, so what came back is what was answered); Sistemes `[1, 2]`, 2 each; the fraction sums `[1, 2, 3]` and products
+  `[1]`, 3 each. `nivellDeProva` without a scale tests every level from 1, `PER_NIVELL_PROVA` = 3 each (the contract
+  vectors' rule, §7.5).
+- `repeteixDarrer: true`: chapter 1 works on the level the test placed (`nivellPartida`) rather than the one above it
+  (`temporada.repetit`): its set, then «el pas següent», with no «Mira com es resol» of the repeated level; only on
+  chapter 1 and while that level's set was not done on an earlier day of the season. **Every topic has it since
+  version 98** (review «L'Aran i la coherència tutorial» A1, https://claude.ai/artifact/GDe98Sai8YCseGrmdGCjAF: a
+  season starts with a success); it was Percentatges' alone. No effect when the test passed no level (p = 0): such a
+  student's first success is meant to come from the guided set (B1, a later block).
+  Since version 134 (David's decision) the repetition is skipped when at least two test questions of that level were all
+  well done at the first attempt and the level above exists and is not waiting for a yes; with such a test and nothing
+  above, the repeated level takes one set (`js/engine/passos.js` `segurALaProva`, `prouDUnaTanda`).
+- `centesimes: { codi, minim, recurs }`: a set of the level (pla steps `practica`, `seguent`, `baixa`, `comprova`)
+  whose return carries `codi` (`PCT_CENTESIMES`: operacions' `SENSE_100`, `DECIMAL_5`, `PER_100`, `COMA`) at least
+  `minim` times starts the detour at once (`temporada.centesimes`, from `conversation.retorn`) to the level's own
+`prerequisit` when it works on the same skill (Percentatges: `op.pct.decimal.calcul` for steps 1–2,
+`op.pct.decimal.variacio` for 3, 4, 6; version 96, M4), else to `recurs`: the same
+  `temporada.desviacio` as `comprova`'s, so the next chapters start at `desvia` until its skill (`pct.centesimes`) is
+  mastered or `DIES_DESVIACIO` days have passed. Once a season (`temporada.centesimes` = the day), never during
+  another detour.
+- A level's `calc`: a calc worksheet (resource with `role: "calc"`, `returns: false`). Pla step `calc` (node `calc` of
+  capitol.json, between `acompanyaDespres` and the spaced review): the lowest level with `calc` below the level of the
+  day whose skills are mastered, not done this season, at most one a session. calc returns nothing: the student
+  answers «Sí, ja l'he fet» (`answer: "fet"`) or «Encara no» (`"no"`); after `CALC_VEGADES` = 2 «Encara no» it is not
+  offered again. It is no set (`planFet` ignores it) and needs no `tanda`, only the minutes (`noHiCap`).
+
+**Choosing and changing topic** (David's decisions).
+- «Quin tema vols millorar?» (`primer-dia.json` `triaTema`, named by the dialog's `startTema`) has one answer per
+  topic of `content/temes.json` (`temes: { to }`, `conversation.opcions`). `conversation.visibles` shows a topic's
+  answer only while `temaOfert(model, id, temes)`: the topic is open to the student (`obert`: its `cursos` include
+  `profile.curs` when the course is known; what it `requereix` of another topic is reached, `temporada.nivellAssolit`),
+  it is not mastered (`totDominat`), and, with no season under way, it is not the topic of the last season if that one
+  closed as `canvi-tema`. If that leaves no topic, every topic open to the student is shown (and if still none, all).
+  `torn` and `tria` use the same filter (an answer's index is its index among those shown), and `saltaSiUna` counts
+  the answers shown: with one topic left it is taken by itself.
+- Every topic's level test is the same turn, `provaNivell` (the plan step `"prova"`), with the topic's own resource
+  (`prova`) and words (`paraules.provaIntro`): so `startSeason` (chapter 0 left halfway) and «Prefereixo tornar a
+  començar» (`reinici` → `provaNivell` of the first day) open the right test. `conversation.inicia` reaches its first
+  turn through `ves`, as any other turn.
+- A new season after a finished topic clears `model.acabat` (its maintenance visits stop; its levels stay mastered).
+- **«Canviar de tema»** (the menu, group «Dades»): shown only while `conversation.altreTema(model, temes)` (there is a
+  topic, the season's or the finished one, and another topic is `temaOfert`). It asks first, on a screen of its own
+  (view `canviTema`: «Segur que vols canviar de tema? El que has fet {deTema} queda desat, i ara en triaràs un altre.»,
+  «Sí, canvia de tema» / «No»). «Sí» runs `conversation.canviaTema(model, ctx)`: the season goes to `historial` as
+  `canvi-tema` (the analyser says «tancada per canvi de tema»), or `acabat` is cleared; an open activity is forgotten;
+  then the talk goes at once to `startTema` of the first day: in the session under way (`avui.usats` = 0, `avui.desDe`,
+  as the `dialeg` hand-over does) or, if today's session is over, in a new one the same day (`inicia`). «← Enrere»
+  undoes it (the step is a `pas`).
+- **The maintenance visits offer the other topic** (B1): `manteniment.json` starts at `nouTema` («Ja domines tot el
+  que tinc {deTema}. Vols començar un tema nou?», «Sí, un tema nou» → `triaTema` of the first day by `dialeg`; «Avui
+  no: fem un repàs» → `mRepas`), a `choose` with the rule `altreTema` (exit `sino` → `hola`): every visit while another topic
+  can be chosen (`inicia` reaches the first node through `ves`, so its rule leaves it in place).
+
+In the dialogs: `startSeason` / `startChapter` (where a returning student starts: chapter 0 left halfway, or a season
+under way: nothing is asked again; `conversation.inicia`); a node's or an option's `simple` (its text in the plain
+vocabulary); `"{capitols}"` (`recomana`); and `effects.temporada`: `{ comenca: topic }` (a season under way is closed
+as `no-acabada` first), `{ zero: level }`, `{ durada: 6 | 9 | 12 }` (ctx.temes carries content/temes.json).
+**Chapter 0 is measured**: the plan step `prova` opens the season's topic's level test (its `prova`; Equacions:
+`op.equacions.prova`, `equacions.html?prova=nivell&totaloperations=16&maxintents=2&totalsessions=1`, 5 levels × 3
+equations and one spare; operacions' `config.js` allows 16 only with `?prova=nivell`. **The second chance** (David,
+2026-12-19, version 101, every topic): the first equation not well done does not stop the test, the next one is a
+spare of the same level (operacions `js/prova-reserva.js`: the next question is of the position «questions well done
+so far»), and the test stops at the second one not well done; a level passes with three well done, the spare among
+them (`nivellDeProva`, `RESERVA_PROVA` = 1; every topic's test opens with `totaloperations` = its levels' questions
++ 1, `tests/temes.js`; contract vectors, §7.5). Why 3: «Fair placement» below). Each returned question carries `nivell`
+(§7.2), and `nivellDeProva` (temporada.js) gives the level reached. Its results use a condition of their own,
+`{ nivell: { min } }`, and the effect `{ temporada: { zero: "prova" } }` takes the test's level. A result's
+`{ font: "alumne" }` matches a return the student only reported. The test offers no «Ara no» (`sensAraNo`); a student
+who leaves finds chapter 0 again (`startSeason`). Its minutes count in today's time.

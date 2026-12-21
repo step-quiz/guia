@@ -4,7 +4,7 @@ Cold-start briefing for a Claude with no memory of the review that produced it. 
 review artifact and approved by David** (answers recorded in §1). Nothing here is speculative: each task says what to
 change, where, in what order, and how to prove nothing else changed.
 
-**Plan revision: R33 (2026-12-20).** This file is a living tracker: its revision number goes up every time a task is
+**Plan revision: R34 (2026-12-21).** This file is a living tracker: its revision number goes up every time a task is
 marked done (§1b). The figures in §2 and §5 describe the repo **as it was at R0**; once a task is done, its section is
 history and the code is ground truth.
 
@@ -17,7 +17,8 @@ editing, and re-measure before trusting a number.
 
 1. Read `CLAUDE.md` (rules; the common block at its top binds), then `HANDOUT.md` §4 (how to deliver) and §5
    (direction learned the hard way — do not undo), then the parts of `ARCHITECTURE.md` named by the task you are on.
-   `ARCHITECTURE.md` is 125 KB (~30k tokens): do **not** read it whole; that is what task D1 fixes.
+   `ARCHITECTURE.md` is the 13 KB core since D1 (2026-12-21); the rest is in `docs/architecture/` (the table at the end of the core
+   maps each § to its file): read only the annex you need.
 2. Working agreement with David (user), from `CLAUDE.md` and his preferences:
    - Talk to him in **Catalan**. Code identifiers are Catalan, code comments English, every `.md` for Claude English.
    - **Propose before implementing; wait for his OK** when a task leaves a real design choice (§6 lists them).
@@ -74,10 +75,11 @@ editing, and re-measure before trusting a number.
 | L5 | DONE | 131 | `GUIA-L3-L5-v131.zip` | 2026-12-20 | Glossary block at the top of `js/app.js`; 1-line pointer at the imports of `C`/`T` in `js/vistes.js`, `js/simulacio/aran.js`, `js/ui/{screen,dos,progres,menu}.js`, `js/voice/acusament.js`; `ARCHITECTURE.md` §2.1 (same table; it moves with the core when D1 is done). Rows re-checked at v130: `D`/`DS`/`R` at `app.js:78–80`; `C` also in `vistes.js` and `aran.js`; `P` only in `app.js` and `tests/vistes.mjs` (unrelated local `P` in `simulacio/pagina.js`); `R` has an unrelated local in `ui/festa.js`; in `tests/*` `T` is `temporada.js`. No renaming. |
 | L4 | DONE | 136 | `GUIA-L4-v136.zip` | 2026-12-21 | Comments only; AST identical (50 files). |
 | D2 | DONE | 136 (no bump) | `GUIA-D2.zip` | 2026-12-21 | §2 redrawn from the import graph. |
-| D1 | TODO | | | | |
+| D1 | DONE | (no bump) | `GUIA-D1.zip` | 2026-12-21 | `ARCHITECTURE.md` 135.8 → 12.9 KB (core: §0–§2, the table of annexes, summaries of §3 and §7); the rest moved verbatim to 11 files of `docs/architecture/` by topic (D1-a); `tests/dialogs.js` reads `content-model.md`; every old heading exactly once; no dead files. |
 
 **Revision log** (newest first; one line per revision):
 
+- R34 (2026-12-21) — D1 `DONE`, docs and one test only (`GUIA-D1.zip`, no bump): `ARCHITECTURE.md` split into a 12.9 KB core and 11 annexes in `docs/architecture/` (D1-a = by topics, David); `tests/dialogs.js` retargeted and tried by hand. Every task of §1b is DONE; what remains is the definition of done (§9) and G1-a.
 - R33 (2026-12-20) — L3 and L5 `DONE` in version 131 (`GUIA-L3-L5-v131.zip`). Header revision corrected (it said R31 while the log was at R32). **Seen, not fixed (out of scope):** the §1b row of A2 still says `IN PROGRESS` although `PLAN.md` §4 and `HANDOUT.md` §0 say A2 was done in v117.
 - R32 (2026-12-20) — L2 `DONE`: `dibuixa` (`js/ui/dos.js`, 43 → 6) turned into a table `DIBUIXOS` (`GUIA-L2-dibuixa-v130.zip`, page version 130), pinned first by the new `tests/dos-fixat.mjs` (564 views; by hand, not in `run-all.js`), 255 of 257 mutations caught (2 equivalent) and 60 000 random views identical to version 129. 15 of 15 done. Next: L3+L5.
 - R31 (2026-12-20) — L2 `IN PROGRESS`: `pinta` (`js/app.js`, 42 → under 30) split by region of the screen (`GUIA-L2-pinta-v129.zip`, page version 129), pinned first by the new `tests/navegador/pinta-fixat.py` (284 DOM snapshots, 4 looks; by hand, not in `run-all.js`), 18 of 18 mutations of the old code caught. 14 of 15 done; 1 left: `dibuixa` (43, `js/ui/dos.js`). Next: `dibuixa`.
@@ -734,7 +736,7 @@ under `docs/architecture/` or in the core; link check passes; `test:full` green 
 | A2-c | What to do with `araNo`, `sensAraNo`, `saltaSiUna` (not routing at entry) | **ANSWERED (2026-12-20, David): the plan's proposal.** (was: OPEN, for family 4.** Proposal to bring then: `araNo` → an exit of the `pla` rule; `sensAraNo` and `saltaSiUna` stay as node flags read when the turn is shown, unless a better shape appears |
 | G1-a | Wire `tests/golden.mjs` into `run-all.js` (the upload gate)? | **Recommended: not during the plan** (run by hand, §7.1); wire it when the plan ends only if David wants a permanent guard, with the rule that a behaviour change rewrites the fixture |
 | F1 | **DONE (v118).** `npm run format` would reformat 14 `js/` files (15 at v101; `temporada.js` became clean with A1) (plus `scripts/`, `tools/`) that are not Prettier-clean at v101 | **Recommended:** a ZIP of its own, formatting only, before L2 (behaviour-preserving; one bump; golden identical); until then every ZIP formats only the code it adds · or leave them as they are |
-| D1-a | Annex layout | `docs/architecture/` as proposed · other |
+| D1-a | Annex layout | **ANSWERED (2026-12-21, David): by topics, `docs/architecture/`, as proposed** (11 files; §4.1 cut in three at paragraph boundaries) |
 
 Everything else is already decided in §1.
 

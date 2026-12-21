@@ -7,7 +7,7 @@ A guide for students to all the Step Quiz resources for practising Mathematics (
 The sibling sites (step-quiz.net, repas) send their results back with «Torna a la Maryam»; for the others (the
 book, the calculator) the student says how each activity went. Maryam offers five topics, each only data in
 [`content/temes.json`](content/temes.json): Equacions, Percentatges, Sistemes d'equacions, Sumar i restar fraccions
-and Multiplicar i dividir fraccions. The design is in [`ARCHITECTURE.md`](ARCHITECTURE.md); the skill graph in
+and Multiplicar i dividir fraccions. The design is in [`ARCHITECTURE.md`](ARCHITECTURE.md) and its annexes in [`docs/architecture/`](docs/architecture/); the skill graph in
 [`content/skills.json`](content/skills.json); the conversations in [`content/dialogs/`](content/dialogs/) (the first
 day, the chapters, the visits after a topic); a clickable mock for reviewing them in
 [`prototip/maqueta.html`](prototip/maqueta.html) (rebuild it with `python3 prototip/construeix.py`, which needs

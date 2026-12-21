@@ -1,0 +1,60 @@
+# Architecture annex — Learner model: what the analyser reads
+
+Sections: §4.1 (last part). Part of [`ARCHITECTURE.md`](../../ARCHITECTURE.md) (the core: purpose, deployment, layers and the map of the annexes).
+The text below was moved verbatim from `ARCHITECTURE.md` (task D1): the section numbers are the ones that the code, the tests and the other documents cite.
+
+Continues §4.1 «The series: seasons and chapters», which starts in [`learner-model-series.md`](learner-model-series.md).
+
+**The analyser** (`js/analisi/informe.js`, `pagina.js`; the teacher's, never the student's). For each student: the seasons
+(`temporades`: the closed ones from `historial`, the one under way with its level now = max(starting level, levels
+mastered)), in absolute figures for the teacher only (B1): chapters done of the chosen ones, director's cuts, the
+level at the start → now (or at the end) / the top of the ladder, the normalized gain in % (B3), active minutes and
+questions of its days; a start corrected by «baixa» shows as «prova 3, corregit 2 → 4 / 6» and the
+gain stays measured from the test (B3). The class table shows the last season (Temporada «T1 · 6/9», Nivell «2 → 3 / 6», Guany); the
+summary CSV adds its columns (with «Nivell corregit», «Falsa seguretat» and «Es valora per sota»; «Curs» only when a
+code says it); «Descarrega el detall per sessió (CSV)» gives one line per session (day, season, chapter
+and what the session was, minutes chosen and worked, activities, questions, well done %, feeling, sets answered at random): the spreadsheet
+that keeps the whole detail (C3). Several codes of the same student: the most recent work counts, and each report
+offers «Copia el darrer codi» to give it back to a student who lost it (C2).
+**A student is recognised by their history, not their label** (`agrupaAlumnes`, `model.mateixAlumne`: two codes share
+a session start time `inici` only if one grew out of the other), so two «Marc» stay two reports («Marc (2)», with a
+notice) and one student under two labels is one; codes with no start times fall back to the label, with a notice.
+**Finding codes** (`trobaCodis` + `resolCodis`): after each «TM2.» the lines made of code characters are only
+*candidates* (an e-mail wraps a code, but a one-word name on its own line looks the same); zlib's own check decides:
+a code reads with exactly the right pieces and fails with one piece more or less, so the longest readable join wins,
+and a piece left over just before the next code is that code's name. Mail quotes («> ») are dropped.
+**Levels and the class's errors** (I3, I4): each report shows the levels of the season under way and where each
+comes from (`informe.nivells`: «suposat per la prova», «dominat amb tandes», «confirmat en un repàs», «via ràpida
+(repte)», «encara no»), with «fa N dies» when more than `DIES_SENSE_EVIDENCIA` = 30 days passed without evidence; and
+the class page's error table counts, for each code (by its name in `errors.json`), the students who had it in the 14
+days before the newest session of all the codes pasted, with their names (`informe.errorsDeClasse`).
+**«Per a dilluns»** (D1, D3, F1), above the class table: at most
+`PER_A_DILLUNS` = 6 students, most urgent first, one reason each with one thing to do (`informe.perADilluns`):
+stuck on a level (`encallatNivell`: `ENCALLAT_EQUACIONS` = 10 equations of the same level since the last
+`ENCALLAT_SEGUIDES` = 3 of that level well done in a row, with the step that failed most in them), stuck for sessions
+(`encallat`), two days in a row of «Ho deixem per avui» at the same step (`deixemDosDies`, E1, version 100: the
+step, the questions well done, the slip that failed most and the newest failed answer), no code for `SENSE_CODI` = 7 days before the newest code pasted, the topic finished, going fast (85 % or
+more well done over 20 equations or more of the last two weeks and a level gained). **«On s'equivoca»** in each
+report (`informe.onSEquivoca`, the `DIES_ON` = 14 days up to the student's last session): the equations' wrong steps
+by type and the known slips of every step, each under its step (`errades`, `PAS_DE_ERRADA`, named by
+`NOMS_ERRADA`), the equations of each level and how many well done,
+repas's hints, options and worked solutions; absent when the codes carry none of it. «Temps de feina» adds the
+minutes a week (first day to today). The class table's «Avís» says «encallat al nivell N». These read only what the
+student did; the student never sees them.
+
+**The «Ara no»** of the last `DIES_ON` days (`informe.rebutjades`, from each session's
+`rebutjades`, the resources the student declined, `conversation.rebutja`): a column of the class table and of the
+summary CSV, a line in «Per activitat» by activity, and «Per a dilluns» from `NO_PER_A_DILLUNS` = 3 (after «encallat»).
+
+**«Per comentar a classe»** (A3, D2), after «Errors de la classe»
+(`informe.perComentar`): the class's `PER_COMENTAR` = 5 most repeated slips in the equations' samples (§7.2
+`mostres`) of the last `DIES_ON` = 14 days before the newest code, by slip (`NOMS_ERRADA`, else «s'equivoca en» + the
+step's `NOMS_PAS`), with the students who made it (counted once), the times, and one real example (equation, value
+written, expected value) — never a name, so that it can be projected in class.
+
+Pure engine: `js/engine/temporada.js` (tests: `tests/temporada.mjs`, `tests/capitols.mjs`, `tests/temes-temporada.mjs`),
+split into modules of `js/engine/`, by layer, from the leaf up: `base.js` (levels, season start, what has been done),
+`tanca.js` (chapters, closing a session, the stop and the end of the season), `desviacions.js` (the stalled level, the
+detours to a prerequisite, the student stuck), `repas.js` (the spaced review and its questions), `reptes.js` (the
+warm-up, the challenge, the day's choices, the level's question) and `passos.js` (the plan of a chapter: `PASSOS`,
+`planifica`, the day's minutes). `temporada.js` is the barrel: it re-exports every public name, so importers do not change.

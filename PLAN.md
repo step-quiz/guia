@@ -12,11 +12,11 @@ the *how* and the per-step status:
 | (backlog) | `TODO.md` §D, `HANDOUT.md` §1 | recu / cb / calc, review blocks, pilot |
 
 Read order for a cold start: `HANDOUT.md` → `CLAUDE.md` → **this file** → the tracker of the step you are on.
-The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P13 (2026-12-21)** (S5 done in `operacions`, no guia version change).
+The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P14 (2026-12-21)** (D1 done: `ARCHITECTURE.md` split, docs only).
 
 ## 0. Immediate work
 
-**2026-12-21, v136: L4 and D2 done.** (Proposed to David, not done: a test of the §2 import table.) Next: D2, then D1 (`OPTIMIZATION.md`; D1-a, the annex layout, is David's). Then ask G1-a.
+**2026-12-21, D1 done** (`ARCHITECTURE.md` split: core + `docs/architecture/`, docs only, no bump). Next: ask G1-a (wire `golden` into the gate?) and check the definition of done of `OPTIMIZATION.md` §9; then the pending browser checks (S8–S11). Before: **v136, L4 and D2 done** (proposed to David, not done: a test of the §2 import table).
 
 **2026-12-21, v135: S11 done** (effort strip). Pending: David checks it in a browser (six avatars, light/dark, phone), confirms the goal of 90 min and the label «Esforç acumulat»; `tools/aran` table of S10. Next: P6.
 
@@ -204,7 +204,7 @@ Then the plan's definition of done (`OPTIMIZATION.md` §9) and **G1-a** (wire `g
 | S11 | done (2026-12-21) | 135 | D7–D10 answered; browser check pending |
 | L4 | done (2026-12-21) | 136 | comments only, AST identical |
 | D2 | done (2026-12-21) | 136 | docs only |
-| D1 | pending | | P6 |
+| D1 | done (2026-12-21) | (no bump) | docs + `tests/dialogs.js`; `ARCHITECTURE.md` core 12.9 KB + 11 annexes |
 
 ## 5. Backlog (not scheduled; do not start without David)
 

@@ -3,6 +3,31 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+## Sense versió (2026-12-21) — D1: `ARCHITECTURE.md` split into a core and annexes
+
+Task D1 of `OPTIMIZATION.md` (D1-a answered by David: annexes by topic). Docs and one test only; no served file changed, so
+no `VERSIO` bump and no golden run.
+
+- **`ARCHITECTURE.md` is the core, 12.9 KB (was 135.8 KB):** §0 purpose and the design axioms, §1 repository and deployment, §2
+  layers (from D2) unchanged, plus a table «Where the rest lives» (each § → its file) and two short summaries (the content
+  model §3, the return protocol §7). The file keeps its name.
+- **`docs/architecture/` has the rest, moved verbatim** (11 annexes, 5–23 KB each; every annex opens with the sections it holds and
+  links back to the core): `content-model.md` (§3), `learner-model-memory.md` (§4), `learner-model-series.md`,
+  `learner-model-chapters.md` and `learner-model-analyser.md` (§4.1, cut at paragraph boundaries; the last two say they
+  continue it), `engine-decisions.md` (§5–§6), `return-protocol.md` (§7), `continuation-code.md` (§8),
+  `tests-content-hooks.md` (§9–§11), `screen.md` (§12 and «DOS style») and `simulation.md` (§13). Section numbers are unchanged:
+  every «ARCHITECTURE §4.1», «§3.5» or «§7.5» in `js/`, `tests/` and the documents resolves with the table.
+- **`tests/dialogs.js`:** the check that every node key has a row in the «Node keys» table now reads
+  `docs/architecture/content-model.md` (§3.5). Tried by hand: with every mention of a key taken out of the annex the test fails
+  naming the key and `docs/architecture/content-model.md`; restored, it passes. It was the only file that read `ARCHITECTURE.md`.
+- Pointers updated: `CLAUDE.md`, `HANDOUT.md` (§0), `README.md` and `OPTIMIZATION.md` (the line that said not to read the file
+  whole).
+- **Checked with a script:** the 34 `##`/`###` headings of the old file exist exactly once among the core and the annexes (the
+  core adds two of its own); every moved range of lines is found verbatim in the annexes; every relative link of the new
+  files resolves. The summaries of §3 and §7 in the core are new text (the only new one).
+- Dead files for David to delete by hand: none; the only tracked file not mentioned elsewhere is `_uploads/.gitkeep`, which the
+  upload workflow needs.
+
 ## Sense versió (2026-12-21) — D2: the layer diagram
 
 - `ARCHITECTURE.md` §2 redrawn from the real folders, with the allowed imports between layers. Docs only.
