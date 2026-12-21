@@ -13,6 +13,14 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 - Recorded in `OBSERVACIONS.md` (S5 result, with the deviations and what is pending) and `PLAN.md` (§0, §4, P13). The guia
   version does not change (131). Pending from S5: the `repas` pages (`preguntes.html`, `full.html`; other repository).
 
+## Version 132 (2026-12-21) — S6+S7: vendor refresh (no repeated green result, stretchy parentheses)
+
+Steps S6 and S7 of `OBSERVACIONS.md` were built in the `operacions` repository (`OPERACIONS-S6S7-passos.zip`, D2 = global, D3 = A: CSS brackets,
+chosen by David after a render of both). Here only `node scripts/operacions.mjs ../operacions` was run: `vendor/operacions/js/potencies/reptes-nous.js`
+now writes the parentheses around fractions with `parenHtml` (`.expr-par`) instead of a text «(». Guia does not render that HTML (no `.expr-par` CSS needed here).
+`vendor/operacions/js/passos/textos.js` also changes: the `esv` block (mode «Esvaïment», B1 of 2026-12-19) was already in operacions and was not yet vendored.
+No student text of guia changes. Gate: `test:full` green, golden identical, version 131 → 132.
+
 ## Version 131 (2026-12-20) — L3+L5: `arrenca()` split into seven functions, and the glossary of the one-letter names
 
 Tasks L3 and L5 of `OPTIMIZATION.md`. `arrenca()` of `js/app.js` (~150 lines doing eight jobs) is now an index of seven

@@ -16,7 +16,8 @@ Source: David's `observacions.txt` (5 changes; change 5 has 10 numbered screensh
 | S3 — «Copia el codi» on every end screen | **done** (2026-12-20) | 114 |
 | S4 — end-screen layout in the viewport | **done** (2026-12-20) | 115 |
 | S5 — the flash when an activity opens | **done in `operacions`** (2026-12-21; the 8 pages of the audit that live in `repas` are pending) | 131 (no guia change) |
-| S6 … S11 | pending | — |
+| S6, S7 | DONE 2026-12-21 (operacions `OPERACIONS-S6S7-passos.zip` + guia v132) | D3 = A (CSS brackets) |
+| S8 … S11 | pending | — |
 
 Notes from S1: the repo was at version 108 when S1 started (106–108 only split `temporada.js`, no behaviour change; the
 diagnoses below still hold). Line numbers quoted below are those of version 105: re-check them with `grep` before editing.
@@ -290,7 +291,7 @@ gated behind `?guia=` only.
   audited; D2 already says global, so the same two files and one `<script>` line apply. In the first painted frames the iframe is
   still white (`.capa-marc`, `css/guia.css`) before the page's grey background: it is not a screen, it was left alone.
 
-### S6 — Do not repeat the green result after a correct answer (change 5 *4*) · operacions
+### S6 — Do not repeat the green result after a correct answer (change 5 *4*) · operacions — DONE
 
 In `buildStepsRepte2` (and every `onCorrect` of repte 1-3 with an inline input) remove the answer input(s) before
 appending the green result, as `escriuResultat` does; the green result replaces the input. Unit test in
@@ -298,7 +299,9 @@ appending the green result, as `escriuResultat` does; the green result replaces 
 after a correct answer, the expression box contains the result text **once** and no `input`. Same ZIP as S7.
 **Decision:** none beyond D2's scope (global vs gated).
 
-### S7 — Stretchy parentheses (change 5 *3*) · operacions
+### S7 — Stretchy parentheses (change 5 *3*) · operacions — DONE (D3 = A)
+
+Built: `parenHtml(inner)` in `js/potencies/reptes-nous.js` (`.expr-par` + `.expr-par-l`/`.expr-par-r`, CSS in `potencies.html`; the following `.expr-sup` is aligned to the top). Measured in Chromium at 1366 and 390 px: bracket height = fraction height (107/107, 89/89). S6: `showResult` removes the nodes that `appendToExpr` added (`step.nodesExpr`). Test: `tests/potencies-passos.test.js`.
 
 Replace the text parentheses around fractions by parentheses that scale to the content, like LaTeX `\left( \right)`.
 - Preferred: a wrapper `.expr-par` (`display:inline-flex; align-items:stretch`) with a left and a right bracket drawn
