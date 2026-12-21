@@ -5,8 +5,12 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: proves-nit
+  cancel-in-progress: false
 jobs:
   proves:
+    name: Node (bateria completa, eslint, fixtures)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -15,3 +19,20 @@ jobs:
         with: { node-version: 22 }
       - run: npm run test:full
       - run: npx --yes eslint@9 . --quiet
+      # aran-fixat, pantalles-fixat, dos-fixat (review «Auditoria v101–v136», T5)
+      - run: npm run a-ma -- --node
+  navegador:
+    name: Navegador (Playwright)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install playwright==1.63.0
+      - run: python -m playwright install --with-deps chromium
+      # pinta-fixat, escenaris, capitols, menu, eines, vel, estil-dos, final-viewport, paraules;
+      # a-ma starts the local server on port 8765 and stops it at the end
+      - run: npm run a-ma -- --navegador
