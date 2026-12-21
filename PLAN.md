@@ -14,7 +14,11 @@ the *how* and the per-step status:
 Read order for a cold start: `HANDOUT.md` → `CLAUDE.md` → **this file** → the tracker of the step you are on.
 The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P13 (2026-12-21)** (S5 done in `operacions`, no guia version change).
 
-## 0. Immediate work — cold-start handoff (2026-12-20; update or delete each item as it is done)
+## 0. Immediate work
+
+**2026-12-21, v133: S8 done** (not yet checked in a browser; reports of S8 point 4 pending). Next: S9 (needs D5 and a sentence review).
+
+## 0-prev. Immediate work — cold-start handoff (2026-12-20; update or delete each item as it is done)
 
 **State:** `main` = page version 132 after this ZIP (S6+S7 vendored; before: 131 (L3+L5: `arrenca` of `js/app.js` split, glossary; on top of 130, L2 closed: `dibuixa` of `js/ui/dos.js`, on top of 129 `pinta`, 128 `vistaHTML` of `js/ui/screen.js`, on top of 127 `fesla`, 126 `diu`, 125 `retorn`, 124 `efectesDe`, 123 `falla`, 122 the rest of `informe.js`, 121 `informe`, 120 the `enunciats.js` arrow and 119 `vista`). S5 is shipped in the `operacions` repository (2026-12-21, `OPERACIONS-S5-flaix.zip`: guia stays at 131). Nothing is half-built: no branch, no pending code.
 

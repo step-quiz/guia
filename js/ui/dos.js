@@ -12,10 +12,10 @@
  * spacers are aria-hidden; a clickable that wraps onto several rows has its first row as the real element and the
  * others as aria-hidden continuations (data-g) that the shell (js/ui/dosPantalla.js) links to it.
  */
-import { esc, html, posaVars } from "../voice/narrator.js?v=132";
+import { esc, html, posaVars } from "../voice/narrator.js?v=133";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=132";
-import { BETA, VERSIO } from "../versio.js?v=132";
+import { T } from "../voice/templates.ca.js?v=133";
+import { BETA, VERSIO } from "../versio.js?v=133";
 
 /** 力 is two cells: the two halves of the bitmap, in the font's private-use glyphs (vendor/fonts/dos-vga.woff2). */
 export const KANJI = "\uE000\uE001";

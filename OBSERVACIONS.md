@@ -318,6 +318,8 @@ no layout shift of the inputs; `Quant val (2/5)⁰?` (plain text title) unchange
 
 ### S8 — Hint on the first error, the solution only on the last (change 5 *1*, *2*) · operacions
 
+**DONE (2026-12-21, version 133).** D4 = permanent rule for every operacions activity. Hints: `PISTES` in operacions `reptes-nous.js`, David's texts. Pending: browser acceptance, reports of points (4).
+
 Behaviour (decided by David in these screenshots): with two attempts, the **first** wrong answer shows a hint that
 does **not** contain the result; the **last** wrong answer (attempts exhausted) shows the full explanation with the
 solution (as `showCorrectAnswer` already reveals it). Implementation sketch: each wrong option gets a fifth field `pista`

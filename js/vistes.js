@@ -24,14 +24,14 @@
  * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "./engine/conversation.js?v=132";
-import { exits } from "./engine/exits.js?v=132";
-import { cursEscolarDe } from "./engine/dies.js?v=132";
-import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=132";
-import { adreca } from "./io/launch.js?v=132";
-import { diaDe } from "./io/rellotge.js?v=132";
-import { T } from "./voice/templates.ca.js?v=132";
-import { posaVars } from "./voice/narrator.js?v=132";
+import * as C from "./engine/conversation.js?v=133";
+import { exits } from "./engine/exits.js?v=133";
+import { cursEscolarDe } from "./engine/dies.js?v=133";
+import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=133";
+import { adreca } from "./io/launch.js?v=133";
+import { diaDe } from "./io/rellotge.js?v=133";
+import { T } from "./voice/templates.ca.js?v=133";
+import { posaVars } from "./voice/narrator.js?v=133";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [

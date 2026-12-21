@@ -79,6 +79,11 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   tests are `tests/opcions.mjs` and `tests/resources.js`. **And operacions' multiple-choice page** (David, 2026-12-18, topic «Teorema de
   Pitàgores»): `triangle-rectangle.html` gives ONE attempt with `?guia=` too (its `APP_CONFIG.opcions`); its resources
   say `tria: true` and `maxintents=1`, and its sets count as any set.
+- **Hint first, solution on the last attempt (David, 2026-12-21, permanent, EVERY operacions activity):** with
+  `?guia=`, while an attempt is left the error message is a hint that **does not state the result**; the full
+  explanation, with the solution, appears only when the attempts are exhausted. Hint texts are David's (or go through
+  his sentence-by-sentence review). Implemented in Potències levels 4 and 5 (operacions `PISTES`,
+  `tests/potencies-pistes.test.js`); existing activities are not changed without his OK.
 - **Pilot (David, 2026-12-18, version 90):** «Sèries» and the choice of 6/9/12 sessions are commented out, not
   deleted (`index.html`, `PILOT_SIMPLE` in `js/app.js`); keep them so until David ends the pilot. Browser suites:
   `tests/navegador/{escenaris,capitols,menu,eines,vel,estil-dos}.py` against `python3 tests/navegador/servidor.py . 8765`.
