@@ -6,6 +6,7 @@
     "test": "node tests/run-all.js",
     "test:full": "node tests/run-all.js --full",
     "golden": "node tests/golden.mjs",
+    "a-ma": "node scripts/a-ma.mjs",
     "lint": "npx --yes eslint@9 .",
     "format": "npx --yes prettier@3 --write .",
     "format:check": "npx --yes prettier@3 --check .",

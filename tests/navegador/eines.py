@@ -47,3 +47,4 @@ with sync_playwright() as p:
     ok("cap error a cap de les dues pàgines", not e, "; ".join(e[:3]))
     b.close()
 print("\n".join(R))
+raise SystemExit(0 if all(r.startswith("OK") for r in R) else 1)  # npm run a-ma reads the exit code

@@ -1,6 +1,6 @@
 // The statements of js/simulacio/enunciats.js, pinned: for every activity of content/resources.json (as a set and as a
 // level test) and for a few more addresses, every question of the walk (`enunciat`) and the example of every «Mira com
-// es resol» (`exemple`), with a seeded chance, against tests/fixtures/enunciats-v119.json recorded from the code
+// es resol» (`exemple`), with a seeded chance, against tests/fixtures/enunciats.json recorded from the code
 // before it was split. A change of behaviour fails here; one that was meant rewrites the fixture:
 //   node tests/enunciats.mjs --escriu
 import assert from "node:assert";
@@ -9,7 +9,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const FIXTURE = path.join(ROOT, "tests", "fixtures", "enunciats-v119.json");
+const FIXTURE = path.join(ROOT, "tests", "fixtures", "enunciats.json");
 const { VERSIO } = await import(pathToFileURL(path.join(ROOT, "js", "versio.js")).href);
 const E = await import(pathToFileURL(path.join(ROOT, "js", "simulacio", "enunciats.js")).href + `?v=${VERSIO}`);
 const RJ = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8"));

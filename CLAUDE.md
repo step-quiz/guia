@@ -86,8 +86,8 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   his sentence-by-sentence review). Implemented in Potències levels 4 and 5 (operacions `PISTES`,
   `tests/potencies-pistes.test.js`); existing activities are not changed without his OK.
 - **Pilot (David, 2026-12-18, version 90):** «Sèries» and the choice of 6/9/12 sessions are commented out, not
-  deleted (`index.html`, `PILOT_SIMPLE` in `js/app.js`); keep them so until David ends the pilot. Browser suites:
-  `tests/navegador/{escenaris,capitols,menu,eines,vel,estil-dos}.py` against `python3 tests/navegador/servidor.py . 8765`.
+  deleted (`index.html`, `PILOT_SIMPLE` in `js/app.js`); keep them so until David ends the pilot (`tests/navegador/paraules.py`, all about «Sèries», says it is paused while
+  `PILOT_SIMPLE` is true). Browser suites: `npm run a-ma` (below).
 - **Topics are only data** (David: 15–20 to come): a topic is its entry in `content/temes.json` (the schema is its
   `note`), its resources in `content/resources.json` (URLs checked in the sibling's code) and, if needed, new skills.
   Never a dialog edit, never a topic's name in a dialog. `tests/temes.js` checks the data, `tests/temes-temporada.mjs`
@@ -116,7 +116,15 @@ npm run test:full     # every test (= node tests/run-all.js --full); the upload 
 The two tiers say which one ran. `CAPITOLS_RAPID=1 npm run test:full` skips only the walk of every path of
 `tests/capitols.mjs` (minutes), as the upload gate does; the nightly run walks it.
 
-A behaviour-preserving change to `js/engine/` or `content/dialogs/` (the plan in `OPTIMIZATION.md`) also runs
-`npm run golden` (~9 s, `tests/golden.mjs`): golden node-path traces, identical byte for byte to the fixture of version
-101. It is outside `run-all.js` on purpose; rewrite the fixture (`node tests/golden.mjs --escriu`) only for a change of
-behaviour that was meant.
+`tests/golden.mjs` (`npm run golden`, ~6 s): golden node-path traces of the engine, compared byte for byte with
+`tests/fixtures/golden.json`. It is a slow entry of `run-all.js`, so the full tier and the upload gate run it (David,
+2026-12-21). Rewrite a fixture (`node tests/golden.mjs --escriu`, or `--escriu` of the test that owns it) only for a change of
+behaviour that was meant, in the same ZIP, with its entry in `tests/fixtures/registre.json` (the version each fixture holds)
+and, in the CHANGELOG, how many cases changed.
+
+Before delivering a ZIP that touches `js/`, `css/`, `content/` or `index.html`, also run `npm run a-ma`
+(`scripts/a-ma.mjs`): the pinning tests outside the gate (`aran-fixat`, `pantalles-fixat`, `dos-fixat`) and every browser
+suite (`tests/navegador/*.py`, Playwright for Python and Chromium; the local server is started if needed), with a table of
+results. The suites take several minutes: a sandbox that cuts long commands runs them a few at a time, by name
+(`npm run a-ma -- escenaris`). Helpers shared by the suites live in `tests/navegador/comu.py`: import them, never `exec` a
+slice of another script.

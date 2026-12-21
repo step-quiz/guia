@@ -1,0 +1,4955 @@
+{
+ "enunciat https://step-quiz.net/llenguatge-algebraic.html?totaloperations=5&totalsessions=1&maxintents=2 n=5": {
+  "preguntes": [
+   {
+    "text": "Si avui tinc x anys, quants anys tindré d'aquí 5 anys?",
+    "mates": false,
+    "solucio": "x + 5"
+   },
+   {
+    "text": "Tinc x cançons a la playlist i n'afegeixo 5 més. Quantes en tinc ara?",
+    "mates": false,
+    "solucio": "x + 5"
+   },
+   {
+    "text": "En una classe hi ha x alumnes i se'n van 4. Quants en queden?",
+    "mates": false,
+    "solucio": "x − 4"
+   },
+   {
+    "text": "L'invers d'un nombre x.",
+    "mates": false,
+    "solucio": "1/x"
+   },
+   {
+    "text": "L'àrea d'un triangle de base x i altura 4.",
+    "mates": false,
+    "solucio": "4x/2"
+   }
+  ],
+  "estat": {
+   "usades": [
+    0,
+    54,
+    43,
+    63,
+    40
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/llenguatge-algebraic.html?totaloperations=3&totalsessions=1&maxintents=2 n=3": {
+  "preguntes": [
+   {
+    "text": "El cub d'un nombre x.",
+    "mates": false,
+    "solucio": "x³"
+   },
+   {
+    "text": "El doble d'un nombre x, menys la seva meitat.",
+    "mates": false,
+    "solucio": "2x − x/2"
+   },
+   {
+    "text": "Tinc x galetes i les reparteixo entre 2 amics. Quantes en toquen a cadascú?",
+    "mates": false,
+    "solucio": "x/2"
+   }
+  ],
+  "estat": {
+   "usades": [
+    15,
+    67,
+    53
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=1&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "−6x − 9 = −33",
+    "mates": true,
+    "solucio": "x = 4",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "12 = −5x − 3",
+    "mates": true,
+    "solucio": "x = −3",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "−33 = 4x + 3",
+    "mates": true,
+    "solucio": "x = −9",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "−4x = −24",
+    "mates": true,
+    "solucio": "x = 6",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "4x − 4 = −32",
+    "mates": true,
+    "solucio": "x = −7",
+    "nivell": 2,
+    "nivellEq": 2
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=2&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "−x − 5 − x = −2x − 29 − 4x",
+    "mates": true,
+    "solucio": "x = −6",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "6x + 4 − x = −5x − 40 − x",
+    "mates": true,
+    "solucio": "x = −4",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "−4x + 8 + 2x = 5x − 48 + x",
+    "mates": true,
+    "solucio": "x = 7",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "−x − 3 − 6x = −5x − 31 + 2x",
+    "mates": true,
+    "solucio": "x = 7",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "−6x + 6 − 2x = 2x − 59 + 3x",
+    "mates": true,
+    "solucio": "x = 5",
+    "nivell": 3,
+    "nivellEq": 3
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=2&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "−x + 5 = x + 17",
+    "mates": true,
+    "solucio": "x = −6",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "−5x + 9 + 6x = 3x + 24 − 5x",
+    "mates": true,
+    "solucio": "x = 5",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "5x − 3 = −5x + 27",
+    "mates": true,
+    "solucio": "x = 3",
+    "nivell": 3,
+    "nivellEq": 3
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?prova=nivell&totaloperations=16&maxintents=2&totalsessions=1 n=16": {
+  "preguntes": [
+   {
+    "text": "8 = 2x",
+    "mates": true,
+    "solucio": "x = 4",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "−2 = 2x",
+    "mates": true,
+    "solucio": "x = −1",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "5 = −5x",
+    "mates": true,
+    "solucio": "x = −1",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "−5x − 7 = −42",
+    "mates": true,
+    "solucio": "x = 7",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "6x − 7 = −1",
+    "mates": true,
+    "solucio": "x = 1",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "−2x − 4 = 4",
+    "mates": true,
+    "solucio": "x = −4",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "4x − 1 − 6x = 2x − 11 + x",
+    "mates": true,
+    "solucio": "x = 2",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "−x + 1 = −3x − 13",
+    "mates": true,
+    "solucio": "x = −7",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "4x − 2 + 4x = −4x + 68 + 2x",
+    "mates": true,
+    "solucio": "x = 7",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "−5(x + 6) − 3x + 5 = −2(x − 4) + 5x − 11",
+    "mates": true,
+    "solucio": "x = −2",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "−4(x + 4) + 5x + 2 = −5(x + 4) + 2x + 10",
+    "mates": true,
+    "solucio": "x = 1",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "5(x − 3) + 3x − 2 = −5(x + 5) + 2x − 3",
+    "mates": true,
+    "solucio": "x = −1",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "(x − 9)/4 = −1",
+    "mates": true,
+    "solucio": "x = 5",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "(x − 6)/6 − 6 = −8",
+    "mates": true,
+    "solucio": "x = −6",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "(x + 8)/3 − 3 = −2",
+    "mates": true,
+    "solucio": "x = −5",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "(x − 5)/3 = −5",
+    "mates": true,
+    "solucio": "x = −10",
+    "nivell": 5,
+    "nivellEq": 5
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/enters.html?totaloperations=5&totalsessions=1&maxintents=2 n=5": {
+  "preguntes": [
+   {
+    "text": "−1 − 7",
+    "mates": true,
+    "solucio": "−8"
+   },
+   {
+    "text": "−6 : (−6)",
+    "mates": true,
+    "solucio": "1"
+   },
+   {
+    "text": "8 : 8 + 13",
+    "mates": true,
+    "solucio": "14"
+   },
+   {
+    "text": "−6 + 2 · 1",
+    "mates": true,
+    "solucio": "−4"
+   },
+   {
+    "text": "−2 + (−42) : (−6)",
+    "mates": true,
+    "solucio": "5"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/expressions-algebraiques.html?tipus=distributiva&nivell=2&totaloperations=5&totalsessions=1&maxintents=2 n=5": {
+  "preguntes": [
+   {
+    "text": "−(3x − 9)",
+    "mates": true
+   },
+   {
+    "text": "−(−3x − 8)",
+    "mates": true
+   },
+   {
+    "text": "−(−3x − 1)",
+    "mates": true
+   },
+   {
+    "text": "x(x + 4)",
+    "mates": true
+   },
+   {
+    "text": "5x(−5x − 2)",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/full.html?full=5&bloc=problemes&ids=91,92,93,94,97,98,99,100 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/full.html?full=5&bloc=problemes&ids=91,93,98,99,100 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=1&formes=un-pas&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "6 = 2x",
+    "mates": true,
+    "solucio": "x = 3",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "−5x = 45",
+    "mates": true,
+    "solucio": "x = −9",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "−35 = 5x",
+    "mates": true,
+    "solucio": "x = −7",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "20 = −4x",
+    "mates": true,
+    "solucio": "x = −5",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "15 = −5x",
+    "mates": true,
+    "solucio": "x = −3",
+    "nivell": 1,
+    "nivellEq": 1
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=1&formes=un-pas&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "4x = 28",
+    "mates": true,
+    "solucio": "x = 7",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "−14 = 2x",
+    "mates": true,
+    "solucio": "x = −7",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "6 = −3x",
+    "mates": true,
+    "solucio": "x = −2",
+    "nivell": 1,
+    "nivellEq": 1
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=1&formes=dos-passos&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "5x + 5 = 45",
+    "mates": true,
+    "solucio": "x = 8",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "44 = −4x + 8",
+    "mates": true,
+    "solucio": "x = −9",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "3x + 8 = 11",
+    "mates": true,
+    "solucio": "x = 1",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "4x + 6 = 26",
+    "mates": true,
+    "solucio": "x = 5",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "54 = −6x + 6",
+    "mates": true,
+    "solucio": "x = −8",
+    "nivell": 2,
+    "nivellEq": 2
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=1&formes=dos-passos&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "−20 = −5x − 5",
+    "mates": true,
+    "solucio": "x = 3",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "−34 = −6x + 2",
+    "mates": true,
+    "solucio": "x = 6",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "2x − 1 = −17",
+    "mates": true,
+    "solucio": "x = −8",
+    "nivell": 2,
+    "nivellEq": 2
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=3&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "−2(x − 2) + 4x − 5 = −5(x − 3) + 2x − 1",
+    "mates": true,
+    "solucio": "x = 3",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "3x − 3 + 3x = 3x + 21 − x",
+    "mates": true,
+    "solucio": "x = 6",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "−2(x + 5) − x + 3 = 4(x + 1) − 2x + 24",
+    "mates": true,
+    "solucio": "x = −7",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "−5(x − 4) − 4x + 4 = 3(x + 6) − 4x − 2",
+    "mates": true,
+    "solucio": "x = 1",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "2(x + 4) + 3x + 2 = 5(x + 4) − 2x − 16",
+    "mates": true,
+    "solucio": "x = −3",
+    "nivell": 4,
+    "nivellEq": 4
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=3&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "−5(x + 1) + 3x − 9 = −3(x − 5) − 5x + 13",
+    "mates": true,
+    "solucio": "x = 7",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "−2(x + 6) − 2x + 5 = −5(x − 4) + 3x − 29",
+    "mates": true,
+    "solucio": "x = 1",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "5(x + 4) − 4x − 5 = −4(x + 1) − 4x − 17",
+    "mates": true,
+    "solucio": "x = −4",
+    "nivell": 4,
+    "nivellEq": 4
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=4&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "−8 + (x − 6)/3 = −7",
+    "mates": true,
+    "solucio": "x = 9",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "−2(x − 5) + 4x + 2 = 3(x + 6) + 2x − 9",
+    "mates": true,
+    "solucio": "x = 1",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "(x + 9)/2 − 7 = 2",
+    "mates": true,
+    "solucio": "x = 9",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "x/2 + 9 = 7",
+    "mates": true,
+    "solucio": "x = −4",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "8 + 3x/2 = 11",
+    "mates": true,
+    "solucio": "x = 2",
+    "nivell": 5,
+    "nivellEq": 5
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=5&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "3 − (x + 7)/2 = 1",
+    "mates": true,
+    "solucio": "x = −3",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "−6 + 3x/4 = −12",
+    "mates": true,
+    "solucio": "x = −8",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "9 − (x − 6)/2 = 6",
+    "mates": true,
+    "solucio": "x = 12",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "(x + 4)/4 = −2",
+    "mates": true,
+    "solucio": "x = −12",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "−8 − (x + 5)/4 = −12",
+    "mates": true,
+    "solucio": "x = 11",
+    "nivell": 5,
+    "nivellEq": 5
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=4&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "(x + 2)/6 − 7 = −8",
+    "mates": true,
+    "solucio": "x = −8",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "−3(x − 6) − x − 5 = 3(x − 3) − 2x + 12",
+    "mates": true,
+    "solucio": "x = 2",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "(x + 7)/2 = −1",
+    "mates": true,
+    "solucio": "x = −9",
+    "nivell": 5,
+    "nivellEq": 5
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=5&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "4 − (x − 7)/5 = 3",
+    "mates": true,
+    "solucio": "x = 12",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "3x/4 − 7 = −4",
+    "mates": true,
+    "solucio": "x = 4",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "−2 − (x − 8)/6 = −1",
+    "mates": true,
+    "solucio": "x = 2",
+    "nivell": 5,
+    "nivellEq": 5
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=equacions&nivell=1&formes=un-pas": {
+  "text": "−16 = 5x + 4",
+  "mates": true,
+  "solucio": "x = −4"
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=equacions&nivell=1&formes=dos-passos": {
+  "text": "2x = 12",
+  "mates": true,
+  "solucio": "x = 6"
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=equacions&nivell=2": {
+  "text": "x − 7 = 5x + 17",
+  "mates": true,
+  "solucio": "x = −6"
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=equacions&nivell=3": {
+  "text": "−2(x + 2) − 3x + 5 = 2(x + 3) + 4x − 27",
+  "mates": true,
+  "solucio": "x = 2"
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=equacions&nivell=4": {
+  "text": "(x + 4)/3 − 9 = −5",
+  "mates": true,
+  "solucio": "x = 8"
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=equacions&nivell=5": {
+  "text": "3 − (x + 2)/6 = 2",
+  "mates": true,
+  "solucio": "x = 4"
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=calcul&nivell=2&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "Una jaqueta de 260 € té un descompte del 70 %. Quants euros de descompte són?",
+    "mates": false
+   },
+   {
+    "text": "Unes sabatilles de 20 € tenen un descompte del 5 %. Quants euros de descompte són?",
+    "mates": false
+   },
+   {
+    "text": "Uns auriculars de 330 € tenen un descompte del 82 %. Quants euros de descompte són?",
+    "mates": false
+   },
+   {
+    "text": "Calcula el 75 % de 320.",
+    "mates": false
+   },
+   {
+    "text": "Un llibre de 165 € té un descompte del 36 %. Quants euros de descompte són?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=calcul&nivell=2&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "Una motxilla de 380 € té un descompte del 63 %. Quants euros de descompte són?",
+    "mates": false
+   },
+   {
+    "text": "Calcula el 4 % de 370.",
+    "mates": false
+   },
+   {
+    "text": "Un patinet de 330 € té un descompte del 2 %. Quants euros de descompte són?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=variacio&nivell=2&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "Un preu de 25 € puja un 53 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Una motxilla de 27 € té una rebaixa del 9 %. Quant costa ara?",
+    "mates": false
+   },
+   {
+    "text": "Uns auriculars de 25 € tenen una rebaixa del 53 %. Quant costen ara?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 29 € puja un 55 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 51 € puja un 13 %. Quin és el preu nou?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=variacio&nivell=2&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "Un preu de 26 € puja un 54 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 150 € puja un 9 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 48 € puja un 52 %. Quin és el preu nou?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=variacio&signe=1&nivell=2&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "Un preu de 39 € puja un 2 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 255 € puja un 7 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Un joc de taula costa 25 € sense IVA. Amb l’IVA del 21 %, quant costa?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 26 € puja un 5 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 72 € puja un 16 %. Quin és el preu nou?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=variacio&signe=1&nivell=2&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "Un preu de 393 € puja un 6 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 48 € puja un 6 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Uns pantalons costen 41 € sense IVA. Amb l’IVA del 21 %, quant costen?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=variacio&signe=-1&nivell=2&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "Una samarreta de 13 € té una rebaixa del 48 %. Quant costa ara?",
+    "mates": false
+   },
+   {
+    "text": "Un patinet de 190 € té una rebaixa del 8 %. Quant costa ara?",
+    "mates": false
+   },
+   {
+    "text": "Una jaqueta de 85 € té una rebaixa del 38 %. Quant costa ara?",
+    "mates": false
+   },
+   {
+    "text": "Uns pantalons de 31 € tenen una rebaixa del 35 %. Quant costen ara?",
+    "mates": false
+   },
+   {
+    "text": "Un joc de taula de 47 € té una rebaixa del 10 %. Quant costa ara?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=variacio&signe=-1&nivell=2&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "Una motxilla de 28 € té una rebaixa del 34 %. Quant costa ara?",
+    "mates": false
+   },
+   {
+    "text": "Una bicicleta de 389 € té una rebaixa del 8 %. Quant costa ara?",
+    "mates": false
+   },
+   {
+    "text": "Uns pantalons de 54 € tenen una rebaixa del 4 %. Quant costen ara?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=part&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "D'un hort de 25 m², se n'han sembrat 18 m². Quin percentatge de l'hort s'ha sembrat?",
+    "mates": false
+   },
+   {
+    "text": "En una enquesta a 200 persones, 83 prefereixen el bàsquet. Quin percentatge representen?",
+    "mates": false
+   },
+   {
+    "text": "D'un hort de 200 m², se n'han sembrat 144 m². Quin percentatge de l'hort s'ha sembrat?",
+    "mates": false
+   },
+   {
+    "text": "En una classe de 400 alumnes, 344 porten ulleres. Quin percentatge representen?",
+    "mates": false
+   },
+   {
+    "text": "En una classe de 50 alumnes, 6 porten ulleres. Quin percentatge representen?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=part&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "En una classe de 125 alumnes, 49 porten ulleres. Quin percentatge representen?",
+    "mates": false
+   },
+   {
+    "text": "En una classe de 200 alumnes, 103 porten ulleres. Quin percentatge representen?",
+    "mates": false
+   },
+   {
+    "text": "En una enquesta a 25 persones, 14 prefereixen el bàsquet. Quin percentatge representen?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=preu&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "Després d'una rebaixa del 10 %, unes sabatilles costen 59,40 €. Quant costaven abans?",
+    "mates": false
+   },
+   {
+    "text": "Després d'una rebaixa del 20 %, una samarreta costa 16 €. Quant costava abans?",
+    "mates": false
+   },
+   {
+    "text": "Uns auriculars costen 25,41 € amb l’IVA del 21 % inclòs. Quant costen sense IVA?",
+    "mates": false
+   },
+   {
+    "text": "Després d'una rebaixa del 10 %, un llibre costa 20,70 €. Quant costava abans?",
+    "mates": false
+   },
+   {
+    "text": "Després d'una rebaixa del 50 %, un llibre costa 12,50 €. Quant costava abans?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=preu&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "Després d'una rebaixa del 15 %, uns auriculars costen 36,55 €. Quant costaven abans?",
+    "mates": false
+   },
+   {
+    "text": "Després d'una rebaixa del 15 %, una bicicleta costa 141,10 €. Quant costava abans?",
+    "mates": false
+   },
+   {
+    "text": "Una bicicleta costa 208,12 € amb l’IVA del 21 % inclòs. Quant costa sense IVA?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=encadenats&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "El preu d'un producte puja un 10 % i, després, baixa un 20 %. Quina és la variació total?",
+    "mates": false
+   },
+   {
+    "text": "El preu d'un producte puja un 25 % i, després, baixa un 40 %. Quina és la variació total?",
+    "mates": false
+   },
+   {
+    "text": "El preu d'un producte puja un 20 % i, després, puja un 10 %. Quina és la variació total?",
+    "mates": false
+   },
+   {
+    "text": "El preu d'un producte baixa un 25 % i, després, baixa un 10 %. Quina és la variació total?",
+    "mates": false
+   },
+   {
+    "text": "El preu d'un producte puja un 10 % i, després, baixa un 10 %. Quina és la variació total?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=encadenats&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "El preu d'un producte baixa un 40 % i, després, baixa un 40 %. Quina és la variació total?",
+    "mates": false
+   },
+   {
+    "text": "El preu d'un producte puja un 50 % i, després, baixa un 40 %. Quina és la variació total?",
+    "mates": false
+   },
+   {
+    "text": "El preu d'un producte baixa un 10 % i, després, baixa un 30 %. Quina és la variació total?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=decimal&formes=calcul&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "Per calcular el 8 % de 245 €, per quin nombre decimal multipliques 245?",
+    "mates": false
+   },
+   {
+    "text": "Per calcular el 1 % de 335 €, per quin nombre decimal multipliques 335?",
+    "mates": false
+   },
+   {
+    "text": "Per calcular el 8 % de 305 €, per quin nombre decimal multipliques 305?",
+    "mates": false
+   },
+   {
+    "text": "Per calcular el 7 % de 260 €, per quin nombre decimal multipliques 260?",
+    "mates": false
+   },
+   {
+    "text": "Per calcular el 7 % de 135 €, per quin nombre decimal multipliques 135?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=decimal&formes=variacio&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "Un preu de 290 € baixa un 60 %. Per quin nombre el multipliques per tenir el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 10 € es multiplica per 0,4. Quant puja o baixa, en percentatge?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 380 € es multiplica per 1,06. Quant puja o baixa, en percentatge?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 185 € baixa un 49 %. Per quin nombre el multipliques per tenir el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 75 € es multiplica per 1,09. Quant puja o baixa, en percentatge?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?prova=nivell&totaloperations=7&maxintents=2&totalsessions=1 n=7": {
+  "preguntes": [
+   {
+    "text": "Uns auriculars de 115 € tenen un descompte del 88 %. Quants euros de descompte són?",
+    "mates": false,
+    "nivell": 1
+   },
+   {
+    "text": "Una samarreta de 65 € té un descompte del 78 %. Quants euros de descompte són?",
+    "mates": false,
+    "nivell": 1
+   },
+   {
+    "text": "Un preu de 234 € puja un 16 %. Quin és el preu nou?",
+    "mates": false,
+    "nivell": 3
+   },
+   {
+    "text": "Un preu de 49 € puja un 13 %. Quin és el preu nou?",
+    "mates": false,
+    "nivell": 3
+   },
+   {
+    "text": "Un joc de taula de 51 € té una rebaixa del 56 %. Quant costa ara?",
+    "mates": false,
+    "nivell": 4
+   },
+   {
+    "text": "El preu d'un producte puja un 40 % i, després, baixa un 40 %. Quina és la variació total?",
+    "mates": false,
+    "nivell": 6
+   },
+   {
+    "text": "El preu d'un producte baixa un 20 % i, després, baixa un 20 %. Quina és la variació total?",
+    "mates": false,
+    "nivell": 6
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=1&maryam=1": {
+  "text": "Una jaqueta de 10 € té un descompte del 40 %. Quants euros de descompte són?",
+  "mates": false
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=2&signe=1&maryam=1": {
+  "text": "Unes sabatilles de 91 € tenen una rebaixa del 48 %. Quant costen ara?",
+  "mates": false
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=2&signe=-1&maryam=1": {
+  "text": "Un preu de 52 € puja un 23 %. Quin és el preu nou?",
+  "mates": false
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=3&maryam=1": {
+  "text": "Després d'una rebaixa del 20 %, una motxilla costa 44,80 €. Quant costava abans?",
+  "mates": false
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=4&maryam=1": {
+  "text": "D'un hort de 20 m², se n'han sembrat 14 m². Quin percentatge de l'hort s'ha sembrat?",
+  "mates": false
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=percentatges&nivell=5&maryam=1": {
+  "text": "El preu d'un producte puja un 20 % i, després, puja un 30 %. Quina és la variació total?",
+  "mates": false
+ },
+ "enunciat https://repas.step-quiz.net/full.html?full=6&bloc=aplicacions_percentatge n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/full.html?full=6&bloc=factor_multiplicador n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/sistemes-equacions.html?metode=substitucio&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "−x + y = 1 ; 4x − 3y = −7",
+    "mates": true,
+    "solucio": "x = −4, y = −3"
+   },
+   {
+    "text": "2x − y = −7 ; −x + 2y = 2",
+    "mates": true,
+    "solucio": "x = −4, y = −1"
+   },
+   {
+    "text": "−4x + y = 14 ; −x − y = 6",
+    "mates": true,
+    "solucio": "x = −4, y = −2"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": [
+     "2x − y = −7 ; −x + 2y = 2",
+     "−4x + y = 14 ; −x − y = 6",
+     "−x + y = 1 ; 4x − 3y = −7"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/sistemes-equacions.html?metode=reduccio&tipus=multiplica&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "−2x + 4y = 22 ; 3x − 2y = −17",
+    "mates": true,
+    "solucio": "x = −3, y = 4"
+   },
+   {
+    "text": "−x − y = 4 ; x + 3y = −10",
+    "mates": true,
+    "solucio": "x = −1, y = −3"
+   },
+   {
+    "text": "x − 3y = 13 ; 3x + 9y = −15",
+    "mates": true,
+    "solucio": "x = 4, y = −3"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": [
+     "x − 3y = 13 ; 3x + 9y = −15",
+     "−2x + 4y = 22 ; 3x − 2y = −17",
+     "−x − y = 4 ; x + 3y = −10"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/sistemes-equacions.html?prova=nivell&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "4x − 4y = −32 ; x + 4y = 17",
+    "mates": true,
+    "solucio": "x = −3, y = 5",
+    "nivell": 1
+   },
+   {
+    "text": "4x + y = −16 ; −2x − 4y = 22",
+    "mates": true,
+    "solucio": "x = −3, y = −4",
+    "nivell": 1
+   },
+   {
+    "text": "6x − y = −17 ; −2x + y = 9",
+    "mates": true,
+    "solucio": "x = −2, y = 5",
+    "nivell": 2
+   },
+   {
+    "text": "−3x + 3y = 15 ; 9x − 2y = −17",
+    "mates": true,
+    "solucio": "x = −1, y = 4",
+    "nivell": 2
+   },
+   {
+    "text": "3x + 2y = −15 ; −x + y = 0",
+    "mates": true,
+    "solucio": "x = −3, y = −3",
+    "nivell": 2
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": [
+     "3x + 2y = −15 ; −x + y = 0",
+     "4x + y = −16 ; −2x − 4y = 22",
+     "4x − 4y = −32 ; x + 4y = 17",
+     "6x − y = −17 ; −2x + y = 9",
+     "−3x + 3y = 15 ; 9x − 2y = −17"
+    ]
+   }
+  }
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=sistemes-equacions&nivell=1": {
+  "text": "−x − 2y = 1 ; 4x − 3y = −26",
+  "mates": true,
+  "solucio": "x = −5, y = 2"
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=sistemes-equacions&nivell=3": {
+  "text": "3x + 6y = 0 ; −x − 3y = −1",
+  "mates": true,
+  "solucio": "x = −2, y = 1"
+ },
+ "enunciat https://repas.step-quiz.net/full.html?full=5&bloc=sistemes n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/mcd-mcm.html?totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "m.c.d. i m.c.m. de 8 i 25",
+    "mates": true,
+    "solucio": "m.c.d. = 1, m.c.m. = 200"
+   },
+   {
+    "text": "m.c.d. i m.c.m. de 6 i 25",
+    "mates": true,
+    "solucio": "m.c.d. = 1, m.c.m. = 150"
+   },
+   {
+    "text": "m.c.d. i m.c.m. de 8 i 70",
+    "mates": true,
+    "solucio": "m.c.d. = 2, m.c.m. = 280"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?tipus=suma&nivell=1&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "5/2 − 1/2",
+    "mates": true,
+    "solucio": "2"
+   },
+   {
+    "text": "5/9 − 1/9",
+    "mates": true,
+    "solucio": "4/9"
+   },
+   {
+    "text": "8/9 − 1/9",
+    "mates": true,
+    "solucio": "7/9"
+   },
+   {
+    "text": "2/3 + 1/3",
+    "mates": true,
+    "solucio": "1"
+   },
+   {
+    "text": "9/2 + 7/2",
+    "mates": true,
+    "solucio": "8"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?tipus=suma&nivell=1&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "1/5 + 9/5",
+    "mates": true,
+    "solucio": "2"
+   },
+   {
+    "text": "7/4 + 5/4",
+    "mates": true,
+    "solucio": "3"
+   },
+   {
+    "text": "2/5 + 1/5",
+    "mates": true,
+    "solucio": "3/5"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?tipus=suma&nivell=2&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "7/6 − 1/24",
+    "mates": true,
+    "solucio": "9/8"
+   },
+   {
+    "text": "7/8 − 1/16",
+    "mates": true,
+    "solucio": "13/16"
+   },
+   {
+    "text": "2/7 + 1/21",
+    "mates": true,
+    "solucio": "1/3"
+   },
+   {
+    "text": "9/5 − 1/15",
+    "mates": true,
+    "solucio": "26/15"
+   },
+   {
+    "text": "2/7 + 5/14",
+    "mates": true,
+    "solucio": "9/14"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?tipus=suma&nivell=2&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "1/28 + 9/7",
+    "mates": true,
+    "solucio": "37/28"
+   },
+   {
+    "text": "7/20 + 1/5",
+    "mates": true,
+    "solucio": "11/20"
+   },
+   {
+    "text": "8/27 + 1/9",
+    "mates": true,
+    "solucio": "11/27"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?tipus=suma&nivell=3&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "6/5 − 5/7",
+    "mates": true,
+    "solucio": "17/35"
+   },
+   {
+    "text": "3/5 − 1/3",
+    "mates": true,
+    "solucio": "4/15"
+   },
+   {
+    "text": "7/3 − 5/4",
+    "mates": true,
+    "solucio": "13/12"
+   },
+   {
+    "text": "7/4 + 5/9",
+    "mates": true,
+    "solucio": "83/36"
+   },
+   {
+    "text": "2/7 + 1/9",
+    "mates": true,
+    "solucio": "25/63"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?tipus=suma&nivell=3&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "4/7 − 2/9",
+    "mates": true,
+    "solucio": "22/63"
+   },
+   {
+    "text": "4/7 + 4/9",
+    "mates": true,
+    "solucio": "64/63"
+   },
+   {
+    "text": "9/2 + 6/5",
+    "mates": true,
+    "solucio": "57/10"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?tipus=producte&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "3/5 : 4/7",
+    "mates": true,
+    "solucio": "21/20"
+   },
+   {
+    "text": "3/8 : 1/2",
+    "mates": true,
+    "solucio": "3/4"
+   },
+   {
+    "text": "1/4 : 1/4",
+    "mates": true,
+    "solucio": "1"
+   },
+   {
+    "text": "2/3 · 2/7",
+    "mates": true,
+    "solucio": "4/21"
+   },
+   {
+    "text": "7/2 : 4/5",
+    "mates": true,
+    "solucio": "35/8"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?tipus=producte&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "1/8 : 9/2",
+    "mates": true,
+    "solucio": "1/36"
+   },
+   {
+    "text": "4/9 : 7/3",
+    "mates": true,
+    "solucio": "4/21"
+   },
+   {
+    "text": "5/4 · 7/2",
+    "mates": true,
+    "solucio": "35/8"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?prova=nivell&tipus=suma&totaloperations=10&maxintents=2&totalsessions=1 n=10": {
+  "preguntes": [
+   {
+    "text": "4/3 − 1/3",
+    "mates": true,
+    "solucio": "1",
+    "nivell": 1
+   },
+   {
+    "text": "5/8 + 5/8",
+    "mates": true,
+    "solucio": "5/4",
+    "nivell": 1
+   },
+   {
+    "text": "2/9 + 2/9",
+    "mates": true,
+    "solucio": "4/9",
+    "nivell": 1
+   },
+   {
+    "text": "7/15 + 2/5",
+    "mates": true,
+    "solucio": "13/15",
+    "nivell": 2
+   },
+   {
+    "text": "7/2 + 5/6",
+    "mates": true,
+    "solucio": "13/3",
+    "nivell": 2
+   },
+   {
+    "text": "3/7 − 3/28",
+    "mates": true,
+    "solucio": "9/28",
+    "nivell": 2
+   },
+   {
+    "text": "5/7 − 3/8",
+    "mates": true,
+    "solucio": "19/56",
+    "nivell": 3
+   },
+   {
+    "text": "2/5 + 8/7",
+    "mates": true,
+    "solucio": "54/35",
+    "nivell": 3
+   },
+   {
+    "text": "7/8 + 7/9",
+    "mates": true,
+    "solucio": "119/72",
+    "nivell": 3
+   },
+   {
+    "text": "7/3 + 3/5",
+    "mates": true,
+    "solucio": "44/15",
+    "nivell": 3
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?prova=nivell&tipus=producte&totaloperations=4&maxintents=2&totalsessions=1 n=4": {
+  "preguntes": [
+   {
+    "text": "1/6 · 8/7",
+    "mates": true,
+    "solucio": "4/21",
+    "nivell": 1
+   },
+   {
+    "text": "1/9 : 4/3",
+    "mates": true,
+    "solucio": "1/12",
+    "nivell": 1
+   },
+   {
+    "text": "9/5 · 5/3",
+    "mates": true,
+    "solucio": "3",
+    "nivell": 1
+   },
+   {
+    "text": "9/8 · 4/7",
+    "mates": true,
+    "solucio": "9/14",
+    "nivell": 1
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=fraccions&nivell=1": {
+  "text": "7/3 − 4/3",
+  "mates": true,
+  "solucio": "1"
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=fraccions&nivell=2": {
+  "text": "8/7 − 2/21",
+  "mates": true,
+  "solucio": "22/21"
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=fraccions&nivell=3": {
+  "text": "6/5 + 1/4",
+  "mates": true,
+  "solucio": "29/20"
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=fraccions&nivell=4": {
+  "text": "3/8 : 8/9",
+  "mates": true,
+  "solucio": "27/64"
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=5&ids=75c,75d,75e,75f&n=3 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=5&ids=75c,75d,75e,75f&n=2 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=5&ids=76c,76d,77a,77b&n=3 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=5&ids=76c,76d,77a,77b&n=2 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=6&ids=355a,355b,110&n=3 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=6&ids=355a,355b,110&n=2 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=6&ids=356a,275a,275c,276a,276c&n=3 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=6&ids=356a,275a,275c,276a,276c&n=2 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=6&ids=356b,275b,275d,276b,276d&n=3 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=6&ids=356b,275b,275d,276b,276d&n=2 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=6&ids=114,280b,115&n=3 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=6&ids=114,280b,115&n=2 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=6&ids=278a,278b,278c,278d,109&n=3 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=6&ids=278a,278b,278c,278d,109&n=2 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=6&ids=277a,277b,277c&n=3 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=6&ids=277a,277b,277c&n=2 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=5&ids=85e,85h,86b,86e&n=3 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=5&ids=85e,85h,86b,86e&n=2 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=5&ids=85c,85g,86d&n=3 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/preguntes.html?f=5&ids=85c,85g,86d&n=2 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?repte=1&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "4² · 4⁵",
+    "mates": true
+   },
+   {
+    "text": "5² · 5⁴",
+    "mates": true
+   },
+   {
+    "text": "2⁶ : 2²",
+    "mates": true
+   },
+   {
+    "text": "2⁴ : 2²",
+    "mates": true
+   },
+   {
+    "text": "3⁸ : 3⁴",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [
+    "4² · 4⁵",
+    "5² · 5⁴",
+    "2⁶ : 2²",
+    "2⁴ : 2²",
+    "3⁸ : 3⁴"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?repte=1&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "10⁴ · 10⁴",
+    "mates": true
+   },
+   {
+    "text": "10⁵ : 10²",
+    "mates": true
+   },
+   {
+    "text": "3¹ · 3³",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [
+    "10⁴ · 10⁴",
+    "10⁵ : 10²",
+    "3¹ · 3³"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?repte=2&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "−8³",
+    "mates": true
+   },
+   {
+    "text": "(−4)³",
+    "mates": true
+   },
+   {
+    "text": "−8²",
+    "mates": true
+   },
+   {
+    "text": "(−2)⁶",
+    "mates": true
+   },
+   {
+    "text": "−3³",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [
+    "−8³",
+    "(−4)³",
+    "−8²",
+    "(−2)⁶",
+    "−3³"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?repte=2&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "(−2)³",
+    "mates": true
+   },
+   {
+    "text": "−6²",
+    "mates": true
+   },
+   {
+    "text": "(−7)²",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [
+    "(−2)³",
+    "−6²",
+    "(−7)²"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?repte=4&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "4⁻³",
+    "mates": true
+   },
+   {
+    "text": "(3/4)⁰",
+    "mates": true
+   },
+   {
+    "text": "x⁸ · x⁻²",
+    "mates": true
+   },
+   {
+    "text": "(4/5)⁻²",
+    "mates": true
+   },
+   {
+    "text": "2⁻³",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [
+    "4⁻³",
+    "(3/4)⁰",
+    "x⁸ · x⁻²",
+    "(4/5)⁻²",
+    "2⁻³"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?repte=4&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "10⁻²",
+    "mates": true
+   },
+   {
+    "text": "(3/4)⁰",
+    "mates": true
+   },
+   {
+    "text": "2² · 2⁻⁴",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [
+    "10⁻²",
+    "(3/4)⁰",
+    "2² · 2⁻⁴"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?repte=3&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "6000 en notació científica",
+    "mates": true
+   },
+   {
+    "text": "5,6 · 10⁶ sense notació científica",
+    "mates": true
+   },
+   {
+    "text": "8600000 en notació científica",
+    "mates": true
+   },
+   {
+    "text": "7,7 · 10⁴ sense notació científica",
+    "mates": true
+   },
+   {
+    "text": "2500000 en notació científica",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [
+    "6000 en notació científica",
+    "5,6 · 10⁶ sense notació científica",
+    "8600000 en notació científica",
+    "7,7 · 10⁴ sense notació científica",
+    "2500000 en notació científica"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?repte=3&totaloperations=3&maxintents=2&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "15000 en notació científica",
+    "mates": true
+   },
+   {
+    "text": "3,9 · 10² sense notació científica",
+    "mates": true
+   },
+   {
+    "text": "8900000 en notació científica",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [
+    "15000 en notació científica",
+    "3,9 · 10² sense notació científica",
+    "8900000 en notació científica"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?repte=5&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "(1,6 · 10⁸) · (9 · 10⁻⁵)",
+    "mates": true
+   },
+   {
+    "text": "(4,4 · 10¹) : (4 · 10⁶)",
+    "mates": true
+   },
+   {
+    "text": "(9,4 · 10¹²) · (4 · 10⁻⁵)",
+    "mates": true
+   },
+   {
+    "text": "(4,4 · 10⁴) : (1,6 · 10⁸)",
+    "mates": true
+   },
+   {
+    "text": "(6 · 10⁻⁷) · (8 · 10⁸)",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [
+    "(1,6 · 10⁸) · (9 · 10⁻⁵)",
+    "(4,4 · 10¹) : (4 · 10⁶)",
+    "(9,4 · 10¹²) · (4 · 10⁻⁵)",
+    "(4,4 · 10⁴) : (1,6 · 10⁸)",
+    "(6 · 10⁻⁷) · (8 · 10⁸)"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?prova=nivell&escala=1,2,4,3,5&per=2&totaloperations=11&maxintents=2&totalsessions=1 n=11": {
+  "preguntes": [
+   {
+    "text": "3⁷ : 3³",
+    "mates": true,
+    "nivell": 1
+   },
+   {
+    "text": "3³ · 3⁵",
+    "mates": true,
+    "nivell": 1
+   },
+   {
+    "text": "−5³",
+    "mates": true,
+    "nivell": 2
+   },
+   {
+    "text": "−6²",
+    "mates": true,
+    "nivell": 2
+   },
+   {
+    "text": "3⁻³",
+    "mates": true,
+    "nivell": 3
+   },
+   {
+    "text": "7⁰",
+    "mates": true,
+    "nivell": 3
+   },
+   {
+    "text": "3400 en notació científica",
+    "mates": true,
+    "nivell": 4
+   },
+   {
+    "text": "7,7 · 10² sense notació científica",
+    "mates": true,
+    "nivell": 4
+   },
+   {
+    "text": "(9,3 · 10⁻⁸) · (5 · 10⁴)",
+    "mates": true,
+    "nivell": 5
+   },
+   {
+    "text": "(7,5 · 10⁻⁵) : (5 · 10⁻¹)",
+    "mates": true,
+    "nivell": 5
+   },
+   {
+    "text": "(7,2 · 10⁵) · (4 · 10⁻³)",
+    "mates": true,
+    "nivell": 5
+   }
+  ],
+  "estat": {
+   "usades": [
+    "3⁷ : 3³",
+    "3³ · 3⁵",
+    "−5³",
+    "−6²",
+    "3⁻³",
+    "7⁰",
+    "3400 en notació científica",
+    "7,7 · 10² sense notació científica",
+    "(9,3 · 10⁻⁸) · (5 · 10⁴)",
+    "(7,5 · 10⁻⁵) : (5 · 10⁻¹)",
+    "(7,2 · 10⁵) · (4 · 10⁻³)"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=potencies&nivell=1": null,
+ "exemple https://step-quiz.net/resolucio.html?activitat=potencies&nivell=2": null,
+ "exemple https://step-quiz.net/resolucio.html?activitat=potencies&nivell=3": null,
+ "exemple https://step-quiz.net/resolucio.html?activitat=potencies&nivell=4": null,
+ "exemple https://step-quiz.net/resolucio.html?activitat=potencies&nivell=6": null,
+ "exemple https://step-quiz.net/resolucio.html?activitat=potencies&nivell=5": null,
+ "exemple https://step-quiz.net/resolucio.html?activitat=potencies&nivell=7": null,
+ "enunciat https://step-quiz.net/triangle-rectangle.html?nivell=1&totaloperations=5&maxintents=1&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "b = 14, c = 48; a = ?",
+    "mates": true,
+    "solucio": "a = 50"
+   },
+   {
+    "text": "b = 7, c = 24; a = ?",
+    "mates": true,
+    "solucio": "a = 25"
+   },
+   {
+    "text": "b = 6, c = 8; a = ?",
+    "mates": true,
+    "solucio": "a = 10"
+   },
+   {
+    "text": "b = 15, c = 8; a = ?",
+    "mates": true,
+    "solucio": "a = 17"
+   },
+   {
+    "text": "b = 8, c = 15; a = ?",
+    "mates": true,
+    "solucio": "a = 17"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   },
+   "triangles": {
+    "set": [
+     "a||14|48",
+     "a||15|8",
+     "a||6|8",
+     "a||7|24",
+     "a||8|15"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/triangle-rectangle.html?nivell=1&totaloperations=3&maxintents=1&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "b = 48, c = 14; a = ?",
+    "mates": true,
+    "solucio": "a = 50"
+   },
+   {
+    "text": "b = 15, c = 36; a = ?",
+    "mates": true,
+    "solucio": "a = 39"
+   },
+   {
+    "text": "b = 8, c = 15; a = ?",
+    "mates": true,
+    "solucio": "a = 17"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   },
+   "triangles": {
+    "set": [
+     "a||15|36",
+     "a||48|14",
+     "a||8|15"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/triangle-rectangle.html?nivell=2&totaloperations=5&maxintents=1&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "a = 13, c = 12; b = ?",
+    "mates": true,
+    "solucio": "b = 5"
+   },
+   {
+    "text": "a = 29, c = 21; b = ?",
+    "mates": true,
+    "solucio": "b = 20"
+   },
+   {
+    "text": "a = 5, c = 4; b = ?",
+    "mates": true,
+    "solucio": "b = 3"
+   },
+   {
+    "text": "a = 29, b = 21; c = ?",
+    "mates": true,
+    "solucio": "c = 20"
+   },
+   {
+    "text": "a = 34, c = 16; b = ?",
+    "mates": true,
+    "solucio": "b = 30"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   },
+   "triangles": {
+    "set": [
+     "b|13||12",
+     "b|29||21",
+     "b|34||16",
+     "b|5||4",
+     "c|29|21|"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/triangle-rectangle.html?nivell=2&totaloperations=3&maxintents=1&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "a = 15, b = 9; c = ?",
+    "mates": true,
+    "solucio": "c = 12"
+   },
+   {
+    "text": "a = 50, b = 30; c = ?",
+    "mates": true,
+    "solucio": "c = 40"
+   },
+   {
+    "text": "a = 34, c = 30; b = ?",
+    "mates": true,
+    "solucio": "b = 16"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   },
+   "triangles": {
+    "set": [
+     "b|34||30",
+     "c|15|9|",
+     "c|50|30|"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/triangle-rectangle.html?nivell=3&totaloperations=5&maxintents=1&totalsessions=1 n=5": {
+  "preguntes": [
+   {
+    "text": "b = 5, c = 7; a = ?",
+    "mates": true,
+    "solucio": "a = √74"
+   },
+   {
+    "text": "b = 7, c = 7; a = ?",
+    "mates": true,
+    "solucio": "a = 7√2"
+   },
+   {
+    "text": "b = 1, c = 2; a = ?",
+    "mates": true,
+    "solucio": "a = √5"
+   },
+   {
+    "text": "a = 7, c = 5; b = ?",
+    "mates": true,
+    "solucio": "b = 2√6"
+   },
+   {
+    "text": "b = 1, c = 1; a = ?",
+    "mates": true,
+    "solucio": "a = √2"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   },
+   "triangles": {
+    "set": [
+     "a||1|1",
+     "a||1|2",
+     "a||5|7",
+     "a||7|7",
+     "b|7||5"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/triangle-rectangle.html?nivell=3&totaloperations=3&maxintents=1&totalsessions=1 n=3": {
+  "preguntes": [
+   {
+    "text": "b = 1, c = 4; a = ?",
+    "mates": true,
+    "solucio": "a = √17"
+   },
+   {
+    "text": "a = √5, c = 1; b = ?",
+    "mates": true,
+    "solucio": "b = 2"
+   },
+   {
+    "text": "b = 3, c = 1; a = ?",
+    "mates": true,
+    "solucio": "a = √10"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   },
+   "triangles": {
+    "set": [
+     "a||1|4",
+     "a||3|1",
+     "b|√5||1"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/triangle-rectangle.html?prova=nivell&escala=1,2,3&per=3&totaloperations=10&maxintents=1&totalsessions=1 n=10": {
+  "preguntes": [
+   {
+    "text": "b = 9, c = 40; a = ?",
+    "mates": true,
+    "solucio": "a = 41",
+    "nivell": 1
+   },
+   {
+    "text": "b = 6, c = 8; a = ?",
+    "mates": true,
+    "solucio": "a = 10",
+    "nivell": 1
+   },
+   {
+    "text": "b = 8, c = 15; a = ?",
+    "mates": true,
+    "solucio": "a = 17",
+    "nivell": 1
+   },
+   {
+    "text": "a = 25, b = 7; c = ?",
+    "mates": true,
+    "solucio": "c = 24",
+    "nivell": 2
+   },
+   {
+    "text": "a = 29, b = 21; c = ?",
+    "mates": true,
+    "solucio": "c = 20",
+    "nivell": 2
+   },
+   {
+    "text": "a = 10, c = 6; b = ?",
+    "mates": true,
+    "solucio": "b = 8",
+    "nivell": 2
+   },
+   {
+    "text": "b = 3, c = 1; a = ?",
+    "mates": true,
+    "solucio": "a = √10",
+    "nivell": 3
+   },
+   {
+    "text": "a = 7, c = 6; b = ?",
+    "mates": true,
+    "solucio": "b = √13",
+    "nivell": 3
+   },
+   {
+    "text": "b = 2, c = 6; a = ?",
+    "mates": true,
+    "solucio": "a = 2√10",
+    "nivell": 3
+   },
+   {
+    "text": "a = 3, b = 1; c = ?",
+    "mates": true,
+    "solucio": "c = 2√2",
+    "nivell": 3
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   },
+   "triangles": {
+    "set": [
+     "a||2|6",
+     "a||3|1",
+     "a||6|8",
+     "a||8|15",
+     "a||9|40",
+     "b|10||6",
+     "b|7||6",
+     "c|25|7|",
+     "c|29|21|",
+     "c|3|1|"
+    ]
+   }
+  }
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=triangle-rectangle&nivell=1": null,
+ "exemple https://step-quiz.net/resolucio.html?activitat=triangle-rectangle&nivell=2": null,
+ "exemple https://step-quiz.net/resolucio.html?activitat=triangle-rectangle&nivell=3": null,
+ "exemple https://step-quiz.net/resolucio.html?activitat=triangle-rectangle&nivell=4": null,
+ "enunciat https://repas.step-quiz.net/full.html?full=7&bloc=problemes&ids=146,147,128a,129 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/full.html?full=7&bloc=triangles n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://repas.step-quiz.net/full.html?full=2&bloc=combinades n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=1&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "−5x = −20",
+    "mates": true,
+    "solucio": "x = 4",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "61 = −6x + 7",
+    "mates": true,
+    "solucio": "x = −9",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "−4 = 3x + 2",
+    "mates": true,
+    "solucio": "x = −2",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "−35 = 5x",
+    "mates": true,
+    "solucio": "x = −7",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "−10 = 6x + 8",
+    "mates": true,
+    "solucio": "x = −3",
+    "nivell": 2,
+    "nivellEq": 2
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=2&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "2x + 3 = −4x + 15",
+    "mates": true,
+    "solucio": "x = 2",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "−5x − 1 = 5x + 19",
+    "mates": true,
+    "solucio": "x = −2",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "−2x − 9 = −5x − 24",
+    "mates": true,
+    "solucio": "x = −5",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "−2x − 2 = 5x + 19",
+    "mates": true,
+    "solucio": "x = −3",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "x − 9 − 5x = 3x − 1 − 5x",
+    "mates": true,
+    "solucio": "x = −4",
+    "nivell": 3,
+    "nivellEq": 3
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=3&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "2(x + 3) + 4x + 8 = −2(x + 4) − 3x − 11",
+    "mates": true,
+    "solucio": "x = −3",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "−4(x − 4) − 5x − 9 = −2(x + 3) − 2x − 22",
+    "mates": true,
+    "solucio": "x = 7",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "−5(x + 5) − x − 5 = 3(x − 1) − 4x + 8",
+    "mates": true,
+    "solucio": "x = −7",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "−4(x + 5) + 5x − 2 = 5(x + 2) + 5x + 4",
+    "mates": true,
+    "solucio": "x = −4",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "5(x − 6) + 5x + 6 = −2(x − 5) + 3x − 16",
+    "mates": true,
+    "solucio": "x = 2",
+    "nivell": 4,
+    "nivellEq": 4
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=4&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "(x − 5)/2 = 2",
+    "mates": true,
+    "solucio": "x = 9",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "x/2 − 2 = 3",
+    "mates": true,
+    "solucio": "x = 10",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "(x − 9)/2 = −1",
+    "mates": true,
+    "solucio": "x = 7",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "−2x − 8 = 4x + 4",
+    "mates": true,
+    "solucio": "x = −2",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "(x + 5)/2 = 2",
+    "mates": true,
+    "solucio": "x = −1",
+    "nivell": 5,
+    "nivellEq": 5
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=5&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "−9 − (x − 7)/4 = −10",
+    "mates": true,
+    "solucio": "x = 11",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "−(x + 5)/4 − 6 = −5",
+    "mates": true,
+    "solucio": "x = −9",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "−4 − (x − 6)/2 = 4",
+    "mates": true,
+    "solucio": "x = −10",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "(x − 9)/2 = −8",
+    "mates": true,
+    "solucio": "x = −7",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "2 − (x + 1)/6 = 3",
+    "mates": true,
+    "solucio": "x = −7",
+    "nivell": 5,
+    "nivellEq": 5
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=6&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "4x = −12",
+    "mates": true,
+    "solucio": "x = −3",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "2x = −12",
+    "mates": true,
+    "solucio": "x = −6",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "4x − 8 = −12",
+    "mates": true,
+    "solucio": "x = −1",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "4x + 1 = 41",
+    "mates": true,
+    "solucio": "x = 10",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "−6x − 8 = 2x + 72",
+    "mates": true,
+    "solucio": "x = −10",
+    "nivell": 3,
+    "nivellEq": 3
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=7&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "5x = 35",
+    "mates": true,
+    "solucio": "x = 7",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "6x = −48",
+    "mates": true,
+    "solucio": "x = −8",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "−3x − 8 = −26",
+    "mates": true,
+    "solucio": "x = 6",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "x + 1 = 2",
+    "mates": true,
+    "solucio": "x = 1",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "−6x + 8 = −2x − 4",
+    "mates": true,
+    "solucio": "x = 3",
+    "nivell": 3,
+    "nivellEq": 3
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?prova=nivell&totaloperations=8 n=8": {
+  "preguntes": [
+   {
+    "text": "−6x = −12",
+    "mates": true,
+    "solucio": "x = 2",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "−24 = 4x",
+    "mates": true,
+    "solucio": "x = −6",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "3 = −3x",
+    "mates": true,
+    "solucio": "x = −1",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "33 = −5x − 2",
+    "mates": true,
+    "solucio": "x = −7",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "−6x − 9 = −63",
+    "mates": true,
+    "solucio": "x = 9",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "2x + 4 = 22",
+    "mates": true,
+    "solucio": "x = 9",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "−x + 1 − 6x = −3x − 1 − 2x",
+    "mates": true,
+    "solucio": "x = 1",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "−2x − 6 = −5x − 27",
+    "mates": true,
+    "solucio": "x = −7",
+    "nivell": 3,
+    "nivellEq": 3
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?nivell=3&formes=inversa&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "3(x − 6) − x + 5 = 2(x + 1) + 3x − 18",
+    "mates": true,
+    "solucio": "x = 1",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "2(x − 2) + 4x + 6 = −3(x + 2) + 4x − 27",
+    "mates": true,
+    "solucio": "x = −7",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "3(x + 2) − 5x − 3 = −4(x + 2) − 2x + 27",
+    "mates": true,
+    "solucio": "x = 4",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "−2x − 8 = 5x − 57",
+    "mates": true,
+    "solucio": "x = 7",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "−2(x + 2) − 3x + 8 = 5(x + 1) + x − 23",
+    "mates": true,
+    "solucio": "x = 2",
+    "nivell": 4,
+    "nivellEq": 4
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/enters.html?totaloperations=6 n=6": {
+  "preguntes": [
+   {
+    "text": "7 + (−10)",
+    "mates": true,
+    "solucio": "−3"
+   },
+   {
+    "text": "32 : 4",
+    "mates": true,
+    "solucio": "8"
+   },
+   {
+    "text": "4 · (−3) − 2",
+    "mates": true,
+    "solucio": "−14"
+   },
+   {
+    "text": "10 + 7 · 4",
+    "mates": true,
+    "solucio": "38"
+   },
+   {
+    "text": "5 · (−8) − 12",
+    "mates": true,
+    "solucio": "−52"
+   },
+   {
+    "text": "−8 · 1 + 24 : 4",
+    "mates": true,
+    "solucio": "−2"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/expressions-algebraiques.html?nivell=2&lletres=2&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "−9y − 6y − 1 + 8 − 6x",
+    "mates": true
+   },
+   {
+    "text": "−5x + x − 7y − 3 − 4y",
+    "mates": true
+   },
+   {
+    "text": "−4x³y³ · (−3x²y)",
+    "mates": true
+   },
+   {
+    "text": "5x(2x − 4y)",
+    "mates": true
+   },
+   {
+    "text": "(−2x − 5y)(4x − 3y)",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/expressions-algebraiques.html?tipus=reduir&nivell=1&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "−9x − 3 + x − 2",
+    "mates": true
+   },
+   {
+    "text": "5x − 3x + 8 − 5",
+    "mates": true
+   },
+   {
+    "text": "2 + 1 − 3x − 2x",
+    "mates": true
+   },
+   {
+    "text": "−6x + 9 + 2x + 3",
+    "mates": true
+   },
+   {
+    "text": "8x − 5 + 2 − 2x",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccio-decimal-percentatge.html?nivell=1&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "Arrossega cada targeta a la seva casella (o toca-la i després toca la casella). 10 %",
+    "mates": false,
+    "solucio": "1/10 = 0,1 = 10 %"
+   },
+   {
+    "text": "Arrossega cada targeta a la seva casella (o toca-la i després toca la casella). (un dibuix de 3/10)",
+    "mates": false,
+    "solucio": "3/10 = 0,3 = 30 %"
+   },
+   {
+    "text": "Arrossega cada targeta a la seva casella (o toca-la i després toca la casella). 1/5",
+    "mates": false,
+    "solucio": "1/5 = 0,2 = 20 %"
+   },
+   {
+    "text": "Arrossega cada targeta a la seva casella (o toca-la i després toca la casella). (un dibuix de 1/5)",
+    "mates": false,
+    "solucio": "1/5 = 0,2 = 20 %"
+   },
+   {
+    "text": "Arrossega cada targeta a la seva casella (o toca-la i després toca la casella). 0,25",
+    "mates": false,
+    "solucio": "1/4 = 0,25 = 25 %"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccio-decimal-percentatge.html?nivell=3&modalitat=b&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "Escriu el mateix nombre de les altres maneres. 1/3",
+    "mates": false,
+    "solucio": "1/3 = 0,\\overline{3} = 33,\\overline{3} %"
+   },
+   {
+    "text": "Escriu el mateix nombre de les altres maneres. 0,83̅",
+    "mates": false,
+    "solucio": "5/6 = 0,8\\overline{3} = 83,\\overline{3} %"
+   },
+   {
+    "text": "Escriu el mateix nombre de les altres maneres. (un dibuix de 7/3)",
+    "mates": false,
+    "solucio": "7/3 = 2,\\overline{3} = 233,\\overline{3} %"
+   },
+   {
+    "text": "Escriu el mateix nombre de les altres maneres. 44,4̅ %",
+    "mates": false,
+    "solucio": "4/9 = 0,\\overline{4} = 44,\\overline{4} %"
+   },
+   {
+    "text": "Escriu el mateix nombre de les altres maneres. 0,7̅2̅",
+    "mates": false,
+    "solucio": "8/11 = 0,\\overline{72} = 72,\\overline{72} %"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/mcd-mcm.html?totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "m.c.d. i m.c.m. de 50 i 10",
+    "mates": true,
+    "solucio": "m.c.d. = 10, m.c.m. = 50"
+   },
+   {
+    "text": "m.c.d. i m.c.m. de 35 i 105",
+    "mates": true,
+    "solucio": "m.c.d. = 35, m.c.m. = 105"
+   },
+   {
+    "text": "m.c.d. i m.c.m. de 8 i 25",
+    "mates": true,
+    "solucio": "m.c.d. = 1, m.c.m. = 200"
+   },
+   {
+    "text": "m.c.d. i m.c.m. de 22 i 33",
+    "mates": true,
+    "solucio": "m.c.d. = 11, m.c.m. = 66"
+   },
+   {
+    "text": "m.c.d. i m.c.m. de 33 i 14",
+    "mates": true,
+    "solucio": "m.c.d. = 1, m.c.m. = 462"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/llenguatge-algebraic.html?totaloperations=8 n=8": {
+  "preguntes": [
+   {
+    "text": "Tinc x cançons a la playlist i n'afegeixo 3 més. Quantes en tinc ara?",
+    "mates": false,
+    "solucio": "x + 3"
+   },
+   {
+    "text": "Compro 3 entrepans a x euros i 3 ampolles d'aigua a 1 €. Quant pago?",
+    "mates": false,
+    "solucio": "3x + 3"
+   },
+   {
+    "text": "Si un nombre és x, quin és el nombre anterior?",
+    "mates": false,
+    "solucio": "x − 1"
+   },
+   {
+    "text": "El doble d'un nombre x, menys la seva meitat.",
+    "mates": false,
+    "solucio": "2x − x/2"
+   },
+   {
+    "text": "Un vídeo dura x minuts. Si el veig a velocitat ×5, quant de temps dura?",
+    "mates": false,
+    "solucio": "x/5"
+   },
+   {
+    "text": "La suma d'un nombre x i el seu quadrat.",
+    "mates": false,
+    "solucio": "x + x²"
+   },
+   {
+    "text": "El meu pare té 8 anys més que jo. Si jo tinc x anys, quants anys té el meu pare?",
+    "mates": false,
+    "solucio": "x + 8"
+   },
+   {
+    "text": "Cada alumne porta 3 llapis. Si hi ha x alumnes, quants llapis hi ha en total?",
+    "mates": false,
+    "solucio": "3x"
+   }
+  ],
+  "estat": {
+   "usades": [
+    54,
+    34,
+    22,
+    67,
+    61,
+    66,
+    4,
+    46
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?tipus=resta&nivell=2&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "1/5 + 4/15",
+    "mates": true,
+    "solucio": "7/15"
+   },
+   {
+    "text": "5/16 + 5/4",
+    "mates": true,
+    "solucio": "25/16"
+   },
+   {
+    "text": "2/5 + 7/10",
+    "mates": true,
+    "solucio": "11/10"
+   },
+   {
+    "text": "4/9 − 1/27",
+    "mates": true,
+    "solucio": "11/27"
+   },
+   {
+    "text": "1/10 + 3/5",
+    "mates": true,
+    "solucio": "7/10"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "1/6 + 1/5",
+    "mates": true,
+    "solucio": "11/30"
+   },
+   {
+    "text": "4/3 + 7/4",
+    "mates": true,
+    "solucio": "37/12"
+   },
+   {
+    "text": "6/5 − 7/6",
+    "mates": true,
+    "solucio": "1/30"
+   },
+   {
+    "text": "7/6 + 3/5",
+    "mates": true,
+    "solucio": "53/30"
+   },
+   {
+    "text": "6/5 − 3/8",
+    "mates": true,
+    "solucio": "33/40"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=variacio&signe=1&nivell=3&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "Un preu de 305 € puja un 68 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 112 € puja un 16 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Unes sabatilles costen 55 € sense IVA. Amb l’IVA del 21 %, quant costen?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 352 € puja un 47 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 134 € puja un 64 %. Quin és el preu nou?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=inversPreu&nivell=2&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "Un patinet de 259 € té una rebaixa del 51 %. Quant costa ara?",
+    "mates": false
+   },
+   {
+    "text": "Calcula el 3 % de 345.",
+    "mates": false
+   },
+   {
+    "text": "Unes sabatilles de 140 € tenen un descompte del 90 %. Quants euros de descompte són?",
+    "mates": false
+   },
+   {
+    "text": "Un preu de 57 € puja un 27 %. Quin és el preu nou?",
+    "mates": false
+   },
+   {
+    "text": "Uns auriculars de 70 € tenen un descompte del 68 %. Quants euros de descompte són?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?tipus=variacio&signe=-1&nivell=1&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "Un patinet de 296 € té una rebaixa del 10 %. Quant costa ara?",
+    "mates": false
+   },
+   {
+    "text": "Una jaqueta de 129 € té una rebaixa del 20 %. Quant costa ara?",
+    "mates": false
+   },
+   {
+    "text": "Un llibre de 16 € té una rebaixa del 20 %. Quant costa ara?",
+    "mates": false
+   },
+   {
+    "text": "Una bicicleta de 203 € té una rebaixa del 10 %. Quant costa ara?",
+    "mates": false
+   },
+   {
+    "text": "Uns auriculars de 41 € tenen una rebaixa del 20 %. Quant costen ara?",
+    "mates": false
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/sistemes-equacions.html?totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "−3x + 3y = −6 ; −4x − 3y = 13",
+    "mates": true,
+    "solucio": "x = −1, y = −3"
+   },
+   {
+    "text": "x − 3y = 8 ; x + 6y = −10",
+    "mates": true,
+    "solucio": "x = 2, y = −2"
+   },
+   {
+    "text": "−2x − 3y = −5 ; 6x + 3y = −3",
+    "mates": true,
+    "solucio": "x = −2, y = 3"
+   },
+   {
+    "text": "3x − 3y = 6 ; −3x + 9y = −12",
+    "mates": true,
+    "solucio": "x = 1, y = −1"
+   },
+   {
+    "text": "−2x + 3y = 1 ; 6x + 3y = −15",
+    "mates": true,
+    "solucio": "x = −2, y = −1"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": [
+     "3x − 3y = 6 ; −3x + 9y = −12",
+     "x − 3y = 8 ; x + 6y = −10",
+     "−2x + 3y = 1 ; 6x + 3y = −15",
+     "−2x − 3y = −5 ; 6x + 3y = −3",
+     "−3x + 3y = −6 ; −4x − 3y = 13"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "4⁵ · 4⁴",
+    "mates": true
+   },
+   {
+    "text": "4⁷ : 4⁴",
+    "mates": true
+   },
+   {
+    "text": "3⁵ · 3⁴",
+    "mates": true
+   },
+   {
+    "text": "4⁴ : 4¹",
+    "mates": true
+   },
+   {
+    "text": "2² : 2¹",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [
+    "4⁵ · 4⁴",
+    "4⁷ : 4⁴",
+    "3⁵ · 3⁴",
+    "4⁴ : 4¹",
+    "2² : 2¹"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/sistemes-equacions.html?metode=substitucio&totaloperations=40 n=40": {
+  "preguntes": [
+   {
+    "text": "x + 4y = −16 ; −x + 3y = −5",
+    "mates": true,
+    "solucio": "x = −4, y = −3"
+   },
+   {
+    "text": "−x − 3y = −14 ; −x + y = 2",
+    "mates": true,
+    "solucio": "x = 2, y = 4"
+   },
+   {
+    "text": "−x − y = −4 ; −4x − 3y = −13",
+    "mates": true,
+    "solucio": "x = 1, y = 3"
+   },
+   {
+    "text": "2x − y = 1 ; −4x − 2y = −6",
+    "mates": true,
+    "solucio": "x = 1, y = 1"
+   },
+   {
+    "text": "x − 2y = −2 ; 4x − 4y = 0",
+    "mates": true,
+    "solucio": "x = 2, y = 2"
+   },
+   {
+    "text": "x − 4y = −3 ; −3x + 3y = 0",
+    "mates": true,
+    "solucio": "x = 1, y = 1"
+   },
+   {
+    "text": "−3x − y = −10 ; x − 3y = 0",
+    "mates": true,
+    "solucio": "x = 3, y = 1"
+   },
+   {
+    "text": "4x + 4y = 4 ; −2x + y = 10",
+    "mates": true,
+    "solucio": "x = −3, y = 4"
+   },
+   {
+    "text": "4x + 2y = −30 ; x + y = −10",
+    "mates": true,
+    "solucio": "x = −5, y = −5"
+   },
+   {
+    "text": "−4x − 3y = 35 ; −4x + y = 15",
+    "mates": true,
+    "solucio": "x = −5, y = −5"
+   },
+   {
+    "text": "2x + y = −12 ; 3x − 4y = 4",
+    "mates": true,
+    "solucio": "x = −4, y = −4"
+   },
+   {
+    "text": "−x + y = 2 ; 2x − 4y = −12",
+    "mates": true,
+    "solucio": "x = 2, y = 4"
+   },
+   {
+    "text": "2x + y = 8 ; 4x + 4y = 12",
+    "mates": true,
+    "solucio": "x = 5, y = −2"
+   },
+   {
+    "text": "−x + 2y = −3 ; x − 4y = 1",
+    "mates": true,
+    "solucio": "x = 5, y = 1"
+   },
+   {
+    "text": "−2x − y = −3 ; −3x + y = −2",
+    "mates": true,
+    "solucio": "x = 1, y = 1"
+   },
+   {
+    "text": "−x − 2y = −11 ; −4x − 3y = −24",
+    "mates": true,
+    "solucio": "x = 3, y = 4"
+   },
+   {
+    "text": "−4x − 2y = −8 ; −4x − y = −6",
+    "mates": true,
+    "solucio": "x = 1, y = 2"
+   },
+   {
+    "text": "−2x + y = 7 ; x − 3y = −6",
+    "mates": true,
+    "solucio": "x = −3, y = 1"
+   },
+   {
+    "text": "3x + y = 0 ; x + 2y = 5",
+    "mates": true,
+    "solucio": "x = −1, y = 3"
+   },
+   {
+    "text": "x + y = 0 ; −x + y = 6",
+    "mates": true,
+    "solucio": "x = −3, y = 3"
+   },
+   {
+    "text": "−2x − 2y = 4 ; −x − 3y = 12",
+    "mates": true,
+    "solucio": "x = 3, y = −5"
+   },
+   {
+    "text": "−x − y = 1 ; 4x − 4y = 20",
+    "mates": true,
+    "solucio": "x = 2, y = −3"
+   },
+   {
+    "text": "−x + 3y = 11 ; −2x + y = −3",
+    "mates": true,
+    "solucio": "x = 4, y = 5"
+   },
+   {
+    "text": "4x + y = 19 ; −3x − y = −14",
+    "mates": true,
+    "solucio": "x = 5, y = −1"
+   },
+   {
+    "text": "2x + y = 10 ; 2x + 2y = 14",
+    "mates": true,
+    "solucio": "x = 3, y = 4"
+   },
+   {
+    "text": "−4x + 2y = 24 ; x + 3y = 8",
+    "mates": true,
+    "solucio": "x = −4, y = 4"
+   },
+   {
+    "text": "−3x − 4y = 8 ; −4x + y = 17",
+    "mates": true,
+    "solucio": "x = −4, y = 1"
+   },
+   {
+    "text": "−x − y = −2 ; 4x − 4y = 0",
+    "mates": true,
+    "solucio": "x = 1, y = 1"
+   },
+   {
+    "text": "3x − 4y = −22 ; 3x + y = −2",
+    "mates": true,
+    "solucio": "x = −2, y = 4"
+   },
+   {
+    "text": "3x + y = 20 ; −4x + 3y = −5",
+    "mates": true,
+    "solucio": "x = 5, y = 5"
+   },
+   {
+    "text": "x − 4y = 18 ; 2x + 4y = −12",
+    "mates": true,
+    "solucio": "x = 2, y = −4"
+   },
+   {
+    "text": "−x − 2y = −1 ; 2x − 3y = −19",
+    "mates": true,
+    "solucio": "x = −5, y = 3"
+   },
+   {
+    "text": "−x − 4y = 21 ; −3x + 3y = 3",
+    "mates": true,
+    "solucio": "x = −5, y = −4"
+   },
+   {
+    "text": "x − 3y = −1 ; −3x + y = −13",
+    "mates": true,
+    "solucio": "x = 5, y = 2"
+   },
+   {
+    "text": "4x + 3y = 14 ; x − 3y = 11",
+    "mates": true,
+    "solucio": "x = 5, y = −2"
+   },
+   {
+    "text": "−4x + y = −10 ; −3x + y = −8",
+    "mates": true,
+    "solucio": "x = 2, y = −2"
+   },
+   {
+    "text": "−x − y = 5 ; −3x − y = 7",
+    "mates": true,
+    "solucio": "x = −1, y = −4"
+   },
+   {
+    "text": "2x + 4y = 0 ; x − 3y = 5",
+    "mates": true,
+    "solucio": "x = 2, y = −1"
+   },
+   {
+    "text": "−x + 3y = −10 ; −x − y = 6",
+    "mates": true,
+    "solucio": "x = −2, y = −4"
+   },
+   {
+    "text": "−x + 3y = 8 ; 3x − y = 8",
+    "mates": true,
+    "solucio": "x = 4, y = 4"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": [
+     "2x + 4y = 0 ; x − 3y = 5",
+     "2x + y = 10 ; 2x + 2y = 14",
+     "2x + y = 8 ; 4x + 4y = 12",
+     "2x + y = −12 ; 3x − 4y = 4",
+     "2x − y = 1 ; −4x − 2y = −6",
+     "3x + y = 0 ; x + 2y = 5",
+     "3x + y = 20 ; −4x + 3y = −5",
+     "3x − 4y = −22 ; 3x + y = −2",
+     "4x + 2y = −30 ; x + y = −10",
+     "4x + 3y = 14 ; x − 3y = 11",
+     "4x + 4y = 4 ; −2x + y = 10",
+     "4x + y = 19 ; −3x − y = −14",
+     "x + 4y = −16 ; −x + 3y = −5",
+     "x + y = 0 ; −x + y = 6",
+     "x − 2y = −2 ; 4x − 4y = 0",
+     "x − 3y = −1 ; −3x + y = −13",
+     "x − 4y = 18 ; 2x + 4y = −12",
+     "x − 4y = −3 ; −3x + 3y = 0",
+     "−2x + y = 7 ; x − 3y = −6",
+     "−2x − 2y = 4 ; −x − 3y = 12",
+     "−2x − y = −3 ; −3x + y = −2",
+     "−3x − 4y = 8 ; −4x + y = 17",
+     "−3x − y = −10 ; x − 3y = 0",
+     "−4x + 2y = 24 ; x + 3y = 8",
+     "−4x + y = −10 ; −3x + y = −8",
+     "−4x − 2y = −8 ; −4x − y = −6",
+     "−4x − 3y = 35 ; −4x + y = 15",
+     "−x + 2y = −3 ; x − 4y = 1",
+     "−x + 3y = 11 ; −2x + y = −3",
+     "−x + 3y = 8 ; 3x − y = 8",
+     "−x + 3y = −10 ; −x − y = 6",
+     "−x + y = 2 ; 2x − 4y = −12",
+     "−x − 2y = −1 ; 2x − 3y = −19",
+     "−x − 2y = −11 ; −4x − 3y = −24",
+     "−x − 3y = −14 ; −x + y = 2",
+     "−x − 4y = 21 ; −3x + 3y = 3",
+     "−x − y = 1 ; 4x − 4y = 20",
+     "−x − y = 5 ; −3x − y = 7",
+     "−x − y = −2 ; 4x − 4y = 0",
+     "−x − y = −4 ; −4x − 3y = −13"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/sistemes-equacions.html?metode=reduccio&totaloperations=40 n=40": {
+  "preguntes": [
+   {
+    "text": "3x − 2y = −13 ; −3x − y = −2",
+    "mates": true,
+    "solucio": "x = −1, y = 5"
+   },
+   {
+    "text": "x + 3y = 7 ; −x + 2y = −2",
+    "mates": true,
+    "solucio": "x = 4, y = 1"
+   },
+   {
+    "text": "x − y = −2 ; −x − 2y = −10",
+    "mates": true,
+    "solucio": "x = 2, y = 4"
+   },
+   {
+    "text": "3x + 3y = −12 ; −3x − y = 14",
+    "mates": true,
+    "solucio": "x = −5, y = 1"
+   },
+   {
+    "text": "−2x + 2y = 2 ; 3x − 2y = 0",
+    "mates": true,
+    "solucio": "x = 2, y = 3"
+   },
+   {
+    "text": "4x − 3y = −8 ; −4x − 4y = 36",
+    "mates": true,
+    "solucio": "x = −5, y = −4"
+   },
+   {
+    "text": "2x − 3y = −14 ; −2x + 9y = 26",
+    "mates": true,
+    "solucio": "x = −4, y = 2"
+   },
+   {
+    "text": "x − 3y = 13 ; −x − 2y = 12",
+    "mates": true,
+    "solucio": "x = −2, y = −5"
+   },
+   {
+    "text": "x + 3y = −4 ; −x + 3y = −8",
+    "mates": true,
+    "solucio": "x = 2, y = −2"
+   },
+   {
+    "text": "4x + 2y = 2 ; −4x + 2y = 10",
+    "mates": true,
+    "solucio": "x = −1, y = 3"
+   },
+   {
+    "text": "x − y = 5 ; 3x + 3y = 3",
+    "mates": true,
+    "solucio": "x = 3, y = −2"
+   },
+   {
+    "text": "6x − y = −26 ; −3x − 2y = 23",
+    "mates": true,
+    "solucio": "x = −5, y = −4"
+   },
+   {
+    "text": "4x + 4y = −4 ; −4x − y = −8",
+    "mates": true,
+    "solucio": "x = 3, y = −4"
+   },
+   {
+    "text": "3x + 4y = −11 ; 2x − 4y = 6",
+    "mates": true,
+    "solucio": "x = −1, y = −2"
+   },
+   {
+    "text": "4x + y = 17 ; −4x + y = −15",
+    "mates": true,
+    "solucio": "x = 4, y = 1"
+   },
+   {
+    "text": "2x + 6y = 4 ; 2x − 2y = 12",
+    "mates": true,
+    "solucio": "x = 5, y = −1"
+   },
+   {
+    "text": "x − 2y = −8 ; −x − 4y = −22",
+    "mates": true,
+    "solucio": "x = 2, y = 5"
+   },
+   {
+    "text": "6x + y = 25 ; −2x − y = −9",
+    "mates": true,
+    "solucio": "x = 4, y = 1"
+   },
+   {
+    "text": "x + 3y = −10 ; 2x − y = 15",
+    "mates": true,
+    "solucio": "x = 5, y = −5"
+   },
+   {
+    "text": "4x − y = 19 ; −4x + 2y = −18",
+    "mates": true,
+    "solucio": "x = 5, y = 1"
+   },
+   {
+    "text": "4x + y = −3 ; x − y = −2",
+    "mates": true,
+    "solucio": "x = −1, y = 1"
+   },
+   {
+    "text": "3x + y = 6 ; −3x + 3y = 6",
+    "mates": true,
+    "solucio": "x = 1, y = 3"
+   },
+   {
+    "text": "3x + y = −15 ; −3x + y = 9",
+    "mates": true,
+    "solucio": "x = −4, y = −3"
+   },
+   {
+    "text": "4x + 3y = −19 ; 2x − 3y = 13",
+    "mates": true,
+    "solucio": "x = −1, y = −5"
+   },
+   {
+    "text": "−3x − 3y = −9 ; 9x − 3y = −21",
+    "mates": true,
+    "solucio": "x = −1, y = 4"
+   },
+   {
+    "text": "−2x + y = 4 ; 6x + 3y = −36",
+    "mates": true,
+    "solucio": "x = −4, y = −4"
+   },
+   {
+    "text": "2x + 2y = 6 ; −2x + 4y = 18",
+    "mates": true,
+    "solucio": "x = −1, y = 4"
+   },
+   {
+    "text": "−x + 4y = −3 ; 4x − 4y = −12",
+    "mates": true,
+    "solucio": "x = −5, y = −2"
+   },
+   {
+    "text": "4x + y = 6 ; 2x − y = 6",
+    "mates": true,
+    "solucio": "x = 2, y = −2"
+   },
+   {
+    "text": "−3x − 3y = 15 ; 9x + 2y = −38",
+    "mates": true,
+    "solucio": "x = −4, y = −1"
+   },
+   {
+    "text": "2x − y = −10 ; −3x + 3y = 18",
+    "mates": true,
+    "solucio": "x = −4, y = 2"
+   },
+   {
+    "text": "2x + 4y = 10 ; −4x − 4y = 0",
+    "mates": true,
+    "solucio": "x = −5, y = 5"
+   },
+   {
+    "text": "x − 3y = 17 ; −2x + 9y = −46",
+    "mates": true,
+    "solucio": "x = 5, y = −4"
+   },
+   {
+    "text": "4x − 4y = −12 ; −4x + y = 6",
+    "mates": true,
+    "solucio": "x = −1, y = 2"
+   },
+   {
+    "text": "−2x + 4y = −14 ; 4x − 4y = 12",
+    "mates": true,
+    "solucio": "x = −1, y = −4"
+   },
+   {
+    "text": "−3x − y = −14 ; 9x + 2y = 43",
+    "mates": true,
+    "solucio": "x = 5, y = −1"
+   },
+   {
+    "text": "−3x − 2y = 11 ; 6x + y = −10",
+    "mates": true,
+    "solucio": "x = −1, y = −4"
+   },
+   {
+    "text": "−3x + 4y = 7 ; −x − 4y = −19",
+    "mates": true,
+    "solucio": "x = 3, y = 4"
+   },
+   {
+    "text": "x + y = −3 ; −x + 4y = 13",
+    "mates": true,
+    "solucio": "x = −5, y = 2"
+   },
+   {
+    "text": "−3x − 2y = −9 ; −3x + 6y = −33",
+    "mates": true,
+    "solucio": "x = 5, y = −3"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": [
+     "2x + 2y = 6 ; −2x + 4y = 18",
+     "2x + 4y = 10 ; −4x − 4y = 0",
+     "2x + 6y = 4 ; 2x − 2y = 12",
+     "2x − 3y = −14 ; −2x + 9y = 26",
+     "2x − y = −10 ; −3x + 3y = 18",
+     "3x + 3y = −12 ; −3x − y = 14",
+     "3x + 4y = −11 ; 2x − 4y = 6",
+     "3x + y = 6 ; −3x + 3y = 6",
+     "3x + y = −15 ; −3x + y = 9",
+     "3x − 2y = −13 ; −3x − y = −2",
+     "4x + 2y = 2 ; −4x + 2y = 10",
+     "4x + 3y = −19 ; 2x − 3y = 13",
+     "4x + 4y = −4 ; −4x − y = −8",
+     "4x + y = 17 ; −4x + y = −15",
+     "4x + y = 6 ; 2x − y = 6",
+     "4x + y = −3 ; x − y = −2",
+     "4x − 3y = −8 ; −4x − 4y = 36",
+     "4x − 4y = −12 ; −4x + y = 6",
+     "4x − y = 19 ; −4x + 2y = −18",
+     "6x + y = 25 ; −2x − y = −9",
+     "6x − y = −26 ; −3x − 2y = 23",
+     "x + 3y = 7 ; −x + 2y = −2",
+     "x + 3y = −10 ; 2x − y = 15",
+     "x + 3y = −4 ; −x + 3y = −8",
+     "x + y = −3 ; −x + 4y = 13",
+     "x − 2y = −8 ; −x − 4y = −22",
+     "x − 3y = 13 ; −x − 2y = 12",
+     "x − 3y = 17 ; −2x + 9y = −46",
+     "x − y = 5 ; 3x + 3y = 3",
+     "x − y = −2 ; −x − 2y = −10",
+     "−2x + 2y = 2 ; 3x − 2y = 0",
+     "−2x + 4y = −14 ; 4x − 4y = 12",
+     "−2x + y = 4 ; 6x + 3y = −36",
+     "−3x + 4y = 7 ; −x − 4y = −19",
+     "−3x − 2y = 11 ; 6x + y = −10",
+     "−3x − 2y = −9 ; −3x + 6y = −33",
+     "−3x − 3y = 15 ; 9x + 2y = −38",
+     "−3x − 3y = −9 ; 9x − 3y = −21",
+     "−3x − y = −14 ; 9x + 2y = 43",
+     "−x + 4y = −3 ; 4x − 4y = −12"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?repte=1&totaloperations=40 n=40": {
+  "preguntes": [
+   {
+    "text": "10⁴ : 10²",
+    "mates": true
+   },
+   {
+    "text": "2¹ · 2¹",
+    "mates": true
+   },
+   {
+    "text": "2⁵ : 2¹",
+    "mates": true
+   },
+   {
+    "text": "3⁷ : 3³",
+    "mates": true
+   },
+   {
+    "text": "2³ · 2¹",
+    "mates": true
+   },
+   {
+    "text": "2⁵ : 2²",
+    "mates": true
+   },
+   {
+    "text": "3¹ · 3³",
+    "mates": true
+   },
+   {
+    "text": "10⁴ · 10⁵",
+    "mates": true
+   },
+   {
+    "text": "10⁶ : 10⁴",
+    "mates": true
+   },
+   {
+    "text": "2⁴ : 2²",
+    "mates": true
+   },
+   {
+    "text": "3⁵ : 3³",
+    "mates": true
+   },
+   {
+    "text": "5³ · 5²",
+    "mates": true
+   },
+   {
+    "text": "10³ : 10¹",
+    "mates": true
+   },
+   {
+    "text": "10⁵ : 10⁴",
+    "mates": true
+   },
+   {
+    "text": "(2³)³",
+    "mates": true
+   },
+   {
+    "text": "(2³)²",
+    "mates": true
+   },
+   {
+    "text": "5⁵ · 5³",
+    "mates": true
+   },
+   {
+    "text": "5⁴ : 5¹",
+    "mates": true
+   },
+   {
+    "text": "3⁴ · 3⁵",
+    "mates": true
+   },
+   {
+    "text": "(5³)³",
+    "mates": true
+   },
+   {
+    "text": "4³ : 4¹",
+    "mates": true
+   },
+   {
+    "text": "2² · 2¹",
+    "mates": true
+   },
+   {
+    "text": "(4³)²",
+    "mates": true
+   },
+   {
+    "text": "2³ · 2⁴",
+    "mates": true
+   },
+   {
+    "text": "4¹ · 4³",
+    "mates": true
+   },
+   {
+    "text": "4⁵ : 4¹",
+    "mates": true
+   },
+   {
+    "text": "3⁴ · 3³",
+    "mates": true
+   },
+   {
+    "text": "3⁴ : 3¹",
+    "mates": true
+   },
+   {
+    "text": "5³ · 5⁵",
+    "mates": true
+   },
+   {
+    "text": "4² : 4¹",
+    "mates": true
+   },
+   {
+    "text": "3⁴ : 3³",
+    "mates": true
+   },
+   {
+    "text": "5² · 5³",
+    "mates": true
+   },
+   {
+    "text": "(5²)²",
+    "mates": true
+   },
+   {
+    "text": "5⁵ : 5¹",
+    "mates": true
+   },
+   {
+    "text": "3³ · 3⁴",
+    "mates": true
+   },
+   {
+    "text": "3⁵ · 3²",
+    "mates": true
+   },
+   {
+    "text": "(4²)³",
+    "mates": true
+   },
+   {
+    "text": "2¹ · 2³",
+    "mates": true
+   },
+   {
+    "text": "5⁷ : 5³",
+    "mates": true
+   },
+   {
+    "text": "(3⁴)³",
+    "mates": true
+   }
+  ],
+  "estat": {
+   "usades": [
+    "10⁴ : 10²",
+    "2¹ · 2¹",
+    "2⁵ : 2¹",
+    "3⁷ : 3³",
+    "2³ · 2¹",
+    "2⁵ : 2²",
+    "3¹ · 3³",
+    "10⁴ · 10⁵",
+    "10⁶ : 10⁴",
+    "2⁴ : 2²",
+    "3⁵ : 3³",
+    "5³ · 5²",
+    "10³ : 10¹",
+    "10⁵ : 10⁴",
+    "(2³)³",
+    "(2³)²",
+    "5⁵ · 5³",
+    "5⁴ : 5¹",
+    "3⁴ · 3⁵",
+    "(5³)³",
+    "4³ : 4¹",
+    "2² · 2¹",
+    "(4³)²",
+    "2³ · 2⁴",
+    "4¹ · 4³",
+    "4⁵ : 4¹",
+    "3⁴ · 3³",
+    "3⁴ : 3¹",
+    "5³ · 5⁵",
+    "4² : 4¹",
+    "3⁴ : 3³",
+    "5² · 5³",
+    "(5²)²",
+    "5⁵ : 5¹",
+    "3³ · 3⁴",
+    "3⁵ · 3²",
+    "(4²)³",
+    "2¹ · 2³",
+    "5⁷ : 5³",
+    "(3⁴)³"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/triangle-rectangle.html?nivell=1&totaloperations=40 n=40": {
+  "preguntes": [
+   {
+    "text": "b = 3, c = 4; a = ?",
+    "mates": true,
+    "solucio": "a = 5"
+   },
+   {
+    "text": "b = 15, c = 8; a = ?",
+    "mates": true,
+    "solucio": "a = 17"
+   },
+   {
+    "text": "b = 7, c = 24; a = ?",
+    "mates": true,
+    "solucio": "a = 25"
+   },
+   {
+    "text": "b = 24, c = 10; a = ?",
+    "mates": true,
+    "solucio": "a = 26"
+   },
+   {
+    "text": "b = 36, c = 15; a = ?",
+    "mates": true,
+    "solucio": "a = 39"
+   },
+   {
+    "text": "b = 15, c = 36; a = ?",
+    "mates": true,
+    "solucio": "a = 39"
+   },
+   {
+    "text": "b = 9, c = 40; a = ?",
+    "mates": true,
+    "solucio": "a = 41"
+   },
+   {
+    "text": "b = 30, c = 16; a = ?",
+    "mates": true,
+    "solucio": "a = 34"
+   },
+   {
+    "text": "b = 10, c = 24; a = ?",
+    "mates": true,
+    "solucio": "a = 26"
+   },
+   {
+    "text": "b = 20, c = 15; a = ?",
+    "mates": true,
+    "solucio": "a = 25"
+   },
+   {
+    "text": "b = 20, c = 21; a = ?",
+    "mates": true,
+    "solucio": "a = 29"
+   },
+   {
+    "text": "b = 16, c = 30; a = ?",
+    "mates": true,
+    "solucio": "a = 34"
+   },
+   {
+    "text": "b = 14, c = 48; a = ?",
+    "mates": true,
+    "solucio": "a = 50"
+   },
+   {
+    "text": "b = 5, c = 12; a = ?",
+    "mates": true,
+    "solucio": "a = 13"
+   },
+   {
+    "text": "b = 21, c = 20; a = ?",
+    "mates": true,
+    "solucio": "a = 29"
+   },
+   {
+    "text": "b = 8, c = 15; a = ?",
+    "mates": true,
+    "solucio": "a = 17"
+   },
+   {
+    "text": "b = 24, c = 7; a = ?",
+    "mates": true,
+    "solucio": "a = 25"
+   },
+   {
+    "text": "b = 40, c = 9; a = ?",
+    "mates": true,
+    "solucio": "a = 41"
+   },
+   {
+    "text": "b = 48, c = 14; a = ?",
+    "mates": true,
+    "solucio": "a = 50"
+   },
+   {
+    "text": "b = 6, c = 8; a = ?",
+    "mates": true,
+    "solucio": "a = 10"
+   },
+   {
+    "text": "b = 28, c = 21; a = ?",
+    "mates": true,
+    "solucio": "a = 35"
+   },
+   {
+    "text": "b = 32, c = 24; a = ?",
+    "mates": true,
+    "solucio": "a = 40"
+   },
+   {
+    "text": "b = 4, c = 3; a = ?",
+    "mates": true,
+    "solucio": "a = 5"
+   },
+   {
+    "text": "b = 12, c = 16; a = ?",
+    "mates": true,
+    "solucio": "a = 20"
+   },
+   {
+    "text": "b = 12, c = 5; a = ?",
+    "mates": true,
+    "solucio": "a = 13"
+   },
+   {
+    "text": "b = 27, c = 36; a = ?",
+    "mates": true,
+    "solucio": "a = 45"
+   },
+   {
+    "text": "b = 21, c = 28; a = ?",
+    "mates": true,
+    "solucio": "a = 35"
+   },
+   {
+    "text": "b = 12, c = 5; a = ?",
+    "mates": true,
+    "solucio": "a = 13"
+   },
+   {
+    "text": "b = 36, c = 27; a = ?",
+    "mates": true,
+    "solucio": "a = 45"
+   },
+   {
+    "text": "b = 8, c = 6; a = ?",
+    "mates": true,
+    "solucio": "a = 10"
+   },
+   {
+    "text": "b = 30, c = 40; a = ?",
+    "mates": true,
+    "solucio": "a = 50"
+   },
+   {
+    "text": "b = 9, c = 12; a = ?",
+    "mates": true,
+    "solucio": "a = 15"
+   },
+   {
+    "text": "b = 15, c = 20; a = ?",
+    "mates": true,
+    "solucio": "a = 25"
+   },
+   {
+    "text": "b = 9, c = 40; a = ?",
+    "mates": true,
+    "solucio": "a = 41"
+   },
+   {
+    "text": "b = 24, c = 18; a = ?",
+    "mates": true,
+    "solucio": "a = 30"
+   },
+   {
+    "text": "b = 40, c = 30; a = ?",
+    "mates": true,
+    "solucio": "a = 50"
+   },
+   {
+    "text": "b = 16, c = 12; a = ?",
+    "mates": true,
+    "solucio": "a = 20"
+   },
+   {
+    "text": "b = 24, c = 32; a = ?",
+    "mates": true,
+    "solucio": "a = 40"
+   },
+   {
+    "text": "b = 16, c = 30; a = ?",
+    "mates": true,
+    "solucio": "a = 34"
+   },
+   {
+    "text": "b = 12, c = 9; a = ?",
+    "mates": true,
+    "solucio": "a = 15"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   },
+   "triangles": {
+    "set": [
+     "a||10|24",
+     "a||12|16",
+     "a||12|5",
+     "a||12|9",
+     "a||14|48",
+     "a||15|20",
+     "a||15|36",
+     "a||15|8",
+     "a||16|12",
+     "a||16|30",
+     "a||20|15",
+     "a||20|21",
+     "a||21|20",
+     "a||21|28",
+     "a||24|10",
+     "a||24|18",
+     "a||24|32",
+     "a||24|7",
+     "a||27|36",
+     "a||28|21",
+     "a||30|16",
+     "a||30|40",
+     "a||32|24",
+     "a||36|15",
+     "a||36|27",
+     "a||3|4",
+     "a||40|30",
+     "a||40|9",
+     "a||48|14",
+     "a||4|3",
+     "a||5|12",
+     "a||6|8",
+     "a||7|24",
+     "a||8|15",
+     "a||8|6",
+     "a||9|12",
+     "a||9|40"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/potencies.html?prova=nivell&escala=1,2&per=2&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "3⁸ : 3⁴",
+    "mates": true,
+    "nivell": 1
+   },
+   {
+    "text": "5² · 5³",
+    "mates": true,
+    "nivell": 1
+   },
+   {
+    "text": "(−4)²",
+    "mates": true,
+    "nivell": 2
+   },
+   {
+    "text": "(−8)³",
+    "mates": true,
+    "nivell": 2
+   },
+   {
+    "text": "−6²",
+    "mates": true,
+    "nivell": 2
+   }
+  ],
+  "estat": {
+   "usades": [
+    "3⁸ : 3⁴",
+    "5² · 5³",
+    "(−4)²",
+    "(−8)³",
+    "−6²"
+   ],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/triangle-rectangle.html?totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "a = 5, c = 4; b = ?",
+    "mates": true,
+    "solucio": "b = 3"
+   },
+   {
+    "text": "a = √8, b = 2; c = ?",
+    "mates": true,
+    "solucio": "c = 2"
+   },
+   {
+    "text": "b = 6, c = 8; a = ?",
+    "mates": true,
+    "solucio": "a = 10"
+   },
+   {
+    "text": "b = 7, c = 24; a = ?",
+    "mates": true,
+    "solucio": "a = 25"
+   },
+   {
+    "text": "b = 6, c = 8; a = ?",
+    "mates": true,
+    "solucio": "a = 10"
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   },
+   "triangles": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/triangle-rectangle.html?prova=nivell&escala=1,2&per=2&totaloperations=5 n=5": {
+  "preguntes": [
+   {
+    "text": "b = 12, c = 16; a = ?",
+    "mates": true,
+    "solucio": "a = 20",
+    "nivell": 1
+   },
+   {
+    "text": "b = 21, c = 20; a = ?",
+    "mates": true,
+    "solucio": "a = 29",
+    "nivell": 1
+   },
+   {
+    "text": "a = 25, b = 7; c = ?",
+    "mates": true,
+    "solucio": "c = 24",
+    "nivell": 2
+   },
+   {
+    "text": "a = 5, b = 3; c = ?",
+    "mates": true,
+    "solucio": "c = 4",
+    "nivell": 2
+   },
+   {
+    "text": "a = 25, b = 24; c = ?",
+    "mates": true,
+    "solucio": "c = 7",
+    "nivell": 2
+   }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   },
+   "triangles": {
+    "set": [
+     "a||12|16",
+     "a||21|20",
+     "c|25|24|",
+     "c|25|7|",
+     "c|5|3|"
+    ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/repas.html?totaloperations=3 n=3": {
+  "preguntes": [
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/calc.html?totaloperations=3 n=3": {
+  "preguntes": [
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "exemple https://step-quiz.net/resolucio.html?activitat=sistemes-equacions&nivell=2": {
+  "text": "−3x + y = −7 ; 2x − y = 3",
+  "mates": true,
+  "solucio": "x = 4, y = 5"
+ }
+}

@@ -12,7 +12,7 @@ keys `pinta` writes, the festa's layer. Four looks: modern/MS-DOS 1988 × motion
 Like tests/golden.mjs it is NOT in tests/run-all.js (browser, by hand). Run it with the server started in the same
 shell command:
     (python3 tests/navegador/servidor.py . 8765 > /tmp/serv.log 2>&1 &); sleep 1.5
-    python3 tests/navegador/pinta-fixat.py            # compare with tests/fixtures/pinta-v128.json
+    python3 tests/navegador/pinta-fixat.py            # compare with tests/fixtures/pinta.json
     python3 tests/navegador/pinta-fixat.py --escriu   # rewrite the fixture
 `APP_JS=<path>` serves another copy of app.js (the equivalence and mutation runs of a refactor).
 """
@@ -20,7 +20,9 @@ import hashlib, json, os, random, re, sys
 from playwright.sync_api import sync_playwright
 
 BASE = "http://127.0.0.1:8765/"
-FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fixtures", "pinta-v128.json")
+FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fixtures", "pinta.json")
+with open(os.path.join(os.path.dirname(FIXTURE), "registre.json"), encoding="utf-8") as _f:
+    VERSIO_FIXTURE = json.load(_f)["fixtures"]["pinta.json"]["versio"]
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
 AHORA = 1_800_000_000_000  # the fixed «now» of the page while the views are drawn
 
@@ -111,6 +113,8 @@ SNAP = r"""(estable) => {
   if (!estable && cp0) cp0.removeAttribute('disabled');
   // the avatar's wink (js/ui/gest.js) is put in and taken out by its own random clock: not part of what `pinta` does
   const GEST = /<span class="gest"[^>]*><i><\/i><\/span>/g;
+  // the effort strip (#franja, js/ui/franja.js, version 135) is appended to <body> by `progres`, not by `pinta`
+  const FRANJA = /<div id="franja"[^>]*>[\s\S]*?<\/div><\/div>/g;
   const arrel = document.getElementById('torn');
   const attrs = {};
   for (const a of arrel.attributes) attrs[a.name] = a.value;
@@ -126,7 +130,7 @@ SNAP = r"""(estable) => {
   const r = {
     attrs, ctrl,
     arrel: arrel.innerHTML.replace(GEST, ''),
-    body: document.body.innerHTML.replace(/ discreta"/g, '"').replace(/Versió \d+/g, 'Versió N').replace(/\?v=\d+/g, '?v=N').replace(/<script[\s\S]*?<\/script>/g, '').replace(GEST, ''),
+    body: document.body.innerHTML.replace(/ discreta"/g, '"').replace(/Versió \d+/g, 'Versió N').replace(/\?v=\d+/g, '?v=N').replace(/<script[\s\S]*?<\/script>/g, '').replace(GEST, '').replace(FRANJA, ''),
     arrelEnfocat: ae ? (ae.id || ae.tagName) : null,
     llest: document.documentElement.getAttribute('data-llest'),
     vigiaAmagat: vigia ? vigia.hidden : null,
@@ -246,9 +250,9 @@ def main():
     if dif:
         with open("/tmp/pinta-detall.json", "w", encoding="utf8") as f:
             json.dump(detall, f, indent=1, sort_keys=True, ensure_ascii=False)
-        print(f"✗ pinta-fixat: {len(dif)} instantània(es) diferent(s) de la versió 128\n  " + "\n  ".join(dif[:8]))
+        print(f"✗ pinta-fixat: {len(dif)} instantània(es) diferent(s) de la fixture (versió {VERSIO_FIXTURE})\n  " + "\n  ".join(dif[:8]))
         return 1
-    print(f"Pinta fixada correcta: {len(fix)} instantànies idèntiques a les de la versió 128.")
+    print(f"Pinta fixada correcta: {len(fix)} instantànies idèntiques a la fixture (versió {VERSIO_FIXTURE}).")
     return 0
 
 

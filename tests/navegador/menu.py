@@ -93,3 +93,4 @@ with sync_playwright() as p:
     am.close()
     b.close()
 print("\n".join(R))
+raise SystemExit(0 if all(r.startswith("OK") for r in R) else 1)  # npm run a-ma reads the exit code

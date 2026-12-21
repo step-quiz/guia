@@ -8,7 +8,7 @@ is ground truth: where a document disagrees with it, fix the document.
 
 ## 0. State — page version 136 (2026-12-21). Master plan: `PLAN.md` (read it after this file)
 
-- **Version 136 (2026-12-21):** L4: comments without their chronicle. Next: D2, D1.
+- **Version 136 (2026-12-21):** L4: comments without their chronicle. D2 and D1 followed (no bump). Next: `PLAN.md` §7 (review «Auditoria v101–v136»).
 - **Version 135 (2026-12-21):** S11: the effort strip (CHANGELOG v135). Browser check pending.
 - **Version 134 (2026-12-21):** S10: chapter 1 skips the repetition after a clean level test (CHANGELOG v134). Pending: `tools/aran` before/after table. Next: S11 (D7–D10).
 - **Versions 132–133 (2026-12-21):** S6+S7 (v132) and S8 (v133) of `OBSERVACIONS.md`, vendor refreshes of operacions (CHANGELOG v132, v133). S9 (board example = the set's first exercise) is done in `operacions` only, guia stays at 133 (`Sense versió` entry). Next: S10 (`PLAN.md` §0, D6).
@@ -21,7 +21,7 @@ is ground truth: where a document disagrees with it, fix the document.
 - **Version 125 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `retorn` (`js/engine/conversation.js`) split by path, pinned first by the new `tests/retorn-motor.mjs` (hand-made cases of every path: the golden traces left 13 of its 29 conditions at one side only); no behaviour change. 5 functions left over `complexity` 30: `dibuixa`, `vistaHTML`, `diu`, `fesla`, `pinta`. Next: `diu` (`js/engine/conversation.js`; golden).
 - **Version 124 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `efectesDe` (`js/engine/conversation.js`) split by rule, pinned first by the new `tests/efectes.mjs` (hand-made cases of every rule); no behaviour change. 6 functions left over `complexity` 30: `dibuixa`, `retorn`, `vistaHTML`, `diu`, `fesla`, `pinta`. Next: `retorn`, then `diu` (`js/engine/conversation.js`; golden).
 - **Version 123 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `falla` (`js/io/retorn.js`) split by family of fields, pinned first by a new check of `tests/retorn.js` (limits and types of every field, order of the codes); no behaviour change. 7 functions left over `complexity` 30: `dibuixa`, `efectesDe`, `retorn`, `vistaHTML`, `diu`, `fesla`, `pinta`. Next: `efectesDe`, `retorn`, `diu` (`js/engine/conversation.js`; golden).
-- **Version 122 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `deixemDosDies`, `opcionsDe` and `onSEquivoca` (`js/analisi/informe.js`) split, pinned first by 20 more hand-made cases of `tests/informe-fixat.mjs` (120 cases); no behaviour change. 8 functions left over `complexity` 30: `dibuixa`, `falla`, `efectesDe`, `retorn`, `vistaHTML`, `diu`, `fesla`, `pinta`. Next: `falla` (`js/io/retorn.js`).
+- **Version 122 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `deixemDosDies`, `opcionsDe` and `onSEquivoca` (`js/analisi/informe.js`) split, pinned first by 20 more hand-made cases of `tests/informe-fixat.mjs` (120 cases; 117 since version 134); no behaviour change. 8 functions left over `complexity` 30: `dibuixa`, `falla`, `efectesDe`, `retorn`, `vistaHTML`, `diu`, `fesla`, `pinta`. Next: `falla` (`js/io/retorn.js`).
 - **Version 121 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `informe` (`js/analisi/informe.js`) split by section of the report, pinned first by `tests/informe-fixat.mjs` (100 cases, fixture `tests/fixtures/informe-v120.json`); no behaviour change. 11 functions left over `complexity` 30 (3 more in `informe.js`: `deixemDosDies`, `opcionsDe`, `onSEquivoca`). Next: those three.
 - **Version 120 (2026-12-20):** task L2 of `OPTIMIZATION.md`: the `enunciat` arrow of `js/simulacio/enunciats.js` split into one function per kind of activity (table `ENUNCIATS`), pinned first by `tests/enunciats.mjs` (157 cases, fixture `tests/fixtures/enunciats-v119.json`); no behaviour change. 12 functions left over `complexity` 30. Next: `informe` (`js/analisi/informe.js`).
 - **Version 119 (2026-12-20):** task L2 of `OPTIMIZATION.md`: `vista` split by view type (`js/vistes.js`); no behaviour change. 13 functions left over `complexity` 30 (incl. `dibuixa` of `js/ui/dos.js`, new since v113). Next: the `enunciats.js` arrow, then `informe`.
@@ -251,9 +251,9 @@ Next step: decide 1–3 (analyser, `js/analisi/informe.js`), then rerun this tab
 | `js/analisi/`, `analitzador.html` | The teacher's analyser (reports from continuation codes). |
 | `js/webs.js` | The only list of the siblings' addresses. |
 | `content/temes.json` | The topics (its `note` is the schema). |
-| `content/resources.json` | 132 sibling activities, each URL checked in the sibling's code (`verified`). |
-| `content/skills.json`, `content/errors.json`, `content/recu.json` | 136 skills (ids never reused); 48 error codes; the curriculum map. |
-| `content/dialogs/` | `primer-dia.json` (chapter 0, 11 turns), `capitol.json` (chapters, 50), `manteniment.json` (after a topic, 13). |
+| `content/resources.json` | 130 sibling activities, each URL checked in the sibling's code (`verified`). |
+| `content/skills.json`, `content/errors.json`, `content/recu.json` | 137 skills (ids never reused); 48 error codes; the curriculum map. |
+| `content/dialogs/` | `primer-dia.json` (chapter 0, 11 turns), `capitol.json` (chapters, 61), `manteniment.json` (after a topic, 14). |
 | `content/calendari.json` | School years (holidays do not count as days away). |
 | `prototip/` | The clickable mock, built: `python3 prototip/construeix.py` (needs Graphviz `dot`) after any dialog or topic change. |
 | `tests/` | `npm test` (fast tier, ~10 s), `npm run test:full` (everything); browser walks in `tests/navegador/`. |

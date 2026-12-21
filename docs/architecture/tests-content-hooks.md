@@ -20,14 +20,17 @@ fast one (~10 s: it skips the entries marked `slow` — `engine.js`, `promeses.m
 `npm run test:full` (`--full`) runs every entry and leaves `CAPITOLS_RAPID` as the environment has it. Both print which
 tier ran, so a fast green is never taken for a full one. Iterate with the fast tier; run the full one before a ZIP.
 
-`tests/golden.mjs` (`npm run golden`, ~9 s) stands outside both tiers on purpose. It replays seeded walks of the three
-dialogs (every topic, starting level and situation of a season, and the maintenance visits: 6063 sessions) and compares,
-byte for byte, with `tests/fixtures/golden-v101.json` (the behaviour of page version 101) the node path of each session
+`tests/golden.mjs` (`npm run golden`, ~6 s) is a `slow` entry of `run-all.js`, so it runs in the full tier and in the
+upload gate (since the review «Auditoria v101–v136», T4). It replays seeded walks of the three
+dialogs (every topic, starting level and situation of a season, and the maintenance visits: 6064 sessions) and compares,
+byte for byte, with `tests/fixtures/golden.json` (the version it holds: `tests/fixtures/registre.json`) the node path of each session
 and a hash of everything the student is shown and of the model at every step (keys sorted, so the order objects are
 built in does not matter). It says «the same as before», not «right»: run it after every behaviour-preserving change to
-`js/engine/` or `content/dialogs/` (the plan in `OPTIMIZATION.md`), and rewrite the fixture (`node tests/golden.mjs
---escriu`) only for a change of behaviour that was meant. It is not in `run-all.js` because a feature that changes
-behaviour would otherwise be rejected by the upload gate until the fixture is rewritten.
+`js/engine/` or `content/dialogs/`, and rewrite the fixture (`node tests/golden.mjs --escriu`) only for a change of
+behaviour that was meant, in the same ZIP, with its entry in `tests/fixtures/registre.json` and the number of sessions that
+changed in the CHANGELOG (as `tests/informe-fixat.mjs` already required). The other pinning tests (`aran-fixat`,
+`pantalles-fixat`, `dos-fixat`, `tests/navegador/pinta-fixat.py`) stay outside the gate, because any change of a text
+breaks them: `npm run a-ma` (`scripts/a-ma.mjs`) runs them and every browser suite in one command.
 
 `npm run test:full` (all must pass; the upload gate runs it): the skill graph and the error catalog, then `tests/ui.js` (the narrator's marks
 and escaping, every view of the screen, every template used and none missing, the copies in `index.html`, `VERSIO`
@@ -52,7 +55,7 @@ its day and «Hola de nou!» on another; which tab is Maryam; a result by messag
 result, 23 malformed results rejected, the «well done» rule, the mapping of errors.json — every code a dialog
 branches on can come back from its activity's site —, translation, a result from the button to the engine, the
 page's clock) and `tests/engine.js` (engine modules are pure; every path of every dialog — the old first day of
-`tests/fixtures/primer-dia-v51.json` too — walked by the engine to an end with the intended result chosen at each activity; the rules of `coincideix`
+`tests/fixtures/primer-dia.json` too — walked by the engine to an end with the intended result chosen at each activity; the rules of `coincideix`
 (ties), `noMatch` and «Practiquem-ho» once, the time guard, version-1 models, «Ara no», profile, calibration,
 self-report, results from a sibling, too few questions, the problems' question, the session's times, active time,
 challenge and mastery). Other files of `tests/` cover the days, the achievements, the analyser, the rich code, the

@@ -63,6 +63,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exit(2);
   }
   const fitxers = tancament(font);
+  // ORIGEN.txt names a commit, so the copies must be that commit: a checkout with changes not committed under js/ (an
+  // operacions ZIP extracted but not yet pushed, say) is refused (review «Auditoria v101–v136», R2: version 133 copied
+  // such a tree and recorded the commit before it)
+  let brut = "";
+  try {
+    brut = execFileSync("git", ["-C", font, "status", "--porcelain", "--", "js"], { encoding: "utf8" }).trim();
+  } catch {
+    /* not a git checkout: nothing to compare with */
+  }
+  if (brut) {
+    console.error(`✗ operacions té canvis sense desar a js/ (desa'ls o descarta'ls abans de copiar):\n${brut}`);
+    process.exit(1);
+  }
   fs.rmSync(path.join(DESTI, "js"), { recursive: true, force: true });
   for (const f of fitxers) {
     fs.mkdirSync(path.dirname(path.join(DESTI, f)), { recursive: true });

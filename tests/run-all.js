@@ -93,7 +93,7 @@ console.log(`Tot correcte: ${skills.length} destreses, graf sense cicles, els ${
 // exception stops the process. A `.mjs` file is an ES module (async work, e.g. compression): it is `import`ed
 // without waiting, so the modules overlap, and a failed import prints `✗ <label>` and exits 1. Every `.mjs` entry
 // needs a `label` (what David reads on a failure); a `.js` entry has none. `slow: true` = only in the full tier
-// (measured in a sequential run: engine.js ~55 s, promeses.mjs ~16 s; everything else together ~8 s). To add a test,
+// (measured in a sequential run: engine.js ~55 s, promeses.mjs ~16 s, golden.mjs ~6 s; everything else together ~8 s). To add a test,
 // add one line here.
 const TESTS = [
   { file: "resources.js" },
@@ -103,6 +103,7 @@ const TESTS = [
   { file: "engine.js", slow: true },
   { file: "io.js" },
   { file: "versions.js" },
+  { file: "estat.js" },
   { file: "retorn.js" },
   { file: "contracte.js" },
   { file: "ui.js" },
@@ -132,6 +133,9 @@ const TESTS = [
   { file: "diu.mjs", label: "text de diu" },
   { file: "simulacio.mjs", label: "simulació" },
   { file: "promeses.mjs", label: "promeses", slow: true },
+  // the golden traces (~6 s): in the gate since the review «Auditoria v101–v136» (T4); an intended change of behaviour
+  // rewrites tests/fixtures/golden.json in the same ZIP (tests/golden.mjs, header)
+  { file: "golden.mjs", label: "golden", slow: true },
 ];
 
 const COMPLET = process.argv.includes("--full");

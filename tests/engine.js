@@ -17,7 +17,7 @@ module.exports = (async () => {
   const C = await load("conversation.js");
   // The engine's mechanics (matching, «pocs», «Ara no», the series, time…) on the first-day dialog as it was up to page
   // version 51, frozen in tests/fixtures: since version 52 the real first day is only chapter 0 (tests/primer-dia.mjs)
-  const D = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "fixtures", "primer-dia-v51.json"), "utf8"));
+  const D = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "fixtures", "primer-dia.json"), "utf8"));
   const R = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8")).resources.map((r) => [r.id, r]));
   const temes = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes.map((t) => [t.id, t]));
   const ctx = { day: "2026-12-10", temes };

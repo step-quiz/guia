@@ -8,7 +8,7 @@
 // It says «the same as before», not «right» (tests/dos.js does that): the refactors of `dibuixa` (task L2) must leave every
 // hash as it is. Like tests/golden.mjs it is NOT in tests/run-all.js (a change of a text or of the drawing would be rejected by
 // the upload gate until the fixture is rewritten); run it by hand after every change to js/ui/dos.js or the templates.
-//   node tests/dos-fixat.mjs            compare with tests/fixtures/dos-v129.json
+//   node tests/dos-fixat.mjs            compare with tests/fixtures/dos.json (version: tests/fixtures/registre.json)
 //   node tests/dos-fixat.mjs --escriu   rewrite the fixture
 // `DOS_MODUL` names another copy of dos.js, in js/ui/ (the equivalence and mutation runs of the version 130 ZIP).
 import fs from "node:fs";
@@ -21,7 +21,8 @@ const { VERSIO } = await import(pathToFileURL(path.join(ROOT, "js", "versio.js")
 const mod = (p) => import(pathToFileURL(path.join(ROOT, p)).href + `?v=${VERSIO}`);
 const D = await mod("js/ui/" + (process.env.DOS_MODUL || "dos.js"));
 const { ESTETIQUES } = await mod("js/ui/estetiques.js");
-const FIXTURE = path.join(ROOT, "tests", "fixtures", "dos-v129.json");
+const FIXTURE = path.join(ROOT, "tests", "fixtures", "dos.json");
+const REG = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "fixtures", "registre.json"), "utf8")).fixtures["dos.json"];
 
 function mulberry32(a) {
   return () => {
@@ -125,7 +126,7 @@ if (process.argv.includes("--escriu")) {
 const fix = JSON.parse(fs.readFileSync(FIXTURE, "utf8"));
 const diferents = Object.keys({ ...fix, ...calc }).filter((k) => fix[k] !== calc[k]);
 if (diferents.length) {
-  console.log(`✗ dos-fixat: ${diferents.length} vista(es) diferent(s) de la versió 129\n  ` + diferents.slice(0, 8).join("\n  "));
+  console.log(`✗ dos-fixat: ${diferents.length} vista(es) diferent(s) de la fixture (versió ${REG.versio})\n  ` + diferents.slice(0, 8).join("\n  "));
   process.exit(1);
 }
-console.log(`DOS fixat correcte: ${Object.keys(fix).length} vistes idèntiques a les de la versió 129.`);
+console.log(`DOS fixat correcte: ${Object.keys(fix).length} vistes idèntiques a la fixture (versió ${REG.versio}).`);

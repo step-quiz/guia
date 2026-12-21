@@ -87,7 +87,7 @@ neither the chapter's minutes nor its sets (`tandesAvui` counts from `desDe`). T
 length is changed in the menu (§12), never asked. The end screen of a season's first day says what the series is
 (`serieSerie`, `serieSimple`); the first day is chapter 1 when its session counts. A new school year (`cursNou`) asks
 who teaches the student again; a season just finished goes straight to the topic's choice (`startNoSeason`). The old
-first day (with the diagnosis) is kept as `tests/fixtures/primer-dia-v51.json` for the engine's whole-path walk
+first day (with the diagnosis) is kept as `tests/fixtures/primer-dia.json` for the engine's whole-path walk
 (`tests/engine.js`); `tests/primer-dia.mjs` walks the current one.
 
 **What goes with the topic (D2).** A topic may give `acompanya`: a skill practised beside its ladder

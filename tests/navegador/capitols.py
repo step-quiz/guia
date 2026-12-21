@@ -237,3 +237,4 @@ with sync_playwright() as p:
         ctx.close()
     b.close()
 print(f"\n{sum(res)} de {len(res)} correctes")
+sys.exit(0 if all(res) else 1)  # npm run a-ma reads the exit code

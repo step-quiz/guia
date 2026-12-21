@@ -1,0 +1,22 @@
+{
+  "nota": "Which page version each fixture of tests/fixtures/ holds, and why it was last rewritten. The pinning tests print it. A ZIP that rewrites a fixture on purpose (an approved change of behaviour) updates its entry here, and its CHANGELOG entry says how many cases changed.",
+  "fixtures": {
+    "golden.json": {
+      "versio": 134,
+      "motiu": "recorded at version 101; rewritten at version 134 by S10 (the test → set repetition rule): 6064 sessions, 1 more than at 101"
+    },
+    "aran.json": {
+      "versio": 134,
+      "motiu": "recorded at version 126; rewritten at version 134 by S10"
+    },
+    "informe.json": {
+      "versio": 134,
+      "motiu": "recorded at version 120, extended at 122 (120 cases); rewritten at version 134 by S10 (117 cases)"
+    },
+    "enunciats.json": { "versio": 119, "motiu": "recorded at version 119, before the L2 split of js/simulacio/enunciats.js" },
+    "pantalles.json": { "versio": 127, "motiu": "recorded at version 127, before the L2 split of js/ui/screen.js" },
+    "pinta.json": { "versio": 128, "motiu": "recorded at version 128, before the L2 split of pinta (js/app.js)" },
+    "dos.json": { "versio": 129, "motiu": "recorded at version 129, before the L2 split of js/ui/dos.js" },
+    "primer-dia.json": { "versio": 97, "motiu": "the first day of version 51, last updated at version 97" }
+  }
+}

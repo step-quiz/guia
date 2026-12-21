@@ -9,12 +9,15 @@ the *how* and the per-step status:
 | M — MS-DOS look | `MS-DOS.md` | closing version 113 (unverified when released) |
 | O — David's five observations | `OBSERVACIONS.md` | steps S1…S11 (guia + operacions) |
 | R — code/doc optimization | `OPTIMIZATION.md` | tasks Q/A/L/D, progress log §1b |
+| B — stable beta | this file §7 | review «Auditoria v101–v136» (points B, T, V, R, C, E, U), Beta 1 |
 | (backlog) | `TODO.md` §D, `HANDOUT.md` §1 | recu / cb / calc, review blocks, pilot |
 
 Read order for a cold start: `HANDOUT.md` → `CLAUDE.md` → **this file** → the tracker of the step you are on.
-The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P14 (2026-12-21)** (D1 done: `ARCHITECTURE.md` split, docs only).
+The code is ground truth; where a document disagrees with it, fix the document. Plan revision: **P15 (2026-12-21)** (review «Auditoria v101–v136»: the road to a stable beta, §7; ZIP 1 done).
 
 ## 0. Immediate work
+
+**2026-12-21, review «Auditoria v101–v136», ZIP 1 done** (no bump: tests, tooling, docs; T1–T4, T6, R1–R3, C1, C2 of §7). Next: ZIP 2 (version 137) of §7.
 
 **2026-12-21, D1 done** (`ARCHITECTURE.md` split: core + `docs/architecture/`, docs only, no bump). Next: ask G1-a (wire `golden` into the gate?) and check the definition of done of `OPTIMIZATION.md` §9; then the pending browser checks (S8–S11). Before: **v136, L4 and D2 done** (proposed to David, not done: a test of the §2 import table).
 
@@ -221,3 +224,35 @@ Then the plan's definition of done (`OPTIMIZATION.md` §9) and **G1-a** (wire `g
 - General order: P0 → P1 → P2 → P3 → P4/P5 → P6 (this file).
 - The master plan lives here, `PLAN.md` at the repo root.
 - `CHANGELOG.md`: an entry for every ZIP; ZIPs that change no served file use the heading `## Sense versió (date) — …`.
+
+## 7. The road to a stable beta (review «Auditoria v101–v136», David, 2026-12-21)
+
+Two independent audits of `8354378..0cc6a0d` (v101→v136) were compared and checked against the code; David answered the
+26 points of the review artifact (claude.ai artifact 41d34db1-791c-41f2-838d-e18f7456daed; answers in its db `respostes/*`,
+Claude's replies in `replica/*`): all **yes**. Findings in short: the refactors hold (golden with S10 off = v101 byte for
+byte); the by-hand checks had drifted (three browser suites red, none in the gate); one real defect family: «of the season»
+decided by date (`franja`, `fet`, `encaraNo`, `fetAbans`, `segurALaProva`, `errorOpcions`), while `codiric.js` and
+`informe.js` already use the season number.
+
+**Goal (David):** a stable beta before the January pilot = every check green (gate, nightly, `npm run a-ma`), no known
+defect open, documents true, student texts reviewed by David, a version labelled «Beta 1»; after it, only fixes, each
+with its test.
+
+**Two lanes (David: no feature freeze).** The beta lane has priority. Rules: never two ZIPs at once (each built on the
+`main` the previous one left; beta first); until ZIP 2 has landed, a feature touches neither `js/engine/` nor
+`content/dialogs/` (data-only features, such as new topics or E9, may go on); every feature ZIP passes the gate (golden
+included) and `npm run a-ma`; new student texts of features wait for the one sentence review before the beta.
+
+**Comments (David, R4):** minimal comments; code that keeps growing must not be over-commented. ZIP 2 cleans the
+comments of `js/` and `css/` with that measure (what a reader needs to use or change the code; no history, no restating).
+
+| Step | ZIP | Points | Status |
+| ---- | --- | ------ | ------ |
+| 1 | ZIP 1, no bump | T1 `pinta-fixat` without `#franja`; T2 `escenaris.py` live output, S2 with motion, scenario 3 as today, minutes 7→6 (130/130); T3 `tests/navegador/comu.py`, `paraules.py` paused while `PILOT_SIMPLE`; T4 golden in the gate; T6 `npm run a-ma` + `tests/estat.js`; R1 fixtures without version + `tests/fixtures/registre.json`; R2 `scripts/operacions.mjs` refuses a dirty tree, ORIGEN `9cc23fd`; R3 stale docs; C1 CSP set equality; C2 strict `bump.mjs` | **done** |
+| 2 | ZIP 2, version 137 | B1 strip by season number; B2 one helper `deLaTemporada` for every «of the season» (engine, `codiric`, `informe`); B3 `#prova` questions carry `intents`; V1 the S10 cases without a test; T2 scenario 3 again after B3; R4 comment cleanup (rule above); C3 dead code, `repetit` shadowing; E1 strip hidden in the DOS look; E2 keep 90 min, label to `templates.ca.js`; E4 a visible font credit line in the DOS footer; E3 `/prototip/*` CSP block so the mock works on the web | next |
+| 3 | ZIP 3, version 138 | U1 no typing dots: the next bubble appears empty at its final size, then fills (same timings; none under reduced motion); U2 one Apple-style switch «Estil MS-DOS 1988» (off = modern, default; track in the student's colour, `--v`; in the DOS look `[X] MS-DOS 1988`, and getting back to modern must be easy and obvious, David) | — |
+| 4 | David, GitHub web | T5 nightly: `aran-fixat`, `pantalles-fixat`, `dos-fixat` + a Playwright job for the browser suites (YAML given by Claude) | — |
+| 5 | checks | V3 Playwright: strip at 3 widths × 6 looks (Claude); real phone and screen reader (David, from a list by Claude, `MS-DOS.md` §2.5); V4 DOS «Obrint» interval; V2 the S10 before/after table with the five Aran (first fix `tools/aran`'s removed 4th weekly answer) | — |
+| 6 | review artifact | every student text never reviewed (`HANDOUT.md` §1 item 7, the strip label, U2's label, features' new texts) | — |
+| 7 | version 139? | «Beta 1»: CHANGELOG, HANDOUT, a git tag | — |
+

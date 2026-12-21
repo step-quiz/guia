@@ -120,6 +120,8 @@ Notes on the ladder:
    - Today `nivellActual = known + 1`.
    - A topic flag `repeteixDarrer: true` makes chapter 1 practise the level the test placed. From the second
      chapter on, the normal rule applies. This only changes the first chapter's plan.
+     *(Superseded in version 134, S10: after a clean level test with a step above, chapter 1 does not repeat; see
+     `docs/architecture/learner-model-series.md` and `docs/REVISIO-PROPOSTES.md`.)*
 3. **The ÷100 trigger** (D1).
    - A set that returns the ÷100 code at least twice starts the detour to `op.pct.decimal` at once: the same
      `desviacio` state, `DIES_DESVIACIO` days. Without the trigger, the detour waits for 3 weak sets.

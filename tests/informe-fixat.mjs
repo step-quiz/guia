@@ -1,6 +1,6 @@
 // The facts of `informe` (js/analisi/informe.js), pinned: the analyser's report of every simulated student (the five
 // Aran on every topic of content/temes.json, js/simulacio/) at four moments of the term, plus the empty model, against
-// tests/fixtures/informe-v120.json (one SHA-256 of the report's canonical JSON per case, recorded from the code
+// tests/fixtures/informe.json (one SHA-256 of the report's canonical JSON per case, recorded from the code
 // before `informe` was split). A change of behaviour fails here; one that was meant rewrites the fixture:
 //   node tests/informe-fixat.mjs --escriu
 import assert from "node:assert";
@@ -10,7 +10,7 @@ import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
-const FIXTURE = path.join(ROOT, "tests", "fixtures", "informe-v120.json");
+const FIXTURE = path.join(ROOT, "tests", "fixtures", "informe.json");
 const { VERSIO } = await import(pathToFileURL(path.join(ROOT, "js", "versio.js")).href);
 const mod = (p) => import(pathToFileURL(path.join(ROOT, p)).href + `?v=${VERSIO}`);
 const A = await mod("js/simulacio/aran.js");

@@ -4,7 +4,7 @@
 // js/simulacio/ (task L2: `fesla`) must leave every hash as it is. Like tests/golden.mjs it is NOT in tests/run-all.js (a
 // change of the simulation that is meant would be rejected by the upload gate until the fixture is rewritten); run it by
 // hand after every change to js/simulacio/ or to what it reads.
-//   node tests/aran-fixat.mjs            compare with tests/fixtures/aran-v126.json (exit 1 and the walks that differ)
+//   node tests/aran-fixat.mjs            compare with tests/fixtures/aran.json (version: tests/fixtures/registre.json) (exit 1 and the walks that differ)
 //   node tests/aran-fixat.mjs --escriu   rewrite the fixture
 // `ARAN_MODUL` names another copy of aran.js (the equivalence and mutation runs of the version 127 ZIP).
 import fs from "node:fs";
@@ -19,7 +19,8 @@ const A = await mod("js/simulacio/" + (process.env.ARAN_MODUL || "aran.js"));
 const { PERSONES } = await mod("js/simulacio/persones.js");
 const { index } = await mod("js/io/retorn.js");
 const json = (f) => JSON.parse(fs.readFileSync(path.join(ROOT, f), "utf8"));
-const FIXTURE = path.join(ROOT, "tests", "fixtures", "aran-v126.json");
+const FIXTURE = path.join(ROOT, "tests", "fixtures", "aran.json");
+const REG = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "fixtures", "registre.json"), "utf8")).fixtures["aran.json"];
 
 const RJ = json("content/resources.json");
 const K = {
@@ -55,10 +56,10 @@ if (process.argv.includes("--escriu")) {
   console.log(`Fixture escrit: ${Object.keys(empremtes).length} caminades.`);
   process.exit(0);
 }
-const fix = json("tests/fixtures/aran-v126.json");
+const fix = json("tests/fixtures/aran.json");
 const diferents = Object.keys({ ...fix, ...empremtes }).filter((k) => fix[k] !== empremtes[k]);
 if (diferents.length) {
-  console.log(`✗ aran-fixat: ${diferents.length} caminada(es) diferent(s) de la versió 126\n  ` + diferents.slice(0, 8).map((k) => `${k}: ${fix[k]} → ${empremtes[k]}`).join("\n  "));
+  console.log(`✗ aran-fixat: ${diferents.length} caminada(es) diferent(s) de la fixture (versió ${REG.versio})\n  ` + diferents.slice(0, 8).map((k) => `${k}: ${fix[k]} → ${empremtes[k]}`).join("\n  "));
   process.exit(1);
 }
-console.log(`Simulació fixada correcta: ${Object.keys(fix).length} caminades idèntiques a les de la versió 126.`);
+console.log(`Simulació fixada correcta: ${Object.keys(fix).length} caminades idèntiques a la fixture (versió ${REG.versio}).`);

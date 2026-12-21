@@ -21,8 +21,17 @@ const llegeix = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 const escriu = (f, s) => fs.writeFileSync(path.join(ROOT, f), s);
 const versio = +llegeix("js/versio.js").match(/export const VERSIO = (\d+);/)[1];
 
+const args = process.argv.slice(2);
+if (args.length > 1 || (args.length === 1 && args[0] !== "--empremtes")) {
+  // anything else (--help, a typo) must not make a new version (review «Auditoria v101–v136», C2)
+  const ajuda = args.includes("--help") || args.includes("-h");
+  (ajuda ? console.log : console.error)(
+    "ÚS: node scripts/bump.mjs              una versió nova (VERSIO N → N+1)\n    node scripts/bump.mjs --empremtes  només les empremtes de tests/versions.json"
+  );
+  process.exit(ajuda ? 0 : 2);
+}
 let n = versio;
-if (!process.argv.includes("--empremtes")) {
+if (!args.includes("--empremtes")) {
   n = versio + 1;
   const tots = ["index.html", "analitzador.html", "simulador.html"];
   const recorre = (d) => {

@@ -6,7 +6,7 @@
 // tests/dos.js do that): the refactors of js/ui/screen.js (task L2: `vistaHTML`) must leave every hash as it is. Like
 // tests/golden.mjs it is NOT in tests/run-all.js (a change of a text or of the markup would be rejected by the upload gate
 // until the fixture is rewritten); run it by hand after every change to js/ui/screen.js, js/ui/postit.js or the templates.
-//   node tests/pantalles-fixat.mjs            compare with tests/fixtures/pantalles-v127.json
+//   node tests/pantalles-fixat.mjs            compare with tests/fixtures/pantalles.json (version: tests/fixtures/registre.json)
 //   node tests/pantalles-fixat.mjs --escriu   rewrite the fixture
 // `SCREEN_MODUL` names another copy of screen.js (the equivalence and mutation runs of the version 128 ZIP).
 import fs from "node:fs";
@@ -20,7 +20,8 @@ const mod = (p) => import(pathToFileURL(path.join(ROOT, p)).href + `?v=${VERSIO}
 const { vistaHTML } = await mod("js/ui/" + (process.env.SCREEN_MODUL || "screen.js"));
 const { ESTETIQUES } = await mod("js/ui/estetiques.js");
 const { T } = await mod("js/voice/templates.ca.js");
-const FIXTURE = path.join(ROOT, "tests", "fixtures", "pantalles-v127.json");
+const FIXTURE = path.join(ROOT, "tests", "fixtures", "pantalles.json");
+const REG = JSON.parse(fs.readFileSync(path.join(ROOT, "tests", "fixtures", "registre.json"), "utf8")).fixtures["pantalles.json"];
 
 function mulberry32(a) {
   return () => {
@@ -103,7 +104,7 @@ if (process.argv.includes("--escriu")) {
 const fix = JSON.parse(fs.readFileSync(FIXTURE, "utf8"));
 const diferents = Object.keys({ ...fix, ...calc }).filter((k) => fix[k] !== calc[k]);
 if (diferents.length) {
-  console.log(`✗ pantalles-fixat: ${diferents.length} pantalla(es) diferent(s) de la versió 127\n  ` + diferents.slice(0, 8).join("\n  "));
+  console.log(`✗ pantalles-fixat: ${diferents.length} pantalla(es) diferent(s) de la fixture (versió ${REG.versio})\n  ` + diferents.slice(0, 8).join("\n  "));
   process.exit(1);
 }
-console.log(`Pantalles fixades correctes: ${Object.keys(fix).length} vistes idèntiques a les de la versió 127.`);
+console.log(`Pantalles fixades correctes: ${Object.keys(fix).length} vistes idèntiques a la fixture (versió ${REG.versio}).`);

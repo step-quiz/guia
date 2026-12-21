@@ -5,15 +5,18 @@
  *   · `cami`: the path (dialog nodes visited, what came back from every activity, the answer taken at every turn);
  *   · `h`: a hash chained over EVERYTHING the student is shown (every screen item of conversation.torn) and over the
  *     learner model after every step (JSON with the keys sorted: the order objects are built in does not matter), so a difference anywhere in a walk, not only at its end, changes it.
- * The result is compared, byte for byte, with tests/fixtures/golden-v101.json (the behaviour of page version 101).
+ * The result is compared, byte for byte, with tests/fixtures/golden.json; the page version it holds, and why it was last
+ * rewritten, are in tests/fixtures/registre.json (recorded at version 101, rewritten at 134 by S10).
  *
  * This is NOT a test of what is right (tests/promeses.mjs and tests/capitols.mjs are); it only says «the same as before».
  * So the fixture is regenerated only when a change of behaviour is intended and approved: `node tests/golden.mjs --escriu`.
- * It is deliberately NOT part of tests/run-all.js (a feature that changes behaviour would be rejected by the upload gate
- * until the fixture is rewritten); run it by hand after every change to js/engine/ or content/dialogs/.
+ * It is part of tests/run-all.js, so of the upload gate (David's decision, 2026-12-21, PLAN G1-a): a ZIP that changes
+ * behaviour on purpose rewrites the fixture in the same ZIP, updates tests/fixtures/registre.json and says in its
+ * CHANGELOG entry how many sessions changed (tests/informe-fixat.mjs already worked that way).
  *
  * The scenarios and the walker are a frozen copy of the skeleton of tests/promeses.mjs (without its invariants): this file
- * must not move when that one is edited. Seeds: mulberry32, seed s0, s0+1…, as there. Nothing here reads the clock or
+ * does not follow that one's edits. It was edited once, in version 117, when the dialogs' `pas` key became a rule
+ * (`.pas` → `C.pasDe`), with the traces unchanged. Seeds: mulberry32, seed s0, s0+1…, as there. Nothing here reads the clock or
  * Math.random.
  *
  * ÚS: node tests/golden.mjs            compare with the fixture (exit 1 and the first differences if they differ)
@@ -22,12 +25,23 @@
  */
 import fs from "node:fs";
 import crypto from "node:crypto";
+import { pathToFileURL } from "node:url";
 import * as C from "../js/engine/conversation.js";
 import * as T from "../js/engine/temporada.js";
 import { nouModel } from "../js/engine/model.js";
 
 const llegeix = (f) => JSON.parse(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"));
-const FIXTURE = new URL("./fixtures/golden-v101.json", import.meta.url);
+const FIXTURE = new URL("./fixtures/golden.json", import.meta.url);
+const REG = llegeix("tests/fixtures/registre.json").fixtures["golden.json"];
+// run by hand (node tests/golden.mjs) or imported by tests/run-all.js, which must not be ended by process.exit
+const DIRECTE = !!process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url;
+const falla = (msg) => {
+  if (DIRECTE) {
+    console.error(msg);
+    process.exit(1);
+  }
+  throw new Error(msg);
+};
 const DS = {
   "primer-dia": llegeix("content/dialogs/primer-dia.json"),
   capitol: llegeix("content/dialogs/capitol.json"),
@@ -215,7 +229,7 @@ const totsNodes = Object.entries(DS).flatMap(([id, D]) => Object.keys(D.nodes).m
 const totesResp = Object.entries(DS).flatMap(([id, D]) => Object.entries(D.nodes).flatMap(([k, n]) => (n.options || []).map((o) => `${id}:${k} → ${o.text}`)));
 const resum = {
   format: 1,
-  nota: "Golden traces of page version 101 (tests/golden.mjs). Regenerate only for an approved change of behaviour.",
+  nota: "Golden traces (tests/golden.mjs); the page version they hold is in tests/fixtures/registre.json. Regenerate only for an approved change of behaviour.",
   caminsPerInici: N, // (40 for the first day, which has one start)
   inicis,
   sessions: sessions.length,
@@ -232,30 +246,26 @@ if (process.argv.includes("--escriu")) {
   process.exit(0);
 }
 
-if (!fs.existsSync(FIXTURE)) {
-  console.error("✗ golden: no hi ha tests/fixtures/golden-v101.json (node tests/golden.mjs --escriu)");
-  process.exit(1);
-}
+if (!fs.existsSync(FIXTURE)) falla("✗ golden: no hi ha tests/fixtures/golden.json (node tests/golden.mjs --escriu)");
 const antic = fs.readFileSync(FIXTURE, "utf8");
 if (antic === text) {
-  console.log(`Golden correcte: ${sessions.length} sessions de ${inicis} inicis idèntiques byte a byte a les de la versió 101 (nodes ${resum.nodes}).`);
-  process.exit(0);
+  console.log(`Golden correcte: ${sessions.length} sessions de ${inicis} inicis idèntiques byte a byte a la fixture (versió ${REG.versio}; nodes ${resum.nodes}).`);
+} else {
+  // Not identical: say where it starts to differ.
+  const vell = JSON.parse(antic).sessions;
+  const lines = [];
+  const talla = (s) => (s.length > 230 ? s.slice(0, 115) + " … " + s.slice(-110) : s);
+  for (let i = 0; i < Math.max(vell.length, sessions.length) && lines.length < 8; i++) {
+    const a = vell[i], b = sessions[i];
+    if (a && b && a.nom === b.nom && a.cami === b.cami && a.h === b.h) continue;
+    if (!a || !b) { lines.push(`sessió ${i}: ${a ? "falta ara" : "nova"}: ${(a || b).nom}`); continue; }
+    const pa = a.cami.split(" → "), pb = b.cami.split(" → ");
+    let j = 0;
+    while (j < pa.length && j < pb.length && pa[j] === pb[j]) j++;
+    lines.push(
+      a.nom !== b.nom ? `sessió ${i}: era «${a.nom}», ara «${b.nom}» (l'ordre o el nombre de passejades ha canviat)`
+      : a.cami !== b.cami ? `${b.nom}: el camí es separa al pas ${j + 1}\n      era:  ${talla(pa.slice(Math.max(0, j - 2), j + 3).join(" → "))}\n      ara:  ${talla(pb.slice(Math.max(0, j - 2), j + 3).join(" → "))}`
+      : `${b.nom}: mateix camí, però el que veu l'alumne o el model difereix (hash ${a.h} → ${b.h})`);
+  }
+  falla(`✗ golden: les traces ja no coincideixen amb la fixture (versió ${REG.versio}; ${sessions.length} sessions ara, ${vell.length} abans). Primeres diferències:\n  ✗ ${lines.join("\n  ✗ ")}`);
 }
-// Not identical: say where it starts to differ.
-const vell = JSON.parse(antic).sessions;
-const lines = [];
-const talla = (s) => (s.length > 230 ? s.slice(0, 115) + " … " + s.slice(-110) : s);
-for (let i = 0; i < Math.max(vell.length, sessions.length) && lines.length < 8; i++) {
-  const a = vell[i], b = sessions[i];
-  if (a && b && a.nom === b.nom && a.cami === b.cami && a.h === b.h) continue;
-  if (!a || !b) { lines.push(`sessió ${i}: ${a ? "falta ara" : "nova"}: ${(a || b).nom}`); continue; }
-  const pa = a.cami.split(" → "), pb = b.cami.split(" → ");
-  let j = 0;
-  while (j < pa.length && j < pb.length && pa[j] === pb[j]) j++;
-  lines.push(
-    a.nom !== b.nom ? `sessió ${i}: era «${a.nom}», ara «${b.nom}» (l'ordre o el nombre de passejades ha canviat)`
-    : a.cami !== b.cami ? `${b.nom}: el camí es separa al pas ${j + 1}\n      era:  ${talla(pa.slice(Math.max(0, j - 2), j + 3).join(" → "))}\n      ara:  ${talla(pb.slice(Math.max(0, j - 2), j + 3).join(" → "))}`
-    : `${b.nom}: mateix camí, però el que veu l'alumne o el model difereix (hash ${a.h} → ${b.h})`);
-}
-console.error(`✗ golden: les traces ja no coincideixen amb les de la versió 101 (${sessions.length} sessions ara, ${vell.length} abans). Primeres diferències:\n  ✗ ${lines.join("\n  ✗ ")}`);
-process.exit(1);

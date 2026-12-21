@@ -3,7 +3,14 @@ import os
 os.makedirs(os.environ.get("CAPTURES", "/tmp/guia-captures/"), exist_ok=True)
 import base64, json, sys
 from playwright.sync_api import sync_playwright
+from comu import fes_prova, obre
 BASE = "http://127.0.0.1:8765/"
+# Everything below is the «Sèries» switch, hidden while the pilot runs (js/app.js PILOT_SIMPLE = true: plain words for
+# everyone, the switch commented out in index.html). Until David ends the pilot there is nothing to check.
+_app = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "js", "app.js"), encoding="utf-8").read()
+if "const PILOT_SIMPLE = true;" in _app:
+    print("paraules.py: en pausa durant el pilot (PILOT_SIMPLE = true a js/app.js: l'interruptor «Sèries» no hi és).")
+    sys.exit(0)
 res = []
 def ok(n, c, d=""):
     res.append(c); print(("OK " if c else "XX ") + n + ("" if c else " — " + str(d)))
@@ -18,16 +25,14 @@ with sync_playwright() as p:
     # since page version 52 the season's length is no longer asked (6 sessions; in the menu): the season's turn
     # the end screen's count changes with the switch (version 57)
     for f in ["Sí, comencem", "Un professor", "Equacions"]: tria(pg, f)
-    sys.argv = ["x"]; src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "escenaris.py")).read(); exec(src[src.index("def fes_prova"):src.index("def tria")])
-    BASE = "http://127.0.0.1:8765/"
-    fes_prova(pg, 1)
+    fes_prova(pg, 1)  # tests/navegador/comu.py
     # (since version 55 the first day goes straight on to chapter 1: its plan, done, then the end)
     tria(pg, "15 minuts")
     for _ in range(12):
         if "Com creus" in text(pg): break
         if pg.locator("#torn a[data-acc=obre]").count():
-            with pg.context.expect_page() as np_: pg.click("#torn a[data-acc=obre]")
-            np_.value.close(); pg.wait_for_timeout(1200)
+            obre(pg, "#torn a[data-acc=obre]")  # same tab since page version 85 (comu.obre comes back as «Enrere» would)
+            pg.wait_for_timeout(1200)
         elif pg.locator("#torn [data-acc=anat]").count(): pg.locator("#torn [data-acc=anat]").first.click(); pg.wait_for_timeout(1500)
         elif pg.locator("#torn a[data-acc=reobre]").count():
             # «Com t'ha anat?» comes a few minutes after the opening (page version 61): age it

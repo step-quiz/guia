@@ -1,117 +1,32 @@
-"""Browser scenarios for index.html (served at http://127.0.0.1:8765/). Prints one line per scenario."""
+"""Browser scenarios for index.html (served at http://127.0.0.1:8765/). Prints one line per check as it runs, and the
+count at the end, also when a scenario stops on an exception (exit code 1 if a check failed or a scenario stopped)."""
 import os
 os.makedirs(os.environ.get("CAPTURES", "/tmp/guia-captures/"), exist_ok=True)
-import base64, json, re, sys
+import atexit, base64, json, re, sys
 from playwright.sync_api import sync_playwright
+from comu import *  # noqa: F401,F403 — peu, nova, tria, opcio, obre, fes_prova, retorn_web, BASE, LNA…
+from comu import BASE, LNA, SHOTS, INICI, INICI4, TEMES  # (named, for the reader)
 
-def peu(pg, acc):
-    """A menu item: open the ☰ menu first if it is folded (☰ in the header since page version 50)."""
-    if pg.locator("#menu").is_hidden():
-        pg.click("[data-acc=menu]"); pg.wait_for_timeout(40)
-    pg.click(f"footer [data-acc={acc}]")
-
-# the activity's layer (7b): the stub of step-quiz.net hands the result to Maryam at 127.0.0.1, which Chromium's
-# Local Network Access would block (a public page reaching a local one); on the real sites both are public
-LNA = ["--disable-features=LocalNetworkAccessChecks"]
-BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:8765/"
-SHOTS = os.environ.get("CAPTURES", "/tmp/guia-captures/")
 results = []
 
 
 def ok(name, cond, extra=""):
     results.append(("OK " if cond else "XX ") + name + (f" — {extra}" if extra else ""))
+    print(results[-1], flush=True)
 
 
-def nova(b, **kw):
-    kw.setdefault("reduced_motion", "reduce")  # the turn choreography (TODO A) has its own scenario
-    ctx = b.new_context(**kw)
-    ctx.route(re.compile(r"^https?://(?!127\.0\.0\.1).*"), lambda r: r.abort())  # no sibling sites here
-    pg = ctx.new_page()
-    errs = []
-    pg.on("pageerror", lambda e: errs.append(str(e)))
-    pg.on("console", lambda m: errs.append("console: " + m.text) if m.type == "error" else None)
-    return ctx, pg, errs
+# A scenario that stops on an exception still leaves the count (the checks before it were printed as they ran).
+interromput = []
+_hook = sys.excepthook
+def _excepcio(tipus, valor, tb):
+    interromput.append(f"{tipus.__name__}: {str(valor).splitlines()[0] if str(valor) else ''}")
+    _hook(tipus, valor, tb)
+sys.excepthook = _excepcio
 
-
-def guardat(pg):
-    return json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
-
-def model(pg):
-    return json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
-
-def text(pg):
-    return pg.text_content("#missatge") or ""
-
-
-# Since page version 52 the first day is chapter 0 only: the profile and the level test; then
-# the chapters' dialog in the same session, from «Quanta estona…»
-# (since version 64 «Quin tema vols millorar?» is asked again; since 69 its answers are the topics of content/temes.json)
-# (since version 55 the test goes straight on to chapter 1: no «Continuem ara?»)
-# (the course is not asked: David's decision)
-INICI = ["Sí, comencem", "Una professora", "Equacions", "@prova0"]
-INICI4 = ["Sí, comencem", "Un professor", "Equacions", "@prova0"]
-TEMES = ["Equacions", "Percentatges", "Sumar i restar fraccions", "Multiplicar i dividir fraccions", "Potències", "Teorema de Pitàgores"]  # open to a new student
-# the test box of a level test: one button per level the topic's test can reach
-def boto_prova(nivell):
-    return f"Supera la prova fins al nivell {nivell}" if nivell else "No supera cap nivell de la prova"
-
-def obre(pg, sel="a[data-acc=obre]"):
-    """«Som-hi»: in #prova the activity opens in a new tab (closed at once); otherwise in this same tab (version 85),
-    which leaves for the sibling (blocked here) and comes back to Maryam, as the browser's «Enrere» would."""
-    abans = len(pg.context.pages)
-    pg.click(sel)
-    pg.wait_for_timeout(400)
-    if len(pg.context.pages) > abans:
-        pg.context.pages[-1].close()
-        pg.wait_for_timeout(150)
-        return
-    pg.goto(BASE); pg.wait_for_selector("#missatge"); pg.wait_for_timeout(150)
-
-def retorn_web(pg, preguntes, act="equacions", durada=300):
-    """The open set comes back from step-quiz.net with these questions (a new load, as the sibling does)."""
-    tk = pg.get_attribute("a[data-acc=obre]", "href").split("guia=")[1][:8]
-    obre(pg)
-    dades = {"tk": tk, "act": act, "durada": durada, "visible": durada - 10, "pauses": [], "preguntes": preguntes}
-    pg.goto("about:blank")
-    pg.goto(BASE + "#r1.operacions." + base64.urlsafe_b64encode(json.dumps(dades).encode()).decode().rstrip("="))
-    pg.wait_for_selector("#missatge"); pg.wait_for_timeout(300)
-
-def envelleix(pg):
-    """«Com t'ha anat?» comes ESPERA_ANAT after the activity was opened (page version 61): age that opening."""
-    pg.evaluate("""() => { const m = JSON.parse(localStorage.getItem('guia:v1')); if (m.pending) m.pending.obert = 0;
-      localStorage.setItem('guia:v1', JSON.stringify(m)); }""")
-    pg.reload(); pg.wait_for_selector("#missatge"); pg.wait_for_timeout(200)
-
-def bones(k, n=5):
-    return [{"encert": i < k, "intents": 1 if i < k else 3, "ajuda": False, "segons": 30, "errors": []} for i in range(n)]
-
-def fes_prova(pg, nivell):
-    """Chapter 0: open the level test (step-quiz.net) and come back with a result that reaches `nivell`."""
-    pg.wait_for_selector("a[data-acc=obre]")
-    href = pg.get_attribute("a[data-acc=obre]", "href")
-    obre(pg)
-    if pg.locator(".prova [data-acc=prova]").count():  # the test box (#prova): the simulated results
-        opcio(pg, "prova", boto_prova(min(nivell, 5)))
-        pg.wait_for_timeout(300)
-        return
-    tk = href.split("guia=")[1][:8]
-    n = 3 * min(nivell + 1, 5)  # 3 questions per level since page version 62 (audit E2)
-    preg = [{"encert": i < 3 * nivell, "intents": 1 if i < 3 * nivell else 5, "ajuda": False, "segons": 20, "errors": [], "nivell": i // 3 + 1} for i in range(n)]
-    dades = {"tk": tk, "act": "equacions", "durada": 120, "visible": 110, "pauses": [], "preguntes": preg}
-    pg.goto("about:blank")  # a new load, as when step-quiz.net brings the result back
-    pg.goto(BASE + "#r1.operacions." + base64.urlsafe_b64encode(json.dumps(dades).encode()).decode().rstrip("="))
-    pg.wait_for_selector("#missatge"); pg.wait_for_timeout(300)
-
-def tria(pg, frase):
-    if frase.startswith("@prova"):
-        return fes_prova(pg, int(frase[6:]))
-    pg.locator("#torn button[data-acc=tria]", has_text=frase).first.click()
-    pg.wait_for_timeout(60)
-
-
-def opcio(pg, acc, frase):
-    pg.locator(f"#torn [data-acc={acc}]", has_text=frase).first.click()
-    pg.wait_for_timeout(80)
+@atexit.register
+def _resum():
+    bons = sum(r.startswith("OK") for r in results)
+    print(f"\n{bons} de {len(results)} correctes" + (f" — INTERROMPUT: {interromput[0]}" if interromput else ""), flush=True)
 
 
 with sync_playwright() as p:
@@ -218,6 +133,8 @@ with sync_playwright() as p:
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final .opcio'), '::after').content") == "none"
        and len(set(pg.evaluate("[...document.querySelectorAll('#torn .opcions.final .opcio')].map(b => getComputedStyle(b).fontWeight + getComputedStyle(b).backgroundColor)"))) == 1)
     ok("final: «Necessito uns altres reptes», un botó a part (versió 61)", pg.locator("#torn [data-acc=repte]").count() == 1)
+    # the answer bubble's entrance is an animation: this one step runs with motion (the scenario is under «reduce»)
+    pg.emulate_media(reduced_motion="no-preference")
     pg.click("#torn [data-acc=repte]"); pg.wait_for_timeout(300)
     ok("final: el repte, contestat i sense botó", pg.locator("#torn [data-acc=repte]").count() == 0
        and ("més difícil" in pg.text_content("#torn") or "tanda d'aquest pas" in pg.text_content("#torn")), (pg.text_content("#torn") or "")[-120:])
@@ -231,6 +148,7 @@ with sync_playwright() as p:
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .fi-fila')).animationName") == "none"
        and pg.evaluate("getComputedStyle(document.querySelector('#torn #missatge .b')).animationName") == "none"
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .repte-resp .b')).animationName") == "guia-entra")
+    pg.emulate_media(reduced_motion="reduce")
     ok("final: cap botó «tancar la pestanya» ni línia d'estat (versió 109)", pg.locator("#torn [data-acc=tancaPestanya]").count() == 0 and pg.locator("#tancat").count() == 0)
     ok("final: «Vull fer una mica més»", pg.locator("#torn [data-acc=unaMes]").count() == 1)
     ok("final: «Mira els teus èxits», el primer", pg.locator("#torn .opcions .opcio").first.get_attribute("data-acc") == "exits")
@@ -298,7 +216,7 @@ with sync_playwright() as p:
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
 
-    # 3. Test mode: the violet box of the level test; level 5, then the problems only with the student's yes (D3)
+    # 3. Test mode: the violet box of the level test; level 5, then chapter 1 repeats it and goes on to level 6
     ctx, pg, errs = nova(b)
     pg.goto(BASE + "#prova"); pg.wait_for_selector("#missatge")
     for f in INICI[:-1]:
@@ -309,16 +227,16 @@ with sync_playwright() as p:
     opcio(pg, "prova", boto_prova(5))
     ok("#prova: nivell 5", guardat(pg)["temporada"]["nivellInicial"] == 5, str(guardat(pg)["temporada"]))
     tria(pg, "30 minuts")
-    ok("nivell 5: «Vols que fem problemes amb equacions?»", "Vols que fem problemes amb equacions?" in text(pg), text(pg)[:80])
-    tria(pg, "Encara no")
-    # (step-quiz.net's resolucio.html counts from 0: nivell=4 is Maryam's level 5, the equations with denominators)
-    ok("«Encara no»: equacions amb denominadors", "resolucio.html?activitat=equacions&nivell=4" in (pg.get_attribute("a[data-acc=obre]", "href") or ""), pg.get_attribute("a[data-acc=obre]", "href"))
-    ok("«Encara no» desat", guardat(pg)["temporada"]["preguntats"]["6"]["r"] == "no")
-    peu(pg, "deNou"); opcio(pg, "confirma", "Sí")
-    for f in INICI[:-1]:
-        tria(pg, f)
-    obre(pg); opcio(pg, "prova", boto_prova(5)); tria(pg, "30 minuts"); tria(pg, "Sí")
-    ok("«Sí»: els problemes", "problemes" in (pg.text_content("#torn .etiqueta") or "").lower() or "problemes" in (pg.get_attribute("a[data-acc=obre]", "href") or ""), (pg.text_content("#torn .etiqueta") or "") + " " + (pg.get_attribute("a[data-acc=obre]", "href") or ""))
+    # (since version 98 chapter 1 repeats the level the test placed. The yes-question of the problems (D3) belongs to
+    # level 7 and is checked in tests/capitols.mjs. With #prova the S10 skip (version 134) never applies: the box's
+    # questions carry no `intents`.)
+    ok("nivell 5: el capítol 1 repeteix el nivell 5", "resoldràs unes quantes equacions" in text(pg)
+       and "equacions.html?nivell=4" in (pg.get_attribute("a[data-acc=obre]", "href") or ""), pg.get_attribute("a[data-acc=obre]", "href"))
+    obre(pg); opcio(pg, "prova", "4 de 5 o més, ben fetes")
+    ok("la repetició, bé: «Aquest pas ja et surt»", "Aquest pas ja et surt" in text(pg), text(pg)[:80])
+    tria(pg, "Gràcies!")
+    ok("després, el pas següent: el nivell 6", "Provem el pas següent" in text(pg)
+       and "equacions.html?nivell=5" in (pg.get_attribute("a[data-acc=obre]", "href") or ""), text(pg)[:80])
     peu(pg, "deNou"); opcio(pg, "confirma", "Sí")
     for f in [*INICI[:-1], "@prova0"]:
         tria(pg, f)
@@ -421,8 +339,10 @@ with sync_playwright() as p:
     ok("retorn: la pestanya vella s'aparta", "que t'he obert" in text(pg) and pg.locator("[data-acc=continuaAqui]").count() == 1, text(pg)[:80])
     pg.screenshot(path=SHOTS + "07-pestanya-vella.png")
     m = json.loads(act.evaluate("localStorage.getItem('guia:v1')"))
-    d = m["avui"]["done"][-1]  # [0] the level test (chapter 0), [1] «Mira com es resol» (70 s: 2 minutes)
-    ok("retorn: desat amb les preguntes i el temps", d.get("font") == "web" and len(d["preguntes"]) == 5 and d["durada"] == 300 and m["avui"]["usats"] == 7
+    # [0] the level test (chapter 0), [1] «Mira com es resol». Today's minutes count active time (`visible`, less the
+    # pauses over the resource's `pausa`), rounded up: the board 60 s → 1, the set 290 s → 5
+    d = m["avui"]["done"][-1]
+    ok("retorn: desat amb les preguntes i el temps", d.get("font") == "web" and len(d["preguntes"]) == 5 and d["durada"] == 300 and m["avui"]["usats"] == 6
        and m["avui"]["done"][1].get("answer") == "fet" and m["avui"]["done"][1].get("act") == "resolucio", json.dumps(m["avui"]["done"][1])[:120])
     ok("retorn: una evidència mesurada", any(e.get("r") for e in m["skills"]["alg.eq1.un-pas"]["ev"]), json.dumps(m["skills"])[:120])
     ok("retorn: el rellotge de la conversa", isinstance(m["avui"].get("rellotge", {}).get("visible"), int))
@@ -561,5 +481,4 @@ with sync_playwright() as p:
 
     b.close()
 
-print("\n".join(results))
-print(f"\n{sum(r.startswith('OK') for r in results)} de {len(results)} correctes")
+sys.exit(0 if all(r.startswith("OK") for r in results) else 1)

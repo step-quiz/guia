@@ -3,6 +3,29 @@
 Newest first. One entry per page version from 38 on, and, since 2026-12-20, one `## Sense versió (date)` entry per ZIP that changes no served file (tests, docs, tooling; no `VERSIO` bump). What came before was one paragraph of `HANDOUT.md` §5; it is kept
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
+
+## Sense versió (2026-12-21) — review «Auditoria v101–v136», ZIP 1: the checks back to green (tests, tooling, docs)
+
+- **Tests.** `tests/navegador/pinta-fixat.py` leaves the effort strip (`#franja`, added by `progres`) out of the frozen body:
+  284/284 again. `escenaris.py` prints each check as it runs and the count also after a crash; the S2 entrance check runs
+  with motion; scenario 3 follows today's chapter 1 (level 5 repeated, then level 6; D3 stays in `tests/capitols.mjs`); the
+  minutes of the return scenario are active time (6, not 7): 130/130. Helpers shared by the suites in
+  `tests/navegador/comu.py`; `paraules.py` imports them and says it is paused while `PILOT_SIMPLE` is true. `capitols.py`,
+  `menu.py`, `eines.py`, `vel.py` exit 1 on a failed check.
+- **Gate.** `tests/golden.mjs` is a slow entry of `tests/run-all.js` (no `process.exit` when imported). New `tests/estat.js`:
+  the newest CHANGELOG version and HANDOUT §0 equal `VERSIO`. `tests/ui.js`: the CSP's script hashes equal the inline
+  scripts exactly (the duplicated hash of `_headers` removed).
+- **Tools.** `npm run a-ma` (`scripts/a-ma.mjs`): every check outside the gate in one command, with a table.
+  `scripts/bump.mjs`: `--help` or an unknown argument no longer makes a version. `scripts/operacions.mjs` refuses an
+  operacions checkout with uncommitted changes under `js/`; `vendor/operacions/` refreshed from `9cc23fd` (content unchanged,
+  `ORIGEN.txt` corrected).
+- **Fixtures** renamed without a version (`golden.json`, `aran.json`, `informe.json`, `enunciats.json`, `pantalles.json`,
+  `pinta.json`, `dos.json`, `primer-dia.json`); `tests/fixtures/registre.json` says which version each holds and why.
+  Golden's fixture changed only in its `nota` line. **David deletes the eight old `tests/fixtures/*-v*.json` by hand.**
+- **Docs.** `PLAN.md` §7 (the road to the beta), `CLAUDE.md` (golden in the gate, `npm run a-ma`), HANDOUT counts, the
+  OPTIMIZATION A2 row, titles of versions 113 and 133, `docs/estil-dos.md` in English, `content/temes.json` note (S10),
+  the Percentatges plan, the tests annex. No served `.js`/`.css` changed.
+
 ## Sense versió (2026-12-21) — D1: `ARCHITECTURE.md` split into a core and annexes
 
 Task D1 of `OPTIMIZATION.md` (D1-a answered by David: annexes by topic). Docs and one test only; no served file changed, so
@@ -62,7 +85,7 @@ Behaviour change (`js/engine/passos.js`; David's decisions D6 = (a) and «one se
 - Same day, `operacions` (`OPERACIONS-repte3-intents.zip`): in Potències repte 3, «Mantissa incorrecta.» and «Exponent incorrecte.» now cost an attempt (they used to count as soft warnings). Audit of the hint-first rule: `operacions` `PENDING.md` §2c.
 - Tests: `operacions` `tests/coherencia-maryam.test.js` PT3 and `tests/potencies-repte3.test.js`; the full `operacions` tier passes. Golden and guia tests are untouched.
 
-## Version 133 (2026-12-21)
+## Version 133 (2026-12-21) — S8: a hint after the first error (vendor refresh of operacions)
 
 S8: vendor refresh of operacions (Potències levels 4-5: hint on the first error, full explanation on the last attempt, only with `?guia=`). New permanent rule in `CLAUDE.md`.
 
@@ -409,7 +432,7 @@ Task A2 of `OPTIMIZATION.md`, family 3: `segueix`/`segueixOpcio`/`segueixSino` b
   exists, and `HANDOUT.md` §0 stops at version 110.
 - No served file changed: no bump, no proof needed beyond `tests/versions.js` staying green.
 
-## Version 113 — estil «MS-DOS 1988» (opció B): implementat, NO verificat en navegador
+## Version 113 (2026-12-20) — the «MS-DOS 1988» look (option B); first delivery, completed and verified by «P0 of PLAN.md: version 113 closed» above
 
 - **Nou:** `js/ui/estil.js`, `js/ui/dos.js` (renderitzador pur), `js/ui/dosPantalla.js` (shell), `css/dos.css`, fila «Estil» al menú, cablejat a `app.js`, `index.html` (script en línia, CSP a `_headers`).
 - **No fet:** `tests/dos.js`, `npm run test:full`, `npm run lint`, escenari `tests/navegador/estil-dos.py`, ARCHITECTURE/README/HANDOUT. Només s'ha passat el nivell ràpid (28 de 30, en verd).

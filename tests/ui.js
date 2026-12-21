@@ -270,14 +270,20 @@ module.exports = (async () => {
     const scriptSrc = csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("script-src ")) || "";
     assert.ok(scriptSrc.includes("'self'") && !scriptSrc.includes("unsafe-inline"), "script-src: 'self' i hashes, mai 'unsafe-inline'");
     for (const linia of cap.split("\n")) assert.ok(!/^\s+#/.test(linia), "un comentari dins d'un bloc de _headers: " + linia);
+    const esperats = new Set();
     for (const f of ["index.html", "analitzador.html", "simulador.html"]) {
       const html = fs.readFileSync(path.join(ROOT, f), "utf8");
       for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
         const h = `'sha256-${crypto.createHash("sha256").update(m[1], "utf8").digest("base64")}'`;
+        esperats.add(h);
         assert.ok(csp.includes(h), `${f}: un script en línia ha canviat; posa ${h} a la CSP de _headers (i treu el hash vell)`);
       }
       assert.ok(!/<[^>]+\son[a-z]+\s*=/i.test(html), `${f}: un atribut on…= (la CSP no el deixaria funcionar)`);
     }
+    // and nothing else: no hash twice, none left over from a script that changed (review «Auditoria v101–v136», C1)
+    const llistats = scriptSrc.split(/\s+/).filter((x) => x.startsWith("'sha256-"));
+    assert.strictEqual(new Set(llistats).size, llistats.length, "script-src: un hash repetit a la CSP de _headers");
+    for (const x of llistats) assert.ok(esperats.has(x), `script-src: ${x} no és de cap script en línia; treu-lo de _headers`);
   });
 
   // The activity's layer (P2, js/io/marc.js): the CSP lets frames come only from Maryam herself (the inner page that
