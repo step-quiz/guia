@@ -1,26 +1,12 @@
 /**
- * js/io/codiric.js — the rich continuation code.
- * Everything Maryam knows about a student, in one long text that is only ever copied and pasted, never shown:
- * the model (profile, goal, every skill with all its evidence, calibration, tomorrow's plan) and EVERY session
- * with what each activity returned (each question: right or not, attempts, help, seconds, error tags and codes,
- * the sibling's active time and pauses). The teacher's analyser and «Èxits» read the same text.
- *
- *   codificaRic(model)              → Promise<"TM2.…">
- *   descodificaRic(text, nouModel)  → Promise<{ model } | { error }>   error: illegible | versio (T.codi_<error>)
- *   esRic(text)                     → true if the text looks like a rich code (starts with «TM2.»)
- *
- * Bytes: JSON { v: 2, m } → deflate (zlib: it carries its own Adler-32 check) → base64url, after «TM2.».
- * Pure apart from CompressionStream (browsers since 2023, Node ≥ 18). Questions travel as short arrays
- * ([encert, intents, ajuda, segons, errors, id, codis]): «bona» is not stored but worked out again on reading
- * (retorn.bona), so that a later change of the rule (INTENTS_BONA) applies to the whole history.
- * What does not travel: a conversation halfway through, an opened activity, and a session not yet finished.
- * The short code (David's decision): the sessions of a CLOSED season travel in short — day,
- * minutes, feeling, chapter, active minutes and the number of activities, questions and well done ones (`resum: true`,
- * no `done`) — because the teacher's detailed CSV keeps their whole detail. The season under way travels whole.
+ * js/io/codiric.js — the rich continuation code: everything Maryam knows about a student (the model and every session
+ * with its questions), copied and pasted, never shown; the analyser and «Èxits» read it too. JSON → deflate (zlib,
+ * checksummed) → base64url after «TM2.». «bona» is worked out again on reading (retorn.bona). A conversation halfway,
+ * an open activity and an unfinished session do not travel; a CLOSED season's sessions travel in short (David's decision).
  */
-import { bona } from "./retorn.js?v=137";
-import { entre } from "../engine/dies.js?v=137";
-import { deLaTemporada } from "../engine/temporada.js?v=137";
+import { bona } from "./retorn.js?v=138";
+import { entre } from "../engine/dies.js?v=138";
+import { deLaTemporada } from "../engine/temporada.js?v=138";
 
 export const PREFIX = "TM2.";
 const VERSIO_RIC = 2;
@@ -130,12 +116,7 @@ export function resumSessio(s) {
 /** Whether a session belongs to a closed season. */
 const tancada = (historial, s) => (historial || []).some((h) => h.fi && deLaTemporada(s, h));
 
-/**
- * The model with the sessions of its closed seasons in short (resumSessio), as the code carries them and as this
- * browser keeps them (js/io/store.js desa): a school year of whole sessions is about 600 000 characters of JSON, in
- * short a few thousand a season, and the browser's room (about 5 MB) must last for the four years of ESO. Their detail is in the teacher's detailed
- * CSV, from the codes pasted while the season was under way. The same model, untouched, if nothing is to shorten.
- */
+/** The model with its closed seasons' sessions in short (resumSessio), so years of ESO fit the browser's storage. */
 export function escurca(model) {
   const ss = (model && model.sessions) || [];
   if (!ss.some((s) => !s.resum && tancada(model.historial, s))) return model;
@@ -455,11 +436,8 @@ export async function descodificaRic(text, nouModel) {
   } catch {
     return { error: "illegible" };
   }
-  // Fields a newer blank model has and this code lacks keep their blank value (a code made before the series, schema
-  // 1, comes back as schema 2: profile.itinerari, vocab, temporada and historial blank).
-  // Only the fields a model has are taken: a code made by hand could set the model's prototype
-  // («__proto__», an own key after JSON.parse, which Object.assign would pass to the setter) or smuggle in any other
-  // key, kept and copied into every code after it.
+  // fields a newer blank model has keep their blank value; only the model's own fields are taken (a hand-made code could
+  // set «__proto__» or smuggle in keys)
   const buit = nouModel();
   const propis = Object.fromEntries(
     Object.keys(buit)

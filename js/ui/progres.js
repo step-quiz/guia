@@ -4,17 +4,14 @@
  * comes in as arguments; they read no state of their own.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=137";
-import { posaVars } from "../voice/narrator.js?v=137";
-import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=137";
-import { minutsSessio } from "../engine/temps.js?v=137";
+import { T } from "../voice/templates.ca.js?v=138";
+import { posaVars } from "../voice/narrator.js?v=138";
+import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=138";
+import { minutsSessio } from "../engine/temps.js?v=138";
 
 /**
- * The session's progress bar: it fills with today's active minutes (Maryam's
- * page and every activity, each with its pause scale: temporada.minutsSessio) over the minutes the student chose; a
- * small mark at 15 minutes when the session can be a chapter (past it, the chapter counts, with an activity done);
- * a highlight on the bar where each activity finished (as a video's timeline: `minut` of each done item),
- * a stopwatch icon, and «12 de 30 min» after it. Hidden until the minutes are chosen.
+ * The session's progress bar: today's active minutes (temporada.minutsSessio) over the minutes chosen, a mark at 15
+ * minutes when the session can be a chapter, a highlight where each activity finished, and «12 de 30 min».
  */
 export function pintaProgres({ model, R, pausaConversa, avui, passiva, anotaTemps, temes }) {
   pintaTemaAra(model, temes, avui, passiva);
@@ -52,11 +49,7 @@ export function pintaProgres({ model, R, pausaConversa, avui, passiva, anotaTemp
   p.hidden = false;
 }
 
-/**
- * Before the bar, on the same line: the season's topic and, once its length is chosen, the episode (session, with
- * «Sèries» off): «EQUACIONS · EPISODI 1 DE 6».
- * Full strength when it first shows; 10 s later it steps back, as the header does.
- */
+/** Before the bar: the season's topic and episode («EQUACIONS · EPISODI 1 DE 6»); it steps back after 10 s. */
 let apagat = false;
 function pintaTemaAra(model, temes, avui, passiva) {
   const el = document.getElementById("tema-ara");

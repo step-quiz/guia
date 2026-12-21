@@ -48,9 +48,12 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   `node scripts/bump.mjs --empremtes`. `tests/versions.js` fails if a served file changed while `VERSIO` did not;
   `tests/ui.js` checks every `?v=`. A changed inline `<script>` in an HTML file needs its new `sha256` in the CSP of
   `_headers` (`tests/ui.js` gives it).
-- **Code conventions:** identifiers are Catalan, comments English. Comments say *why* and the invariants, never the
+- **Code conventions:** identifiers are Catalan, comments English. **Minimal comments** (David, 2026-12-21: the code keeps
+  growing): only what a reader needs to use or change the code, no catalogue of a module's functions, no restating what
+  the code says; a module header is a few lines. Comments say *why* and the invariants, never the
   project's history (no audit ids, page versions or dates: that is `CHANGELOG.md`'s and git's); a rule that is a
-  decision of David's may say so («David's decision»), so that nobody changes it without asking. Lint and format
+  decision of David's may say so («David's decision»), so that nobody changes it without asking (`tests/estat.js` fails on a
+  page version, a date or a review id in a comment of `js/` or `css/`). Lint and format
   (dev-only, nothing installed): `npm run lint` (ESLint 9, `eslint.config.mjs`: 0 errors expected), `npm run format`
   (Prettier on `js/`; tests, CSS and HTML are left as they are). `npm test` = fast tier (~10 s), `npm run test:full` = every test (see «Tests» below).
 - **Entry point:** `index.html` → `js/main.js` → `arrenca()` of `js/app.js` (the wiring: state, views, actions);

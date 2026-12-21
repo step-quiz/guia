@@ -1,22 +1,14 @@
 /**
- * js/engine/desviacions.js — the stalled level and the detours (ARCHITECTURE.md §4.1, David's decision). How many weak
- * sets a level has in a row (`fluixes`), the detour to a prerequisite under way (`desviacio`) and the ways it starts
- * (`comprovat`, `centesimes`, `errorOpcions`), the level below checked (`baixat`) and the student stuck (`encallat`).
- * Imports only model.js and base.js; temporada.js re-exports every public name, so the rest of the code keeps taking
- * them from there.
- * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
+ * js/engine/desviacions.js — the stalled level and the detours (ARCHITECTURE.md §4.1, David's decision). Imports only
+ * model.js and base.js; temporada.js re-exports its names. Pure.
  */
-import { copia } from "./model.js?v=137";
-import { deLaTemporada, nivellPartida, totsFets } from "./base.js?v=137";
+import { copia } from "./model.js?v=138";
+import { deLaTemporada, nivellPartida, totsFets } from "./base.js?v=138";
 
 /**
- * Pedagogy step 2 (David's decision): when a level stalls, Maryam goes down to the skill below it.
- * The sets of the equations at step-quiz.net only tag equation errors (never integer ones), so the signal is the level
- * stalling, not an error code: TANDES_FLUIXES sets below 80 % in a row on it. Then one set of its prerequisite
- * (comprova); below 80 % a detour starts (desviacio): the next sets are the prerequisite's, until it is mastered (80 %
- * on two days, §5.1) or it has been practised on DIES_DESVIACIO days after the one the detour started (days, not
- * chapters: a student whose sessions do not count as chapters must not stay in the detour for ever), and then the
- * level again.
+ * A stalled level (TANDES_FLUIXES sets below 80 % in a row) checks its prerequisite (comprova); below 80 % a detour starts:
+ * the prerequisite's sets until it is mastered or DIES_DESVIACIO days of it have passed (days, not chapters, so a
+ * student never stays in it for ever), then the level again (David's decision).
  */
 export const TANDES_FLUIXES = 3;
 export const DIES_DESVIACIO = 3;
@@ -68,11 +60,8 @@ export function comprovat(model, pla, desvia, day) {
 }
 
 /**
- * A topic's quick detour (`centesimes` in temes.json, percentatges, David's decision): a set that brings the topic's
- * ÷100 code (`codi`) at least `minim` times starts a detour to its micro-activity (`recurs`) at once, without waiting
- * for TANDES_FLUIXES weak sets; the same detour as «comprova»'s (desviacio, DIES_DESVIACIO days). Once a season, never
- * while another detour is under way, never from a set of the detour itself, the level test or a review.
- * `codes`: the set's codes ({ CODE: times }); `nivell`: the level of the set's plan. The model as it was if not.
+ * A topic's quick detour (`centesimes`): a set with the ÷100 code at least `minim` times starts the detour to its
+ * micro-activity at once; once a season, never during another detour nor from a detour, test or review set.
  */
 export function centesimes(model, escala, R, codes, nivell, day) {
   const t = model.temporada;
@@ -98,11 +87,8 @@ export function centesimes(model, escala, R, codes, nivell, day) {
 }
 
 /**
- * The set of «baixa» (the level below a stalled one, known only from the start) has come back: below 80 % (`baixa`) the
- * test had placed the student too high, so the start Maryam works from goes down to just under that level (`corregit`,
- * nivellPartida) and the chapters work on it; either way it is checked for this season. The test's own figure
- * (nivellInicial) stays as it was: the teacher sees both («prova 3, corregit 2») and the gain is measured from the
- * test (David's decision).
+ * «baixa» came back: below 80 % the test placed the student too high, so the start goes down (`corregit`); the test's
+ * own figure stays, and the gain is measured from it (David's decision).
  */
 export function baixat(model, pla, baixa) {
   const m = copia(model);
@@ -112,12 +98,7 @@ export function baixat(model, pla, baixa) {
   return m;
 }
 
-/**
- * The error detector of the questions (a topic's `errorsOpcions` { minim, prerequisits: { CODE: resource } }):
- * the same Maryam code in at least `minim` multiple-choice questions this season starts the detour to its
- * prerequisite at once, as `centesimes` does: once a code a season, never while another detour is under way, never
- * when the prerequisite is mastered already. The model as it was if not.
- */
+/** `errorsOpcions`: the same code in `minim` multiple-choice questions this season starts its prerequisite's detour, once a code. */
 export function errorOpcions(model, escala, R, nivell, day) {
   const t = model.temporada;
   const c = escala && escala.errorsOpcions;
@@ -148,12 +129,7 @@ export function errorOpcions(model, escala, R, nivell, day) {
   return model;
 }
 
-/**
- * A student stuck (David's decision): the last SESSIONS_ENCALLAT sessions with sets of questions, none of
- * them ≥ 80 % (sets of the chapters: not a review, not the level test, not answered at random). Sessions kept in
- * short (closed seasons) carry no detail and are left out. The teacher sees it in the analyser; the student is told to
- * show it to their teacher.
- */
+/** A student stuck (David's decision): the last SESSIONS_ENCALLAT sessions with sets, none ≥ 80 %; the teacher is told. */
 export const SESSIONS_ENCALLAT = 4;
 /** The last sessions without a good set that keep «el pas següent» away. */
 export const SESSIONS_FLUIXES = 2;

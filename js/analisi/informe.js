@@ -1,31 +1,12 @@
 /**
- * js/analisi/informe.js — the teacher's analyser, the part without a screen.
- * The teacher pastes the students' rich codes (js/io/codiric.js) in any layout; this module finds them and turns
- * each decoded model into the facts of a report. Pure: no DOM, no storage, no clock (the day comes from outside).
- *
- *   trobaCodis(text)                    → [{ nom, codi, trossos, toca }]  one per «TM2.…» found (name: what comes
- *                                         before it; trossos: the lines after it that may be the rest of the code)
- *   resolCodis(trobats, descodifica)    → Promise<[{ nom, codi, r }]>  each code with as many of its trossos as make
- *                                         it readable (r: what descodifica gave); trossos left over may name the next
- *   informe(model, { cal, R, errors, skills, temes, pausaConversa, avui }) → the facts of one student (below)
- *   resumCsv(files)                     → the class summary as CSV text (for a spreadsheet)
- *   detallCsv(files)                    → one line per session of every student (the detailed CSV, step 6)
- *   agrupaAlumnes(trobats, models)      → { alumnes: [{ nom, index, de }], avisos }  the codes of each student (by
- *                                         their history, not their name), each with its most recent code
- *   errorsDeClasse(files, dies = 14)    → [{ codi, nom, alumnes: [noms] }]  each error code of the class in the last
- *                                         `dies` days before the newest session of any code
- *   perADilluns(files)                  → [{ nom, index, motiu, accio, tipus }]  at most PER_A_DILLUNS students who need
- *                                         the teacher this week, most urgent first
- *
- * The series (ARCHITECTURE §4.1, step 6): the teacher sees the seasons in absolute figures: the level at the
- * start, now (or at the end), the top of the ladder, the normalized gain, the chapters and the effort.
- *
- * What the analyser reads is what the student did: Maryam's sessions and every question of the sibling sites.
- * «bona» («ben feta») = at the first or second attempt and without help (retorn.bona, INTENTS_BONA), the same rule as everywhere.
+ * js/analisi/informe.js — the teacher's analyser without its screen: finds the rich codes pasted in any layout
+ * (js/io/codiric.js) and turns each decoded model into the facts of a report, the class summary and «Per a dilluns».
+ * The teacher sees absolute figures (levels, gain, chapters, effort). «bona» is retorn.bona, the same rule as everywhere.
+ * Pure: the day comes from outside.
  */
-import { minutsSessio } from "../engine/temps.js?v=137";
-import { desplaca } from "../engine/dies.js?v=137";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=137";
+import { minutsSessio } from "../engine/temps.js?v=138";
+import { desplaca } from "../engine/dies.js?v=138";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=138";
 import {
   deLaTemporada,
   encallat,
@@ -34,18 +15,15 @@ import {
   nivellConegut,
   nivellPartida,
   repasDe,
-} from "../engine/temporada.js?v=137";
-import { entre } from "../engine/dies.js?v=137";
-import { mateixAlumne } from "../engine/model.js?v=137";
+} from "../engine/temporada.js?v=138";
+import { entre } from "../engine/dies.js?v=138";
+import { mateixAlumne } from "../engine/model.js?v=138";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
 /**
- * Codes in any layout: «Nom: TM2.…», «Nom<tab>TM2.…», a name alone on the line before, or no name at all; mail
- * quotes («> ») are dropped. An e-mail breaks a long code across lines, and a short name on its own line looks just
- * like a piece of code («Anna⏎TM2.…⏎Biel⏎TM2.…» glued «Biel» to Anna's code). So this only collects,
- * for each code, the lines after it made of code characters (`trossos`, in order; also the words after it on its own
- * line); `resolCodis` decides how many of them belong to it. `toca`: the pieces run up to the next code's line.
+ * Codes in any layout («Nom: TM2.…», a name on the line before, mail quotes). E-mail breaks long codes across lines, so
+ * this only collects the code-like lines after each code (`trossos`); resolCodis decides how many belong to it.
  */
 export function trobaCodis(text) {
   const trobats = [];
@@ -89,11 +67,8 @@ const netejaNom = (t) => {
 };
 
 /**
- * How much of what follows a code is the code. zlib is self-delimiting and checksummed: the code reads with exactly
- * the right pieces and with no other number of them (one piece short or one too many fails its check). So the
- * longest readable join wins (from the longest down: e-mail signatures and names come at the end), at most
- * PROVES_MAX tries a code. Pieces left over after a code whose pieces run up to the next code: the last one is the
- * next code's name, if it has none. descodifica(codi) → Promise<{ error } | { model }> (js/io/codiric.js).
+ * How much of what follows a code is the code: zlib is checksummed, so only the right pieces read; the longest readable
+ * join wins (at most PROVES_MAX tries). A piece left over before the next code is that code's name.
  */
 const PROVES_MAX = 300;
 export async function resolCodis(trobats, descodifica) {
@@ -278,14 +253,8 @@ function resumTandes(xs, rs) {
 }
 
 /**
- * The multiple-choice questions of repas (for the pilot, David's decision): how many, how many
- * right (one attempt: 25 % by guessing), the errors their wrong options diagnose, and whether the day's set went
- * better after them. → null when the student never had one, else
- *   { preguntes, encert (%), escalfaments, repassos, errors: [{ codi, nom, n }],
- *     tandes: { despres: { n, bones }, sense: { n, bones } } }
- * `tandes`: the day's operacions sets (not a review, the level test, a worksheet of repas, at random) of the sessions
- * where questions came before the first set (`despres`: a warm-up, or a review chosen at the start) and of the others
- * (`sense`), % well done. A first look, not a proof: the two groups are not the same days nor the same levels.
+ * The multiple-choice questions of repas (David's decision): how many, how many right, the errors their options diagnose,
+ * and the day's sets with questions before them (`despres`) against the others (`sense`): a first look, not a proof.
  */
 function opcionsDe(sessions, R, errors, prova) {
   const acc = {
@@ -317,11 +286,8 @@ function opcionsDe(sessions, R, errors, prova) {
 }
 
 /**
- * What the student said at the close against what they did that day. The day's
- * questions: those of its sets, not of a set answered at random nor of the level test; a short session keeps only its
- * totals. Sessions without questions neither break nor lengthen a run.
- *   falsa: the days that closed a run of two sessions «M'ha anat bé» with less than 60 % well done
- *   perSota: the days of «Ho he trobat massa difícil» with 80 % or more well done (at least 5 questions)
+ * What the student said at the close against what they did: falsa = two «M'ha anat bé» in a row under 60 %;
+ * perSota = «Ho he trobat massa difícil» with 80 % or more (at least 5 questions).
  */
 function calibratge(sessions, temes) {
   const proves = new Set([...((temes && temes.values && temes.values()) || [])].map((t) => t.prova).filter(Boolean));
@@ -344,12 +310,7 @@ function calibratge(sessions, temes) {
   return { falsa, perSota };
 }
 
-/**
- * Where each level of the season under way comes from: «prova» (assumed from the
- * start, never shown), «tandes» (mastered by sets), «repas» (its last confirmation was a spaced review), «repte»
- * (mastered in one day with «Necessito uns altres reptes», not confirmed yet) or «no» (not yet); and the days since
- * the last evidence on it, when more than 30.
- */
+/** Where each level of the season comes from: prova, tandes, repas, repte or no; and the days since its last evidence (> 30). */
 const DIES_SENSE_EVIDENCIA = 30;
 function nivellsAra(model, temes, R, sessions, avui) {
   const t = model.temporada;
@@ -385,10 +346,7 @@ function nivellsAra(model, temes, R, sessions, avui) {
     });
 }
 
-/**
- * The class's error codes in the last `dies` days before the newest session of any student: each code
- * by its name, with the students who had it. Codes nobody had are left out.
- */
+/** The class's error codes in the last `dies` days before the newest session, each with its students. */
 export function errorsDeClasse(files, errors, dies = 14) {
   const darrer = files
     .map((f) => f.inf.darrer)
@@ -405,10 +363,7 @@ export function errorsDeClasse(files, errors, dies = 14) {
     .sort((a, b) => b.alumnes.length - a.alumnes.length || a.nom.localeCompare(b.nom));
 }
 
-/**
- * The seasons: the closed ones (model.historial) and the one under way, each with the questions and minutes of its
- * days; and which season a session belongs to.
- */
+/** The seasons (closed and under way) with the questions and minutes of their days. */
 function temporadesDe(model, sessions, minutsDeSessio, temes) {
   const periodes = (model.historial || []).map((h) => ({ n: h.n, inici: h.inici, fi: h.fi }));
   if (model.temporada) periodes.push({ n: model.temporada.n, inici: model.temporada.inici, fi: null });
@@ -488,17 +443,11 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
 }
 
 /**
- * «On s'equivoca»: the raw tags the siblings send in guia mode, which Maryam keeps as they come and never turns
- * into decisions (ARCHITECTURE §7.2): the equations' step that failed (PAS_*) and, clearing denominators, which known
- * slip (DEN_*); the equations of each level of the ladder, and how many well done; repas's hints, options and worked
- * solutions. The last DIES_ON days up to the student's last session. null when the codes carry none of it (sites
- * without these fields, or older codes).
+ * «On s'equivoca»: the raw tags the siblings send (equations' failed step PAS_*, slips DEN_*, repas's hints and options),
+ * kept as they come and never turned into decisions (§7.2), over the last DIES_ON days. null without them.
  */
 export const DIES_ON = 14;
-/**
- * The names of the steps and slips the operacions pages mark (content/errors.json «passos»), flattened: { nomPas,
- * nomErrada, pasDe, ordre } (ordre: the steps in the order a student does them, page after page). Empty without data.
- */
+/** The step and slip names of content/errors.json «passos», flattened: { nomPas, nomErrada, pasDe, ordre }. */
 export function vocabulari(passos) {
   const V = { nomPas: {}, nomErrada: {}, pasDe: {}, ordre: [] };
   for (const llista of Object.values((passos && passos.pagines) || {}))
@@ -582,11 +531,7 @@ function onSEquivoca(sessions, darrer, V) {
   return { dies: DIES_ON, passos, errades, perNivell, repas: acc.hiHa ? acc.repas : null };
 }
 
-/**
- * The «Ara no» of the last DIES_ON days up to the student's last session (conversation.js rebutja): how many, and to
- * which activities (named by the first part of the resource's label), most first. A closed season's session in short
- * counts without names. null when there is none. The analyser's only: Maryam decides nothing with it.
- */
+/** The «Ara no» of the last DIES_ON days, by activity, most first; null when none. The analyser's only. */
 export const NO_PER_A_DILLUNS = 3; // this many «Ara no» in DIES_ON days brings the student to «Per a dilluns»
 function rebutjadesDe(sessions, darrer, R) {
   if (!darrer) return null;
@@ -612,12 +557,7 @@ function rebutjadesDe(sessions, darrer, R) {
   return { dies: DIES_ON, n, activitats };
 }
 
-/**
- * «Per comentar a classe» (with the samples): the class's most repeated slips in operacions' equations,
- * by slip, each with how many students made it and one real example, never a name. A slip is a sample's tag: the
- * most specific one the sibling found (a slip of `vocabulari`), else the step's. Window: the last DIES_ON days
- * before the class's newest session, as «Errors de la classe». The analyser's only.
- */
+/** «Per comentar a classe»: the class's most repeated slips, each with how many students and one real example, no names. */
 export const PER_COMENTAR = 5;
 const nomErrada = (V, t) => V.nomErrada[t] || (V.nomPas[t] ? `s'equivoca en ${V.nomPas[t]}` : null);
 
@@ -664,10 +604,8 @@ export function perComentar(files, passos) {
 }
 
 /**
- * Stuck on one level of the ladder, sooner than `encallat` (4 sessions): ENCALLAT_EQUACIONS equations of the
- * same level, since the student last got ENCALLAT_SEGUIDES of that level well done in a row, without getting them.
- * Only the equations a sibling marked with their level. → { nivell, equacions, pas } (pas: the step that failed most
- * in them, or null) for the highest such level, or null. The analyser's only: Maryam decides nothing with it.
+ * Stuck on a level, sooner than `encallat`: ENCALLAT_EQUACIONS equations of the same level without ENCALLAT_SEGUIDES
+ * in a row well done. → { nivell, equacions, pas } for the highest such level, or null. The analyser's only.
  */
 const ENCALLAT_EQUACIONS = 10;
 const ENCALLAT_SEGUIDES = 3;
@@ -745,14 +683,8 @@ function errorMesFrequent(preguntes, passos, errors) {
 }
 
 /**
- * Two days in a row of «Ho deixem per avui» on the same step:
- * the student's last two days with a set of the ladder (a level's `practica` in temes) both worked on the same
- * practice, and on neither day was one of its sets well done (≥ 80 %; sets at random or only reported do not count).
- * That is when Maryam has said «Ho deixem per avui» twice at the same step: the moment for a person (the evidence
- * review's wheel-spinning). → { recurs, nom, dies: [abans, darrer], fetes, bones, error, mostra } | null; `error`: the
- * name of the step or slip that failed most in those sets (errors.json `passos`; else the most frequent of Maryam's
- * codes, by its `alumne` words, «s'equivoca en …»), `mostra`: the newest failed answer in them
- * ({ eq, escrit, bo }), or null. The analyser's only: Maryam decides nothing with it.
+ * Two days in a row of «Ho deixem per avui» on the same practice with no set ≥ 80 %: the moment for a person.
+ * → { recurs, nom, dies, fetes, bones, error, mostra } | null. The analyser's only.
  */
 export function deixemDosDies(sessions, R, temes, passos, errors) {
   const dies = tandesPerDia(sessions, practiquesDe(temes));
@@ -778,10 +710,7 @@ export function deixemDosDies(sessions, R, temes, passos, errors) {
   };
 }
 
-/**
- * The active minutes of the last 7 days (the newest code's day and the 6 before it), against MINUTS_SETMANA: the
- * evidence review's dose (§3.4: about 30–35 minutes a week for practice to tell).
- */
+/** The active minutes of the last 7 days against MINUTS_SETMANA (about 30–35 minutes a week for practice to tell). */
 export const MINUTS_SETMANA = 35;
 function minutsSetmana(sessions, minutsDeSessio, darrer) {
   if (!darrer) return null;
@@ -932,11 +861,8 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
 }
 
 /**
- * «Per a dilluns»: the students who need the teacher this week, at most PER_A_DILLUNS, most urgent first, each
- * with the reason in a few words and one thing to do. In this order: stuck on a level (encallatNivell), stuck for
- * sessions (encallat), no code for SENSE_CODI days or more before the newest code pasted, the topic finished, and
- * going fast (FA_RAPID: 85 % well done over 20 questions or more in the last two weeks, and a level mastered).
- * One reason per student: the most urgent.
+ * «Per a dilluns»: at most PER_A_DILLUNS students who need the teacher this week, most urgent first, one reason each:
+ * stuck on a level, stuck for sessions, no code for SENSE_CODI days, topic finished, going fast (FA_RAPID).
  */
 const PER_A_DILLUNS = 6;
 const SENSE_CODI = 7;
@@ -1037,10 +963,7 @@ export const NOMS_ESTAT_TEMPORADA = {
   "canvi-tema": "tancada per canvi de tema",
 };
 
-/**
- * The class summary as CSV («;» as separator, as a Catalan spreadsheet expects). «Curs» only when some student's code
- * says it: the first day does not ask the course (David's decision), and older codes may.
- */
+/** The class summary as CSV («;», as a Catalan spreadsheet expects); «Curs» only when some code says it. */
 export function resumCsv(files) {
   const ambCurs = files.some(({ inf }) => inf.curs);
   const cap = [
@@ -1152,15 +1075,9 @@ export function detallCsv(files) {
 }
 
 /**
- * Which codes are the same student. The teacher keeps every chapter's code, so one student may come
- * several times; and two students may come under the same label (two «Marc», or two e-mails that both begin «Aquí
- * tens el meu codi:»). So codes are grouped by their history (model.mateixAlumne: a session start time in common),
- * whatever their labels; only codes with no start times at all (sessions without `inici`, or none yet)
- * fall back to the label, with a notice. Each student's report uses the code with the most recent work: its last
- * session's day, then its number of sessions, and that code's label. Two reports with the same label: the second is
- * «Marc (2)»; a label that came with two different students is said in `avisos`.
- * trobats: [{ nom, codi }]; models: decoded models in the same order (null: a code that cannot be read).
- * → { alumnes: [{ nom, index, de }] (index of the code to use, de = how many codes of this student), avisos: [text] }
+ * Which codes are the same student: grouped by their history (model.mateixAlumne), not their label; codes with no
+ * session start fall back to the label, with a notice. Each student uses the code with the most recent work.
+ * → { alumnes: [{ nom, index, de }], avisos }
  */
 export function agrupaAlumnes(trobats, models) {
   const pare = models.map((_, k) => k);
@@ -1218,10 +1135,7 @@ export function agrupaAlumnes(trobats, models) {
   return { alumnes, avisos };
 }
 
-/**
- * retorn(inf, nom) → a short paragraph of feedback for one student (David's decision): steadiness, level, questions well done and one thing to do, by fixed rules (no AI). The
- * page shows it editable, with «Copia»; the details stay below. Texts not yet put to David's sentence review.
- */
+/** retorn(inf, nom) → a short feedback paragraph for one student, by fixed rules (David's decision); editable on the page. */
 export function retorn(inf, nom) {
   const f = [];
   const reg = inf.regularitat ? inf.regularitat.pct : null;

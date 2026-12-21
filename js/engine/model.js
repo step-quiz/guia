@@ -3,7 +3,7 @@
  * Pure: no DOM, no storage, no clock. Every function returns a new model and never changes the one it gets.
  * The day of the session always comes from outside (ctx.day, "YYYY-MM-DD").
  */
-import { estat } from "./mastery.js?v=137";
+import { estat } from "./mastery.js?v=138";
 
 export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial)
 
@@ -36,11 +36,7 @@ export function nouModel() {
 
 export const copia = (o) => JSON.parse(JSON.stringify(o));
 
-/**
- * A student's fingerprint: the start times (`inici`, ms) of their sessions, finished ones and today's. Two models
- * share one only if one grew out of the other (codes are copies of the same history), so start times tell students
- * apart where names cannot (two «Marc») and tell whether a code continues this browser's work.
- */
+/** A student's fingerprint: their sessions' start times; two models share one only if one grew out of the other. */
 export function inicis(m) {
   const s = new Set();
   for (const x of (m && m.sessions) || []) if (x && Number.isFinite(x.inici)) s.add(x.inici);
@@ -49,15 +45,8 @@ export function inicis(m) {
 }
 
 /**
- * A code typed in, against the work this browser keeps: may it simply replace it?
- *   "usa"      — yes: everything done here is in the code too (or there is nothing here to lose)
- *   "antic"    — the code is older: this browser has work done after it (the code's history is part of this one's)
- *   "diferent" — both have work the other lacks (two computers, or two students): replacing loses this one's
- * Compared by session start times (`inici`), not by counts: with the same number of sessions on two computers, a
- * count would let the code replace the local work silently. Work here = finished sessions, and today's if an activity is done in
- * it (a session just begun, with nothing done, is nothing to lose; a code never carries a session under way, so
- * today's unfinished work here is always work the code lacks). Models with no start times (sessions saved before they existed): by the last day worked,
- * then the number of sessions.
+ * A code typed in against this browser's work: "usa" (it has everything here), "antic" (this browser has later work),
+ * "diferent" (each has work the other lacks). By session start times, not counts, so local work is never lost silently.
  */
 export function queFerAmbCodi(local, codi) {
   const ara = local && local.avui;
@@ -91,11 +80,8 @@ export function skill(m, id) {
 }
 
 /**
- * Applies the effects of one edge (an option or an activity result) to the model.
- * effects: { hyp, ev, tomorrow, sessionMinutes, profile, feeling, challenge } — all optional.
- * Calibration (§5.1) is not an effect: when evidence arrives on a skill the student claimed to master (hyp "claims",
- * set by «Jo sé resoldre aquesta equació» or a «domino» self-report), calib counts whether the claim held, and the
- * claim is then cleared so that it counts only once.
+ * Applies the effects of one edge (option or result) to the model: { hyp, ev, tomorrow, sessionMinutes, profile,
+ * feeling, challenge }. A claim (hyp "claims") is checked once, when evidence arrives (calibration, §5.1).
  */
 export function aplica(model, effects, ctx) {
   const m = copia(model);

@@ -1,50 +1,13 @@
 /**
  * js/engine/conversation.js — walks a dialog (content/dialogs/*.json, ARCHITECTURE.md §3.5) over the learner model.
- * Pure: the dialog (D), the resource catalog (R: id → resource), the model and ctx ({ day }) come in; a new model
- * or an intent goes out. The engine never reads the clock, the screen or the storage.
- *
- *   inicia(D, model, ctx)              → model   (today's session starts at D.start)
- *   torn(D, R, model)                  → intent  (what Maryam says and offers now)
- *   tria(D, model, i, ctx)             → model   (the student picked option i)
- *   obre(D, R, model, token)           → model   (the activity is opened; Maryam waits)
- *   rebutja(D, model, ctx)             → model   (the student said «Ara no» to the activity)
- *   retorn(D, R, model, res, ctx)      → model   (the activity came back)
- *   canviaTema(model, ctx)             → model   («Canvia de tema»: the season closes, the topic choice follows)
- *   altreTema(model, temes)            → bool    (another topic could be chosen now: the menu offers the change)
- *     res from a sibling (font "web", js/io/retorn.js): { preguntes: [{ bona, codis, … }], durada, visible, pauses }
- *         → score = share of questions well done, codes = how often each of Maryam's codes appears;
- *     res said by the student (font "alumne", «Com t'ha anat?»): { score }: the conversation follows the matching
- *         result, but its evidence counts only as hypotheses;
- *     res of the test box (#prova): { score } or { codes }; res of a resource that does not return: { answer }.
- * ctx = { day: "YYYY-MM-DD", ara: ms, temes, dialegs }: the day of the session, the moment (for the session's start
- * and end), the topics (content/temes.json, a Map id → topic) for the season's effects, and the dialogs by id for an
- * option that goes on in another one (`dialeg`).
- *
- * The series (§4.1): an option's or a result's `effects.temporada` is { comenca: topic } (a new season), { zero: n }
- * (chapter 0 done: the level the student reached), { durada: 6 | 9 | 12 }, { repren: true } (after a stop, the
- * student goes on with the season), { comprova: "desvia" | "be" } (the set of a stalled level's prerequisite came back;
- * "desvia" starts a detour, temporada.comprovat) or { baixa: true | false } (the set of the level below came back; true
- * corrects the start, temporada.baixat). "{prerequisit}" is that prerequisite in the student's words. A node or option may carry `simple`, its text in the plain vocabulary
- * (model.vocab "simple": tema, sessió); "{capitols}" is the recommended length and "{temporada}" the season's number.
- * A session that ends with a season under way may be a chapter (temporada.js tancaSessio: ctx.R and
- * ctx.pausaConversa give its active minutes and its sets); model.avui.capitol says what it was, for the end screen.
- * model.avui.plantat: the student left today's plan by their own choice («Ara no», «Ho deixem aquí»…): the session is
- * then a chapter only by its minutes (temporada.js planFet). model.avui.rebutjades: the resources the student said «Ara no»
- * to (rebutja; at most ARA_NO_MAX), kept with the session for the teacher's analyser only. Never at a spaced review (pas "repas"): it comes after the
- * day's plan, and «Ara no» there only skips it.
- *
- * Topics are data (content/temes.json, ctx.temes / `temes`): a turn with `temes` offers one answer per topic (opcions),
- * the level test is a plan step (pas "prova", temporada.js) that opens the season's topic's own `prova`, and a topic's
- * words fill the texts (paraulesTema). No dialog names a topic.
- *
- * Intents (§6): { t: "say" | "choose" | "self", node, text, options: [{ text, apart }], skill? }
- *               { t: "activity", node, text, label, minutes, purpose, resource, url, returns }
- *               { t: "end", node, text }
- * Texts keep their marks (\n, \b, \u); the narrator renders them.
+ * Pure: dialog, resources, model and ctx ({ day, ara, temes, dialegs }) in; a new model or an intent out. It never reads
+ * the clock, the screen or the storage, and no dialog names a topic: topics are data (content/temes.json).
+ * Results: from a sibling (js/io/retorn.js) they are evidence; said by the student («Com t'ha anat?») only hypotheses.
+ * Intents (§6): { t: "say" | "choose" | "self" | "activity" | "end", node, text, … }; texts keep their marks.
  */
-import { aplica, copia, skill } from "./model.js?v=137";
-import { entre } from "./dies.js?v=137";
-import { tempsActiu } from "./temps.js?v=137";
+import { aplica, copia, skill } from "./model.js?v=138";
+import { entre } from "./dies.js?v=138";
+import { tempsActiu } from "./temps.js?v=138";
 import {
   aLAtzar,
   jaSap,
@@ -82,7 +45,7 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=137";
+} from "./temporada.js?v=138";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -97,11 +60,7 @@ export function triaDialeg(Ds, model, day) {
 /** The topic of the talk: the season's, or the one already finished («tema acabat»). */
 const temaDe = (m) => (m.temporada && m.temporada.tema) || (m.acabat && m.acabat.tema) || null;
 
-/**
- * Whether a topic is open to the student at all: its courses (temes.json `cursos`, against profile.curs; the first day
- * no longer asks the course, so with profile.curs unknown every course is) and what it requires of another topic
- * (`requereix: { tema, nivell }`: Sistemes once the equations with parentheses are reached, temporada.nivellAssolit).
- */
+/** Whether a topic is open to the student: its courses (against profile.curs, all while unknown) and its `requereix`. */
 function obert(model, t, temes) {
   const curs = model.profile && model.profile.curs;
   if (curs && Array.isArray(t.cursos) && !t.cursos.includes(curs)) return false;
@@ -109,11 +68,7 @@ function obert(model, t, temes) {
   return !r || nivellAssolit(model, temes.get(r.tema)) >= r.nivell;
 }
 
-/**
- * Whether topic `id` may be chosen now («Quin tema vols millorar?»): open to the student (obert), never once mastered
- * (every level: «tema acabat»), and, right after «Canvia de tema» (the last season closed so, and none under way),
- * not the topic just left.
- */
+/** Whether topic `id` may be chosen now: open, not mastered, and not the one just left with «Canvia de tema». */
 export function temaOfert(model, id, temes) {
   const t = temes && temes.get(id);
   if (!t || !obert(model, t, temes)) return false;
@@ -132,11 +87,7 @@ const temaOpcio = (o) => {
   return c && c !== "@tema" ? c : null;
 };
 
-/**
- * A turn's answers. A turn with `temes` («Quin tema vols millorar?», `{ temes: { to } }`) has one per topic of
- * content/temes.json, in its order: the topic's `titol`, on to `to`, starting the topic's season. So the dialogs name no
- * topic, and a new topic is only data (David's decision). Without `temes` given, such a turn has none.
- */
+/** A turn's answers; a turn with `temes` has one per topic, in content/temes.json's order (David's decision). */
 export function opcions(n, temes) {
   if (!n.temes) return n.options || [];
   return [...((temes && temes.values()) || [])].map((t) => ({
@@ -147,11 +98,7 @@ export function opcions(n, temes) {
   }));
 }
 
-/**
- * The answers offered (their indices in opcions(n)): a topic's answer only while the topic may be chosen (temaOfert);
- * if that leaves none (every topic open mastered, or the one just left), every topic open to the student, and if still
- * none, all. Without `temes`, all.
- */
+/** The answers offered: topics that may be chosen; if none, every open topic; if still none, all. */
 function visibles(n, model, temes) {
   const os = opcions(n, temes);
   const totes = os.map((o, i) => i);
@@ -275,12 +222,7 @@ export function docent(model) {
       : "el teu professor o la teva professora";
 }
 
-/**
- * The topic's words in the dialogs' texts: {tema}, {elTema}, {aElTema}, {deTema}, {unesQuantes},
- * {unesComPrimerDia}, {alguna}, {provaTotes}, {provaIntro}… become the season's topic's `paraules`
- * (content/temes.json), so the same dialogs serve every topic. Without a topic (no season, or no `temes` given), the
- * text is left as it is.
- */
+/** The topic's words ({tema}, {elTema}…) from the season topic's `paraules`, so the same dialogs serve every topic. */
 export const PARAULES_TEMA = [
   "tema",
   "elTema",
@@ -308,10 +250,7 @@ export function paraulesTema(text, escala) {
   return s;
 }
 
-/**
- * The text the student sees: the plain vocabulary when chosen, and the season's recommended length. "{novetats}" (the
- * end of a season) is the levels gained, by name; with none, the node's `senseNovetats` (never a failure).
- */
+/** The text the student sees: plain vocabulary, the recommended length, and {novetats} (else `senseNovetats`). */
 function diu(model, o, escala) {
   const s = ambDades(
     ambMillora(deTemporada(ambNovetats(textBase(model, o, escala), model, o), model), model, o),
@@ -348,11 +287,7 @@ function deTemporada(s, model) {
   return s;
 }
 
-/**
- * A weak set that did better than the one before it of the same activity says so first, in the
- * node's own `millora` ({abans}, {ara}, {total} questions well done), on the turn right after it (convo.millora,
- * set by retorn); otherwise {millora} says nothing.
- */
+/** {millora}: a weak set that did better than the previous one of the same activity says so, once, on the next turn. */
 function ambMillora(s, model, o) {
   if (!s.includes("{millora}")) return s;
   const mi = model.convo && model.convo.millora;
@@ -399,10 +334,7 @@ const node = (D, model) => {
   return D.nodes[id];
 };
 
-/**
- * The node `to` of the dialog, or an error: every move of the conversation goes through here, so a connection to a
- * node that does not exist always fails with the same message.
- */
+/** Node `to`, or the same error for every connection to a node that does not exist. */
 function exigeixNode(D, to) {
   const nd = D.nodes[to];
   if (!nd) throw new Error(`conversa: el torn ${to} no existeix`);
@@ -421,17 +353,7 @@ const REGLES = {
   pregunta: siNo(({ m, escala }) => preguntaToca(m, escala)),
   // a maintenance visit («tema acabat»): another topic may be started
   altreTema: siNo(({ m, ctx }) => altreTema(m, ctx && ctx.temes)),
-  // the level test of a new season, when the sets have already shown the levels: not taken again, the season starts
-  // from what Maryam knows (exit `jaSap`)
-  // a turn that promises what comes next («torna-ho a provar», «avui practicarem», «fem un repàs»): said only when its
-  // answer (`args.opcio`, else the first) really leads to an activity of one of the steps `args.passos` today; else exit
-  // `sino`, because a promise that cannot be kept must not be made
   segueix: ({ D, id, m, ctx, args }) => (seguira(D, m, id, ctx, args) ? null : "sino"),
-  // `pla` (the chapters): the plan chooses its activity now (`fix`: the one a previous visit chose, to open it again as
-  // it was; the node then stays, with `m.convo.pla` set); with nothing to offer, exit `buit`, or `tandes` when what is
-  // missing is only time for one more set today (never a «you master it all»). The level test of chapter 0 is a step
-  // too, pas "prova": the season's topic's own test, temes.json `prova`. The exit `araNo` is never left by: it is where
-  // «Ara no» goes (`araNoDe`).
   pla: ({ m, escala, ctx, args, sortides, fix }) => {
     const p = fix ? copia(fix) : planifica(m, args.pas, escala, ctx && ctx.R);
     if (p) {
@@ -452,15 +374,11 @@ const REGLES = {
 };
 
 /**
- * The turns `ves` does not stop at: the ones that decide by themselves where the conversation goes on. Each has its
- * rules (`regles`, REGLES above). A rule returns the exit to go on by, or null when it has nothing to say (the rule `pla`:
- * when the plan was set and the conversation stops there). Each one works on the copy `m`.
- */
-
-/**
- * `regles`: the rules a turn carries, in order (each `{ regla, args?, sortides }`, REGLES below). A rule either leaves the
- * turn in place (null) or names one of its exits, which `sortides` maps to the node to go on from; the first rule that
- * leaves wins. With every rule in place, the turn is the one to say or choose.
+ * `regles`: a turn's rules, in order ({ regla, args?, sortides }). A rule returns null (the turn stays) or an exit that
+ * `sortides` maps to the next node; the first that leaves wins. `jaSap`: a new season's test is skipped when the sets
+ * already showed the levels. `segueix`: a turn that promises what comes next is said only when the promise can be kept.
+ * `pla`: the plan chooses its activity (`fix`: the one chosen before); nothing to offer → `buit`, or `tandes` when only
+ * the time for one more set is missing. `araNo` is where «Ara no» goes, never an exit taken.
  */
 function mecanismeRegles(D, m, to, escala, ctx, fix) {
   for (const r of D.nodes[to].regles || []) {
@@ -490,14 +408,9 @@ function recorreMecanismes(D, m, to, ctx, fix) {
 }
 
 /**
- * Moves the conversation to node `to`; closing the session when it is an end node.
- * Time (§5.2): an activity that no longer fits in the minutes the student chose today is not started; the
- * conversation goes to defaults.noTime (in the chapters, the spaced review and then the close) and the plan, if none
- * was set, says so. The spaced review itself is never stopped by the time (David's decision).
- * `fix`: the activity a "pla" node already chose, to open it again as it was («Sí, en faig més», «Practiquem-ho»):
- * planning again could choose another one, or none. `acceptada`: the student has just said yes to doing that activity
- * again («@activitat»: «Sí, amb calma», «Practiquem-ho», «Sí, en faig més»): Maryam offered it, so the minutes chosen
- * never take it back (David's decision).
+ * Moves the conversation to node `to`, closing the session at an end node. An activity that no longer fits today's
+ * minutes is not started (defaults.noTime, §5.2), except the spaced review and one the student just said yes to again
+ * (`acceptada`): Maryam offered it (David's decision). `fix`: the activity already chosen, to open it again as it was.
  */
 function ves(D, model, to, ctx, { fix, acceptada = false } = {}) {
   exigeixNode(D, to);
@@ -520,20 +433,14 @@ function ves(D, model, to, ctx, { fix, acceptada = false } = {}) {
   return m;
 }
 
-/**
- * «Com creus que t'ha anat?» once a week (David's decision): asked when no session of the last VALORACIO_DIES days
- * answered it (a session that answered it keeps its `feeling`); the other days the session ends without the question.
- */
+/** «Com creus que t'ha anat?» once a week: only when no session of the last VALORACIO_DIES days answered it (David's decision). */
 const VALORACIO_DIES = 7;
 export function valoracioToca(model, day) {
   if (!day) return true;
   return !(model.sessions || []).some((s) => s.feeling && s.day && entre(s.day, day) < VALORACIO_DIES);
 }
 
-/**
- * Whether turn `id` (rule `segueix`) keeps its word: its first answer (or answer `args.opcio`) leads, today, to an
- * activity of one of the steps `args.passos` (a "pla" node whose plan is set, not cut by the time). Tried on a copy.
- */
+/** Whether turn `id` (rule `segueix`) keeps its word: its answer leads today to an activity of `args.passos` (tried on a copy). */
 function seguira(D, m, id, ctx, args) {
   const o = (D.nodes[id].options || [])[args.opcio || 0];
   if (!o || o.to === "@activitat" || o.dialeg || !D.nodes[o.to]) return false;
@@ -544,10 +451,7 @@ function seguira(D, m, id, ctx, args) {
   return !!(n && n.type === "pla" && r.convo.pla && args.passos.includes(pasDe(n)));
 }
 
-/**
- * Whether the activity of node `to` no longer fits in today's minutes (§5.2). Finishing a set that brought too few
- * questions («Sí, en faig més») is not a new activity, and the spaced review is never stopped by the time.
- */
+/** Whether node `to`'s activity no longer fits today's minutes (§5.2); not «Sí, en faig més» nor the spaced review. */
 function noHiCap(D, m, to) {
   const t = D.nodes[to];
   const act = t.type === "activity" ? t.activity : t.type === "pla" ? m.convo.pla : null;
@@ -605,14 +509,9 @@ function acabaSessio(D, m, ctx) {
 }
 
 /**
- * A conversation begun on an earlier day and left halfway: it no longer goes on as if it were today
- * (the minutes of two days added up, the chapter credited to the wrong day, the school year and the 14-day stop
- * skipped). With an activity open (`pending`) nothing changes: its result may still come. Otherwise the old session
- * is closed on its own day, as if its conversation had reached its end (its chapter, minutes and day count), and the
- * next view starts the new day as usual; if nothing was done in it, it is only dropped (an empty page left open at
- * night is not a day of work). A session that crosses midnight while the student works (begun at 23:50, finished
- * at 00:10) goes on, and ends with its own end screen: only one whose clock stopped HORES_CONTINUA hours ago or more
- * is closed. `Ds`: the dialogs by id. → the model, the same one if there is nothing to close.
+ * A conversation left halfway on an earlier day is closed on its own day (dropped if nothing was done), unless an
+ * activity is still open. A session that crosses midnight while the student works goes on: only one whose clock
+ * stopped HORES_CONTINUA hours ago is closed. → the model, the same one if there is nothing to close.
  */
 export const HORES_CONTINUA = 4;
 export function tancaDiaAnterior(Ds, model, ctx) {
@@ -633,10 +532,8 @@ export function tancaDiaAnterior(Ds, model, ctx) {
 }
 
 /**
- * Where today's conversation starts: D.start; but with a season under way, D.startChapter (the profile and the
- * season are not asked again), and with a season whose chapter 0 was left halfway, D.startSeason (chapter 0 again).
- * A season of an earlier school year is closed («curs-nou») and the talk starts at D.startNewYear; a season under way
- * with 14 days or more without a chapter starts at D.startStopped (Maryam asks whether to go on).
+ * Where today's conversation starts: D.start; with a season under way D.startChapter; chapter 0 left halfway
+ * D.startSeason; a season of an earlier school year D.startNewYear; 14 days or more without a chapter D.startStopped.
  */
 export function inicia(D, model, ctx) {
   let m = copia(model);
@@ -731,10 +628,8 @@ export function torn(D, R, model, temes) {
 }
 
 /**
- * What the close's answers do besides their effects. «Necessito uns altres reptes»: with a set
- * ≥ 80 % today on the level of the day, the next session starts at the next level (temporada.repte). `siBe`: an
- * answer that today's questions contradict goes to `siBe.to` first, with the data («Ho he trobat massa difícil» with
- * ≥ 80 % well done: «Avui n'has fet bé 4 de 5…»). → { m, to }
+ * What the close's answers do besides their effects: «Necessito uns altres reptes» moves the next session up a level
+ * after a set ≥ 80 % today; `siBe` sends an answer today's questions contradict to `siBe.to` first, with the data.
  */
 function alTancar(o, model, ctx) {
   let m = model;
@@ -751,10 +646,7 @@ function alTancar(o, model, ctx) {
   return { m, to };
 }
 
-/**
- * The student picked option i. An option whose target is "@activitat" goes back to the activity whose return
- * matched no result (defaults.noMatch → «Practiquem-ho»); each activity is repeated so at most once a session.
- */
+/** The student picked option i. "@activitat" goes back to the activity whose return matched no result, once a session. */
 export function tria(D, model, i, ctx) {
   const n = node(D, model);
   const temes = ctx && ctx.temes;
@@ -802,11 +694,9 @@ export function tria(D, model, i, ctx) {
 }
 
 /**
- * «Canvia de tema» (the menu, after its confirmation): the season under way goes to the history as it is
- * («canvi-tema»: its result kept for the teacher), or a finished topic's maintenance visits stop, and the talk goes
- * at once to the topic choice of the first day (D.startTema of ctx.dialegs["primer-dia"]): in the session under way,
- * whose minutes count from now, or, once today's session is over, in a new one the same day. An activity left open
- * is forgotten (its result, if it comes, is not awaited any more).
+ * «Canvia de tema»: the season under way goes to the history («canvi-tema»), or a finished topic's visits stop, and the
+ * talk goes at once to the first day's topic choice, in this session or a new one the same day. An open activity is
+ * forgotten.
  */
 export function canviaTema(model, ctx) {
   const D = ctx && ctx.dialegs && ctx.dialegs["primer-dia"];
@@ -864,10 +754,7 @@ export function resum(preguntes) {
   return { score: preguntes.length ? preguntes.filter((p) => p.bona).length / preguntes.length : 0, codes };
 }
 
-/**
- * Whether a result condition (`when`) holds for a return. { code } holds when that code is among the most frequent:
- * with a tie (or a tag that stands for two codes), the first result of the dialog that names one of them wins.
- */
+/** Whether a result condition (`when`) holds; with a tie of codes, the dialog's first result that names one wins. */
 export function coincideix(when, res) {
   const w = when || {};
   if ("answer" in w) return res.answer === w.answer;
@@ -905,20 +792,14 @@ function comAraNo(D, m, ctx) {
 
 const DEMA_ACABAT = "un repàs del que ja domines";
 
-/**
- * A resource that only brings the student back (`tornada`: «Mira com es resol» with «Torna a la Maryam» at its last
- * step) sends no questions: coming back is «Ja ho he vist», with the minutes it really took.
- */
+/** A resource that only brings the student back (`tornada`) sends no questions: coming back is «Ja ho he vist». */
 function senseLlistaDeTornada(recurs, res) {
   if (!(recurs.tornada && Array.isArray(res.preguntes) && !res.preguntes.length)) return res;
   const { preguntes, ...resta } = res;
   return { ...resta, answer: "fet" };
 }
 
-/**
- * The minutes a return adds to today's chosen time (§5.2): what the activity really took when the sibling says so, else
- * what it should take. Its active minutes when the sibling sends them (visible, without the long pauses: what the time bar shows, so Maryam never says the time is up while the bar says 2 of 15), else its whole duration.
- */
+/** The minutes a return adds to today's time (§5.2): its active minutes when the sibling sends them, else its duration. */
 function minutsDeLaTornada(a, recurs, res) {
   const actiu = Number.isInteger(res.visible)
     ? tempsActiu({ visible: res.visible, pauses: res.pauses }, recurs.pausa ?? 3)
@@ -942,10 +823,7 @@ function anotaTornada(m, a, recurs, res, ctx) {
   m.avui.usats = (m.avui.usats || 0) + minutsDeLaTornada(a, recurs, res);
 }
 
-/**
- * A set that did better than the one before it of the same activity: the turn that comes right after
- * it says so (its {millora}), that turn only, once. `seg`: the model after the result's turn, changed in place.
- */
+/** A set that did better than the previous one: the next turn, only that one, says so ({millora}). `seg` changes in place. */
 function marcaMillora(D, seg, res, ctx) {
   if (seg.convo) delete seg.convo.millora;
   const tanda = Array.isArray(res.preguntes) && res.preguntes.length && res.font !== "alumne";
@@ -1061,10 +939,8 @@ const ENTER = 1 - 1e-9;
 const DOS_TERCOS = 2 / 3 - 1e-9;
 
 /**
- * What a set says about its skills, from its score (the same for each of them). A set of the level's questions is
- * evidence on the level's skills, ok from 80 % well done (the rule of mastery), gap below. The review worksheet (pas
- * "consolida") mixes the skills of several levels, most of them already mastered: below 80 % it says "learn", never
- * "gap", so one weak sheet does not take away levels the student mastered (with "gap", one 3/5 would take the known level from 5 to 1, and each level would need two new days, David's decision).
+ * What a set says about its skills: ok from 80 % well done, gap below. The review worksheet ("consolida") mixes mastered
+ * levels: below 80 % it says "learn", never "gap", so one weak sheet takes no levels away (David's decision).
  */
 function valorDelSet(pas, a, score) {
   // multiple-choice questions (`opcions`): they confirm a level, never make it mastered nor take it away: all
@@ -1077,10 +953,7 @@ function valorDelSet(pas, a, score) {
 /** The spaced review (pas "repas"): 3 of 3 "ok" (the next interval), 2 of 3 "hold" (still mastered, the same interval again), ≤ 1 "gap" (the level of the day again). */
 const valorDeRepas = (score) => (score >= ENTER ? "ok" : score >= DOS_TERCOS ? "hold" : "gap");
 
-/**
- * The check of a level the test only assumed, done badly: the start goes down below it, as «baixa». Only
- * for a review or a step back, never for multiple-choice questions, and only at the level the start already holds.
- */
+/** A badly done check of a level the test only assumed lowers the start, as «baixa»; never for multiple-choice questions. */
 function baixaPerRepas(pas, a, score, m) {
   const t = m && m.temporada;
   return (
@@ -1093,11 +966,7 @@ function baixaPerRepas(pas, a, score, m) {
   );
 }
 
-/**
- * The chapters' plan (a "pla" node) whose set came back with a score: its evidence on the activity's skills, and the
- * start going down when a review of a level the test only assumed went badly. As with every result, a hypothesis if the
- * student said it (the caller).
- */
+/** A "pla" set that came back: evidence on its skills, and the start lowered when an assumed level's review went badly. */
 function efectesDelSet(e, n, a, r, m) {
   const pas = pasDe(n);
   const valor = valorDelSet(pas, a, r.score);
@@ -1109,11 +978,7 @@ function efectesDelSet(e, n, a, r, m) {
   return e;
 }
 
-/**
- * The level a level test reached goes where the dialog said: { zero: "prova" } (chapter 0, §4.1) takes the level the
- * test reached, { final: "prova" } (the end of the season, step 5) the level of the final test, none if the student
- * only said it. Each one replaces the whole `temporada` of the effects.
- */
+/** A level test's level goes where the dialog says: { zero: "prova" } (chapter 0) or { final: "prova" } (the season's end). */
 function nivellDelTest(e, r, res) {
   const nivell = Number.isInteger(r.nivell) ? r.nivell : 0;
   if (e && e.temporada && e.temporada.zero === "prova") e = { ...e, temporada: { zero: nivell } };
@@ -1131,10 +996,7 @@ export function efectesDe(hit, n, a, r, res, m) {
   return nivellDelTest(e, r, res);
 }
 
-/**
- * No condition holds: Maryam does not pretend to know what happened. She offers to practise the same activity once
- * more (defaults.noMatch.to, «Ho tinc apuntat…»); a second unmatched return on it closes as «Ara no» does.
- */
+/** No condition holds: Maryam offers the same activity once more; a second unmatched return closes as «Ara no». */
 function senseCoincidencia(D, m, id, ctx) {
   const nm = D.defaults.noMatch;
   if (!m.dema) m.dema = nm.tomorrow;

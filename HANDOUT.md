@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 137 (2026-12-21). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 138 (2026-12-21). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 138 (2026-12-21):** review «Auditoria v101–v136», ZIP 2b: comments only, shorter and without history (David: minimal comments); AST identical, golden unchanged. Next: `PLAN.md` §7 step 3 (U1, U2).
 - **Version 137 (2026-12-21):** review «Auditoria v101–v136», ZIP 2: «of the season» by the season number everywhere (`deLaTemporada`, the strip first), `#prova` with `intents`, strip hidden in the DOS look, the DOS font credit, the mock's own CSP, dead code. Next: `PLAN.md` §7 step 2b (comments).
 - **Version 136 (2026-12-21):** L4: comments without their chronicle. D2 and D1 followed (no bump). Next: `PLAN.md` §7 (review «Auditoria v101–v136»).
 - **Version 135 (2026-12-21):** S11: the effort strip (CHANGELOG v135). Browser check pending.

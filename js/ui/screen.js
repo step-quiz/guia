@@ -1,26 +1,14 @@
 /**
  * js/ui/screen.js — one screen, one thing (ARCHITECTURE.md axiom 1): Maryam's message and what the student can do.
- * Pure: a view (a plain object built by js/app.js) in, an HTML string out; tests/ui.js renders every kind.
- * Clickable elements carry data-acc (the action) and data-i (which option); js/app.js listens to them.
- *
- * Views: carregant · error {detall} · torn {text, opcions[{text, apart, exemple}], enrere, nuvol?}: with nuvol (the
- *        session's day) the options are topics, drawn as post-its (js/ui/postit.js)
- *        activitat {text, label, href, returns, enrere} · espera {label, href, returns, opcions[{text}], prova[{text}]|null, enrere}
- *        final {text, episodi?{tema, n, de, simple, estetica}} · codi {} · exits {exits, estetica, nomError} · entraCodi {error, valor} · segur
- *        codiAntic {codi, local, diferent}: the last day of the code typed and of this computer's work, when the code
- *        lacks work done here (diferent: it also has work this computer lacks: another computer's)
- *        benvinguda {dema, capitol}: capitol = the next session is a chapter (then «we will do the first-day talk again»
- *        is not true and is left out)
- *        altra {retorn}: Maryam goes on in another tab (retorn: that tab is the activity's, after «Torna a la Maryam»)
- *        canviTema {deTema}: «Canviar de tema», confirmed or not (deTema: the topic's words, «d'equacions»)
- * Texts of the dialog go through html (marks, escaping); templates through tx (escaped, {vars} filled).
+ * Pure: a view in (js/vistes.js), an HTML string out (tests/ui.js renders every kind). Clickables carry data-acc and
+ * data-i. Dialog texts go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=137";
+import { esc, html, omple } from "../voice/narrator.js?v=138";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=137";
-import { ESTETIQUES } from "./estetiques.js?v=137";
-import { TIPUS } from "../engine/exits.js?v=137";
-import { postits } from "./postit.js?v=137";
+import { T } from "../voice/templates.ca.js?v=138";
+import { ESTETIQUES } from "./estetiques.js?v=138";
+import { TIPUS } from "../engine/exits.js?v=138";
+import { postits } from "./postit.js?v=138";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -106,11 +94,8 @@ const obre = (acc, href, text, returns) =>
       `${text} <span aria-hidden="true">↗</span><span class="sr"> ${tx("pestanyaNova")}</span></a>`
     : `<a class="${acc === "obre" || acc === "reobre" ? "opcio primari" : "enllac"}" data-acc="${acc}" href="${esc(href)}">${text}</a>`;
 
-// The code is long and never shown (David's decision): only «Copia el codi». It is made
-// after the view is drawn (it takes a few ms); js/app.js fills #codi and enables the button. #codi becomes visible
-// only if the browser refuses to copy, so that the student can select it and copy it by hand.
-// `nu` (the end of a session): no card, no title, no note, only the button. Every end screen has it, beside the
-// completion card (David's decision): a student who never opens the menu would never save the code.
+// The code is never shown (David's decision): only «Copia el codi»; js/app.js fills #codi after drawing, and shows it only
+// if the browser refuses to copy. Every end screen has the button (`nu`: the button alone), David's decision.
 const codi = (nu = false) =>
   (nu
     ? `<section class="codi nu" aria-label="${tx("codiTitol")}">`

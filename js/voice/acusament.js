@@ -1,21 +1,11 @@
 /**
- * js/voice/acusament.js — what Maryam says first when the student comes back from an activity (CHANGELOG v83, David's decision). Pure: the result in, one short line out ("" = none).
- *
- * The line goes on the first line of Maryam's next message, in bold (manner 2), so with the bubbles it is
- * a bubble of its own. Two variants alternate by day, so that it does not always sound the same.
- *   a set with questions: «Has tornat amb {k} de {n} bé. Molt bé!» (80 % or more) · «{k} de {n} bé. Anem bé.» (50 %
- *     or more) · «Segueix treballant, molts ànims.» (less); k = the questions done well, n = all of them
- *   a worked example back («Mira com es resol», `tornada`): «Molt bé, has vist un exemple de com es resol.»
- *   a sheet that does not return (calculator, book: «Ho he fet»): «Fitxa feta, gràcies!»
- *   the student says how it went (the waiting view's answers, `font: "alumne"`): «D'acord, m'ho apunto.»
- *   «No l'he pogut fer»: «Entesos.»
- * When Maryam's next turn already judges the result (`valora: true` in the dialog; tests/dialogs.js checks that
- * every turn reached by a result says true or false), the line gives the figure only («{k} de {n} bé.»), or nothing
- * when there is no figure. The level test gets none: its next turn («Gràcies! Ja sé per on començar.») says it.
+ * js/voice/acusament.js — what Maryam says first when the student comes back from an activity (David's decision). Pure:
+ * the result in, one short line out ("" = none), in bold on the first line of her next message; two variants alternate
+ * by day. The thresholds: 80 % or more, 50 % or more, less.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "./templates.ca.js?v=137";
-import { posaVars } from "./narrator.js?v=137";
+import { T } from "./templates.ca.js?v=138";
+import { posaVars } from "./narrator.js?v=138";
 
 /** 1 or 2, alternating by day ("YYYY-MM-DD"). */
 export const variant = (day) =>

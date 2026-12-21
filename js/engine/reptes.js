@@ -1,17 +1,13 @@
 /**
- * js/engine/reptes.js — what the student is asked or may ask for (ARCHITECTURE.md §4.1, David's decision). The warm-up's
- * questions (`escalfament`, `DIES_ESCALFA`), «Necessito uns altres reptes» (`repte`, `demanaRepte`), the day's choice
- * between a review and a new step (`triaToca`, `triat`), which goes first, the ladder or the skill that goes with it
- * (`prioritatToca`, `prioritzat`, `acompanyant`) and the question that starts a level (`preguntaToca`, `preguntat`,
- * `enPausa`). Imports model.js, mastery.js, dies.js, base.js and repas.js; temporada.js re-exports every public name, so
- * the rest of the code keeps taking them from there.
- * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
+ * js/engine/reptes.js — what the student is asked or may ask for (ARCHITECTURE.md §4.1, David's decision): the warm-up,
+ * «Necessito uns altres reptes», the day's choice, the ladder's priority and the question that starts a level.
+ * temporada.js re-exports its names. Pure.
  */
-import { copia } from "./model.js?v=137";
-import { estat as estatDe } from "./mastery.js?v=137";
-import { entre as dies } from "./dies.js?v=137";
-import { nivellActual, nivellPartida, totsFets } from "./base.js?v=137";
-import { opcionsAvui, repasDe, repasPendent } from "./repas.js?v=137";
+import { copia } from "./model.js?v=138";
+import { estat as estatDe } from "./mastery.js?v=138";
+import { entre as dies } from "./dies.js?v=138";
+import { nivellActual, nivellPartida, totsFets } from "./base.js?v=138";
+import { opcionsAvui, repasDe, repasPendent } from "./repas.js?v=138";
 
 /** At most one warm-up every DIES_ESCALFA days (the rules of the multiple-choice questions: repas.js, OPCIONS_SESSIO). */
 export const DIES_ESCALFA = 7;
@@ -40,11 +36,8 @@ export function escalfament(model, escala, R, day) {
 }
 
 /**
- * «Necessito uns altres reptes» (David's decision): when the student asks for it and every
- * skill of the level of the day had a set ≥ 80 % today (an "ok" today, the last evidence), the level counts as mastered
- * from this one day (`skill.repte` = the day; mastery.estat): the next session starts at the next level. Its first
- * spaced review, at +2 days, is the second day: 3 or 2 of 3 confirm it, ≤ 1 opens it again. One level each time.
- * model.avui.repte says it happened (the end text says so).
+ * «Necessito uns altres reptes» (David's decision): with every skill of the day's level ≥ 80 % today, the level counts as
+ * mastered from this day (`skill.repte`); its first spaced review, at +2 days, confirms it or not. One level at a time.
  */
 export function repte(model, escala, day) {
   const t = model.temporada;
@@ -77,11 +70,7 @@ export function demanaRepte(model, escala, day) {
   return m;
 }
 
-/**
- * The day's choice (David's decision): «Avui tries tu: comencem amb un repàs o amb un pas
- * nou?». Only when it is a real choice: the level of the day is new (nothing done on it yet) and some mastered level
- * can be reviewed; at most once every TRIA_CADA chapters, or TRIA_IGUAL after «M'és igual»; once a day.
- */
+/** The day's choice «repàs o pas nou?» (David's decision): only when real, at most every TRIA_CADA chapters, once a day. */
 export const TRIA_CADA = 3;
 export const TRIA_IGUAL = 6;
 export function triaToca(model, escala, R) {
@@ -119,11 +108,7 @@ export function acompanyant(model, escala, tanda, pla) {
   return pla(a.practica, null, a.skills);
 }
 
-/**
- * Which goes first, the ladder or `acompanya`: asked at the start of the second chapter and then every
- * PRIORITAT_CADA chapters, while `acompanya` is not mastered; never on the day of the other choice. The answer:
- * temporada.prioritat = { r: "tema" | "acompanya", day }.
- */
+/** Which goes first, the ladder or `acompanya`: asked from the second chapter, every PRIORITAT_CADA chapters. */
 export const PRIORITAT_CADA = 4;
 export function prioritatToca(model, escala) {
   const t = model.temporada;
@@ -140,11 +125,7 @@ export function prioritzat(model, r, day) {
   return m;
 }
 
-/**
- * A level with a `pregunta` («Ja resols equacions amb denominadors. Vols que fem problemes amb equacions?») is
- * started only with the student's yes. Asked when it becomes the level of the day; after «Encara no» the level below
- * is practised for PREGUNTA_PAUSA chapters and it is asked again. temporada.preguntats[n] = { r: "si" | "no", day }.
- */
+/** A level with a `pregunta` starts only with the student's yes; after «Encara no», asked again after PREGUNTA_PAUSA chapters. */
 export const PREGUNTA_PAUSA = 3;
 export function enPausa(t, escala, n) {
   // until the yes, the level below: also within a chapter, before the question (it is asked at a chapter's start)

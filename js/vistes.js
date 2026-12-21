@@ -1,37 +1,17 @@
 /**
- * js/vistes.js — what the screen shows for a model (ARCHITECTURE.md §12): a view, the plain object that js/ui/screen.js
- * draws. Pure, like the engine: no screen, storage, clock or chance; everything comes in `e`, so the views are tested
- * with node (tests/vistes.mjs). js/app.js keeps the side effects: saving, the tokens, drawing.
- *
- *   prepara(model, e)     → { model, tancat, nova }   before a view: a conversation no dialog of this version knows is
- *                                                     forgotten; one left halfway on an earlier day is closed on its
- *                                                     own day (tancat: the steps of «← Enrere» go); a first visit
- *                                                     starts its session (nova). tancat or nova: the model is saved.
- *   vista(model, e)       → view                      the view of a prepared model. An activity's card carries
- *                                                     `oferta` { token, resource, node }: the link drawn, which the
- *                                                     app notes (model.ofertes, js/io/retorn.js accepta)
- *   vistaExits(model, e)  → view                      «La meva evolució» (js/engine/exits.js)
- *   ANAT                                              «Com t'ha anat?»: what the student may say an activity gave
- *   simula(when)                                      the result a mock button (#prova) stands for
- *   caixaProva(model, e)  → [{ text, res }]           the test box (#prova) of the activity on screen: each button
- *                                                     and the result it stands for
- *
- * e = { DS, R, temes, ctx, avui, ara, host, prova, enrere, celebrat, testimoni }
- *   DS the dialogs by id; R the resources (Map); temes the topics (Map); ctx the engine's context (with dialegs);
- *   avui the day «YYYY-MM-DD»; ara the moment (ms); host where the page is served (location.hostname: the GitHub copy
- *   opens the siblings' GitHub copies); prova the mock box is on; enrere «← Enrere» has a step to undo; celebrat the
- *   session whose chapter animation this tab has already played; testimoni() the token of the activity on screen.
- * For vistaExits: e = { cal, R, errs, pausaConversa, avui, estetica }.
+ * js/vistes.js — what the screen shows for a model (ARCHITECTURE.md §12): a view, the plain object js/ui/screen.js draws.
+ * Pure, like the engine (tests/vistes.mjs); js/app.js keeps the side effects. `e` = { DS, R, temes, ctx, avui, ara, host,
+ * prova, enrere, celebrat, testimoni }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "./engine/conversation.js?v=137";
-import { exits } from "./engine/exits.js?v=137";
-import { cursEscolarDe } from "./engine/dies.js?v=137";
-import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=137";
-import { adreca } from "./io/launch.js?v=137";
-import { diaDe } from "./io/rellotge.js?v=137";
-import { T } from "./voice/templates.ca.js?v=137";
-import { posaVars } from "./voice/narrator.js?v=137";
+import * as C from "./engine/conversation.js?v=138";
+import { exits } from "./engine/exits.js?v=138";
+import { cursEscolarDe } from "./engine/dies.js?v=138";
+import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=138";
+import { adreca } from "./io/launch.js?v=138";
+import { diaDe } from "./io/rellotge.js?v=138";
+import { T } from "./voice/templates.ca.js?v=138";
+import { posaVars } from "./voice/narrator.js?v=138";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -60,11 +40,7 @@ export const simula = (w) =>
           ? { score: w.score.min }
           : { codes: { [w.code]: 2 } };
 
-/**
- * A level test that reached level k, read with the topic's `provaEscala` (temes.json): every level tested up to k
- * with its questions well done at the first attempt, then two not well done of the next level tested, if any (the second
- * chance: the first has a spare). `intents` as a real test returns them, so that S10 (`repetit`) acts as for a student.
- */
+/** A level test that reached level k (`provaEscala`): its levels well done at the first attempt, then two failed of the next. */
 const provaFinsEscala = (k, { passos, perPas }) => [
   ...passos
     .filter((l) => l <= k)
@@ -82,12 +58,7 @@ const provaFinsEscala = (k, { passos, perPas }) => [
     .flatMap((l) => [0, 1].map(() => ({ bona: false, codis: [], intents: 2, nivell: l }))),
 ];
 
-/**
- * The test box (#prova, for the teacher who walks the branches) of the activity on screen: what each button says and
- * the result it stands for. A level test (pas "prova", chapter 0, and "final", the season's last) has one button per
- * level its topic's test can reach (0: none), whatever the topic, and then its results that are not a level (the
- * student's own report); any other activity, one per result of its turn (simula).
- */
+/** The violet test box (#prova) for the activity on screen: one button per level for a level test, else one per result. */
 export function caixaProva(model, e) {
   const n = e.DS[model.convo.dialog].nodes[model.convo.node];
   const escala = model.temporada && e.temes.get(model.temporada.tema);
@@ -107,12 +78,7 @@ export function caixaProva(model, e) {
  */
 export const ESPERA_ANAT = 3 * 60 * 1000;
 
-/**
- * «Copia el codi i envia'l…» on the end screen (David's decision): 7 days after the code was last copied
- * (or after the first session, if it never was); not copied after that reminder: 5 days later; then every 3 days
- * until it is copied. `copiat` and `recordat` ({ des, darrer, k }) live in this browser (js/app.js, localStorage):
- * `des` is the copy (or first session) the reminders count from, `k` how many came since.
- */
+/** «Copia el codi…» reminder (David's decision): 7 days after the last copy, then 5, then every 3 until copied. */
 const DIA_MS = 864e5;
 export function recordaCodi(ara, copiat, primer, recordat) {
   const des = Number.isFinite(copiat) ? copiat : primer;
@@ -162,10 +128,7 @@ const benvinguda = (model, e) => ({
 // com es resol»): the waiting view's wording and note, and the link's opener
 const tornaAMaryam = (r) => r.returns || r.tornada === true;
 
-/**
- * «Portes fetes 2 de 6 sessions» («episodis» with «Sèries», David's decision) and, if the season grew, its extension: under the
- * end screen's text, only in a season, at the closing turn; else "".
- */
+/** «Portes fetes 2 de 6 sessions» and a season's extension, under the closing turn; else "". */
 function compteDe(model, it) {
   const t = model.temporada;
   const cap = model.avui.capitol;
@@ -180,21 +143,14 @@ function compteDe(model, it) {
   );
 }
 
-/**
- * «Necessito uns altres reptes» left the weekly close for the end screen (David's decision): offered while a season is
- * under way, then what came of it.
- */
+/** «Necessito uns altres reptes» on the end screen while a season is under way (David's decision). */
 function repteDe(model, it) {
   const t = model.temporada;
   if (!(t && t.capitols && it.node === "fi")) return null;
   return model.avui.repte ? "fet" : model.avui.repteDemanat ? "no" : "pot";
 }
 
-/**
- * The end screen (with the code) on the day the session ENDED: one begun yesterday and finished today, or across
- * midnight, is still today's; any other day it is the greeting. A new chapter still has its little animation, once,
- * right after it ends (not after a reload later on).
- */
+/** The end screen on the day the session ended (one across midnight is still today's); a new chapter's animation once. */
 function vistaFinal(model, e, it) {
   if (!(model.avui && (model.avui.fi ? diaDe(model.avui.fi) : model.avui.day) === e.avui)) return benvinguda(model, e);
   const cap = model.avui.capitol;

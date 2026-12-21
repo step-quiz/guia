@@ -1,32 +1,15 @@
 /**
- * js/io/store.js — keeps the learner model in the browser (ARCHITECTURE.md §4): one JSON object under the key
- * "guia:v1" of localStorage. The only module that touches the storage. Never throws: storage can be missing
- * (private mode), full, or hold something broken, and the tutor must still work for today.
- *
- *   const st = creaStore(localStorage)   // the storage is passed in, so tests can use a fake one
- *   st.carrega  → model | null          (null: nothing saved, unreadable, or from an unknown schema)
- *   st.problema   → null | "trencat" | "nou"   after carrega: why it gave null although something was saved
- *   st.desa(model) → true | false         (false: the browser would not keep it; today still works); the sessions
- *                                         of closed seasons are kept in short (js/io/codiric.js escurca)
- *   st.esborra                          («Començar de nou»)
- *
- * What was saved and cannot be read is never lost by the next save: «trencat» (broken JSON, or a
- * model whose frame is wrong: `usable`) is copied to "guia:v1:bak" before anything is written (once: an older copy
- * is kept); «nou» (a schema newer than this page, e.g. after a
- * deploy is rolled back) is not written over at all: `desa` refuses until the page knows that schema.
+ * js/io/store.js — "guia:v1" of localStorage, the only module that touches the storage. Never throws: storage can be
+ * missing, full or broken, and the tutor must still work for today. What cannot be read is never lost by the next save:
+ * «trencat» is copied to "guia:v1:bak" first; «nou» (a newer schema) is not written over at all.
  */
-import { SCHEMA, nouModel } from "../engine/model.js?v=137";
-import { escurca } from "./codiric.js?v=137";
+import { SCHEMA, nouModel } from "../engine/model.js?v=138";
+import { escurca } from "./codiric.js?v=138";
 
 export const CLAU = "guia:v1";
 export const COPIA = CLAU + ":bak";
 
-/**
- * Whether a saved model, over a blank one, has the frame every part of the page relies on (a model with
- * `skills: null` would make every load fall into the error view). Lenient on purpose, unlike the rich code's `modelValid`:
- * work saved by older versions of this page must never be taken for broken, so only the containers are checked,
- * not each question or activity inside them.
- */
+/** Whether a saved model has the containers the page relies on; lenient on purpose, so older work is never taken for broken. */
 const obj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
 function usable(m) {
   return (
@@ -58,11 +41,7 @@ const MIGRACIONS = {
   }),
 };
 
-/**
- * Resources renamed after a student may have one pending: the
- * problems of worksheet 5 are now one list for the equations and one for the systems. A plan saved with the old id
- * opens the list of its season's topic.
- */
+/** Resources renamed after a student may have one pending: an old id opens its season topic's new list. */
 function renomena(m) {
   const sistemes = m.temporada && m.temporada.tema === "sistemes";
   const nou = (id) =>

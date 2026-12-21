@@ -1,21 +1,14 @@
 /**
- * js/engine/base.js — the levels of a topic, the start of a season and the queries on what has been done in it
- * (ARCHITECTURE.md §4.1). The leaf of the season engine: it imports nothing but model.js, and every other module of the
- * season (tanca, desviacions, repas, reptes, passos) builds on it. temporada.js re-exports its public names, so the rest
- * of the code keeps taking every season helper from there; the names exported here that temporada.js does not
- * re-export (`feta`, `fet`, `fetAbans`, `encaraNo`, `darrera`, `totsFets`, `tandesAvui`) are for the engine's own modules.
- * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
+ * js/engine/base.js — a topic's levels, the start of a season and what has been done in it (ARCHITECTURE.md §4.1).
+ * The leaf of the season modules (imports only model.js); temporada.js re-exports its public names. Pure.
  */
-import { copia } from "./model.js?v=137";
+import { copia } from "./model.js?v=138";
 
 export const DURADES = [6, 9, 12];
 
 /**
- * The highest level n such that every skill of levels 1..n is mastered (0: none). With `desDe`, the levels up to it
- * count as known (the season's starting level: the level test placed the student there, and those levels are never
- * practised), so the result is `desDe` plus the levels above it mastered one after another. Without it, a student who
- * started at level ≥ 1 never got past the level just above the start (levels 1..start are never mastered). The level of
- * a chapter is «the first level above the starting level and every mastered level».
+ * The highest level n whose skills of levels 1..n are all mastered (0: none). With `desDe` (the season's start), the levels
+ * up to it count as known, since they are never practised.
  */
 export function nivellConegut(model, escala, desDe = 0) {
   let n = desDe;
@@ -60,20 +53,14 @@ export function fixaInicial(model, nivell, escala, day) {
 export const PER_NIVELL_PROVA = 3; // David's decision: 3 a level, 15 in all
 
 /**
- * The second chance (every topic, David's decision): a question not well done does not stop
- * the test; the next one is a spare of the same level (operacions js/prova-reserva.js), and the test stops at the
- * second one not well done. So a level passes with its questions WELL DONE (the spare among them), and the test's
- * size is its levels' questions + RESERVA_PROVA (temes.json's tests open with `totaloperations` = that).
+ * The second chance (David's decision): a question not well done is followed by a spare of the same level, and the test
+ * stops at the second one not well done; a test has its levels' questions + RESERVA_PROVA.
  */
 export const RESERVA_PROVA = 1;
 
 /**
- * The level the test reached. By default (the equations' test) it tests every level from 1, PER_NIVELL_PROVA
- * questions each. A topic may say otherwise with `provaEscala: { passos, perPas }` (temes.json): only those levels
- * are tested, `perPas` questions each, and a level left untested counts as passed once the next tested one passes
- * (percentatges: steps 2, 3, 5, 6, one problem each, so passing 3 places at 3 and passing 5 also gives 4, David's decision).
- * A level passes with perPas questions well done; questions after the (RESERVA_PROVA + 1)th not well done are not
- * read (the sibling stops there).
+ * The level the test reached: every level from 1, PER_NIVELL_PROVA questions each, or a topic's `provaEscala` ({ passos,
+ * perPas }): only those levels, and an untested level passes with the next tested one (David's decision).
  */
 export function nivellDeProva(preguntes, provaEscala) {
   const per = new Map();
@@ -119,10 +106,8 @@ export function durada(model, n) {
 export const feta = (d) => d && d.answer !== "no";
 
 /**
- * The start Maryam works from: the level test's figure
- * (`nivellInicial`, which the teacher sees and the gain is measured from), unless a set of «baixa» showed it too high:
- * then the corrected one (`corregit`). Two fields, not one: were «baixa» to overwrite nivellInicial, the test's figure
- * would be lost and the gain would grow.
+ * The start Maryam works from: the test's `nivellInicial` (the teacher's figure, the gain's base), or `corregit` when
+ * «baixa» showed it too high. Two fields, so the test's figure is never lost.
  */
 export function nivellPartida(t) {
   if (!t) return 0;
@@ -133,12 +118,7 @@ export function nivellActual(model, escala) {
   return Math.max(nivellConegut(model, escala), nivellConegut(model, escala, nivellPartida(model.temporada))) + 1;
 }
 
-/**
- * The highest level of topic `escala` that Maryam knows the student reached, whichever season it was in: its levels
- * mastered by sets (from level 1), the start of a season of it (its level test, or the start «baixa» corrected) and
- * the levels mastered above it, and the level a closed season of it reached at its end. 0 if none. A topic's
- * `requereix` (content/temes.json: Sistemes once the equations with parentheses, Equacions level 4) asks it.
- */
+/** The highest level of topic `escala` the student is known to have reached, in any season (a topic's `requereix` asks it). */
 export function nivellAssolit(model, escala) {
   if (!escala) return 0;
   const nivells = [nivellConegut(model, escala)];
@@ -187,10 +167,7 @@ export function fetAbans(model, resource) {
     .some((s) => (s.done || []).some((d) => d.resource === resource && feta(d)));
 }
 
-/**
- * The sets of questions done today (resources that return): 15 minutes → 1, 30 → 2, 45 → 3. A visit that brought
- * too few questions (`parcial`: «Amb tan pocs exercicis…») is not a set: its questions join the next visit.
- */
+/** Today's sets (resources that return); a visit with too few questions (`parcial`) joins the next one. */
 export function tandesAvui(model, R) {
   // neither a spaced review (`repas`: it comes on top, at the end) nor a set answered at random (`atzar`) is one
   // since `desDe`: the sets after the first day's handover to the chapters
@@ -212,10 +189,7 @@ export const totsFets = (model) =>
     .concat(model.avui ? [model.avui] : [])
     .flatMap((s) => (s.done || []).map((d) => ({ ...d, day: s.day, temporada: s.temporada })));
 
-/**
- * The questions of today's sets: every question that came back today, but not those of a set
- * answered at random, nor the level test's (they measure, they are not practice). → { bones, total }
- */
+/** Today's questions of sets: not those answered at random nor the level test's. → { bones, total } */
 export function fetAvui(model, escala) {
   const prova = escala && escala.prova;
   const ps = ((model.avui && model.avui.done) || [])
@@ -233,10 +207,7 @@ export function novetats(t, escala, model) {
   return escala.nivells.filter((l) => l.n > des && l.n <= t.nivellFinal && l.nom && mostrat(l)).map((l) => l.nom);
 }
 
-/**
- * Evidence of the topic's levels already: a skill of a level ≥ 1 with an «ok». Then a new season does not
- * take the level test again: it starts from what the sets showed (nivellConegut).
- */
+/** Evidence of a level ≥ 1 already: a new season skips the level test and starts from what the sets showed. */
 export function jaSap(model, escala) {
   return (
     !!escala &&

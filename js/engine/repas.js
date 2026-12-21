@@ -1,22 +1,14 @@
 /**
- * js/engine/repas.js — the spaced review of the mastered levels (ARCHITECTURE.md §5.2, David's decision). When a level
- * comes back (`INTERVALS_REPAS`, `repasDe`, `repasPendent`), what has been done today (`repasFetAvui`, `opcionsAvui`) and
- * which resource a review uses, operacions or the multiple-choice questions by turns (`recursRepas`, `plaRepas`,
- * `OPCIONS_SESSIO`). Imports only dies.js and base.js; temporada.js re-exports every public name, so the rest of the
- * code keeps taking them from there.
- * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
+ * js/engine/repas.js — the spaced review of the mastered levels (ARCHITECTURE.md §5.2, David's decision). Imports only
+ * dies.js and base.js; temporada.js re-exports its names. Pure.
  */
-import { entre as dies } from "./dies.js?v=137";
-import { nivellPartida, totsFets } from "./base.js?v=137";
+import { entre as dies } from "./dies.js?v=138";
+import { nivellPartida, totsFets } from "./base.js?v=138";
 
 /**
- * The spaced review of mastered levels (ARCHITECTURE §5.2; with David's
- * decisions). A level mastered by sets comes back INTERVALS_REPAS days (calendar) after its last review or "ok":
- * +2, +7, +21, +60, and then every 60 days for good. k = the "ok" days since the last
- * "gap", minus the two that made it mastered, picks the interval. A review is 3 equations of the level, and only a
- * first attempt counts; it has three outcomes: 3 of 3 is "ok" (the next interval), 2 of 3 is "hold" (still
- * mastered, the same interval again from today), ≤ 1 is "gap" (the level of the day again from the next session).
- * Levels only assumed from the start (≤ nivellPartida) and the prerequisites of a detour have no review.
+ * A level mastered by sets comes back INTERVALS_REPAS days after its last review or "ok" (+2, +7, +21, +60, then every
+ * 60). A review is 3 equations, first attempts only: 3 → ok (next interval), 2 → hold (same interval), ≤ 1 → gap (the
+ * level again). Assumed levels and detour prerequisites have no review.
  */
 export const INTERVALS_REPAS = [2, 7, 21, 60];
 
@@ -63,18 +55,9 @@ export function repasPendent(model, escala, day, totsElsDominats = false) {
 }
 
 /**
- * Multiple-choice questions of repas (David's decision). A level may list
- * `opcions` { repas, escalfa } in content/temes.json: two resources of repas/preguntes.html with `opcions: true`
- * (3 and 2 of the level's questions, one attempt each, the four options in view). They never make a level mastered:
- * all well done is "hold" (still mastered, the same interval again), anything else "learn" (no effect on mastery);
- * never "ok", never "gap" (conversation.efectesDe). With four options a guess is right 25 % of the time.
- *   · the spaced review alternates: operacions, then the questions, then operacions… The first review after a
- *     level is mastered is operacions; one wrong question leaves the level due, so the next review (operacions, by
- *     the alternation) comes the next session.
- *   · the warm-up: 2 questions of a mastered level that is not due, before the day's plan; at most once every
- *     DIES_ESCALFA days, never the season's first day. No evidence at all: recall practice only, so that it never
- *     puts off a review (and with it the operacions sets where the steps are seen).
- *   · at most one moment of questions a session (≤ OPCIONS_SESSIO): no warm-up on a day a review is due; a review is operacions when there were questions today already.
+ * Multiple-choice questions of repas (David's decision): never ok nor gap (all right → hold, else learn); the spaced
+ * review alternates operacions and questions; the warm-up (2 questions, every DIES_ESCALFA days) is recall only; at most
+ * OPCIONS_SESSIO moments of questions a session.
  */
 export const OPCIONS_SESSIO = 3;
 

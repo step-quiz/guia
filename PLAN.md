@@ -17,7 +17,9 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
-**2026-12-21, v137: review «Auditoria v101–v136», ZIP 2 done** (§7 step 2). Next: ZIP 2b (comments).
+**2026-12-21, v138: ZIP 2b done** (§7: comments only). Next: ZIP 3 (U1, U2).
+
+**2026-12-21, v137: review «Auditoria v101–v136», ZIP 2 done** (§7 step 2).
 
 **2026-12-21, review «Auditoria v101–v136», ZIP 1 done** (no bump: tests, tooling, docs; T1–T4, T6, R1–R3, C1, C2 of §7). Next: ZIP 2 (version 137) of §7.
 
@@ -252,8 +254,8 @@ comments of `js/` and `css/` with that measure (what a reader needs to use or ch
 | ---- | --- | ------ | ------ |
 | 1 | ZIP 1, no bump | T1 `pinta-fixat` without `#franja`; T2 `escenaris.py` live output, S2 with motion, scenario 3 as today, minutes 7→6 (130/130); T3 `tests/navegador/comu.py`, `paraules.py` paused while `PILOT_SIMPLE`; T4 golden in the gate; T6 `npm run a-ma` + `tests/estat.js`; R1 fixtures without version + `tests/fixtures/registre.json`; R2 `scripts/operacions.mjs` refuses a dirty tree, ORIGEN `9cc23fd`; R3 stale docs; C1 CSP set equality; C2 strict `bump.mjs` | **done** |
 | 2 | ZIP 2, version 137 | B1 strip by season number; B2 one helper `deLaTemporada` for every «of the season» (engine, `codiric`, `informe`); B3 `#prova` questions carry `intents`; V1 the S10 cases without a test; T2 scenario 3 again after B3; R4 comment cleanup (rule above); C3 dead code, `repetit` shadowing; E1 strip hidden in the DOS look; E2 keep 90 min, label to `templates.ca.js`; E4 a visible font credit line in the DOS footer; E3 `/prototip/*` CSP block so the mock works on the web | **done** (without R4, moved to 2b) |
-| 2b | ZIP 2b, version 138 | R4: the comment cleanup of `js/` and `css/` alone (comments only: AST-identical, golden unchanged), so that it can be reviewed apart | next |
-| 3 | ZIP 3, version 139 | U1 no typing dots: the next bubble appears empty at its final size, then fills (same timings; none under reduced motion); U2 one Apple-style switch «Estil MS-DOS 1988» (off = modern, default; track in the student's colour, `--v`; in the DOS look `[X] MS-DOS 1988`, and getting back to modern must be easy and obvious, David) | — |
+| 2b | ZIP 2b, version 138 | R4: the comment cleanup of `js/` and `css/` alone (comments only: AST-identical, golden unchanged), so that it can be reviewed apart | **done** |
+| 3 | ZIP 3, version 139 (next) | U1 no typing dots: the next bubble appears empty at its final size, then fills (same timings; none under reduced motion); U2 one Apple-style switch «Estil MS-DOS 1988» (off = modern, default; track in the student's colour, `--v`; in the DOS look `[X] MS-DOS 1988`, and getting back to modern must be easy and obvious, David) | — |
 | 4 | David, GitHub web | T5 nightly: `aran-fixat`, `pantalles-fixat`, `dos-fixat` + a Playwright job for the browser suites (YAML given by Claude) | — |
 | 5 | checks | V3 Playwright: strip at 3 widths × 6 looks (Claude); real phone and screen reader (David, from a list by Claude, `MS-DOS.md` §2.5); V4 DOS «Obrint» interval; V2 the S10 before/after table with the five Aran (first fix `tools/aran`'s removed 4th weekly answer) | — |
 | 6 | review artifact | every student text never reviewed (`HANDOUT.md` §1 item 7, the strip label, U2's label, features' new texts) | — |

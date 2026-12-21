@@ -23,3 +23,18 @@ const primera = handout.slice(s0.index).match(/^- \*\*Versions? (\d+)/m);
 assert.ok(primera && Number(primera[1]) === versio, `estat: la primera línia de HANDOUT §0 no és la de la versió ${versio}`);
 
 console.log(`Estat correcte: CHANGELOG i HANDOUT diuen la versió ${versio}.`);
+
+// Comments of js/ and css/ carry no history (CLAUDE.md: no page versions, dates or review ids; that is CHANGELOG.md's
+// and git's), and stay short (David, 2026-12-21: minimal comments).
+const HISTORIA = /\b(?:page )?versions? \d{2,3}\b|\bversió \d{2,3}\b|\bv\d{2,3}\b|\b20\d\d-\d\d-\d\d\b|\breview «|\baudit [A-Z]?\d/;
+const fitxers = (dir, ext) =>
+  fs
+    .readdirSync(path.join(ROOT, dir), { recursive: true })
+    .filter((f) => f.endsWith(ext))
+    .map((f) => path.join(dir, f));
+for (const f of [...fitxers("js", ".js"), ...fitxers("css", ".css")]) {
+  const text = llegeix(f);
+  for (const c of text.match(/\/\*[\s\S]*?\*\/|(?<![:"'\w])\/\/[^\n]*/g) || [])
+    assert.ok(!HISTORIA.test(c), `estat: ${f}: un comentari amb història (${(c.match(HISTORIA) || [])[0]}): va al CHANGELOG`);
+}
+console.log("Comentaris sense història a js/ i css/.");

@@ -1,21 +1,13 @@
 /**
- * js/ui/dos.js — the optional «MS-DOS 1988» look, option B «Finestres» (docs/estil-dos.md). Pure: views in, HTML
- * strings out (no DOM, no window): tests/dos.js renders every view kind at several widths, as tests/ui.js does for
- * js/ui/screen.js.
- *
- * The same view objects and the same actions as the modern look (js/ui/screen.js vistaHTML): every clickable carries
- * the same data-acc (+ data-i) and the activity links keep their href. Only the drawing changes: a grid of 8×16
- * cells (`cols` wide), a window drawn with `+ - |`, answers as `( ) text` rows, buttons as `< text >`, inverse video
- * for hover and focus (css/dos.css, the one exception to the repository's hover rule, David's decision).
- *
- * Accessibility: every clickable is a real <button>/<a> with an aria-label (the clean label); frame characters and
- * spacers are aria-hidden; a clickable that wraps onto several rows has its first row as the real element and the
- * others as aria-hidden continuations (data-g) that the shell (js/ui/dosPantalla.js) links to it.
+ * js/ui/dos.js — the optional «MS-DOS 1988» look (docs/estil-dos.md). Pure: views in, HTML strings out (tests/dos.js).
+ * The same views and actions as the modern look (data-acc, data-i, hrefs); only the drawing changes: a grid of 8×16
+ * cells, inverse video for hover and focus (David's decision). Every clickable is a real <button>/<a> with an
+ * aria-label; frame characters are aria-hidden.
  */
-import { esc, html, posaVars } from "../voice/narrator.js?v=137";
+import { esc, html, posaVars } from "../voice/narrator.js?v=138";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=137";
-import { BETA, VERSIO } from "../versio.js?v=137";
+import { T } from "../voice/templates.ca.js?v=138";
+import { BETA, VERSIO } from "../versio.js?v=138";
 
 /** 力 is two cells: the two halves of the bitmap, in the font's private-use glyphs (vendor/fonts/dos-vga.woff2). */
 export const KANJI = "\uE000\uE001";
@@ -78,10 +70,7 @@ export function wrap(text, w) {
   return out.length ? out : [""];
 }
 
-// ---------------------------------------------------------------------------------------------------------------
-// The cell buffer. A cell: { c char, i inverse, f frame or hidden from screen readers, t window title, a action }.
-// An action: { g group, tag "button"|"a"|"submit", acc, i, href, target, rel, label, text, ult, id, disabled }.
-// ---------------------------------------------------------------------------------------------------------------
+// The cell buffer. A cell: { c, i inverse, f frame/hidden, t title, a action }; an action: { g, tag, acc, i, href, label, … }.
 export class Buf {
   constructor(cols, rows = 0) {
     this.cols = cols;

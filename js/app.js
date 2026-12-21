@@ -1,46 +1,25 @@
 /**
  * js/app.js — wires the layers together (ARCHITECTURE.md §2: ui → voice → engine ← io). The only module with side
  * effects besides js/io/: it loads the content, keeps the model, saves it after every step and draws the screen.
- *
- * What the student sees:
- *   · first visit: the dialog from its first turn (with «Ja he parlat amb la Maryam en un altre ordinador»);
- *   · a conversation left halfway (even on another day): the same turn again; an opened activity: «Com t'ha anat?»;
- *   · today's conversation finished: its end and the continuation code;
- *   · a finished conversation from another day, or a code just typed: «Hola de nou!» and the plan.
- * An activity comes back by itself: «Torna a la Maryam» turns the activity's tab into Maryam, with the result in
- * the address (#r1…, js/io/retorn.js, ARCHITECTURE.md §7); it counts only for the activity Maryam opened with that
- * token, once. If the student comes back without the button, they say how it went («Com t'ha anat?»): the
- * conversation follows that, and the engine keeps it as a hypothesis, not as evidence (font: "alumne").
- * Two tabs: the last one opened or used is Maryam; the others say «Continuem a l'altra pestanya» and stop writing.
- * The conversation keeps its own clock (visible time and pauses, js/io/rellotge.js) in model.avui.rellotge.
- * #prova (or ?prova=1) adds, below, the violet box of the mock to choose what the activity returned.
- *
- * One-letter names (kept short on purpose; they are not renamed). Other files point here:
- *   D   the dialog on screen (model.convo.dialog); in js/engine/conversation.js, js/vistes.js and js/simulacio/aran.js a
- *       local `D` is also «the dialog» of a function (torn(D, R, model)).
- *   DS  the dialogs by id: primer-dia, capitol, manteniment.
- *   R   the resources by id (content/resources.json); the `R` parameter of the conversation functions. js/ui/festa.js
- *       has an unrelated local `R` (a random integer).
- *   C   `import * as C` of js/engine/conversation.js (here, js/vistes.js, js/simulacio/aran.js).
- *   P   `import * as P` of js/pestanyes.js (here, tests/vistes.mjs). js/simulacio/pagina.js has an unrelated local `P`
- *       (a person of PERSONES).
- *   T   the screen's sentences (js/voice/templates.ca.js) everywhere in js/. In tests/*, `T` is usually the
- *       js/engine/temporada.js namespace (tests/acusament.mjs: the sentences).
+ * A result counts only for the activity Maryam opened with that token, once (js/io/retorn.js, §7); without it, the
+ * student says how it went and the engine keeps that as a hypothesis. Of two tabs, the last one used is Maryam.
+ * Short names: D the dialog on screen, DS the dialogs by id, R the resources by id, C conversation.js, P pestanyes.js,
+ * T the screen's sentences.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=137";
-import * as C from "./engine/conversation.js?v=137";
-import { creaStore } from "./io/store.js?v=137";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=137";
-import { token } from "./io/launch.js?v=137";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=137";
-import * as P from "./pestanyes.js?v=137";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=137";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=137";
-import { vistaHTML } from "./ui/screen.js?v=137";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=137";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=137";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=137";
-import * as dos from "./ui/dosPantalla.js?v=137";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=138";
+import * as C from "./engine/conversation.js?v=138";
+import { creaStore } from "./io/store.js?v=138";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=138";
+import { token } from "./io/launch.js?v=138";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=138";
+import * as P from "./pestanyes.js?v=138";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=138";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=138";
+import { vistaHTML } from "./ui/screen.js?v=138";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=138";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=138";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=138";
+import * as dos from "./ui/dosPantalla.js?v=138";
 import {
   LS,
   VOCABS,
@@ -59,11 +38,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=137";
-import { pintaProgres } from "./ui/progres.js?v=137";
-import { franja } from "./engine/franja.js?v=137";
-import { pintaFranja } from "./ui/franja.js?v=137";
-import { imant, vigila } from "./ui/imant.js?v=137";
+} from "./ui/menu.js?v=138";
+import { pintaProgres } from "./ui/progres.js?v=138";
+import { franja } from "./engine/franja.js?v=138";
+import { pintaFranja } from "./ui/franja.js?v=138";
+import { imant, vigila } from "./ui/imant.js?v=138";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -72,14 +51,14 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=137";
-import { acusament } from "./voice/acusament.js?v=137";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=137";
-import { festa } from "./ui/festa.js?v=137";
-import { gest, marcaAvatar } from "./ui/gest.js?v=137";
-import { T } from "./voice/templates.ca.js?v=137";
-import { omple } from "./voice/narrator.js?v=137";
-import { BETA, VERSIO } from "./versio.js?v=137";
+} from "./ui/coreografia.js?v=138";
+import { acusament } from "./voice/acusament.js?v=138";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=138";
+import { festa } from "./ui/festa.js?v=138";
+import { gest, marcaAvatar } from "./ui/gest.js?v=138";
+import { T } from "./voice/templates.ca.js?v=138";
+import { omple } from "./voice/narrator.js?v=138";
+import { BETA, VERSIO } from "./versio.js?v=138";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -207,10 +186,7 @@ function reclama(retorn) {
   }
 }
 
-/**
- * A result sent back by a sibling (§7). It counts only for the activity Maryam opened with that token and is still
- * waiting for (so never twice, nor from another student's link), and only if it comes from that activity's site.
- */
+/** A sibling's result (§7): only for the activity opened with that token and still awaited, and only from its site. */
 // ---- What Maryam says first when the student comes back (js/voice/acusament.js) and the last exchange shown above the next question. Both live in memory only, for the next view.
 let acusa = "";
 let anterior = null;
@@ -357,11 +333,7 @@ function mostraAvis(text) {
   avis.hidden = false;
 }
 
-/**
- * The view that corresponds to the model as it is now (js/vistes.js). If the engine cannot go on with what was saved (a
- * model from an older version whose activity or turn no longer exists), the conversation halfway is forgotten — as
- * when its turn is gone — and the rest of what Maryam knows is kept: the page never stays blocked for good.
- */
+/** The view for the model as it is now; a saved turn the engine can no longer continue is forgotten, never a stuck page. */
 function actual(reintent = false) {
   pilotSimple();
   try {
@@ -830,11 +802,7 @@ async function envia(form) {
   usa(r.model);
 }
 
-/**
- * The link of an activity is drawn: its token is kept (model.ofertes, the last OFERTES_MAX) and saved at once, so that
- * a result comes back even if the student opened the link without «Som-hi» (long press, «obre en una pestanya
- * nova»), or went «← Enrere» after it, and the result comes to a new tab.
- */
+/** An activity link is drawn: its token is kept and saved at once, so a result comes back even without «Som-hi». */
 function ofereix(oferta) {
   const o = Array.isArray(model.ofertes) ? model.ofertes : [];
   if (o.some((x) => x && x.token === oferta.token)) return;
@@ -1051,10 +1019,8 @@ function connectaEsdeveniments() {
   );
   // the browser's «Enrere» once the activity has no page of its own to go back to: back to the conversation
   window.addEventListener("popstate", () => capa && tancaCapa());
-  // Leaving the page (a reload, closing it, going to an activity): save today's clock, or the minutes worked since
-  // the last step would be lost and the bar would go back (6 of 15 min → 5 after a reload). Not a tab that stepped aside.
-  // Only the clock is written, into what is saved now, and only for the same session: anything else saved since
-  // (another tab, a code) stays as it is.
+  // leaving the page: save today's clock (only the clock, only for the same session), or the minutes since the last
+  // step would be lost
   window.addEventListener("pagehide", () => {
     if (!D || !model || passiva || !model.avui || model.avui.fi) return;
     anotaTemps();
@@ -1163,11 +1129,7 @@ function connectaEntrada() {
   );
 }
 
-/**
- * The page starts here: js/main.js calls it once every module has been read. The order is the page's: what the
- * listeners and the brand need exists before the content is read, the content before the memory, the memory before
- * the first screen, and what reacts to the student's use after it.
- */
+/** The page starts here (js/main.js): listeners and brand, then content, memory, the first screen, and the rest. */
 export async function arrenca() {
   connectaMenu();
   pintaMarca();

@@ -5,6 +5,19 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+
+## Version 138 (2026-12-21) — review «Auditoria v101–v136», ZIP 2b: minimal comments (comments only)
+
+- **David's rule (R4):** minimal comments, because the code keeps growing. 22 files of `js/` and 3 of `css/`: module headers
+  cut to a few lines (no catalogue of functions, which each function's own comment already gives), long explanations
+  condensed to what a reader needs to use or change the code, the history left in comments removed (page versions,
+  dates, review ids), and the misplaced comments of `REGLES` (`conversation.js`) gathered in the rules' own comment.
+  `js/`: 2451 → 1713 lines of comment.
+- **Nothing else changes:** every `.js` file has the same syntax tree as before (acorn, comments and positions left out),
+  the `.css` files differ only inside `/* … */`; golden, the gate and `npm run a-ma` unchanged.
+- **Guard:** `tests/estat.js` also fails on a page version, a date or a review id in a comment of `js/` or `css/`.
+  `CLAUDE.md` states the rule.
+
 ## Version 137 (2026-12-21) — review «Auditoria v101–v136», ZIP 2: which season a session belongs to; the test box; small fixes
 
 - **One rule for «of the season»** (B1, B2): `deLaTemporada(sessió, temporada)` (`js/engine/base.js`, re-exported by

@@ -1,38 +1,19 @@
 /**
- * js/simulacio/aran.js — one simulated student (js/simulacio/alumne.js) walking Maryam's REAL engine, day after day,
- * as the frames simulador.html shows one after another. Only the student is simulated: every turn, plan, level test
- * and text is Maryam's own, reached exactly as js/app.js reaches it —
- *   · the screen is js/vistes.js's (prepara, vista: the view the student's screen draws, js/ui/screen.js);
- *   · each step is js/engine/conversation.js's (inicia, tria, obre, retorn, rebutja) or temporada.demanaRepte;
- *   · each activity comes back through the return protocol (js/io/retorn.js: escriu → llegeix → accepta → tradueix),
- *     as a sibling's «Torna a la Maryam» brings it, with the questions as step-quiz.net sends them;
- *   · each exercise's statement is step-quiz.net's own (js/simulacio/enunciats.js).
- * Pure: no DOM, no clock (the moment is simulated, 16 h – 20 h on each day it comes), chance from the seed (the same
- * seed, the same student). The behaviour is the audit's (tools/aran/aran.mjs) on today's dialogs: «Necessito uns
- * altres reptes» is the end screen's button now, and «Vull fer una mica més» its other one.
- *
- *   creaAran(nom, temaId, llavor, K)  → a student (K: the content, below) whose `dia(day)` is a generator of frames
- *   diesDelCurs(cal)                  → the school days of the simulation (INICI…FI, content/calendari.json)
- * K = { DS (dialogs by id), R (resources, Map), temes (Map), idx (js/io/retorn.js index of content/errors.json),
- *       pausaConversa }.
- *
- * A frame: { t, estat, … } (estat: the student's state after it, for the page's header):
- *   pantalla { v, prem: [{ acc, i? }] }   one of Maryam's screens and what the student presses on it, in order
- *   web { fase: obre | exemple | calc | tanca | torna, act, … }   the sibling's tab: opened, a worked example seen, a
- *        calc sheet, closed without doing it, «Torna a la Maryam» (bones, n)
- *   exercici { act, k, n, enunciat, nivell?, res: { encert, intents, segons }, bona, atzar, atura }
- *   abandona   the student closes Maryam's tab · absent   not today · fi   the day is over · acabada   the season ended
+ * js/simulacio/aran.js — one simulated student (js/simulacio/alumne.js) walking Maryam's REAL engine day after day, as
+ * the frames simulador.html shows. Only the student is simulated: screens (js/vistes.js), steps (conversation.js),
+ * returns (js/io/retorn.js) and statements (js/simulacio/enunciats.js) are Maryam's own. Pure: no DOM, no clock, chance
+ * from the seed. A frame: { t: pantalla | web | exercici | abandona | absent | fi | acabada, estat, … }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "../engine/conversation.js?v=137";
-import { aplica, nouModel } from "../engine/model.js?v=137";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=137";
-import { lectiu } from "../engine/exits.js?v=137";
-import { desplaca } from "../engine/dies.js?v=137";
-import { ANAT, prepara, vista } from "../vistes.js?v=137";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=137";
-import { Alumne, atzar, pesa } from "./alumne.js?v=137";
-import * as E from "./enunciats.js?v=137";
+import * as C from "../engine/conversation.js?v=138";
+import { aplica, nouModel } from "../engine/model.js?v=138";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=138";
+import { lectiu } from "../engine/exits.js?v=138";
+import { desplaca } from "../engine/dies.js?v=138";
+import { ANAT, prepara, vista } from "../vistes.js?v=138";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=138";
+import { Alumne, atzar, pesa } from "./alumne.js?v=138";
+import * as E from "./enunciats.js?v=138";
 
 /** The term simulated: from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
@@ -291,7 +272,7 @@ function* fesla(c, D, day, tk) {
   const estatAct = E.nouEstat();
   const total = act.n || PER_FULL;
   for (let i = 0; i < total; i++) {
-    // a level test asks the question of its position (the questions well done so far: the spare repeats it, v101)
+    // a level test asks the question of its position (the questions well done so far: the spare repeats it)
     const en = E.enunciat(r, act.prova ? E.posicio(preguntes) : i, total, estatAct, c.UE);
     const res = c.al.resposta(familia(c, r, a, i, en), atzarTanda);
     const p = respostaDe(c, r, i, en, res);
@@ -328,10 +309,7 @@ function* miraExemple(c, D, day, tk, r, a, act) {
   yield fr(c, day, { t: "web", fase: "torna", act, bones: null, n: 0 });
 }
 
-/**
- * The answer the student sends for question `i`, from `res` (what it would do on the page): the multiple-choice pages
- * and the level of the question change it, and a percentages problem done wrong brings its ÷100 slip.
- */
+/** The answer the student sends for question `i`: the multiple-choice pages and the question's level change it. */
 function respostaDe(c, r, i, en, res) {
   const { P, U } = c;
   const p = { encert: res.encert, intents: res.intents, ajuda: false, segons: res.segons };
@@ -378,10 +356,7 @@ function tancaTanda(c, D, day, tk, r, act, preguntes) {
 /** The season of the simulation's topic has ended (step 5: the final test, then «Temporada acabada!»). */
 const acabada = (c) => (c.m.historial || []).some((h) => h.tema === c.escala.id && h.estat === "acabada");
 
-/**
- * The waiting view (an activity open): calc's «Ho has fet?»; Aran-5's «Les he fet totes bé» once the answers show; an
- * activity left open on an earlier visit, opened again and done, or «No l'he pogut fer».
- */
+/** The waiting view (an activity open): what the student does with it. */
 function* espera(c, v, day) {
   const { K, U } = c;
   const D = dialeg(c);
@@ -476,10 +451,7 @@ function* abandona(c, v, day) {
   yield fr(c, day, { t: "abandona" });
 }
 
-/**
- * One visit on `day`, as the student sees it, until the end screen (or the tab closed). `unaMes`: a second session
- * the same day («Vull fer una mica més»). → { unaMes } (the student asked for another session) | { abandona }
- */
+/** One visit on `day`, until the end screen or the tab closed. → { unaMes } | { abandona } */
 function* visita(c, day, unaMes) {
   const { K, P, U } = c;
   if (unaMes) c.m = nova(c, day);

@@ -1,44 +1,18 @@
 /**
- * js/io/retorn.js — what a sibling site sends back with «Torna a la Maryam» (ARCHITECTURE.md §7). Pure.
- *
- * The button opens https://guia.step-quiz.net/#r1.<app>.<payload>, with app = operacions | repas and
- * payload = base64url (no padding) of the UTF-8 JSON
- *   { tk, act, durada, visible, pauses: [s…],
- *     preguntes: [{ encert, intents, ajuda?, segons?, errors?: [ETIQUETA…], id?, nivell?, pistes?, opcions?,
- *                   resolucio?, mostres? }] }
- *     (nivell: the level of Maryam's ladder, 1–9: in step-quiz.net's level test and in every equations set it opens,
- *     whose questions mix earlier levels; pistes, 0–20: hints opened; opcions: «Mostra'm les opcions» asked;
- *     resolucio: the worked solution opened — repas; mostres: up to 2 samples of a failed answer, { eq, etiqueta,
- *     escrit, bo } — operacions' equations. These are for the teacher's analyser only, never for a decision;
- *     ARCHITECTURE §4.1, §7.2)
- * The siblings send facts in their own vocabulary; turning them into Maryam's codes is done here.
- *
- *   llegeix(hash)       → null (the address is not a return) | { error } | the return, checked and normalised
- *   escriu(app, dades)  → the hash a sibling builds (the reference encoder: the tests use it)
- *   index(errors)       → { app: { etiqueta: [codis de Maryam] } } from content/errors.json (lists "repas" and
- *                         "operacions"; operacions tags go as "<pàgina>:<ETIQUETA>", since each of its activities
- *                         has its own catalogue)
- *   tradueix(ret, idx)  → the engine's `res`: { font: "web", app, act, durada, visible, pauses,
- *                                               preguntes: [{ …, bona, codis }] }
- *   accepta(model, actual, R, ret) → { ok: true, obre } | { motiu }   whether Maryam takes this result (below)
+ * js/io/retorn.js — what a sibling sends back with «Torna a la Maryam»: https://guia.step-quiz.net/#r1.<app>.<payload>,
+ * payload = base64url JSON { tk, act, durada, visible, pauses, preguntes: [{ encert, intents, … }] } (ARCHITECTURE.md §7).
+ * Siblings send facts in their own vocabulary; turning them into Maryam's codes is done here. Pure.
  */
-import { PAUSES_MAX } from "./rellotge.js?v=137";
-import { WEBS } from "../webs.js?v=137";
+import { PAUSES_MAX } from "./rellotge.js?v=138";
+import { WEBS } from "../webs.js?v=138";
 
 /** The apps that send results back (js/webs.js). */
 export const APPS = WEBS.filter((w) => w.retorna).map((w) => w.app);
 
 /**
- * Whether a result counts. `actual`: { node, resource } of the activity the
- * conversation is on now, or null. It counts for that activity only, once, and only from its own site and page:
- *   · the token Maryam noted when the student pressed «Som-hi» (model.pending), or
- *   · one of the tokens of the links she has drawn for that activity (model.ofertes, the last OFERTES_MAX): the
- *     student opened the link without «Som-hi» (long press → «obre en una pestanya nova», the context menu) or
- *     went «← Enrere» after it. `obre: true`: note the opening first, as the click would have.
- *   · ret.app = the resource's app, and ret.act = the resource's `act` (content/resources.json: the sibling's page,
- *     «equacions»; repas: «full5.primer_grau»), so a result of another page or block is not taken for this one.
- * motiu: "cap" (no activity on now), "token", "app", "act". The token is in the activity's address (anyone with the
- * link has it) and a code is not a signature: results are evidence for the student, never marks.
+ * Whether a result counts: only for the activity on now, once, from its own site and page (`app`, `act`), with the token
+ * noted at «Som-hi» or one of the links drawn for it (`obre`: note the opening first). Results are evidence, never marks.
+ * motiu: "cap" | "token" | "app" | "act".
  */
 export const OFERTES_MAX = 5;
 export function accepta(model, actual, R, ret) {
@@ -61,11 +35,7 @@ export function accepta(model, actual, R, ret) {
 }
 const PREFIX = "#r1.";
 
-/**
- * When a question counts as well done (bona). David's decision: «a la primera o a la segona, sense ajuda»
- * (INTENTS_BONA = 2: not the first attempt only). Help is «Mira com es resol» opened (step-quiz.net) or a hint
- * (repas): such a question is being learnt, not yet known.
- */
+/** Well done (bona), David's decision: at the first or second attempt (INTENTS_BONA), without help. */
 export const INTENTS_BONA = 2;
 export const bona = (p) => p.encert && p.intents <= INTENTS_BONA && !p.ajuda;
 
@@ -133,11 +103,7 @@ const OPCIONALS = {
 const opcionalsBons = (p) => Object.entries(OPCIONALS).every(([k, bo]) => p[k] === undefined || bo(p[k]));
 const preguntaBona = (p) => esObjecte(p) && esBool(p.encert) && enter(p.intents, 1, 20) && opcionalsBons(p);
 
-/**
- * The first thing wrong with a payload, or null. Anything unexpected rejects the whole return. The families are
- * checked in this order, and the order is the contract (the code says which one failed): form, token, act, time,
- * questions.
- */
+/** The first thing wrong with a payload, or null; the families are checked in a fixed order: form, token, act, time, questions. */
 function falla(d) {
   if (!esObjecte(d)) return "forma";
   if (!esText(d.tk, TOKEN)) return "token";
@@ -197,11 +163,7 @@ export function index(errors) {
   return idx;
 }
 
-/**
- * A tag may stand for more than one of Maryam's codes (repas PARENTESI_NO_DISTRIBUIT is both ENT_MENYS_PARENTESI
- * and ALG_DISTRIB_INCOMPLETA): it counts for each of them, and the dialog's results decide (js/engine/conversation.js,
- * coincideix). A tag with no code is kept in `errors` and counts for none.
- */
+/** A tag may stand for several of Maryam's codes (it counts for each); a tag with no code counts for none. */
 export function tradueix(ret, idx) {
   const taula = idx[ret.app] || {};
   const clau = (t) => (ret.app === "operacions" ? `${ret.act}:${t}` : t);

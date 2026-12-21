@@ -1,20 +1,11 @@
 /**
- * js/simulacio/alumne.js — a simulated student, one of the five Aran of js/simulacio/persones.js, for simulador.html
- * (js/simulacio/aran.js walks it through Maryam's real engine). Only the student is simulated here: what they can do
- * (a hidden probability per family of exercises), how they learn and forget, which days they come. Pure: chance comes
- * in as `U` (a seeded generator), so the same seed gives the same student.
- *
- * The model is the audit's (tools/aran/aran.mjs), extended from the equations to every topic of content/temes.json
- * without a number per topic (David's decision): level n of a topic behaves as the point `posicio(escala,
- * n)` of the persona's curve L1..L6 (the equations' ladder). A family is
- *   "<topic id>:<level>"  a level of a topic's ladder («equacions:3», «percentatges:5»);
- *   "ENT" | "DIST" | "LLA" the persona's own integers, parentheses and algebraic language;
- *   "BASE:<resource>"     any other basic skill (a prerequisite outside every ladder): the integers' curve.
- * p = the probability of a right first attempt; a second attempt succeeds with 0.5·p (two attempts: maxintents=2);
- * «well done» (pb) = right at the first or second attempt.
+ * js/simulacio/alumne.js — a simulated student (js/simulacio/aran.js walks it through Maryam's real engine): what they can
+ * do (a hidden probability per family of exercises), how they learn and forget, which days they come. Pure: chance
+ * comes in as `U`. Level n of any topic sits on the persona's curve L1..L6 of the equations (David's decision); a second
+ * attempt succeeds with 0.5·p.
  */
-import { PERSONES, VEL } from "./persones.js?v=137";
-import { diaSetmana, entre, numero } from "../engine/dies.js?v=137";
+import { PERSONES, VEL } from "./persones.js?v=138";
+import { diaSetmana, entre, numero } from "../engine/dies.js?v=138";
 
 /** A seeded generator of numbers in [0, 1) (mulberry32): the same seed, the same sequence. */
 export function atzar(llavor) {

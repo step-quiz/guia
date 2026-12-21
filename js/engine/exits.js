@@ -1,46 +1,25 @@
 /**
- * js/engine/exits.js — «La meva evolució», the student's achievements (David's decision). Pure: the model, the school calendar, the resources and the
- * error catalogue come in; facts come out, never sentences (the screen words them: T.ex_* in templates.ca.js).
- *
- *   exits(model, { cal, R, errors, pausaConversa, avui }) →
- *     { aconseguits: [{ tipus, ...dades }], objectiu: { tipus: "objectiu", fet, total } }
- *
- * Honest: every achievement is something the student did; nothing at random; what has not happened yet is
- * never shown as a failure, only the next goal, with its progress. The five kinds, in this order:
- *   forca      weeks in a row with the week's days done (setmanes: SESSIONS_SETMANA days worked, or as many as the
- *              week's school days when it has fewer; a week without school days neither breaks nor adds; the week
- *              under way breaks nothing before it ends): { n } now, or { record } if the current run is shorter
- *              than the best one (not days — a missed day must not wipe out a month, David's decision)
- *   victoria   questions well done: at the first or second attempt, without help (retorn.bona): { n }
- *   superacio  an error that came back at least twice and has not come back since, for at least max(5, twice its
- *              usual gap) questions of the same activity (superada): { codi } (the most recent one)
- *   esforc     active minutes (temps.js, with each activity's scale): { min } in all and { max } the best day
- *   objectiu   this week's days: { fet, total } (total: what the week asks)
- *
- * The analyser keeps the days in a row (ratxes) for the teacher.
+ * js/engine/exits.js — «La meva evolució», the student's achievements (David's decision): facts, never sentences
+ * (T.ex_*). Honest: everything shown was done; what has not happened is only the next goal. Kinds: forca (weeks in a
+ * row with the week's days done; not days, David's decision), victoria (questions well done), superacio (an error
+ * overcome), esforc (active minutes), objectiu (this week's days).
  */
-import { desplaca, diaSetmana } from "./dies.js?v=137";
-import { minutsSessio } from "./temps.js?v=137";
+import { desplaca, diaSetmana } from "./dies.js?v=138";
+import { minutsSessio } from "./temps.js?v=138";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
 const SESSIONS_SETMANA = 3; // David's decision
 const SENSE_TORNAR = 5; // questions of the same activity without the error, after its last time (at least)
 
 /**
- * When an error counts as overcome: it came at least twice, and since its last time there have been at least
- * SENSE_TORNAR questions of the same activity without it, and at least twice its usual gap while it was coming
- * (`finsDarrera` = questions up to its last time; an error that came every 6 questions needs 12 without it).
- * The same rule for the student («Superació») and the teacher's analyser.
+ * An error is overcome when it came at least twice and has not come back for at least SENSE_TORNAR questions of the
+ * same activity, and twice its usual gap. The same rule for the student and the analyser.
  */
 export function superada(vegades, despres, finsDarrera) {
   return vegades >= 2 && despres >= Math.max(SENSE_TORNAR, Math.ceil((2 * finsDarrera) / vegades));
 }
 
-/**
- * The rule applied to the questions of ONE activity, in order: whether error `codi` is overcome there, and how many
- * questions since it last came. Both the student's «Superació» and the analyser use this (the analyser
- * counted the error's times across activities with the position in the last one, and the two could disagree).
- */
+/** The rule on ONE activity's questions: whether `codi` is overcome there, and the questions since it last came. */
 export function superadaEn(preguntes, codi) {
   let vegades = 0;
   let darrera = -1;
@@ -56,10 +35,7 @@ export function superadaEn(preguntes, codi) {
   return { superada: superada(vegades, despres, darrera + 1), despres };
 }
 
-/**
- * The courses of content/calendari.json, oldest first: `{ cursos: [...] }` or
- * one course alone (the format before it, which a browser may still have cached).
- */
+/** The courses of content/calendari.json, oldest first (also the older single-course format). */
 export function cursos(cal) {
   if (!cal) return [];
   const llista = Array.isArray(cal) ? cal : Array.isArray(cal.cursos) ? cal.cursos : [cal];
@@ -67,10 +43,8 @@ export function cursos(cal) {
 }
 
 /**
- * Whether a day is a school day: Monday to Friday inside a course, not on its holidays; between two courses (the
- * summer) or before the first one, no. After the last course known, Monday to Friday from the day of the year its
- * course began (a calendar not yet renewed must not turn a whole new course into «no school days»).
- * Without a calendar: Monday to Friday.
+ * Whether a day is a school day: Monday to Friday inside a course, not on its holidays. After the last course known,
+ * Monday to Friday (a calendar not yet renewed must not empty a whole course).
  */
 export function lectiu(cal, d) {
   const w = diaSetmana(d);
@@ -127,11 +101,7 @@ export function ratxes(model, cal, avui) {
 /** Monday of a day's week. */
 const dilluns = (d) => desplaca(d, -((diaSetmana(d) + 6) % 7));
 
-/**
- * Weeks in a row with the week's days done: now and the best ever, and this week's (the week of `avui`): what it asks
- * and the days already worked. A day counts once however many sessions it had; a day worked off school (a weekend)
- * counts too, but what a week asks comes from its school days only.
- */
+/** Weeks in a row with the week's days done (now and best) and this week's progress; school days set what a week asks. */
 export function setmanes(model, cal, avui) {
   const dies = [...diesFets(model)].sort();
   const demana = (dl) => {

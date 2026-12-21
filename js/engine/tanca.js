@@ -1,14 +1,10 @@
 /**
- * js/engine/tanca.js — registering and closing a session, the chapters, the season's stop and its end
- * (ARCHITECTURE.md §4.1, David's decision). What counts as a chapter (`compta`, `planFet`, `aLAtzar`), how a finished
- * session is recorded (`registra`, `tancaSessio`, `allarga`), the stop and the new school year (`aturada`, `repren`) and
- * the season going to the history (`fixaFinal`, `tanca`, `guany`). Imports only model.js, dies.js and base.js; temporada.js
- * re-exports every public name, so the rest of the code keeps taking them from there.
- * Pure: no DOM, no storage, no clock; the day comes from outside ("YYYY-MM-DD").
+ * js/engine/tanca.js — registering and closing a session, the chapters, the season's stop and its end (ARCHITECTURE.md
+ * §4.1, David's decision). Imports only model.js, dies.js and base.js; temporada.js re-exports its names. Pure.
  */
-import { copia } from "./model.js?v=137";
-import { entre as dies } from "./dies.js?v=137";
-import { feta, nivellConegut, nivellPartida } from "./base.js?v=137";
+import { copia } from "./model.js?v=138";
+import { entre as dies } from "./dies.js?v=138";
+import { feta, nivellConegut, nivellPartida } from "./base.js?v=138";
 
 export const MINUTS_CAPITOL = 15; // David's decision: at least 15 minutes
 
@@ -17,10 +13,8 @@ export const DIES_ATURADA = 14;
 export const compta = (minuts, activitats) => minuts >= MINUTS_CAPITOL && activitats >= 1;
 
 /**
- * A set answered at random (David's decision): a median under SEGONS_MIN seconds a question (`segons`; without them,
- * the set's clock time per question) AND at most BONES_ATZAR of it well done. Time alone also caught a good, very quick
- * student (simulated: 41 % of the sets of a student at ≈ 10 s an equation); with the score, nobody else (≤ 4 %).
- * Such a set does not make today's plan done (planFet). The 10 s rest on simulated times: to check with real data.
+ * A set answered at random (David's decision): median under SEGONS_MIN seconds a question AND at most BONES_ATZAR well
+ * done (time alone caught quick good students). It does not make today's plan done. Thresholds from simulated times.
  */
 export const SEGONS_MIN = 10;
 
@@ -38,12 +32,8 @@ export function aLAtzar(preguntes, durTanda) {
 }
 
 /**
- * Today's plan done (David's decision): the student finished at least one set of questions (a resource that returns,
- * with at least its `minim` questions, counting those of a first visit with too few just before it) not answered at
- * random, and did not leave the plan by their own choice (`plantat`: «Ara no», «Ho deixem aquí»…). The day's sets are
- * already limited by the minutes chosen (one per 15), so a quick student who does what Maryam proposed makes a
- * chapter without 15 active minutes; a slow one still makes it by the minutes (compta). By the minutes alone, with
- * 15 minutes chosen (one set), a chapter would need ≈ 3 minutes a question.
+ * Today's plan done (David's decision): at least one set finished, not at random, and the plan not left by the student
+ * (`plantat`). So a quick student who does what Maryam proposed makes a chapter without 15 active minutes.
  */
 export function planFet(sessio, R) {
   if (!sessio || sessio.plantat || !R || !R.get) return false;
@@ -64,11 +54,7 @@ export function planFet(sessio, R) {
   });
 }
 
-/**
- * A finished session of the season (after chapter 0 and the choice of length). The session's chapter is the one of
- * its day if there is one already (director's cut: more minutes, one more cut); otherwise a new chapter if it counts:
- * by its minutes (compta), or because today's plan was done (`pla`, planFet).
- */
+/** A finished session: the day's chapter if there is one (director's cut), else a new one if it counts (compta or planFet). */
 export function registra(model, sessio, minuts, provaFeta = false, pla = false) {
   const t = model.temporada;
   // the first day counts too: the level test and, at once, chapter 1's plan (David's decision)
@@ -88,11 +74,8 @@ export function registra(model, sessio, minuts, provaFeta = false, pla = false) 
 }
 
 /**
- * A season without progress goes on (David's decision): when the next
- * chapter would be the last one (the final test) and no step was mastered since the start (nivellPartida), the season
- * gets ALLARGA_CAPITOLS more chapters, once, if it is younger than ALLARGA_DIES days: the final test comes when there
- * is something to show, or after about a month at most; a season that still gains nothing ends as before (and
- * «encallat» has told the teacher). → whether it grew (the model is changed in place: a copy).
+ * A season without progress grows once (David's decision): ALLARGA_CAPITOLS more chapters when the next would be the
+ * last and nothing was mastered since the start, if younger than ALLARGA_DIES days. → whether it grew (changes `model`).
  */
 export const ALLARGA_CAPITOLS = 3;
 
@@ -109,12 +92,7 @@ function allarga(m, escala, day) {
   return true;
 }
 
-/**
- * A session has just finished (model.sessions ends with it). Its chapter: the day's, if there is one already (the
- * director's cut); otherwise every session of that day together, so 10 + 10 minutes the same day make a chapter, or
- * this session's plan done (planFet; R is the resource catalog). What happened is left in model.avui.capitol, for
- * the end screen. `escala`: the topic, for a season without progress (allarga).
- */
+/** A session just finished: its chapter (the day's sessions together), left in model.avui.capitol for the end screen. */
 export function tancaSessio(model, sessio, minuts, R, escala) {
   const t = model.temporada;
   if (!t || !t.capitols || !t.zero) return model;
