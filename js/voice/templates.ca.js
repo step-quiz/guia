@@ -24,7 +24,7 @@ export const T = {
   memoriaNova:
     "Aquest navegador té la feina guardada per una versió més nova de la Maryam. Torna a carregar la pàgina; mentrestant, el que facis avui no es guardarà.",
   senseCodi:
-    "Aquest navegador és massa antic per fer el codi per continuar en un altre ordinador. La feina es guarda aquí igualment; per tenir el codi, actualitza'l o fes servir un altre navegador.",
+    "Aquest navegador és massa antic per acceptar el codi. La feina es desa aquí igualment; per tenir el codi, actualitza'l o fes servir un altre navegador.",
   senseMemoria:
     "Aquest navegador no em deixa guardar res: quan tanquis la pàgina, ho oblidaré. Apunta't el codi que et donaré al final.",
   enrere: "← Enrere",
@@ -47,7 +47,7 @@ export const T = {
   series: "Sèries",
   // light or dark (to David's sentence review)
   modeNom: "Mode",
-  mode_auto: "Auto",
+  mode_auto: "Sistema",
   mode_clar: "Clar",
   mode_fosc: "Fosc",
   // the two golden buttons at the foot of the menu (David's decision): each opens its line below them
@@ -69,11 +69,11 @@ export const T = {
   dosAjuda: "Clica amb el ratolí, o Tab i Intro",
   dosTu: "Tu: {resposta}",
   dosLletra: "Lletra PxPlus IBM VGA 8x16, © VileR (int10h.org), CC BY-SA 4.0",
-  franjaNom: "Esforç acumulat",
+  franjaNom: "Esforç acumulat: {pct} %",
   // The session's progress bar, top right: active minutes of the minutes chosen
   progres: "{n} de {de} min",
   progresEtiqueta: "Temps de feina d'avui",
-  progresMarca: "A partir d'aquí, la sessió ja compta com a capítol",
+  progresMarca: "A partir d'aquí, la sessió ja compta",
   // the menu's row of the season's length (David's decision): with «Sèries» on or off, with the topic or not yet
   sessionsSerie: "Nombre d'episodis de la temporada «{tema}»",
   sessionsSimple: "Nombre de sessions",
@@ -222,6 +222,6 @@ export const T = {
     "Aquest codi és d'abans: arriba fins al {codi}, i aquí tinc el que has fet fins al {local}. Si el fas servir, perdràs el que vas fer després.",
   // the code has work this computer lacks and lacks some of this computer's: to review
   codiDiferent:
-    "Aquest codi no té tota la feina que has fet en aquest ordinador: aquí n'hi ha fins al {local}. Si el fas servir, perdràs la que el codi no té.",
+    "Aquest codi no té tota la feina que has fet en aquest ordinador: aquí n'hi ha fins al {local}. Si el fas servir, perdràs la feina que el codi no té.",
   usaCodi: "Sí, fes servir el codi",
 };

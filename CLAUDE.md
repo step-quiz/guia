@@ -33,6 +33,8 @@ repositori, si n'hi ha més avall, manen sobre aquestes quan diuen una altra cos
 `repas`, `llibre`, `calc`, `cb`, `recu`). Every day the student says how much time they have (15 / 30 / 45 min) and
 gets one thing at a time: a short conversation, activities from the sibling sites, a short close. Memory lives in the
 browser, portable by a continuation code. Phase 1 has no AI; the code is built so that phase 2 can add it.
+**Target devices (David): PC, laptop and tablet.** Phones are not a target: no phone-only work or checks (a phone must
+still work, as the narrow layouts already do).
 
 **Read first:** `HANDOUT.md` (cold-start briefing: state, open work, next step), then `PLAN.md` (the master plan: what comes
 next, in which ZIP, and the CHANGELOG rule: every ZIP gets an entry, `## Sense versió (date)` when no served file changes), then `ARCHITECTURE.md` (design

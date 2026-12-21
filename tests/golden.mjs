@@ -6,7 +6,7 @@
  *   · `h`: a hash chained over EVERYTHING the student is shown (every screen item of conversation.torn) and over the
  *     learner model after every step (JSON with the keys sorted: the order objects are built in does not matter), so a difference anywhere in a walk, not only at its end, changes it.
  * The result is compared, byte for byte, with tests/fixtures/golden.json; the page version it holds, and why it was last
- * rewritten, are in tests/fixtures/registre.json (recorded at version 101, rewritten at 134 by S10).
+ * rewritten, are in tests/fixtures/registre.json.
  *
  * This is NOT a test of what is right (tests/promeses.mjs and tests/capitols.mjs are); it only says «the same as before».
  * So the fixture is regenerated only when a change of behaviour is intended and approved: `node tests/golden.mjs --escriu`.

@@ -3,12 +3,12 @@
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=140";
-import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=140";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=140";
-import { ESTILS, llegeixEstil } from "./estil.js?v=140";
-import { posaVars } from "../voice/narrator.js?v=140";
-import { DURADES } from "../engine/temporada.js?v=140";
+import { T } from "../voice/templates.ca.js?v=141";
+import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=141";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=141";
+import { ESTILS, llegeixEstil } from "./estil.js?v=141";
+import { posaVars } from "../voice/narrator.js?v=141";
+import { DURADES } from "../engine/temporada.js?v=141";
 
 let vocab = () => null;
 let temporada = () => null;
@@ -100,7 +100,7 @@ export function pintaEstil() {
   const nom = `${T.estilNom} ${T.estil_dos}`;
   fila.innerHTML =
     `<span class="nom-sessions" id="nom-interruptor">${nom}</span>` +
-    `<button type="button" class="interruptor" role="switch" aria-checked="${dos}" aria-labelledby="nom-interruptor" ` +
+    `<button type="button" class="commutador" role="switch" aria-checked="${dos}" aria-labelledby="nom-interruptor" ` +
     `data-acc="estilPantalla" data-i="${ESTILS.indexOf(dos ? "modern" : "dos")}"><span aria-hidden="true"></span></button>`;
   fila.removeAttribute("aria-label");
 }

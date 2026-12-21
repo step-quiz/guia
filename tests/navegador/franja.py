@@ -1,6 +1,6 @@
 """The effort strip (#franja, js/ui/franja.js) at 3 widths × the 6 avatars, in three states of the page (first screen,
-an activity card, the ☰ menu open): a 10 px band on the right edge, full height, filled from the bottom to the given
-fraction, with its avatar's motif; it takes no clicks and covers no control. Hidden in the «MS-DOS 1988» look.
+an activity card, the ☰ menu open): a 17 px band on the right edge, full height, filled from the bottom to the given
+fraction, with its avatar's motif and the percentage in its spoken name; it takes no clicks and covers no control. Hidden in the «MS-DOS 1988» look.
 Review «Auditoria v101–v136», V3. Served at http://127.0.0.1:8765/ by tests/navegador/servidor.py (real CSP)."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -55,12 +55,12 @@ def comprova(pg, w, h, estat):
         nom = f"{w}×{h} {estat} {av}"
         if not m:
             ok(nom + ": hi ha la franja", False); continue
-        forma = m["visible"] and abs(m["x"] - (m["vw"] - 10)) < 0.6 and abs(m["w"] - 10) < 0.6 and m["top"] == 0 and abs(m["h"] - m["vh"]) < 0.6
+        forma = m["visible"] and abs(m["x"] - (m["vw"] - 17)) < 0.6 and abs(m["w"] - 17) < 0.6 and m["top"] == 0 and abs(m["h"] - m["vh"]) < 0.6
         ple = abs(m["ple"] - PLE * m["vh"]) < 1.5 and abs(m["baix"] - m["vh"]) < 0.6
-        ok(nom + ": 10 px a la dreta, alçada sencera, plena des de baix", forma and ple,
+        ok(nom + ": 17 px a la dreta, alçada sencera, plena des de baix", forma and ple,
            f"x {m['x']} w {m['w']} h {m['h']} ple {m['ple']:.1f}/{PLE * m['vh']:.1f}")
         ok(nom + ": el motiu de l'avatar, sense clics, amb nom", m["avatar"] == av and m["motiu"] and m["clics"] == "none"
-           and m["role"] == "img" and m["nom"] == "Esforç acumulat", f"{m['avatar']} {m['clics']} {m['role']}")
+           and m["role"] == "img" and m["nom"] == "Esforç acumulat: 60 %", f"{m['avatar']} {m['clics']} {m['role']} «{m['nom']}»")
         ok(nom + ": no tapa cap control ni fa desbordar", not m["tapa"] and not m["desborda"], "; ".join(m["tapa"][:3]))
 
 

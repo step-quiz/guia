@@ -3,8 +3,8 @@
  * missing, full or broken, and the tutor must still work for today. What cannot be read is never lost by the next save:
  * «trencat» is copied to "guia:v1:bak" first; «nou» (a newer schema) is not written over at all.
  */
-import { SCHEMA, nouModel } from "../engine/model.js?v=140";
-import { escurca } from "./codiric.js?v=140";
+import { SCHEMA, nouModel } from "../engine/model.js?v=141";
+import { escurca } from "./codiric.js?v=141";
 
 export const CLAU = "guia:v1";
 export const COPIA = CLAU + ":bak";

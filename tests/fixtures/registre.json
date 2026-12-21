@@ -2,12 +2,12 @@
   "nota": "Which page version each fixture of tests/fixtures/ holds, and why it was last rewritten. The pinning tests print it. A ZIP that rewrites a fixture on purpose (an approved change of behaviour) updates its entry here, and its CHANGELOG entry says how many cases changed.",
   "fixtures": {
     "golden.json": {
-      "versio": 134,
-      "motiu": "recorded at version 101; rewritten at version 134 by S10 (the test → set repetition rule): 6064 sessions, 1 more than at 101"
+      "versio": 141,
+      "motiu": "recorded at version 101; rewritten at version 134 by S10 (the test → set repetition rule): 6064 sessions, 1 more than at 101; at 141 by David's sentence review (`repasAraMal` «Això caldrà reforçar-ho una mica.»): 9 of 6064 sessions, same paths (checked with the old texts)."
     },
     "aran.json": {
-      "versio": 134,
-      "motiu": "recorded at version 126; rewritten at version 134 by S10"
+      "versio": 141,
+      "motiu": "recorded at version 126; rewritten at version 134 by S10; at 141 by David's sentence review (`repasAraMal` «Això caldrà reforçar-ho una mica.»): 2 walks (equacions/Aran-3/44, potencies/Aran-3/11), none otherwise (checked with the old texts)."
     },
     "informe.json": {
       "versio": 134,
@@ -18,16 +18,16 @@
       "motiu": "recorded at version 119, before the L2 split of js/simulacio/enunciats.js"
     },
     "pantalles.json": {
-      "versio": 139,
-      "motiu": "recorded at version 127, before the L2 split of js/ui/screen.js; rewritten at version 139 by U1 (each bubble's words in a <span>, no typing dots): 489 views, none otherwise (checked with the old bubbles)"
+      "versio": 141,
+      "motiu": "recorded at version 127, before the L2 split of js/ui/screen.js; rewritten at version 139 by U1 (each bubble's words in a <span>, no typing dots): 489 views, none otherwise (checked with the old bubbles); at 141 by David's sentence review (`codiDiferent` «… perdràs la feina que el codi no té.»): 17 codiAntic views, none otherwise (checked with the old texts)."
     },
     "pinta.json": {
-      "versio": 139,
-      "motiu": "recorded at version 128; rewritten at 137 by E4 (the DOS footer's font credit) and at 139 by U1 and U2 (the bubbles' markup, the style switch): none otherwise (checked with the old screen.js, menu.js and dos.js)"
+      "versio": 141,
+      "motiu": "recorded at version 128; rewritten at 137 by E4 (the DOS footer's font credit) and at 139 by U1 and U2 (the bubbles' markup, the style switch): none otherwise (checked with the old screen.js, menu.js and dos.js); at 141 by David's sentence review (the progress mark's title «A partir d'aquí, la sessió ja compta»): 24 snapshots, none otherwise (full snapshots diffed against the old code)."
     },
     "dos.json": {
-      "versio": 129,
-      "motiu": "recorded at version 129, before the L2 split of js/ui/dos.js"
+      "versio": 141,
+      "motiu": "recorded at version 129, before the L2 split of js/ui/dos.js; at 141 by David's sentence review (`codiDiferent`): 21 codiAntic views, none otherwise (checked with the old texts)."
     },
     "primer-dia.json": {
       "versio": 97,

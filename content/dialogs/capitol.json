@@ -595,7 +595,7 @@
       "type": "say",
       "regles": [{ "regla": "segueix", "args": { "passos": ["resolucio", "practica"] }, "sortides": { "sino": "repasMal" } }],
       "valora": true,
-      "text": "Això s'ha refredat una mica. Avui hi tornarem.",
+      "text": "Això caldrà reforçar-ho una mica. Avui hi tornarem.",
       "options": [
         {
           "text": "D'acord",

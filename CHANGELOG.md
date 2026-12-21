@@ -7,6 +7,33 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 141 (2026-12-21) — David's sentence review (step 6) and checks (step 5): texts, the strip, the switch
+
+- **Texts** (artifact «Guia: textos per revisar abans de la beta», slug `be8d50e0-3a32-4002-98f0-7ffd550c0da0`; db
+  `canvis/<id>` {original, nou, t}, `comentaris/<grup>`, `replica/<id>` by Claude): of 41 sentences, David changed 6,
+  applied verbatim: `repasAraMal` «Això caldrà reforçar-ho una mica. Avui hi tornarem.»; `senseCodi` «Aquest navegador
+  és massa antic per acceptar el codi. La feina es desa aquí igualment; …»; `codiDiferent` «… perdràs la feina que el
+  codi no té.»; `progresMarca` «A partir d'aquí, la sessió ja compta»; `mode_auto` «Sistema». The other 35 stand as they
+  are (HANDOUT §1 item 7 closed). Open: «Això s'ha refredat una mica.» still opens `repasMal` and `mMal`
+  (`manteniment.json`), reviewed earlier; asked David.
+- **D2 (yes):** the strip's spoken name carries the percentage: `franjaNom` «Esforç acumulat: {pct} %», set by
+  `pintaFranja` on every paint.
+- **M3:** the strip is 17 px wide (David: 70 % wider); each avatar's motif scaled ×1.7. `tests/navegador/franja.py`
+  (167 checks) asserts 17 px and the spoken percentage.
+- **M2:** the knob of the «Estil MS-DOS 1988» switch sat high: the switch shared the class `.interruptor` with the hidden
+  «Sèries» switch, whose `min-height` (34 px; 44 px on touch screens) stretched the track. Own class `.commutador`, the
+  knob centred (`top: 50%`), `::before` gives a 44 px tap area; the «Sèries» switch keeps its own look again.
+  `tests/navegador/estil-dos.py`: 38 checks (knob centred with a mouse and on a touch screen; a tap 5 px above the
+  track still switches).
+- **David's checks** (artifact `54c13faa-ba2c-4f5b-8be5-f922a7f21963`): M1, M2, M3, M4, M5, M6, K1, W1, W2 fine (W2: the
+  first nightly run green, both jobs). M7 asked: on his phone, operacions inside the layer looks like the desktop page
+  (Chromium at 390 and 820 px gives the frame the same width and layout as the page alone). M8 and L1–L6 not done: the
+  project targets PC, laptop and tablet, not phones (CLAUDE.md). D1 (yes): S10 stays.
+- **Fixtures rewritten on purpose** (each checked: with the old texts restored, all pass unchanged): golden 9 of 6064
+  sessions (same paths; `repasAraMal`), `aran.json` 2 walks, `pantalles.json` 17 and `dos.json` 21 `codiAntic` views
+  (`codiDiferent`), `pinta.json` 24 snapshots (the progress mark's title); `tests/fixtures/registre.json` at 141.
+- `docs/AUDIT-v140.md`: an external audit (20 proposals), kept for the sessions that implement what David approves.
+
 ## Version 140 (2026-12-21) — review «Auditoria v101–v136», ZIP 4: «Obrint» one at a time; the strip test; the S10 table
 
 - **V4:** `js/ui/dosPantalla.js` `obrint` keeps its timer: a second call while «Obrint l'activitat…» runs is ignored

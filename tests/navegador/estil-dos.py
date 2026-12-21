@@ -87,6 +87,20 @@ def a_modern(pg):
     pg.click(".dos-baixa [data-acc=estilPantalla][data-i='0']"); pg.wait_for_timeout(250)
 
 
+GEOM = """() => { const t = document.querySelector('#estil-pantalla [role=switch]'), b = t.firstElementChild;
+  const r = t.getBoundingClientRect(), k = b.getBoundingClientRect();
+  return { pista: [r.top, r.height, r.width], bola: [k.top, k.height], dalt: k.top - r.top, baix: r.bottom - k.bottom }; }"""
+
+
+def geom(pg):
+    return pg.evaluate(GEOM)
+
+
+def centrada(pg):
+    g = geom(pg)
+    return abs(g["dalt"] - g["baix"]) < 0.6 and abs(g["pista"][1] - 31) < 0.6 and abs(g["pista"][2] - 51) < 0.6
+
+
 with sync_playwright() as p:
     b = p.chromium.launch(args=LNA)
     ctx, pg, errs = nova(b, viewport={"width": 1100, "height": 900})
@@ -96,6 +110,7 @@ with sync_playwright() as p:
     sw = pg.locator("#estil-pantalla [role=switch]")
     ok("el menú modern té l'interruptor «Estil MS-DOS 1988», apagat", sw.count() == 1 and sw.get_attribute("aria-checked") == "false"
        and pg.text_content("#nom-interruptor") == "Estil MS-DOS 1988" and sw.get_attribute("data-acc") == "estilPantalla")
+    ok("l'interruptor: la bola, centrada a la pista", centrada(pg), str(geom(pg)))
     pg.click("[data-acc=menu]")
 
     # the day up to the activity card, in the modern look
@@ -170,6 +185,18 @@ with sync_playwright() as p:
     pg.set_viewport_size({"width": 1100, "height": 900}); pg.wait_for_timeout(300)
     ok("tornar a 1100×900: la pantalla DOS es refà", dos(pg) and pg.locator("#dos-titol").count() >= 1)
     ok("cap error després de recarregar i canviar la mida", not errs, "; ".join(errs[:3]))
+    ctx.close()
+
+    # on a touch screen (pointer: coarse) the knob stays centred and the switch still takes a 44 px tap
+    ctx, pg, errs = nova(b, viewport={"width": 820, "height": 1180}, has_touch=True, is_mobile=True)
+    pg.goto(BASE); pg.wait_for_selector("#missatge")
+    pg.click("[data-acc=menu]"); pg.wait_for_timeout(150)
+    ok("pantalla tàctil: la bola de l'interruptor, centrada", centrada(pg), str(geom(pg)))
+    r = pg.locator("#estil-pantalla [role=switch]").bounding_box()
+    pg.touchscreen.tap(r["x"] + r["width"] / 2, r["y"] - 5)
+    pg.wait_for_timeout(300)
+    ok("pantalla tàctil: un toc 5 px per sobre de la pista encara l'encén", dos(pg))
+    ok("pantalla tàctil: cap error a la pàgina", not errs, "; ".join(errs[:3]))
     ctx.close()
 
     # «Obrint l'activitat…» (550 ms, only with motion): one at a time, and switching look during it opens the layer once

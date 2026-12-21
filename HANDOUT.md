@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 140 (2026-12-21). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 141 (2026-12-21). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 141 (2026-12-21):** David's sentence review (6 of 41 changed) and checks applied: the strip 17 px and its spoken %, the switch's knob centred (own class `.commutador`). Target devices: PC, laptop, tablet (CLAUDE.md). Open: the external audit `docs/AUDIT-v140.md`, David's decisions in artifact «Auditoria v140: què en penso» (CHANGELOG v141, PLAN §7).
 - **Version 140 (2026-12-21):** review «Auditoria v101–v136», ZIP 4: V4 «Obrint» one at a time, V3 strip test (`tests/navegador/franja.py`), V2 `tools/aran` fixed and the S10 table; T5 nightly done by David. Open: David's checks (artifact `54c13faa-…`, CHANGELOG v140). Next: `PLAN.md` §7 step 6 (texts).
 - **Version 139 (2026-12-21):** review «Auditoria v101–v136», ZIP 3: no typing dots (the next bubble shows empty, then fills) and one switch «Estil MS-DOS 1988». Next: `PLAN.md` §7 steps 4–6 (nightly, checks, texts).
 - **Version 138 (2026-12-21):** review «Auditoria v101–v136», ZIP 2b: comments only, shorter and without history (David: minimal comments); AST identical, golden unchanged. Next: `PLAN.md` §7 step 3 (U1, U2).
@@ -184,13 +185,8 @@ is ground truth: where a document disagrees with it, fix the document.
    labels `nom`/`descripcio` of `js/simulacio/persones.js`, the teacher's lines above each phone, the step-quiz.net
    tab) were never put to David's sentence review. When operacions changes a generator, refresh the copies:
    `node scripts/operacions.mjs ../operacions` (then a guia ZIP; `vendor/operacions/` is never edited by hand).
-   Known: `tools/aran/aran.mjs` (the audit's) still answers the weekly close with a 4th answer that no longer exists
-   (Aran-1/2 then fall on «Ho he trobat massa difícil»); `js/simulacio/aran.js` uses the end screen's button.
-7. **Texts never put to David** (approve or change): `repasAra`; «Avui comencem amb una mica de {acompanyaNom}.»,
-   «Encara tenim temps: ara una mica de {acompanyaNom}.», tomorrow's «el primer capítol de la teva temporada»;
-   `serieSerie`, `serieSimple`; `T.codiDiferent`, `T.memoriaTrencada`, `T.memoriaNova`, `T.senseCodi`,
-   `T.retornIgnorat`, `T.exVictoria`; the analyser's two notices in `#estat`; `progres`, `progresEtiqueta`,
-   `progresMarca`; version 82's `fiEpisodi`, `fiSessio`, `modeNom`, `mode_auto`, `mode_clar`, `mode_fosc`; version 83's `ackXifra`. Also not asked yet: Maryam's sets end with operacions' usual red «Intents esgotats».
+7. **Texts never put to David:** reviewed 2026-12-21 (CHANGELOG v141). Open: «Això s'ha refredat una mica.» in
+   `repasMal` and `mMal` (asked David).
 
 ### 1b. Session of 2026-12-16/17 (versions 72–74) — what was done, what is open
 

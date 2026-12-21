@@ -3,8 +3,8 @@
  * payload = base64url JSON { tk, act, durada, visible, pauses, preguntes: [{ encert, intents, … }] } (ARCHITECTURE.md §7).
  * Siblings send facts in their own vocabulary; turning them into Maryam's codes is done here. Pure.
  */
-import { PAUSES_MAX } from "./rellotge.js?v=140";
-import { WEBS } from "../webs.js?v=140";
+import { PAUSES_MAX } from "./rellotge.js?v=141";
+import { WEBS } from "../webs.js?v=141";
 
 /** The apps that send results back (js/webs.js). */
 export const APPS = WEBS.filter((w) => w.retorna).map((w) => w.app);
