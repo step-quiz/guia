@@ -7,7 +7,9 @@
  *   · another topic under way: it closes («canvi-tema») and the link's season starts at once; no other topic is offered
  *     and the menu has no «Canvia de tema»; the same link again changes nothing, a new one is applied;
  *   · the same topic past its test: the season stays as it is (the level is not used);
- *   · the season of the link's topic ending («acabada») releases it; a topic the student cannot take holds nothing;
+ *   · the season of the link's topic ending («acabada») releases it; a topic of another course holds nothing;
+ *   · D8 (version 151): the link opens a topic that asks for a level of another one (`requereix`) while it holds, and
+ *     only then; a link opened before, when it opened nothing, works when it is opened again;
  *   · the continuation code carries it (and refuses a wrong one); the analyser shows it.
  * ÚS: node tests/encarrec.mjs (també des de tests/run-all.js)
  */
@@ -132,7 +134,38 @@ await check("acabar la temporada del tema allibera l'enllaç", () => {
   assert.ok(!noAcabada.encarrec.lliure, "«Prefereixo tornar a començar» no l'allibera");
 });
 
-await check("un tema que l'alumne no pot fer no lliga res", () => {
+await check("D8: un tema que en demana un altre (2n grau, Equacions 4), obert per l'enllaç", () => {
+  const e = enllac({ tema: "equacions-2" });
+  assert.equal(temes.get("equacions-2").requereix.nivell, 4);
+  assert.equal(C.temaOfert(aLaProva("equacions"), "equacions-2", temes), false, "sense enllaç, com sempre");
+  // un alumne nou: cap tria, la prova del tema
+  const nou = primerDia(C.aplicaEncarrec(nouModel(), e, cx("2027-02-15")).model);
+  assert.deepEqual([nou.temporada.tema, nou.convo.node], ["equacions-2", "provaNivell"]);
+  // un altre tema en marxa: canvia ara
+  const r = C.aplicaEncarrec(aLaProva("equacions"), e, cx("2027-02-16"));
+  assert.deepEqual([r.canvi, r.model.temporada.tema], ["tema", "equacions-2"]);
+  assert.equal(C.temaOfert(r.model, "equacions", temes), false, "i cap altre tema mentre val");
+  assert.equal(C.temaOfert(r.model, "sistemes", temes), false, "ni l'altre que demana Equacions 4");
+  // amb nivell, sense prova
+  const n = C.aplicaEncarrec(aLaProva("potencies"), enllac({ tema: "sistemes", nivell: 2 }), cx("2027-02-16")).model;
+  assert.deepEqual([n.temporada.tema, n.temporada.nivellInicial], ["sistemes", 1]);
+  // acabada la temporada, el tema torna a demanar el que demanava
+  const tancat = T.tanca(r.model, "acabada", "2027-03-20");
+  assert.equal(C.temaOfert(tancat, "equacions-2", temes), false);
+  assert.equal(C.temaOfert(tancat, "equacions", temes), true);
+});
+
+await check("D8: un enllaç obert quan el tema no es podia triar, obert una altra vegada", () => {
+  const e = enllac({ tema: "equacions-2", missatge: "Som-hi" });
+  const abans = { ...aLaProva("equacions"), encarrec: { clau: e.clau, tema: e.tema, missatge: e.missatge, dia: "2027-02-10" } };
+  const r = C.aplicaEncarrec(abans, e, cx("2027-02-16"));
+  assert.deepEqual([r.canvi, r.model.temporada.tema, r.model.encarrec.dia], ["tema", "equacions-2", "2027-02-16"]);
+  assert.equal(C.aplicaEncarrec(r.model, e, cx("2027-02-17")).canvi, null, "i ja no fa res més");
+  const lliure = { ...abans, encarrec: { ...abans.encarrec, lliure: true } };
+  assert.equal(C.aplicaEncarrec(lliure, e, cx("2027-02-16")).canvi, null, "acabat el tema, el mateix enllaç no el reobre");
+});
+
+await check("un tema d'un altre curs no lliga res, ni amb l'enllaç", () => {
   const altres = new Map([...temes].map(([k, t]) => [k, k === "percentatges" ? { ...t, cursos: ["4eso"] } : t]));
   const m0 = nouModel();
   m0.profile.curs = "3eso";

@@ -6,11 +6,11 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 150 (2026-12-22). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 151 (2026-12-22). Master plan: `PLAN.md` (read it after this file)
 
-- **Version 150 (2026-12-22):** three new topics, only data (`docs/temes/`): Nombres enters, La recta, Equacions de 2n grau, with David's texts; a stalled level opens the exact kind of integers. Needs operacions' `1-OPERACIONS-tres-temes-maryam-v150.zip`. Open: PLAN §0.
+- **Version 151 (2026-12-22):** the teacher's link opens a topic that asks for a level of another one (D8); «ordenada a l'origen», «sense el terme en x» (D9).
+- **Version 150 (2026-12-22):** three new topics, only data (`docs/temes/`): Nombres enters, La recta, Equacions de 2n grau, with David's texts; a stalled level opens the exact kind of integers. Next: PLAN §0.
 - **Version 149 (2026-12-22):** the end screen fits 1280×600 with a wider font (the nightly's red since v142). Then, no new version: `vendor/operacions/` from `c6bbde0` and **«Beta 1»** (CHANGELOG; tag `beta-1` in the three repos). Next: only fixes in the beta lane.
-- **Version 148 (2026-12-22):** D3, the teacher's link (`js/engine/encarrec.js`; topic, optional level without test, a message once; topic locked until its season ends); its 17 texts approved. Then, no new version: E2, one file per topic (`content/temes/`, built by `scripts/temes.mjs`).
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -112,7 +112,7 @@ level tests `?prova=nivell`), `repas` (worksheets with error feedback), and, rea
   `072e0ce9-79b0-4a8d-b81a-34222c20afc3`; the link's texts «Guia: textos de l'enllaç del professor», slug
   `1b217cc7-c113-421e-8a66-8d63a4e94725` (all approved as they are; all three db `canvis/<id>` {original, nou, t}); the new
   topics, «Maryam · Temes nous», slug `1acedf92-e816-4110-be57-d00a3a128d03`, and their texts, «Maryam · Textos dels temes
-  nous», slug `5c33c0e4-9c55-4992-a10a-b5896590592f` (first round applied in version 150; a second one, open). Older ones (versions 65–81, with the
+  nous», slug `5c33c0e4-9c55-4992-a10a-b5896590592f` (both rounds applied, versions 150 and 151). Older ones (versions 65–81, with the
   id → place map of a text review): `docs/arxiu/HANDOUT-estat-v143.md`.
 - **Planning:** «TOP-Mates · Things to do», https://claude.ai/artifact/D3E5PMcj582f4DA6ohEMj9, slug
   `617d35a7-c953-45fa-9736-3f9b8aff9964`, db `tasques` {columna: ara|despres|idea|fet, ordre, titol, detall, qui,

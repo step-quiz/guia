@@ -1,7 +1,7 @@
 /** Draws the effort strip (js/engine/franja.js); its motif per avatar is in css/guia.css. The screen reader hears the
  * percentage (David's decision). */
-import { T } from "../voice/templates.ca.js?v=150";
-import { posaVars } from "../voice/narrator.js?v=150";
+import { T } from "../voice/templates.ca.js?v=151";
+import { posaVars } from "../voice/narrator.js?v=151";
 
 export function pintaFranja(fraccio) {
   let el = document.getElementById("franja");

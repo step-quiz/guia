@@ -349,7 +349,7 @@
       "nom": "El pendent i l'ordenada, intercanviats",
       "alumne": "distingir el pendent i l'ordenada a l'origen",
       "desc": "Confon la m i la n de y = mx + n, o llegeix la n a l'eix d'abscisses.",
-      "missatge": "\"y = mx + n\". El pendent és el nombre 'm' que multiplica la x. L'ordenada en l'origen és 'n'.",
+      "missatge": "\"y = mx + n\". El pendent és el nombre 'm' que multiplica la x. L'ordenada a l'origen és 'n'.",
       "repas": ["PENDENT_ORDENADA_INTERCANVIATS"], "operacions": ["recta:M_N", "recta:N_TALL_X"], "cb": []
     },
     "FUN_COORDENADES": {

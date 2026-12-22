@@ -168,7 +168,8 @@ optional but `provaEscala`.
   (the address loses it, like a return) and runs `conversation.aplicaEncarrec`: the model keeps `encarrec`
   { clau, tema, nivell?, missatge?, dia, nivellFet?, lliure? }; a season (or a finished topic) of another topic is
   changed as «Canviar de tema» does (`canviaTema`: `canvi-tema`, then `startTema`); the same `clau` again changes
-  nothing. While it holds and its topic can be chosen (`potTriar`), `temaOfert` offers only that topic, so
+  nothing (unless its topic could not be chosen before and now can). While it holds, its topic is open without its
+  `requereix` (`obert`; David's D8, version 151), and while that topic can be chosen (`potTriar`), `temaOfert` offers only it, so
   `saltaSiUna` takes it and the menu has no «Canviar de tema». With a level, the `jaSap` rule of `provaNivell` skips
   the level test: `fixaInicial` at `nivell − 1`, `temporada.perEncarrec` (kept in `historial` as `encarrec: true`;
   the analyser shows «(enllaç)» beside the start), once (`nivellFet`; also set when the link's topic was already past

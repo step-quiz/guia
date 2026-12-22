@@ -2531,7 +2531,7 @@
         "alg.eq1.dos-passos",
         "arr.quadrada"
       ],
-      "title": "Equacions de 2n grau sense terme en x",
+      "title": "Equacions de 2n grau sense el terme en x",
       "checks": [
         "Resoldre ax² + c = 0 aïllant x² i escriure les dues solucions.",
         "Reconèixer quan x² = k no té solució."

@@ -7,6 +7,7 @@ Closed: every point here is done, superseded or recorded in `CHANGELOG.md`. Do n
 
 ## From §0 — the state line of each version (newest first)
 
+- **Version 148 (2026-12-22):** D3, the teacher's link (`js/engine/encarrec.js`; topic, optional level without test, a message once; topic locked until its season ends); its 17 texts approved. Then, no new version: E2, one file per topic (`content/temes/`, built by `scripts/temes.mjs`).
 - **Version 146 (2026-12-22):** D2 + D1 in the analyser («encallat» needs two days and an unknown level; «Per reconèixer»), C3 renames, C5 (this file and `PLAN.md` lighter: `docs/arxiu/`). Next: operacions A1 + A2 + C4, the sentence review of every new text, E2, D3 (PLAN §7 step 6b).
 - **Version 145 (2026-12-22):** «No recordo res» at the level test (guia: return field, placement, analyser count, contract; operacions: the button). Deliver operacions before guia. Next: PLAN §7 step 6b.
 - **Version 144 (2026-12-22):** P3, the strip = school days with ≥ 10 active minutes of the last 10 (CHANGELOG v144). Next: «No recordo res» (operacions + guia), then PLAN §7 step 6b.

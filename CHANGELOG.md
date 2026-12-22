@@ -7,6 +7,20 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 151 (2026-12-22) — the teacher's link opens a locked topic; two wordings unified
+
+David's second round in «Maryam · Textos dels temes nous» (slug `5c33c0e4-9c55-4992-a10a-b5896590592f`): 9 of the 10 new
+sentences changed, D8 and D9 «Sí, fes-ho». The sentences are operacions' (`1-OPERACIONS-frases-recta-delta.zip`, independent
+of this version: either ZIP can go first).
+
+- **D8** (`js/engine/conversation.js` `obert`): while the teacher's link holds, its topic is open even if the student has not
+  reached the level of another topic it asks for (`requereix`: Sistemes and Equacions de 2n grau, Equacions 4). Without a link,
+  or once the season of the link's topic has ended, as before. `cursos` still counts. A link opened earlier, when it could
+  open nothing, works when it is opened again (`aplicaEncarrec`). Tests: `tests/encarrec.mjs` (two new groups).
+- **D9:** «ordenada a l'origen» in `FUN_M_N`'s `missatge`, «sense el terme en x» in the title of `alg.eq2.sense-b`.
+- `vendor/operacions/ORIGEN.txt` names the commit where version 150's operacions ZIP landed (`46d420a`; same files).
+- Fixtures: `informe.json`, 14 cases of equacions-2 (that title; with the old one the old fixture passes); no other changed.
+
 ## Version 150 (2026-12-22) — three topics: Nombres enters, La recta, Equacions de 2n grau; the exact detour of integers
 
 David's answers in two reviews: «Maryam · Temes nous» (slug `1acedf92-e816-4110-be57-d00a3a128d03`: P1, P2, T2, T3, T5

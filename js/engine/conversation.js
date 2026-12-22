@@ -5,9 +5,9 @@
  * Results: from a sibling (js/io/retorn.js) they are evidence; said by the student («Com t'ha anat?») only hypotheses.
  * Intents (§6): { t: "say" | "choose" | "self" | "activity" | "end", node, text, … }; texts keep their marks.
  */
-import { aplica, copia, skill } from "./model.js?v=150";
-import { entre } from "./dies.js?v=150";
-import { tempsActiu } from "./temps.js?v=150";
+import { aplica, copia, skill } from "./model.js?v=151";
+import { entre } from "./dies.js?v=151";
+import { tempsActiu } from "./temps.js?v=151";
 import {
   aLAtzar,
   jaSap,
@@ -45,8 +45,8 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=150";
-import { nivellEncarrec } from "./encarrec.js?v=150";
+} from "./temporada.js?v=151";
+import { nivellEncarrec } from "./encarrec.js?v=151";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -61,15 +61,20 @@ export function triaDialeg(Ds, model, day) {
 /** The topic of the talk: the season's, or the one already finished («tema acabat»). */
 const temaDe = (m) => (m.temporada && m.temporada.tema) || (m.acabat && m.acabat.tema) || null;
 
-/** Whether a topic is open to the student: its courses (against profile.curs, all while unknown) and its `requereix`. */
+/**
+ * Whether a topic is open to the student: its courses (against profile.curs, all while unknown) and its `requereix`,
+ * which the teacher's link to that topic skips while it holds (David's decision).
+ */
 function obert(model, t, temes) {
   const curs = model.profile && model.profile.curs;
   if (curs && Array.isArray(t.cursos) && !t.cursos.includes(curs)) return false;
+  const e = model.encarrec;
+  if (e && !e.lliure && e.tema === t.id) return true;
   const r = t.requereix;
   return !r || nivellAssolit(model, temes.get(r.tema)) >= r.nivell;
 }
 
-/** Whether topic `id` could be chosen now, the teacher's link aside: open, not mastered, not the one just left. */
+/** Whether topic `id` could be chosen now, whatever topic the teacher's link holds: open, not mastered, not the one just left. */
 function potTriar(model, id, temes) {
   const t = temes && temes.get(id);
   if (!t || !obert(model, t, temes)) return false;
@@ -737,10 +742,13 @@ export function canviaTema(model, ctx) {
 /**
  * The teacher's link opened (encarrec.js): kept in the model; a season of another topic closes («canvi-tema») and
  * the topic choice comes at once, where only the link's topic is offered (so it is taken by itself). The same link
- * again: nothing. → { model, canvi: null | "nou" | "tema" }.
+ * again: nothing, unless its topic could not be chosen when it was first opened and now it can.
+ * → { model, canvi: null | "nou" | "tema" }.
  */
 export function aplicaEncarrec(model, enc, ctx) {
-  if (!enc || (model.encarrec && model.encarrec.clau === enc.clau)) return { model, canvi: null };
+  const mateix = !!enc && !!model.encarrec && model.encarrec.clau === enc.clau;
+  const pendent = mateix && !!temaDe(model) && temaDe(model) !== enc.tema && encarregat(model, ctx.temes) === enc.tema;
+  if (!enc || (mateix && !pendent)) return { model, canvi: null };
   const m = copia(model);
   const t = m.temporada;
   m.encarrec = {

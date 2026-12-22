@@ -5,15 +5,15 @@
  * from the seed. A frame: { t: pantalla | web | exercici | abandona | absent | fi | acabada, estat, … }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "../engine/conversation.js?v=150";
-import { aplica, nouModel } from "../engine/model.js?v=150";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=150";
-import { lectiu } from "../engine/exits.js?v=150";
-import { desplaca } from "../engine/dies.js?v=150";
-import { ANAT, prepara, vista } from "../vistes.js?v=150";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=150";
-import { Alumne, atzar, pesa } from "./alumne.js?v=150";
-import * as E from "./enunciats.js?v=150";
+import * as C from "../engine/conversation.js?v=151";
+import { aplica, nouModel } from "../engine/model.js?v=151";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=151";
+import { lectiu } from "../engine/exits.js?v=151";
+import { desplaca } from "../engine/dies.js?v=151";
+import { ANAT, prepara, vista } from "../vistes.js?v=151";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=151";
+import { Alumne, atzar, pesa } from "./alumne.js?v=151";
+import * as E from "./enunciats.js?v=151";
 
 /** The term simulated: from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";

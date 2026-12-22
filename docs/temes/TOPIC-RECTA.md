@@ -20,7 +20,7 @@ Two review artifacts of David's:
 |---|---|---|
 | T2 | Four steps: 1 read a line drawn on the grid, 2 draw y = mx + n, 3 through two points with a whole slope, 4 with a fraction. Without «classificar» (no board, and its messages give the answer away). | `content/temes/recta.json` |
 | P1 | The level test is the step player's (operacions `js/passos/prova-passos.js`), 2 questions of each of the 4 steps and the spare. | `op.recta.prova`; `provaEscala { passos: [1–4], perPas: 2 }` |
-| D4 | With Maryam the activity says «l'eix d'ordenades» and «l'eix d'abscisses», as its board, never «l'eix Y». **Open:** a sentence that joins, the first time, the two ways of saying the slope («quant puja per cada unitat que avances» and «el quocient entre l'increment de y i l'increment de x»). Claude's proposal is in the second review; it is not in the code until David approves it. | operacions `js/paraules-maryam.js` |
+| D4 | With Maryam the activity says «l'eix d'ordenades» and «l'eix d'abscisses», as its board, never «l'eix Y». Under the first slope question of a set, one sentence joins the two ways of saying it («quant puja per cada unitat que avances» and «el quocient entre l'increment de y i l'increment de x»). That sentence, the prompt of n and two hints are David's (second round, 2026-12-22). | operacions `js/paraules-maryam.js`, `js/recta/maryam.js` |
 
 ## The data, and why
 
@@ -38,8 +38,8 @@ Two review artifacts of David's:
 ## Coherence with the siblings
 
 - **n through two points:** the activity asks n = y_A − m·x_A at once; the board substitutes A in y = mx + n and solves for n.
-- **Two names:** David's `missatge` of `FUN_M_N` says «ordenada en l'origen»; the activity, the board and the code's
-  `alumne` say «ordenada a l'origen». The messages are not shown yet. Told to David.
+- **One name** (D9, version 151): «ordenada a l'origen» everywhere Maryam or her activities say it. repas' exercise 337 says «en
+  l'origen»; Maryam does not open it.
 
 ## Texts
 

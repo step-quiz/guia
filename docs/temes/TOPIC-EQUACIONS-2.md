@@ -36,13 +36,13 @@ Two review artifacts of David's:
   `op.expressions.distributiva`.
 - repas (full 5): questions for steps 2 (82a, b, d, f) and 3 (351a, b, 80a, c, e); nothing without b exists. Worksheet from step 3.
 
-## Open, for David
+## Second round (2026-12-22, version 151)
 
-- **D8, the teacher's link** (`js/engine/encarrec.js`): a link to a topic with `requereix` binds nothing while the student has not
-  got that far (`potTriar`; `tests/encarrec.mjs` «un tema que l'alumne no pot fer no lliga res»): it only shows the message. It
-  was so for Sistemes; with a topic of 4t it matters more.
-- The label says «sense el terme en x» (David's change) and the skill's title «sense terme en x» (left as it was). Told to David.
-- The new captions of the Δ board are at his sentence review (a group of the second artifact).
+- **D8, the teacher's link** opens this topic (and Sistemes) even if the student has not reached Equacions 4, while the link
+  holds (`js/engine/conversation.js` `obert`, `tests/encarrec.mjs`). Without a link, `requereix` as always.
+- **D9:** «sense el terme en x» everywhere (also the skill's title).
+- **The captions of the Δ board** are David's (operacions `formulaDelta`). Two are in the first person plural («calculem», «fem»),
+  the only ones of all the boards: his words, allowed one by one in operacions `tests/equacions-segon-grau-pissarra.test.js`. Told to David.
 
 ## Texts
 
