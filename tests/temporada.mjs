@@ -251,14 +251,29 @@ check("pas repetit sense cap de damunt: una sola tanda si va bé, una altra si v
   assert.strictEqual(pla(tanda(2)), pot.nivells[top].practica, "fluixa: es pot repetir");
 });
 
-check("la franja d'esforç: sessions de la temporada, 30 minuts per dia com a molt, mai encerts", () => {
-  const m = T.comenca(nouModel(), "equacions", "2027-01-11");
-  const amb = (...s) => franja({ ...m, sessions: s.map(([day, minutsActius]) => ({ day, minutsActius, done: [] })) });
-  assert.strictEqual(amb(), 0);
-  assert.strictEqual(amb(["2027-01-01", 50]), 0, "abans de la temporada");
-  assert.strictEqual(amb(["2027-01-11", 1]), 0.05, "el mínim visible");
-  assert.strictEqual(amb(["2027-01-11", 100], ["2027-01-11", 100]), 30 / 90, "el topall del dia");
-  assert.strictEqual(amb(["2027-01-11", 30], ["2027-01-12", 30], ["2027-01-13", 30], ["2027-01-14", 30]), 1);
+check("la franja: els darrers 10 dies lectius amb 10 minuts actius o més (P3), mai encerts", () => {
+  const cal = { inici: "2026-09-08", fi: "2027-06-22", vacances: [{ des: "2026-12-23", fins: "2027-01-07" }] };
+  const amb = (avui, ...s) =>
+    franja({ ...nouModel(), sessions: s.map(([day, minutsActius]) => ({ day, minutsActius, done: [] })) }, { avui, cal });
+  const AV = "2027-01-22"; // a Friday: the window is 11–22 January (10 school days)
+  assert.strictEqual(amb(AV), 0);
+  assert.strictEqual(amb(AV, ["2027-01-22", 4]), 0.05, "el mínim visible");
+  assert.strictEqual(amb(AV, ["2027-01-22", 10]), 0.1, "un dia de 10 minuts");
+  assert.strictEqual(amb(AV, ["2027-01-22", 6], ["2027-01-22", 5]), 0.1, "dues sessions del mateix dia se sumen");
+  assert.strictEqual(amb(AV, ["2027-01-22", 200]), 0.1, "un dia llarg és un dia");
+  const tres = ["2027-01-11", "2027-01-13", "2027-01-15", "2027-01-18", "2027-01-20", "2027-01-22"].map((d) => [d, 15]);
+  assert.strictEqual(amb(AV, ...tres), 0.6, "tres dies per setmana: 6 de 10");
+  const cada = Array.from({ length: 12 }, (_, i) => [`2027-01-${String(11 + i).padStart(2, "0")}`, 30]);
+  assert.strictEqual(amb(AV, ...cada), 1, "cada dia: plena (el cap de setmana no hi suma de més)");
+  assert.strictEqual(amb(AV, ["2027-01-08", 30]), 0, "fora de la finestra");
+  assert.strictEqual(amb("2027-01-12", ["2026-12-22", 30], ["2027-01-11", 30]), 0.2, "les vacances se salten");
+  assert.strictEqual(amb(AV, ["2027-01-16", 30]), 0.1, "un dissabte treballat compta");
+});
+check("la franja: no depèn de la temporada, i compta avui en curs", () => {
+  const m = T.comenca(nouModel(), "equacions", "2027-01-20");
+  m.sessions = [{ day: "2027-01-18", temporada: 0, minutsActius: 20, done: [] }];
+  m.avui = { day: "2027-01-20", done: [{ resource: "op.equacions.n1", visible: 700, pauses: [] }] };
+  assert.strictEqual(franja(m, { avui: "2027-01-20" }), 0.2, "la temporada d'abans i la sessió d'avui (11 minuts)");
 });
 
 // Which season a session belongs to: the number it carries, the day only for older sessions (review «Auditoria v101–v136»,
@@ -270,20 +285,6 @@ const dues = () => {
   m.temporada = { ...m.temporada, n: 2, inici: DIA2 };
   return m;
 };
-check("la franja: només la temporada de cada sessió (el dia d'un canvi de tema)", () => {
-  const m = dues();
-  const amb = (...s) => franja({ ...m, sessions: s });
-  assert.strictEqual(amb({ day: DIA2, temporada: 1, minutsActius: 25 }, { day: DIA2, temporada: 2, minutsActius: 3 }), 0.05);
-  assert.strictEqual(amb({ day: DIA2, minutsActius: 25 }), 25 / 90, "una sessió antiga, sense número: pel dia");
-  const tancada = { ...m, temporada: null, sessions: [{ day: "2027-01-05", temporada: 1, minutsActius: 20 }, { day: "2027-01-20", temporada: 0 }] };
-  assert.strictEqual(franja(tancada), 20 / 90, "tancada: les sessions de després no hi sumen");
-  let abans = 0;
-  for (let d = 0; d < 8; d++) {
-    const f = amb(...Array.from({ length: d }, (_, i) => ({ day: `2027-01-${String(11 + i).padStart(2, "0")}`, temporada: 2, minutsActius: 17 })));
-    assert.ok(f >= abans, "només creix");
-    abans = f;
-  }
-});
 check("fet, fetAbans, encaraNo: una activitat de la temporada d'abans, el mateix dia, no compta", () => {
   const m = dues();
   const X = "op.equacions.n1";
@@ -321,8 +322,8 @@ try {
   m = T.comenca(T.tanca(m, "no-acabada", DIA2), "equacions", DIA2);
   m.sessions.push({ day: DIA2, temporada: m.temporada.n, minutsActius: 9, minutes: 15, done: [] });
   const { model } = await descodificaRic(await codificaRic(m), nouModel);
-  assert.strictEqual(franja(m), 9 / 90);
-  assert.strictEqual(franja(model), franja(m), "la franja, igual abans i després del codi");
+  assert.strictEqual(franja(m, { avui: DIA2 }), 0.1, "el dia 5, 12 minuts; l'11, 9");
+  assert.strictEqual(franja(model, { avui: DIA2 }), franja(m, { avui: DIA2 }), "la franja, igual abans i després del codi");
   ok++;
 } catch (e) {
   errors.push(`la franja i el codi: ${e.message}`);

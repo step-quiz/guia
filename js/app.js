@@ -6,20 +6,20 @@
  * Short names: D the dialog on screen, DS the dialogs by id, R the resources by id, C conversation.js, P pestanyes.js,
  * T the screen's sentences.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=143";
-import * as C from "./engine/conversation.js?v=143";
-import { creaStore } from "./io/store.js?v=143";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=143";
-import { token } from "./io/launch.js?v=143";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=143";
-import * as P from "./pestanyes.js?v=143";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=143";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=143";
-import { vistaHTML } from "./ui/screen.js?v=143";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=143";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=143";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=143";
-import * as dos from "./ui/dosPantalla.js?v=143";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=144";
+import * as C from "./engine/conversation.js?v=144";
+import { creaStore } from "./io/store.js?v=144";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=144";
+import { token } from "./io/launch.js?v=144";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=144";
+import * as P from "./pestanyes.js?v=144";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=144";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=144";
+import { vistaHTML } from "./ui/screen.js?v=144";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=144";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=144";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=144";
+import * as dos from "./ui/dosPantalla.js?v=144";
 import {
   LS,
   VOCABS,
@@ -38,11 +38,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=143";
-import { pintaProgres } from "./ui/progres.js?v=143";
-import { franja } from "./engine/franja.js?v=143";
-import { pintaFranja } from "./ui/franja.js?v=143";
-import { imant, vigila } from "./ui/imant.js?v=143";
+} from "./ui/menu.js?v=144";
+import { pintaProgres } from "./ui/progres.js?v=144";
+import { franja } from "./engine/franja.js?v=144";
+import { pintaFranja } from "./ui/franja.js?v=144";
+import { imant, vigila } from "./ui/imant.js?v=144";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -51,14 +51,14 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=143";
-import { acusament } from "./voice/acusament.js?v=143";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=143";
-import { festa } from "./ui/festa.js?v=143";
-import { gest, marcaAvatar } from "./ui/gest.js?v=143";
-import { T } from "./voice/templates.ca.js?v=143";
-import { omple } from "./voice/narrator.js?v=143";
-import { BETA, VERSIO } from "./versio.js?v=143";
+} from "./ui/coreografia.js?v=144";
+import { acusament } from "./voice/acusament.js?v=144";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=144";
+import { festa } from "./ui/festa.js?v=144";
+import { gest, marcaAvatar } from "./ui/gest.js?v=144";
+import { T } from "./voice/templates.ca.js?v=144";
+import { omple } from "./voice/narrator.js?v=144";
+import { BETA, VERSIO } from "./versio.js?v=144";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -106,7 +106,7 @@ const ctx = () => ({ day: avui(), ara: Date.now(), temes, R, pausaConversa, dial
 // the progress bar with what it shows (js/ui/progres.js)
 const progres = () => {
   pintaProgres({ model, R, pausaConversa, avui: avui(), passiva, anotaTemps, temes });
-  pintaFranja(franja(model));
+  pintaFranja(franja(model, { avui: avui(), cal, R, pausaConversa }));
   if (dos.actiu()) dos.linies(); // the DOS look draws the day's line from what the modern one has just set
 };
 

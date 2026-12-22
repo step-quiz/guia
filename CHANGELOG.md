@@ -7,6 +7,15 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 144 (2026-12-22) — P3: the strip shows recent constancy
+
+- **P3** (David: yes, before the beta): `franja(model, { avui, cal, R, pausaConversa })` = of the last 10 school days
+  (`lectiu`, holidays skipped), those with ≥ 10 active minutes, today's session in progress included; a worked day off
+  school counts too, at most 10; 0.05 shown once anything was done. It no longer depends on the season, so a new season
+  does not empty it (it replaces 90 minutes per season, 30 a day). `js/app.js` passes the calendar. The spoken name
+  stays «Esforç acumulat: {pct} %» (40 % = 4 of the last 10 school days); a new wording goes to the sentence review.
+  `tests/temporada.mjs`: 12 cases (window, holidays, Saturday, two sessions a day, today, the season ignored).
+
 ## Version 143 (2026-12-22) — P1: the quiet days end after a later set well done; Aran-6; tools/aran (C2)
 
 - **P1** (David: yes, 80 %, reviews not counted): `diaTranquil` (`js/engine/passos.js`) ends as soon as a session after

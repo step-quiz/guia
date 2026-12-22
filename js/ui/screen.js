@@ -3,12 +3,12 @@
  * Pure: a view in (js/vistes.js), an HTML string out (tests/ui.js renders every kind). Clickables carry data-acc and
  * data-i. Dialog texts go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=143";
+import { esc, html, omple } from "../voice/narrator.js?v=144";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=143";
-import { ESTETIQUES } from "./estetiques.js?v=143";
-import { TIPUS } from "../engine/exits.js?v=143";
-import { postits } from "./postit.js?v=143";
+import { T } from "../voice/templates.ca.js?v=144";
+import { ESTETIQUES } from "./estetiques.js?v=144";
+import { TIPUS } from "../engine/exits.js?v=144";
+import { postits } from "./postit.js?v=144";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
