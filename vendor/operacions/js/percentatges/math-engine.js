@@ -253,12 +253,12 @@ function variacioPE(nivell, { unaXifra = false, signe: signeFix = 0, dosCamins =
         const p = iva
             ? 21
             : nivell === 1
-                ? pick([10, 20, 25, 50])
-                : nivell === 2
-                  ? unaXifra
-                      ? randInt(2, 9)
-                      : randInt(2, 60)
-                  : pick([randInt(1, 9), randInt(10, 90)]);
+              ? pick([10, 20, 25, 50])
+              : nivell === 2
+                ? unaXifra
+                    ? randInt(2, 9)
+                    : randInt(2, 60)
+                : pick([randInt(1, 9), randInt(10, 90)]);
         const signe = iva ? 1 : signeFix === 1 || signeFix === -1 ? signeFix : pick([1, -1]);
         const prod = pick(TEXTOS_PE.productes);
         const q = randInt(prod.preu[0], prod.preu[1]);
@@ -533,8 +533,14 @@ export function generaPreguntaPE(tipus, nivell, opcions = {}) {
     if (tipus === 'calcul' && opcions.resultatPrimer) opc.resultatPrimer = true;
     // iva: variacio i inversPreu; formes: decimal (la Maryam, revisió «Coherència» P3 i M4)
     if ((tipus === 'variacio' || tipus === 'inversPreu') && opcions.iva) opc.iva = true;
-    if (tipus === 'decimal' && (opcions.formes === 'calcul' || opcions.formes === 'variacio')) opc.formes = opcions.formes;
+    if (tipus === 'decimal' && (opcions.formes === 'calcul' || opcions.formes === 'variacio'))
+        opc.formes = opcions.formes;
     const q = Object.keys(opc).length ? GENERADORS_PE[tipus](n, opc) : GENERADORS_PE[tipus](n);
+    // Els nombres de l'exercici: l'exemple d'una pista no en pot tenir cap (errors.js)
+    const evita = (String(q.enunciat).match(/\d+(,\d+)?/g) || []).map(x => Number(x.replace(',', '.')));
+    for (const pas of q.passos)
+        for (const v of Object.values(pas.solucio)) evita.push(Array.isArray(v) ? v[0] / v[1] : Number(v));
+    for (const pas of q.passos) pas.dades.evita = evita;
     return { tipus, tex: '', text: q.enunciat, ...q };
 }
 

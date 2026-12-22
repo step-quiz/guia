@@ -17,6 +17,8 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
+**2026-12-22: «Beta 1»** (version 149 + ZIP 15: the operacions copies; CHANGELOG «Beta 1»). From here, §7's rule: in the beta lane only fixes, each with its test. Open for David: the pilot (`docs/FASE2-GENER.md`), new topics (`node scripts/nou-tema.mjs`), after the pilot P2, I3, I2.
+
 **2026-12-22, v149: ZIP 14 done** (the nightly's red: the end screen at 1280×600 with a wider font). Next: «Beta 1» (§7 step 7) after one green nightly run.
 
 **2026-12-22, ZIP 13 done** (no version: E2, one file per topic; D3's texts approved as they are). Next: «Beta 1» (§7 step 7).
@@ -130,8 +132,8 @@ comments of `js/` and `css/` with that measure (what a reader needs to use or ch
 | 4 | David, GitHub web | T5 nightly: `aran-fixat`, `pantalles-fixat`, `dos-fixat` + a Playwright job for the browser suites (YAML given by Claude) || **done** |
 | 5 | ZIP 4, version 140 + David | V3 `tests/navegador/franja.py` (3 widths × 6 avatars × 3 states); V4 «Obrint» one at a time; V2 `tools/aran` fixed + the S10 table (no change on the weak path); real phone, screen reader, keyboard, web: David, artifact «Guia: comprovacions per a la beta» (`54c13faa-ba2c-4f5b-8be5-f922a7f21963`, 17 checks + D1 S10, D2 the strip's spoken %) | **done** (David's checks: CHANGELOG v141; phones are not a target) |
 | 6 | ZIP 5, version 141 | every student text never reviewed: artifact «Guia: textos per revisar abans de la beta» (`be8d50e0-3a32-4002-98f0-7ffd550c0da0`), 6 of 41 changed; D2 spoken %, strip 17 px, the switch's knob | **done** |
-| 6b | ZIPs 7–12 | David's audit decisions (CHANGELOG v142; details in `docs/AUDIT-v140.md`), one ZIP each: **7** P1 + E1 + C2 (**done**, version 143); **8** P3 (**done**, version 144); **9** «No recordo res» (**done**, version 145); **10** D2 + D1 (analyser), C3 renames, C5 docs, flaky `eines.py` (**done**, version 146); **operacions** A1, A2, C4 (A3 done with «No recordo res») (texts to sentence review first, with I4); **E2** one file per topic (**done**, ZIP 13, no version: `content/temes/`, `scripts/temes.mjs`, `scripts/nou-tema.mjs`); **D3** (**done**, version 148; design below); **«No recordo res»** (David, 2026-12-22): **done** (version 145 + operacions; the button's text and the analyser's label still to the sentence review) | open |
-| 7 | after 6b | «Beta 1»: CHANGELOG, HANDOUT, a git tag | — |
+| 6b | ZIPs 7–12 | David's audit decisions (CHANGELOG v142; details in `docs/AUDIT-v140.md`), one ZIP each: **7** P1 + E1 + C2 (**done**, version 143); **8** P3 (**done**, version 144); **9** «No recordo res» (**done**, version 145); **10** D2 + D1 (analyser), C3 renames, C5 docs, flaky `eines.py` (**done**, version 146); **operacions** A1, A2, C4 (A3 done with «No recordo res») (texts to sentence review first, with I4); **E2** one file per topic (**done**, ZIP 13, no version: `content/temes/`, `scripts/temes.mjs`, `scripts/nou-tema.mjs`); **D3** (**done**, version 148; design below); **«No recordo res»** (David, 2026-12-22): **done** (version 145 + operacions; the button's text and the analyser's label still to the sentence review) | **done** |
+| 7 | after 6b | «Beta 1»: CHANGELOG, HANDOUT, a git tag | **done** (2026-12-22; tag `beta-1`) |
 
 ### D3 — the teacher's link (David's decisions, 2026-12-22; built in version 148)
 

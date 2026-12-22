@@ -8,7 +8,7 @@ is ground truth: where a document disagrees with it, fix the document.
 
 ## 0. State — page version 149 (2026-12-22). Master plan: `PLAN.md` (read it after this file)
 
-- **Version 149 (2026-12-22):** the end screen fits 1280×600 with a wider system font (the nightly's only red, since v142); `final-viewport.py` tries DejaVu Sans too. Next: «Beta 1» once the nightly is green.
+- **Version 149 (2026-12-22):** the end screen fits 1280×600 with a wider font (the nightly's red since v142). Then, no new version: `vendor/operacions/` from `c6bbde0` and **«Beta 1»** (CHANGELOG; tag `beta-1` in the three repos). Next: only fixes in the beta lane.
 - **Version 148 (2026-12-22):** D3, the teacher's link (`js/engine/encarrec.js`; topic, optional level without test, a message once; topic locked until its season ends); its 17 texts approved. Then, no new version: E2, one file per topic (`content/temes/`, built by `scripts/temes.mjs`)..
 - **Version 147 (2026-12-22):** David's review «Guia: textos nous abans de la beta» applied (7 of 25 changed: I4's bad-day sentences, the strip's spoken name «Constància»); D3 designed with David (PLAN §7, built next). Next: D3, then E2, then «Beta 1».
 

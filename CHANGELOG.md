@@ -7,6 +7,22 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Beta 1 (2026-12-22) — guia version 149, operacions `c6bbde0`, repas `eb4c77f`
+
+The goal of `PLAN.md` §7 (David, 2026-12-21) is met: every check green (the upload gate, `npm run a-ma`, and the
+nightly run started by hand on version 149: run 51103537539, both jobs green, the browser job red since version 142),
+no known defect open, the documents true, every student text reviewed by David (the three sentence reviews of
+2026-12-21/22). From here, in the beta lane, only fixes, each with its test; features go on in their own lane
+(David: no feature freeze). The tag `beta-1` marks these three commits (guia: the commit of this ZIP).
+
+## Sense versió (2026-12-22) — operacions copies refreshed; the detailed equations board
+
+- **`vendor/operacions/`** refreshed from operacions `c6bbde0` (`node scripts/operacions.mjs ../operacions`): 13 files,
+  among them `js/equacions/resolucio.js` (the equations board is now detailed for everyone, David's decision of
+  2026-12-22: the statement turned first, each move written before its result) and the generators changed by the
+  parallel operacions ZIPs since version 133. The simulation's pinned tests are unchanged (enunciats 157 cases, aran
+  252 walks, golden, informe).
+
 ## Version 149 (2026-12-22) — the end screen fits 1280×600 with a wider system font too
 
 - **The nightly run was red** since version 142 (`npm run a-ma -- --navegador` on GitHub): `final-viewport` at
