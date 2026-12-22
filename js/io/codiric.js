@@ -4,9 +4,9 @@
  * checksummed) → base64url after «TM2.». «bona» is worked out again on reading (retorn.bona). A conversation halfway,
  * an open activity and an unfinished session do not travel; a CLOSED season's sessions travel in short (David's decision).
  */
-import { bona } from "./retorn.js?v=152";
-import { entre } from "../engine/dies.js?v=152";
-import { deLaTemporada } from "../engine/temporada.js?v=152";
+import { bona } from "./retorn.js?v=153";
+import { entre } from "../engine/dies.js?v=153";
+import { deLaTemporada } from "../engine/temporada.js?v=153";
 
 export const PREFIX = "TM2.";
 const VERSIO_RIC = 2;
@@ -113,8 +113,11 @@ export function resumSessio(s) {
   return r;
 }
 
-/** Whether a session belongs to a closed season. */
-const tancada = (historial, s) => (historial || []).some((h) => h.fi && deLaTemporada(s, h));
+/** Whether everything in a session belongs to closed seasons (one left with «Canviar de tema» is only paused). */
+const tancada = (historial, s) => {
+  const dins = (x) => (historial || []).some((h) => h.fi && !h.pausa && deLaTemporada(x, h));
+  return dins(s) && (s.done || []).every((d) => !d.temporada || dins(d));
+};
 
 /** The model with its closed seasons' sessions in short (resumSessio), so years of ESO fit the browser's storage. */
 export function escurca(model) {
@@ -154,6 +157,8 @@ export function compacta(model) {
   delete m.ofertes; // the links drawn on this computer (js/io/retorn.js, accepta): they do not travel
   if (m.avui && !m.avui.fi) m.avui = null; // a session halfway through does not travel (as with version 1)
   m.sessions = escurca(m).sessions || [];
+  // a paused season travels; the turn that waited in the session halfway, as that session, does not
+  for (const h of m.historial || []) if (h.pausa) h.pausa = { temporada: h.pausa.temporada };
   limitaMostres([...m.sessions, ...(m.avui ? [m.avui] : [])]);
   for (const s of m.sessions) compactaPreguntes(s.done);
   if (m.avui) compactaPreguntes(m.avui.done);
@@ -238,6 +243,7 @@ function fetBo(d) {
     opc(d.codes, (x) => esObj(x) && Object.values(x).every(esNum)) &&
     opc(d.preguntes, (x) => llistaDe(x, preguntaBona, 1000)) &&
     opc(d.atzar, (x) => x === true) && // a set answered at random
+    opc(d.temporada, esEnter) && // done before «Canviar de tema»: its season
     opc(d.parcial, (x) => x === true)
   );
 }
@@ -299,6 +305,7 @@ function historialBo(h) {
     esDia(h.fi) &&
     opc(h.capitols, esEnter) &&
     opc(h.encarrec, (x) => x === true) &&
+    opc(h.pausa, (x) => esObj(x) && temporadaBona(x.temporada) && !x.convo) &&
     esEnter(h.fets) &&
     opc(h.talls, esEnter) &&
     opc(h.minuts, esNum) &&
@@ -407,6 +414,7 @@ export function modelValid(m) {
         sessioBona(a) &&
         opc(a.usats, esNum) &&
         opc(a.desDe, esEnter) &&
+        opc(a.usatsAbans, esNum) &&
         opc(a.repetides, (x) => llistaDe(x, (y) => cadena(y, 60), 200))
     )
   );

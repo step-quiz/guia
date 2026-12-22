@@ -22,7 +22,7 @@ const FEELINGS = new Set(["be", "encallat", "dificil", "facil"]);
 // the turn stays, or the name of one of these). `sortides` of an entry must hold exactly those exits, each a node.
 const reglaPla = (n) => (n.regles || []).find((r) => r.regla === "pla");
 const pasDe = (n) => (reglaPla(n) ? reglaPla(n).args.pas : undefined);
-const REGLES = new Map([["valoracio", [["sino"], []]], ["tria", [["sino"], []]], ["prioritat", [["sino"], []]], ["pregunta", [["sino"], []]], ["altreTema", [["sino"], []]], ["jaSap", [["jaSap"], []]], ["segueix", [["sino"], []]], ["pla", [["buit"], ["tandes", "araNo"]]]]);
+const REGLES = new Map([["valoracio", [["sino"], []]], ["tria", [["sino"], []]], ["prioritat", [["sino"], []]], ["pregunta", [["sino"], []]], ["altreTema", [["sino"], []]], ["jaSap", [["jaSap"], []]], ["minuts", [["dits"], []]], ["segueix", [["sino"], []]], ["pla", [["buit"], ["tandes", "araNo"]]]]);
 const MARK = /\\(?![nbum])/; // the only marks allowed in texts are \n, \b, \u and \m
 
 // The vocabulary of a node: the keys each node `type` may carry (A3, OPTIMIZATION.md). A key outside its type's list fails,

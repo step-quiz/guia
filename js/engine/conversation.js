@@ -5,9 +5,9 @@
  * Results: from a sibling (js/io/retorn.js) they are evidence; said by the student («Com t'ha anat?») only hypotheses.
  * Intents (§6): { t: "say" | "choose" | "self" | "activity" | "end", node, text, … }; texts keep their marks.
  */
-import { aplica, copia, skill } from "./model.js?v=152";
-import { entre } from "./dies.js?v=152";
-import { tempsActiu } from "./temps.js?v=152";
+import { aplica, copia, skill } from "./model.js?v=153";
+import { entre } from "./dies.js?v=153";
+import { tempsActiu } from "./temps.js?v=153";
 import {
   aLAtzar,
   jaSap,
@@ -25,6 +25,7 @@ import {
   durada,
   fixaFinal,
   fixaInicial,
+  minutsDits,
   minutsSessio,
   nivellConegut,
   nivellAssolit,
@@ -45,8 +46,8 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=152";
-import { nivellEncarrec } from "./encarrec.js?v=152";
+} from "./temporada.js?v=153";
+import { nivellEncarrec } from "./encarrec.js?v=153";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -74,13 +75,11 @@ function obert(model, t, temes) {
   return !r || nivellAssolit(model, temes.get(r.tema)) >= r.nivell;
 }
 
-/** Whether topic `id` could be chosen now, whatever topic the teacher's link holds: open, not mastered, not the one just left. */
+/** Whether topic `id` could be chosen now, whatever topic the teacher's link holds: open and not mastered. */
 function potTriar(model, id, temes) {
   const t = temes && temes.get(id);
   if (!t || !obert(model, t, temes)) return false;
-  if (totDominat(model, t)) return false;
-  const h = (model.historial || []).at(-1);
-  return !(!model.temporada && h && h.estat === "canvi-tema" && h.tema === id);
+  return !totDominat(model, t);
 }
 
 /** The topic the teacher's link holds the student to (encarrec.js), while it holds and that topic can be chosen. */
@@ -372,6 +371,7 @@ const REGLES = {
   pregunta: siNo(({ m, escala }) => preguntaToca(m, escala)),
   // a maintenance visit («tema acabat»): another topic may be started
   altreTema: siNo(({ m, ctx }) => altreTema(m, ctx && ctx.temes)),
+  minuts: ({ m }) => (minutsDits(m) ? "dits" : null),
   segueix: ({ D, id, m, ctx, args }) => (seguira(D, m, id, ctx, args) ? null : "sino"),
   pla: ({ m, escala, ctx, args, sortides, fix }) => {
     const p = fix ? copia(fix) : planifica(m, args.pas, escala, ctx && ctx.R);
@@ -395,6 +395,13 @@ const REGLES = {
       m.encarrec = { ...m.encarrec, nivellFet: true };
       return "jaSap";
     }
+    // the topic was left (by a version that did not keep the season) with its test done: the level is not lost
+    const h = deixada(m, m.temporada.tema, ctx.day);
+    if (h && Number.isInteger(h.nivellInicial)) {
+      const dalt = Math.max(nivellPartida(h), nivellConegut(m, escala, nivellPartida(h)));
+      Object.assign(m, fixaInicial(m, dalt, escala, ctx.day));
+      return "jaSap";
+    }
     if (!jaSap(m, escala)) return null;
     Object.assign(m, fixaInicial(m, nivellConegut(m, escala), escala, ctx.day));
     return "jaSap";
@@ -404,7 +411,7 @@ const REGLES = {
 /**
  * `regles`: a turn's rules, in order ({ regla, args?, sortides }). A rule returns null (the turn stays) or an exit that
  * `sortides` maps to the next node; the first that leaves wins. `jaSap`: a new season's test is skipped when the sets
- * already showed the levels. `segueix`: a turn that promises what comes next is said only when the promise can be kept.
+ * already showed the levels. `minuts`: today's minutes are asked once. `segueix`: a turn that promises what comes next is said only when the promise can be kept.
  * `pla`: the plan chooses its activity (`fix`: the one chosen before); nothing to offer → `buit`, or `tandes` when only
  * the time for one more set is missing. `araNo` is where «Ara no» goes, never an exit taken.
  */
@@ -479,11 +486,11 @@ function seguira(D, m, id, ctx, args) {
   return !!(n && n.type === "pla" && r.convo.pla && args.passos.includes(pasDe(n)));
 }
 
-/** Whether node `to`'s activity no longer fits today's minutes (§5.2); not «Sí, en faig més» nor the spaced review. */
+/** Whether node `to`'s activity no longer fits today's minutes (§5.2); not «Sí, en faig més», the spaced review nor chapter 0's level test. */
 function noHiCap(D, m, to) {
   const t = D.nodes[to];
   const act = t.type === "activity" ? t.activity : t.type === "pla" ? m.convo.pla : null;
-  if (!act || !m.avui || !m.avui.minutes || esRepas(D, to)) return false;
+  if (!act || !m.avui || !m.avui.minutes || esRepas(D, to) || pasDe(t) === "prova") return false;
   if (m.convo && m.convo.parcial && m.convo.parcial.node === to) return false;
   return (m.avui.usats || 0) + act.minutes > m.avui.minutes;
 }
@@ -564,6 +571,16 @@ export function tancaDiaAnterior(Ds, model, ctx) {
  * D.startSeason; a season of an earlier school year D.startNewYear; 14 days or more without a chapter D.startStopped.
  */
 export function inicia(D, model, ctx) {
+  const { m, on } = primerTorn(D, model, ctx);
+  m.convo = { dialog: D.id, node: null, path: [] };
+  // the first turn is reached as any other (ves): a turn with a condition (`regles`: the maintenance visit's offer of
+  // another topic) only when it holds, the level test of chapter 0 left halfway (startSeason, a "pla" step) is the
+  // season's own topic's, and a turn with one answer only (`saltaSiUna`) is not asked
+  return ves(D, sessioNova(m, ctx), on, ctx);
+}
+
+/** Where dialog D starts for this student, and the model (last school year's season closed). → { m, on } */
+function primerTorn(D, model, ctx) {
   let m = copia(model);
   let t = m.temporada;
   let on = null;
@@ -580,11 +597,7 @@ export function inicia(D, model, ctx) {
   // a student whose first day did not ask who teaches them (an older first day): once, before «Continuem»
   if (D.startDocent && (on === D.start || on === D.startChapter) && !(m.profile && m.profile.docent))
     on = D.startDocent;
-  m.convo = { dialog: D.id, node: null, path: [] };
-  // the first turn is reached as any other (ves): a turn with a condition (`regles`: the maintenance visit's offer of
-  // another topic) only when it holds, the level test of chapter 0 left halfway (startSeason, a "pla" step) is the
-  // season's own topic's, and a turn with one answer only (`saltaSiUna`) is not asked
-  return ves(D, sessioNova(m, ctx), on, ctx);
+  return { m, on };
 }
 
 /** A new session today on model `m` (changed in place): nothing done yet, no activity open, the next plan unset. */
@@ -680,6 +693,8 @@ export function tria(D, model, i, ctx) {
   const temes = ctx && ctx.temes;
   const o = opcions(n, temes)[visibles(n, model, temes)[i]];
   if (!o) throw new Error(`conversa: el torn ${model.convo.node} no té l'opció ${i}`);
+  const represa = temaOpcio(o) && reprenTema(D, model, temaOpcio(o), o.to, ctx);
+  if (represa) return represa;
   const tancat = alTancar(o, aplicaTot(model, o.effects, ctx), ctx);
   const m = tancat.m;
   if (m.convo) delete m.convo.informat;
@@ -691,7 +706,8 @@ export function tria(D, model, i, ctx) {
     if (!altre) throw new Error(`conversa: el diàleg ${o.dialeg} no és a ctx.dialegs`);
     m.convo = { dialog: o.dialeg, node: null, path: [] };
     // a new start of the day: neither the minutes nor the sets of chapter 0 (the level test) count for the chapter
-    if (m.avui) Object.assign(m.avui, { usats: 0, desDe: (m.avui.done || []).length });
+    // (nor for another topic's: what its chapters used today before «Canviar de tema», `usatsAbans`, does)
+    if (m.avui) Object.assign(m.avui, { usats: m.avui.usatsAbans || 0, desDe: (m.avui.done || []).length });
     return ves(altre, m, o.to, ctx);
   }
   let to = tancat.to;
@@ -721,10 +737,47 @@ export function tria(D, model, i, ctx) {
   return ves(D, m, to, ctx, { fix, acceptada });
 }
 
+/** The history's entry of topic `tema` if the student left it with «Canviar de tema», this school year; else null. */
+function deixada(model, tema, day) {
+  const h = (model.historial || []).filter((x) => x.tema === tema).at(-1);
+  return h && h.estat === "canvi-tema" && cursEscolarDe(h.inici) === cursEscolarDe(day) ? h : null;
+}
+
 /**
- * «Canvia de tema»: the season under way goes to the history («canvi-tema»), or a finished topic's visits stop, and the
- * talk goes at once to the first day's topic choice, in this session or a new one the same day. An open activity is
- * forgotten.
+ * A topic left with «Canviar de tema» and chosen again goes on where it was (David's decision): the same season, out of
+ * the history again. In the same session, the very turn that was waiting; later, its chapter as on any other day (its
+ * level test, if it was not done). → the model, or null when there is nothing to take up (a new season then).
+ */
+function reprenTema(D, model, tema, to, ctx) {
+  const h = deixada(model, tema, ctx.day);
+  if (!h || !h.pausa) return null;
+  const { temporada: t, inici, convo, desDe, nivellDia } = h.pausa;
+  const m = copia(model);
+  m.historial.splice(model.historial.indexOf(h), 1);
+  m.temporada = copia(t);
+  if (m.acabat) m.acabat = null;
+  if (!t.zero || !t.capitols) return ves(D, m, to, ctx);
+  // the teacher's link: a season already past its level test keeps its start
+  if (m.encarrec && m.encarrec.tema === tema) m.encarrec.nivellFet = true;
+  const Dc = convo && ctx.dialegs[convo.dialog];
+  const torn = Dc && Dc.nodes[convo.node];
+  if (torn && m.avui && m.avui.inici === inici && (!convo.pla || ctx.R.get(convo.pla.resource))) {
+    m.convo = copia(convo);
+    m.avui.desDe = desDe || 0;
+    if (Number.isInteger(nivellDia)) m.avui.nivellDia = nivellDia;
+    // «Quanta estona…?» may have been answered meanwhile, in the other topic
+    return (torn.regles || []).some((r) => r.regla === "minuts") ? ves(Dc, m, convo.node, ctx) : m;
+  }
+  const cap = triaDialeg(ctx.dialegs, m, ctx.day);
+  const { m: seg, on } = primerTorn(cap, m, ctx);
+  seg.convo = { dialog: cap.id, node: null, path: [] };
+  return ves(cap, seg, on, ctx);
+}
+
+/**
+ * «Canviar de tema»: the season under way goes to the history («canvi-tema»), kept whole there (`pausa`) to be taken up
+ * again (reprenTema), or a finished topic's visits stop, and the talk goes at once to the first day's topic choice, in
+ * this session or a new one the same day. An open activity is closed: its turn offers it again.
  */
 export function canviaTema(model, ctx) {
   const D = ctx && ctx.dialegs && ctx.dialegs["primer-dia"];
@@ -733,8 +786,21 @@ export function canviaTema(model, ctx) {
   const m = model.temporada ? tanca(model, "canvi-tema", ctx.day) : copia(model);
   if (m.acabat) m.acabat = null;
   m.pending = null;
-  if (!m.avui || m.avui.fi || !m.convo) sessioNova(m, ctx);
-  else Object.assign(m.avui, { usats: 0, desDe: (m.avui.done || []).length });
+  const enMarxa = !!m.avui && !m.avui.fi && !!m.convo;
+  const t = model.temporada;
+  if (t) {
+    const { inici, desDe, nivellDia } = model.avui || {};
+    m.historial.at(-1).pausa = { temporada: copia(t), ...(enMarxa ? { inici, desDe, nivellDia, convo: m.convo } : {}) };
+  }
+  if (!enMarxa) sessioNova(m, ctx);
+  else {
+    const done = m.avui.done || [];
+    for (const d of done) if (!Number.isInteger(d.temporada)) d.temporada = t ? t.n : 0;
+    // the chapters' minutes go on counting for the day; a level test's (chapter 0) never do
+    const usats = m.convo.dialog === D.id ? m.avui.usatsAbans || 0 : m.avui.usats || 0;
+    Object.assign(m.avui, { usats, usatsAbans: usats, desDe: done.length });
+    delete m.avui.nivellDia; // the level of the day is the topic's
+  }
   m.convo = { dialog: D.id, node: null, path: [] };
   return ves(D, m, D.startTema, ctx);
 }

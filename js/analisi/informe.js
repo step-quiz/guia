@@ -4,9 +4,9 @@
  * The teacher sees absolute figures (levels, gain, chapters, effort). «bona» is retorn.bona, the same rule as everywhere.
  * Pure: the day comes from outside.
  */
-import { minutsSessio } from "../engine/temps.js?v=152";
-import { desplaca } from "../engine/dies.js?v=152";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=152";
+import { minutsSessio } from "../engine/temps.js?v=153";
+import { desplaca } from "../engine/dies.js?v=153";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=153";
 import {
   deLaTemporada,
   encallat,
@@ -15,10 +15,10 @@ import {
   nivellConegut,
   nivellPartida,
   repasDe,
-} from "../engine/temporada.js?v=152";
-import { entre } from "../engine/dies.js?v=152";
-import { mateixAlumne } from "../engine/model.js?v=152";
-import { estat } from "../engine/mastery.js?v=152";
+} from "../engine/temporada.js?v=153";
+import { entre } from "../engine/dies.js?v=153";
+import { mateixAlumne } from "../engine/model.js?v=153";
+import { estat } from "../engine/mastery.js?v=153";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -379,18 +379,21 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
       saltades = 0, // «No recordo res» at the level test (David's decision)
       minuts = 0;
     sessions.forEach((s, k) => {
-      if (!s.day || temporadaDe(s) !== num) return;
-      minuts += minutsDeSessio[k];
-      if (s.resum) {
+      if (!s.day) return;
+      const seva = temporadaDe(s);
+      if (seva === num) minuts += minutsDeSessio[k];
+      if (s.resum && seva === num) {
         n += s.preguntes || 0;
         b += s.bones || 0;
       }
       for (const d of s.done || [])
-        for (const p of d.preguntes || []) {
-          n++;
-          if (p.bona) b++;
-          if (p.norecorda) saltades++;
-        }
+        // what was done before «Canviar de tema» carries its own season
+        if ((Number.isInteger(d.temporada) ? d.temporada : seva) === num)
+          for (const p of d.preguntes || []) {
+            n++;
+            if (p.bona) b++;
+            if (p.norecorda) saltades++;
+          }
     });
     return { preguntes: n, bones: pct(b, n), minuts: Math.round(minuts), ...(saltades ? { saltades } : {}) };
   };
@@ -398,7 +401,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
   const temporades = (model.historial || []).map((h) => ({
     n: h.n,
     tema: titolTema(h.tema),
-    estat: h.estat,
+    estat: h.pausa ? "en-pausa" : h.estat,
     inici: h.inici,
     fi: h.fi,
     capitols: h.capitols,
@@ -1090,6 +1093,7 @@ export const NOMS_ESTAT_TEMPORADA = {
   "no-acabada": "no acabada",
   "curs-nou": "tancada pel curs nou",
   "canvi-tema": "tancada per canvi de tema",
+  "en-pausa": "en pausa (ha canviat de tema)",
 };
 
 /** The class summary as CSV («;», as a Catalan spreadsheet expects); «Curs» only when some code says it. */

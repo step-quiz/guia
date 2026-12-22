@@ -108,6 +108,7 @@
     "temps": {
       "type": "choose",
       "text": "Quanta estona vols dedicar avui a fer Matemàtiques?",
+      "regles": [{ "regla": "minuts", "sortides": { "dits": "escalfa" } }],
       "options": [
         {
           "text": "15 minuts",

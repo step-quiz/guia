@@ -3,7 +3,7 @@
  * Pure: no DOM, no storage, no clock. Every function returns a new model and never changes the one it gets.
  * The day of the session always comes from outside (ctx.day, "YYYY-MM-DD").
  */
-import { estat } from "./mastery.js?v=152";
+import { estat } from "./mastery.js?v=153";
 
 export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial)
 
@@ -107,7 +107,8 @@ export function aplica(model, effects, ctx) {
   if (e.profile) Object.assign(m.profile, e.profile);
   if (e.tomorrow) m.dema = e.tomorrow;
   if (m.avui) {
-    if (e.sessionMinutes) m.avui.minutes = e.sessionMinutes;
+    // asked again after «Canviar de tema», with no time left: on top of what was used
+    if (e.sessionMinutes) m.avui.minutes = e.sessionMinutes + (m.avui.usatsAbans ? m.avui.usats || 0 : 0);
     if (e.feeling) m.avui.feeling = e.feeling;
     if (e.challenge) m.avui.challenge = e.challenge;
   }

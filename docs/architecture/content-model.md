@@ -226,7 +226,7 @@ on the level's skills by itself (`ok` from 80 %, else `gap`; a hypothesis if the
 
 `conversation.ves` is the one move of the conversation to a node. It walks the turns that decide by themselves
 (`recorreMecanismes`, stopping after 20 chained ones) with one function per mechanism, tried in this order:
-`mecanismeRegles` (`regles`, the rules of `REGLES`: `segueix`, and `pla` for a `pla` node, which carries `args: { pas }` and the exits `buit`, `tandes`, `araNo`); each returns the node to go on from, or `null` when it has nothing to say. `exigeixNode` is the only
+`mecanismeRegles` (`regles`, the rules of `REGLES`: `segueix`, `minuts` (today's minutes already chosen: exit `dits`), and `pla` for a `pla` node, which carries `args: { pas }` and the exits `buit`, `tandes`, `araNo`); each returns the node to go on from, or `null` when it has nothing to say. `exigeixNode` is the only
 place that throws for a node that does not exist. After the walk come the time guard (`noHiCap`), the close of the
 session and `saltaSiUna`. Its last argument is `{ fix, acceptada }` (the activity to open again, and whether the student
 accepted it).

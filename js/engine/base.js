@@ -2,7 +2,7 @@
  * js/engine/base.js — a topic's levels, the start of a season and what has been done in it (ARCHITECTURE.md §4.1).
  * The leaf of the season modules (imports only model.js); temporada.js re-exports its public names. Pure.
  */
-import { copia } from "./model.js?v=152";
+import { copia } from "./model.js?v=153";
 
 export const DURADES = [6, 9, 12];
 
@@ -25,9 +25,9 @@ export const maxim = (escala) => Math.max(...escala.nivells.map((l) => l.n));
 
 export function comenca(model, tema, day) {
   const m = copia(model);
-  const anteriors = m.historial || [];
   m.temporada = {
-    n: anteriors.length ? anteriors[anteriors.length - 1].n + 1 : 1,
+    // never a number already used: a paused season taken up again leaves the history out of order
+    n: Math.max(0, ...(m.historial || []).map((h) => h.n)) + 1,
     tema,
     inici: day,
     zero: null, // chapter 0: { day } once the level test is done
@@ -144,24 +144,33 @@ export function nivellAssolit(model, escala) {
 export const deLaTemporada = (s, t) =>
   Number.isInteger(s.temporada) ? s.temporada === t.n : s.day >= t.inici && (!t.fi || s.day <= t.fi);
 
-/** The finished sessions of the season under way (every one with no season). */
-const sessionsDeLaTemporada = (model) =>
-  (model.sessions || []).filter((s) => !model.temporada || deLaTemporada(s, model.temporada));
+/** Whether an activity done today is the season's: «Canviar de tema» marks (`temporada`) those done before it. */
+export const delTemaAra = (model) => (d) =>
+  !Number.isInteger(d.temporada) || !model.temporada || d.temporada === model.temporada.n;
+
+/** Today's activities of the season under way. */
+export const fetsAvui = (model) => ((model.avui && model.avui.done) || []).filter(delTemaAra(model));
+
+/** What was done in the finished sessions of the season under way (in every one with no season), oldest first, with its day. */
+const fetsAbans = (model) =>
+  (model.sessions || []).flatMap((s) =>
+    (s.done || [])
+      .map((d) => ({ ...d, day: s.day, temporada: d.temporada ?? s.temporada }))
+      .filter((d) => !model.temporada || deLaTemporada(d, model.temporada))
+  );
+
+/** Everything done in the season under way, today's session included while it lasts. */
+export const fetsTemporada = (model) => fetsAbans(model).concat(model.avui && !model.avui.fi ? fetsAvui(model) : []);
 
 /** Whether a resource was done in this season, today included. */
 export function fet(model, resource) {
-  const totes = sessionsDeLaTemporada(model).flatMap((s) => s.done || []);
-  if (model.avui && !model.avui.fi) totes.push(...(model.avui.done || []));
   // «No ho he pogut veure» does not count as seen
-  for (let i = totes.length - 1; i >= 0; i--) if (!feta(totes[i])) totes.splice(i, 1);
-  return totes.some((d) => d.resource === resource);
+  return fetsTemporada(model).some((d) => d.resource === resource && feta(d));
 }
 
 /** How many times this season the student answered «Encara no» to a resource that does not return. */
 export function encaraNo(model, resource) {
-  const totes = sessionsDeLaTemporada(model).flatMap((s) => s.done || []);
-  if (model.avui && !model.avui.fi) totes.push(...(model.avui.done || []));
-  return totes.filter((d) => d.resource === resource && d.answer === "no").length;
+  return fetsTemporada(model).filter((d) => d.resource === resource && d.answer === "no").length;
 }
 
 /** A calc worksheet is offered at most this many times a season (then dropped, David's decision). */
@@ -170,9 +179,7 @@ export const CALC_VEGADES = 2;
 /** Whether a resource was done in this season before today (today's session left out). */
 export function fetAbans(model, resource) {
   const avui = model.avui && model.avui.day;
-  return sessionsDeLaTemporada(model)
-    .filter((s) => s.day !== avui)
-    .some((s) => (s.done || []).some((d) => d.resource === resource && feta(d)));
+  return fetsAbans(model).some((d) => d.day !== avui && d.resource === resource && feta(d));
 }
 
 /** Today's sets (resources that return); a visit with too few questions (`parcial`) joins the next one. */
@@ -180,9 +187,11 @@ export function tandesAvui(model, R) {
   // neither a spaced review (`repas`: it comes on top, at the end) nor a set answered at random (`atzar`) is one
   // since `desDe`: the sets after the first day's handover to the chapters
   const fets = ((model.avui && model.avui.done) || []).slice((model.avui && model.avui.desDe) || 0);
-  return fets.filter(
-    (d) => !d.parcial && !d.atzar && R && R.get(d.resource) && R.get(d.resource).returns && !R.get(d.resource).repas
-  ).length;
+  return fets
+    .filter(delTemaAra(model))
+    .filter(
+      (d) => !d.parcial && !d.atzar && R && R.get(d.resource) && R.get(d.resource).returns && !R.get(d.resource).repas
+    ).length;
 }
 
 /** The last evidence on a skill ("ok" | "hold" | "learn" | "gap"), or null. */
@@ -195,13 +204,13 @@ export const darrera = (model, s) => {
 export const totsFets = (model) =>
   (model.sessions || [])
     .concat(model.avui ? [model.avui] : [])
-    .flatMap((s) => (s.done || []).map((d) => ({ ...d, day: s.day, temporada: s.temporada })));
+    .flatMap((s) => (s.done || []).map((d) => ({ ...d, day: s.day, temporada: d.temporada ?? s.temporada })));
 
 /** Today's questions of sets: not those answered at random nor the level test's. → { bones, total } */
 export function fetAvui(model, escala) {
   const prova = escala && escala.prova;
   const ps = ((model.avui && model.avui.done) || [])
-    .filter((d) => Array.isArray(d.preguntes) && !d.atzar && d.resource !== prova)
+    .filter((d) => Array.isArray(d.preguntes) && !d.atzar && d.resource !== prova && !/\.prova$/.test(d.resource || ""))
     .flatMap((d) => d.preguntes);
   return { bones: ps.filter((p) => p.bona).length, total: ps.length };
 }

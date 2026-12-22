@@ -146,8 +146,7 @@ optional but `provaEscala`.
   topic of `content/temes.json` (`temes: { to }`, `conversation.opcions`). `conversation.visibles` shows a topic's
   answer only while `temaOfert(model, id, temes)`: the topic is open to the student (`obert`: its `cursos` include
   `profile.curs` when the course is known; what it `requereix` of another topic is reached, `temporada.nivellAssolit`),
-  it is not mastered (`totDominat`), and, with no season under way, it is not the topic of the last season if that one
-  closed as `canvi-tema`. If that leaves no topic, every topic open to the student is shown (and if still none, all).
+  and it is not mastered (`totDominat`); the topic just left is offered too (David, version 153). If that leaves no topic, every topic open to the student is shown (and if still none, all).
   `torn` and `tria` use the same filter (an answer's index is its index among those shown), and `saltaSiUna` counts
   the answers shown: with one topic left it is taken by itself.
 - Every topic's level test is the same turn, `provaNivell` (the plan step `"prova"`), with the topic's own resource
@@ -159,10 +158,22 @@ optional but `provaEscala`.
   topic, the season's or the finished one, and another topic is `temaOfert`). It asks first, on a screen of its own
   (view `canviTema`: «Segur que vols canviar de tema? El que has fet {deTema} queda desat, i ara en triaràs un altre.»,
   «Sí, canvia de tema» / «No»). «Sí» runs `conversation.canviaTema(model, ctx)`: the season goes to `historial` as
-  `canvi-tema` (the analyser says «tancada per canvi de tema»), or `acabat` is cleared; an open activity is forgotten;
-  then the talk goes at once to `startTema` of the first day: in the session under way (`avui.usats` = 0, `avui.desDe`,
-  as the `dialeg` hand-over does) or, if today's session is over, in a new one the same day (`inicia`). «← Enrere»
+  `canvi-tema`, kept whole in the entry's `pausa` (below), or `acabat` is cleared; an open activity is closed;
+  then the talk goes at once to `startTema` of the first day: in the session under way (`avui.desDe`; the chapters' minutes
+  stay used, `avui.usatsAbans`, a level test's never do) or, if today's session is over, in a new one the same day (`inicia`). «← Enrere»
   undoes it (the step is a `pas`).
+- **A topic left goes on where it was** (David's decision, version 153; `conversation.reprenTema`). `pausa` =
+  { temporada, and for the session it was left in: inici, desDe, nivellDia, convo }. Choosing the topic again the same
+  school year takes the season out of the history with its number, level and chapters: in the same session, the very turn
+  that was waiting (`convo`); later, its chapter as on any day (`primerTorn`); its level test only if it was not done. So
+  the history can be out of order: a new season's number is the highest used + 1. In one session several topics may have
+  been worked: `canviaTema` marks what was done with its season (`done[].temporada`), and whoever asks what a season did
+  reads it (`base.fetsTemporada`, `fetsAvui`, `totsFets`, the analyser). A paused season's sessions stay whole (`codiric.tancada`);
+  the code carries `pausa.temporada`, not the turn; the analyser says «en pausa». An entry of an older version, without
+  `pausa`, gives a new season at the level it had, without the test (rule `jaSap`).
+- **The day's minutes are asked once** (David, version 153): the rule `minuts` of `temps` (exit `dits`) skips the question
+  when it was answered today and a set still fits (`passos.minutsDits`, 8 minutes); with less left it is asked, and the
+  answer adds to what was used. The level test of chapter 0 is never stopped by the minutes (`noHiCap`).
 - **The teacher's link** (David's decisions, version 148; `js/engine/encarrec.js`): `?encarrec=<base64url of JSON
   { v: 1, t, n?, m? }>`, made in the analyser («Enllaç per a un alumne»). `app.obreEncarrec` reads it once at start-up
   (the address loses it, like a return) and runs `conversation.aplicaEncarrec`: the model keeps `encarrec`

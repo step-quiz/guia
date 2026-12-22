@@ -7,6 +7,23 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 153 (2026-12-22) — a topic left with «Canviar de tema» goes on where it was
+
+David tried it: Nombres enters, Equacions, another topic, Equacions again. The season had been closed for good: after a weak
+set (or none) the level test came again; after a good one, no test but the season started at level 0 (test at 4, back to
+3x = 12). His three decisions (2026-12-22): go on where it was; the day's minutes asked once; the topic just left offered too.
+
+- **Engine** (`js/engine/conversation.js` `reprenTema`, `deixada`, `primerTorn`; `docs/architecture/learner-model-series.md`):
+  the closed entry keeps the season (`pausa`); same session, the same turn; another day, its chapter. Entries of older
+  versions: the level is kept. Rule `minuts` (`content/dialogs/capitol.json` `temps`).
+- **Also fixed:** `avui.nivellDia` (the level of the day) passed from one topic to the other; with few minutes left, a new
+  topic's level test «did not fit» and the session ended; a session with two topics counted all its questions for the
+  last one (`done[].temporada`; the plan, the code and the analyser read it).
+- **Analyser:** a paused season says «en pausa (ha canviat de tema)».
+- **Tests:** `tests/canvi-tema.mjs` (7 new groups, David's walk with no set, a weak one and a good one).
+- **Known, not changed:** «Prefereixo tornar a començar» (14 days away) also starts at the level of the sets alone and skips
+  the test it announces. Told to David.
+
 ## Version 152 (2026-12-22) — the strip starts empty
 
 - **Fix** (David saw it on a phone, at the first question): the strip showed its 5 % minimum after a few seconds on Maryam's

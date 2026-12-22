@@ -4,10 +4,10 @@
  * cells, inverse video for hover and focus (David's decision). Every clickable is a real <button>/<a> with an
  * aria-label; frame characters are aria-hidden.
  */
-import { esc, html, posaVars } from "../voice/narrator.js?v=152";
+import { esc, html, posaVars } from "../voice/narrator.js?v=153";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=152";
-import { BETA, VERSIO } from "../versio.js?v=152";
+import { T } from "../voice/templates.ca.js?v=153";
+import { BETA, VERSIO } from "../versio.js?v=153";
 
 /** 力 is two cells: the two halves of the bitmap, in the font's private-use glyphs (vendor/fonts/dos-vga.woff2). */
 export const KANJI = "\uE000\uE001";

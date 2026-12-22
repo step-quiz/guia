@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=152";
-import { descodificaRic } from "../io/codiric.js?v=152";
-import { nouModel } from "../engine/model.js?v=152";
+import { diaDe } from "../io/rellotge.js?v=153";
+import { descodificaRic } from "../io/codiric.js?v=153";
+import { nouModel } from "../engine/model.js?v=153";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -22,9 +22,9 @@ import {
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=152";
-import { esc } from "../voice/narrator.js?v=152";
-import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=152";
+} from "./informe.js?v=153";
+import { esc } from "../voice/narrator.js?v=153";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=153";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -234,7 +234,7 @@ function taula() {
         `<td class="n">${num(i.temps.total)}</td>${setmana(i.temps.setmana)}<td class="n">${num(i.preguntes.total)}</td>` +
         `<td class="n ${classe(i.preguntes.bones, 40, 75)}">${num(i.preguntes.bones, "%")}</td><td class="n">${num(i.preguntes.ajuda, "%")}</td>` +
         `<td>${esc(i.errors[0] ? i.errors[0].nom + " (" + i.errors[0].n + ")" : "—")}</td>` +
-        `<td class="n">${t ? `T${num(t.n)} · ${num(t.fets)}/${num(t.capitols || null)}${t.estat === "en-marxa" ? "" : " ✓"}` : "—"}</td>` +
+        `<td class="n">${t ? `T${num(t.n)} · ${num(t.fets)}/${num(t.capitols || null)}${t.estat === "en-marxa" || t.estat === "en-pausa" ? "" : " ✓"}` : "—"}</td>` +
         `<td class="n">${t && Number.isInteger(t.nivellInicial) ? `${inici(t)} → ${num(t.nivell)} <span class="mut">/ ${num(t.maxim)}</span>` : "—"}</td>` +
         `<td class="n ${t ? classe(t.guany, 20, 50) : ""}">${t ? num(t.guany, "%") : "—"}</td>` +
         `<td class="n">${num(i.rebutjades ? i.rebutjades.n : 0)}</td><td>${dataCurta(i.darrer)}</td>` +

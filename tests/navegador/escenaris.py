@@ -52,7 +52,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 152")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 153")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -447,14 +447,19 @@ with sync_playwright() as p:
     ok("«No»: tot segueix igual", "estona" in text(pg) and guardat(pg)["temporada"]["tema"] == "percentatges", text(pg)[:60])
     peu(pg, "canviaTema"); pg.wait_for_timeout(100)
     opcio(pg, "siCanvia", "Sí, canvia de tema"); pg.wait_for_timeout(300)
-    # more than two topics open: the choice is asked, with every open topic but the one just left
-    ok("«Sí, canvia de tema»: la tria, sense el tema que deixa", "Quin tema vols millorar?" in text(pg) and [x.strip() for x in pg.locator("#torn button[data-acc=tria] .titol").all_text_contents()] == [t for t in TEMES if t != "Percentatges"], text(pg)[:80])
+    # more than two topics open: the choice is asked, with every open topic, the one just left too (version 153)
+    ok("«Sí, canvia de tema»: la tria, també amb el tema que deixa", "Quin tema vols millorar?" in text(pg) and [x.strip() for x in pg.locator("#torn button[data-acc=tria] .titol").all_text_contents()] == TEMES, text(pg)[:80])
     tria(pg, "Equacions"); pg.wait_for_timeout(200)
     m = guardat(pg)
     href = pg.get_attribute("a[data-acc=obre]", "href") or ""
     ok("«Sí, canvia de tema»: la temporada tancada i, de seguida, la prova de l'altre tema", m["historial"][-1]["estat"] == "canvi-tema" and m["temporada"]["tema"] == "equacions" and "equacions.html?prova=nivell" in href, str(m["historial"][-1]) + " " + href)
-    pg.click("[data-acc=enrere]"); pg.wait_for_timeout(300)
-    pg.click("[data-acc=enrere]"); pg.wait_for_timeout(300)
+    peu(pg, "canviaTema"); pg.wait_for_timeout(100)
+    opcio(pg, "siCanvia", "Sí, canvia de tema"); pg.wait_for_timeout(300)
+    tria(pg, "Percentatges"); pg.wait_for_timeout(300)
+    mt = guardat(pg)["temporada"]
+    ok("tornar a un tema: on era, sense la prova", (mt["tema"], mt["n"], mt["nivellInicial"]) == ("percentatges", 1, 4) and "estona" in text(pg), str(mt) + text(pg)[:80])
+    for _ in range(4):
+        pg.click("[data-acc=enrere]"); pg.wait_for_timeout(300)
     ok("«← Enrere» desfà el canvi", guardat(pg)["temporada"]["tema"] == "percentatges" and "estona" in text(pg), text(pg)[:60])
     ok("Percentatges i canvi de tema: cap error", not errs, "; ".join(errs[:3]))
     ctx.close()

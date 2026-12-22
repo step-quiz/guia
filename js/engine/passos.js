@@ -3,20 +3,21 @@
  * `planifica`, which picks a step's activity, with the day's minutes, the quiet day and the maintenance visits. Top of
  * the season modules' import graph; temporada.js re-exports its names. Pure; the day comes from outside.
  */
-import { entre as dies } from "./dies.js?v=152";
+import { entre as dies } from "./dies.js?v=153";
 import {
   CALC_VEGADES,
   darrera,
-  deLaTemporada,
   encaraNo,
   fet,
   fetAbans,
+  fetsAvui,
+  fetsTemporada,
   maxim,
   nivellActual,
   nivellPartida,
   tandesAvui,
-} from "./base.js?v=152";
-import { capitolDe } from "./tanca.js?v=152";
+} from "./base.js?v=153";
+import { capitolDe } from "./tanca.js?v=153";
 import {
   desviacio,
   encallat,
@@ -24,14 +25,16 @@ import {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=152";
-import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=152";
-import { acompanyant, enPausa, escalfament } from "./reptes.js?v=152";
+} from "./desviacions.js?v=153";
+import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=153";
+import { acompanyant, enPausa, escalfament } from "./reptes.js?v=153";
 
 /** The minutes still free today: the ones the student chose, less the ones really used (usats). */
 const resten = (model) => ((model.avui && model.avui.minutes) || 15) - ((model.avui && model.avui.usats) || 0);
 /** About a set's minutes (the labels say «uns 8 minuts»): the day keeps one for what goes with the topic. */
 const MINUTS_TANDA = 8;
+/** «Quanta estona…?» already answered today (before «Canviar de tema»), and a set still fits: it is not asked again (David's decision). */
+export const minutsDits = (model) => !!(model.avui && model.avui.minutes) && resten(model) >= MINUTS_TANDA;
 
 /**
  * Whether today's minutes still allow another set: by the minutes really used, not by a count of sets (a set announced
@@ -171,8 +174,7 @@ const PASSOS = {
     if (!recurs) return null;
     const d = t.desviacio && t.desviacio.nivell === n ? t.desviacio.des : "";
     if (fluixes(model, nivell, d) < TANDES_EMBRANZIDA) return null;
-    const fets = [...(model.sessions || []).filter((s) => s.temporada === t.n), model.avui || {}];
-    if (fets.some((s) => (s.done || []).some((x) => x.embranzida === n))) return null;
+    if (fetsTemporada(model).some((x) => x.embranzida === n)) return null;
     return { ...pla(recurs, sota.n, sota.skills), embranzida: n };
   },
   // a calc worksheet of a level mastered (`calc` in temes.json, percentatges, David's decision): the lowest one not
@@ -190,7 +192,7 @@ const PASSOS = {
   // the day's last set went badly: three questions of a mastered step, so the session ends on a success; it measures
   // nothing (no skills), once a day
   exit: ({ model, escala, n, pla, R }) => {
-    const done = (model.avui && model.avui.done) || [];
+    const done = fetsAvui(model);
     const ambNota = done.filter((d) => Array.isArray(d.preguntes) && d.preguntes.length && !d.atzar);
     const ultima = ambNota[ambNota.length - 1];
     if (!ultima || ultima.resource === escala.prova) return null;
@@ -230,9 +232,7 @@ export function repetit(model, escala, n0) {
 
 /** Whether the season's level tests leave no doubt about level `p`: ≥ 2 of its questions, all well done at the first attempt. */
 function segurALaProva(model, escala, p) {
-  const fets = (model.sessions || []).filter((s) => deLaTemporada(s, model.temporada)).flatMap((s) => s.done || []);
-  if (model.avui && !model.avui.fi) fets.push(...(model.avui.done || []));
-  const qs = fets
+  const qs = fetsTemporada(model)
     .filter((d) => d.resource === escala.prova && !d.atzar)
     .flatMap((d) => d.preguntes || [])
     .filter((q) => q.nivell === p);
