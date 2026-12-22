@@ -6,11 +6,11 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 151 (2026-12-22). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 152 (2026-12-22). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 152 (2026-12-22):** the strip stays empty until an activity is done.
 - **Version 151 (2026-12-22):** the teacher's link opens a topic that asks for a level of another one (D8); «ordenada a l'origen», «sense el terme en x» (D9).
 - **Version 150 (2026-12-22):** three new topics, only data (`docs/temes/`): Nombres enters, La recta, Equacions de 2n grau, with David's texts; a stalled level opens the exact kind of integers. Next: PLAN §0.
-- **Version 149 (2026-12-22):** the end screen fits 1280×600 with a wider font (the nightly's red since v142). Then, no new version: `vendor/operacions/` from `c6bbde0` and **«Beta 1»** (CHANGELOG; tag `beta-1` in the three repos). Next: only fixes in the beta lane.
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.

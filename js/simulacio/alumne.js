@@ -4,8 +4,8 @@
  * comes in as `U`. Level n of any topic sits on the persona's curve L1..L6 of the equations (David's decision); a second
  * attempt succeeds with 0.5·p.
  */
-import { PERSONES, VEL } from "./persones.js?v=151";
-import { diaSetmana, entre, numero } from "../engine/dies.js?v=151";
+import { PERSONES, VEL } from "./persones.js?v=152";
+import { diaSetmana, entre, numero } from "../engine/dies.js?v=152";
 
 /** A seeded generator of numbers in [0, 1) (mulberry32): the same seed, the same sequence. */
 export function atzar(llavor) {

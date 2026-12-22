@@ -7,6 +7,14 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 152 (2026-12-22) — the strip starts empty
+
+- **Fix** (David saw it on a phone, at the first question): the strip showed its 5 % minimum after a few seconds on Maryam's
+  own page. The minimum now needs an activity done in the window (`js/engine/franja.js`; `tests/temporada.mjs`). The count
+  of days (≥ 10 active minutes of the last 10 school days) is the same.
+- operacions, independent (`1-OPERACIONS-no-recordo-res.zip`): «No recordo res» is hidden once a question is over; two
+  captions of the Δ board in the singular.
+
 ## Version 151 (2026-12-22) — the teacher's link opens a locked topic; two wordings unified
 
 David's second round in «Maryam · Textos dels temes nous» (slug `5c33c0e4-9c55-4992-a10a-b5896590592f`): 9 of the 10 new

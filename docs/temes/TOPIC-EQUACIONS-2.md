@@ -41,8 +41,8 @@ Two review artifacts of David's:
 - **D8, the teacher's link** opens this topic (and Sistemes) even if the student has not reached Equacions 4, while the link
   holds (`js/engine/conversation.js` `obert`, `tests/encarrec.mjs`). Without a link, `requereix` as always.
 - **D9:** «sense el terme en x» everywhere (also the skill's title).
-- **The captions of the Δ board** are David's (operacions `formulaDelta`). Two are in the first person plural («calculem», «fem»),
-  the only ones of all the boards: his words, allowed one by one in operacions `tests/equacions-segon-grau-pissarra.test.js`. Told to David.
+- **The captions of the Δ board** are David's (operacions `formulaDelta`). All in the second person, as every
+  board (he put two of them in the singular the same day).
 
 ## Texts
 

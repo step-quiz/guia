@@ -4,9 +4,9 @@
  * checksummed) → base64url after «TM2.». «bona» is worked out again on reading (retorn.bona). A conversation halfway,
  * an open activity and an unfinished session do not travel; a CLOSED season's sessions travel in short (David's decision).
  */
-import { bona } from "./retorn.js?v=151";
-import { entre } from "../engine/dies.js?v=151";
-import { deLaTemporada } from "../engine/temporada.js?v=151";
+import { bona } from "./retorn.js?v=152";
+import { entre } from "../engine/dies.js?v=152";
+import { deLaTemporada } from "../engine/temporada.js?v=152";
 
 export const PREFIX = "TM2.";
 const VERSIO_RIC = 2;

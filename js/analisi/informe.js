@@ -4,9 +4,9 @@
  * The teacher sees absolute figures (levels, gain, chapters, effort). «bona» is retorn.bona, the same rule as everywhere.
  * Pure: the day comes from outside.
  */
-import { minutsSessio } from "../engine/temps.js?v=151";
-import { desplaca } from "../engine/dies.js?v=151";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=151";
+import { minutsSessio } from "../engine/temps.js?v=152";
+import { desplaca } from "../engine/dies.js?v=152";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=152";
 import {
   deLaTemporada,
   encallat,
@@ -15,10 +15,10 @@ import {
   nivellConegut,
   nivellPartida,
   repasDe,
-} from "../engine/temporada.js?v=151";
-import { entre } from "../engine/dies.js?v=151";
-import { mateixAlumne } from "../engine/model.js?v=151";
-import { estat } from "../engine/mastery.js?v=151";
+} from "../engine/temporada.js?v=152";
+import { entre } from "../engine/dies.js?v=152";
+import { mateixAlumne } from "../engine/model.js?v=152";
+import { estat } from "../engine/mastery.js?v=152";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 

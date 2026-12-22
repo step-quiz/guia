@@ -254,10 +254,14 @@ check("pas repetit sense cap de damunt: una sola tanda si va bé, una altra si v
 check("la franja: els darrers 10 dies lectius amb 10 minuts actius o més (P3), mai encerts", () => {
   const cal = { inici: "2026-09-08", fi: "2027-06-22", vacances: [{ des: "2026-12-23", fins: "2027-01-07" }] };
   const amb = (avui, ...s) =>
-    franja({ ...nouModel(), sessions: s.map(([day, minutsActius]) => ({ day, minutsActius, done: [] })) }, { avui, cal });
+    franja({ ...nouModel(), sessions: s.map(([day, minutsActius, done = [{}]]) => ({ day, minutsActius, done })) }, { avui, cal });
   const AV = "2027-01-22"; // a Friday: the window is 11–22 January (10 school days)
   assert.strictEqual(amb(AV), 0);
   assert.strictEqual(amb(AV, ["2027-01-22", 4]), 0.05, "el mínim visible");
+  assert.strictEqual(amb(AV, ["2027-01-22", 4, []]), 0, "només parlar amb la Maryam: buida");
+  const avui = (done) => franja({ ...nouModel(), avui: { day: AV, rellotge: { visible: 40, pauses: [] }, done } }, { avui: AV, cal });
+  assert.strictEqual(avui([]), 0, "un alumne nou, a les primeres preguntes");
+  assert.strictEqual(avui([{ resource: "op.equacions.n1", visible: 60, pauses: [] }]), 0.05, "amb una activitat feta");
   assert.strictEqual(amb(AV, ["2027-01-22", 10]), 0.1, "un dia de 10 minuts");
   assert.strictEqual(amb(AV, ["2027-01-22", 6], ["2027-01-22", 5]), 0.1, "dues sessions del mateix dia se sumen");
   assert.strictEqual(amb(AV, ["2027-01-22", 200]), 0.1, "un dia llarg és un dia");

@@ -7,7 +7,7 @@
  * («acabada», «curs-nou») releases it (tanca.js). The same link opened again changes nothing; a new one replaces it.
  * The model keeps it as `encarrec` { clau, tema, nivell?, missatge?, dia, nivellFet?, lliure? } (codiric.js carries it).
  */
-import { maxim } from "./base.js?v=151";
+import { maxim } from "./base.js?v=152";
 
 export const ENCARREC_PARAM = "encarrec";
 export const MAX_MISSATGE = 200;

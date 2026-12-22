@@ -17,7 +17,9 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
-**2026-12-22, v151:** the second round of that review: D8 (the teacher's link opens a locked topic), D9 (two wordings), and 9 sentences in operacions (`1-OPERACIONS-frases-recta-delta.zip`). Nothing of it open but one remark told to David: two captions of the Δ board say «calculem» and «fem».
+**2026-12-22, v152:** David's three remarks trying it: the strip is empty until an activity is done; in operacions (`1-OPERACIONS-no-recordo-res.zip`), «No recordo res» goes away while only «Següent» is left, and two Δ captions in the singular.
+
+**2026-12-22, v151:** the second round of that review: D8 (the teacher's link opens a locked topic), D9 (two wordings), and 9 sentences in operacions (`1-OPERACIONS-frases-recta-delta.zip`). Nothing of it open.
 
 **2026-12-22, v150: three topics** (features lane; reviews «Maryam · Temes nous» and «Maryam · Textos dels temes nous»): Nombres enters, La recta, Equacions de 2n grau, with `1-OPERACIONS-tres-temes-maryam-v150.zip`. Next, his «Més endavant»: Expressions algebraiques, Identitats notables, Inequacions, Radicals, Proporcionalitat (waits for N1). Not wanted: Probabilitat.
 

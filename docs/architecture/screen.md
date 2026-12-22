@@ -125,6 +125,6 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
 Optional look (`guia:estil`, `html[data-estil="dos"]`): `js/ui/estil.js` (persistence), `js/ui/dos.js` (pure renderer: same views and `data-acc` as `screen.js`, drawn on an 8×16 character grid), `js/ui/dosPantalla.js` (shell: menu bar, status bar, block cursor, dialogs, «Obrint l'activitat…»), `css/dos.css` (all rules scoped; the activity layer `.capa` is untouched). Tests: `tests/dos.js`. Decisions: `docs/estil-dos.md`.
 
 **Effort strip.** `js/engine/franja.js` (pure: of the last 10 school days, those with ≥ 10 active minutes, today's
-session included; a worked day off school counts too; independent of the season; never correctness) → `js/ui/franja.js`
+session included; a worked day off school counts too; empty until an activity is done, then 5 % at least; independent of the season; never correctness) → `js/ui/franja.js`
 (a fixed 17 px element whose spoken name carries the percentage, drawn from `pintaProgres`' caller in `js/app.js`);
 motifs by `html[data-avatar]` in `css/guia.css`.
