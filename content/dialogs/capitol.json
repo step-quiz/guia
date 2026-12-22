@@ -486,7 +486,7 @@
       "type": "say",
       "valora": true,
       "text": "\\bTemporada acabada!\\b\\nAra ja resols {novetats}. Has fet una feina molt bona!",
-      "senseNovetats": "\\bTemporada acabada!\\b\\nHas treballat molt i ho tinc tot apuntat. A la propera temporada continuaràs millorant.",
+      "senseNovetats": "\\bTemporada acabada!\\b\\nHas treballat molt i ho tinc tot apuntat. A la propera temporada continuarem a partir d'aquí.",
       "simple": "\\bHem acabat aquest tema!\\b\\nAra ja resols {novetats}. Has fet una feina molt bona!",
       "simpleSenseNovetats": "\\bHem acabat aquest tema!\\b\\nHas treballat molt i ho tinc tot apuntat. Continuaràs millorant!",
       "options": [
@@ -769,7 +769,7 @@
     "provat": {
       "type": "say",
       "valora": true,
-      "text": "Bon intent! Aquest pas el treballarem en un altre capítol.",
+      "text": "Bon intent! Aquest pas el tornarem a treballar més endavant.",
       "options": [
         {
           "text": "D'acord",
@@ -813,7 +813,7 @@
     "malament": {
       "type": "say",
       "regles": [{ "regla": "segueix", "args": { "passos": ["practica"] }, "sortides": { "sino": "deixem" } }],
-      "text": "{millora}Aquesta tanda t'ha costat. Llegeix amb calma què et demana cada problema i torna-ho a provar.",
+      "text": "{millora}Aquesta tanda t'ha costat. Llegeix amb calma què et demana cada exercici i torna-ho a provar.",
       "millora": "Has millorat! Fixa't: la vegada anterior en vas fer {abans} de {total} bé, i ara {ara}.",
       "options": [
         {
@@ -874,7 +874,7 @@
     "deixem": {
       "type": "say",
       "valora": true,
-      "text": "{millora}Ho deixem per avui. A la propera sessió hi tornarem, i segur que et sortirà millor.",
+      "text": "{millora}Ho deixem per avui. Hi has posat esforç, i això compta: a la propera sessió ho tornarem a mirar pas a pas.",
       "millora": "Has millorat! Fixa't: la vegada anterior en vas fer {abans} de {total} bé, i ara {ara}.",
       "options": [
         {
@@ -1073,7 +1073,7 @@
     "exitMal": {
       "type": "say",
       "valora": true,
-      "text": "Avui ha estat un dia on no t'han sortit bé les coses, però a la propera sessió hi tornarem amb calma. Ànims!",
+      "text": "Avui t'ha costat, però hi has dedicat temps, i això compta. A la propera sessió hi tornarem amb calma.",
       "options": [
         {
           "text": "D'acord",

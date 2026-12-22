@@ -13,7 +13,7 @@ ground truth. Where one of these files and the code disagree, the code wins and 
 | `PEDAGOGY-TRACK.md` | The pedagogy track (steps 1–5), ported in versions 47–48; `ARCHITECTURE.md` §4.1 and §5.2 now hold the rules. |
 | `HANDOUT-v68.md` | The cold-start handout up to page version 68: the state of every version since 47, the review artifacts of those days (links, slugs, db shapes), the old step plan. Replaced by the short `HANDOUT.md` (David's decision V1, 2026-12-16). |
 | `ARCHITECTURE-v69-historia.md` | `ARCHITECTURE.md` at page version 69 with the history of every version inside it (which version did what, audit ids, dates). The current file says only how things work; the history is `CHANGELOG.md` (V1). |
-| `HANDOUT-estat-v143.md` | `HANDOUT.md` §0's state line of every version from 69 to 143, and §1's done items, §1b and §1c (moved at version 146). |
+| `HANDOUT-estat-v143.md` | `HANDOUT.md` §0's state line of every version from 69 until the three newest, and §1's done items, §1b and §1c (moved at version 146). |
 | `PLAN-fases-v145.md` | `PLAN.md`'s phases P0–P6 of 2026-12-20, their status table and the cold-start handoff of that day; all done by version 145. |
 
 Paths inside these files are as they were when they were written (for example `AUDIT-v38.md`, not

@@ -1,11 +1,13 @@
-# HANDOUT.md, archived parts (state of versions up to 143)
+# HANDOUT.md, archived parts (state of older versions)
 
-Moved out of `HANDOUT.md` at page version 146 (audit point C5: the handout keeps only the last three versions' state).
+Moved out of `HANDOUT.md` from page version 146 on (audit point C5: the handout keeps only the last three versions'
+state; each new version moves the oldest one here, so the file name keeps the version it was created at).
 Closed: every point here is done, superseded or recorded in `CHANGELOG.md`. Do not plan from it; the open work is in
 `HANDOUT.md` §1 and `PLAN.md`. Section numbers and links are as they were written.
 
 ## From §0 — the state line of each version (newest first)
 
+- **Version 144 (2026-12-22):** P3, the strip = school days with ≥ 10 active minutes of the last 10 (CHANGELOG v144). Next: «No recordo res» (operacions + guia), then PLAN §7 step 6b.
 - **Version 143 (2026-12-22):** P1 (quiet days end after a later set well done), Aran-6 (E1), tools/aran C2; table in CHANGELOG v143. Next: PLAN §7 step 6b, ZIP 8 (P3). Designed, not built: «No recordo res» in level tests (PLAN §7).
 - **Version 142 (2026-12-21):** nightly fixed for GitHub's runner, the end screen fits short windows, R1, C1; David's audit decisions recorded (CHANGELOG v142). Next: PLAN §7 step 6b.
 - **Version 141 (2026-12-21):** David's sentence review (6 of 41 changed) and checks applied: the strip 17 px and its spoken %, the switch's knob centred (own class `.commutador`). Target devices: PC, laptop, tablet (CLAUDE.md). Open: the external audit `docs/AUDIT-v140.md`, David's decisions in artifact «Auditoria v140: què en penso» (CHANGELOG v141, PLAN §7).

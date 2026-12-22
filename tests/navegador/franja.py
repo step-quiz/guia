@@ -60,7 +60,7 @@ def comprova(pg, w, h, estat):
         ok(nom + ": 17 px a la dreta, alçada sencera, plena des de baix", forma and ple,
            f"x {m['x']} w {m['w']} h {m['h']} ple {m['ple']:.1f}/{PLE * m['vh']:.1f}")
         ok(nom + ": el motiu de l'avatar, sense clics, amb nom", m["avatar"] == av and m["motiu"] and m["clics"] == "none"
-           and m["role"] == "img" and m["nom"] == "Esforç acumulat: 60 %", f"{m['avatar']} {m['clics']} {m['role']} «{m['nom']}»")
+           and m["role"] == "img" and m["nom"] == "Constància: 60 %", f"{m['avatar']} {m['clics']} {m['role']} «{m['nom']}»")
         ok(nom + ": no tapa cap control ni fa desbordar", not m["tapa"] and not m["desborda"], "; ".join(m["tapa"][:3]))
 
 

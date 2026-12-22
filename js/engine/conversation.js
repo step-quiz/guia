@@ -5,9 +5,9 @@
  * Results: from a sibling (js/io/retorn.js) they are evidence; said by the student («Com t'ha anat?») only hypotheses.
  * Intents (§6): { t: "say" | "choose" | "self" | "activity" | "end", node, text, … }; texts keep their marks.
  */
-import { aplica, copia, skill } from "./model.js?v=146";
-import { entre } from "./dies.js?v=146";
-import { tempsActiu } from "./temps.js?v=146";
+import { aplica, copia, skill } from "./model.js?v=147";
+import { entre } from "./dies.js?v=147";
+import { tempsActiu } from "./temps.js?v=147";
 import {
   aLAtzar,
   jaSap,
@@ -45,7 +45,7 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=146";
+} from "./temporada.js?v=147";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {

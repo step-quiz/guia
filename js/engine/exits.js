@@ -4,8 +4,8 @@
  * row with the week's days done; not days, David's decision), victoria (questions well done), superacio (an error
  * overcome), esforc (active minutes), objectiu (this week's days).
  */
-import { desplaca, diaSetmana } from "./dies.js?v=146";
-import { minutsSessio } from "./temps.js?v=146";
+import { desplaca, diaSetmana } from "./dies.js?v=147";
+import { minutsSessio } from "./temps.js?v=147";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
 const SESSIONS_SETMANA = 3; // David's decision

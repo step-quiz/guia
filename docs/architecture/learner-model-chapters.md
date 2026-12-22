@@ -111,7 +111,7 @@ level is no longer mastered and is the level of the day from the next session.
 *Ending on a success* (A3 + E2, version 98). After the review (`repas`'s `buit`, and `repasMal`), pas `exit`
 (`PASSOS.exit`): when the day's last set with questions (not at random, not the level test) is below 80 % and no exit
 was done today, 3 questions of a step the student masters: the `repas` of the highest mastered level below the day's
-(one not done today if there is one), marked `exit` in `avui.done`. Node `exit` («Abans d'acabar, les últimes activitats.»; ≥ 2 of 3 → `exitBe` «Això ja ho tens. Fins a la propera!», else `exitMal` «Avui ha estat un dia on no t'han sortit bé les coses, però a la propera sessió hi tornarem amb calma. Ànims!») → `tancament`. Like the review, the time chosen does
+(one not done today if there is one), marked `exit` in `avui.done`. Node `exit` («Abans d'acabar, les últimes activitats.»; ≥ 2 of 3 → `exitBe` «Això ja ho tens. Fins a la propera!», else `exitMal` «Avui t'ha costat, però hi has dedicat temps, i això compta. A la propera sessió hi tornarem amb calma.») → `tancament`. Like the review, the time chosen does
 not stop it (`PASSOS_DE_MES`). The exit set has no skills: it measures nothing, so a weak one takes nothing away.
 Nothing below the day's level is mastered (level 1, or a test that passed nothing): no exit. Measured with
 `tools/aran` (40 seeds each, v97 → v98; invented numbers, structural only): Aran-4's sessions ending on a weak set

@@ -7,6 +7,20 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 147 (2026-12-22) — David's review of the new texts; D3 designed
+
+- **Sentence review «Guia: textos nous abans de la beta»** (slug `072e0ce9-79b0-4a8d-b81a-34222c20afc3`, 25
+  sentences, 7 changed, all applied verbatim): `content/dialogs/capitol.json` `deixem` «… Hi has posat esforç, i això
+  compta: a la propera sessió ho tornarem a mirar pas a pas.», `provat` «… Aquest pas el tornarem a treballar més
+  endavant.», `exitMal` «Avui t'ha costat, però hi has dedicat temps, i això compta. A la propera sessió hi tornarem amb
+  calma.», `malament` «… cada exercici …», `acabada.senseNovetats` «… A la propera temporada continuarem a partir
+  d'aquí.»; `js/voice/templates.ca.js` `franjaNom` «Constància: {pct} %» (the strip measures constancy since v144;
+  `tests/navegador/franja.py` updated). The operacions texts (A1, A2, «No recordo res») and the analyser's
+  «Per reconèixer» stay as they are.
+- **Fixtures rewritten** (text only; with the old texts the old fixtures pass): golden (same paths), aran (168 walks),
+  informe (1 case). `tests/fixtures/registre.json` updated.
+- **D3 designed with David** (not built yet): `PLAN.md` §7, «D3 — the teacher's link».
+
 ## Version 146 (2026-12-22) — the analyser's lists (D2, D1); renames (C3); lighter documents (C5)
 
 - **D2, «encallat al nivell» only when it is real** (`js/analisi/informe.js` `encallatNivell`): the 10 equations
