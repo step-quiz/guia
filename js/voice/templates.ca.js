@@ -70,6 +70,9 @@ export const T = {
   dosTu: "Tu: {resposta}",
   dosLletra: "Lletra PxPlus IBM VGA 8x16, © VileR (int10h.org), CC BY-SA 4.0",
   franjaNom: "Constància: {pct} %",
+  // the teacher's link: the topic it changed to, and the teacher's own message ({qui}: «El teu professor»…)
+  encarrecTema: "{qui} vol que treballis {elTema}: comencem-hi ara.",
+  encarrecMissatge: "{qui} et diu: «{missatge}»",
   // The session's progress bar, top right: active minutes of the minutes chosen
   progres: "{n} de {de} min",
   progresEtiqueta: "Temps de feina d'avui",

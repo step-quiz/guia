@@ -2,9 +2,9 @@
  * js/engine/tanca.js — registering and closing a session, the chapters, the season's stop and its end (ARCHITECTURE.md
  * §4.1, David's decision). Imports only model.js, dies.js and base.js; temporada.js re-exports its names. Pure.
  */
-import { copia } from "./model.js?v=147";
-import { entre as dies } from "./dies.js?v=147";
-import { feta, nivellConegut, nivellPartida } from "./base.js?v=147";
+import { copia } from "./model.js?v=148";
+import { entre as dies } from "./dies.js?v=148";
+import { feta, nivellConegut, nivellPartida } from "./base.js?v=148";
 
 export const MINUTS_CAPITOL = 15; // David's decision: at least 15 minutes
 
@@ -185,8 +185,13 @@ export function tanca(model, estat, day) {
       // from the corrected start when «baixa» corrected it (David's decision)
       guany: guany(Number.isInteger(t.corregit) ? t.corregit : t.nivellInicial, t.nivellFinal, t.maxim),
       ...(t.novetats ? { novetats: t.novetats } : {}), // what the student saw at the end (step 5)
+      ...(t.perEncarrec ? { encarrec: true } : {}), // the start came from the teacher's link, not from a test
     },
   ];
   m.temporada = null;
+  // the teacher's link holds the student to its topic until that topic's season ends
+  const e = m.encarrec;
+  if (e && !e.lliure && e.tema === t.tema && (estat === "acabada" || estat === "curs-nou"))
+    m.encarrec = { ...e, lliure: true };
   return m;
 }

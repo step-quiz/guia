@@ -6,20 +6,20 @@
  * Short names: D the dialog on screen, DS the dialogs by id, R the resources by id, C conversation.js, P pestanyes.js,
  * T the screen's sentences.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=147";
-import * as C from "./engine/conversation.js?v=147";
-import { creaStore } from "./io/store.js?v=147";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=147";
-import { token } from "./io/launch.js?v=147";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=147";
-import * as P from "./pestanyes.js?v=147";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=147";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=147";
-import { vistaHTML } from "./ui/screen.js?v=147";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=147";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=147";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=147";
-import * as dos from "./ui/dosPantalla.js?v=147";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=148";
+import * as C from "./engine/conversation.js?v=148";
+import { creaStore } from "./io/store.js?v=148";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=148";
+import { token } from "./io/launch.js?v=148";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=148";
+import * as P from "./pestanyes.js?v=148";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=148";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=148";
+import { vistaHTML } from "./ui/screen.js?v=148";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=148";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=148";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=148";
+import * as dos from "./ui/dosPantalla.js?v=148";
 import {
   LS,
   VOCABS,
@@ -38,11 +38,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=147";
-import { pintaProgres } from "./ui/progres.js?v=147";
-import { franja } from "./engine/franja.js?v=147";
-import { pintaFranja } from "./ui/franja.js?v=147";
-import { imant, vigila } from "./ui/imant.js?v=147";
+} from "./ui/menu.js?v=148";
+import { pintaProgres } from "./ui/progres.js?v=148";
+import { franja } from "./engine/franja.js?v=148";
+import { pintaFranja } from "./ui/franja.js?v=148";
+import { imant, vigila } from "./ui/imant.js?v=148";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -51,14 +51,15 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=147";
-import { acusament } from "./voice/acusament.js?v=147";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=147";
-import { festa } from "./ui/festa.js?v=147";
-import { gest, marcaAvatar } from "./ui/gest.js?v=147";
-import { T } from "./voice/templates.ca.js?v=147";
-import { omple } from "./voice/narrator.js?v=147";
-import { BETA, VERSIO } from "./versio.js?v=147";
+} from "./ui/coreografia.js?v=148";
+import { acusament } from "./voice/acusament.js?v=148";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=148";
+import { festa } from "./ui/festa.js?v=148";
+import { gest, marcaAvatar } from "./ui/gest.js?v=148";
+import { T } from "./voice/templates.ca.js?v=148";
+import { omple, posaVars } from "./voice/narrator.js?v=148";
+import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=148";
+import { BETA, VERSIO } from "./versio.js?v=148";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -1095,7 +1096,32 @@ function carregaMemoria() {
   reclama(!!ret);
   // a result that does not count is not ignored in silence: already noted, another activity's…
   if (ret && !ret.error && !rep(ret)) mostraAvis(T.retornIgnorat);
+  obreEncarrec();
   anotaTemps();
+}
+
+/** The teacher's link (js/engine/encarrec.js): read once, and the address loses it at once, like a return. */
+function obreEncarrec() {
+  const q = new URLSearchParams(location.search);
+  if (!q.has(ENCARREC_PARAM)) return;
+  const enc = llegeixEncarrec(q.get(ENCARREC_PARAM), temes);
+  q.delete(ENCARREC_PARAM);
+  const resta = q.toString();
+  history.replaceState(null, "", location.pathname + (resta ? "?" + resta : "") + location.hash);
+  const r = enc ? C.aplicaEncarrec(model, enc, ctx()) : { canvi: null };
+  if (!r.canvi) return;
+  model = r.model;
+  sinc();
+  desa();
+  // what the student is told, once: why the topic changed, and the teacher's message
+  const e = model.encarrec;
+  const t = temes.get(e.tema);
+  const qui = C.docent(model).replace(/^./, (c) => c.toUpperCase());
+  const parts = [];
+  if (r.canvi === "tema")
+    parts.push(posaVars(T.encarrecTema, { qui, elTema: (t.paraules && t.paraules.elTema) || t.titol }));
+  if (e.missatge) parts.push(posaVars(T.encarrecMissatge, { qui, missatge: e.missatge }));
+  if (parts.length) mostraAvis([avis.hidden ? "" : avis.textContent, ...parts].filter(Boolean).join(" "));
 }
 
 /** The first screen. False, with the error on screen, when it cannot be drawn. */

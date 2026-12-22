@@ -6,11 +6,11 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 147 (2026-12-22). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 148 (2026-12-22). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 148 (2026-12-22):** D3, the teacher's link (`js/engine/encarrec.js`; made in the analyser; topic, optional level without test, a message once; the topic is locked until its season ends). Its new texts go to David's sentence review. Next: E2, then «Beta 1».
 - **Version 147 (2026-12-22):** David's review «Guia: textos nous abans de la beta» applied (7 of 25 changed: I4's bad-day sentences, the strip's spoken name «Constància»); D3 designed with David (PLAN §7, built next). Next: D3, then E2, then «Beta 1».
 - **Version 146 (2026-12-22):** D2 + D1 in the analyser («encallat» needs two days and an unknown level; «Per reconèixer»), C3 renames, C5 (this file and `PLAN.md` lighter: `docs/arxiu/`). Next: operacions A1 + A2 + C4, the sentence review of every new text, E2, D3 (PLAN §7 step 6b).
-- **Version 145 (2026-12-22):** «No recordo res» at the level test (guia: return field, placement, analyser count, contract; operacions: the button). Deliver operacions before guia. Next: PLAN §7 step 6b.
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -113,7 +113,8 @@ level tests `?prova=nivell`), `repas` (worksheets with error feedback), and, rea
   `d0893ba2-8cb8-4262-80dd-974b7aa536bc`; checks «Guia: comprovacions per a la beta», slug
   `54c13faa-ba2c-4f5b-8be5-f922a7f21963`; texts «Guia: textos per revisar abans de la beta», slug
   `be8d50e0-3a32-4002-98f0-7ffd550c0da0`, and «Guia: textos nous abans de la beta», slug
-  `072e0ce9-79b0-4a8d-b81a-34222c20afc3` (both db `canvis/<id>` {original, nou, t}). Older ones (versions 65–81, with the
+  `072e0ce9-79b0-4a8d-b81a-34222c20afc3`; the link's texts «Guia: textos de l'enllaç del professor», slug
+  `1b217cc7-c113-421e-8a66-8d63a4e94725` (open: apply on «Revisa artifact»; all three db `canvis/<id>` {original, nou, t}). Older ones (versions 65–81, with the
   id → place map of a text review): `docs/arxiu/HANDOUT-estat-v143.md`.
 - **Planning:** «TOP-Mates · Things to do», https://claude.ai/artifact/D3E5PMcj582f4DA6ohEMj9, slug
   `617d35a7-c953-45fa-9736-3f9b8aff9964`, db `tasques` {columna: ara|despres|idea|fet, ordre, titol, detall, qui,

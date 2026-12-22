@@ -44,6 +44,12 @@ repas's hints, options and worked solutions; absent when the codes carry none of
 minutes a week (first day to today). The class table's «Avís» says «encallat al nivell N». These read only what the
 student did; the student never sees them.
 
+**«Enllaç per a un alumne»** (version 148), a folded section under the codes: topic, where it starts (with the level
+test, or at a level) and an optional message → `encarrec.codificaEncarrec` → a link to this same site
+(`?encarrec=…`), copied. Each card shows the link the student opened (`informe.encarrec`: topic, level, message,
+day, whether that topic is finished), and a season started by it says «(enllaç)» beside its start
+(`learner-model-series.md`, «The teacher's link»).
+
 **«Per reconèixer»** (audit D1, version 146), a list of its own under «Per a dilluns» (`informe.perReconeixer`, at
 most `PER_RECONEIXER` = 3, most days first; the report's `reconeixer`, present only when it says something): in the
 last 7 days up to the newest code (or today), `RECONEIX_DIES` = 4 different days or `RECONEIX_MINUTS` = 90 active

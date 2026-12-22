@@ -5,9 +5,9 @@
  * Results: from a sibling (js/io/retorn.js) they are evidence; said by the student («Com t'ha anat?») only hypotheses.
  * Intents (§6): { t: "say" | "choose" | "self" | "activity" | "end", node, text, … }; texts keep their marks.
  */
-import { aplica, copia, skill } from "./model.js?v=147";
-import { entre } from "./dies.js?v=147";
-import { tempsActiu } from "./temps.js?v=147";
+import { aplica, copia, skill } from "./model.js?v=148";
+import { entre } from "./dies.js?v=148";
+import { tempsActiu } from "./temps.js?v=148";
 import {
   aLAtzar,
   jaSap,
@@ -45,7 +45,8 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=147";
+} from "./temporada.js?v=148";
+import { nivellEncarrec } from "./encarrec.js?v=148";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -68,13 +69,26 @@ function obert(model, t, temes) {
   return !r || nivellAssolit(model, temes.get(r.tema)) >= r.nivell;
 }
 
-/** Whether topic `id` may be chosen now: open, not mastered, and not the one just left with «Canvia de tema». */
-export function temaOfert(model, id, temes) {
+/** Whether topic `id` could be chosen now, the teacher's link aside: open, not mastered, not the one just left. */
+function potTriar(model, id, temes) {
   const t = temes && temes.get(id);
   if (!t || !obert(model, t, temes)) return false;
   if (totDominat(model, t)) return false;
   const h = (model.historial || []).at(-1);
   return !(!model.temporada && h && h.estat === "canvi-tema" && h.tema === id);
+}
+
+/** The topic the teacher's link holds the student to (encarrec.js), while it holds and that topic can be chosen. */
+const encarregat = (model, temes) => {
+  const e = model.encarrec;
+  return e && !e.lliure && potTriar(model, e.tema, temes) ? e.tema : null;
+};
+
+/** Whether topic `id` may be chosen now: it could be, and no teacher's link holds the student to another one. */
+export function temaOfert(model, id, temes) {
+  if (!potTriar(model, id, temes)) return false;
+  const e = encarregat(model, temes);
+  return !e || e === id;
 }
 
 /** Another topic than the one of the talk could be chosen now: the menu offers «Canvia de tema». */
@@ -367,7 +381,16 @@ const REGLES = {
     return sortides.tandes && !quedenTandes(m, ctx && ctx.R) ? "tandes" : "buit";
   },
   jaSap: ({ m, escala, ctx }) => {
-    if (!m.temporada || m.temporada.zero || !jaSap(m, escala)) return null;
+    if (!m.temporada || m.temporada.zero) return null;
+    // the teacher's link gave the level: no test, the season starts there
+    const n = nivellEncarrec(m);
+    if (n !== null) {
+      Object.assign(m, fixaInicial(m, n, escala, ctx.day));
+      m.temporada.perEncarrec = true;
+      m.encarrec = { ...m.encarrec, nivellFet: true };
+      return "jaSap";
+    }
+    if (!jaSap(m, escala)) return null;
     Object.assign(m, fixaInicial(m, nivellConegut(m, escala), escala, ctx.day));
     return "jaSap";
   },
@@ -709,6 +732,29 @@ export function canviaTema(model, ctx) {
   else Object.assign(m.avui, { usats: 0, desDe: (m.avui.done || []).length });
   m.convo = { dialog: D.id, node: null, path: [] };
   return ves(D, m, D.startTema, ctx);
+}
+
+/**
+ * The teacher's link opened (encarrec.js): kept in the model; a season of another topic closes («canvi-tema») and
+ * the topic choice comes at once, where only the link's topic is offered (so it is taken by itself). The same link
+ * again: nothing. → { model, canvi: null | "nou" | "tema" }.
+ */
+export function aplicaEncarrec(model, enc, ctx) {
+  if (!enc || (model.encarrec && model.encarrec.clau === enc.clau)) return { model, canvi: null };
+  const m = copia(model);
+  const t = m.temporada;
+  m.encarrec = {
+    clau: enc.clau,
+    tema: enc.tema,
+    ...(Number.isInteger(enc.nivell) ? { nivell: enc.nivell } : {}),
+    ...(enc.missatge ? { missatge: enc.missatge } : {}),
+    dia: ctx.day,
+    // a season of this topic already past its level test keeps its start: the link's level is not used
+    ...(t && t.tema === enc.tema && t.zero ? { nivellFet: true } : {}),
+  };
+  const ara = temaDe(m);
+  if (ara && ara !== enc.tema && potTriar(m, enc.tema, ctx.temes)) return { model: canviaTema(m, ctx), canvi: "tema" };
+  return { model: m, canvi: "nou" };
 }
 
 export function obre(D, R, model, token) {

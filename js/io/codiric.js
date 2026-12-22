@@ -4,9 +4,9 @@
  * checksummed) → base64url after «TM2.». «bona» is worked out again on reading (retorn.bona). A conversation halfway,
  * an open activity and an unfinished session do not travel; a CLOSED season's sessions travel in short (David's decision).
  */
-import { bona } from "./retorn.js?v=147";
-import { entre } from "../engine/dies.js?v=147";
-import { deLaTemporada } from "../engine/temporada.js?v=147";
+import { bona } from "./retorn.js?v=148";
+import { entre } from "../engine/dies.js?v=148";
+import { deLaTemporada } from "../engine/temporada.js?v=148";
 
 export const PREFIX = "TM2.";
 const VERSIO_RIC = 2;
@@ -298,6 +298,7 @@ function historialBo(h) {
     esDia(h.inici) &&
     esDia(h.fi) &&
     opc(h.capitols, esEnter) &&
+    opc(h.encarrec, (x) => x === true) &&
     esEnter(h.fets) &&
     opc(h.talls, esEnter) &&
     opc(h.minuts, esNum) &&
@@ -327,6 +328,7 @@ function temporadaBona(t) {
     // the start corrected by «baixa», the levels whose prerequisite or level below was checked, the
     // detour to a prerequisite under way
     nivell(t.corregit) &&
+    opc(t.perEncarrec, (x) => x === true) && // the start came from the teacher's link
     opc(t.comprovats, (x) => llistaDe(x, esEnter, 20)) &&
     opc(t.baixats, (x) => llistaDe(x, esEnter, 20)) &&
     opc(t.tria, (x) => esObj(x) && esDia(x.day) && ["repas", "nou", "igual"].includes(x.r)) && // the day's choice
@@ -365,6 +367,20 @@ function skillBona(s) {
   );
 }
 
+/** The teacher's link kept in the model (js/engine/encarrec.js). */
+function encarrecBo(e) {
+  return (
+    esObj(e) &&
+    cadena(e.clau, 1200) &&
+    cadena(e.tema, 40) &&
+    opc(e.nivell, esEnter) &&
+    opc(e.missatge, (x) => cadena(x, 200)) &&
+    esDia(e.dia) &&
+    opc(e.nivellFet, (x) => x === true) &&
+    opc(e.lliure, (x) => x === true)
+  );
+}
+
 /** Whether a decoded model (already merged over a blank one) has the shape every reader expects. */
 export function modelValid(m) {
   return (
@@ -383,6 +399,7 @@ export function modelValid(m) {
     llistaDe(m.sessions, sessioBona, 5000) &&
     esEnter(m.nSessions) &&
     opc(m.dema, cadena) &&
+    opc(m.encarrec, encarrecBo) &&
     // today's session is read as one more session (the analyser): the same checks
     opc(
       m.avui,
@@ -439,10 +456,9 @@ export async function descodificaRic(text, nouModel) {
   // fields a newer blank model has keep their blank value; only the model's own fields are taken (a hand-made code could
   // set «__proto__» or smuggle in keys)
   const buit = nouModel();
+  // (`encarrec`, the teacher's link, is the one field a blank model does not have)
   const propis = Object.fromEntries(
-    Object.keys(buit)
-      .filter((k) => Object.hasOwn(m, k))
-      .map((k) => [k, m[k]])
+    [...Object.keys(buit), "encarrec"].filter((k) => Object.hasOwn(m, k)).map((k) => [k, m[k]])
   );
   const model = Object.assign(buit, propis, {
     convo: null,

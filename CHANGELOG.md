@@ -7,6 +7,33 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 148 (2026-12-22) — D3: the teacher's link
+
+David's decisions (2026-12-22): the link fixes the topic, optionally the level (no level test) and a message Maryam
+says once; it reaches the student as a link made in the analyser; the student cannot change it; another topic under way
+closes at once. Before «Beta 1».
+
+- **`js/engine/encarrec.js`** (new, pure): `codificaEncarrec`, `llegeixEncarrec` (a level outside the ladder is
+  dropped, the message is trimmed to 200 characters, anything else is refused), `nivellEncarrec`.
+- **Engine** (`js/engine/conversation.js`): `aplicaEncarrec` (kept in `model.encarrec`; another topic changes as
+  «Canviar de tema» does; the same link again does nothing); `temaOfert` offers only the link's topic while it holds
+  and can be chosen (`potTriar`), so the topic choice is taken by itself and the menu has no «Canviar de tema»; the
+  `jaSap` rule skips the level test at the link's level (`fixaInicial` at level − 1, `temporada.perEncarrec`, once).
+  `js/engine/tanca.js`: the season's history says `encarrec: true`; `acabada` or `curs-nou` of its topic releases
+  the link (`lliure`).
+- **Page** (`js/app.js` `obreEncarrec`): read once at start-up, the address loses it; the notice says why the topic
+  changed (`T.encarrecTema`) and the teacher's message (`T.encarrecMissatge`).
+- **Continuation code** (`js/io/codiric.js`): carries `encarrec` (`encarrecBo`), `temporada.perEncarrec` and the
+  history's `encarrec`.
+- **Analyser**: «Enllaç per a un alumne» (`analitzador.html`, `js/analisi/pagina.js` `preparaEnllac`, styles in
+  `css/analitzador.css`); each card shows the link the student opened (`informe.encarrec`), and a season it started
+  says «(enllaç)» beside its start.
+- **Tests:** `tests/encarrec.mjs` (9 groups, in `run-all.js`), `tests/navegador/eines.py` (the link made in the
+  analyser and opened by a new student: no topic choice, no test, the message once). Golden, aran and informe
+  fixtures unchanged.
+- **Docs:** `docs/architecture/learner-model-series.md` («The teacher's link»), `continuation-code.md`,
+  `learner-model-analyser.md`.
+
 ## Version 147 (2026-12-22) — David's review of the new texts; D3 designed
 
 - **Sentence review «Guia: textos nous abans de la beta»** (slug `072e0ce9-79b0-4a8d-b81a-34222c20afc3`, 25

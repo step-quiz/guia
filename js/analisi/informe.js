@@ -4,9 +4,9 @@
  * The teacher sees absolute figures (levels, gain, chapters, effort). «bona» is retorn.bona, the same rule as everywhere.
  * Pure: the day comes from outside.
  */
-import { minutsSessio } from "../engine/temps.js?v=147";
-import { desplaca } from "../engine/dies.js?v=147";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=147";
+import { minutsSessio } from "../engine/temps.js?v=148";
+import { desplaca } from "../engine/dies.js?v=148";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=148";
 import {
   deLaTemporada,
   encallat,
@@ -15,10 +15,10 @@ import {
   nivellConegut,
   nivellPartida,
   repasDe,
-} from "../engine/temporada.js?v=147";
-import { entre } from "../engine/dies.js?v=147";
-import { mateixAlumne } from "../engine/model.js?v=147";
-import { estat } from "../engine/mastery.js?v=147";
+} from "../engine/temporada.js?v=148";
+import { entre } from "../engine/dies.js?v=148";
+import { mateixAlumne } from "../engine/model.js?v=148";
+import { estat } from "../engine/mastery.js?v=148";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -410,6 +410,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
     maxim: h.maxim,
     guany: h.guany === null || h.guany === undefined ? null : Math.round(100 * h.guany),
     novetats: h.novetats || [],
+    ...(h.encarrec ? { encarrec: true } : {}), // the start came from the teacher's link
     ...delPeriode(h.n),
   }));
   const t = model.temporada;
@@ -438,6 +439,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
       maxim: max,
       guany: g === null ? null : Math.round(100 * g),
       novetats: [],
+      ...(t.perEncarrec ? { encarrec: true } : {}),
       ...delPeriode(t.n),
     });
   }
@@ -707,6 +709,22 @@ function reconeixerDe(model, sessions, minutsDeSessio, escala, R, fins) {
 
 const ambReconeixer = (r) => (r ? { reconeixer: r } : {});
 
+/** The teacher's link the student opened, as the teacher reads it; nothing when there is none. */
+function encarrecDe(model, temes) {
+  const e = model.encarrec;
+  if (!e || typeof e !== "object" || typeof e.tema !== "string") return {};
+  const t = temes && temes.get && temes.get(e.tema);
+  return {
+    encarrec: {
+      tema: (t && t.titol) || e.tema,
+      nivell: Number.isInteger(e.nivell) ? e.nivell : null,
+      missatge: typeof e.missatge === "string" ? e.missatge : null,
+      dia: e.dia || null,
+      lliure: e.lliure === true,
+    },
+  };
+}
+
 /** Who to tell «I have seen your work» this week: at most PER_RECONEIXER, the most days first. Pure. */
 const PER_RECONEIXER = 3;
 export function perReconeixer(files) {
@@ -963,6 +981,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
     mostres: mostresDe(sessions),
     rebutjades: rebutjadesDe(sessions, darrer, R),
     acabat: model.acabat && model.acabat.tema ? model.acabat : null,
+    ...encarrecDe(model, temes),
     temporades,
     temporada: temporades.length ? temporades[temporades.length - 1] : null, // the last one: under way, or the last closed
     detall: detallDe(sessions, minutsDeSessio, R, temporadaDe),

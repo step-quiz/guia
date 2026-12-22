@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=147";
-import { descodificaRic } from "../io/codiric.js?v=147";
-import { nouModel } from "../engine/model.js?v=147";
+import { diaDe } from "../io/rellotge.js?v=148";
+import { descodificaRic } from "../io/codiric.js?v=148";
+import { nouModel } from "../engine/model.js?v=148";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -22,8 +22,9 @@ import {
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=147";
-import { esc } from "../voice/narrator.js?v=147";
+} from "./informe.js?v=148";
+import { esc } from "../voice/narrator.js?v=148";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=148";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -38,7 +39,17 @@ const num = (v, suf = "") => (v === null || v === undefined ? "—" : esc(`${v}$
 /** A season's start: the level test's figure, and the corrected one when «baixa» corrected it. */
 const inici = (t) =>
   (Number.isInteger(t.corregit) ? `prova ${num(t.nivellInicial)}, corregit ${num(t.corregit)}` : num(t.nivellInicial)) +
+  (t.encarrec ? " (enllaç)" : "") +
   (t.saltades ? ` (${num(t.saltades)} «No recordo res»)` : "");
+/** The teacher's link the student opened, one line at the top of the card. */
+const encarrecLinia = (e) =>
+  e
+    ? `<p class="mut">Enllaç del professor (${dataCurta(e.dia)}): ${esc(e.tema)}` +
+      (Number.isInteger(e.nivell) ? `, comença al pas ${num(e.nivell)}` : ", amb la prova de nivell") +
+      (e.missatge ? ` · «${esc(e.missatge)}»` : "") +
+      (e.lliure ? " · ja l'ha acabat" : "") +
+      `</p>`
+    : "";
 const dataCurta = (d) => (typeof d === "string" && d.length >= 10 ? esc(d.slice(8, 10) + "/" + d.slice(5, 7)) : "—");
 const NOMS_SENTIMENT = { be: "bé", facil: "fàcil", dificil: "difícil", encallat: "encallat" };
 const NOMS_ESTAT = { unknown: "sense dades", gap: "li falta una base", learning: "aprenent", mastered: "domina" };
@@ -440,6 +451,7 @@ function fitxa(f, k) {
       .join(" · ") || "cap encara";
   return (
     `<details class="fitxa" id="a-${k}"><summary>${esc(f.nom)} <span>${num(i.sessions)} sessions · ${num(i.dies)} dies · ${num(i.preguntes.bones, "%")} ben fetes</span></summary><div class="cos">` +
+    encarrecLinia(i.encarrec) +
     `<div class="bloc"><h3>Regularitat</h3><p>Ha vingut ${num(r.fets)} dels ${num(r.lectius)} dies de classe des del ${dataCurta(i.primer)} (${num(r.pct, "%")}).</p>` +
     `<p>Dies seguits ara: <b>${num(r.ratxa)}</b> · rècord: ${num(r.record)}</p><p class="mut">Primer dia ${dataCurta(i.primer)} · darrer ${dataCurta(i.darrer)}</p></div>` +
     `<div class="bloc"><h3>Temps de feina</h3><p><b>${num(i.temps.total)}</b> minuts en total · ${num(i.temps.mitjana)} per sessió · ${num(i.temps.perSetmana)} per setmana · ${num(i.temps.setmana)} els darrers 7 dies (fan falta uns ${MINUTS_SETMANA})</p>` +
@@ -561,3 +573,51 @@ $("resultat").addEventListener("click", (e) => {
     if (d) d.open = true;
   }
 });
+
+// The teacher's link (js/engine/encarrec.js): a topic, where it starts, a message → a link to Maryam (this same site)
+async function preparaEnllac() {
+  const { temes } = await carregaContext();
+  const tema = $("enc-tema");
+  const nivell = $("enc-nivell");
+  tema.innerHTML = [...temes.values()].map((t) => `<option value="${esc(t.id)}">${esc(t.titol)}</option>`).join("");
+  const nivells = () => {
+    const t = temes.get(tema.value);
+    nivell.innerHTML =
+      `<option value="">amb la prova de nivell</option>` +
+      ((t && t.nivells) || [])
+        .filter((l) => l.n >= 1)
+        .map((l) => `<option value="${l.n}">al pas ${l.n}${l.nom ? ": " + esc(l.nom) : ""}</option>`)
+        .join("");
+  };
+  nivells();
+  const esborra = () => {
+    $("enc-enllac").hidden = true;
+    $("enc-estat").textContent = "";
+  };
+  tema.addEventListener("change", () => {
+    nivells();
+    esborra();
+  });
+  nivell.addEventListener("change", esborra);
+  $("enc-missatge").addEventListener("input", esborra);
+  $("enc-copia").addEventListener("click", () => {
+    const codi = codificaEncarrec({
+      tema: tema.value,
+      nivell: nivell.value ? Number(nivell.value) : null,
+      missatge: $("enc-missatge").value,
+    });
+    const url = new URL("./", location.href);
+    url.searchParams.set(ENCARREC_PARAM, codi);
+    const camp = $("enc-enllac");
+    camp.value = url.href;
+    camp.hidden = false;
+    navigator.clipboard.writeText(url.href).then(
+      () => ($("enc-estat").textContent = "Enllaç copiat. Envia'l a l'alumne (per exemple, per l'aula virtual)."),
+      () => {
+        camp.select();
+        $("enc-estat").textContent = "No l'he pogut copiar sol: és aquí sobre, ja seleccionat.";
+      }
+    );
+  });
+}
+preparaEnllac().catch(() => ($("enllac").hidden = true));

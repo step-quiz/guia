@@ -28,6 +28,12 @@ button.pri { background: var(--v); color: #fff; border-color: var(--frame); font
 button.pri:hover { background: var(--v); color: #fff; filter: brightness(0.92); }
 :focus-visible { outline: 3px solid var(--frame); outline-offset: 2px; }
 .estat { min-height: 1.4em; margin: 8px 0 0; color: var(--mut); }
+.enllac summary { font-weight: 600; cursor: pointer; }
+.enllac .camps { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 10px 0 8px; }
+.enllac select, .enllac input { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1.5px solid var(--soft); border-radius: 10px; padding: 6px 10px; max-width: 100%; }
+.enllac select { margin-left: 6px; }
+.enllac input { display: block; width: 100%; box-sizing: border-box; margin: 10px 0 0; font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+textarea.curt { min-height: 64px; font: inherit; font-size: 15px; }
 #resultat { margin: 22px 0 48px; }
 #resultat h2 { font-size: 20px; font-weight: 600; margin: 28px 0 8px; }
 .taula-wrap { overflow-x: auto; background: var(--card); border: 2px solid var(--frame); border-radius: 14px; }
@@ -65,3 +71,6 @@ td.n { white-space: nowrap; } /* «2 → 3 / 6» on one line */
 .dosi { display: inline-block; vertical-align: middle; position: relative; width: 44px; height: 6px; margin-left: 6px; border-radius: 3px; background: color-mix(in srgb, var(--mut) 25%, transparent); }
 .dosi i { display: block; height: 100%; border-radius: 3px; background: currentColor; }
 .dosi::after { content: ""; position: absolute; left: 50%; top: -2px; bottom: -2px; width: 2px; background: var(--mut); }
+.enllac summary:hover, .enllac select:hover { box-shadow: 0 0 0 1.5px #000; background: var(--hover); }
+.enllac select:hover { border-color: #000; }
+@media (prefers-color-scheme: dark) { .enllac summary:hover, .enllac select:hover { box-shadow: 0 0 0 1.5px #fff; } .enllac select:hover { border-color: #fff; } }

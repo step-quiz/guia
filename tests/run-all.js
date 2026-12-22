@@ -121,6 +121,7 @@ const TESTS = [
   { file: "acabat.mjs", label: "tema acabat" },
   { file: "percentatges.mjs", label: "percentatges" },
   { file: "canvi-tema.mjs", label: "canvi de tema" },
+  { file: "encarrec.mjs", label: "enllaç del professor" },
   { file: "temes-temporada.mjs", label: "temporades de cada tema" },
   { file: "acusament.mjs", label: "acusament" },
   { file: "vistes.mjs", label: "vistes" },

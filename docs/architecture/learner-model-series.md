@@ -162,6 +162,19 @@ optional but `provaEscala`.
   then the talk goes at once to `startTema` of the first day: in the session under way (`avui.usats` = 0, `avui.desDe`,
   as the `dialeg` hand-over does) or, if today's session is over, in a new one the same day (`inicia`). «← Enrere»
   undoes it (the step is a `pas`).
+- **The teacher's link** (David's decisions, version 148; `js/engine/encarrec.js`): `?encarrec=<base64url of JSON
+  { v: 1, t, n?, m? }>`, made in the analyser («Enllaç per a un alumne»). `app.obreEncarrec` reads it once at start-up
+  (the address loses it, like a return) and runs `conversation.aplicaEncarrec`: the model keeps `encarrec`
+  { clau, tema, nivell?, missatge?, dia, nivellFet?, lliure? }; a season (or a finished topic) of another topic is
+  changed as «Canviar de tema» does (`canviaTema`: `canvi-tema`, then `startTema`); the same `clau` again changes
+  nothing. While it holds and its topic can be chosen (`potTriar`), `temaOfert` offers only that topic, so
+  `saltaSiUna` takes it and the menu has no «Canviar de tema». With a level, the `jaSap` rule of `provaNivell` skips
+  the level test: `fixaInicial` at `nivell − 1`, `temporada.perEncarrec` (kept in `historial` as `encarrec: true`;
+  the analyser shows «(enllaç)» beside the start), once (`nivellFet`; also set when the link's topic was already past
+  its test). `tanca` releases it (`lliure`) when the season of its topic ends as `acabada` or `curs-nou`. The
+  student is told once, in the notice: `T.encarrecTema` when the topic changed, `T.encarrecMissatge` with the
+  teacher's message (≤ `MAX_MISSATGE` = 200 characters). `codiric.js` carries `encarrec` (the one field a blank model
+  lacks). Tests: `tests/encarrec.mjs`.
 - **The maintenance visits offer the other topic** (B1): `manteniment.json` starts at `nouTema` («Ja domines tot el
   que tinc {deTema}. Vols començar un tema nou?», «Sí, un tema nou» → `triaTema` of the first day by `dialeg`; «Avui
   no: fem un repàs» → `mRepas`), a `choose` with the rule `altreTema` (exit `sino` → `hola`): every visit while another topic
