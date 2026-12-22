@@ -7,6 +7,20 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 145 (2026-12-22) — «No recordo res» at the level test (guia side); contract with skipped questions
+
+- **«No recordo res»** (David's idea; his decisions: no information, straight to the next question, the same name
+  everywhere, the analyser counts them): at a level test opened by Maryam, operacions shows a button that skips the
+  question without using attempts or showing the solution (operacions ZIP `OPERACIONS-no-recordo.zip`; Percentatges'
+  «Aquest no el sé» gives way to it with Maryam). The return marks the question `norecorda: true` (`js/io/retorn.js`
+  keeps it). `nivellDeProva` (`js/engine/base.js`): a skipped question is no mistake and repeats its level; a second
+  one at the same level ends the test there (the same rule as operacions `js/prova-reserva.js`). The analyser counts
+  them per season (`delPeriode`, `saltades`, only when there are any) and shows «(N «No recordo res»)» beside the
+  test's level. `tests/temporada.mjs` (4 cases), `tests/retorn.js` (the field kept, a non-boolean refused).
+- **Contract** (`scripts/contracte.mjs` → `tests/contracte-guia.json`): 4 level-test cases with skipped questions and
+  a return with one. Copied unchanged to operacions (88 checks) and repas (`REPAS-contracte.zip`, 18 checks).
+- **operacions** in the same delivery: A3 (the home icon hidden inside Maryam's layer).
+
 ## Version 144 (2026-12-22) — P3: the strip shows recent constancy
 
 - **P3** (David: yes, before the beta): `franja(model, { avui, cal, R, pausaConversa })` = of the last 10 school days

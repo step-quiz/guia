@@ -59,6 +59,9 @@ module.exports = (async () => {
     const mo = { eq: "3(x − 2) = x + 4", etiqueta: "PARENTESI_SUMA", escrit: 1, bo: -6 };
     const pm = T.llegeix(T.escriu("operacions", { ...bo, preguntes: [{ encert: false, intents: 3, mostres: [mo] }, { encert: true, intents: 1, mostres: [] }] }));
     assert.deepStrictEqual(pm.preguntes.map((p) => p.mostres), [[mo], undefined], "els exemples d'errades: només si n'hi ha");
+    const pNR = T.llegeix(T.escriu("operacions", { ...bo, preguntes: [{ encert: false, intents: 1, norecorda: true, nivell: 2 }, { encert: true, intents: 1, norecorda: false }] }));
+    assert.deepStrictEqual(pNR.preguntes.map((p) => p.norecorda), [true, undefined], "«No recordo res»: només si és cert");
+    assert.strictEqual(T.llegeix(T.escriu("operacions", { ...bo, preguntes: [{ encert: false, intents: 1, norecorda: "sí" }] })).error, "preguntes", "norecorda ha de ser booleà");
   });
 
   check("no és un retorn", () => {

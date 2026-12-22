@@ -297,6 +297,15 @@ check("fet, fetAbans, encaraNo: una activitat de la temporada d'abans, el mateix
   delete m.sessions[0].temporada;
   assert.strictEqual(fet(m, X), true, "sense número: pel dia");
 });
+check("«No recordo res»: la pregunta saltada no és cap errada; dues al mateix nivell aturen la prova", () => {
+  const { nivellDeProva } = T;
+  const q = (bona, nivell, norecorda) => ({ bona, nivell, ...(norecorda ? { norecorda: true } : {}) });
+  const tres = (n) => [q(true, n), q(true, n), q(true, n)];
+  assert.strictEqual(nivellDeProva([q(false, 1, 1), ...tres(1), ...tres(2)]), 2, "una saltada: la següent del mateix nivell");
+  assert.strictEqual(nivellDeProva([...tres(1), q(false, 2, 1), q(false, 2, 1), ...tres(2)]), 1, "dues al nivell 2: s'atura");
+  assert.strictEqual(nivellDeProva([q(false, 1, 1), q(false, 1), ...tres(1), ...tres(2)]), 2, "una saltada i una errada: segueix");
+  assert.strictEqual(nivellDeProva([q(false, 1), q(false, 1, 1), q(false, 1), ...tres(1)]), 0, "dues errades: s'atura igual");
+});
 check("S10, casos que faltaven: prova en dues sessions, la d'una altra temporada, avui ja tancat", () => {
   const eqs = temes.find((t) => t.id === "equacions");
   const prova = (n, intents) => ({ resource: eqs.prova, preguntes: intents.map((i) => ({ nivell: 3, bona: i > 0, intents: i || 2 })) });

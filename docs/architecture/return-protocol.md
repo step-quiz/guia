@@ -98,7 +98,8 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
 - `llegeix` (`js/io/retorn.js`) rejects the whole result on any field that is wrong (keys it does not know, in the payload or in a question, are ignored and not passed on; the order of the codes is form, token, act, time, questions): token `[0-9A-Z]{8}`, `act`
   `[\w.-]{1,40}`, `durada`, `visible`, `segons` integers 0–86 400, at most 1000 pauses, at most 100 questions,
   `intents` 1–20, at most 20 tags of `[A-Z][A-Z0-9_]{0,39}`, `id` `[\w.-]{1,40}`, `nivell` an integer 1–9, `pistes`
-an integer 0–20, `opcions` and `resolucio` booleans (only `true` and non-zero `pistes` are kept), `mostres` at most 2
+an integer 0–20, `opcions`, `resolucio` and `norecorda` booleans (only `true` and non-zero `pistes` are kept; `norecorda`:
+  «No recordo res» at a level test, a skipped question, no mistake: `nivellDeProva`), `mostres` at most 2
   objects with exactly `eq` (1–80 characters, no control characters, no `<` `>`), `etiqueta` (a tag), `escrit` and `bo`
   (integers, |v| ≤ 10⁶); an empty list is dropped. `escriu(app, dades)` is the
   reference encoder; in a sibling: `btoa` over the UTF-8 bytes of `JSON.stringify(dades)`, then `+` → `-`, `/` → `_`,

@@ -2,7 +2,7 @@
  * js/engine/base.js — a topic's levels, the start of a season and what has been done in it (ARCHITECTURE.md §4.1).
  * The leaf of the season modules (imports only model.js); temporada.js re-exports its public names. Pure.
  */
-import { copia } from "./model.js?v=144";
+import { copia } from "./model.js?v=145";
 
 export const DURADES = [6, 9, 12];
 
@@ -61,12 +61,20 @@ export const RESERVA_PROVA = 1;
 /**
  * The level the test reached: every level from 1, PER_NIVELL_PROVA questions each, or a topic's `provaEscala` ({ passos,
  * perPas }): only those levels, and an untested level passes with the next tested one (David's decision).
+ * «No recordo res» (David's decision): a skipped question (`norecorda`) is no mistake and says nothing; a second one at
+ * the same level ends the test there (operacions js/prova-reserva.js, the same rule).
  */
 export function nivellDeProva(preguntes, provaEscala) {
   const per = new Map();
+  const saltades = new Map();
   let errades = 0;
   for (const p of preguntes || []) {
     if (!Number.isInteger(p.nivell)) continue;
+    if (p.norecorda) {
+      saltades.set(p.nivell, (saltades.get(p.nivell) || 0) + 1);
+      if (saltades.get(p.nivell) >= 2) break;
+      continue;
+    }
     if (!p.bona && ++errades > RESERVA_PROVA) break;
     if (!per.has(p.nivell)) per.set(p.nivell, []);
     if (p.bona) per.get(p.nivell).push(p);

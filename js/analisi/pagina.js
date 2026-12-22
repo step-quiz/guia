@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=144";
-import { descodificaRic } from "../io/codiric.js?v=144";
-import { nouModel } from "../engine/model.js?v=144";
+import { diaDe } from "../io/rellotge.js?v=145";
+import { descodificaRic } from "../io/codiric.js?v=145";
+import { nouModel } from "../engine/model.js?v=145";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -21,8 +21,8 @@ import {
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=144";
-import { esc } from "../voice/narrator.js?v=144";
+} from "./informe.js?v=145";
+import { esc } from "../voice/narrator.js?v=145";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -36,7 +36,8 @@ const avui = () => diaDe(Date.now());
 const num = (v, suf = "") => (v === null || v === undefined ? "—" : esc(`${v}${suf}`));
 /** A season's start: the level test's figure, and the corrected one when «baixa» corrected it. */
 const inici = (t) =>
-  Number.isInteger(t.corregit) ? `prova ${num(t.nivellInicial)}, corregit ${num(t.corregit)}` : num(t.nivellInicial);
+  (Number.isInteger(t.corregit) ? `prova ${num(t.nivellInicial)}, corregit ${num(t.corregit)}` : num(t.nivellInicial)) +
+  (t.saltades ? ` (${num(t.saltades)} «No recordo res»)` : "");
 const dataCurta = (d) => (typeof d === "string" && d.length >= 10 ? esc(d.slice(8, 10) + "/" + d.slice(5, 7)) : "—");
 const NOMS_SENTIMENT = { be: "bé", facil: "fàcil", dificil: "difícil", encallat: "encallat" };
 const NOMS_ESTAT = { unknown: "sense dades", gap: "li falta una base", learning: "aprenent", mastered: "domina" };

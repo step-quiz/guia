@@ -4,9 +4,9 @@
  * The teacher sees absolute figures (levels, gain, chapters, effort). «bona» is retorn.bona, the same rule as everywhere.
  * Pure: the day comes from outside.
  */
-import { minutsSessio } from "../engine/temps.js?v=144";
-import { desplaca } from "../engine/dies.js?v=144";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=144";
+import { minutsSessio } from "../engine/temps.js?v=145";
+import { desplaca } from "../engine/dies.js?v=145";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=145";
 import {
   deLaTemporada,
   encallat,
@@ -15,9 +15,9 @@ import {
   nivellConegut,
   nivellPartida,
   repasDe,
-} from "../engine/temporada.js?v=144";
-import { entre } from "../engine/dies.js?v=144";
-import { mateixAlumne } from "../engine/model.js?v=144";
+} from "../engine/temporada.js?v=145";
+import { entre } from "../engine/dies.js?v=145";
+import { mateixAlumne } from "../engine/model.js?v=145";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -375,6 +375,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
   const delPeriode = (num) => {
     let n = 0,
       b = 0,
+      saltades = 0, // «No recordo res» at the level test (David's decision)
       minuts = 0;
     sessions.forEach((s, k) => {
       if (!s.day || temporadaDe(s) !== num) return;
@@ -387,9 +388,10 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
         for (const p of d.preguntes || []) {
           n++;
           if (p.bona) b++;
+          if (p.norecorda) saltades++;
         }
     });
-    return { preguntes: n, bones: pct(b, n), minuts: Math.round(minuts) };
+    return { preguntes: n, bones: pct(b, n), minuts: Math.round(minuts), ...(saltades ? { saltades } : {}) };
   };
   const titolTema = (id) => (temes && temes.get && temes.get(id) && temes.get(id).titol) || id;
   const temporades = (model.historial || []).map((h) => ({

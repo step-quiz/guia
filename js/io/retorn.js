@@ -3,8 +3,8 @@
  * payload = base64url JSON { tk, act, durada, visible, pauses, preguntes: [{ encert, intents, … }] } (ARCHITECTURE.md §7).
  * Siblings send facts in their own vocabulary; turning them into Maryam's codes is done here. Pure.
  */
-import { PAUSES_MAX } from "./rellotge.js?v=144";
-import { WEBS } from "../webs.js?v=144";
+import { PAUSES_MAX } from "./rellotge.js?v=145";
+import { WEBS } from "../webs.js?v=145";
 
 /** The apps that send results back (js/webs.js). */
 export const APPS = WEBS.filter((w) => w.retorna).map((w) => w.app);
@@ -99,6 +99,8 @@ const OPCIONALS = {
   resolucio: esBool,
   mostres: mostresBones,
   errors: errorsBons,
+  // «No recordo res» at a level test opened by Maryam (David's decision): a skipped question, not a mistake
+  norecorda: esBool,
 };
 const opcionalsBons = (p) => Object.entries(OPCIONALS).every(([k, bo]) => p[k] === undefined || bo(p[k]));
 const preguntaBona = (p) => esObjecte(p) && esBool(p.encert) && enter(p.intents, 1, 20) && opcionalsBons(p);
@@ -147,6 +149,7 @@ export function llegeix(hash) {
       ...(p.pistes ? { pistes: p.pistes } : {}),
       ...(p.opcions ? { opcions: true } : {}),
       ...(p.resolucio ? { resolucio: true } : {}),
+      ...(p.norecorda ? { norecorda: true } : {}),
       ...(p.mostres && p.mostres.length ? { mostres: p.mostres.map((m) => ({ ...m })) } : {}),
     })),
   };

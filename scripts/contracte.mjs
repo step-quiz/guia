@@ -114,6 +114,20 @@ const RELLOTGES = [
 const pregunta = (encert, intents, extra = {}) => ({ encert, intents, ...extra });
 const RETORNS = [
   {
+    nom: "una prova de nivell amb una pregunta saltada («No recordo res»)",
+    dades: {
+      tk: "ABCD2345",
+      act: "equacions",
+      durada: 120,
+      visible: 110,
+      pauses: [],
+      preguntes: [
+        pregunta(false, 1, { ajuda: false, segons: 12, errors: [], norecorda: true, nivell: 1 }),
+        pregunta(true, 1, { ajuda: false, segons: 30, errors: [], nivell: 1 }),
+      ],
+    },
+  },
+  {
     nom: "una tanda d'operacions, amb errors, ajuda i text no ASCII",
     dades: {
       tk: "ABCD2345",
@@ -307,6 +321,31 @@ const PROVES = [
   ],
   ["dues errades seguides", [pregunta(true, 1), pregunta(false, 2), pregunta(true, 3)]],
   ["tot ben fet amb una reserva", [pregunta(false, 2), ...Array(15).fill(pregunta(true, 1))]],
+  // «No recordo res» (David, 2026-12-22): a skipped question is no mistake and repeats its position; a second one at
+  // the same position ends the test
+  ["una saltada i la següent ben feta", [pregunta(false, 1, { norecorda: true }), ...Array(4).fill(pregunta(true, 1))]],
+  [
+    "dues saltades al mateix nivell",
+    [
+      pregunta(true, 1),
+      pregunta(false, 1, { norecorda: true }),
+      pregunta(false, 1, { norecorda: true }),
+      pregunta(true, 1),
+    ],
+  ],
+  [
+    "una saltada i una errada no l'aturen",
+    [pregunta(false, 1, { norecorda: true }), pregunta(false, 2), ...Array(3).fill(pregunta(true, 1))],
+  ],
+  [
+    "saltades a nivells diferents",
+    [
+      pregunta(false, 1, { norecorda: true }),
+      ...Array(3).fill(pregunta(true, 1)),
+      pregunta(false, 1, { norecorda: true }),
+      ...Array(3).fill(pregunta(true, 1)),
+    ],
+  ],
 ];
 
 // Where a sibling served on `host` sends its result (js/webs.js): the GitHub copy to Maryam's GitHub copy, every
@@ -383,11 +422,15 @@ export async function genera() {
       // test ending at the (RESERVA_PROVA + 1)th not well done or at its last level's questions well done
       const preguntes = [];
       let errades = 0;
+      const saltades = new Map();
       for (const p of tot) {
-        if (errades > RESERVA_PROVA || preguntes.filter((q) => T.bona(q)).length >= preguntesProva - RESERVA_PROVA)
-          break;
+        const fetes = preguntes.filter((q) => T.bona(q)).length;
+        if (errades > RESERVA_PROVA || fetes >= preguntesProva - RESERVA_PROVA) break;
         preguntes.push(p);
-        if (!T.bona(p)) errades++;
+        if (p.norecorda) {
+          saltades.set(fetes, (saltades.get(fetes) || 0) + 1);
+          if (saltades.get(fetes) >= 2) break;
+        } else if (!T.bona(p)) errades++;
       }
       const amb = preguntes.map((p, i) => ({
         ...p,

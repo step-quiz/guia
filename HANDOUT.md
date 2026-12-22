@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 144 (2026-12-22). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 145 (2026-12-22). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 145 (2026-12-22):** «No recordo res» at the level test (guia: return field, placement, analyser count, contract; operacions: the button). Deliver operacions before guia. Next: PLAN §7 step 6b.
 - **Version 144 (2026-12-22):** P3, the strip = school days with ≥ 10 active minutes of the last 10 (CHANGELOG v144). Next: «No recordo res» (operacions + guia), then PLAN §7 step 6b.
 - **Version 143 (2026-12-22):** P1 (quiet days end after a later set well done), Aran-6 (E1), tools/aran C2; table in CHANGELOG v143. Next: PLAN §7 step 6b, ZIP 8 (P3). Designed, not built: «No recordo res» in level tests (PLAN §7).
 - **Version 142 (2026-12-21):** nightly fixed for GitHub's runner, the end screen fits short windows, R1, C1; David's audit decisions recorded (CHANGELOG v142). Next: PLAN §7 step 6b.
