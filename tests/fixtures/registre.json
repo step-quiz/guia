@@ -2,16 +2,16 @@
   "nota": "Which page version each fixture of tests/fixtures/ holds, and why it was last rewritten. The pinning tests print it. A ZIP that rewrites a fixture on purpose (an approved change of behaviour) updates its entry here, and its CHANGELOG entry says how many cases changed.",
   "fixtures": {
     "golden.json": {
-      "versio": 142,
-      "motiu": "recorded at version 101; rewritten at version 134 by S10 (the test → set repetition rule): 6064 sessions, 1 more than at 101; at 141 by David's sentence review (`repasAraMal` «Això caldrà reforçar-ho una mica.»): 9 of 6064 sessions, same paths (checked with the old texts); at 142 by R1 (`repasMal`, `mMal`): 302 of 6064 sessions, same paths (checked with the old texts)."
+      "versio": 143,
+      "motiu": "recorded at version 101; rewritten at version 134 by S10 (the test → set repetition rule): 6064 sessions, 1 more than at 101; at 141 by David's sentence review (`repasAraMal` «Això caldrà reforçar-ho una mica.»): 9 of 6064 sessions, same paths (checked with the old texts); at 142 by R1 (`repasMal`, `mMal`): 302 of 6064 sessions, same paths (checked with the old texts); at 143 by P1 (the quiet days end after a later set well done): 185 of 6064 sessions, 161 of them a different path."
     },
     "aran.json": {
-      "versio": 142,
-      "motiu": "recorded at version 126; rewritten at version 134 by S10; at 141 by David's sentence review (`repasAraMal` «Això caldrà reforçar-ho una mica.»): 2 walks (equacions/Aran-3/44, potencies/Aran-3/11), none otherwise (checked with the old texts); at 142 by R1 («Això caldrà reforçar-ho una mica.» in `repasMal` and `mMal`): 31 walks, none otherwise (checked with the old texts)."
+      "versio": 143,
+      "motiu": "recorded at version 126; rewritten at version 134 by S10; at 141 by David's sentence review (`repasAraMal` «Això caldrà reforçar-ho una mica.»): 2 walks (equacions/Aran-3/44, potencies/Aran-3/11), none otherwise (checked with the old texts); at 142 by R1 («Això caldrà reforçar-ho una mica.» in `repasMal` and `mMal`): 31 walks, none otherwise (checked with the old texts); at 143 by P1 and E1 (Aran-6 added: 252 walks instead of 210)."
     },
     "informe.json": {
-      "versio": 134,
-      "motiu": "recorded at version 120, extended at 122 (120 cases); rewritten at version 134 by S10 (117 cases)"
+      "versio": 143,
+      "motiu": "recorded at version 120, extended at 122 (120 cases); rewritten at version 134 by S10 (117 cases); at 143 by P1 and E1: 15 new cases (Aran-6); Aran-3: 3 moments moved and 5 changed (P1)."
     },
     "enunciats.json": {
       "versio": 119,

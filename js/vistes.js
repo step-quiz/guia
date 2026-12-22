@@ -4,14 +4,14 @@
  * prova, enrere, celebrat, testimoni }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "./engine/conversation.js?v=142";
-import { exits } from "./engine/exits.js?v=142";
-import { cursEscolarDe } from "./engine/dies.js?v=142";
-import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=142";
-import { adreca } from "./io/launch.js?v=142";
-import { diaDe } from "./io/rellotge.js?v=142";
-import { T } from "./voice/templates.ca.js?v=142";
-import { posaVars } from "./voice/narrator.js?v=142";
+import * as C from "./engine/conversation.js?v=143";
+import { exits } from "./engine/exits.js?v=143";
+import { cursEscolarDe } from "./engine/dies.js?v=143";
+import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=143";
+import { adreca } from "./io/launch.js?v=143";
+import { diaDe } from "./io/rellotge.js?v=143";
+import { T } from "./voice/templates.ca.js?v=143";
+import { posaVars } from "./voice/narrator.js?v=143";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [

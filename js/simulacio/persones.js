@@ -1,5 +1,5 @@
 /**
- * js/simulacio/persones.js — the five Aran-k student personas (David's decision), as data the simulators read: the
+ * js/simulacio/persones.js — the Aran-k student personas (David's decision; Aran-6 only for the tools), as data the simulators read: the
  * audit's (tools/aran/aran.mjs, through tools/aran/persones.mjs, which re-exports this file) and simulador.html's
  * (js/simulacio/alumne.js). One place for both.
  *
@@ -195,5 +195,40 @@ export const PERSONES = {
     noMira: 0.5, // «Mira com es resol»: back without looking
     abandona: 0.035, // per screen: closes the tab and goes
     reinicia: 0.4, // after 14 days without a chapter: «Prefereixo tornar a començar» (aran.mjs had it built in)
+  },
+  // David's question: difficulties and insecurity, but committed: works every day and sends the code every Friday
+  "Aran-6": {
+    nom: "Constant i insegur",
+    eines: true, // only for tools/aran and the tests: simulador.html keeps its five
+    descripcio: "Poca base i insegur, però treballa cada dia i envia el codi cada divendres.",
+    resum: "Poca base, insegur, però constant: treballa cada dia i envia el codi cada divendres.",
+    p0: { L1: 0.45, L2: 0.3, L3: 0.15, L4: 0.1, L5: 0.05, L6: 0.05, ENT: 0.5, DIST: 0.25, LLA: 0.3 },
+    sostre: { L1: 0.85, L2: 0.75, L3: 0.6, L4: 0.45, L5: 0.3, L6: 0.25, ENT: 0.85, DIST: 0.6, LLA: 0.6 },
+    lr: 0.025,
+    lrEx: 0.04,
+    ret: 0.97,
+    cons: 0.12,
+    seg: 40,
+    dies: [1, 2, 3, 4, 5],
+    assist: 0.95,
+    minuts: [
+      [30, 0.7],
+      [45, 0.3],
+    ],
+    triaDia: [[0, 1]], // «Un repàs»
+    prioritat: [[0, 1]],
+    problemes: [[1, 1]], // «Encara no»
+    persisteix: 1,
+    unaMes: 0,
+    noMira: 0,
+    // insecure: even after a good day, «m'he bloquejat» or «massa difícil»; never asks for other challenges
+    tanca: (avg) =>
+      avg >= 0.8
+        ? [
+            [1, 0.6],
+            [2, 0.4],
+          ]
+        : [[2, 1]],
+    depen: { ENT: ["L1", "L2", "L3"] },
   },
 };

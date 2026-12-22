@@ -1,4 +1,4 @@
-// The facts of `informe` (js/analisi/informe.js), pinned: the analyser's report of every simulated student (the five
+// The facts of `informe` (js/analisi/informe.js), pinned: the analyser's report of every simulated student (the
 // Aran on every topic of content/temes.json, js/simulacio/) at four moments of the term, plus the empty model, against
 // tests/fixtures/informe.json (one SHA-256 of the report's canonical JSON per case, recorded from the code
 // before `informe` was split). A change of behaviour fails here; one that was meant rewrites the fixture:

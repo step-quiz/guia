@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 142 (2026-12-21). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 143 (2026-12-22). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 143 (2026-12-22):** P1 (quiet days end after a later set well done), Aran-6 (E1), tools/aran C2; table in CHANGELOG v143. Next: PLAN §7 step 6b, ZIP 8 (P3). Designed, not built: «No recordo res» in level tests (PLAN §7).
 - **Version 142 (2026-12-21):** nightly fixed for GitHub's runner, the end screen fits short windows, R1, C1; David's audit decisions recorded (CHANGELOG v142). Next: PLAN §7 step 6b.
 - **Version 141 (2026-12-21):** David's sentence review (6 of 41 changed) and checks applied: the strip 17 px and its spoken %, the switch's knob centred (own class `.commutador`). Target devices: PC, laptop, tablet (CLAUDE.md). Open: the external audit `docs/AUDIT-v140.md`, David's decisions in artifact «Auditoria v140: què en penso» (CHANGELOG v141, PLAN §7).
 - **Version 140 (2026-12-21):** review «Auditoria v101–v136», ZIP 4: V4 «Obrint» one at a time, V3 strip test (`tests/navegador/franja.py`), V2 `tools/aran` fixed and the S10 table; T5 nightly done by David. Open: David's checks (artifact `54c13faa-…`, CHANGELOG v140). Next: `PLAN.md` §7 step 6 (texts).

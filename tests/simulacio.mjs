@@ -35,7 +35,9 @@ let ok = 0;
   const eina = await import(pathToFileURL(path.join(ROOT, "tools", "aran", "persones.mjs")).href);
   const sense = await import(pathToFileURL(path.join(ROOT, "js", "simulacio", "persones.js")).href); // its address there
   assert.strictEqual(eina.PERSONES, sense.PERSONES, "tools/aran/persones.mjs ha de tornar a exportar js/simulacio/persones.js");
-  assert.deepStrictEqual(NOMS, ["Aran-1", "Aran-2", "Aran-3", "Aran-4", "Aran-5"]);
+  assert.deepStrictEqual(NOMS, ["Aran-1", "Aran-2", "Aran-3", "Aran-4", "Aran-5", "Aran-6"]);
+  // simulador.html shows five: Aran-6 is for the tools and the tests
+  assert.deepStrictEqual(NOMS.filter((n) => !PERSONES[n].eines), ["Aran-1", "Aran-2", "Aran-3", "Aran-4", "Aran-5"]);
   for (const n of NOMS) assert.ok(PERSONES[n].nom && PERSONES[n].descripcio, `${n}: nom i descripcio`);
   ok++;
 }

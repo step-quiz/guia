@@ -29,6 +29,7 @@ const R = new Map(RJ.resources.map((r) => [r.id, r]));
 const temes = new Map(json("content/temes.json").temes.map((t) => [t.id, t]));
 const EQ = temes.get("equacions");
 const CAL = json("content/calendari.json");
+const { T: TX } = await mod("js/voice/templates.ca.js");
 
 // ---------------------------------------------------------------------------------------------------- randomness
 function mulberry32(a) {
@@ -254,11 +255,18 @@ function fesActivitat(al, resource, atzar) {
     }
   } else {
     const n = PREGUNTES(resource);
-    for (let i = 0; i < n; i++)
-      preguntes.push(al.pregunta(Array.isArray(fam) ? fam[i % fam.length] : fam, null, atzar));
+    // as operacions does with ?guia= (marcaPregunta): every equation carries its level of Maryam's ladder
+    const nv = /^op\.equacions\./.test(resource) ? NIVELL_DE.get(resource) : null;
+    const nivell = nv && nv.n >= 1 ? nv.n : null;
+    for (let i = 0; i < n; i++) {
+      const q = al.pregunta(Array.isArray(fam) ? fam[i % fam.length] : fam, null, atzar);
+      if (nivell) q.nivell = nivell;
+      preguntes.push(q);
+    }
   }
   const s = preguntes.reduce((x, q) => x + q.segons, 0);
-  return { font: "web", preguntes, durada: s + 20, visible: s + 15, pauses: [] };
+  const app = /^op\./.test(resource) ? "operacions" : /^repas\./.test(resource) ? "repas" : undefined;
+  return { font: "web", ...(app ? { app } : {}), preguntes, durada: s + 20, visible: s + 15, pauses: [] };
 }
 
 /** the option a persona picks at a turn */
@@ -361,11 +369,9 @@ function visita(st, day, { unaMes = false } = {}) {
       if (!unaMes)
         pantalla(
           "benvinguda",
-          "Hola de nou!" +
+          TX.holaDeNou +
             (m.dema ? ` L'últim dia vam quedar que la propera sessió treballaríem ${m.dema}.` : "") +
-            (capitol
-              ? ""
-              : " Encara estic aprenent a preparar les sessions següents. De moment, podem tornar a fer la conversa del primer dia.")
+            (capitol ? "" : ` ${TX.aprenent}`)
         );
       parlaSeg += 8;
     }

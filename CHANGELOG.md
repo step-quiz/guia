@@ -7,6 +7,25 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 143 (2026-12-22) — P1: the quiet days end after a later set well done; Aran-6; tools/aran (C2)
+
+- **P1** (David: yes, 80 %, reviews not counted): `diaTranquil` (`js/engine/passos.js`) ends as soon as a session after
+  the «massa difícil» one (today's included) has a set well done: ≥ 3 questions, ≥ 80 % right, not a review
+  (`*.repas`), a level test (`*.prova`), a set done at random nor the exit set. Still at most `DIES_TRANQUIL` = 14 days.
+  Before, the weekly close (every 7 days) kept a student who always answers «massa difícil» quiet for ever.
+  `tests/coherencia.mjs` 6b (8 cases; red on the old rule).
+- **E1:** Aran-6 (David's question: little base, insecure, committed: every school day, 30–45 min, never asks for
+  challenges) in `js/simulacio/persones.js`, flagged `eines` (tools and tests; `simulador.html` keeps its five).
+- **C2:** `tools/aran/aran.mjs`: every equation of a set carries its ladder level and every return its `app`, as
+  operacions sends them (the analyser's level signals are now exercised); the welcome uses the real templates.
+- **Before/after table** (tools/aran, 40 students, seed 11, a whole term; old rule → new): Aran-6: «pas següent» per
+  visit 0.078 → 0.399; levels mastered at the end 2.18 → 2.50; at least level 3: 30 % → 47.5 %; level 4: 5 % → 7.5 %;
+  real level 2 → 2 (its ceiling); sessions ending on a weak set 36 % → 41 %, without a set well done 11.5 % → 16.3 %.
+  Aran-4: level 3 12.5 % → 25 %, «pas següent» 0.089 → 0.119. Aran-1: unchanged.
+- **Fixtures rewritten on purpose:** golden 185 of 6064 sessions (161 a different path); `aran.json` 252 walks (Aran-6
+  added); `informe.json` 15 new cases (Aran-6), Aran-3 3 moments moved and 5 changed (P1); `tests/fixtures/registre.json`
+  at 143.
+
 ## Version 142 (2026-12-21) — the nightly run green on GitHub; the end screen fits; R1, C1; David's audit decisions
 
 - **Nightly (first GitHub run failed):** `pinta-fixat` hashed the answers' measured widths (`js/ui/imant.js`, px from

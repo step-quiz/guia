@@ -4,7 +4,7 @@
  * most MINUTS_DIA a day, so that many days beat one long day. Full at META minutes: six chapters of 15, a fixed figure
  * so that a season that grows (`allarga`) never empties the strip. Pure, and it only grows within a season.
  */
-import { deLaTemporada } from "./base.js?v=142";
+import { deLaTemporada } from "./base.js?v=143";
 
 const MINUTS_DIA = 30;
 const META = 90;

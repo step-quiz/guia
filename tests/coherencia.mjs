@@ -112,6 +112,38 @@ check("6. un dia tranquil (S2): sense pas següent, full de repàs, calculadora 
   assert.ok(!T.diaTranquil(m), `més de ${T.DIES_TRANQUIL} dies: ja no`);
 });
 
+check("6b. els dies tranquils s'acaben amb una tanda ben feta en una sessió posterior (P1)", () => {
+  const t = temes.find((x) => x.id === "percentatges");
+  const m = T.durada(T.fixaInicial(T.comenca(nouModel(), t.id, "2027-01-11"), 5, t, "2027-01-11"), 6);
+  m.avui = { day: "2027-01-15", done: [], usats: 0, minutes: 45, nivellDia: 6 };
+  const tanda = (bones, n = 5, mes = {}) => ({
+    resource: "op.equacions.dos-passos",
+    preguntes: Array.from({ length: n }, (_, k) => ({ bona: k < bones })),
+    ...mes,
+  });
+  const amb = (...done) => [{ day: "2027-01-12", feeling: "dificil", done: [tanda(5)] }, { day: "2027-01-13", done }];
+  m.sessions = amb(tanda(3));
+  assert.ok(T.diaTranquil(m), "només tandes fluixes després: encara tranquil");
+  m.sessions = amb(tanda(4));
+  assert.ok(!T.diaTranquil(m), "una tanda del 80 % després: ja no");
+  for (const [nom, d] of [
+    ["un repàs", tanda(5, 5, { resource: "op.equacions.un-pas.repas" })],
+    ["una prova de nivell", tanda(5, 5, { resource: "op.equacions.prova" })],
+    ["una tanda a l'atzar", tanda(5, 5, { atzar: true })],
+    ["l'exercici de sortida", tanda(3, 3, { exit: true })],
+    ["dues preguntes", tanda(2, 2)],
+  ]) {
+    m.sessions = amb(d);
+    assert.ok(T.diaTranquil(m), `${nom} no l'acaba`);
+  }
+  m.sessions = amb();
+  m.avui.done = [tanda(5)];
+  assert.ok(!T.diaTranquil(m), "una tanda ben feta avui mateix: ja no");
+  m.avui.done = [];
+  m.sessions = [{ day: "2027-01-12", feeling: "dificil", done: [tanda(5)] }];
+  assert.ok(T.diaTranquil(m), "la tanda del mateix dia de «massa difícil» no compta");
+});
+
 if (errors.length) {
   console.error(errors.map((e) => "  ✗ " + e).join("\n"));
   throw new Error(`coherència: ${errors.length} errors`);

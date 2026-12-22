@@ -3,7 +3,7 @@
  * `planifica`, which picks a step's activity, with the day's minutes, the quiet day and the maintenance visits. Top of
  * the season modules' import graph; temporada.js re-exports its names. Pure; the day comes from outside.
  */
-import { entre as dies } from "./dies.js?v=142";
+import { entre as dies } from "./dies.js?v=143";
 import {
   CALC_VEGADES,
   darrera,
@@ -15,8 +15,8 @@ import {
   nivellActual,
   nivellPartida,
   tandesAvui,
-} from "./base.js?v=142";
-import { capitolDe } from "./tanca.js?v=142";
+} from "./base.js?v=143";
+import { capitolDe } from "./tanca.js?v=143";
 import {
   desviacio,
   encallat,
@@ -24,9 +24,9 @@ import {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=142";
-import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=142";
-import { acompanyant, enPausa, escalfament } from "./reptes.js?v=142";
+} from "./desviacions.js?v=143";
+import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=143";
+import { acompanyant, enPausa, escalfament } from "./reptes.js?v=143";
 
 /** The minutes still free today: the ones the student chose, less the ones really used (usats). */
 const resten = (model) => ((model.avui && model.avui.minutes) || 15) - ((model.avui && model.avui.usats) || 0);
@@ -293,8 +293,21 @@ const TREU_TRANQUIL = new Set(["seguent", "consolida", "calc", "escalfa"]);
 export function diaTranquil(model) {
   const dia = model.avui && model.avui.day;
   const s = [...(model.sessions || [])].reverse().find((x) => x && x.feeling);
-  return !!(dia && s && s.day && s.feeling === "dificil" && dies(s.day, dia) <= DIES_TRANQUIL);
+  if (!(dia && s && s.day && s.feeling === "dificil" && dies(s.day, dia) <= DIES_TRANQUIL)) return false;
+  // the quiet days end with the first later session (today's included) with a set well done (David's decision): the weekly close
+  // comes every 7 days, so «massa difícil» every week would otherwise keep a student quiet for ever
+  return ![...(model.sessions || []), model.avui].some((x) => x && x.day > s.day && (x.done || []).some(benFeta));
 }
+
+/** A set that shows a day went well: ≥ 3 questions, ≥ 80 % right; not a review, a level test, a set done at random
+ * nor the exit set that ends a weak day. */
+const benFeta = (d) =>
+  Array.isArray(d.preguntes) &&
+  d.preguntes.length >= 3 &&
+  !d.atzar &&
+  !d.exit &&
+  !/\.(repas|prova)$/.test(d.resource || "") &&
+  d.preguntes.filter((p) => p.bona).length / d.preguntes.length >= 0.8 - 1e-9;
 
 export function planifica(model, pas, escala, R) {
   const t = model.temporada;
