@@ -93,9 +93,13 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
 - **Pilot (David, 2026-12-18, version 90):** «Sèries» and the choice of 6/9/12 sessions are commented out, not
   deleted (`index.html`, `PILOT_SIMPLE` in `js/app.js`); keep them so until David ends the pilot (`tests/navegador/paraules.py`, all about «Sèries», says it is paused while
   `PILOT_SIMPLE` is true). Browser suites: `npm run a-ma` (below).
-- **Topics are only data** (David: 15–20 to come): a topic is its entry in `content/temes.json` (the schema is its
-  `note`), its resources in `content/resources.json` (URLs checked in the sibling's code) and, if needed, new skills.
-  Never a dialog edit, never a topic's name in a dialog. `tests/temes.js` checks the data, `tests/temes-temporada.mjs`
+- **Topics are only data** (David: 15–20 to come): **one file per topic**, `content/temes/<id>.json` (its entry under
+  `tema`, the resources only it uses under `recursos`, URLs checked in the sibling's code; the field meanings are the
+  `note` of `content/temes/index.json`, whose `ordre` is the order they are offered in; shared resources in
+  `content/temes/recursos.json`) and, if needed, new skills. `content/temes.json` and `content/resources.json` are
+  **built** from that folder by `node scripts/temes.mjs` (never edit them by hand; `tests/temes-fonts.mjs` fails when
+  they are stale; then `python3 prototip/construeix.py`, whose new script hashes `tests/ui.js` gives for `_headers`);
+  `node scripts/nou-tema.mjs <id> "<Títol>"` starts a topic. Never a dialog edit, never a topic's name in a dialog. `tests/temes.js` checks the data, `tests/temes-temporada.mjs`
   lives a whole season of each topic. A new rule of a topic is a new field: first in `tests/temes.js`, documented in
   the note, read by the engine for every topic.
 - **`simulador.html`** (the teacher's simulation of the five Aran, ARCHITECTURE §13) drives the real engine; it must

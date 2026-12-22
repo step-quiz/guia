@@ -1,0 +1,238 @@
+{
+  "$schema": "./tema.schema.json",
+  "tema": {
+    "id": "fraccions-suma",
+    "titol": "Sumar i restar fraccions",
+    "exemple": "2/3 + 1/4",
+    "paraules": {
+      "tema": "sumes i restes de fraccions",
+      "elTema": "les sumes i restes de fraccions",
+      "aElTema": "a les sumes i restes de fraccions",
+      "deTema": "de sumes i restes de fraccions",
+      "unesQuantes": "unes quantes sumes i restes de fraccions",
+      "unesComPrimerDia": "unes operacions com les del primer dia",
+      "alguna": "alguna operació amb fraccions",
+      "provaTotes": "Les 9 operacions bé",
+      "provaIntro": "Et proposo unes quantes sumes i restes de fraccions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+      "prioritatPregunta": "Aquests dies, què vols treballar més?",
+      "prioritatTema": "Sumar i restar fraccions",
+      "prioritatAltre": "Una altra cosa"
+    },
+    "cursos": [
+      "3eso",
+      "4eso"
+    ],
+    "nivells": [
+      {
+        "n": 0,
+        "skills": [
+          "fra.concepte",
+          "fra.equivalents"
+        ]
+      },
+      {
+        "n": 1,
+        "nom": "sumes i restes de fraccions amb el mateix denominador",
+        "skills": [
+          "fra.suma-mateix"
+        ],
+        "practica": "op.fraccions.suma1",
+        "resolucio": "op.resolucio.fraccions1",
+        "repas": "op.fraccions.suma1.repas"
+      },
+      {
+        "n": 2,
+        "nom": "sumes i restes de fraccions quan un denominador és múltiple de l'altre",
+        "skills": [
+          "fra.suma-multiple"
+        ],
+        "practica": "op.fraccions.suma2",
+        "resolucio": "op.resolucio.fraccions2",
+        "repas": "op.fraccions.suma2.repas"
+      },
+      {
+        "n": 3,
+        "nom": "sumes i restes de fraccions amb denominadors diferents",
+        "skills": [
+          "fra.comu-denominador"
+        ],
+        "practica": "op.fraccions.suma3",
+        "resolucio": "op.resolucio.fraccions3",
+        "repas": "op.fraccions.suma3.repas"
+      }
+    ],
+    "prova": "op.fraccions.suma.prova",
+    "provaEscala": {
+      "passos": [
+        1,
+        2,
+        3
+      ],
+      "perPas": 3
+    },
+    "repeteixDarrer": true,
+    "prerequisits": {}
+  },
+  "recursos": [
+    {
+      "id": "op.fraccions.suma1",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=suma&nivell=1&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.suma-mateix"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Sumes i restes de fraccions amb el mateix denominador · 5 operacions · uns 8 minuts",
+      "verified": "js/fraccions/fraccions.js: ?tipus=suma&nivell=N skips the menu (1 same denominator, 2 one denominator a multiple of the other, 3 any, with the l.c.m.; without nivell, 3) and ?tipus=producte (products and divisions, mixed). Attempts: maxintents (2: «well done» at the 1st or 2nd attempt). Guia mode through game-core.js (js/guia.js)."
+    },
+    {
+      "id": "op.fraccions.suma1.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=suma&nivell=1&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.suma-mateix"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: sumes i restes de fraccions amb el mateix denominador · 3 operacions · uns 4 minuts",
+      "verified": "as op.fraccions.suma1 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.fraccions.suma2",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=suma&nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.suma-multiple"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Sumes i restes de fraccions amb un denominador múltiple de l'altre · 5 operacions · uns 8 minuts",
+      "verified": "js/fraccions/fraccions.js: ?tipus=suma&nivell=N skips the menu (1 same denominator, 2 one denominator a multiple of the other, 3 any, with the l.c.m.; without nivell, 3) and ?tipus=producte (products and divisions, mixed). Attempts: maxintents (2: «well done» at the 1st or 2nd attempt). Guia mode through game-core.js (js/guia.js)."
+    },
+    {
+      "id": "op.fraccions.suma2.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=suma&nivell=2&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.suma-multiple"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: sumes i restes de fraccions amb un denominador múltiple de l'altre · 3 operacions · uns 4 minuts",
+      "verified": "as op.fraccions.suma2 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.fraccions.suma3",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=suma&nivell=3&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.comu-denominador"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Sumes i restes de fraccions amb denominadors diferents · 5 operacions · uns 8 minuts",
+      "verified": "js/fraccions/fraccions.js: ?tipus=suma&nivell=N skips the menu (1 same denominator, 2 one denominator a multiple of the other, 3 any, with the l.c.m.; without nivell, 3) and ?tipus=producte (products and divisions, mixed). Attempts: maxintents (2: «well done» at the 1st or 2nd attempt). Guia mode through game-core.js (js/guia.js)."
+    },
+    {
+      "id": "op.fraccions.suma3.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=suma&nivell=3&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.comu-denominador"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: sumes i restes de fraccions amb denominadors diferents · 3 operacions · uns 4 minuts",
+      "verified": "as op.fraccions.suma3 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.fraccions.suma.prova",
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?prova=nivell&tipus=suma&totaloperations=10&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.suma-mateix",
+        "fra.suma-multiple",
+        "fra.comu-denominador"
+      ],
+      "role": "measure",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/fraccions/prova-nivell.js: ?prova=nivell&tipus=suma, the level test of chapter 0 of «Sumar i restar fraccions»: 3 levels (same denominator; a multiple; any), 3 operations each, 9 in all (David, F4), stops at the first operation not well done (1st or 2nd attempt, no «Mira com es resol», which the test does not show). Each question returns its `nivell`. temes.json provaEscala { passos: [1, 2, 3], perPas: 3 }."
+    },
+    {
+      "id": "op.resolucio.fraccions1",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=fraccions&nivell=1",
+      "skills": [
+        "fra.suma-mateix"
+      ],
+      "role": "explain",
+      "minutes": 1,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · 1 minut",
+      "verified": "js/resolucio/activitats.js: fraccions, nivells 1–4 (1 same denominator, 2 a multiple, 3 different denominators, 4 product and division); nivell=1. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.fraccions2",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=fraccions&nivell=2",
+      "skills": [
+        "fra.suma-multiple"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: fraccions, nivells 1–4 (1 same denominator, 2 a multiple, 3 different denominators, 4 product and division); nivell=2. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.fraccions3",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=fraccions&nivell=3",
+      "skills": [
+        "fra.comu-denominador"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: fraccions, nivells 1–4 (1 same denominator, 2 a multiple, 3 different denominators, 4 product and division); nivell=3. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    }
+  ]
+}

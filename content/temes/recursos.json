@@ -1,0 +1,166 @@
+{
+  "schema": 1,
+  "note": "Activities of the sibling sites that the dialogs use (ARCHITECTURE.md §3.2). Every URL parameter was checked against the sibling's code on 2026-12-10; `verified` says what it does there. Maryam adds &guia=<token> when she opens a resource that returns (js/io/launch.js); the sibling then shows «Torna a la Maryam» (§7). `pausa`: the scale of active time, in minutes: a pause without touching anything counts as work up to this long (David, 2026-12-11: it depends on how hard the work is; values reviewed by David the same day); `pausaConversa` is the same for Maryam's own page. `minim`: fewer questions than this say too little (repas, where the student chooses how many to do; since page version 39 also every operacions set of 5, 3 of 5, David 2026-12-12, audit v38 B3 — never the level test, which stops early by design): Maryam asks for some more, once (decision C2). The resources of one topic only are in its file, content/temes/<id>.json; the ones here are shared by several topics or named by none.",
+  "pausaConversa": 3,
+  "resources": [
+    {
+      "id": "op.llenguatge-algebraic",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/llenguatge-algebraic.html?totaloperations=5&totalsessions=1&maxintents=2",
+      "act": "llenguatge-algebraic",
+      "skills": [
+        "alg.traduir"
+      ],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 3,
+      "verified": "js/config.js: totaloperations 1–10 (default 10 here), totalsessions 1–5. The page has no levels.",
+      "label": "Llenguatge algebraic · 5 exercicis · uns 10 minuts"
+    },
+    {
+      "id": "op.equacions.n1",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=1&totaloperations=5&maxintents=2&totalsessions=1",
+      "act": "equacions",
+      "skills": [
+        "alg.eq1.un-pas",
+        "alg.eq1.dos-passos"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/equacions/math-engine.js: nivell=1 «La x en un costat» = ax = b, b = ax, ax + b = c, c = ax + b (no pure one-step level exists). Each question has «Mira com es resol» (resolucio.html, new tab)."
+    },
+    {
+      "id": "op.enters",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/enters.html?totaloperations=5&totalsessions=1&maxintents=2",
+      "act": "enters",
+      "skills": [
+        "ent.suma-resta",
+        "ent.mult-div"
+      ],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 3,
+      "verified": "js/enters/math-engine.js: no ?nivell=, difficulty grows with the question: 1st a ± b, 2nd a product or a division, 3rd–5th a product or division ± a number. ?esvaiment= is only supported by prioritat.html (js/esvaiment.js). Each question has «Mira com es resol».",
+      "label": "Nombres enters · 5 operacions · uns 10 minuts"
+    },
+    {
+      "id": "llibre.2eso.ud4",
+      "app": "llibre",
+      "url": "https://llibre.step-quiz.net/2eso.html#ud4",
+      "skills": [
+        "alg.eq1.un-pas",
+        "alg.eq1.dos-passos"
+      ],
+      "role": "explain",
+      "minutes": 10,
+      "returns": false,
+      "verified": "assets/js/app.js: #udN opens unit N (#udN-M, activity M). 2n ESO unit 4 = «Equacions de 1r grau» (contingut/2eso/course.json)."
+    },
+    {
+      "id": "op.equacions.un-pas",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=1&formes=un-pas&totaloperations=5&maxintents=2&totalsessions=1",
+      "act": "equacions",
+      "skills": [
+        "alg.eq1.un-pas"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions d'un pas · 5 equacions · uns 8 minuts",
+      "verified": "js/equacions/math-engine.js (2026-12-12): nivell=1 with formes=un-pas (guia mode only) = ax = b and b = ax; without guia= the parameter is ignored (the whole level 1)."
+    },
+    {
+      "id": "op.equacions.n3",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=3&totaloperations=5&maxintents=2&totalsessions=1",
+      "act": "equacions",
+      "skills": [
+        "alg.eq1.parentesis"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions amb parèntesis · 5 equacions · uns 8 minuts",
+      "verified": "js/equacions/math-engine.js: nivell=3 «Amb parèntesis»: 40 % parentheses, the rest levels 1–2 (review: David chose the mix, 2026-12-12)."
+    },
+    {
+      "id": "op.pct.variacio2",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=variacio&nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.augments"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Augments i rebaixes · 5 problemes · uns 8 minuts",
+      "verified": "js/percentatges/math-engine.js (TIPUS_PE, generaPreguntaPE): tipus=variacio, nivell=2: an increase or a decrease of 2–60 % with the index of variation (× 1,21, × 0,7). With guia=, question 2 of the set has a one-digit percentage (David, C3). Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
+    },
+    {
+      "id": "op.pct.variacio2.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "percentatges",
+      "url": "https://step-quiz.net/percentatges.html?tipus=variacio&nivell=2&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "pct.augments"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: augments i rebaixes · 3 problemes · uns 4 minuts",
+      "verified": "as op.pct.variacio2 with totaloperations=3 (the session's length, js/config.js): the spaced review of a mastered step; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.mcd-mcm",
+      "minim": 2,
+      "app": "operacions",
+      "act": "mcd-mcm",
+      "url": "https://step-quiz.net/mcd-mcm.html?totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "div.mcd-mcm"
+      ],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 3,
+      "label": "Màxim comú divisor i mínim comú múltiple · 3 parelles · uns 10 minuts",
+      "verified": "js/mcd-mcm/mcd-mcm.js: no menu and no levels (the primes grow with the question: 2, 3, 5; also 7; also 11 and 13); each question asks the g.c.d. and then the l.c.m. of two numbers with their factor trees. Attempts: maxintents. Guia mode through game-core.js. The prerequisite of Sumar i restar fraccions level 3 (TOPIC-FRACCIONS E3)."
+    },
+    {
+      "id": "op.fraccions.producte",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=producte&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.mult-div"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Productes i divisions de fraccions · 5 operacions · uns 8 minuts",
+      "verified": "js/fraccions/fraccions.js: ?tipus=suma&nivell=N skips the menu (1 same denominator, 2 one denominator a multiple of the other, 3 any, with the l.c.m.; without nivell, 3) and ?tipus=producte (products and divisions, mixed). Attempts: maxintents (2: «well done» at the 1st or 2nd attempt). Guia mode through game-core.js (js/guia.js)."
+    }
+  ]
+}

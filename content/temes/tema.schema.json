@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Un tema de la Maryam (content/temes/<id>.json)",
+  "description": "For editors only (completion and early errors). The checks that count are tests/temes.js and tests/resources.js; the meaning of every field is the note of content/temes/index.json (topics) and content/temes/recursos.json (resources). After editing, run node scripts/temes.mjs.",
+  "type": "object",
+  "required": [
+    "tema",
+    "recursos"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "tema": {
+      "type": "object",
+      "required": [
+        "id",
+        "titol",
+        "exemple",
+        "paraules",
+        "cursos",
+        "nivells",
+        "prova",
+        "provaEscala"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "titol": {
+          "type": "string"
+        },
+        "exemple": {
+          "type": "string"
+        },
+        "paraules": {
+          "type": "object",
+          "required": [
+            "tema",
+            "elTema",
+            "provaIntro"
+          ],
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "cursos": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requereix": {
+          "type": "object",
+          "required": [
+            "tema",
+            "nivell"
+          ],
+          "properties": {
+            "tema": {
+              "type": "string"
+            },
+            "nivell": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "nivells": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "n",
+              "skills"
+            ],
+            "properties": {
+              "n": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "nom": {
+                "type": "string"
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "practica": {
+                "type": "string"
+              },
+              "resolucio": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "prerequisit": {
+                "type": "string"
+              },
+              "repas": {
+                "type": "string"
+              },
+              "pregunta": {
+                "type": "string"
+              },
+              "calc": {
+                "type": "string"
+              },
+              "opcions": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "acompanya": {},
+        "consolida": {
+          "type": "object",
+          "required": [
+            "recurs",
+            "desDe",
+            "minuts"
+          ],
+          "properties": {
+            "recurs": {
+              "type": "string"
+            },
+            "desDe": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minuts": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "prova": {
+          "type": "string"
+        },
+        "provaEscala": {
+          "type": "object",
+          "required": [
+            "passos",
+            "perPas"
+          ],
+          "properties": {
+            "passos": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "perPas": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "repeteixDarrer": {
+          "type": "boolean"
+        },
+        "errorsOpcions": {
+          "type": "object"
+        },
+        "centesimes": {
+          "type": "object"
+        },
+        "prerequisits": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "recursos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "app",
+          "url",
+          "skills",
+          "role",
+          "minutes",
+          "returns",
+          "verified"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "app": {
+            "enum": [
+              "operacions",
+              "repas",
+              "calc",
+              "llibre"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "pattern": "^https://"
+          },
+          "act": {
+            "type": "string"
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "role": {
+            "enum": [
+              "practice",
+              "measure",
+              "explain",
+              "calc"
+            ]
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "returns": {
+            "type": "boolean"
+          },
+          "minim": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pausa": {
+            "type": "number"
+          },
+          "repas": {
+            "type": "boolean"
+          },
+          "label": {
+            "type": "string"
+          },
+          "verified": {
+            "type": "string"
+          },
+          "tornada": {},
+          "opcions": {
+            "type": "boolean"
+          },
+          "escalfa": {},
+          "tria": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

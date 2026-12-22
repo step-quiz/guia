@@ -70,6 +70,7 @@ coming back, the old tab stepping aside, a result never counted twice, a forged 
 ## 11. Content
 
 The skills (`content/skills.json`, with their student-facing titles and checks), the activities
-(`content/resources.json`), the topics (`content/temes.json`) and the dialogs (`content/dialogs/`) are the source; no
+(`content/resources.json`), the topics (`content/temes.json`; both built from `content/temes/`, one file per topic, by
+`scripts/temes.mjs`) and the dialogs (`content/dialogs/`) are the source; no
 copy of them lives here (§3, §4.1). Every student-facing text is David's to approve, sentence by sentence (`HANDOUT.md`
 §3).

@@ -123,6 +123,7 @@ const TESTS = [
   { file: "canvi-tema.mjs", label: "canvi de tema" },
   { file: "encarrec.mjs", label: "enllaç del professor" },
   { file: "temes-temporada.mjs", label: "temporades de cada tema" },
+  { file: "temes-fonts.mjs", label: "un fitxer per tema" },
   { file: "acusament.mjs", label: "acusament" },
   { file: "vistes.mjs", label: "vistes" },
   { file: "postit.mjs", label: "núvol de temes" },

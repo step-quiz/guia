@@ -17,7 +17,9 @@ and where each one lives in the code.
    where, what is left for later. A decision that changes another topic goes into that topic's record too.
 3. The record names the artifact (title, link, slug) as its source, but never depends on it: everything a future
    session needs is in the record.
-4. A topic is only data (`content/temes.json`, ARCHITECTURE.md §4.1): the record says which data, and why.
+4. A topic is only data (`content/temes/<id>.json`, built into `content/temes.json` by `node scripts/temes.mjs`;
+   ARCHITECTURE.md §4.1): the record says which data, and why. A new topic starts with
+   `node scripts/nou-tema.mjs <id> "<Títol>"`.
 
 ## Coherence with the siblings (always, before a topic enters)
 

@@ -1,0 +1,572 @@
+{
+  "$schema": "./tema.schema.json",
+  "tema": {
+    "id": "equacions",
+    "titol": "Equacions",
+    "exemple": "3x + 5 = 20",
+    "paraules": {
+      "tema": "equacions",
+      "elTema": "les equacions",
+      "aElTema": "a les equacions",
+      "deTema": "d'equacions",
+      "unesQuantes": "unes quantes equacions",
+      "unesComPrimerDia": "unes equacions com les del primer dia",
+      "alguna": "alguna equació",
+      "provaTotes": "Les 15 equacions bé",
+      "provaIntro": "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+      "prioritatPregunta": "Aquests dies, què vols treballar més: resoldre equacions o llenguatge algebraic?",
+      "prioritatTema": "Resoldre equacions",
+      "prioritatAltre": "Llenguatge algebraic"
+    },
+    "cursos": [
+      "3eso",
+      "4eso"
+    ],
+    "nivells": [
+      {
+        "n": 0,
+        "skills": [
+          "ent.suma-resta",
+          "ent.mult-div",
+          "alg.traduir",
+          "alg.reduir"
+        ]
+      },
+      {
+        "n": 1,
+        "nom": "equacions com aquesta: \\m3x = 12\\m",
+        "skills": [
+          "alg.eq1.un-pas"
+        ],
+        "practica": "op.equacions.un-pas",
+        "resolucio": "op.resolucio.equacions1a",
+        "prerequisit": "op.enters",
+        "repas": "op.equacions.un-pas.repas"
+      },
+      {
+        "n": 2,
+        "nom": "equacions com aquesta: \\m3x + 5 = 17\\m",
+        "skills": [
+          "alg.eq1.dos-passos"
+        ],
+        "practica": "op.equacions.dos-passos",
+        "resolucio": "op.resolucio.equacions1b",
+        "prerequisit": "op.enters",
+        "repas": "op.equacions.dos-passos.repas"
+      },
+      {
+        "n": 3,
+        "nom": "equacions de 1r grau completes",
+        "skills": [
+          "alg.eq1.dos-membres"
+        ],
+        "practica": "op.equacions.n2",
+        "resolucio": "op.resolucio.equacions2",
+        "prerequisit": "op.enters",
+        "repas": "op.equacions.n2.repas"
+      },
+      {
+        "n": 4,
+        "nom": "equacions de 1r grau amb parèntesis",
+        "skills": [
+          "alg.eq1.parentesis"
+        ],
+        "practica": "op.equacions.n3",
+        "resolucio": "op.resolucio.equacions3",
+        "prerequisit": "op.expressions.distributiva",
+        "repas": "op.equacions.n3.repas",
+        "opcions": {
+          "repas": "repas.q.equacions.4",
+          "escalfa": "repas.q.equacions.4.escalfa"
+        }
+      },
+      {
+        "n": 5,
+        "nom": "equacions de 1r grau amb denominadors",
+        "skills": [
+          "alg.eq1.denominadors"
+        ],
+        "practica": "op.equacions.n4",
+        "resolucio": "op.resolucio.equacions4",
+        "repas": "op.equacions.n4.repas",
+        "opcions": {
+          "repas": "repas.q.equacions.5",
+          "escalfa": "repas.q.equacions.5.escalfa"
+        }
+      },
+      {
+        "n": 6,
+        "nom": "equacions de 1r grau amb un menys davant d'una fracció",
+        "skills": [
+          "alg.eq1.menys-fraccio"
+        ],
+        "practica": "op.equacions.n5",
+        "resolucio": "op.resolucio.equacions5",
+        "repas": "op.equacions.n5.repas"
+      },
+      {
+        "n": 7,
+        "nom": "problemes perquè saps plantejar una equació a partir d'un enunciat",
+        "skills": [
+          "alg.eq1.problemes"
+        ],
+        "practica": "repas.full5.problemes.equacions",
+        "prerequisit": "op.llenguatge-algebraic",
+        "pregunta": "Ja resols equacions amb denominadors, també amb un menys al davant. Vols que fem problemes amb equacions?"
+      }
+    ],
+    "acompanya": {
+      "id": "llenguatge",
+      "nom": "llenguatge algebraic",
+      "skills": [
+        "alg.traduir"
+      ],
+      "practica": "op.llenguatge-algebraic",
+      "repas": "op.llenguatge-algebraic.repas"
+    },
+    "consolida": {
+      "recurs": "repas.full5.primer_grau",
+      "desDe": 5,
+      "minuts": 30
+    },
+    "prova": "op.equacions.prova",
+    "provaEscala": {
+      "passos": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "perPas": 3
+    },
+    "repeteixDarrer": true,
+    "errorsOpcions": {
+      "minim": 2,
+      "prerequisits": {
+        "ENT_SIGNE_SUMA": "op.enters",
+        "ENT_REGLA_SIGNES": "op.enters",
+        "ENT_MENYS_PARENTESI": "op.expressions.distributiva",
+        "ALG_DISTRIB_INCOMPLETA": "op.expressions.distributiva"
+      }
+    },
+    "prerequisits": {
+      "op.enters": "les operacions amb nombres negatius",
+      "op.expressions.distributiva": "com es treuen els parèntesis",
+      "op.llenguatge-algebraic": "com es passa una frase a l'àlgebra"
+    }
+  },
+  "recursos": [
+    {
+      "id": "op.llenguatge-algebraic.repas",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/llenguatge-algebraic.html?totaloperations=3&totalsessions=1&maxintents=2",
+      "act": "llenguatge-algebraic",
+      "skills": [
+        "alg.traduir"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: llenguatge algebraic · 3 exercicis · uns 4 minuts",
+      "verified": "as op.llenguatge-algebraic with totaloperations=3: the spaced review of the algebraic language, which goes with the equations (page version 52, D2)."
+    },
+    {
+      "id": "op.equacions.n2",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "act": "equacions",
+      "skills": [
+        "alg.eq1.dos-membres"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "verified": "nivell=2 «La x als dos costats»: 25 % level-1 forms, the rest with x on both sides or several x terms. Levels 3–5: parentheses, one denominator, minus before a fraction.",
+      "label": "Equacions amb la x als dos costats · 5 equacions · uns 8 minuts"
+    },
+    {
+      "id": "op.equacions.n2.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=2&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq1.dos-membres"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions amb la x als dos costats · 3 equacions · uns 4 minuts",
+      "verified": "as op.equacions.n2 with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
+    },
+    {
+      "id": "op.equacions.prova",
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?prova=nivell&totaloperations=16&maxintents=2&totalsessions=1",
+      "act": "equacions",
+      "skills": [
+        "alg.eq1.un-pas",
+        "alg.eq1.dos-passos",
+        "alg.eq1.dos-membres",
+        "alg.eq1.parentesis",
+        "alg.eq1.denominadors"
+      ],
+      "role": "measure",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/equacions/prova-nivell.js: ?prova=nivell, the level test of chapter 0: 5 levels (ax = b; ax + b = c; x on both sides; parentheses; one denominator), PER_NIVELL = 3 equations per level, 15 in all (page version 62 of guia, David 2026-12-14, audit «Maryam i els cinc Aran» E2; js/config.js allows totaloperations up to 15 only with ?prova=nivell), stops at the first equation not well done, a level passes with all its equations well done; maxintents=2: two attempts per equation (David). Each question returns its `nivell`. The final screen shows no mark."
+    },
+    {
+      "id": "op.expressions.distributiva",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/expressions-algebraiques.html?tipus=distributiva&nivell=2&totaloperations=5&totalsessions=1&maxintents=2",
+      "act": "expressions-algebraiques",
+      "skills": [
+        "alg.parentesis"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "verified": "js/expressions-algebraiques: ?tipus=distributiva only parentheses; nivell=2 «Un menys o un monomi davant» (the resolution's level 4). Without ?tipus= the page mixes reducing, monomials, parentheses and binomials.",
+      "label": "Expressions algebraiques · 5 exercicis · uns 8 minuts"
+    },
+    {
+      "id": "repas.full5.primer_grau",
+      "app": "repas",
+      "url": "https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau",
+      "act": "full5.primer_grau",
+      "skills": [
+        "alg.eq1.dos-passos",
+        "alg.eq1.dos-membres",
+        "alg.eq1.parentesis"
+      ],
+      "role": "measure",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "minim": 3,
+      "verified": "full.html: ?full=1–12; js/hub.js: ?bloc= highlights the block and scrolls to it. Full 5 block primer_grau has 29 items. repas cannot limit the number of questions.",
+      "label": "Full de repàs: equacions de primer grau · uns 10 minuts"
+    },
+    {
+      "id": "repas.full5.problemes.equacions",
+      "app": "repas",
+      "url": "https://repas.step-quiz.net/full.html?full=5&bloc=problemes&ids=91,92,93,94,97,98,99,100",
+      "act": "full5.problemes",
+      "skills": [
+        "alg.eq1.problemes"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "minim": 3,
+      "verified": "Full 5 block problemes has 11 items (90–100). With guia, `ids=` (repas js/guia.js, 2026-12-19, review «Coherència de tots els temes» E2) keeps the eight that one first-degree equation solves: not 90 (the difference of two squares), 95 (Pythagoras) or 96 (a square root). Only those count and come back.",
+      "label": "Full de repàs: problemes amb equacions · 8 problemes · uns 12 minuts"
+    },
+    {
+      "id": "op.equacions.un-pas.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=1&formes=un-pas&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq1.un-pas"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions d'un pas · 3 equacions · uns 4 minuts",
+      "verified": "as op.equacions.un-pas with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
+    },
+    {
+      "id": "op.equacions.dos-passos",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=1&formes=dos-passos&totaloperations=5&maxintents=2&totalsessions=1",
+      "act": "equacions",
+      "skills": [
+        "alg.eq1.dos-passos"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions de dos passos · 5 equacions · uns 8 minuts",
+      "verified": "js/equacions/math-engine.js (2026-12-12): nivell=1 with formes=dos-passos (guia mode only) = ax + b = c and c = ax + b, one in four of one step (review)."
+    },
+    {
+      "id": "op.equacions.dos-passos.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=1&formes=dos-passos&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq1.dos-passos"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions de dos passos · 3 equacions · uns 4 minuts",
+      "verified": "as op.equacions.dos-passos with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
+    },
+    {
+      "id": "op.equacions.n3.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=3&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq1.parentesis"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions amb parèntesis · 3 equacions · uns 4 minuts",
+      "verified": "as op.equacions.n3 with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
+    },
+    {
+      "id": "op.equacions.n4",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=4&totaloperations=5&maxintents=2&totalsessions=1",
+      "act": "equacions",
+      "skills": [
+        "alg.eq1.denominadors"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions amb un denominador · 5 equacions · uns 8 minuts",
+      "verified": "js/equacions/math-engine.js: nivell=4 «Amb un denominador»: 70 % one denominator, 15 % parentheses, 15 % x on both sides."
+    },
+    {
+      "id": "op.equacions.n5",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=5&totaloperations=5&maxintents=2&totalsessions=1",
+      "act": "equacions",
+      "skills": [
+        "alg.eq1.menys-fraccio"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions amb un menys davant de la fracció · 5 equacions · uns 8 minuts",
+      "verified": "js/equacions/math-engine.js: nivell=5 «Un menys davant de la fracció» (genMenysFraccio: e − (x + b)/d = f, one denominator d from 2 to 6, the numerator between parentheses when the denominator goes): the step after one denominator (review «Coherència de tots els temes», E3, David 2026-12-19)."
+    },
+    {
+      "id": "op.equacions.n4.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=4&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq1.denominadors"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions amb un denominador · 3 equacions · uns 4 minuts",
+      "verified": "as op.equacions.n4 with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
+    },
+    {
+      "id": "op.equacions.n5.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=5&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq1.menys-fraccio"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions amb un menys davant de la fracció · 3 equacions · uns 4 minuts",
+      "verified": "as op.equacions.n5 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.resolucio.equacions1a",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=1&formes=un-pas",
+      "skills": [
+        "alg.eq1.un-pas"
+      ],
+      "role": "explain",
+      "minutes": 1,
+      "returns": false,
+      "label": "Mira com es resol · 1 minut",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=1 = «La x en un costat»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5. &formes=un-pas: only the equations of one step (ax = b, b = ax), as level 1's sets (R2, operacions ZIP of the review «Coherència» (2026-12-18)).",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "op.resolucio.equacions1b",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=1&formes=dos-passos",
+      "skills": [
+        "alg.eq1.dos-passos"
+      ],
+      "role": "explain",
+      "minutes": 1,
+      "returns": false,
+      "label": "Mira com es resol · 1 minut",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=1 = «La x en un costat»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5. &formes=dos-passos: only the equations of two steps (ax + b = c, c = ax + b), as level 2's sets (R2, operacions ZIP of the review «Coherència» (2026-12-18)).",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "op.resolucio.equacions2",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=2",
+      "skills": [
+        "alg.eq1.dos-membres"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=2 = «La x als dos costats»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "op.resolucio.equacions3",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=3",
+      "skills": [
+        "alg.eq1.parentesis"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=3 = «Amb parèntesis»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "op.resolucio.equacions4",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=4",
+      "skills": [
+        "alg.eq1.denominadors"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=4 = «Amb un denominador»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "op.resolucio.equacions5",
+      "app": "operacions",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions&nivell=5",
+      "skills": [
+        "alg.eq1.menys-fraccio"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: equacions, nivell=5 = «Un menys davant de la fracció»: an equation of that level solved step by step (Maryam opens it with guia=<token>: one example and «Torna a la Maryam» at its last step; with guia the board says «costat», never «membre», and each detail ends naming «passar», js/paraules-maryam.js and js/equacions/resolucio.js). Minutes by level (David): 2 for 3–5.",
+      "tornada": true,
+      "act": "resolucio"
+    },
+    {
+      "id": "repas.q.equacions.4",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=75c,75d,75e,75f&n=3",
+      "skills": [
+        "alg.eq1.parentesis"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: equacions amb parèntesis · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. E9 redone (review «Coherència», P2, 2026-12-18): only items of the same form as the level's operacions set: parentheses, one integer solution (75a, no solution, and 75b, 2/5, left out)."
+    },
+    {
+      "id": "repas.q.equacions.4.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=75c,75d,75e,75f&n=2",
+      "skills": [
+        "alg.eq1.parentesis"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: equacions amb parèntesis · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. E9 redone (review «Coherència», P2, 2026-12-18): only items of the same form as the level's operacions set: parentheses, one integer solution (75a, no solution, and 75b, 2/5, left out).",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.equacions.5",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=76c,76d,77a,77b&n=3",
+      "skills": [
+        "alg.eq1.denominadors"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: equacions amb denominadors · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. E9 redone (review «Coherència», P2, 2026-12-18): only items of the same form as the level's operacions set: one denominator, x only in its numerator, an integer solution."
+    },
+    {
+      "id": "repas.q.equacions.5.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=76c,76d,77a,77b&n=2",
+      "skills": [
+        "alg.eq1.denominadors"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: equacions amb denominadors · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (David's review «Encaix de repas», E2, 2026-12-18): ?f=1–12, ids= of that full's items, n= how many of them (the token picks which), one attempt, the four options in view; returns act «preguntes» with each question's id. E9 redone (review «Coherència», P2, 2026-12-18): only items of the same form as the level's operacions set: one denominator, x only in its numerator, an integer solution.",
+      "escalfa": true
+    }
+  ]
+}

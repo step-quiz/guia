@@ -1,0 +1,402 @@
+{
+  "$schema": "./tema.schema.json",
+  "tema": {
+    "id": "potencies",
+    "titol": "Potències",
+    "exemple": "2³ · 2⁵",
+    "paraules": {
+      "tema": "potències",
+      "elTema": "les potències",
+      "aElTema": "a les potències",
+      "deTema": "de potències",
+      "unesQuantes": "uns quants exercicis de potències",
+      "unesComPrimerDia": "uns exercicis com els del primer dia",
+      "alguna": "algun exercici",
+      "provaTotes": "Els 10 exercicis bé",
+      "provaIntro": "Et proposo uns quants exercicis de potències. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+      "prioritatPregunta": "Aquests dies, què vols treballar més?",
+      "prioritatTema": "Potències",
+      "prioritatAltre": "Una altra cosa"
+    },
+    "cursos": [
+      "3eso",
+      "4eso"
+    ],
+    "nivells": [
+      {
+        "n": 0,
+        "skills": [
+          "nat.potencies",
+          "ent.mult-div"
+        ]
+      },
+      {
+        "n": 1,
+        "nom": "operacions amb les propietats de les potències",
+        "skills": [
+          "pot.propietats"
+        ],
+        "practica": "op.potencies.propietats",
+        "resolucio": [
+          "op.resolucio.potencies1",
+          "op.resolucio.potencies2",
+          "op.resolucio.potencies3"
+        ],
+        "repas": "op.potencies.propietats.repas"
+      },
+      {
+        "n": 2,
+        "nom": "potències de base negativa",
+        "skills": [
+          "pot.enteres"
+        ],
+        "practica": "op.potencies.base-negativa",
+        "resolucio": "op.resolucio.potencies4",
+        "prerequisit": "op.enters",
+        "repas": "op.potencies.base-negativa.repas"
+      },
+      {
+        "n": 3,
+        "nom": "potències d'exponent zero i negatiu",
+        "skills": [
+          "pot.exponent-negatiu"
+        ],
+        "practica": "op.potencies.exponent-negatiu",
+        "resolucio": "op.resolucio.potencies6",
+        "prerequisit": "op.fraccions.producte",
+        "repas": "op.potencies.exponent-negatiu.repas"
+      },
+      {
+        "n": 4,
+        "nom": "exercicis de notació científica",
+        "skills": [
+          "num.cientifica"
+        ],
+        "practica": "op.potencies.cientifica",
+        "resolucio": "op.resolucio.potencies5",
+        "repas": "op.potencies.cientifica.repas"
+      },
+      {
+        "n": 5,
+        "nom": "operacions en notació científica",
+        "skills": [
+          "num.cientifica-operar"
+        ],
+        "practica": "op.potencies.cientifica-operar",
+        "resolucio": "op.resolucio.potencies7"
+      }
+    ],
+    "consolida": {
+      "recurs": "repas.full2.combinades",
+      "desDe": 3,
+      "minuts": 30
+    },
+    "prova": "op.potencies.prova",
+    "provaEscala": {
+      "passos": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "perPas": 2
+    },
+    "repeteixDarrer": true,
+    "prerequisits": {
+      "op.enters": "les operacions amb nombres negatius",
+      "op.fraccions.producte": "com es multipliquen i es divideixen fraccions"
+    }
+  },
+  "recursos": [
+    {
+      "id": "op.potencies.propietats",
+      "minim": 3,
+      "app": "operacions",
+      "act": "potencies",
+      "url": "https://step-quiz.net/potencies.html?repte=1&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pot.propietats"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Propietats de les potències · 5 exercicis · uns 8 minuts",
+      "verified": "js/potencies/potencies.js: ?repte=1–5 skips the menu (1 properties: product, quotient, power of a power; 2 negative base; 3 scientific notation, also negative exponents; 4 zero and negative exponents, fractional bases; 5 × and : in scientific notation); each question is solved step by step (a step's mistake costs an attempt). Attempts: maxintents (2 with guia=). Guia mode through game-core.js (js/guia.js). Topic «Potències» (David, 2026-12-18)."
+    },
+    {
+      "id": "op.potencies.propietats.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "potencies",
+      "url": "https://step-quiz.net/potencies.html?repte=1&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "pot.propietats"
+      ],
+      "role": "practice",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: propietats de les potències · 3 exercicis · uns 5 minuts",
+      "verified": "as op.potencies.propietats with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.potencies.base-negativa",
+      "minim": 3,
+      "app": "operacions",
+      "act": "potencies",
+      "url": "https://step-quiz.net/potencies.html?repte=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pot.enteres"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Potències de base negativa · 5 exercicis · uns 8 minuts",
+      "verified": "js/potencies/potencies.js: ?repte=1–5 skips the menu (1 properties: product, quotient, power of a power; 2 negative base; 3 scientific notation, also negative exponents; 4 zero and negative exponents, fractional bases; 5 × and : in scientific notation); each question is solved step by step (a step's mistake costs an attempt). Attempts: maxintents (2 with guia=). Guia mode through game-core.js (js/guia.js). Topic «Potències» (David, 2026-12-18)."
+    },
+    {
+      "id": "op.potencies.base-negativa.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "potencies",
+      "url": "https://step-quiz.net/potencies.html?repte=2&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "pot.enteres"
+      ],
+      "role": "practice",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: potències de base negativa · 3 exercicis · uns 5 minuts",
+      "verified": "as op.potencies.base-negativa with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.potencies.exponent-negatiu",
+      "minim": 3,
+      "app": "operacions",
+      "act": "potencies",
+      "url": "https://step-quiz.net/potencies.html?repte=4&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "pot.exponent-negatiu"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Potències d'exponent zero i negatiu · 5 exercicis · uns 8 minuts",
+      "verified": "js/potencies/potencies.js: ?repte=1–5 skips the menu (1 properties: product, quotient, power of a power; 2 negative base; 3 scientific notation, also negative exponents; 4 zero and negative exponents, fractional bases; 5 × and : in scientific notation); each question is solved step by step (a step's mistake costs an attempt). Attempts: maxintents (2 with guia=). Guia mode through game-core.js (js/guia.js). Topic «Potències» (David, 2026-12-18)."
+    },
+    {
+      "id": "op.potencies.exponent-negatiu.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "potencies",
+      "url": "https://step-quiz.net/potencies.html?repte=4&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "pot.exponent-negatiu"
+      ],
+      "role": "practice",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: potències d'exponent zero i negatiu · 3 exercicis · uns 5 minuts",
+      "verified": "as op.potencies.exponent-negatiu with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.potencies.cientifica",
+      "minim": 3,
+      "app": "operacions",
+      "act": "potencies",
+      "url": "https://step-quiz.net/potencies.html?repte=3&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "num.cientifica"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Notació científica · 5 exercicis · uns 8 minuts",
+      "verified": "js/potencies/potencies.js: ?repte=1–5 skips the menu (1 properties: product, quotient, power of a power; 2 negative base; 3 scientific notation, also negative exponents; 4 zero and negative exponents, fractional bases; 5 × and : in scientific notation); each question is solved step by step (a step's mistake costs an attempt). Attempts: maxintents (2 with guia=). Guia mode through game-core.js (js/guia.js). Topic «Potències» (David, 2026-12-18)."
+    },
+    {
+      "id": "op.potencies.cientifica.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "potencies",
+      "url": "https://step-quiz.net/potencies.html?repte=3&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "num.cientifica"
+      ],
+      "role": "practice",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: notació científica · 3 exercicis · uns 5 minuts",
+      "verified": "as op.potencies.cientifica with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.potencies.cientifica-operar",
+      "minim": 3,
+      "app": "operacions",
+      "act": "potencies",
+      "url": "https://step-quiz.net/potencies.html?repte=5&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "num.cientifica-operar"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Operacions en notació científica · 5 exercicis · uns 8 minuts",
+      "verified": "js/potencies/potencies.js: ?repte=1–5 skips the menu (1 properties: product, quotient, power of a power; 2 negative base; 3 scientific notation, also negative exponents; 4 zero and negative exponents, fractional bases; 5 × and : in scientific notation); each question is solved step by step (a step's mistake costs an attempt). Attempts: maxintents (2 with guia=). Guia mode through game-core.js (js/guia.js). Topic «Potències» (David, 2026-12-18)."
+    },
+    {
+      "id": "op.potencies.prova",
+      "app": "operacions",
+      "act": "potencies",
+      "url": "https://step-quiz.net/potencies.html?prova=nivell&escala=1,2,4,3,5&per=2&totaloperations=11&maxintents=2&totalsessions=1",
+      "skills": [
+        "pot.propietats",
+        "pot.enteres",
+        "pot.exponent-negatiu",
+        "num.cientifica",
+        "num.cientifica-operar"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/prova-nivell.js (the generic level test, David's T3, 2026-12-18) in js/potencies/potencies.js: ?prova=nivell&escala=1,2,4,3,5&per=2, the level test of chapter 0 of «Potències»: the reptes in Maryam's order (properties, negative base, zero and negative exponents, scientific notation, operations in it; David, 2026-12-18), 2 questions each, 10 in all, starts without the menu, stops at the first question not well done (1st or 2nd attempt, no «Mira com es resol», which the test does not show). Each question returns its `nivell`, the step of the scale (1–5). temes.json provaEscala { passos: [1, 2, 3, 4, 5], perPas: 2 }."
+    },
+    {
+      "id": "op.resolucio.potencies1",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=potencies&nivell=1",
+      "skills": [
+        "pot.propietats"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: potencies, nivells 1–7 (1 product, 2 quotient, 3 power of a power, 4 negative base, 5 scientific notation, 6 zero and negative exponent, 7 operations in scientific notation); nivell=1 (Producte de potències). Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.potencies2",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=potencies&nivell=2",
+      "skills": [
+        "pot.propietats"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: potencies, nivell=2 = «Quocient de potències»: with level 1 (the product) the three properties of repte 1, shown one a day on step 1 (R2, review «Coherència» (2026-12-18)). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.potencies3",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=potencies&nivell=3",
+      "skills": [
+        "pot.propietats"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: potencies, nivell=3 = «Potència d'una potència»: with level 1 (the product) the three properties of repte 1, shown one a day on step 1 (R2, review «Coherència» (2026-12-18)). Opened with guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.potencies4",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=potencies&nivell=4",
+      "skills": [
+        "pot.enteres"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: potencies, nivells 1–7 (1 product, 2 quotient, 3 power of a power, 4 negative base, 5 scientific notation, 6 zero and negative exponent, 7 operations in scientific notation); nivell=4 (Base negativa). Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.potencies6",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=potencies&nivell=6",
+      "skills": [
+        "pot.exponent-negatiu"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: potencies, nivells 1–7 (1 product, 2 quotient, 3 power of a power, 4 negative base, 5 scientific notation, 6 zero and negative exponent, 7 operations in scientific notation); nivell=6 (Exponent zero i negatiu). Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.potencies5",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=potencies&nivell=5",
+      "skills": [
+        "num.cientifica"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: potencies, nivells 1–7 (1 product, 2 quotient, 3 power of a power, 4 negative base, 5 scientific notation, 6 zero and negative exponent, 7 operations in scientific notation); nivell=5 (Notació científica). Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.potencies7",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=potencies&nivell=7",
+      "skills": [
+        "num.cientifica-operar"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: potencies, nivells 1–7 (1 product, 2 quotient, 3 power of a power, 4 negative base, 5 scientific notation, 6 zero and negative exponent, 7 operations in scientific notation); nivell=7 (Operacions en notació científica). Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "repas.full2.combinades",
+      "minim": 3,
+      "app": "repas",
+      "act": "full2.combinades",
+      "url": "https://repas.step-quiz.net/full.html?full=2&bloc=combinades",
+      "skills": [
+        "pot.propietats",
+        "pot.enteres",
+        "pot.exponent-negatiu"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "label": "Full de repàs: combina potències · uns 12 minuts",
+      "verified": "Full 2 (Potències) block combinades, «Combina potències» (data/full2-combinades.js): 19 items. The review worksheet of the «Potències» season from level 3. repas cannot limit the number of questions."
+    }
+  ]
+}

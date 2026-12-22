@@ -7,6 +7,7 @@ Closed: every point here is done, superseded or recorded in `CHANGELOG.md`. Do n
 
 ## From §0 — the state line of each version (newest first)
 
+- **Version 146 (2026-12-22):** D2 + D1 in the analyser («encallat» needs two days and an unknown level; «Per reconèixer»), C3 renames, C5 (this file and `PLAN.md` lighter: `docs/arxiu/`). Next: operacions A1 + A2 + C4, the sentence review of every new text, E2, D3 (PLAN §7 step 6b).
 - **Version 145 (2026-12-22):** «No recordo res» at the level test (guia: return field, placement, analyser count, contract; operacions: the button). Deliver operacions before guia. Next: PLAN §7 step 6b.
 - **Version 144 (2026-12-22):** P3, the strip = school days with ≥ 10 active minutes of the last 10 (CHANGELOG v144). Next: «No recordo res» (operacions + guia), then PLAN §7 step 6b.
 - **Version 143 (2026-12-22):** P1 (quiet days end after a later set well done), Aran-6 (E1), tools/aran C2; table in CHANGELOG v143. Next: PLAN §7 step 6b, ZIP 8 (P3). Designed, not built: «No recordo res» in level tests (PLAN §7).

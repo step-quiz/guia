@@ -42,6 +42,10 @@ The text below was moved verbatim from `ARCHITECTURE.md` (task D1): the section 
 
 ### 3.2 Resource catalog — `content/resources.json` [R2, S4]
 
+Built by `node scripts/temes.mjs` (with `content/temes.json`): each topic's own resources are in its file,
+`content/temes/<id>.json` (`recursos`), the shared ones and those no topic names in `content/temes/recursos.json`;
+`tests/temes-fonts.mjs` checks that the built files are up to date. Readers load only the two built files.
+
 132 resources, checked by `tests/resources.js` (and, per topic, `tests/temes.js`). Every URL parameter is verified in
 the sibling's code; `verified` records what it does there. Two attempts a question with Maryam (`maxintents=2`), but
 for multiple-choice questions: repas' (`opcions: true`, never make a level mastered) and operacions'

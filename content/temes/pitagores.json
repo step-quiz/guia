@@ -1,0 +1,309 @@
+{
+  "$schema": "./tema.schema.json",
+  "tema": {
+    "id": "pitagores",
+    "titol": "Teorema de Pitàgores",
+    "exemple": "a² = b² + c²",
+    "paraules": {
+      "tema": "el teorema de Pitàgores",
+      "elTema": "el teorema de Pitàgores",
+      "aElTema": "al teorema de Pitàgores",
+      "deTema": "del teorema de Pitàgores",
+      "unesQuantes": "uns quants triangles rectangles",
+      "unesComPrimerDia": "uns triangles com els del primer dia",
+      "alguna": "algun triangle",
+      "provaTotes": "Els 9 triangles bé",
+      "provaIntro": "Et proposo uns quants triangles rectangles. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+      "prioritatPregunta": "Aquests dies, què vols treballar més?",
+      "prioritatTema": "Teorema de Pitàgores",
+      "prioritatAltre": "Una altra cosa"
+    },
+    "cursos": [
+      "3eso",
+      "4eso"
+    ],
+    "nivells": [
+      {
+        "n": 0,
+        "skills": [
+          "arr.quadrada",
+          "geo.triangles"
+        ]
+      },
+      {
+        "n": 1,
+        "nom": "triangles rectangles on cal trobar la hipotenusa",
+        "skills": [
+          "geo.pitagores"
+        ],
+        "practica": "op.pitagores.n1",
+        "resolucio": "op.resolucio.pitagores1",
+        "repas": "op.pitagores.n1.repas"
+      },
+      {
+        "n": 2,
+        "nom": "triangles rectangles on cal trobar un catet",
+        "skills": [
+          "geo.pitagores-catet"
+        ],
+        "practica": "op.pitagores.n2",
+        "resolucio": "op.resolucio.pitagores2",
+        "repas": "op.pitagores.n2.repas"
+      },
+      {
+        "n": 3,
+        "nom": "triangles rectangles on el costat que falta és una arrel",
+        "skills": [
+          "geo.pitagores-arrels"
+        ],
+        "practica": "op.pitagores.n3",
+        "resolucio": "op.resolucio.pitagores3",
+        "repas": "op.pitagores.n3.repas"
+      },
+      {
+        "n": 4,
+        "nom": "problemes amb el teorema de Pitàgores",
+        "skills": [
+          "geo.pitagores-problemes"
+        ],
+        "practica": "repas.full7.problemes",
+        "resolucio": "op.resolucio.pitagores4",
+        "pregunta": "Ja trobes qualsevol costat d'un triangle rectangle. Vols practicar problemes amb el teorema de Pitàgores?"
+      }
+    ],
+    "consolida": {
+      "recurs": "repas.full7.triangles",
+      "desDe": 3,
+      "minuts": 30
+    },
+    "prova": "op.pitagores.prova",
+    "provaEscala": {
+      "passos": [
+        1,
+        2,
+        3
+      ],
+      "perPas": 3
+    },
+    "repeteixDarrer": true,
+    "prerequisits": {}
+  },
+  "recursos": [
+    {
+      "id": "op.pitagores.n1",
+      "minim": 3,
+      "app": "operacions",
+      "act": "triangle-rectangle",
+      "url": "https://step-quiz.net/triangle-rectangle.html?nivell=1&totaloperations=5&maxintents=1&totalsessions=1",
+      "skills": [
+        "geo.pitagores"
+      ],
+      "role": "practice",
+      "minutes": 6,
+      "returns": true,
+      "pausa": 3,
+      "tria": true,
+      "label": "La hipotenusa d'un triangle rectangle · 5 triangles · uns 6 minuts",
+      "verified": "js/triangle-rectangle/triangle-rectangle.js + problemes.js: ?nivell=1|2|3 only problems of that level with new numbers (1 the hypotenuse, 2 a leg, both whole: Pythagorean triples; 3 with roots: √13, 2√3), the four options in view. With guia= ONE attempt a question (APP_CONFIG.opcions, operacions js/config.js: David, 2026-12-18, as repas' multiple-choice questions), so maxintents=1 and `tria: true`. Guia mode through game-core.js (js/guia.js). Topic «Teorema de Pitàgores»."
+    },
+    {
+      "id": "op.pitagores.n1.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "triangle-rectangle",
+      "url": "https://step-quiz.net/triangle-rectangle.html?nivell=1&totaloperations=3&maxintents=1&totalsessions=1",
+      "skills": [
+        "geo.pitagores"
+      ],
+      "role": "practice",
+      "minutes": 3,
+      "returns": true,
+      "pausa": 3,
+      "tria": true,
+      "repas": true,
+      "label": "Repàs: la hipotenusa d'un triangle rectangle · 3 triangles · uns 3 minuts",
+      "verified": "as op.pitagores.n1 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.pitagores.n2",
+      "minim": 3,
+      "app": "operacions",
+      "act": "triangle-rectangle",
+      "url": "https://step-quiz.net/triangle-rectangle.html?nivell=2&totaloperations=5&maxintents=1&totalsessions=1",
+      "skills": [
+        "geo.pitagores-catet"
+      ],
+      "role": "practice",
+      "minutes": 6,
+      "returns": true,
+      "pausa": 3,
+      "tria": true,
+      "label": "Un catet d'un triangle rectangle · 5 triangles · uns 6 minuts",
+      "verified": "js/triangle-rectangle/triangle-rectangle.js + problemes.js: ?nivell=1|2|3 only problems of that level with new numbers (1 the hypotenuse, 2 a leg, both whole: Pythagorean triples; 3 with roots: √13, 2√3), the four options in view. With guia= ONE attempt a question (APP_CONFIG.opcions, operacions js/config.js: David, 2026-12-18, as repas' multiple-choice questions), so maxintents=1 and `tria: true`. Guia mode through game-core.js (js/guia.js). Topic «Teorema de Pitàgores»."
+    },
+    {
+      "id": "op.pitagores.n2.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "triangle-rectangle",
+      "url": "https://step-quiz.net/triangle-rectangle.html?nivell=2&totaloperations=3&maxintents=1&totalsessions=1",
+      "skills": [
+        "geo.pitagores-catet"
+      ],
+      "role": "practice",
+      "minutes": 3,
+      "returns": true,
+      "pausa": 3,
+      "tria": true,
+      "repas": true,
+      "label": "Repàs: un catet d'un triangle rectangle · 3 triangles · uns 3 minuts",
+      "verified": "as op.pitagores.n2 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.pitagores.n3",
+      "minim": 3,
+      "app": "operacions",
+      "act": "triangle-rectangle",
+      "url": "https://step-quiz.net/triangle-rectangle.html?nivell=3&totaloperations=5&maxintents=1&totalsessions=1",
+      "skills": [
+        "geo.pitagores-arrels"
+      ],
+      "role": "practice",
+      "minutes": 6,
+      "returns": true,
+      "pausa": 3,
+      "tria": true,
+      "label": "Triangles rectangles amb arrels · 5 triangles · uns 6 minuts",
+      "verified": "js/triangle-rectangle/triangle-rectangle.js + problemes.js: ?nivell=1|2|3 only problems of that level with new numbers (1 the hypotenuse, 2 a leg, both whole: Pythagorean triples; 3 with roots: √13, 2√3), the four options in view. With guia= ONE attempt a question (APP_CONFIG.opcions, operacions js/config.js: David, 2026-12-18, as repas' multiple-choice questions), so maxintents=1 and `tria: true`. Guia mode through game-core.js (js/guia.js). Topic «Teorema de Pitàgores»."
+    },
+    {
+      "id": "op.pitagores.n3.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "triangle-rectangle",
+      "url": "https://step-quiz.net/triangle-rectangle.html?nivell=3&totaloperations=3&maxintents=1&totalsessions=1",
+      "skills": [
+        "geo.pitagores-arrels"
+      ],
+      "role": "practice",
+      "minutes": 3,
+      "returns": true,
+      "pausa": 3,
+      "tria": true,
+      "repas": true,
+      "label": "Repàs: triangles rectangles amb arrels · 3 triangles · uns 3 minuts",
+      "verified": "as op.pitagores.n3 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.pitagores.prova",
+      "app": "operacions",
+      "act": "triangle-rectangle",
+      "url": "https://step-quiz.net/triangle-rectangle.html?prova=nivell&escala=1,2,3&per=3&totaloperations=10&maxintents=1&totalsessions=1",
+      "skills": [
+        "geo.pitagores",
+        "geo.pitagores-catet",
+        "geo.pitagores-arrels"
+      ],
+      "role": "measure",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "tria": true,
+      "verified": "js/prova-nivell.js (the generic level test, David's T3) in js/triangle-rectangle/triangle-rectangle.js: ?prova=nivell&escala=1,2,3&per=3, the level test of chapter 0 of «Teorema de Pitàgores»: the hypotenuse, a leg, with roots, 3 triangles each, 9 in all, one attempt each with guia= (four options), no «Mira com es resol» nor «Ajuda», stops at the first not well done. Each question returns its `nivell`. temes.json provaEscala { passos: [1, 2, 3], perPas: 3 }: level 4 (problems, repas) is not tested."
+    },
+    {
+      "id": "op.resolucio.pitagores1",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=triangle-rectangle&nivell=1",
+      "skills": [
+        "geo.pitagores"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: triangle-rectangle, nivells 1–4 (1 the hypotenuse, 2 a leg, 3 the root is not exact, 4 problems with a context); nivell=1. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.pitagores2",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=triangle-rectangle&nivell=2",
+      "skills": [
+        "geo.pitagores-catet"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: triangle-rectangle, nivells 1–4 (1 the hypotenuse, 2 a leg, 3 the root is not exact, 4 problems with a context); nivell=2. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.pitagores3",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=triangle-rectangle&nivell=3",
+      "skills": [
+        "geo.pitagores-arrels"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: triangle-rectangle, nivells 1–4 (1 the hypotenuse, 2 a leg, 3 the root is not exact, 4 problems with a context); nivell=3. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.resolucio.pitagores4",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=triangle-rectangle&nivell=4",
+      "skills": [
+        "geo.pitagores-problemes"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: triangle-rectangle, nivells 1–4 (1 the hypotenuse, 2 a leg, 3 the root is not exact, 4 problems with a context); nivell=4. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "repas.full7.problemes",
+      "minim": 3,
+      "app": "repas",
+      "act": "full7.problemes",
+      "url": "https://repas.step-quiz.net/full.html?full=7&bloc=problemes&ids=146,147,128a,129",
+      "skills": [
+        "geo.pitagores-problemes"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "label": "Full de repàs: problemes amb el teorema de Pitàgores · uns 12 minuts",
+      "verified": "Full 7 (Teorema de Pitàgores) block problemes, «Problemes d'aplicació» (data/full7-problemes.js): 7 items. The last level of «Teorema de Pitàgores» (David, 2026-12-18). repas cannot limit the number of questions. With guia, `ids=146,147,128a,129` (repas js/guia.js, review «Coherència de tots els temes» P2, David 2026-12-19): the problems that only need Pythagoras: 146 the tower and its shadow, 147 the ladder, 128a the rhombus in a rectangle, 129 the rectangle in a circle (128a and 129 come from block triangles); not 148–151, which also ask perimeters and areas."
+    },
+    {
+      "id": "repas.full7.triangles",
+      "minim": 3,
+      "app": "repas",
+      "act": "full7.triangles",
+      "url": "https://repas.step-quiz.net/full.html?full=7&bloc=triangles",
+      "skills": [
+        "geo.pitagores",
+        "geo.pitagores-catet",
+        "geo.pitagores-arrels"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "label": "Full de repàs: triangles i teorema de Pitàgores · uns 12 minuts",
+      "verified": "Full 7 block triangles, «Triangles i teorema de Pitàgores» (data/full7-triangles.js): 27 items. The review worksheet of the «Teorema de Pitàgores» season from level 3. repas cannot limit the number of questions."
+    }
+  ]
+}

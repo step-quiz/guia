@@ -665,6 +665,12 @@ hr.apart { width: 100%; border: 0; border-top: 2px dashed var(--soft); margin: 4
   .fi-ep .t { margin: 2px 0 8px; }
   .opcions.final { margin-top: 8px; }
 }
+/* the end screen in a window of about 600 px (a laptop with its browser bars): a wider system font must still fit */
+@media (min-width: 760px) and (max-height: 640px) {
+  .opcions.final > .opcio { min-height: 46px; padding-block: 10px; }
+  .opcions.final + .opcions { margin-top: 8px; }
+  #torn .opcions.final + .opcions > button.apart { margin-top: 2px; min-height: 40px; padding-block: 7px; }
+}
 .fi-ep.kp { background: radial-gradient(120% 90% at 50% -20%, #3B0A5E 0%, #12061F 70%); color: #FFF4FB; }
 .fi-ep.kp .t { background: linear-gradient(90deg, #FF5FC8, #B78CFF, #5FE3FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .fi-ep.kp .eps i.f { background: linear-gradient(90deg, #FF5FC8, #5FE3FF); box-shadow: 0 0 10px #FF5FC8; }

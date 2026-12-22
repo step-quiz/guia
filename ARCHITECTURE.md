@@ -62,7 +62,8 @@ primary-level roots (e.g. dividing by 1000, km↔cm) because deep gaps are real 
 
 ```
 content/        hand-authored JSON, reviewed by David: what exists
-  temes.json (the topics; its `note` is the schema), skills.json, resources.json, errors.json,
+  temes/ (one file per topic: its entry and its own resources; `scripts/temes.mjs` builds temes.json and
+  resources.json from it, the two files every reader loads), skills.json, errors.json,
   dialogs/{primer-dia,capitol,manteniment}.json, calendari.json, recu.json
 
 js/engine/      what to do: pure ES modules (no DOM, storage, clock or chance)

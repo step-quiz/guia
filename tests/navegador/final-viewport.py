@@ -23,10 +23,16 @@ fails = []
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
-        for w, h in [(1366, 768), (1280, 720), (1280, 665), (1366, 657), (1280, 600), (390, 844)]:  # phones are not a target (CLAUDE.md)
+        # the short windows also with a wider system font (DejaVu Sans, GitHub's runner and many Linux laptops): with it the
+        # 1280x600 end screen once scrolled on the nightly run while it fitted here
+        mides = [(w, h, None) for w, h in [(1366, 768), (1280, 720), (1280, 665), (1366, 657), (1280, 600), (390, 844)]]  # phones are not a target (CLAUDE.md)
+        mides += [(w, h, "DejaVu Sans") for w, h in [(1280, 665), (1366, 657), (1280, 600)]]
+        for w, h, lletra in mides:
             for k, (estetica, html) in enumerate(vistes):
                 pg = b.new_page(viewport={"width": w, "height": h})
                 pg.goto("http://localhost:8766/index.html"); pg.wait_for_selector("#torn", timeout=5000); pg.wait_for_timeout(500)
+                nom_lletra = " " + lletra if lletra else ""
+                if lletra: pg.add_style_tag(content=f'body {{ font-family: "{lletra}", sans-serif !important; }}')
                 pg.evaluate("""([h, e]) => { document.documentElement.dataset.avatar = e; document.getElementById('torn').innerHTML = h;
                   const t = document.getElementById('tema-ara'); t.hidden = false; t.children[0].textContent = 'Equacions';
                   t.children[1].textContent = 'Sessió 3 de 6'; window.scrollTo(0, 0); }""", [html, estetica])
@@ -37,10 +43,10 @@ try:
                 alt = r[-1]["bottom"]
                 sh = pg.evaluate("document.documentElement.scrollHeight")
                 if w >= 760 and sh > alt:
-                    fails.append(f"{w}x{h} vista {k} ({estetica}): la pàgina fa {sh} px i la finestra {alt}: surt la barra de desplaçament")
+                    fails.append(f"{w}x{h}{nom_lletra} vista {k} ({estetica}): la pàgina fa {sh} px i la finestra {alt}: surt la barra de desplaçament")
                 for e in r[:-1]:
                     if e["bottom"] > alt or e["sota"]:
-                        fails.append(f"{w}x{h} vista {k} ({estetica}): «{e['t']}» baixa a {e['bottom']} (finestra {alt}), sota la llicència: {e['sota']}")
+                        fails.append(f"{w}x{h}{nom_lletra} vista {k} ({estetica}): «{e['t']}» baixa a {e['bottom']} (finestra {alt}), sota la llicència: {e['sota']}")
                 pg.close()
         b.close()
 finally:

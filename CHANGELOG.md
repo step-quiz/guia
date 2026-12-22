@@ -7,6 +7,36 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 149 (2026-12-22) — the end screen fits 1280×600 with a wider system font too
+
+- **The nightly run was red** since version 142 (`npm run a-ma -- --navegador` on GitHub): `final-viewport` at
+  1280×600, with GitHub's system font (DejaVu Sans, wider than the one here), the end screen was 622 px high and
+  «Necessito uns altres reptes» went under the licence line, in 5 of the 6 looks. The same happens on a Linux laptop
+  with that font. Reproduced here with DejaVu Sans as the system font (fontconfig), the same 622 px.
+- **Fix** (`css/guia.css`, windows of 760 px or wider and 640 px high or less): the end screen's two answers a little
+  lower (`min-height` 46 px), the dashed button closer and slimmer. Nothing changes above 640 px.
+- **Test:** `tests/navegador/final-viewport.py` also tries the three short windows with DejaVu Sans as the page's font,
+  so a run here catches what only the nightly saw (7 failures with the old CSS, none now).
+- ZIP 13 (E2, no version) is included: this ZIP alone is enough if ZIP 13 was not uploaded.
+
+## Sense versió (2026-12-22) — E2: one file per topic; the link's texts approved
+
+- **E2** (audit v140, before any new topic): each topic is one file, `content/temes/<id>.json` (`tema`: its entry;
+  `recursos`: the resources only it uses: 25, 38, 13, 10, 3, 18 and 13); `content/temes/index.json` holds the order
+  (`ordre`) and the fields' note; `content/temes/recursos.json` the 10 shared resources or named by no topic, with
+  `schema`, `pausaConversa` and the resources' note; `content/temes/tema.schema.json` helps editors (the checks stay in
+  `tests/temes.js` and `tests/resources.js`). `content/temes.json` and `content/resources.json` are now **built** by
+  `node scripts/temes.mjs` with the same shape, so no reader changed (the page still loads two files); the topics are
+  identical, the resources the same set, now grouped by topic (golden, aran and informe fixtures unchanged with that
+  order). `node scripts/nou-tema.mjs <id> "<Títol>"` starts a topic. New test `tests/temes-fonts.mjs` (the built files
+  up to date, each topic's own resources in its file, the builder's refusals, a topic started by `nou-tema`).
+  Unlike the audit's draft, the readers were not changed to load one file per topic: the same benefit for whoever
+  edits a topic, no change for the page, the analyser, the simulation or the 40 tests that read the two files.
+- **Docs:** `CLAUDE.md` («Topics are only data»), `HANDOUT.md` §2, `ARCHITECTURE.md`, `content-model.md` §3.2,
+  `tests-content-hooks.md`, `docs/temes/README.md`.
+- **Sentence review «Guia: textos de l'enllaç del professor»** (slug `1b217cc7-c113-421e-8a66-8d63a4e94725`): David
+  approved all 17 sentences as they are (version 148).
+
 ## Version 148 (2026-12-22) — D3: the teacher's link
 
 David's decisions (2026-12-22): the link fixes the topic, optionally the level (no level test) and a message Maryam

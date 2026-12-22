@@ -6,11 +6,11 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 148 (2026-12-22). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 149 (2026-12-22). Master plan: `PLAN.md` (read it after this file)
 
-- **Version 148 (2026-12-22):** D3, the teacher's link (`js/engine/encarrec.js`; made in the analyser; topic, optional level without test, a message once; the topic is locked until its season ends). Its new texts go to David's sentence review. Next: E2, then «Beta 1».
+- **Version 149 (2026-12-22):** the end screen fits 1280×600 with a wider system font (the nightly's only red, since v142); `final-viewport.py` tries DejaVu Sans too. Next: «Beta 1» once the nightly is green.
+- **Version 148 (2026-12-22):** D3, the teacher's link (`js/engine/encarrec.js`; topic, optional level without test, a message once; topic locked until its season ends); its 17 texts approved. Then, no new version: E2, one file per topic (`content/temes/`, built by `scripts/temes.mjs`)..
 - **Version 147 (2026-12-22):** David's review «Guia: textos nous abans de la beta» applied (7 of 25 changed: I4's bad-day sentences, the strip's spoken name «Constància»); D3 designed with David (PLAN §7, built next). Next: D3, then E2, then «Beta 1».
-- **Version 146 (2026-12-22):** D2 + D1 in the analyser («encallat» needs two days and an unknown level; «Per reconèixer»), C3 renames, C5 (this file and `PLAN.md` lighter: `docs/arxiu/`). Next: operacions A1 + A2 + C4, the sentence review of every new text, E2, D3 (PLAN §7 step 6b).
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -36,10 +36,7 @@ is ground truth: where a document disagrees with it, fix the document.
 ## 1. Open — to do with David (propose first; he decides)
 
 001. **Review «L'Aran i la coherència tutorial»** (`docs/arxiu/HANDOUT-estat-v143.md`, version 98, for the link; David's answers 2026-12-19: all «Sí, fes-ho»
-   but B3 «No»). Blocks, each shown to David before its ZIP: **1** (v98, done) A1, A3, A4, A6, E2's filling minutes;
-   **2** (v100, done) guia's messages and teacher: A2 (feedback against the previous set of the same step, and tomorrow's
-   greeting), E1 (the teacher's notice after two days of «Ho deixem per avui» on a step: the step, the most repeated
-   error, one real answer), E2's weekly active minutes in the analyser against the 35-minute line; **3** operacions,
+   but B3 «No»). Blocks 1 (v98) and 2 (v100) done (CHANGELOG). Open, each shown to David before its ZIP: **3** operacions,
    Percentatges first, step by step, human in the loop (David): B1 a guided set (faded worked example) that David
    tries alone with `guia=1` before Maryam uses it; then A5, one hint per step. **A5 note (David): «Aquest no el sé»
    stays in Percentatges only, for now**; **4** operacions: B2 «La idea» cards on the boards (no new repository; texts
@@ -54,14 +51,15 @@ is ground truth: where a document disagrees with it, fix the document.
    review's postponed points (D1–D4, T3 for the four older tests, T4, T5, F2, X5, X6, A1, A4) and the comparison doc's edits R1–R3; a fade-in on
    the sibling pages too (operacions and repas, behind `?guia=`), offered, not asked yet. After the pilot: undo the
    pilot's simplifications (`PILOT_SIMPLE = false`, uncomment «Sèries» and 6/9/12 in `index.html`).
-2. **15–20 topics are coming** (David). «Quin tema vols millorar?» is a cloud of post-its since version 70 (CHANGELOG);
-   with many more topics, check on a phone that it still reads at a glance (the mock-up's «Com amb 15 temes»).
+2. **15–20 topics are coming** (David, some before the pilot): each one starts with `node scripts/nou-tema.mjs`
+   (§2). «Quin tema vols millorar?» is a cloud of post-its: with many more topics, check on a laptop and a tablet that
+   it still reads at a glance (the mock-up's «Com amb 15 temes»).
 3. **Later, per the decision records:** suggest «Sumar i restar fraccions» when Equacions stalls (F5); a systems-only
    problems block in repas (S4); word problems with fractions (E6); Sistemes' pair check, graph and special systems
    (A4); Percentatges step 1's «Mira com es resol» once David publishes his board (`op.resolucio.fdp2`).
 4. **The January pilot and phase 2:** `docs/FASE2-GENER.md`.
 5. **Older open points:** a 4t ladder (2nd-degree equations) once step-quiz.net has them; cb (return protocol) and calc
-   (worksheets), `TODO.md` §D; browser suites in automation; ESLint warnings; one clock (this computer's) for the day
+   (worksheets), `TODO.md` §D; ESLint warnings; one clock (this computer's) for the day
    and for the school year, and `HORES_CONTINUA` = 4 h (to confirm); the known limitation of ARCHITECTURE §4.
 6. **`simulador.html`** (version 72): its own texts (the page's, not Maryam's: the topic screen, the persona
    labels `nom`/`descripcio` of `js/simulacio/persones.js`, the teacher's lines above each phone, the step-quiz.net
@@ -79,8 +77,8 @@ is ground truth: where a document disagrees with it, fix the document.
 | `js/ui/`, `js/voice/` | The screen, menu, progress bar; `templates.ca.js`: the screen's texts; `narrator.js`. |
 | `js/analisi/`, `analitzador.html` | The teacher's analyser (reports from continuation codes). |
 | `js/webs.js` | The only list of the siblings' addresses. |
-| `content/temes.json` | The topics (its `note` is the schema). |
-| `content/resources.json` | 130 sibling activities, each URL checked in the sibling's code (`verified`). |
+| `content/temes/` | One file per topic (`<id>.json`: `tema` + its own `recursos`), `index.json` (`ordre`, the fields' `note`), `recursos.json` (shared), `tema.schema.json` (for editors). `node scripts/nou-tema.mjs` starts one. |
+| `content/temes.json`, `content/resources.json` | **Built** from `content/temes/` by `node scripts/temes.mjs` (130 activities, each URL checked in the sibling's code, `verified`); never edited by hand. |
 | `content/skills.json`, `content/errors.json`, `content/recu.json` | 137 skills (ids never reused); 48 error codes; the curriculum map. |
 | `content/dialogs/` | `primer-dia.json` (chapter 0, 11 turns), `capitol.json` (chapters, 61), `manteniment.json` (after a topic, 14). |
 | `content/calendari.json` | School years (holidays do not count as days away). |
@@ -114,7 +112,7 @@ level tests `?prova=nivell`), `repas` (worksheets with error feedback), and, rea
   `54c13faa-ba2c-4f5b-8be5-f922a7f21963`; texts «Guia: textos per revisar abans de la beta», slug
   `be8d50e0-3a32-4002-98f0-7ffd550c0da0`, and «Guia: textos nous abans de la beta», slug
   `072e0ce9-79b0-4a8d-b81a-34222c20afc3`; the link's texts «Guia: textos de l'enllaç del professor», slug
-  `1b217cc7-c113-421e-8a66-8d63a4e94725` (open: apply on «Revisa artifact»; all three db `canvis/<id>` {original, nou, t}). Older ones (versions 65–81, with the
+  `1b217cc7-c113-421e-8a66-8d63a4e94725` (all approved as they are; all three db `canvis/<id>` {original, nou, t}). Older ones (versions 65–81, with the
   id → place map of a text review): `docs/arxiu/HANDOUT-estat-v143.md`.
 - **Planning:** «TOP-Mates · Things to do», https://claude.ai/artifact/D3E5PMcj582f4DA6ohEMj9, slug
   `617d35a7-c953-45fa-9736-3f9b8aff9964`, db `tasques` {columna: ara|despres|idea|fet, ordre, titol, detall, qui,

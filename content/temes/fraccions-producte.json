@@ -1,0 +1,102 @@
+{
+  "$schema": "./tema.schema.json",
+  "tema": {
+    "id": "fraccions-producte",
+    "titol": "Multiplicar i dividir fraccions",
+    "exemple": "2/3 · 5/7",
+    "paraules": {
+      "tema": "productes i divisions de fraccions",
+      "elTema": "els productes i les divisions de fraccions",
+      "aElTema": "als productes i les divisions de fraccions",
+      "deTema": "de productes i divisions de fraccions",
+      "unesQuantes": "uns quants productes i divisions de fraccions",
+      "unesComPrimerDia": "unes operacions com les del primer dia",
+      "alguna": "alguna operació amb fraccions",
+      "provaTotes": "Les 3 operacions bé",
+      "provaIntro": "Et proposo uns quants productes i divisions de fraccions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+      "prioritatPregunta": "Aquests dies, què vols treballar més?",
+      "prioritatTema": "Multiplicar i dividir fraccions",
+      "prioritatAltre": "Una altra cosa"
+    },
+    "cursos": [
+      "3eso",
+      "4eso"
+    ],
+    "nivells": [
+      {
+        "n": 0,
+        "skills": [
+          "fra.concepte",
+          "fra.equivalents"
+        ]
+      },
+      {
+        "n": 1,
+        "nom": "productes i divisions de fraccions",
+        "skills": [
+          "fra.mult-div"
+        ],
+        "practica": "op.fraccions.producte",
+        "resolucio": "op.resolucio.fraccions4",
+        "repas": "op.fraccions.producte.repas"
+      }
+    ],
+    "prova": "op.fraccions.producte.prova",
+    "provaEscala": {
+      "passos": [
+        1
+      ],
+      "perPas": 3
+    },
+    "repeteixDarrer": true,
+    "prerequisits": {}
+  },
+  "recursos": [
+    {
+      "id": "op.fraccions.producte.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?tipus=producte&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.mult-div"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: productes i divisions de fraccions · 3 operacions · uns 4 minuts",
+      "verified": "as op.fraccions.producte with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.fraccions.producte.prova",
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?prova=nivell&tipus=producte&totaloperations=4&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.mult-div"
+      ],
+      "role": "measure",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/fraccions/prova-nivell.js: ?prova=nivell&tipus=producte, the level test of «Multiplicar i dividir fraccions»: one level, 3 operations (products and divisions), stops at the first not well done. Each question returns `nivell` 1. temes.json provaEscala { passos: [1], perPas: 3 }."
+    },
+    {
+      "id": "op.resolucio.fraccions4",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=fraccions&nivell=4",
+      "skills": [
+        "fra.mult-div"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/resolucio/activitats.js: fraccions, nivells 1–4 (1 same denominator, 2 a multiple, 3 different denominators, 4 product and division); nivell=4. Opened with guia=<token>: one example, no «Ara fes-ho tu» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`)."
+    }
+  ]
+}
