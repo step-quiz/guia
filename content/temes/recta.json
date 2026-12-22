@@ -1,0 +1,387 @@
+{
+  "$schema": "./tema.schema.json",
+  "tema": {
+    "id": "recta",
+    "titol": "La recta",
+    "exemple": "y = 2x − 3",
+    "paraules": {
+      "tema": "la recta",
+      "elTema": "la recta",
+      "aElTema": "a la recta",
+      "deTema": "de la recta",
+      "unesQuantes": "uns quants exercicis de rectes",
+      "unesComPrimerDia": "uns exercicis com els del primer dia",
+      "alguna": "algun exercici",
+      "provaTotes": "Els 8 exercicis bé",
+      "provaIntro": "Et proposo uns quants exercicis de rectes. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+      "prioritatPregunta": "Aquests dies, què vols treballar més?",
+      "prioritatTema": "La recta",
+      "prioritatAltre": "Una altra cosa"
+    },
+    "cursos": [
+      "3eso",
+      "4eso"
+    ],
+    "nivells": [
+      {
+        "n": 0,
+        "skills": [
+          "fun.pla-cartesia",
+          "alg.valor",
+          "ent.mult-div"
+        ]
+      },
+      {
+        "n": 1,
+        "nom": "exercicis on cal llegir l'equació d'una recta dibuixada",
+        "skills": [
+          "fun.llegir-recta"
+        ],
+        "practica": "op.recta.llegir",
+        "resolucio": "op.resolucio.recta3",
+        "repas": "op.recta.llegir.repas",
+        "opcions": {
+          "repas": "repas.q.recta.1",
+          "escalfa": "repas.q.recta.1.escalfa"
+        }
+      },
+      {
+        "n": 2,
+        "nom": "exercicis on cal dibuixar una recta a partir de l'equació",
+        "skills": [
+          "fun.afi"
+        ],
+        "practica": "op.recta.dibuixar",
+        "resolucio": "op.resolucio.recta4",
+        "prerequisit": "op.enters.n3",
+        "repas": "op.recta.dibuixar.repas"
+      },
+      {
+        "n": 3,
+        "nom": "exercicis on cal trobar la recta que passa per dos punts",
+        "skills": [
+          "fun.equacio-recta"
+        ],
+        "practica": "op.recta.dos-punts",
+        "resolucio": "op.resolucio.recta1",
+        "prerequisit": "op.enters.n3",
+        "repas": "op.recta.dos-punts.repas",
+        "opcions": {
+          "repas": "repas.q.recta.3",
+          "escalfa": "repas.q.recta.3.escalfa"
+        }
+      },
+      {
+        "n": 4,
+        "nom": "exercicis de rectes on el pendent és una fracció",
+        "skills": [
+          "fun.equacio-recta-fraccio"
+        ],
+        "practica": "op.recta.dos-punts-fraccio",
+        "resolucio": "op.resolucio.recta2",
+        "prerequisit": "op.fraccions.producte"
+      }
+    ],
+    "consolida": {
+      "recurs": "repas.full10.recta",
+      "desDe": 3,
+      "minuts": 30
+    },
+    "prova": "op.recta.prova",
+    "provaEscala": {
+      "passos": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "perPas": 2
+    },
+    "repeteixDarrer": true,
+    "prerequisits": {
+      "op.enters.n3": "les operacions amb nombres negatius",
+      "op.fraccions.producte": "com es multipliquen i es divideixen fraccions"
+    }
+  },
+  "recursos": [
+    {
+      "id": "op.recta.llegir",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=llegir&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.llegir-recta"
+      ],
+      "role": "practice",
+      "minutes": 6,
+      "returns": true,
+      "pausa": 4,
+      "label": "Llegir una recta · 5 rectes · uns 6 minuts",
+      "verified": "js/recta/recta.js, js/recta/math-engine.js: tipus=llegir, the graph → n, then m. With guia= the slopes stop at denominator 2 (levels 1 and 2 of the page), 2 steps a question."
+    },
+    {
+      "id": "op.recta.llegir.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=llegir&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.llegir-recta"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: llegir una recta · 3 rectes · uns 4 minuts",
+      "verified": "The set of op.recta.llegir, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.recta3",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=recta&nivell=3",
+      "skills": [
+        "fun.llegir-recta"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/recta/resolucio.js level 3: reading a line; with guia=, slopes of denominator 1 or 2, as the set (`maryamSempre`, js/resolucio/activitats.js). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.recta.dibuixar",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=dibuixar&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.afi"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Dibuixar una recta · 5 rectes · uns 8 minuts",
+      "verified": "js/recta/recta.js, js/recta/math-engine.js: tipus=dibuixar, y = mx + n → two points of the table, then placed on the grid. With guia= the slopes stop at denominator 2."
+    },
+    {
+      "id": "op.recta.dibuixar.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=dibuixar&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.afi"
+      ],
+      "role": "practice",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: dibuixar una recta · 3 rectes · uns 5 minuts",
+      "verified": "The set of op.recta.dibuixar, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.recta4",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=recta&nivell=4",
+      "skills": [
+        "fun.afi"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/recta/resolucio.js level 4: drawing y = mx + n; with guia=, slopes of denominator 1 or 2, as the set (`maryamSempre`). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.recta.dos-punts",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=dos-punts&nivell=1&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.equacio-recta"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "La recta per dos punts · 5 rectes · uns 8 minuts",
+      "verified": "js/recta/recta.js, js/recta/math-engine.js: tipus=dos-punts&nivell=1, two points → m (whole), then n = y_A − m·x_A."
+    },
+    {
+      "id": "op.recta.dos-punts.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=dos-punts&nivell=1&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.equacio-recta"
+      ],
+      "role": "practice",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: la recta per dos punts · 3 rectes · uns 5 minuts",
+      "verified": "The set of op.recta.dos-punts, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.recta1",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=recta&nivell=1",
+      "skills": [
+        "fun.equacio-recta"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/recta/resolucio.js level 1: through two points, whole slope. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.recta.dos-punts-fraccio",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=dos-punts&nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.equacio-recta-fraccio"
+      ],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "label": "La recta per dos punts, amb fraccions · 5 rectes · uns 10 minuts",
+      "verified": "js/recta/recta.js, js/recta/math-engine.js: tipus=dos-punts&nivell=2; with guia= the slope is never whole (denominator 2)."
+    },
+    {
+      "id": "op.resolucio.recta2",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=recta&nivell=2",
+      "skills": [
+        "fun.equacio-recta-fraccio"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/recta/resolucio.js level 2: through two points, slope never whole. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.recta.prova",
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?prova=nivell&escala=1,2,3,4&per=2&totaloperations=9&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.llegir-recta",
+        "fun.afi",
+        "fun.equacio-recta",
+        "fun.equacio-recta-fraccio"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/passos/prova-passos.js ambProva over js/prova-nivell.js: escala = Maryam's steps (1 read, 2 draw, 3 two points with a whole slope, 4 with a fraction), 2 questions each and the spare; stops at the second not well done; each question carries its step."
+    },
+    {
+      "id": "repas.q.recta.1",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=10&ids=207a,207c,207d,297a&n=3",
+      "skills": [
+        "fun.llegir-recta"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: la recta · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 10: 207a, c, d read m and n in y = mx + n; 297a says them in words («talla l'eix d'ordenades a −4 i puja 3»)."
+    },
+    {
+      "id": "repas.q.recta.1.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=10&ids=207a,207c,207d,297a&n=2",
+      "skills": [
+        "fun.llegir-recta"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: la recta · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 10: 207a, c, d read m and n in y = mx + n; 297a says them in words («talla l'eix d'ordenades a −4 i puja 3»).",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.recta.3",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=10&ids=209a,209b,209d,296a,296b&n=3",
+      "skills": [
+        "fun.equacio-recta"
+      ],
+      "role": "measure",
+      "minutes": 3,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: la recta per dos punts · 3 preguntes d'opcions · uns 3 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 10: the line through two points, whole slope."
+    },
+    {
+      "id": "repas.q.recta.3.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=10&ids=209a,209b,209d,296a,296b&n=2",
+      "skills": [
+        "fun.equacio-recta"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: la recta per dos punts · 2 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 10: the line through two points, whole slope.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.full10.recta",
+      "minim": 3,
+      "app": "repas",
+      "act": "full10.funcions_lineals",
+      "url": "https://repas.step-quiz.net/full.html?full=10&bloc=funcions_lineals&ids=207a,207c,336a,336b,297a,209a,209b,209d,296a,296b",
+      "skills": [
+        "fun.llegir-recta",
+        "fun.equacio-recta"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "label": "Full de repàs: la recta · uns 12 minuts",
+      "verified": "Full 10, `ids=` across its blocks (repas js/guia.js): 207, 336, 297a (m and n), 209 and 296 (two points, whole slope). The review worksheet of the season from step 3."
+    }
+  ]
+}

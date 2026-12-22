@@ -40,6 +40,8 @@ export const ENTRADES = [
   "js/potencies/math-engine.js",
   "js/potencies/reptes-nous.js",
   "js/triangle-rectangle/problemes.js",
+  "js/recta/math-engine.js",
+  "js/equacions-segon-grau/math-engine.js",
 ];
 
 /** Every module the entries need: themselves and, transitively, what they import (static imports only). */

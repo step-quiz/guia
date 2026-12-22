@@ -42,7 +42,7 @@ level has a verified activity). Student texts reviewed by David, sentence by sen
 
 - **guia** `content/temes.json` entry `sistemes`: levels 1 substitution (`op.sistemes.substitucio`, «Mira com es
   resol» `op.resolucio.sistemes1`, prerequisite `op.equacions.n3`), 2 reduction multiplying (`op.sistemes.reduccio`,
-  `op.resolucio.sistemes3`, prerequisite `op.enters`), 3 problems (`repas.full5.problemes`, `pregunta`); `consolida`
+  `op.resolucio.sistemes3`, prerequisite `op.enters.n3`: a product and a sum; version 150, David's D2 in `TOPIC-ENTERS.md`; before, the mixed `op.enters`), 3 problems (`repas.full5.problemes`, `pregunta`); `consolida`
   `repas.full5.sistemes` from level 2 in sessions of 30 minutes; `prova` `op.sistemes.prova`. Resources in
   `content/resources.json` (each with `verified`).
 - **Sets of 3 systems, about 10 minutes** (not 5 as the handoff suggested): a set of 5 (about 15 minutes) would never

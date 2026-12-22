@@ -7,6 +7,33 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 150 (2026-12-22) — three topics: Nombres enters, La recta, Equacions de 2n grau; the exact detour of integers
+
+David's answers in two reviews: «Maryam · Temes nous» (slug `1acedf92-e816-4110-be57-d00a3a128d03`: P1, P2, T2, T3, T5
+«Sí, fes-ho») and the sentence review «Maryam · Textos dels temes nous» (slug `5c33c0e4-9c55-4992-a10a-b5896590592f`: 24
+of 90 sentences changed, all applied verbatim; D1–D7 all «Sí, fes-ho»). Needs `1-OPERACIONS-tres-temes-maryam-v150.zip`
+first. Records: `docs/temes/TOPIC-ENTERS.md`, `TOPIC-RECTA.md`, `TOPIC-EQUACIONS-2.md`.
+
+- **Data only:** three files in `content/temes/` (182 activities in all), 6 skills, 8 error codes; operacions' tags of
+  `enters`, `recta` and `equacions-segon-grau` mapped in `content/errors.json`. No engine line. «Equacions de 2n grau» is
+  offered from Equacions level 4, as Sistemes; the other two to everybody, at the end of the cloud (D7).
+- **D2, the exact detour, also in the topics there were:** Equacions 1 and Potències 2 → `op.enters.n2` (products and
+  divisions); Equacions 2 and 3 → `op.enters.n1` (sums and differences); Sistemes 2 → `op.enters.n3` (a product and a
+  sum); `errorsOpcions`: a wrong sign in a sum → `n1`, the rule of signs → `n2`. Same words for the student. No topic opens the
+  mixed `op.enters` any more; it stays in `content/temes/recursos.json` for the models and codes that name it.
+- **Skill graph:** `alg.eq2.incompletes` now needs `alg.eq2.sense-b` and keeps only ax² + bx = 0; reading m and n from the
+  graph moves from `fun.afi` to `fun.llegir-recta`.
+- **Analyser:** «Enllaç per a un alumne» showed the maths marks of a level's name (`\m3x = 12\m`); not any more
+  (`js/analisi/pagina.js`, `tests/navegador/eines.py`).
+- **Simulation:** statements of the three pages (`js/simulacio/enunciats.js`); the exact detours use the persona's own
+  curve of integers (`js/simulacio/aran.js`, `tools/aran/aran.mjs`); `vendor/operacions/` from the ZIP above (`ORIGEN.txt`
+  says `c6bbde0+temes`: that commit plus the ZIP, which had no commit yet).
+- **Fixtures rewritten on purpose** (`tests/fixtures/registre.json`). With the seven older topics alone, golden,
+  aran, informe, pantalles and dos are identical to version 149's. D2 alone: golden 151 of 6064 sessions (141 the same path;
+  in 10 the shorter detour leaves time for a second set), aran 17 walks of 252, informe 2 cases. With the three topics:
+  golden 8684 sessions (2620 new; 359 of the old ones change: D2, and the seeded walks that choose among more topics), aran 360
+  walks, informe 177 cases, enunciats 208 (51 new, no old one changed).
+
 ## Beta 1 (2026-12-22) — guia version 149, operacions `c6bbde0`, repas `eb4c77f`
 
 The goal of `PLAN.md` §7 (David, 2026-12-21) is met: every check green (the upload gate, `npm run a-ma`, and the

@@ -52,7 +52,7 @@
         ],
         "practica": "op.potencies.base-negativa",
         "resolucio": "op.resolucio.potencies4",
-        "prerequisit": "op.enters",
+        "prerequisit": "op.enters.n2",
         "repas": "op.potencies.base-negativa.repas"
       },
       {
@@ -104,7 +104,7 @@
     },
     "repeteixDarrer": true,
     "prerequisits": {
-      "op.enters": "les operacions amb nombres negatius",
+      "op.enters.n2": "les operacions amb nombres negatius",
       "op.fraccions.producte": "com es multipliquen i es divideixen fraccions"
     }
   },

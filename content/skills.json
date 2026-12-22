@@ -1697,7 +1697,6 @@
       "title": "La recta y = mx + n",
       "checks": [
         "Dibuixar la recta y = mx + n amb una taula de valors.",
-        "Llegir el pendent i l'ordenada a l'origen.",
         "Reconèixer rectes paral·leles pel pendent."
       ]
     },
@@ -1933,12 +1932,10 @@
         "4eso-aca-alg-equacio2"
       ],
       "prereq": [
-        "alg.eq1.dos-passos",
-        "arr.quadrada"
+        "alg.eq2.sense-b"
       ],
       "title": "Equacions de 2n grau incompletes",
       "checks": [
-        "Resoldre x² = k i (x − a)² = k.",
         "Resoldre un producte igual a zero: (2x − 1)(x + 3) = 0.",
         "Resoldre ax² + bx = 0 traient factor comú."
       ]
@@ -2484,6 +2481,113 @@
       "checks": [
         "Deixar com a arrel un costat que no surt exacte: √13.",
         "Simplificar l'arrel del resultat: √12 = 2√3."
+      ]
+    },
+    {
+      "id": "fun.llegir-recta",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-lineal"
+      ],
+      "prereq": [
+        "fun.pla-cartesia"
+      ],
+      "title": "Llegir l'equació d'una recta dibuixada",
+      "checks": [
+        "Llegir l'ordenada a l'origen d'una recta dibuixada.",
+        "Llegir el pendent d'una recta dibuixada, també si és una fracció."
+      ]
+    },
+    {
+      "id": "fun.equacio-recta-fraccio",
+      "domain": "algebra",
+      "curs": "3eso",
+      "sentit": "algebraic",
+      "recu": [
+        "3eso-alg-lineal"
+      ],
+      "prereq": [
+        "fun.equacio-recta",
+        "fra.mult-div"
+      ],
+      "title": "Trobar una recta amb un pendent que és una fracció",
+      "checks": [
+        "Trobar l'equació d'una recta que passa per dos punts quan el pendent és una fracció.",
+        "Calcular l'ordenada a l'origen amb un pendent que és una fracció."
+      ]
+    },
+    {
+      "id": "alg.eq2.sense-b",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-apl-alg-equacio2",
+        "4eso-aca-alg-equacio2"
+      ],
+      "prereq": [
+        "alg.eq1.dos-passos",
+        "arr.quadrada"
+      ],
+      "title": "Equacions de 2n grau sense terme en x",
+      "checks": [
+        "Resoldre ax² + c = 0 aïllant x² i escriure les dues solucions.",
+        "Reconèixer quan x² = k no té solució."
+      ]
+    },
+    {
+      "id": "alg.eq2.ordenar",
+      "domain": "algebra",
+      "curs": "4eso",
+      "sentit": "algebraic",
+      "recu": [
+        "4eso-apl-alg-equacio2",
+        "4eso-aca-alg-equacio2"
+      ],
+      "prereq": [
+        "alg.eq2.completes",
+        "alg.parentesis"
+      ],
+      "title": "Equacions de 2n grau que cal ordenar",
+      "checks": [
+        "Passar tots els termes d'una equació a l'esquerra i agrupar-los.",
+        "Treure un parèntesi abans d'ordenar l'equació: x(x + 3) = 10."
+      ]
+    },
+    {
+      "id": "ent.dos-productes",
+      "domain": "aritmetica",
+      "curs": "3eso",
+      "sentit": "numeric",
+      "recu": [
+        "3eso-num-enters"
+      ],
+      "prereq": [
+        "ent.prioritat"
+      ],
+      "title": "Operacions combinades amb dos productes",
+      "checks": [
+        "Sumar o restar dos productes o quocients d'enters: 3 · (−2) − 8 : (−4).",
+        "Respectar l'ordre de les operacions sense parèntesis que ho indiquin."
+      ]
+    },
+    {
+      "id": "ent.tres-termes",
+      "domain": "aritmetica",
+      "curs": "3eso",
+      "sentit": "numeric",
+      "recu": [
+        "3eso-num-enters"
+      ],
+      "prereq": [
+        "ent.dos-productes"
+      ],
+      "title": "Operacions combinades llargues",
+      "checks": [
+        "Calcular una expressió amb tres termes: −2 · 5 + 11 − 6 : (−3).",
+        "Portar el signe de cada terme fins al final."
       ]
     }
   ]

@@ -57,6 +57,10 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda x: e.append(f"enllaç: {x}"))
     pg.goto(B + "analitzador.html"); pg.wait_for_selector("#enc-tema option", state="attached")
     pg.click("#enllac summary")
+    noms = pg.evaluate("""() => [...document.getElementById("enc-tema").options].flatMap((o) => {
+      const s = document.getElementById("enc-tema"); s.value = o.value; s.dispatchEvent(new Event("change"));
+      return [...document.getElementById("enc-nivell").options].map((x) => x.textContent); })""")
+    ok("enllaç: els passos de cada tema, sense les marques de les fórmules", len(noms) > 40 and not any("\\" in n for n in noms), str([n for n in noms if "\\" in n][:2]))
     pg.select_option("#enc-tema", "percentatges"); pg.select_option("#enc-nivell", "3")
     pg.fill("#enc-missatge", "Avui, percentatges.")
     pg.click("#enc-copia"); pg.wait_for_timeout(300)

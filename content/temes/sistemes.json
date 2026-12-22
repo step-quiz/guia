@@ -58,7 +58,7 @@
         ],
         "practica": "op.sistemes.reduccio",
         "resolucio": "op.resolucio.sistemes3",
-        "prerequisit": "op.enters",
+        "prerequisit": "op.enters.n3",
         "repas": "op.sistemes.reduccio.repas",
         "opcions": {
           "repas": "repas.q.sistemes.2",
@@ -93,13 +93,15 @@
     "errorsOpcions": {
       "minim": 2,
       "prerequisits": {
-        "ENT_SIGNE_SUMA": "op.enters",
-        "ENT_REGLA_SIGNES": "op.enters"
+        "ENT_SIGNE_SUMA": "op.enters.n1",
+        "ENT_REGLA_SIGNES": "op.enters.n2"
       }
     },
     "prerequisits": {
       "op.equacions.n3": "les equacions amb parèntesis",
-      "op.enters": "les operacions amb nombres negatius",
+      "op.enters.n3": "les operacions amb nombres negatius",
+      "op.enters.n1": "les operacions amb nombres negatius",
+      "op.enters.n2": "les operacions amb nombres negatius",
       "op.llenguatge-algebraic": "com es passa una frase a l'àlgebra"
     }
   },

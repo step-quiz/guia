@@ -23,7 +23,7 @@ asked with the poll dialog).
 - Sets: `potencies.html?repte=N` (new in operacions), 5 questions, 2 attempts; reviews of 3 (`.repas`), every level but
   the last.
 - «Mira com es resol»: `resolucio.html?activitat=potencies&nivell=` 1 (product), 4, 6, 5, 7 for levels 1–5.
-- Prerequisites when a level stalls: level 2 `op.enters` («les operacions amb nombres negatius»), level 3
+- Prerequisites when a level stalls: level 2 `op.enters.n2` («les operacions amb nombres negatius»: products and divisions; version 150, David's D2 in `TOPIC-ENTERS.md`; before, the mixed `op.enters`), level 3
   `op.fraccions.producte` («com es multipliquen i es divideixen fraccions»).
 - Review worksheet (`consolida`): repas full 2 «Combina potències» from level 3, 30 minutes.
 - Courses: 3r and 4t ESO.

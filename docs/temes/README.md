@@ -70,3 +70,6 @@ keeps both.
 | Sumar i restar fraccions (`fraccions-suma`), Multiplicar i dividir fraccions (`fraccions-producte`) | [`TOPIC-FRACCIONS.md`](TOPIC-FRACCIONS.md) |
 | Potències (`potencies`) | [`TOPIC-POTENCIES.md`](TOPIC-POTENCIES.md) |
 | Teorema de Pitàgores (`pitagores`) | [`TOPIC-PITAGORES.md`](TOPIC-PITAGORES.md) |
+| Nombres enters (`enters`) | [`TOPIC-ENTERS.md`](TOPIC-ENTERS.md) |
+| La recta (`recta`) | [`TOPIC-RECTA.md`](TOPIC-RECTA.md) |
+| Equacions de 2n grau (`equacions-2`) | [`TOPIC-EQUACIONS-2.md`](TOPIC-EQUACIONS-2.md) |

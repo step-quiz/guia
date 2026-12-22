@@ -9,6 +9,8 @@
  *   4. a level's calc worksheet works on that level's skills (P1);
  *   5. in the engine, «el pas següent» is the level right after the set just done, also when that set has just mastered
  *      the level of the day, and «una altra tanda del teu pas» is that same level (S1).
+ *   7. no topic opens the mixed set of integers (`op.enters`): a stalled level goes to the exact kind (`op.enters.n1`…
+ *      `n5`; David's decision, docs/temes/TOPIC-ENTERS.md D2).
  * ÚS: node tests/coherencia.mjs (també des de tests/run-all.js)
  */
 import assert from "node:assert/strict";
@@ -69,6 +71,11 @@ check("3. el full de consolidació només repassa passos fins al seu desDe", () 
     for (const s of R.get(t.consolida.recurs).skills)
       assert.ok(de.has(s) && de.get(s) <= t.consolida.desDe, `${t.id}: ${t.consolida.recurs} repassa ${s} (pas ${de.get(s)}), però surt des del pas ${t.consolida.desDe}`);
   }
+});
+
+check("7. les operacions amb enters d'un prerequisit, del tipus exacte (D2)", () => {
+  for (const t of temes)
+    assert.ok(!JSON.stringify(t).includes('"op.enters"'), `${t.id}: «op.enters» és una barreja; tria op.enters.n1 … n5`);
 });
 
 check("4. la calculadora d'un pas és d'aquell pas", () => {
@@ -148,4 +155,4 @@ if (errors.length) {
   console.error(errors.map((e) => "  ✗ " + e).join("\n"));
   throw new Error(`coherència: ${errors.length} errors`);
 }
-console.log(`Coherència correcta: ${ok} comprovacions (graf i escala, pissarres, full de repàs, calculadora, pas següent, dia tranquil).`);
+console.log(`Coherència correcta: ${ok} comprovacions (graf i escala, pissarres, full de repàs, enters exactes, calculadora, pas següent, dia tranquil).`);

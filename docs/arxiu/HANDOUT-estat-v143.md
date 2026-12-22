@@ -207,3 +207,12 @@ Next step: decide 1–3 (analyser, `js/analisi/informe.js`), then rerun this tab
   version 68). Older artifacts: the former handout, `docs/arxiu/HANDOUT-v68.md`.
 - **Last closed (decisions):** «Mates-PRO · Revisió UX/UI (versió 81)», https://claude.ai/artifact/4wekZfGrQGxzkf9LkgSZPC,
   slug `1fecd830-cb20-487b-ae83-d7568e85317f` (ids B1–B4, T1, K1–K4, E1–E7, P1, M1): applied in version 82.
+
+## State lines moved here at version 150
+
+- **Version 147 (2026-12-22):** David's review «Guia: textos nous abans de la beta» applied (7 of 25 changed: I4's bad-day sentences, the strip's spoken name «Constància»); D3 designed with David (PLAN §7, built next).
+- **Version 83**: Maryam in chat bubbles and the acknowledgement after a return (CHANGELOG v83, David's review
+  «Bombolles i acusaments», slug `049984fd-dda2-4a32-a981-02014606b968`, closed).
+- **Version 82** (`VERSIO` in `js/versio.js`): David's review UX/UI of version 81 applied (CHANGELOG v82; ARCHITECTURE
+  §12 «The layout», «The student's world»). Version 72: `simulador.html`, the five Aran live for the teacher.
+  Version 69 (a topic is only data, three new topics, the course not asked) needed operacions' ZIP of the same day.

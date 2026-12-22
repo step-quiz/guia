@@ -17,6 +17,8 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
+**2026-12-22, v150: three topics** (features lane; reviews «Maryam · Temes nous» and «Maryam · Textos dels temes nous»): Nombres enters, La recta, Equacions de 2n grau, with `1-OPERACIONS-tres-temes-maryam-v150.zip`. Next: David's answers to the new group of that second review (the Δ board's sentences; the words of La recta; the sentence that joins its two ways of saying the slope, D4, not in the code yet; D8, the teacher's link of a topic that asks for another; D9, «ordenada a l'origen» and «sense el terme en x» everywhere). Then, his «Més endavant»: Expressions algebraiques, Identitats notables, Inequacions, Radicals, Proporcionalitat (waits for N1). Not wanted: Probabilitat.
+
 **2026-12-22: «Beta 1»** (version 149 + ZIP 15: the operacions copies; CHANGELOG «Beta 1»). From here, §7's rule: in the beta lane only fixes, each with its test. Open for David: the pilot (`docs/FASE2-GENER.md`), new topics (`node scripts/nou-tema.mjs`), after the pilot P2, I3, I2.
 
 **2026-12-22, v149: ZIP 14 done** (the nightly's red: the end screen at 1280×600 with a wider font). Next: «Beta 1» (§7 step 7) after one green nightly run.

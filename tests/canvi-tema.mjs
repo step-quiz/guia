@@ -85,16 +85,19 @@ check("els dos temes a 3r i a 4t; un tema d'un altre curs no s'ofereix, i l'úni
   assert.deepEqual(opcions(finsAlTema(undefined, cx("2027-02-15", nomes4)), D, nomes4), ["Equacions", "Percentatges"]);
 });
 
-check("els temes de content/temes.json, en el seu ordre; Sistemes només quan s'arriba al nivell 4 d'Equacions", () => {
+check("els temes de content/temes.json, en el seu ordre; Sistemes i 2n grau només quan s'arriba al nivell 4 d'Equacions", () => {
   const c = cx("2027-02-15", temes);
   const m = finsAlTema(undefined, c);
-  assert.deepEqual(opcions(m, D, temes), ["Equacions", "Percentatges", "Sumar i restar fraccions", "Multiplicar i dividir fraccions", "Potències", "Teorema de Pitàgores"]);
+  assert.deepEqual(opcions(m, D, temes), ["Equacions", "Percentatges", "Sumar i restar fraccions", "Multiplicar i dividir fraccions", "Potències", "Teorema de Pitàgores", "Nombres enters", "La recta"]);
+  assert.deepEqual([temes.get("equacions-2").requereix.tema, temes.get("equacions-2").requereix.nivell], ["equacions", 4]);
   assert.deepEqual([sis.requereix.tema, sis.requereix.nivell], ["equacions", 4]);
   // an Equacions season whose level test placed the student at 4: Sistemes is open (offered after «Canviar de tema»)
   let e4 = temporada("equacions", 4, 1);
   assert.equal(T.nivellAssolit(e4, eq), 4);
   assert.ok(C.temaOfert(e4, "sistemes", temes));
+  assert.ok(C.temaOfert(e4, "equacions-2", temes));
   assert.ok(!C.temaOfert(temporada("equacions", 3, 1), "sistemes", temes), "al nivell 3, encara no");
+  assert.ok(!C.temaOfert(temporada("equacions", 3, 1), "equacions-2", temes), "al nivell 3, encara no");
   // reached by sets: levels 1–4 mastered from a start at 2
   e4 = temporada("equacions", 2, 3);
   for (const l of eq.nivells.filter((x) => x.n >= 1 && x.n <= 4))

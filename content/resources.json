@@ -72,22 +72,6 @@
       "verified": "js/equacions/prova-nivell.js: ?prova=nivell, the level test of chapter 0: 5 levels (ax = b; ax + b = c; x on both sides; parentheses; one denominator), PER_NIVELL = 3 equations per level, 15 in all (page version 62 of guia, David 2026-12-14, audit «Maryam i els cinc Aran» E2; js/config.js allows totaloperations up to 15 only with ?prova=nivell), stops at the first equation not well done, a level passes with all its equations well done; maxintents=2: two attempts per equation (David). Each question returns its `nivell`. The final screen shows no mark."
     },
     {
-      "id": "op.expressions.distributiva",
-      "minim": 3,
-      "app": "operacions",
-      "url": "https://step-quiz.net/expressions-algebraiques.html?tipus=distributiva&nivell=2&totaloperations=5&totalsessions=1&maxintents=2",
-      "act": "expressions-algebraiques",
-      "skills": [
-        "alg.parentesis"
-      ],
-      "role": "practice",
-      "minutes": 8,
-      "returns": true,
-      "pausa": 3,
-      "verified": "js/expressions-algebraiques: ?tipus=distributiva only parentheses; nivell=2 «Un menys o un monomi davant» (the resolution's level 4). Without ?tipus= the page mixes reducing, monomials, parentheses and binomials.",
-      "label": "Expressions algebraiques · 5 exercicis · uns 8 minuts"
-    },
-    {
       "id": "repas.full5.primer_grau",
       "app": "repas",
       "url": "https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau",
@@ -137,22 +121,6 @@
       "repas": true,
       "label": "Repàs: equacions d'un pas · 3 equacions · uns 4 minuts",
       "verified": "as op.equacions.un-pas with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
-    },
-    {
-      "id": "op.equacions.dos-passos",
-      "minim": 3,
-      "app": "operacions",
-      "url": "https://step-quiz.net/equacions.html?nivell=1&formes=dos-passos&totaloperations=5&maxintents=2&totalsessions=1",
-      "act": "equacions",
-      "skills": [
-        "alg.eq1.dos-passos"
-      ],
-      "role": "practice",
-      "minutes": 8,
-      "returns": true,
-      "pausa": 4,
-      "label": "Equacions de dos passos · 5 equacions · uns 8 minuts",
-      "verified": "js/equacions/math-engine.js (2026-12-12): nivell=1 with formes=dos-passos (guia mode only) = ax + b = c and c = ax + b, one in four of one step (review)."
     },
     {
       "id": "op.equacions.dos-passos.repas",
@@ -1961,6 +1929,793 @@
       "verified": "Full 7 block triangles, «Triangles i teorema de Pitàgores» (data/full7-triangles.js): 27 items. The review worksheet of the «Teorema de Pitàgores» season from level 3. repas cannot limit the number of questions."
     },
     {
+      "id": "op.enters.n1.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=1&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.suma-resta"
+      ],
+      "role": "practice",
+      "minutes": 3,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: sumes i restes de nombres enters · 3 operacions · uns 3 minuts",
+      "verified": "The set of op.enters.n1, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.enters1",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=enters&nivell=1",
+      "skills": [
+        "ent.suma-resta"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/enters/resolucio.js level 1: a sum or a difference. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.enters.n2.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=2&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.mult-div"
+      ],
+      "role": "practice",
+      "minutes": 3,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: multiplicacions i divisions de nombres enters · 3 operacions · uns 3 minuts",
+      "verified": "The set of op.enters.n2, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.enters2",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=enters&nivell=2",
+      "skills": [
+        "ent.mult-div"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/enters/resolucio.js level 2: a product or a quotient. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.enters.n3.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=3&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.prioritat"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: un producte i una suma · 3 operacions · uns 4 minuts",
+      "verified": "The set of op.enters.n3, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.enters3",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=enters&nivell=3",
+      "skills": [
+        "ent.prioritat"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/enters/resolucio.js level 3: a product and a sum. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.enters.n4.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=4&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.dos-productes"
+      ],
+      "role": "practice",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 3,
+      "repas": true,
+      "label": "Repàs: dos productes · 3 operacions · uns 5 minuts",
+      "verified": "The set of op.enters.n4, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.enters4",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=enters&nivell=4",
+      "skills": [
+        "ent.dos-productes"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/enters/resolucio.js level 4: two products. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.enters.n5",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=5&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.tres-termes"
+      ],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 3,
+      "label": "Operacions combinades de tres termes · 5 operacions · uns 10 minuts",
+      "verified": "js/enters/enters.js: nivell=N (guia= only) = every expression of one kind, nivell=5: three terms. A hint at each mistake, the whole resolution when the attempts run out (js/enters/pistes.js). Two attempts at each operation (David, D1); well done = one mistake at most in the whole expression."
+    },
+    {
+      "id": "op.resolucio.enters5",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=enters&nivell=5",
+      "skills": [
+        "ent.tres-termes"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/enters/resolucio.js level 5: three terms. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.enters.prova",
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?prova=nivell&escala=1,2,3,4,5&per=2&totaloperations=11&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.suma-resta",
+        "ent.mult-div",
+        "ent.prioritat",
+        "ent.dos-productes",
+        "ent.tres-termes"
+      ],
+      "role": "measure",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/enters/enters.js over js/prova-nivell.js: escala = the page's levels = Maryam's steps, 2 operations each and the spare; stops at the second not well done; each question carries its step."
+    },
+    {
+      "id": "repas.q.enters.4",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=1&ids=1a,1b,1c&n=3",
+      "skills": [
+        "ent.dos-productes"
+      ],
+      "role": "measure",
+      "minutes": 3,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: nombres enters · 3 preguntes d'opcions · uns 3 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 1: two products added or subtracted, as the set (bigger numbers)."
+    },
+    {
+      "id": "repas.q.enters.4.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=1&ids=1a,1b,1c&n=2",
+      "skills": [
+        "ent.dos-productes"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: nombres enters · 2 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 1: two products added or subtracted, as the set (bigger numbers).",
+      "escalfa": true
+    },
+    {
+      "id": "repas.full1.enters",
+      "minim": 3,
+      "app": "repas",
+      "act": "full1.enters",
+      "url": "https://repas.step-quiz.net/full.html?full=1&bloc=enters&ids=341a,341b,4e,1a,1b,1c,4d",
+      "skills": [
+        "ent.mult-div",
+        "ent.prioritat",
+        "ent.dos-productes"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "label": "Full de repàs: nombres enters · uns 12 minuts",
+      "verified": "Full 1 block enters, `ids=` (repas js/guia.js): one product (341), a product and a sum (4e, find the mistake), two products (1a–c, 4d); without the brackets and powers of 1d–3d, that the season does not practise. The review worksheet from step 4."
+    },
+    {
+      "id": "op.recta.llegir",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=llegir&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.llegir-recta"
+      ],
+      "role": "practice",
+      "minutes": 6,
+      "returns": true,
+      "pausa": 4,
+      "label": "Llegir una recta · 5 rectes · uns 6 minuts",
+      "verified": "js/recta/recta.js, js/recta/math-engine.js: tipus=llegir, the graph → n, then m. With guia= the slopes stop at denominator 2 (levels 1 and 2 of the page), 2 steps a question."
+    },
+    {
+      "id": "op.recta.llegir.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=llegir&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.llegir-recta"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: llegir una recta · 3 rectes · uns 4 minuts",
+      "verified": "The set of op.recta.llegir, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.recta3",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=recta&nivell=3",
+      "skills": [
+        "fun.llegir-recta"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/recta/resolucio.js level 3: reading a line; with guia=, slopes of denominator 1 or 2, as the set (`maryamSempre`, js/resolucio/activitats.js). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.recta.dibuixar",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=dibuixar&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.afi"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Dibuixar una recta · 5 rectes · uns 8 minuts",
+      "verified": "js/recta/recta.js, js/recta/math-engine.js: tipus=dibuixar, y = mx + n → two points of the table, then placed on the grid. With guia= the slopes stop at denominator 2."
+    },
+    {
+      "id": "op.recta.dibuixar.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=dibuixar&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.afi"
+      ],
+      "role": "practice",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: dibuixar una recta · 3 rectes · uns 5 minuts",
+      "verified": "The set of op.recta.dibuixar, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.recta4",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=recta&nivell=4",
+      "skills": [
+        "fun.afi"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/recta/resolucio.js level 4: drawing y = mx + n; with guia=, slopes of denominator 1 or 2, as the set (`maryamSempre`). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.recta.dos-punts",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=dos-punts&nivell=1&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.equacio-recta"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "La recta per dos punts · 5 rectes · uns 8 minuts",
+      "verified": "js/recta/recta.js, js/recta/math-engine.js: tipus=dos-punts&nivell=1, two points → m (whole), then n = y_A − m·x_A."
+    },
+    {
+      "id": "op.recta.dos-punts.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=dos-punts&nivell=1&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.equacio-recta"
+      ],
+      "role": "practice",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: la recta per dos punts · 3 rectes · uns 5 minuts",
+      "verified": "The set of op.recta.dos-punts, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.recta1",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=recta&nivell=1",
+      "skills": [
+        "fun.equacio-recta"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/recta/resolucio.js level 1: through two points, whole slope. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.recta.dos-punts-fraccio",
+      "minim": 3,
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?tipus=dos-punts&nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.equacio-recta-fraccio"
+      ],
+      "role": "practice",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "label": "La recta per dos punts, amb fraccions · 5 rectes · uns 10 minuts",
+      "verified": "js/recta/recta.js, js/recta/math-engine.js: tipus=dos-punts&nivell=2; with guia= the slope is never whole (denominator 2)."
+    },
+    {
+      "id": "op.resolucio.recta2",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=recta&nivell=2",
+      "skills": [
+        "fun.equacio-recta-fraccio"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/recta/resolucio.js level 2: through two points, slope never whole. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.recta.prova",
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?prova=nivell&escala=1,2,3,4&per=2&totaloperations=9&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.llegir-recta",
+        "fun.afi",
+        "fun.equacio-recta",
+        "fun.equacio-recta-fraccio"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/passos/prova-passos.js ambProva over js/prova-nivell.js: escala = Maryam's steps (1 read, 2 draw, 3 two points with a whole slope, 4 with a fraction), 2 questions each and the spare; stops at the second not well done; each question carries its step."
+    },
+    {
+      "id": "repas.q.recta.1",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=10&ids=207a,207c,207d,297a&n=3",
+      "skills": [
+        "fun.llegir-recta"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: la recta · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 10: 207a, c, d read m and n in y = mx + n; 297a says them in words («talla l'eix d'ordenades a −4 i puja 3»)."
+    },
+    {
+      "id": "repas.q.recta.1.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=10&ids=207a,207c,207d,297a&n=2",
+      "skills": [
+        "fun.llegir-recta"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: la recta · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 10: 207a, c, d read m and n in y = mx + n; 297a says them in words («talla l'eix d'ordenades a −4 i puja 3»).",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.recta.3",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=10&ids=209a,209b,209d,296a,296b&n=3",
+      "skills": [
+        "fun.equacio-recta"
+      ],
+      "role": "measure",
+      "minutes": 3,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: la recta per dos punts · 3 preguntes d'opcions · uns 3 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 10: the line through two points, whole slope."
+    },
+    {
+      "id": "repas.q.recta.3.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=10&ids=209a,209b,209d,296a,296b&n=2",
+      "skills": [
+        "fun.equacio-recta"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: la recta per dos punts · 2 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 10: the line through two points, whole slope.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.full10.recta",
+      "minim": 3,
+      "app": "repas",
+      "act": "full10.funcions_lineals",
+      "url": "https://repas.step-quiz.net/full.html?full=10&bloc=funcions_lineals&ids=207a,207c,336a,336b,297a,209a,209b,209d,296a,296b",
+      "skills": [
+        "fun.llegir-recta",
+        "fun.equacio-recta"
+      ],
+      "role": "measure",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "label": "Full de repàs: la recta · uns 12 minuts",
+      "verified": "Full 10, `ids=` across its blocks (repas js/guia.js): 207, 336, 297a (m and n), 209 and 296 (two points, whole slope). The review worksheet of the season from step 3."
+    },
+    {
+      "id": "op.eq2.sense-b",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=sense-b&totaloperations=4&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.sense-b"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions de 2n grau sense el terme en x · 4 equacions · uns 8 minuts",
+      "verified": "js/equacions-segon-grau/equacions-segon-grau.js, math-engine.js: tipus=sense-b (guia= only): isolate x², how many solutions, both roots. With guia= never beyond the page's level 2, as its board."
+    },
+    {
+      "id": "op.eq2.sense-b.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=sense-b&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.sense-b"
+      ],
+      "role": "practice",
+      "minutes": 6,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions de 2n grau sense el terme en x · 3 equacions · uns 6 minuts",
+      "verified": "The set of op.eq2.sense-b, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.eq2.1",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions-segon-grau&nivell=1",
+      "skills": [
+        "alg.eq2.sense-b"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/equacions-segon-grau/resolucio.js level 1, without b; with guia=, an equation with two solutions, solved without the formula, which comes at step 3 (`maryamSempre`). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.eq2.sense-c",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=sense-c&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.incompletes"
+      ],
+      "role": "practice",
+      "minutes": 7,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions de 2n grau sense el terme independent · 5 equacions · uns 7 minuts",
+      "verified": "js/equacions-segon-grau/equacions-segon-grau.js, math-engine.js: tipus=sense-c (guia= only): x common factor, a product is zero. With guia= never beyond the page's level 2, as its board."
+    },
+    {
+      "id": "op.eq2.sense-c.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=sense-c&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.incompletes"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions de 2n grau sense el terme independent · 3 equacions · uns 4 minuts",
+      "verified": "The set of op.eq2.sense-c, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.eq2.2",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions-segon-grau&nivell=2",
+      "skills": [
+        "alg.eq2.incompletes"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/equacions-segon-grau/resolucio.js level 2, without c; with guia=, solved without the formula, which comes at step 3 (`maryamSempre`). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.eq2.completes",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=completes&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.completes"
+      ],
+      "role": "practice",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions de 2n grau completes · 3 equacions · uns 12 minuts",
+      "verified": "js/equacions-segon-grau/equacions-segon-grau.js, math-engine.js: tipus=completes: coefficients, discriminant, how many solutions, formula, solutions; two attempts a step (joc-passos.js, long questions). With guia= never beyond the page's level 2, as its board."
+    },
+    {
+      "id": "op.eq2.completes.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=completes&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.completes"
+      ],
+      "role": "practice",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions de 2n grau completes · 3 equacions · uns 12 minuts",
+      "verified": "The set of op.eq2.completes, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.eq2.3",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions-segon-grau&nivell=3",
+      "skills": [
+        "alg.eq2.completes"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/equacions-segon-grau/resolucio.js level 3; with guia=, an equation with two solutions, the discriminant on its own line first and then the formula, as the set asks (David, D3). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.eq2.ordenar",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=ordenar&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.ordenar"
+      ],
+      "role": "practice",
+      "minutes": 15,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions de 2n grau per ordenar · 3 equacions · uns 15 minuts",
+      "verified": "js/equacions-segon-grau/equacions-segon-grau.js, math-engine.js: tipus=ordenar: all to the left, then the formula; two attempts a step. With guia= never beyond the page's level 2, as its board."
+    },
+    {
+      "id": "op.resolucio.eq2.4",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions-segon-grau&nivell=4",
+      "skills": [
+        "alg.eq2.ordenar"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/equacions-segon-grau/resolucio.js level 4: expand, all to the left, the discriminant and the formula. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.eq2.prova",
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?prova=nivell&escala=1,2,3&per=2&totaloperations=7&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.sense-b",
+        "alg.eq2.incompletes",
+        "alg.eq2.completes"
+      ],
+      "role": "measure",
+      "minutes": 15,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/passos/prova-passos.js ambProva over js/prova-nivell.js: escala = Maryam's steps (1 without b, 2 without c, 3 complete), 2 equations each and the spare; stops at the second not well done; each question carries its step. Step 4 is not tested (six steps an equation)."
+    },
+    {
+      "id": "repas.q.eq2.2",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=82a,82b,82d,82f&n=3",
+      "skills": [
+        "alg.eq2.incompletes"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: equacions de 2n grau · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 5: ax² + bx = 0, as the set."
+    },
+    {
+      "id": "repas.q.eq2.2.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=82a,82b,82d,82f&n=2",
+      "skills": [
+        "alg.eq2.incompletes"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: equacions de 2n grau · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 5: ax² + bx = 0, as the set.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.eq2.3",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=351a,351b,80a,80c,80e&n=3",
+      "skills": [
+        "alg.eq2.completes"
+      ],
+      "role": "measure",
+      "minutes": 3,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: equacions de 2n grau · 3 preguntes d'opcions · uns 3 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 5: the discriminant (351) and complete equations with small numbers (80)."
+    },
+    {
+      "id": "repas.q.eq2.3.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=351a,351b,80a,80c,80e&n=2",
+      "skills": [
+        "alg.eq2.completes"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: equacions de 2n grau · 2 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 5: the discriminant (351) and complete equations with small numbers (80).",
+      "escalfa": true
+    },
+    {
+      "id": "repas.full5.eq2",
+      "minim": 3,
+      "app": "repas",
+      "act": "full5.formula_general",
+      "url": "https://repas.step-quiz.net/full.html?full=5&bloc=formula_general&ids=82a,82b,82f,351a,351b,80a,80c,80d",
+      "skills": [
+        "alg.eq2.incompletes",
+        "alg.eq2.completes"
+      ],
+      "role": "measure",
+      "minutes": 15,
+      "returns": true,
+      "pausa": 4,
+      "label": "Full de repàs: equacions de 2n grau · uns 15 minuts",
+      "verified": "Full 5, `ids=` across its blocks (repas js/guia.js): 82 (without c), 351 (discriminant), 80 (the formula). No item without b exists. The review worksheet of the season from step 3."
+    },
+    {
       "id": "op.llenguatge-algebraic",
       "minim": 3,
       "app": "operacions",
@@ -2118,6 +2873,102 @@
       "pausa": 3,
       "label": "Productes i divisions de fraccions · 5 operacions · uns 8 minuts",
       "verified": "js/fraccions/fraccions.js: ?tipus=suma&nivell=N skips the menu (1 same denominator, 2 one denominator a multiple of the other, 3 any, with the l.c.m.; without nivell, 3) and ?tipus=producte (products and divisions, mixed). Attempts: maxintents (2: «well done» at the 1st or 2nd attempt). Guia mode through game-core.js (js/guia.js)."
+    },
+    {
+      "id": "op.expressions.distributiva",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/expressions-algebraiques.html?tipus=distributiva&nivell=2&totaloperations=5&totalsessions=1&maxintents=2",
+      "act": "expressions-algebraiques",
+      "skills": [
+        "alg.parentesis"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "verified": "js/expressions-algebraiques: ?tipus=distributiva only parentheses; nivell=2 «Un menys o un monomi davant» (the resolution's level 4). Without ?tipus= the page mixes reducing, monomials, parentheses and binomials.",
+      "label": "Expressions algebraiques · 5 exercicis · uns 8 minuts"
+    },
+    {
+      "id": "op.equacions.dos-passos",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=1&formes=dos-passos&totaloperations=5&maxintents=2&totalsessions=1",
+      "act": "equacions",
+      "skills": [
+        "alg.eq1.dos-passos"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions de dos passos · 5 equacions · uns 8 minuts",
+      "verified": "js/equacions/math-engine.js (2026-12-12): nivell=1 with formes=dos-passos (guia mode only) = ax + b = c and c = ax + b, one in four of one step (review)."
+    },
+    {
+      "id": "op.enters.n1",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=1&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.suma-resta"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "label": "Sumes i restes de nombres enters · 5 operacions · uns 4 minuts",
+      "verified": "js/enters/enters.js: nivell=N (guia= only) = every expression of one kind, nivell=1: a sum or a difference. A hint at each mistake, the whole resolution when the attempts run out (js/enters/pistes.js)."
+    },
+    {
+      "id": "op.enters.n2",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.mult-div"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "label": "Multiplicacions i divisions de nombres enters · 5 operacions · uns 4 minuts",
+      "verified": "js/enters/enters.js: nivell=N (guia= only) = every expression of one kind, nivell=2: a product or a quotient. A hint at each mistake, the whole resolution when the attempts run out (js/enters/pistes.js)."
+    },
+    {
+      "id": "op.enters.n3",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=3&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.prioritat"
+      ],
+      "role": "practice",
+      "minutes": 6,
+      "returns": true,
+      "pausa": 3,
+      "label": "Un producte i una suma · 5 operacions · uns 6 minuts",
+      "verified": "js/enters/enters.js: nivell=N (guia= only) = every expression of one kind, nivell=3: a product and a sum. A hint at each mistake, the whole resolution when the attempts run out (js/enters/pistes.js). Two attempts at each operation (David, D1); well done = one mistake at most in the whole expression."
+    },
+    {
+      "id": "op.enters.n4",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=4&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.dos-productes"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Dos productes · 5 operacions · uns 8 minuts",
+      "verified": "js/enters/enters.js: nivell=N (guia= only) = every expression of one kind, nivell=4: two products. A hint at each mistake, the whole resolution when the attempts run out (js/enters/pistes.js). Two attempts at each operation (David, D1); well done = one mistake at most in the whole expression."
     }
   ]
 }

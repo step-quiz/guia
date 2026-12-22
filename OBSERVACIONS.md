@@ -18,7 +18,7 @@ Source: David's `observacions.txt` (5 changes; change 5 has 10 numbered screensh
 | S5 — the flash when an activity opens | **done in `operacions`** (2026-12-21; the 8 pages of the audit that live in `repas` are pending) | 131 (no guia change) |
 | S6, S7 | DONE 2026-12-21 (operacions `OPERACIONS-S6S7-passos.zip` + guia v132) | D3 = A (CSS brackets) |
 | S8 | done (2026-12-21) | 133 |
-| S9 | **done in `operacions`** (2026-12-21; board not yet tried by David) | 133 (no guia change) |
+| S9 | **done in `operacions`** (written 2026-12-21, but only its documents reached `main`; the code, redone on `c6bbde0`, goes in `1-OPERACIONS-tres-temes-maryam-v150.zip`, David's D6 of 2026-12-22; board not yet tried by David) | 133 (no guia change) |
 | S10 | done (2026-12-21): D6 = (a), one set at the top, minutes after the test; Aran table pending | 134 |
 | S11 | done (2026-12-21); browser check pending | 135 |
 

@@ -21,7 +21,7 @@
       "alumne": "sumar positius i negatius",
       "desc": "En sumar enters de signe diferent, posa el signe del que no té el valor absolut més gran, o suma els valors absoluts.",
       "missatge": "Amb signes diferents, es resten els valors absoluts i es posa el signe del que en té més.",
-      "repas": ["SIGNE_FINAL", "SIGNE_SUMA", "SUMA_EN_LLOC_RESTA"], "operacions": [], "cb": []
+      "repas": ["SIGNE_FINAL", "SIGNE_SUMA", "SUMA_EN_LLOC_RESTA"], "operacions": ["enters:SIGNE_SUMA", "enters:VALOR_SUMA", "recta:TAULA_SIGNE", "recta:N_SIGNE"], "cb": []
     },
     "ENT_RESTA_NEGATIU": {
       "nom": "Restar un negatiu",
@@ -42,7 +42,7 @@
       "alumne": "la regla dels signes",
       "desc": "Equivoca el signe d'un producte o d'un quocient d'enters.",
       "missatge": "Signes iguals donen positiu; signes diferents donen negatiu.",
-      "repas": ["SIGNE_PRODUCTE", "SIGNE_QUOCIENT"], "operacions": ["expressions-algebraiques:SIGNE_PRODUCTE"], "cb": []
+      "repas": ["SIGNE_PRODUCTE", "SIGNE_QUOCIENT"], "operacions": ["expressions-algebraiques:SIGNE_PRODUCTE", "enters:REGLA_SIGNES"], "cb": []
     },
     "ENT_COMPTA_NEGATIUS": {
       "nom": "Signe d'un producte llarg",
@@ -63,7 +63,7 @@
       "alumne": "l'ordre de les operacions",
       "desc": "Opera d'esquerra a dreta sense respectar la prioritat de productes, quocients i potències.",
       "missatge": "Primer els parèntesis i les potències; després, productes i divisions; al final, sumes i restes.",
-      "repas": ["JERARQUIA", "ORDRE_MULTIPLICACIO_DIVISIO"], "operacions": [], "cb": ["OPERACIO"]
+      "repas": ["JERARQUIA", "ORDRE_MULTIPLICACIO_DIVISIO"], "operacions": ["enters:PRIORITAT"], "cb": ["OPERACIO"]
     },
     "ENT_DISTRIB_INCOMPLETA": {
       "nom": "Distributiva incompleta",
@@ -84,7 +84,7 @@
       "alumne": "treure factor comú",
       "desc": "En treure factor comú, no deixa dins del parèntesi el que queda de cada terme.",
       "missatge": "Treure factor comú és dividir cada terme pel factor: el que queda va dins del parèntesi.",
-      "repas": ["FACTOR_COMU_MAL_DIVIDIT", "FACTOR_COMU_SIGNE"], "operacions": [], "cb": []
+      "repas": ["FACTOR_COMU_MAL_DIVIDIT", "FACTOR_COMU_SIGNE"], "operacions": ["equacions-segon-grau:FACTOR_SIGNE", "equacions-segon-grau:FACTOR_INTERCANVI"], "cb": []
     },
     "ALG_TRADUCCIO_ORDRE": {
       "nom": "Ordre en la traducció",
@@ -133,7 +133,7 @@
       "alumne": "treure parèntesis amb lletres",
       "desc": "En treure un parèntesi amb lletres, només multiplica el primer terme.",
       "missatge": "El nombre de fora multiplica tots els termes de dins: 3(x − 2) = 3x − 6.",
-      "repas": ["PARENTESI_NO_DISTRIBUIT", "DISTRIBUCIO_INCOMPLETA"], "operacions": ["expressions-algebraiques:DIST_NOMES_PRIMER"], "cb": []
+      "repas": ["PARENTESI_NO_DISTRIBUIT", "DISTRIBUCIO_INCOMPLETA"], "operacions": ["expressions-algebraiques:DIST_NOMES_PRIMER", "equacions-segon-grau:ORDENA_DISTRIBUTIVA", "equacions-segon-grau:ORDENA_QUADRAT"], "cb": []
     },
     "EQ_SOLUCIO_UN_MEMBRE": {
       "nom": "Comprovació a mitges",
@@ -147,21 +147,21 @@
       "alumne": "canviar el signe en passar un terme a l'altre costat",
       "desc": "Passa un terme a l'altre costat sense fer-li l'operació contrària.",
       "missatge": "Un terme que suma passa a l'altre costat restant, i el que resta passa sumant.",
-      "repas": ["SIGNE_TERME_INDEPENDENT"], "operacions": ["equacions:AILLAR_SIGNE"], "cb": []
+      "repas": ["SIGNE_TERME_INDEPENDENT"], "operacions": ["equacions:AILLAR_SIGNE", "equacions-segon-grau:ORDENA_SIGNE", "equacions-segon-grau:AILLAR_SIGNE", "equacions-segon-grau:LINEAL_SIGNE"], "cb": []
     },
     "EQ_OPERACIO_INVERSA": {
       "nom": "Operació inversa equivocada",
       "alumne": "aïllar la x en una equació fent l'operació inversa",
       "desc": "Per aïllar la x en ax = b, resta a en lloc de dividir-hi, o divideix al revés (a/b).",
       "missatge": "Si la x està multiplicada, passa a l'altre costat dividint: 3x = 12 → x = 12 : 3.",
-      "repas": [], "operacions": [], "cb": ["OPERACIO"]
+      "repas": [], "operacions": ["equacions-segon-grau:DIVIDIR_RESTA", "equacions-segon-grau:DIVIDIR_INVERS", "equacions-segon-grau:LINEAL_INVERSA"], "cb": ["OPERACIO"]
     },
     "EQ_SIGNE_COEFICIENT": {
       "nom": "Coeficient negatiu",
       "alumne": "el signe en dividir per un nombre negatiu",
       "desc": "En dividir per un coeficient negatiu (−x = −3, −2x = 6), perd el signe del resultat.",
       "missatge": "−x vol dir −1 · x. Divideix els dos costats per −1 (o pel coeficient) amb la regla dels signes.",
-      "repas": ["SIGNE_QUOCIENT"], "operacions": ["equacions:DIVIDIR_SIGNE"], "cb": []
+      "repas": ["SIGNE_QUOCIENT"], "operacions": ["equacions:DIVIDIR_SIGNE", "equacions-segon-grau:DIVIDIR_SIGNE"], "cb": []
     },
     "EQ_FRACCIO_COEF": {
       "nom": "Coeficient fraccionari",
@@ -182,7 +182,7 @@
       "alumne": "acabar d'aïllar la x del tot",
       "desc": "S'atura abans d'acabar: dona com a solució el valor de 2x en lloc del de x.",
       "missatge": "Encara no has acabat: la x ha de quedar sola. Comprova la solució substituint-la.",
-      "repas": ["AILLAMENT_INCOMPLET"], "operacions": [], "cb": ["PASSOS"]
+      "repas": ["AILLAMENT_INCOMPLET"], "operacions": ["equacions-segon-grau:LINEAL_SENSE_DIVIDIR"], "cb": ["PASSOS"]
     },
     "EQ_TIPUS_SOLUCIONS": {
       "nom": "Equació sense solució o amb infinites",
@@ -259,7 +259,7 @@
       "alumne": "fer els càlculs",
       "desc": "El procediment és bo, però falla una operació concreta.",
       "missatge": "El camí és bo: repassa les operacions una a una.",
-      "repas": ["ARITMETICA_PAS_INTERMEDI"], "operacions": [], "cb": ["CALCUL"]
+      "repas": ["ARITMETICA_PAS_INTERMEDI"], "operacions": ["enters:CALCUL", "enters:PRODUCTE_ZERO", "enters:VALOR_SIGNE", "recta:TAULA_SENSE_N"], "cb": ["CALCUL"]
     },
     "PCT_CENTESIMES": {
       "nom": "Les centèsimes (÷100)",
@@ -330,6 +330,62 @@
       "desc": "Talla o escriu malament el període d'un decimal periòdic.",
       "missatge": "Un decimal periòdic repeteix els decimals sense acabar mai. Per exemple, 1/3 = 0,333…",
       "repas": [], "operacions": [], "cb": []
+    },
+    "FUN_PENDENT": {
+      "nom": "El pendent girat",
+      "alumne": "calcular el pendent d'una recta",
+      "desc": "Divideix l'increment de x entre el de y, o llegeix el pendent al revés.",
+      "missatge": "El pendent és un nombre que indica la variació de les \"y\" per a cada unitat que avança la \"x\".",
+      "repas": ["PENDENT_INVERTIT"], "operacions": ["recta:PENDENT_INVERS"], "cb": []
+    },
+    "FUN_SIGNE_PENDENT": {
+      "nom": "El signe del pendent",
+      "alumne": "el signe del pendent d'una recta",
+      "desc": "Dona positiu el pendent d'una recta que baixa (o al revés), o resta les coordenades en un ordre diferent a dalt i a baix.",
+      "missatge": "Si la gràfica puja (llegida d'esquerra a dreta), llavors el pendent és positiu; en canvi, si la gràfica baixa, llavors el pendent és negatiu.",
+      "repas": ["SIGNE_PENDENT_INVERTIT"], "operacions": ["recta:SIGNE_PENDENT", "recta:RESTA_SIGNE", "recta:PUNTS_ALTRA"], "cb": []
+    },
+    "FUN_M_N": {
+      "nom": "El pendent i l'ordenada, intercanviats",
+      "alumne": "distingir el pendent i l'ordenada a l'origen",
+      "desc": "Confon la m i la n de y = mx + n, o llegeix la n a l'eix d'abscisses.",
+      "missatge": "\"y = mx + n\". El pendent és el nombre 'm' que multiplica la x. L'ordenada en l'origen és 'n'.",
+      "repas": ["PENDENT_ORDENADA_INTERCANVIATS"], "operacions": ["recta:M_N", "recta:N_TALL_X"], "cb": []
+    },
+    "FUN_COORDENADES": {
+      "nom": "Coordenades girades",
+      "alumne": "situar punts a la quadrícula",
+      "desc": "Situa o llegeix un punt amb la x i la y intercanviades.",
+      "missatge": "Un punt (x, y) té dues coordenades. La 'x' ens situa seguint l'eix horitzontal. La 'y' ens situa seguint l'eix vertical.",
+      "repas": ["COORDENADES_INTERCANVIADES"], "operacions": ["recta:PUNT_GIRAT"], "cb": []
+    },
+    "EQ2_DISCRIMINANT": {
+      "nom": "El discriminant",
+      "alumne": "calcular el discriminant",
+      "desc": "S'equivoca en calcular b² − 4ac (el quadrat d'un negatiu, el signe de −4ac, el 4), o no sap quantes solucions hi ha segons el resultat.",
+      "missatge": "Quan calculis 'b² − 4ac', recorda que b² mai et pot donar negatiu.",
+      "repas": [], "operacions": ["equacions-segon-grau:DISC_B2_NEGATIU", "equacions-segon-grau:DISC_SIGNE_4AC", "equacions-segon-grau:DISC_SENSE_4", "equacions-segon-grau:DISC_DOBLE_B", "equacions-segon-grau:DISC_ARREL", "equacions-segon-grau:NOMBRE_DELTA"], "cb": []
+    },
+    "EQ2_FORMULA": {
+      "nom": "La fórmula de 2n grau",
+      "alumne": "aplicar la fórmula de les equacions de 2n grau",
+      "desc": "Tria malament els coeficients, o substitueix o calcula malament la fórmula (−b, el denominador 2a, dividir només una part).",
+      "missatge": "Substitueix els paràmetres \"a, b i c\", cadascun amb el seu signe. Recorda que abans d'acabar cal dividir el numerador per \"2a\".",
+      "repas": [], "operacions": ["equacions-segon-grau:COEF_SIGNE", "equacions-segon-grau:COEF_ORDRE", "equacions-segon-grau:COEF_U", "equacions-segon-grau:FORM_SIGNE_B", "equacions-segon-grau:FORM_DEN", "equacions-segon-grau:SOL_SIGNE", "equacions-segon-grau:SOL_SENSE_DIVIDIR", "equacions-segon-grau:SOL_DIVISOR", "equacions-segon-grau:SOL_NOMES_ARREL"], "cb": []
+    },
+    "EQ2_SOLUCIONS": {
+      "nom": "Solucions que falten",
+      "alumne": "trobar totes les solucions d'una equació de 2n grau",
+      "desc": "Es deixa la solució negativa de x² = k o la solució x = 0, o no sap quantes n'hi ha.",
+      "missatge": "Una equació de 2n grau pot tenir dues solucions. Per exemple, 'x² = 9' en té dues, que són x₁ = 3 i x₂ = −3.",
+      "repas": [], "operacions": ["equacions-segon-grau:ARRELS_NOMES_POSITIVA", "equacions-segon-grau:ZERO_PERDUT", "equacions-segon-grau:NOMBRE_QUADRAT"], "cb": []
+    },
+    "EQ2_ARREL": {
+      "nom": "L'arrel quadrada",
+      "alumne": "calcular una arrel quadrada",
+      "desc": "Es deixa l'arrel quadrada, o en fa la meitat.",
+      "missatge": "L'arrel quadrada de 36 és 6 perquè 6 · 6 = 36.",
+      "repas": [], "operacions": ["equacions-segon-grau:ARRELS_SENSE_ARREL", "equacions-segon-grau:ARRELS_MEITAT", "equacions-segon-grau:FORM_ARREL", "equacions-segon-grau:FORM_ARREL_MEITAT"], "cb": []
     },
     "GEN_ALTRE": {
       "nom": "Altre",

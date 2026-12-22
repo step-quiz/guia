@@ -191,7 +191,7 @@ const un = (m) => m.skills["alg.eq1.un-pas"];
   m.avui.done = [{ resource: "repas.q.equacions.2", preguntes: [q(false, 1, ["ENT_SIGNE_SUMA", "GEN_CALCUL"]), q(true), q(true)] }];
   const d = T.errorOpcions(m, eq, R, 3, "2027-02-11");
   assert.deepEqual([d.temporada.desviacio.recurs, d.temporada.desviacio.codi, d.temporada.desviacio.nom, d.temporada.errorsOpcions],
-    ["op.enters", "ENT_SIGNE_SUMA", "les operacions amb nombres negatius", ["ENT_SIGNE_SUMA"]]);
+    ["op.enters.n1", "ENT_SIGNE_SUMA", "les operacions amb nombres negatius", ["ENT_SIGNE_SUMA"]]);
   // once a code a season; operacions sets do not count
   const fet = { ...d, temporada: { ...d.temporada, desviacio: null } };
   assert.equal(T.errorOpcions(fet, eq, R, 3, "2027-02-11"), fet);
@@ -202,7 +202,7 @@ const un = (m) => m.skills["alg.eq1.un-pas"];
   let s = unDia(temporada(), respon, dia("2027-02-04"));
   s.sessions.at(-1).done.push({ resource: "repas.q.equacions.1.escalfa", preguntes: [q(false, 1, ["ENT_SIGNE_SUMA"]), q(true)] });
   s = unDia(s, respon, dia("2027-02-11"));
-  assert.equal(s.temporada.desviacio && s.temporada.desviacio.recurs, "op.enters");
+  assert.equal(s.temporada.desviacio && s.temporada.desviacio.recurs, "op.enters.n1");
   casos++;
 }
 

@@ -39,7 +39,8 @@ David's metaphor of a streaming series is the structure of the whole product:
 - **Topics as data** (D1; David's decision, with 15–20 topics to come). A topic is its entry in
   `content/temes.json` (the file's `note` is the schema), its resources in `content/resources.json` and, if needed,
   skills in `content/skills.json`; no dialog names a topic, and adding one touches no code. The topics now:
-  «Equacions», «Percentatges», «Sistemes d'equacions», «Sumar i restar fraccions», «Multiplicar i dividir fraccions»
+  «Equacions», «Percentatges», «Sistemes d'equacions», «Sumar i restar fraccions», «Multiplicar i dividir fraccions»,
+  «Potències», «Teorema de Pitàgores», «Nombres enters», «La recta», «Equacions de 2n grau»
   (decision records: `docs/temes/`). What makes it data:
   - **its words** (`paraules`): every placeholder of the dialogs about the topic, `{tema}`, `{elTema}`, `{aElTema}`,
     `{deTema}`, `{unesQuantes}`, `{unesComPrimerDia}`, `{alguna}`, `{provaTotes}` (a test-box label), `{provaIntro}`

@@ -43,7 +43,7 @@ def text(pg):
 # (the course is not asked: David's decision)
 INICI = ["Sí, comencem", "Una professora", "Equacions", "@prova0"]
 INICI4 = ["Sí, comencem", "Un professor", "Equacions", "@prova0"]
-TEMES = ["Equacions", "Percentatges", "Sumar i restar fraccions", "Multiplicar i dividir fraccions", "Potències", "Teorema de Pitàgores"]  # open to a new student
+TEMES = ["Equacions", "Percentatges", "Sumar i restar fraccions", "Multiplicar i dividir fraccions", "Potències", "Teorema de Pitàgores", "Nombres enters", "La recta"]  # open to a new student
 # the test box of a level test: one button per level the topic's test can reach
 def boto_prova(nivell):
     return f"Supera la prova fins al nivell {nivell}" if nivell else "No supera cap nivell de la prova"

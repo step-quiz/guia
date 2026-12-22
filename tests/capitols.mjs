@@ -290,13 +290,13 @@ const ok = (d) => ({ day: d, r: "ok" });
 
 // Step 2: a level that stalls sends Maryam down to its prerequisite (B4's texts), and back
 {
-  const enters = (bones) => (it) => (it.returns ? tandaSeg(it.resource === "op.enters" ? bones : 1, 40) : vistRes);
+  const enters = (bones) => (it) => (it.returns ? tandaSeg(it.resource === "op.enters.n1" ? bones : 1, 40) : vistRes);
   let v = [];
   let m = unDia(temporada(1, { fluix: true, provat: true }), 15, enters(1), {}, dia("2027-02-15"), v);
-  assert.deepEqual([primer(v).node, primer(v).resource], ["comprova", "op.enters"], "nivell encallat: primer, els enters");
+  assert.deepEqual([primer(v).node, primer(v).resource], ["comprova", "op.enters.n1"], "nivell encallat: primer, els enters");
   assert.match(primer(v).text, /a cada pas: les operacions amb nombres negatius\./);
   assert.equal(v.find((it) => it.node === "comprovaMal").text, "Això també costa una mica. Uns quants dies practicarem les operacions amb nombres negatius, i després tornarem a les equacions.");
-  assert.deepEqual([m.temporada.desviacio.recurs, m.temporada.comprovats], ["op.enters", [2]]);
+  assert.deepEqual([m.temporada.desviacio.recurs, m.temporada.comprovats], ["op.enters.n1", [2]]);
   assert.equal(estat(m), "nou", "la tanda d'enters fa el pla del dia");
   v = [];
   m = unDia(m, 15, enters(5), {}, dia("2027-02-16"), v);
@@ -320,7 +320,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   // the integers go well: back to the level the same day, and no second check this season
   v = [];
   m = unDia(temporada(1, { fluix: true, provat: true }), 30, enters(5), {}, dia("2027-02-15"), v);
-  assert.deepEqual(acts(v).slice(0, 2), ["op.enters", "op.equacions.dos-passos"]);
+  assert.deepEqual(acts(v).slice(0, 2), ["op.enters.n1", "op.equacions.dos-passos"]);
   assert.deepEqual([m.temporada.desviacio, m.temporada.comprovats], [undefined, [2]]);
   v = [];
   unDia(m, 15, enters(5), {}, dia("2027-02-16"), v);
@@ -385,8 +385,8 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.ok(!v.some((it) => it.node === "exit"), "acaba bé: cap exit");
   // a detour from the level: only the weak sets since it began count (back from it, a fresh try)
   const d = encallat();
-  d.temporada.desviacio = { nivell: 3, recurs: "op.enters", skills: R.get("op.enters").skills, nom: "", des: "2027-02-12" };
-  for (const s of R.get("op.enters").skills) d.skills[s] = { st: "mastered", hyp: null, self: null, ev: [], errs: {} };
+  d.temporada.desviacio = { nivell: 3, recurs: "op.enters.n1", skills: R.get("op.enters.n1").skills, nom: "", des: "2027-02-12" };
+  for (const s of R.get("op.enters.n1").skills) d.skills[s] = { st: "mastered", hyp: null, self: null, ev: [], errs: {} };
   v = [];
   unDia(d, 15, resp(3), {}, dia("2027-02-15"), v);
   assert.ok(!v.some((it) => it.node === "embranzida"), "després d'una desviació, només compten les tandes d'després");
@@ -440,7 +440,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.equal(primer(v).node, "comprova");
   v = [];
   unDia(temporada(0, { fluix: true }), 15, resol(1), {}, dia("2027-02-15"), v);
-  assert.deepEqual([primer(v).node, primer(v).resource], ["comprova", "op.enters"]);
+  assert.deepEqual([primer(v).node, primer(v).resource], ["comprova", "op.enters.n2"]);
   // it may go down again, one level each time; the test's figure never changes
   m = unDia(temporada(3, { fluix: true }), 15, resol(1), {}, dia("2027-03-01"));
   for (const sk of eq.nivells.find((l) => l.n === 3).skills) m.skills[sk].ev.push(...[2, 3].map((d) => ({ day: `2027-03-0${d}`, r: "gap" })));

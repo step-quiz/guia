@@ -161,6 +161,102 @@
       "pausa": 3,
       "label": "Productes i divisions de fraccions · 5 operacions · uns 8 minuts",
       "verified": "js/fraccions/fraccions.js: ?tipus=suma&nivell=N skips the menu (1 same denominator, 2 one denominator a multiple of the other, 3 any, with the l.c.m.; without nivell, 3) and ?tipus=producte (products and divisions, mixed). Attempts: maxintents (2: «well done» at the 1st or 2nd attempt). Guia mode through game-core.js (js/guia.js)."
+    },
+    {
+      "id": "op.expressions.distributiva",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/expressions-algebraiques.html?tipus=distributiva&nivell=2&totaloperations=5&totalsessions=1&maxintents=2",
+      "act": "expressions-algebraiques",
+      "skills": [
+        "alg.parentesis"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "verified": "js/expressions-algebraiques: ?tipus=distributiva only parentheses; nivell=2 «Un menys o un monomi davant» (the resolution's level 4). Without ?tipus= the page mixes reducing, monomials, parentheses and binomials.",
+      "label": "Expressions algebraiques · 5 exercicis · uns 8 minuts"
+    },
+    {
+      "id": "op.equacions.dos-passos",
+      "minim": 3,
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?nivell=1&formes=dos-passos&totaloperations=5&maxintents=2&totalsessions=1",
+      "act": "equacions",
+      "skills": [
+        "alg.eq1.dos-passos"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions de dos passos · 5 equacions · uns 8 minuts",
+      "verified": "js/equacions/math-engine.js (2026-12-12): nivell=1 with formes=dos-passos (guia mode only) = ax + b = c and c = ax + b, one in four of one step (review)."
+    },
+    {
+      "id": "op.enters.n1",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=1&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.suma-resta"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "label": "Sumes i restes de nombres enters · 5 operacions · uns 4 minuts",
+      "verified": "js/enters/enters.js: nivell=N (guia= only) = every expression of one kind, nivell=1: a sum or a difference. A hint at each mistake, the whole resolution when the attempts run out (js/enters/pistes.js)."
+    },
+    {
+      "id": "op.enters.n2",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=2&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.mult-div"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 3,
+      "label": "Multiplicacions i divisions de nombres enters · 5 operacions · uns 4 minuts",
+      "verified": "js/enters/enters.js: nivell=N (guia= only) = every expression of one kind, nivell=2: a product or a quotient. A hint at each mistake, the whole resolution when the attempts run out (js/enters/pistes.js)."
+    },
+    {
+      "id": "op.enters.n3",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=3&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.prioritat"
+      ],
+      "role": "practice",
+      "minutes": 6,
+      "returns": true,
+      "pausa": 3,
+      "label": "Un producte i una suma · 5 operacions · uns 6 minuts",
+      "verified": "js/enters/enters.js: nivell=N (guia= only) = every expression of one kind, nivell=3: a product and a sum. A hint at each mistake, the whole resolution when the attempts run out (js/enters/pistes.js). Two attempts at each operation (David, D1); well done = one mistake at most in the whole expression."
+    },
+    {
+      "id": "op.enters.n4",
+      "minim": 3,
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?nivell=4&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.dos-productes"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 3,
+      "label": "Dos productes · 5 operacions · uns 8 minuts",
+      "verified": "js/enters/enters.js: nivell=N (guia= only) = every expression of one kind, nivell=4: two products. A hint at each mistake, the whole resolution when the attempts run out (js/enters/pistes.js). Two attempts at each operation (David, D1); well done = one mistake at most in the whole expression."
     }
   ]
 }

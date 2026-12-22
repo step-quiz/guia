@@ -1,0 +1,390 @@
+{
+  "$schema": "./tema.schema.json",
+  "tema": {
+    "id": "equacions-2",
+    "titol": "Equacions de 2n grau",
+    "exemple": "x² − 5x + 6 = 0",
+    "paraules": {
+      "tema": "equacions de 2n grau",
+      "elTema": "les equacions de 2n grau",
+      "aElTema": "a les equacions de 2n grau",
+      "deTema": "d'equacions de 2n grau",
+      "unesQuantes": "unes quantes equacions de 2n grau",
+      "unesComPrimerDia": "unes equacions com les del primer dia",
+      "alguna": "alguna equació",
+      "provaTotes": "Les 6 equacions bé",
+      "provaIntro": "Et proposo unes quantes equacions de 2n grau. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+      "prioritatPregunta": "Aquests dies, què vols treballar més?",
+      "prioritatTema": "Equacions de 2n grau",
+      "prioritatAltre": "Una altra cosa"
+    },
+    "cursos": [
+      "3eso",
+      "4eso"
+    ],
+    "requereix": {
+      "tema": "equacions",
+      "nivell": 4
+    },
+    "nivells": [
+      {
+        "n": 0,
+        "skills": [
+          "alg.eq1.parentesis",
+          "arr.quadrada",
+          "ent.mult-div"
+        ]
+      },
+      {
+        "n": 1,
+        "nom": "equacions com aquesta: \\m4x² − 36 = 0\\m",
+        "skills": [
+          "alg.eq2.sense-b"
+        ],
+        "practica": "op.eq2.sense-b",
+        "resolucio": "op.resolucio.eq2.1",
+        "prerequisit": "op.equacions.dos-passos",
+        "repas": "op.eq2.sense-b.repas"
+      },
+      {
+        "n": 2,
+        "nom": "equacions com aquesta: \\mx² − 7x = 0\\m",
+        "skills": [
+          "alg.eq2.incompletes"
+        ],
+        "practica": "op.eq2.sense-c",
+        "resolucio": "op.resolucio.eq2.2",
+        "repas": "op.eq2.sense-c.repas",
+        "opcions": {
+          "repas": "repas.q.eq2.2",
+          "escalfa": "repas.q.eq2.2.escalfa"
+        }
+      },
+      {
+        "n": 3,
+        "nom": "equacions de 2n grau completes, amb la fórmula",
+        "skills": [
+          "alg.eq2.completes"
+        ],
+        "practica": "op.eq2.completes",
+        "resolucio": "op.resolucio.eq2.3",
+        "prerequisit": "op.enters.n4",
+        "repas": "op.eq2.completes.repas",
+        "opcions": {
+          "repas": "repas.q.eq2.3",
+          "escalfa": "repas.q.eq2.3.escalfa"
+        }
+      },
+      {
+        "n": 4,
+        "nom": "equacions de 2n grau, on primer cal ordenar els termes",
+        "skills": [
+          "alg.eq2.ordenar"
+        ],
+        "practica": "op.eq2.ordenar",
+        "resolucio": "op.resolucio.eq2.4",
+        "prerequisit": "op.expressions.distributiva"
+      }
+    ],
+    "consolida": {
+      "recurs": "repas.full5.eq2",
+      "desDe": 3,
+      "minuts": 30
+    },
+    "prova": "op.eq2.prova",
+    "provaEscala": {
+      "passos": [
+        1,
+        2,
+        3
+      ],
+      "perPas": 2
+    },
+    "repeteixDarrer": true,
+    "prerequisits": {
+      "op.equacions.dos-passos": "les equacions de 1r grau",
+      "op.enters.n4": "les operacions amb nombres negatius",
+      "op.expressions.distributiva": "com es treuen els parèntesis"
+    }
+  },
+  "recursos": [
+    {
+      "id": "op.eq2.sense-b",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=sense-b&totaloperations=4&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.sense-b"
+      ],
+      "role": "practice",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions de 2n grau sense el terme en x · 4 equacions · uns 8 minuts",
+      "verified": "js/equacions-segon-grau/equacions-segon-grau.js, math-engine.js: tipus=sense-b (guia= only): isolate x², how many solutions, both roots. With guia= never beyond the page's level 2, as its board."
+    },
+    {
+      "id": "op.eq2.sense-b.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=sense-b&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.sense-b"
+      ],
+      "role": "practice",
+      "minutes": 6,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions de 2n grau sense el terme en x · 3 equacions · uns 6 minuts",
+      "verified": "The set of op.eq2.sense-b, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.eq2.1",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions-segon-grau&nivell=1",
+      "skills": [
+        "alg.eq2.sense-b"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/equacions-segon-grau/resolucio.js level 1, without b; with guia=, an equation with two solutions, solved without the formula, which comes at step 3 (`maryamSempre`). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.eq2.sense-c",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=sense-c&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.incompletes"
+      ],
+      "role": "practice",
+      "minutes": 7,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions de 2n grau sense el terme independent · 5 equacions · uns 7 minuts",
+      "verified": "js/equacions-segon-grau/equacions-segon-grau.js, math-engine.js: tipus=sense-c (guia= only): x common factor, a product is zero. With guia= never beyond the page's level 2, as its board."
+    },
+    {
+      "id": "op.eq2.sense-c.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=sense-c&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.incompletes"
+      ],
+      "role": "practice",
+      "minutes": 4,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions de 2n grau sense el terme independent · 3 equacions · uns 4 minuts",
+      "verified": "The set of op.eq2.sense-c, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.eq2.2",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions-segon-grau&nivell=2",
+      "skills": [
+        "alg.eq2.incompletes"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/equacions-segon-grau/resolucio.js level 2, without c; with guia=, solved without the formula, which comes at step 3 (`maryamSempre`). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.eq2.completes",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=completes&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.completes"
+      ],
+      "role": "practice",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions de 2n grau completes · 3 equacions · uns 12 minuts",
+      "verified": "js/equacions-segon-grau/equacions-segon-grau.js, math-engine.js: tipus=completes: coefficients, discriminant, how many solutions, formula, solutions; two attempts a step (joc-passos.js, long questions). With guia= never beyond the page's level 2, as its board."
+    },
+    {
+      "id": "op.eq2.completes.repas",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=completes&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.completes"
+      ],
+      "role": "practice",
+      "minutes": 12,
+      "returns": true,
+      "pausa": 4,
+      "repas": true,
+      "label": "Repàs: equacions de 2n grau completes · 3 equacions · uns 12 minuts",
+      "verified": "The set of op.eq2.completes, 3 questions: the spaced review of a mastered level (`repas` in the topic)."
+    },
+    {
+      "id": "op.resolucio.eq2.3",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions-segon-grau&nivell=3",
+      "skills": [
+        "alg.eq2.completes"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/equacions-segon-grau/resolucio.js level 3; with guia=, an equation with two solutions, the discriminant on its own line first and then the formula, as the set asks (David, D3). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.eq2.ordenar",
+      "minim": 3,
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?tipus=ordenar&totaloperations=3&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.ordenar"
+      ],
+      "role": "practice",
+      "minutes": 15,
+      "returns": true,
+      "pausa": 4,
+      "label": "Equacions de 2n grau per ordenar · 3 equacions · uns 15 minuts",
+      "verified": "js/equacions-segon-grau/equacions-segon-grau.js, math-engine.js: tipus=ordenar: all to the left, then the formula; two attempts a step. With guia= never beyond the page's level 2, as its board."
+    },
+    {
+      "id": "op.resolucio.eq2.4",
+      "app": "operacions",
+      "act": "resolucio",
+      "url": "https://step-quiz.net/resolucio.html?activitat=equacions-segon-grau&nivell=4",
+      "skills": [
+        "alg.eq2.ordenar"
+      ],
+      "role": "explain",
+      "minutes": 2,
+      "returns": false,
+      "tornada": true,
+      "label": "Mira com es resol · uns 2 minuts",
+      "verified": "js/equacions-segon-grau/resolucio.js level 4: expand, all to the left, the discriminant and the formula. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.eq2.prova",
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?prova=nivell&escala=1,2,3&per=2&totaloperations=7&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.sense-b",
+        "alg.eq2.incompletes",
+        "alg.eq2.completes"
+      ],
+      "role": "measure",
+      "minutes": 15,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/passos/prova-passos.js ambProva over js/prova-nivell.js: escala = Maryam's steps (1 without b, 2 without c, 3 complete), 2 equations each and the spare; stops at the second not well done; each question carries its step. Step 4 is not tested (six steps an equation)."
+    },
+    {
+      "id": "repas.q.eq2.2",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=82a,82b,82d,82f&n=3",
+      "skills": [
+        "alg.eq2.incompletes"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: equacions de 2n grau · 3 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 5: ax² + bx = 0, as the set."
+    },
+    {
+      "id": "repas.q.eq2.2.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=82a,82b,82d,82f&n=2",
+      "skills": [
+        "alg.eq2.incompletes"
+      ],
+      "role": "measure",
+      "minutes": 1,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: equacions de 2n grau · 2 preguntes d'opcions · 1 minut",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 5: ax² + bx = 0, as the set.",
+      "escalfa": true
+    },
+    {
+      "id": "repas.q.eq2.3",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=351a,351b,80a,80c,80e&n=3",
+      "skills": [
+        "alg.eq2.completes"
+      ],
+      "role": "measure",
+      "minutes": 3,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Repàs ràpid: equacions de 2n grau · 3 preguntes d'opcions · uns 3 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 5: the discriminant (351) and complete equations with small numbers (80)."
+    },
+    {
+      "id": "repas.q.eq2.3.escalfa",
+      "app": "repas",
+      "act": "preguntes",
+      "url": "https://repas.step-quiz.net/preguntes.html?f=5&ids=351a,351b,80a,80c,80e&n=2",
+      "skills": [
+        "alg.eq2.completes"
+      ],
+      "role": "measure",
+      "minutes": 2,
+      "returns": true,
+      "pausa": 2,
+      "repas": true,
+      "opcions": true,
+      "label": "Per escalfar: equacions de 2n grau · 2 preguntes d'opcions · uns 2 minuts",
+      "verified": "repas preguntes.html (f = the full, ids = its items, n = how many the token picks; one attempt). Full 5: the discriminant (351) and complete equations with small numbers (80).",
+      "escalfa": true
+    },
+    {
+      "id": "repas.full5.eq2",
+      "minim": 3,
+      "app": "repas",
+      "act": "full5.formula_general",
+      "url": "https://repas.step-quiz.net/full.html?full=5&bloc=formula_general&ids=82a,82b,82f,351a,351b,80a,80c,80d",
+      "skills": [
+        "alg.eq2.incompletes",
+        "alg.eq2.completes"
+      ],
+      "role": "measure",
+      "minutes": 15,
+      "returns": true,
+      "pausa": 4,
+      "label": "Full de repàs: equacions de 2n grau · uns 15 minuts",
+      "verified": "Full 5, `ids=` across its blocks (repas js/guia.js): 82 (without c), 351 (discriminant), 80 (the formula). No item without b exists. The review worksheet of the season from step 3."
+    }
+  ]
+}

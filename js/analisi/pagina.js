@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=149";
-import { descodificaRic } from "../io/codiric.js?v=149";
-import { nouModel } from "../engine/model.js?v=149";
+import { diaDe } from "../io/rellotge.js?v=150";
+import { descodificaRic } from "../io/codiric.js?v=150";
+import { nouModel } from "../engine/model.js?v=150";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -22,9 +22,9 @@ import {
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=149";
-import { esc } from "../voice/narrator.js?v=149";
-import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=149";
+} from "./informe.js?v=150";
+import { esc } from "../voice/narrator.js?v=150";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=150";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -586,7 +586,10 @@ async function preparaEnllac() {
       `<option value="">amb la prova de nivell</option>` +
       ((t && t.nivells) || [])
         .filter((l) => l.n >= 1)
-        .map((l) => `<option value="${l.n}">al pas ${l.n}${l.nom ? ": " + esc(l.nom) : ""}</option>`)
+        // (`\m…\m` marks the maths of a level's name: an <option> is only text)
+        .map(
+          (l) => `<option value="${l.n}">al pas ${l.n}${l.nom ? ": " + esc(l.nom.replace(/\\m/g, "")) : ""}</option>`
+        )
         .join("");
   };
   nivells();

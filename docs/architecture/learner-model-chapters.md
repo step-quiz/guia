@@ -62,7 +62,7 @@ spaced review `repas`, then the exit `exit` (version 98), before the close `tanc
 `EQ_SIGNE_COEFICIENT` (`content/errors.json`), never an integer error, so no error code can say that the trouble is
 below the level: the signal is **the level stalling**, `temporada.fluixes` ≥ `TANDES_FLUIXES` = 3 (its last sets all
 below 80 %: `gap` at the end of its skills' evidence; a level with no skills has 0). A level may name a `prerequisit` in `content/temes.json` (levels
-1–3 `op.enters`, 4 `op.expressions.distributiva`, 6 `op.llenguatge-algebraic`; level 5 none yet: fractions and the
+1 `op.enters.n2` (products and divisions), 2 and 3 `op.enters.n1` (sums and differences; David, version 150), 4 `op.expressions.distributiva`, 6 `op.llenguatge-algebraic`; level 5 none yet: fractions and the
 l.c.m. have no verified activity), and the topic its words for the student (`prerequisits`, `{prerequisit}`).
 `comprova` offers one set of it, once a level a season (`temporada.comprovats`), unless its last set went well already:
 ≥ 80 % → `comprovaBe` and the level as before; below → `comprovaMal` («Això també costa una mica. Uns quants dies

@@ -40,7 +40,7 @@
         ],
         "practica": "op.equacions.un-pas",
         "resolucio": "op.resolucio.equacions1a",
-        "prerequisit": "op.enters",
+        "prerequisit": "op.enters.n2",
         "repas": "op.equacions.un-pas.repas"
       },
       {
@@ -51,7 +51,7 @@
         ],
         "practica": "op.equacions.dos-passos",
         "resolucio": "op.resolucio.equacions1b",
-        "prerequisit": "op.enters",
+        "prerequisit": "op.enters.n1",
         "repas": "op.equacions.dos-passos.repas"
       },
       {
@@ -62,7 +62,7 @@
         ],
         "practica": "op.equacions.n2",
         "resolucio": "op.resolucio.equacions2",
-        "prerequisit": "op.enters",
+        "prerequisit": "op.enters.n1",
         "repas": "op.equacions.n2.repas"
       },
       {
@@ -144,14 +144,15 @@
     "errorsOpcions": {
       "minim": 2,
       "prerequisits": {
-        "ENT_SIGNE_SUMA": "op.enters",
-        "ENT_REGLA_SIGNES": "op.enters",
+        "ENT_SIGNE_SUMA": "op.enters.n1",
+        "ENT_REGLA_SIGNES": "op.enters.n2",
         "ENT_MENYS_PARENTESI": "op.expressions.distributiva",
         "ALG_DISTRIB_INCOMPLETA": "op.expressions.distributiva"
       }
     },
     "prerequisits": {
-      "op.enters": "les operacions amb nombres negatius",
+      "op.enters.n2": "les operacions amb nombres negatius",
+      "op.enters.n1": "les operacions amb nombres negatius",
       "op.expressions.distributiva": "com es treuen els parèntesis",
       "op.llenguatge-algebraic": "com es passa una frase a l'àlgebra"
     }
@@ -226,22 +227,6 @@
       "verified": "js/equacions/prova-nivell.js: ?prova=nivell, the level test of chapter 0: 5 levels (ax = b; ax + b = c; x on both sides; parentheses; one denominator), PER_NIVELL = 3 equations per level, 15 in all (page version 62 of guia, David 2026-12-14, audit «Maryam i els cinc Aran» E2; js/config.js allows totaloperations up to 15 only with ?prova=nivell), stops at the first equation not well done, a level passes with all its equations well done; maxintents=2: two attempts per equation (David). Each question returns its `nivell`. The final screen shows no mark."
     },
     {
-      "id": "op.expressions.distributiva",
-      "minim": 3,
-      "app": "operacions",
-      "url": "https://step-quiz.net/expressions-algebraiques.html?tipus=distributiva&nivell=2&totaloperations=5&totalsessions=1&maxintents=2",
-      "act": "expressions-algebraiques",
-      "skills": [
-        "alg.parentesis"
-      ],
-      "role": "practice",
-      "minutes": 8,
-      "returns": true,
-      "pausa": 3,
-      "verified": "js/expressions-algebraiques: ?tipus=distributiva only parentheses; nivell=2 «Un menys o un monomi davant» (the resolution's level 4). Without ?tipus= the page mixes reducing, monomials, parentheses and binomials.",
-      "label": "Expressions algebraiques · 5 exercicis · uns 8 minuts"
-    },
-    {
       "id": "repas.full5.primer_grau",
       "app": "repas",
       "url": "https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau",
@@ -291,22 +276,6 @@
       "repas": true,
       "label": "Repàs: equacions d'un pas · 3 equacions · uns 4 minuts",
       "verified": "as op.equacions.un-pas with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
-    },
-    {
-      "id": "op.equacions.dos-passos",
-      "minim": 3,
-      "app": "operacions",
-      "url": "https://step-quiz.net/equacions.html?nivell=1&formes=dos-passos&totaloperations=5&maxintents=2&totalsessions=1",
-      "act": "equacions",
-      "skills": [
-        "alg.eq1.dos-passos"
-      ],
-      "role": "practice",
-      "minutes": 8,
-      "returns": true,
-      "pausa": 4,
-      "label": "Equacions de dos passos · 5 equacions · uns 8 minuts",
-      "verified": "js/equacions/math-engine.js (2026-12-12): nivell=1 with formes=dos-passos (guia mode only) = ax + b = c and c = ax + b, one in four of one step (review)."
     },
     {
       "id": "op.equacions.dos-passos.repas",

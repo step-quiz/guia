@@ -18,7 +18,7 @@ import { MathEngine } from "../../vendor/operacions/js/equacions/math-engine.js"
 import { Renderer } from "../../vendor/operacions/js/equacions/renderer.js";
 import { Resolucio as ResolucioEQ } from "../../vendor/operacions/js/equacions/resolucio.js";
 import * as ProvaEQ from "../../vendor/operacions/js/equacions/prova-nivell.js";
-import { generateExpression } from "../../vendor/operacions/js/enters/math-engine.js";
+import { PREGUNTA_NIVELL, generateExpression } from "../../vendor/operacions/js/enters/math-engine.js";
 import { generaPreguntaEA, tipusEA } from "../../vendor/operacions/js/expressions-algebraiques/math-engine.js";
 import { QuestionBank } from "../../vendor/operacions/js/llenguatge-algebraic/question-bank.js";
 import { computeMCD, computeMCM, generatePair } from "../../vendor/operacions/js/mcd-mcm/math-engine.js";
@@ -45,6 +45,12 @@ import {
   generaRepte5 as potRepte5,
 } from "../../vendor/operacions/js/potencies/reptes-nous.js";
 import { PROBLEMS as PROBLEMES_TR, problemaDeNivell } from "../../vendor/operacions/js/triangle-rectangle/problemes.js";
+import { equacioRC, generaPreguntaRC, tipusRC } from "../../vendor/operacions/js/recta/math-engine.js";
+import {
+  TIPUS_MARYAM_SG,
+  generaEquacioSG,
+  resolEquacioSG,
+} from "../../vendor/operacions/js/equacions-segon-grau/math-engine.js";
 
 /** step-quiz.net's generators use Math.random: `U` is lent to them while `fer` runs (the same seed, the same text). */
 function ambAtzar(U, fer) {
@@ -127,7 +133,13 @@ export const nouEstat = () => ({ usades: [], sistemes: new Set() });
 const esProva = (r) => param(r, "prova") === "nivell";
 
 // The generic level test (operacions js/prova-nivell.js: ?escala=&per=): the pages that use it, with their levels
-const NIVELLS_PAGINA = { potencies: [1, 2, 3, 4, 5], "triangle-rectangle": [1, 2, 3] };
+const NIVELLS_PAGINA = {
+  potencies: [1, 2, 3, 4, 5],
+  "triangle-rectangle": [1, 2, 3],
+  recta: [1, 2, 3, 4],
+  "equacions-segon-grau": [1, 2, 3, 4],
+  enters: [1, 2, 3, 4, 5],
+};
 const escalaProva = (r) =>
   NIVELLS_PAGINA[r.act] ? Prova.escalaDe(new URL(r.url).searchParams, NIVELLS_PAGINA[r.act]) : null;
 
@@ -173,9 +185,21 @@ function enunciatEquacions(r, i, n, estat, prova) {
   };
 }
 
-function enunciatEnters(r, i) {
-  const t = generateExpression(i);
-  return { text: textEnters(t), mates: true, solucio: signe(valorEnters(t)) };
+function enunciatEnters(r, i, n, estat, prova) {
+  const e = prova && escalaProva(r);
+  const nivell = e ? Prova.nivellDe(e, i) : Number(param(r, "nivell")) || 0;
+  let t;
+  for (let k = 0; k < 30; k++) {
+    t = generateExpression(nivell ? PREGUNTA_NIVELL[nivell] : i);
+    if (!nivell || !estat.usades.includes(textEnters(t))) break; // a set of one kind never repeats an expression
+  }
+  if (nivell) estat.usades.push(textEnters(t));
+  return {
+    text: textEnters(t),
+    mates: true,
+    solucio: signe(valorEnters(t)),
+    ...(e ? { nivell: Prova.passDe(e, i) } : {}),
+  };
 }
 
 function enunciatExpressionsAlgebraiques(r, i, n) {
@@ -304,6 +328,48 @@ function enunciatTriangleRectangle(r, i, n, estat, prova) {
   };
 }
 
+/** recta.html with guia=: slopes up to halves to read or to draw; through two points, whole or never whole. */
+const GRAONS_RECTA = { 1: "llegir", 2: "dibuixar", 3: "dosPunts", 4: "dosPunts" };
+function enunciatRecta(r, i, n, estat, prova) {
+  const e = prova && escalaProva(r);
+  const grao = e && Prova.nivellDe(e, i);
+  const k = e ? Prova.dinsDelNivell(e, i) : 0;
+  const tipus = e ? GRAONS_RECTA[grao] : tipusRC(param(r, "tipus") || "", i, n);
+  const nivell = e ? { 3: 1, 4: 2 + k }[grao] || 1 + k : nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
+  const dosPunts = tipus === "dosPunts";
+  const q = generaPreguntaRC(tipus, dosPunts ? nivell : Math.min(nivell, 2), { fraccionari: dosPunts && nivell > 1 });
+  const [m, ord] = resolRecta(q);
+  return {
+    text: signe(q.text),
+    mates: false,
+    solucio: signe(equacioRC(m, ord, false)),
+    ...(e ? { nivell: Prova.passDe(e, i) } : {}),
+  };
+}
+/** The slope and the intercept of a question of recta.html, read from its steps. */
+function resolRecta(q) {
+  const s = Object.assign({}, ...q.passos.map((p) => p.solucio));
+  if (q.tipus === "dibuixar") return s.p.recta;
+  const enter = (v) => (Array.isArray(v) && v[1] === 1 ? v[0] : v);
+  return [enter(s.m), enter(s.n)];
+}
+
+/** equacions-segon-grau.html with guia=: never beyond its level 2. */
+const GRAONS_SG = { 1: "senseB", 2: "senseC", 3: "completa", 4: "ordenar" };
+function enunciatEquacionsSegonGrau(r, i, n, estat, prova) {
+  const e = prova && escalaProva(r);
+  const tipus = e ? [GRAONS_SG[Prova.nivellDe(e, i)]] : TIPUS_MARYAM_SG[param(r, "tipus") || ""];
+  const nivell = e ? 1 + Prova.dinsDelNivell(e, i) : nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
+  const eq = generaEquacioSG(tipus[Math.floor(Math.random() * tipus.length)], Math.min(nivell, 2));
+  const sols = resolEquacioSG(eq).map(([p, q]) => signe(q === 1 ? p : `${p}/${q}`));
+  return {
+    text: signe(eq.text),
+    mates: true,
+    solucio: sols.length ? `x = ${sols.join(", x = ")}` : "cap solució",
+    ...(e ? { nivell: Prova.passDe(e, i) } : {}),
+  };
+}
+
 /** The statement of each activity of step-quiz.net by its `act`; repas and calc have none here. */
 const ENUNCIATS = {
   equacions: enunciatEquacions,
@@ -317,6 +383,8 @@ const ENUNCIATS = {
   "sistemes-equacions": enunciatSistemesEquacions,
   potencies: enunciatPotencies,
   "triangle-rectangle": enunciatTriangleRectangle,
+  recta: enunciatRecta,
+  "equacions-segon-grau": enunciatEquacionsSegonGrau,
 };
 
 export function enunciat(r, i, n, estat, U) {
