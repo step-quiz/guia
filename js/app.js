@@ -6,20 +6,20 @@
  * Short names: D the dialog on screen, DS the dialogs by id, R the resources by id, C conversation.js, P pestanyes.js,
  * T the screen's sentences.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=145";
-import * as C from "./engine/conversation.js?v=145";
-import { creaStore } from "./io/store.js?v=145";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=145";
-import { token } from "./io/launch.js?v=145";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=145";
-import * as P from "./pestanyes.js?v=145";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=145";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=145";
-import { vistaHTML } from "./ui/screen.js?v=145";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=145";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=145";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=145";
-import * as dos from "./ui/dosPantalla.js?v=145";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=146";
+import * as C from "./engine/conversation.js?v=146";
+import { creaStore } from "./io/store.js?v=146";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=146";
+import { token } from "./io/launch.js?v=146";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=146";
+import * as P from "./pestanyes.js?v=146";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=146";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=146";
+import { vistaHTML } from "./ui/screen.js?v=146";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=146";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=146";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=146";
+import * as dos from "./ui/dosPantalla.js?v=146";
 import {
   LS,
   VOCABS,
@@ -38,11 +38,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=145";
-import { pintaProgres } from "./ui/progres.js?v=145";
-import { franja } from "./engine/franja.js?v=145";
-import { pintaFranja } from "./ui/franja.js?v=145";
-import { imant, vigila } from "./ui/imant.js?v=145";
+} from "./ui/menu.js?v=146";
+import { pintaProgres } from "./ui/progres.js?v=146";
+import { franja } from "./engine/franja.js?v=146";
+import { pintaFranja } from "./ui/franja.js?v=146";
+import { imant, vigila } from "./ui/imant.js?v=146";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -51,14 +51,14 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=145";
-import { acusament } from "./voice/acusament.js?v=145";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=145";
-import { festa } from "./ui/festa.js?v=145";
-import { gest, marcaAvatar } from "./ui/gest.js?v=145";
-import { T } from "./voice/templates.ca.js?v=145";
-import { omple } from "./voice/narrator.js?v=145";
-import { BETA, VERSIO } from "./versio.js?v=145";
+} from "./ui/coreografia.js?v=146";
+import { acusament } from "./voice/acusament.js?v=146";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=146";
+import { festa } from "./ui/festa.js?v=146";
+import { gest, marcaAvatar } from "./ui/gest.js?v=146";
+import { T } from "./voice/templates.ca.js?v=146";
+import { omple } from "./voice/narrator.js?v=146";
+import { BETA, VERSIO } from "./versio.js?v=146";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -486,15 +486,15 @@ function celebra(v) {
   } catch {
     /* no storage: a reload within the minute would play it again */
   }
-  const capa = document.createElement("div");
-  capa.className = "festa";
-  capa.setAttribute("aria-hidden", "true");
-  arrel.appendChild(capa);
+  const festaEl = document.createElement("div");
+  festaEl.className = "festa";
+  festaEl.setAttribute("aria-hidden", "true");
+  arrel.appendChild(festaEl);
   // just below Maryam's words, so that they stay readable while it plays (over the code's box: nothing is lost)
   const mq = arrel.querySelector(".maryam");
-  if (mq) capa.style.top = `${mq.offsetTop + mq.offsetHeight + 4}px`;
-  if (festa(capa, llegeixEstetica(LS))) setTimeout(() => capa.remove(), 4000);
-  else capa.remove();
+  if (mq) festaEl.style.top = `${mq.offsetTop + mq.offsetHeight + 4}px`;
+  if (festa(festaEl, llegeixEstetica(LS))) setTimeout(() => festaEl.remove(), 4000);
+  else festaEl.remove();
 }
 
 function marcaLlest(v) {
@@ -632,8 +632,9 @@ const ACCIONS = {
   repte: () => pas((m) => demanaRepte(m, m.temporada && temes.get(m.temporada.tema), m.avui.day)),
   // «Obre-la de nou»: in the layer again, when the activity returns (the link opens no new tab) and no new tab is asked
   reobre: (i, e, el) => {
-    const nova = !el || el.target === "_blank" || (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1));
-    if (!CAPA || nova || PROVA) return "deixa";
+    const pestanyaNova =
+      !el || el.target === "_blank" || (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1));
+    if (!CAPA || pestanyaNova || PROVA) return "deixa";
     const href = el.getAttribute("href");
     if (dos.actiu()) dos.obrint(() => obreCapa(href));
     else obreCapa(href);

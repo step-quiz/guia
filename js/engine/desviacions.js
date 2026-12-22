@@ -2,8 +2,8 @@
  * js/engine/desviacions.js — the stalled level and the detours (ARCHITECTURE.md §4.1, David's decision). Imports only
  * model.js and base.js; temporada.js re-exports its names. Pure.
  */
-import { copia } from "./model.js?v=145";
-import { deLaTemporada, nivellPartida, totsFets } from "./base.js?v=145";
+import { copia } from "./model.js?v=146";
+import { deLaTemporada, nivellPartida, totsFets } from "./base.js?v=146";
 
 /**
  * A stalled level (TANDES_FLUIXES sets below 80 % in a row) checks its prerequisite (comprova); below 80 % a detour starts:

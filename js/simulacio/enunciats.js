@@ -238,13 +238,13 @@ function enunciatPercentatges(r, i, n, estat, prova) {
   }
   const nivell = nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
   const tipus = tipusPE(param(r, "tipus") || "", nivell);
-  const signe = Number(param(r, "signe")) || 0;
+  const signeR = Number(param(r, "signe")) || 0;
   // (and, as the page with guia=: the first question of a variation asks the factor, the third of the increases and of the price before is VAT's)
   const q = generaPreguntaPE(tipus, nivell, {
     unaXifra: i === Math.min(1, n - 1),
-    signe,
+    signe: signeR,
     dosCamins: i !== 0,
-    iva: i === 2 && ((tipus === "variacio" && signe === 1) || tipus === "inversPreu"),
+    iva: i === 2 && ((tipus === "variacio" && signeR === 1) || tipus === "inversPreu"),
     formes: param(r, "formes"),
     resultatPrimer: true, // the percentage of a quantity: the result first, then the decimal
   });

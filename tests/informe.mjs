@@ -4,7 +4,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { vocabulari, trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv, errorsDeClasse, encallatNivell, perADilluns, perComentar, PER_COMENTAR, NO_PER_A_DILLUNS, deixemDosDies, MINUTS_SETMANA } from "../js/analisi/informe.js";
+import { vocabulari, trobaCodis, resolCodis, agrupaAlumnes, informe, resumCsv, detallCsv, errorsDeClasse, encallatNivell, perADilluns, perReconeixer, perComentar, PER_COMENTAR, NO_PER_A_DILLUNS, deixemDosDies, MINUTS_SETMANA } from "../js/analisi/informe.js";
 import * as Tp from "../js/engine/temporada.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
 import { nouModel } from "../js/engine/model.js";
@@ -243,12 +243,17 @@ n++;
   // stuck on a level: 10 equations of level 4 since the last 3 in a row; a third good one in a row clears it
   const fils = (bones) => bones.map((b) => eqp(b, 4, b ? [] : ["PAS_PARENTESI"]));
   const nou = [true, true, true, false, true, true, false, true, false, false, true, false, true];
-  assert.deepEqual(encallatNivell([tanda("2027-03-20", fils(nou))], passos), { nivell: 4, equacions: 10, pas: "treure parèntesis" });
-  assert.equal(encallatNivell([tanda("2027-03-20", fils(nou.slice(0, 12)))]), null, "9 equacions encara no");
-  assert.equal(encallatNivell([tanda("2027-03-20", fils([...nou, true, true]))]), null, "3 de bones seguides: ja no");
+  const dosDies = (bs) => [tanda("2027-03-19", fils(bs.slice(0, 6))), tanda("2027-03-20", fils(bs.slice(6)))];
+  assert.deepEqual(encallatNivell(dosDies(nou), passos), { nivell: 4, equacions: 10, pas: "treure parèntesis" });
+  assert.equal(encallatNivell(dosDies(nou.slice(0, 12))), null, "9 equacions encara no");
+  assert.equal(encallatNivell(dosDies([...nou, true, true])), null, "3 de bones seguides: ja no");
+  // D2 (David's decision): one bad day is not being stuck; a level already known is never named
+  assert.equal(encallatNivell([tanda("2027-03-20", fils(nou))], passos), null, "tot en un sol dia: encara no");
+  assert.equal(encallatNivell(dosDies(nou), passos, new Set([1, 2, 3, 4])), null, "un nivell que ja sap: mai");
+  assert.deepEqual(encallatNivell(dosDies(nou), passos, new Set([1, 2, 3])), { nivell: 4, equacions: 10, pas: "treure parèntesis" });
   // «Per a dilluns» (D3): stuck first, then no code for 7 days; at most 6; nobody with nothing to say
   const inf = (sessions) => informe({ ...nouModel(), sessions }, { cal, R, errors, passos, skills, temes, avui: "2027-03-25" });
-  const encallada = inf([tanda("2027-03-24", fils(nou))]);
+  const encallada = inf([tanda("2027-03-23", fils(nou.slice(0, 6))), tanda("2027-03-24", fils(nou.slice(6)))]);
   const absent = inf([tanda("2027-03-10", [eqp(true, 1)])]);
   const be = inf([tanda("2027-03-24", [eqp(true, 1)])]);
   const llista = perADilluns([{ nom: "Biel", inf: absent }, { nom: "Anna", inf: encallada }, { nom: "Cesc", inf: be }]);
@@ -280,6 +285,19 @@ n++;
   assert.deepEqual(ll.map((x) => [x.nom, x.tipus]), [["Eva", "araNo"], ["Biel", "absent"]]);
   assert.match(ll[0].motiu, /5 vegades en dues setmanes, sobretot a «Equacions»/);
   assert.ok(NO_PER_A_DILLUNS === 3 && !perADilluns([{ nom: "Pol", inf: { ...be, rebutjades: { dies: 14, n: 2, activitats: [] } } }]).length, "2 «Ara no» encara no");
+  // «Per reconèixer» (D1): 4 different days in the last 7 and a practice clearly better than the week before; at most 3
+  const cinc = (k) => Array.from({ length: 5 }, (_, j) => eqp(j < k, 3));
+  const abansB = [tanda("2027-03-12", cinc(2)), tanda("2027-03-13", cinc(2))];
+  const constant = (k) => ["2027-03-19", "2027-03-20", "2027-03-23", "2027-03-24"].map((d) => tanda(d, cinc(k)));
+  const rec = inf([...abansB, ...constant(5)]);
+  assert.equal(rec.reconeixer.dies, 4);
+  assert.equal(inf([...abansB, ...constant(5).slice(1)]).reconeixer, undefined, "3 dies i pocs minuts: encara no");
+  assert.equal(inf([...abansB, ...constant(2)]).reconeixer, undefined, "constant però sense millorar: no");
+  assert.equal(inf(constant(5)).reconeixer, undefined, "sense la setmana d'abans no hi ha millora a comparar");
+  const pr = perReconeixer([{ nom: "Anna", inf: rec }, { nom: "Biel", inf: be }, ...["C", "D", "E"].map((nom) => ({ nom, inf: rec }))]);
+  assert.deepEqual(pr.map((x) => x.nom), ["Anna", "C", "D"], "com a molt 3, i qui no en té, fora");
+  assert.match(pr[0].motiu, /^Aquesta setmana ha treballat 4 dies \(\d+ minuts\) i li surt millor «[^»·]+»\.$/);
+  assert.equal(pr[0].accio, "Digues-li que has vist la seva feina.");
   n++;
 }
 console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis enganxats de qualsevol manera, els fets d'un alumne, el CSV, les temporades i el darrer codi).`);

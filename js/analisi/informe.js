@@ -4,9 +4,9 @@
  * The teacher sees absolute figures (levels, gain, chapters, effort). «bona» is retorn.bona, the same rule as everywhere.
  * Pure: the day comes from outside.
  */
-import { minutsSessio } from "../engine/temps.js?v=145";
-import { desplaca } from "../engine/dies.js?v=145";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=145";
+import { minutsSessio } from "../engine/temps.js?v=146";
+import { desplaca } from "../engine/dies.js?v=146";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=146";
 import {
   deLaTemporada,
   encallat,
@@ -15,9 +15,10 @@ import {
   nivellConegut,
   nivellPartida,
   repasDe,
-} from "../engine/temporada.js?v=145";
-import { entre } from "../engine/dies.js?v=145";
-import { mateixAlumne } from "../engine/model.js?v=145";
+} from "../engine/temporada.js?v=146";
+import { entre } from "../engine/dies.js?v=146";
+import { mateixAlumne } from "../engine/model.js?v=146";
+import { estat } from "../engine/mastery.js?v=146";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -607,24 +608,31 @@ export function perComentar(files, passos) {
 
 /**
  * Stuck on a level, sooner than `encallat`: ENCALLAT_EQUACIONS equations of the same level without ENCALLAT_SEGUIDES
- * in a row well done. → { nivell, equacions, pas } for the highest such level, or null. The analyser's only.
+ * in a row well done, on at least ENCALLAT_DIES different days (one bad day is not being stuck), and never a level the
+ * student already knows (`coneguts`: mastered by sets, or below the test's level; David's decision). → { nivell,
+ * equacions, pas } for the highest such level, or null. The analyser's only.
  */
 const ENCALLAT_EQUACIONS = 10;
 const ENCALLAT_SEGUIDES = 3;
-export function encallatNivell(sessions, passos) {
+const ENCALLAT_DIES = 2;
+export function encallatNivell(sessions, passos, coneguts = new Set()) {
   const V = vocabulari(passos);
-  const per = new Map(); // level → { seguides, despres: questions since the last run of ENCALLAT_SEGUIDES, errors }
+  const per = new Map(); // level → { seguides, despres: questions since the last run of ENCALLAT_SEGUIDES, dies }
   for (const s of sessions || [])
     for (const d of (s.resum ? [] : s.done) || [])
       for (const p of d.app === "operacions" ? d.preguntes || [] : []) {
         if (!Number.isInteger(p.nivell)) continue;
-        const e = per.get(p.nivell) || per.set(p.nivell, { seguides: 0, despres: [] }).get(p.nivell);
+        const e = per.get(p.nivell) || per.set(p.nivell, { seguides: 0, despres: [], dies: new Set() }).get(p.nivell);
         e.despres.push(p);
+        e.dies.add(s.day);
         e.seguides = p.bona ? e.seguides + 1 : 0;
-        if (e.seguides >= ENCALLAT_SEGUIDES) e.despres = [];
+        if (e.seguides >= ENCALLAT_SEGUIDES) {
+          e.despres = [];
+          e.dies = new Set();
+        }
       }
   const nivell = [...per.entries()]
-    .filter(([, e]) => e.despres.length >= ENCALLAT_EQUACIONS)
+    .filter(([n, e]) => e.despres.length >= ENCALLAT_EQUACIONS && e.dies.size >= ENCALLAT_DIES && !coneguts.has(n))
     .map(([n]) => n)
     .sort((a, b) => b - a)[0];
   if (nivell === undefined) return null;
@@ -633,6 +641,103 @@ export function encallatNivell(sessions, passos) {
   for (const p of ps) for (const t of p.errors || []) if (V.nomPas[t]) compte[t] = (compte[t] || 0) + 1;
   const pas = Object.entries(compte).sort((a, b) => b[1] - a[1])[0];
   return { nivell, equacions: ps.length, pas: pas ? V.nomPas[pas[0]] : null };
+}
+
+/**
+ * «Per reconèixer» (David's decision): the last 7 days up to `fins`, constant (RECONEIX_DIES different days, or
+ * RECONEIX_MINUTS active minutes) and better: a level of the ladder newly mastered by sets in those days, or a practice
+ * whose questions went RECONEIX_MILLORA points better than the 7 days before (RECONEIX_PREGUNTES questions each).
+ * → { dies, minuts, nivell: { n, nom } | null, millora: name | null } or null.
+ */
+const RECONEIX_DIES = 4;
+const RECONEIX_MINUTS = 90;
+const RECONEIX_MILLORA = 0.2;
+const RECONEIX_PREGUNTES = 5;
+function reconeixerDe(model, sessions, minutsDeSessio, escala, R, fins) {
+  if (!fins) return null;
+  const des = desplaca(fins, -6);
+  const abans = desplaca(fins, -13);
+  const dies = new Set();
+  let minuts = 0;
+  sessions.forEach((s, k) => {
+    if (s.day && s.day >= des && s.day <= fins) {
+      dies.add(s.day);
+      minuts += minutsDeSessio[k] || 0;
+    }
+  });
+  minuts = Math.round(minuts);
+  if (dies.size < RECONEIX_DIES && minuts < RECONEIX_MINUTS) return null;
+  // a level newly mastered by sets: every skill mastered now, not all of them with the evidence before `des`
+  let nivell = null;
+  const calib = model.calib || { total: 0, agree: 0 };
+  const mestre = (id, fins_) => {
+    const s = model.skills && model.skills[id];
+    if (!s || !Array.isArray(s.ev)) return false;
+    return estat(fins_ ? { ...s, ev: s.ev.filter((e) => e.day < fins_) } : s, calib) === "mastered";
+  };
+  for (const l of (escala && escala.nivells) || [])
+    if (l.n >= 1 && l.skills.length && l.skills.every((id) => mestre(id)) && !l.skills.every((id) => mestre(id, des)))
+      nivell = { n: l.n, nom: l.nom || "" };
+  // or a practice that went clearly better than the week before
+  let millora = null;
+  if (!nivell) {
+    const per = new Map(); // resource → { ara: [b, n], abans: [b, n] }
+    for (const s of sessions)
+      for (const d of (s.resum ? [] : s.done) || []) {
+        if (!s.day || s.day < abans || s.day > fins || d.atzar || !Array.isArray(d.preguntes)) continue;
+        const e = per.get(d.resource) || per.set(d.resource, { ara: [0, 0], abans: [0, 0] }).get(d.resource);
+        const c = s.day >= des ? e.ara : e.abans;
+        for (const p of d.preguntes) {
+          c[1]++;
+          if (p.bona) c[0]++;
+        }
+      }
+    let millor = 0;
+    for (const [res, e] of per) {
+      if (e.ara[1] < RECONEIX_PREGUNTES || e.abans[1] < RECONEIX_PREGUNTES) continue;
+      const guany = e.ara[0] / e.ara[1] - e.abans[0] / e.abans[1];
+      if (guany >= RECONEIX_MILLORA - 1e-9 && guany > millor) {
+        millor = guany;
+        millora = ((R && R.get && R.get(res) && R.get(res).label) || res).split(" · ")[0];
+      }
+    }
+  }
+  return nivell || millora ? { dies: dies.size, minuts, nivell, millora } : null;
+}
+
+const ambReconeixer = (r) => (r ? { reconeixer: r } : {});
+
+/** Who to tell «I have seen your work» this week: at most PER_RECONEIXER, the most days first. Pure. */
+const PER_RECONEIXER = 3;
+export function perReconeixer(files) {
+  return files
+    .map((f, index) => ({ f, index, r: f.inf && f.inf.reconeixer }))
+    .filter((x) => x.r)
+    .sort((a, b) => b.r.dies - a.r.dies || b.r.minuts - a.r.minuts)
+    .slice(0, PER_RECONEIXER)
+    .map(({ f, index, r }) => ({
+      nom: f.nom,
+      index,
+      motiu:
+        `Aquesta setmana ha treballat ${r.dies} ${r.dies === 1 ? "dia" : "dies"} (${r.minuts} minuts)` +
+        (r.nivell
+          ? ` i ja domina el pas ${r.nivell.n}${r.nivell.nom ? ` («${r.nivell.nom}»)` : ""}.`
+          : ` i li surt millor «${r.millora}».`),
+      accio: "Digues-li que has vist la seva feina.",
+    }));
+}
+
+/** The levels of the current topic's ladder the student knows: every skill mastered, or at most the test's level. */
+function nivellsConeguts(model, escala) {
+  if (!escala || !escala.nivells) return new Set();
+  const t = model.temporada && model.temporada.tema === escala.id ? model.temporada : null;
+  const partida = t ? nivellPartida(t) : 0;
+  const mestre = (id) => model.skills && model.skills[id] && model.skills[id].st === "mastered";
+  return new Set(
+    escala.nivells
+      .filter((l) => l.n >= 1 && (l.n <= partida || (l.skills.length && l.skills.every(mestre))))
+      .map((l) => l.n)
+  );
 }
 
 /** The practice of each level of the ladder (a level's `practica` in temes). */
@@ -849,7 +954,10 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
     codisDies: codisDiesDe(sessions),
     dema: model.dema || null,
     encallat: encalla,
-    encallatNivell: encallatNivell(sessions, passos),
+    encallatNivell: encallatNivell(sessions, passos, nivellsConeguts(model, escalaT)),
+    ...ambReconeixer(
+      reconeixerDe(model, sessions, minutsDeSessio, escalaT, R, avui && darrer && avui > darrer ? avui : darrer)
+    ),
     deixem: deixemDosDies(sessions, R, temes, passos, errors),
     onSEquivoca: onSEquivoca(sessions, darrer, vocabulari(passos)),
     mostres: mostresDe(sessions),

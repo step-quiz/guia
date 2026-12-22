@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=145";
-import { descodificaRic } from "../io/codiric.js?v=145";
-import { nouModel } from "../engine/model.js?v=145";
+import { diaDe } from "../io/rellotge.js?v=146";
+import { descodificaRic } from "../io/codiric.js?v=146";
+import { nouModel } from "../engine/model.js?v=146";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -15,14 +15,15 @@ import {
   errorsDeClasse,
   informe,
   perADilluns,
+  perReconeixer,
   MINUTS_SETMANA,
   perComentar,
   resolCodis,
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=145";
-import { esc } from "../voice/narrator.js?v=145";
+} from "./informe.js?v=146";
+import { esc } from "../voice/narrator.js?v=146";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -286,6 +287,22 @@ function dilluns() {
   );
 }
 
+// Who worked a lot this week and got better: a separate list, never crowded out by «Per a dilluns» (David's decision)
+function reconeixer() {
+  const llista = perReconeixer(files);
+  if (!llista.length) return "";
+  return (
+    `<h3>Per reconèixer</h3><div class="taula-wrap"><table><thead><tr><th>Alumne</th><th>Què ha fet</th><th>Què pots fer</th></tr></thead><tbody>` +
+    llista
+      .map(
+        (a) =>
+          `<tr><td><a href="#a-${a.index}">${esc(a.nom)}</a></td><td>${esc(a.motiu)}</td><td>${esc(a.accio)}</td></tr>`
+      )
+      .join("") +
+    `</tbody></table></div>`
+  );
+}
+
 // The «Ara no» of the last two weeks, by activity (the student chose not to do it then)
 function araNo(i) {
   const r = i.rebutjades;
@@ -470,7 +487,7 @@ function pinta(dolents) {
           )
           .join("")
       : "") +
-    (files.length ? `<h2>Per a dilluns</h2>${dilluns()}` : "") +
+    (files.length ? `<h2>Per a dilluns</h2>${dilluns()}${reconeixer()}` : "") +
     `<h2>La classe</h2>${files.length ? taula() : `<p class="mut">Cap codi llegible.</p>`}` +
     (files.length
       ? `<div class="botons"><button type="button" id="csv">Descarrega el resum (CSV)</button><button type="button" id="csv-detall">Descarrega el detall per sessió (CSV)</button><button type="button" id="obre">Obre totes les fitxes</button></div>`

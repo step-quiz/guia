@@ -36,8 +36,16 @@ with sync_playwright() as p:
     pg.goto(B + "analitzador.html"); pg.wait_for_selector("#codis")
     opc = 0
     for tema in TEMES:
-        pg.fill("#codis", "\n".join(c for c in codis if c.startswith(tema + "-"))); pg.click("#analitza"); pg.wait_for_timeout(1500)
-        fitxes = pg.locator("details.fitxa").count()
+        pg.fill("#codis", "\n".join(c for c in codis if c.startswith(tema + "-"))); pg.click("#analitza")
+        # the codes are read asynchronously (inflate): wait until the cards stop changing (a slow machine drew 3 of 5)
+        fitxes, quiets = -1, 0
+        for _ in range(60):
+            pg.wait_for_timeout(250)
+            ara = pg.locator("details.fitxa").count()
+            quiets = quiets + 1 if ara == fitxes and ara > 0 else 0
+            fitxes = ara
+            if quiets >= 4:
+                break
         # (two simulated Aran may share their first session to the millisecond, and then the analyser takes them for
         # the same student, as it is meant to: «N alumnes» says it; 4 is fine, fewer is a fault)
         ok(f"analitzador «{tema}»: els codis llegits, una fitxa per alumne", fitxes in (4, 5), str(fitxes))

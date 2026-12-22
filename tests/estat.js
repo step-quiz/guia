@@ -22,6 +22,10 @@ assert.strictEqual(Number(s0[1]), versio, `estat: el títol de HANDOUT §0 diu l
 const primera = handout.slice(s0.index).match(/^- \*\*Versions? (\d+)/m);
 assert.ok(primera && Number(primera[1]) === versio, `estat: la primera línia de HANDOUT §0 no és la de la versió ${versio}`);
 
+// The handout is a cold-start briefing: past 15 KB, move the older state lines to docs/arxiu/ (a warning, never a failure)
+const MIDA_HANDOUT = 15 * 1024;
+if (Buffer.byteLength(handout) > MIDA_HANDOUT)
+  console.warn(`AVÍS: HANDOUT.md fa ${Math.round(Buffer.byteLength(handout) / 1024)} KB (més de 15): passa les línies d'estat antigues a docs/arxiu/.`);
 console.log(`Estat correcte: CHANGELOG i HANDOUT diuen la versió ${versio}.`);
 
 // Comments of js/ and css/ carry no history (CLAUDE.md: no page versions, dates or review ids; that is CHANGELOG.md's

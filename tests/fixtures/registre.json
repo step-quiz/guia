@@ -10,8 +10,8 @@
       "motiu": "recorded at version 126; rewritten at version 134 by S10; at 141 by David's sentence review (`repasAraMal` «Això caldrà reforçar-ho una mica.»): 2 walks (equacions/Aran-3/44, potencies/Aran-3/11), none otherwise (checked with the old texts); at 142 by R1 («Això caldrà reforçar-ho una mica.» in `repasMal` and `mMal`): 31 walks, none otherwise (checked with the old texts); at 143 by P1 and E1 (Aran-6 added: 252 walks instead of 210)."
     },
     "informe.json": {
-      "versio": 143,
-      "motiu": "recorded at version 120, extended at 122 (120 cases); rewritten at version 134 by S10 (117 cases); at 143 by P1 and E1: 15 new cases (Aran-6); Aran-3: 3 moments moved and 5 changed (P1)."
+      "versio": 146,
+      "motiu": "recorded at version 120, extended at 122 (120 cases); rewritten at version 134 by S10 (117 cases); at 143 by P1 and E1: 15 new cases (Aran-6); Aran-3: 3 moments moved and 5 changed (P1). At 146 by D1 («Per reconèixer»): 8 cases (Aran-6 in 6 topics, Aran-3 in 2) gain the field `reconeixer`; with it off the old fixture passes; D2 changed none."
     },
     "enunciats.json": {
       "versio": 119,

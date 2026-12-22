@@ -11,15 +11,15 @@
  * one student at a time (tabs). The address keeps the topic and the seed (?tema=…&llavor=…): the same simulation again.
  * The page writes nothing anywhere (no storage: a teacher who also uses Maryam in this browser keeps their own work).
  */
-import { VERSIO } from "../versio.js?v=145";
-import { index } from "../io/retorn.js?v=145";
-import { vistaHTML } from "../ui/screen.js?v=145";
-import { esc } from "../voice/narrator.js?v=145";
-import { postits } from "../ui/postit.js?v=145";
-import { festa } from "../ui/festa.js?v=145";
-import { codificaRic } from "../io/codiric.js?v=145";
-import { PERSONES } from "./persones.js?v=145";
-import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=145";
+import { VERSIO } from "../versio.js?v=146";
+import { index } from "../io/retorn.js?v=146";
+import { vistaHTML } from "../ui/screen.js?v=146";
+import { esc } from "../voice/narrator.js?v=146";
+import { postits } from "../ui/postit.js?v=146";
+import { festa } from "../ui/festa.js?v=146";
+import { codificaRic } from "../io/codiric.js?v=146";
+import { PERSONES } from "./persones.js?v=146";
+import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=146";
 
 const arrel = document.getElementById("sim");
 const NOMS = Object.keys(PERSONES).filter((n) => !PERSONES[n].eines);
@@ -480,7 +480,7 @@ function pintaDia() {
   pintaCodis();
   const xips = document.querySelector(".dies");
   if (!xips) return;
-  const marca = (car, d) => {
+  const estatDia = (car, d) => {
     const fs = car.dies.get(d) || [];
     if (!fs.length) return "res";
     if (fs.some((f) => f.t === "acabada")) return "acabat";
@@ -490,7 +490,7 @@ function pintaDia() {
     .map(
       (d, k) =>
         `<button type="button" class="xip${k === i ? " actual" : ""}" data-acc="dia" data-i="${k}" title="${esc(dataDe(d))}">` +
-        `<span class="xip-dia">${esc(curta(d))}</span><span class="punts">${S.carrils.map((c) => `<i class="${marca(c, d)}"></i>`).join("")}</span></button>`
+        `<span class="xip-dia">${esc(curta(d))}</span><span class="punts">${S.carrils.map((c) => `<i class="${estatDia(c, d)}"></i>`).join("")}</span></button>`
     )
     .join("");
   const act = xips.querySelector(".actual");

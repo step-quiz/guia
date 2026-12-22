@@ -376,7 +376,7 @@ First answer David's question (§1 Change 3) in 5 lines, then ask **D6**. Option
   (`node scripts/contracte.mjs`, `tests/contracte-guia.json` into both siblings' ZIPs) — heavier.
 - **(c) Keep as is** and document the rationale for David.
 It is a **behaviour change of the engine**: `npm run golden` will differ; rewrite the fixture only for the intended
-change (`node tests/golden.mjs --escriu`), run `tools/aran` (the five Aran, 40 seeds; HANDOUT §0 v98 gives the
+change (`node tests/golden.mjs --escriu`), run `tools/aran` (the five Aran, 40 seeds; `docs/arxiu/HANDOUT-estat-v143.md`, version 98, gives the
 baseline: weak-ending sessions 44 %, no-success sessions 24 %) and report the before/after table to David, with the
 weak-student path (Aran-4, Aran-5) first: option (a) must not worsen it. Update `docs/temes/TOPIC-*.md` and the A1
 record in `docs/REVISIO-PROPOSTES.md`.

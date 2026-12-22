@@ -3,7 +3,7 @@
  * `planifica`, which picks a step's activity, with the day's minutes, the quiet day and the maintenance visits. Top of
  * the season modules' import graph; temporada.js re-exports its names. Pure; the day comes from outside.
  */
-import { entre as dies } from "./dies.js?v=145";
+import { entre as dies } from "./dies.js?v=146";
 import {
   CALC_VEGADES,
   darrera,
@@ -15,8 +15,8 @@ import {
   nivellActual,
   nivellPartida,
   tandesAvui,
-} from "./base.js?v=145";
-import { capitolDe } from "./tanca.js?v=145";
+} from "./base.js?v=146";
+import { capitolDe } from "./tanca.js?v=146";
 import {
   desviacio,
   encallat,
@@ -24,9 +24,9 @@ import {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=145";
-import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=145";
-import { acompanyant, enPausa, escalfament } from "./reptes.js?v=145";
+} from "./desviacions.js?v=146";
+import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=146";
+import { acompanyant, enPausa, escalfament } from "./reptes.js?v=146";
 
 /** The minutes still free today: the ones the student chose, less the ones really used (usats). */
 const resten = (model) => ((model.avui && model.avui.minutes) || 15) - ((model.avui && model.avui.usats) || 0);
@@ -192,9 +192,9 @@ const PASSOS = {
   exit: ({ model, escala, n, pla, R }) => {
     const done = (model.avui && model.avui.done) || [];
     const ambNota = done.filter((d) => Array.isArray(d.preguntes) && d.preguntes.length && !d.atzar);
-    const darrera = ambNota[ambNota.length - 1];
-    if (!darrera || darrera.resource === escala.prova) return null;
-    if (darrera.preguntes.filter((p) => p.bona).length / darrera.preguntes.length >= 0.8 - 1e-9) return null;
+    const ultima = ambNota[ambNota.length - 1];
+    if (!ultima || ultima.resource === escala.prova) return null;
+    if (ultima.preguntes.filter((p) => p.bona).length / ultima.preguntes.length >= 0.8 - 1e-9) return null;
     if (done.some((d) => d.exit)) return null;
     const mestre = (l) =>
       l.skills.length && l.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered");

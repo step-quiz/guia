@@ -7,6 +7,29 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 146 (2026-12-22) — the analyser's lists (D2, D1); renames (C3); lighter documents (C5)
+
+- **D2, «encallat al nivell» only when it is real** (`js/analisi/informe.js` `encallatNivell`): the 10 equations
+  since the last 3 good in a row must span **two different days** (`ENCALLAT_DIES`: one bad day is not being stuck),
+  and a level the student already knows is never named (`nivellsConeguts`: every skill of the level mastered, or at
+  most the level test's placement in the current topic). No pinned analyser case changed.
+- **D1, «Per reconèixer»** (`reconeixerDe`, `perReconeixer`; `js/analisi/pagina.js` draws it under «Per a dilluns»,
+  a list of its own, never crowded out by it): in the last 7 days, constant (4 different days or 90 active minutes)
+  **and** better: a level of the current ladder newly mastered by sets, or a practice 20 points better than the 7 days
+  before (≥ 5 questions each). At most 3 students, most days first. Action: «Digues-li que has vist la seva feina.».
+  The report has `reconeixer` only when there is something to say. `tests/informe.mjs` (5 checks); 8 pinned cases of
+  `tests/fixtures/informe.json` rewritten (Aran-6 in 6 topics, Aran-3 in 2: only this field; with the field off the old
+  fixture passes).
+- **C3, renames** (no behaviour change; golden 6064 sessions identical, 132 analyser cases identical): `js/app.js`
+  `festaEl`, `pestanyaNova`; `js/engine/passos.js` PASSOS.exit `ultima`; `js/simulacio/enunciats.js` `signeR`;
+  `js/simulacio/pagina.js` `estatDia`; `js/ui/dos.js` `ctl(h, codi)`.
+- **C5, lighter documents:** `HANDOUT.md` §0 keeps the last three versions (39 KB → 15 KB); the older state lines, the
+  done items of §1, §1b, §1c and the review artifacts of versions 65–81 are in `docs/arxiu/HANDOUT-estat-v143.md`.
+  `PLAN.md`'s finished phases P0–P6 and their status table are in `docs/arxiu/PLAN-fases-v145.md` (27 KB → 13 KB).
+  `tests/estat.js` warns (never fails) when `HANDOUT.md` passes 15 KB.
+- **Flaky browser test fixed:** `tests/navegador/eines.py` waited a fixed 1.5 s after «Analitza» and sometimes counted
+  3 cards of 5 (fraccions-producte); it now waits until the number of cards is stable.
+
 ## Version 145 (2026-12-22) — «No recordo res» at the level test (guia side); contract with skipped questions
 
 - **«No recordo res»** (David's idea; his decisions: no information, straight to the next question, the same name

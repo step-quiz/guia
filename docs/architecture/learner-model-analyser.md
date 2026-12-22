@@ -31,7 +31,9 @@ days before the newest session of all the codes pasted, with their names (`infor
 **«Per a dilluns»** (D1, D3, F1), above the class table: at most
 `PER_A_DILLUNS` = 6 students, most urgent first, one reason each with one thing to do (`informe.perADilluns`):
 stuck on a level (`encallatNivell`: `ENCALLAT_EQUACIONS` = 10 equations of the same level since the last
-`ENCALLAT_SEGUIDES` = 3 of that level well done in a row, with the step that failed most in them), stuck for sessions
+`ENCALLAT_SEGUIDES` = 3 of that level well done in a row, on at least `ENCALLAT_DIES` = 2 different days, never a
+level the student already knows (`nivellsConeguts`: every skill mastered, or at most the test's placement in the
+current topic), with the step that failed most in them), stuck for sessions
 (`encallat`), two days in a row of «Ho deixem per avui» at the same step (`deixemDosDies`, E1, version 100: the
 step, the questions well done, the slip that failed most and the newest failed answer), no code for `SENSE_CODI` = 7 days before the newest code pasted, the topic finished, going fast (85 % or
 more well done over 20 equations or more of the last two weeks and a level gained). **«On s'equivoca»** in each
@@ -41,6 +43,14 @@ by type and the known slips of every step, each under its step (`errades`, `PAS_
 repas's hints, options and worked solutions; absent when the codes carry none of it. «Temps de feina» adds the
 minutes a week (first day to today). The class table's «Avís» says «encallat al nivell N». These read only what the
 student did; the student never sees them.
+
+**«Per reconèixer»** (audit D1, version 146), a list of its own under «Per a dilluns» (`informe.perReconeixer`, at
+most `PER_RECONEIXER` = 3, most days first; the report's `reconeixer`, present only when it says something): in the
+last 7 days up to the newest code (or today), `RECONEIX_DIES` = 4 different days or `RECONEIX_MINUTS` = 90 active
+minutes, **and** a level of the current ladder newly mastered by sets in those days (`mastery.estat` with and without
+the week's evidence) or a practice whose questions went `RECONEIX_MILLORA` = 20 points better than the 7 days before
+(`RECONEIX_PREGUNTES` = 5 questions in each week, `atzar` sets left out). One action: «Digues-li que has vist la seva
+feina.».
 
 **The «Ara no»** of the last `DIES_ON` days (`informe.rebutjades`, from each session's
 `rebutjades`, the resources the student declined, `conversation.rebutja`): a column of the class table and of the
