@@ -230,7 +230,7 @@
     {
       "id": "repas.full5.primer_grau",
       "app": "repas",
-      "url": "https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau",
+      "url": "https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau&ids=76b,77a,75f,75c,77c,75e,77b,75d",
       "act": "full5.primer_grau",
       "skills": [
         "alg.eq1.dos-passos",
@@ -238,12 +238,12 @@
         "alg.eq1.parentesis"
       ],
       "role": "measure",
-      "minutes": 10,
+      "minutes": 15,
       "returns": true,
       "pausa": 4,
       "minim": 3,
-      "verified": "full.html: ?full=1–12; js/hub.js: ?bloc= highlights the block and scrolls to it. Full 5 block primer_grau has 29 items. repas cannot limit the number of questions.",
-      "label": "Full de repàs: equacions de primer grau · uns 10 minuts"
+      "verified": "full.html: ?full=1–12; js/hub.js: ?bloc= highlights the block and scrolls to it. Full 5 block primer_grau has 29 items; `ids=` (David, 2026-12-23, audit B6) keeps eight, easiest first, all of forms Maryam teaches and with a whole solution. Only those count and come back.",
+      "label": "Full de repàs: 8 exercicis d'equacions · uns 15 minuts"
     },
     {
       "id": "repas.full5.problemes.equacions",

@@ -6,20 +6,20 @@
  * Short names: D the dialog on screen, DS the dialogs by id, R the resources by id, C conversation.js, P pestanyes.js,
  * T the screen's sentences.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=154";
-import * as C from "./engine/conversation.js?v=154";
-import { creaStore } from "./io/store.js?v=154";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=154";
-import { token } from "./io/launch.js?v=154";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=154";
-import * as P from "./pestanyes.js?v=154";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=154";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=154";
-import { vistaHTML } from "./ui/screen.js?v=154";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=154";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=154";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=154";
-import * as dos from "./ui/dosPantalla.js?v=154";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=155";
+import * as C from "./engine/conversation.js?v=155";
+import { creaStore } from "./io/store.js?v=155";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=155";
+import { token } from "./io/launch.js?v=155";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=155";
+import * as P from "./pestanyes.js?v=155";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=155";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=155";
+import { vistaHTML } from "./ui/screen.js?v=155";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=155";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=155";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=155";
+import * as dos from "./ui/dosPantalla.js?v=155";
 import {
   LS,
   VOCABS,
@@ -38,11 +38,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=154";
-import { pintaProgres } from "./ui/progres.js?v=154";
-import { franja } from "./engine/franja.js?v=154";
-import { pintaFranja } from "./ui/franja.js?v=154";
-import { imant, vigila } from "./ui/imant.js?v=154";
+} from "./ui/menu.js?v=155";
+import { pintaProgres } from "./ui/progres.js?v=155";
+import { franja } from "./engine/franja.js?v=155";
+import { pintaFranja } from "./ui/franja.js?v=155";
+import { imant, vigila } from "./ui/imant.js?v=155";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -51,15 +51,15 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=154";
-import { acusament } from "./voice/acusament.js?v=154";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=154";
-import { festa } from "./ui/festa.js?v=154";
-import { gest, marcaAvatar } from "./ui/gest.js?v=154";
-import { T } from "./voice/templates.ca.js?v=154";
-import { omple, posaVars } from "./voice/narrator.js?v=154";
-import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=154";
-import { BETA, VERSIO } from "./versio.js?v=154";
+} from "./ui/coreografia.js?v=155";
+import { acusament } from "./voice/acusament.js?v=155";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=155";
+import { festa } from "./ui/festa.js?v=155";
+import { gest, marcaAvatar } from "./ui/gest.js?v=155";
+import { T } from "./voice/templates.ca.js?v=155";
+import { omple, posaVars } from "./voice/narrator.js?v=155";
+import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=155";
+import { BETA, VERSIO } from "./versio.js?v=155";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades

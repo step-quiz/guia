@@ -226,7 +226,7 @@
    }
   }
  },
- "enunciat https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau n=5": {
+ "enunciat https://repas.step-quiz.net/full.html?full=5&bloc=primer_grau&ids=76b,77a,75f,75c,77c,75e,77b,75d n=5": {
   "preguntes": [
    null,
    null,
@@ -400,8 +400,8 @@
     "text": "3 − (x + 7)/2 = 1",
     "mates": true,
     "solucio": "x = −3",
-    "nivell": 5,
-    "nivellEq": 5
+    "nivell": 6,
+    "nivellEq": 6
    },
    {
     "text": "−6 + 3x/4 = −12",
@@ -414,8 +414,8 @@
     "text": "9 − (x − 6)/2 = 6",
     "mates": true,
     "solucio": "x = 12",
-    "nivell": 5,
-    "nivellEq": 5
+    "nivell": 6,
+    "nivellEq": 6
    },
    {
     "text": "(x + 4)/4 = −2",
@@ -428,8 +428,8 @@
     "text": "−8 − (x + 5)/4 = −12",
     "mates": true,
     "solucio": "x = 11",
-    "nivell": 5,
-    "nivellEq": 5
+    "nivell": 6,
+    "nivellEq": 6
    }
   ],
   "estat": {
@@ -476,8 +476,8 @@
     "text": "4 − (x − 7)/5 = 3",
     "mates": true,
     "solucio": "x = 12",
-    "nivell": 5,
-    "nivellEq": 5
+    "nivell": 6,
+    "nivellEq": 6
    },
    {
     "text": "3x/4 − 7 = −4",
@@ -490,8 +490,8 @@
     "text": "−2 − (x − 8)/6 = −1",
     "mates": true,
     "solucio": "x = 2",
-    "nivell": 5,
-    "nivellEq": 5
+    "nivell": 6,
+    "nivellEq": 6
    }
   ],
   "estat": {
@@ -4201,22 +4201,22 @@
     "text": "−9 − (x − 7)/4 = −10",
     "mates": true,
     "solucio": "x = 11",
-    "nivell": 5,
-    "nivellEq": 5
+    "nivell": 6,
+    "nivellEq": 6
    },
    {
     "text": "−(x + 5)/4 − 6 = −5",
     "mates": true,
     "solucio": "x = −9",
-    "nivell": 5,
-    "nivellEq": 5
+    "nivell": 6,
+    "nivellEq": 6
    },
    {
     "text": "−4 − (x − 6)/2 = 4",
     "mates": true,
     "solucio": "x = −10",
-    "nivell": 5,
-    "nivellEq": 5
+    "nivell": 6,
+    "nivellEq": 6
    },
    {
     "text": "(x − 9)/2 = −8",
@@ -4229,8 +4229,8 @@
     "text": "2 − (x + 1)/6 = 3",
     "mates": true,
     "solucio": "x = −7",
-    "nivell": 5,
-    "nivellEq": 5
+    "nivell": 6,
+    "nivellEq": 6
    }
   ],
   "estat": {

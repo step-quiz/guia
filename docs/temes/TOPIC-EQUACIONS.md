@@ -29,6 +29,6 @@ minor). David answered the 98 on 2026-12-23: all «Sí, fes-ho»; two with a com
 | C6, C9, C11, C12, C18, C21, C24, C25, C27 | What Maryam counts | `CHANGELOG.md`, version 154 |
 | E1–E29 | The analyser and the code | `CHANGELOG.md`, version 154 |
 
-**Waiting for his sentence review** (artifact «Textos de l'auditoria», slug `cef0329d-6d9d-44f0-978d-90efe57cacca`): B6 (8–12 exercises for the consolidation sheet), D4
+**Approved sentence by sentence on 2026-12-23, with no change (guia version 155 and repas)** (artifact «Textos de l'auditoria», slug `cef0329d-6d9d-44f0-978d-90efe57cacca`): B6 (8–12 exercises for the consolidation sheet), D4
 (problems 91, 93, 98 with one unknown), D5 (diagnostics), D7 (worked solutions with x on the left, «costat»), D13 (first-error
 messages that give the result away).

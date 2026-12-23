@@ -4,10 +4,10 @@
  * comes in as arguments; they read no state of their own.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=154";
-import { posaVars } from "../voice/narrator.js?v=154";
-import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=154";
-import { minutsSessio } from "../engine/temps.js?v=154";
+import { T } from "../voice/templates.ca.js?v=155";
+import { posaVars } from "../voice/narrator.js?v=155";
+import { capitolDe, MINUTS_CAPITOL } from "../engine/temporada.js?v=155";
+import { minutsSessio } from "../engine/temps.js?v=155";
 
 /**
  * The session's progress bar: today's active minutes (temporada.minutsSessio) over the minutes chosen, a mark at 15

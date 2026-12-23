@@ -213,6 +213,7 @@ module.exports = (async () => {
     assert.notStrictEqual(senseFull.convo.node, "consolida", "el pas 5 tot just començat: el full espera que estigui dominat");
     const mestre = copiaDe(r);
     for (const s of temes.get("equacions").nivells.find((l) => l.n === 5).skills) mestre.skills[s] = { st: "mastered", hyp: null, self: null, ev: [{ day: "2026-12-10", r: "ok" }, { day: "2026-12-11", r: "ok" }], errs: {} };
+    mestre.avui.minutes = 45; // after two sets of 8 minutes, the sheet's 15 no longer fit in 30
     r = C.tria(DC, C.retorn(DC, R, C.obre(DC, R, mestre, "T"), tandaDe(10, 9), dia), 0, dia);
     assert.deepStrictEqual([r.convo.node, C.torn(DC, R, r).resource], ["consolida", "repas.full5.primer_grau"]);
     // tots els nivells dominats: la temporada ja està feta (P11)

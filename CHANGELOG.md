@@ -7,6 +7,16 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 155 (2026-12-23) — «Textos de l'auditoria», approved
+
+David approved the 114 sentences of the review artifact «Textos de l'auditoria» as they were (no change, no comment).
+
+- **B6:** the consolidation sheet (`repas.full5.primer_grau`) asks for 8 exercises (`ids=76b,77a,75f,75c,77c,75e,77b,75d`),
+  «uns 15 minuts» (29 and 10 before).
+- **repas** (ZIP of the same day): D4, D5, D7 and D13, the hints, messages and worked solutions of full 5.
+- `vendor/operacions/` refreshed from operacions afaa124 (the simulation's statements).
+- **Fixtures:** the ones that print the sheet's label or the simulation's plan: `tests/fixtures/registre.json`.
+
 ## Version 154 (2026-12-23) — «Auditoria en quatre passades»: the points David approved
 
 Three independent audits by Claude and one by Gemini (capture–recapture; review artifact «Auditoria en quatre passades», slug
