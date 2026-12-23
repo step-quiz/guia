@@ -8,7 +8,7 @@ decisions per topic, `docs/temes/`. Bracketed ids ([D1], [A4]…) are the decisi
 ## 0. Purpose
 
 Students find the Step Quiz sites "too much": they do not know where to start. The tutor is the single entry point.
-Every day the student opens it, says how much time they have (15 / 30 / 45 min), and gets **one thing at a time**: a
+Every day the student opens it, says how much time they have (15 / 30 min), and gets **one thing at a time**: a
 short conversation, then a sequence of activities taken from the sibling sites, then a short close. The tutor remembers
 what was done, what is missing and what the student wants, and the next day's proposal follows from that.
 

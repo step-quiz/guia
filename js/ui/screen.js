@@ -3,12 +3,12 @@
  * Pure: a view in (js/vistes.js), an HTML string out (tests/ui.js renders every kind). Clickables carry data-acc and
  * data-i. Dialog texts go through html (marks, escaping); templates through tx (escaped, {vars} filled).
  */
-import { esc, html, omple } from "../voice/narrator.js?v=153";
+import { esc, html, omple } from "../voice/narrator.js?v=154";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=153";
-import { ESTETIQUES } from "./estetiques.js?v=153";
-import { TIPUS } from "../engine/exits.js?v=153";
-import { postits } from "./postit.js?v=153";
+import { T } from "../voice/templates.ca.js?v=154";
+import { ESTETIQUES } from "./estetiques.js?v=154";
+import { TIPUS } from "../engine/exits.js?v=154";
+import { postits } from "./postit.js?v=154";
 
 export const tx = (k, vars) => {
   if (!(k in T)) throw new Error(`pantalla: falta el text ${k}`);
@@ -73,10 +73,9 @@ const fiEpisodi = (ep) => {
 // The answer to «Necessito uns altres reptes» (David's decision): a bubble of Maryam's, a continuation (no
 // second name line, no tail), between the card and the student's answers. It is not inside `.maryam`, so the turn's
 // entrance does not time it with the options; css/guia.css .repte-resp, and app.js `pinta` when it is the only change.
+const REPTES = { fet: "repteFet", no: "repteNo", ultim: "repteUltim", final: "repteFinal" };
 const repteBombolla = (r) =>
-  r === "fet" || r === "no"
-    ? `<div class="repte-resp"><div class="text">${bombolles(r === "fet" ? tx("repteFet") : tx("repteNo"))}</div></div>`
-    : "";
+  REPTES[r] ? `<div class="repte-resp"><div class="text">${bombolles(tx(REPTES[r]))}</div></div>` : "";
 const etiqueta = (label) => (label ? `<p class="etiqueta">${esc(label)}</p>` : "");
 const nomEnrere = () => tx("enrere").replace(/^←\s*/, "");
 const enrere = (v) =>
@@ -129,7 +128,12 @@ function evolucio(v) {
     `<div class="barra" role="img" aria-label="${pct}%"><i style="--fet:${pct}%"></i></div></div></li>`;
   const titol =
     id === "videojocs" ? "&gt; " + esc(T.exTitol) : id === "manga" ? esc(T.exTitol.toUpperCase()) : esc(T.exTitol);
-  const sub = T["sub_" + id] ? tx("sub_" + id, { n: aconseguits.length, curs: v.curs || "" }) : "";
+  const sub =
+    id === "videojocs" && aconseguits.length === 1
+      ? tx("sub_videojocs1")
+      : T["sub_" + id]
+        ? tx("sub_" + id, { n: aconseguits.length, curs: v.curs || "" })
+        : "";
   return (
     `<section class="ex ${cls}" aria-labelledby="ex-titol"><header><h2 class="tt" id="ex-titol">${titol}</h2>` +
     (sub ? `<p class="st">${sub}</p>` : "") +
@@ -173,11 +177,11 @@ function pantallaFinal(v) {
   return (
     missatge(html(v.text)) +
     `<div class="fi-fila">${fiEpisodi(v.episodi)}<div class="fi-copia">` +
-    (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { docent: v.recorda.docent })}</p>` : "") +
+    (v.recorda ? `<p class="nota avis-codi">${tx("recordaCodi", { aDocent: v.recorda.docent })}</p>` : "") +
     `${codi(true)}</div></div>` +
     repteBombolla(v.repte) +
     `<div class="opcions final">${boto("exits", tx("veureExits"))}${boto("unaMes", tx("unaMicaMes"))}</div>` +
-    (v.encallat ? `<p class="nota">${tx("encallat", { docent: v.encallat })}</p>` : "") +
+    (v.encallat ? `<p class="nota">${tx("encallat", { aDocent: v.encallat })}</p>` : "") +
     (v.repte === "pot" ? `<div class="opcions">${boto("repte", tx("repteDemana"), { cls: "apart" })}</div>` : "")
   );
 }

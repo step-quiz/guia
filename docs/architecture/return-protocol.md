@@ -99,7 +99,8 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
   `[\w.-]{1,40}`, `durada`, `visible`, `segons` integers 0–86 400, at most 1000 pauses, at most 100 questions,
   `intents` 1–20, at most 20 tags of `[A-Z][A-Z0-9_]{0,39}`, `id` `[\w.-]{1,40}`, `nivell` an integer 1–9, `pistes`
 an integer 0–20, `opcions`, `resolucio` and `norecorda` booleans (only `true` and non-zero `pistes` are kept; `norecorda`:
-  «No recordo res» at a level test, a skipped question, no mistake: `nivellDeProva`), `mostres` at most 2
+  «No recordo res» at a level test, a skipped question, no mistake: `nivellDeProva` passes over it, and the level reached
+  is the one its well-done questions fill), `mostres` at most 2
   objects with exactly `eq` (1–80 characters, no control characters, no `<` `>`), `etiqueta` (a tag), `escrit` and `bo`
   (integers, |v| ≤ 10⁶); an empty list is dropped. `escriu(app, dades)` is the
   reference encoder; in a sibling: `btoa` over the UTF-8 bytes of `JSON.stringify(dades)`, then `+` → `-`, `/` → `_`,
@@ -123,7 +124,9 @@ an integer 0–20, `opcions`, `resolucio` and `norecorda` booleans (only `true` 
 - Tabs: the activity's tab becomes Maryam. The tab that opened it sees that (the `storage` event on
   `guia:pestanya`, `js/pestanyes.js` `altra`) and says «Ja pots continuar a l'altra pestanya que t'he obert.» with «Continua aquí» (A1); a tab
   that has stepped aside never writes the model. Every action that writes the model first claims the tab; a result
-  by message claims it only once it counts (a late message of an activity already closed changes nothing). A
+  by message claims it only once it counts (a late message of an activity already closed changes nothing). A result
+  handed over by the layer to a tab that had stepped aside reads the model the other tab left first
+  (`app.recuperaPestanya`) and then counts as any other (version 154: it was lost). A
   student who comes back without the button can still answer «Com t'ha anat?» in the old tab (A2): a hypothesis,
   not evidence.
 
@@ -152,7 +155,9 @@ an integer 0–20, `opcions`, `resolucio` and `norecorda` booleans (only `true` 
   `RESTA_NEGATIU` (a − (−b) done as a − b); `llenguatge-algebraic` marks its distractors `TRADUCCIO_ORDRE` and
   `TRADUCCIO_OPERACIO` (nothing visible). Its tests, and no change at all without `guia`.
 - `repas` (C1): the same record across its pages; the fixed button with the count; the exercises of the opened block
-  finished since the opening, with repas's own tags. `minim` and «fes-ne 5» are Maryam's (C2).
+  finished since the opening, with repas's own tags; since version 154 also the ones already done on another day
+  (`refets`: fresh attempts and hints in that opening; repas's own record does not change), and an expired opening that
+  Maryam opens again goes on with what was done in it. `minim` and «fes-ne 5» are Maryam's (C2).
 - `llibre` and `calc` do not return (R3): when the student comes back, Maryam asks «Ho has fet?».
 
 ### 7.5 The contract as test vectors (`tests/contracte-guia.json`)

@@ -6,20 +6,20 @@
  * Short names: D the dialog on screen, DS the dialogs by id, R the resources by id, C conversation.js, P pestanyes.js,
  * T the screen's sentences.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=153";
-import * as C from "./engine/conversation.js?v=153";
-import { creaStore } from "./io/store.js?v=153";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=153";
-import { token } from "./io/launch.js?v=153";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=153";
-import * as P from "./pestanyes.js?v=153";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=153";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=153";
-import { vistaHTML } from "./ui/screen.js?v=153";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=153";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=153";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=153";
-import * as dos from "./ui/dosPantalla.js?v=153";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=154";
+import * as C from "./engine/conversation.js?v=154";
+import { creaStore } from "./io/store.js?v=154";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=154";
+import { token } from "./io/launch.js?v=154";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=154";
+import * as P from "./pestanyes.js?v=154";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=154";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=154";
+import { vistaHTML } from "./ui/screen.js?v=154";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=154";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=154";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=154";
+import * as dos from "./ui/dosPantalla.js?v=154";
 import {
   LS,
   VOCABS,
@@ -38,11 +38,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=153";
-import { pintaProgres } from "./ui/progres.js?v=153";
-import { franja } from "./engine/franja.js?v=153";
-import { pintaFranja } from "./ui/franja.js?v=153";
-import { imant, vigila } from "./ui/imant.js?v=153";
+} from "./ui/menu.js?v=154";
+import { pintaProgres } from "./ui/progres.js?v=154";
+import { franja } from "./engine/franja.js?v=154";
+import { pintaFranja } from "./ui/franja.js?v=154";
+import { imant, vigila } from "./ui/imant.js?v=154";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -51,15 +51,15 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=153";
-import { acusament } from "./voice/acusament.js?v=153";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=153";
-import { festa } from "./ui/festa.js?v=153";
-import { gest, marcaAvatar } from "./ui/gest.js?v=153";
-import { T } from "./voice/templates.ca.js?v=153";
-import { omple, posaVars } from "./voice/narrator.js?v=153";
-import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=153";
-import { BETA, VERSIO } from "./versio.js?v=153";
+} from "./ui/coreografia.js?v=154";
+import { acusament } from "./voice/acusament.js?v=154";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=154";
+import { festa } from "./ui/festa.js?v=154";
+import { gest, marcaAvatar } from "./ui/gest.js?v=154";
+import { T } from "./voice/templates.ca.js?v=154";
+import { omple, posaVars } from "./voice/narrator.js?v=154";
+import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=154";
+import { BETA, VERSIO } from "./versio.js?v=154";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -85,7 +85,10 @@ let passiva = null; // another tab took over: { retorn }
 let rel = null; // this tab's clock for today's session: { inici, base, r }
 let hist = []; // earlier models of this visit, for «← Enrere» (not saved)
 let vista = null; // the view on screen
-let tornada = null; // the view to come back to from «El meu codi», the code form or «Començar de nou»
+let tornades = []; // the views to come back to, the latest last, from «El meu codi», «La meva evolució», the code form…
+const PASSATGERES = ["codi", "entraCodi", "segur", "canviTema", "codiAntic"];
+/** Leaving the view on screen for one with «Torna»: kept, unless it is one of those that only pass by. */
+const surt = () => void (PASSATGERES.includes(vista.tipus) || tornades.push(vista));
 let tk = null; // the token of the activity on screen, before it is opened
 let obrint = false; // «Som-hi» was just clicked: a second click must not note the activity twice
 let quiet = 0; // until when (ms) clicks inside the turn are ignored (js/ui/coreografia.js)
@@ -121,6 +124,13 @@ function llegeixLS(k) {
     return JSON.parse(window.localStorage.getItem(k));
   } catch {
     return null;
+  }
+}
+function treuLS(...claus) {
+  try {
+    for (const k of claus) localStorage.removeItem(k);
+  } catch {
+    /* no storage */
   }
 }
 function desaLS(k, v) {
@@ -202,6 +212,7 @@ function notaAcusa(abans, despres, no = false) {
       entrada,
       recurs: (entrada && R.get(entrada.resource)) || {},
       valora: !!(seg && seg.valora),
+      primer: C.comptaPrimer(D.nodes[abans && abans.convo && abans.convo.node]),
       prova: D.id === "primer-dia",
       no,
       day: despres && despres.avui && despres.avui.day,
@@ -251,7 +262,7 @@ function missatge(e) {
   reclama(false); // only a result that counts makes this tab Maryam (a late message of a closed activity does not)
   hist = [];
   tk = null;
-  tornada = null;
+  tornades = [];
   pinta(actual());
   try {
     e.source.postMessage({ tipus: "guia-ack", tk: ret.tk }, e.origin);
@@ -311,20 +322,32 @@ function tancaCapa({ pinta: redibuixa = true } = {}) {
   for (const c of inerts) c.inert = false;
   for (const v of document.querySelectorAll(".vel")) v.remove();
   if (rel) rel.r.visible(Date.now(), document.visibilityState === "visible");
-  if (redibuixa && D && model && !passiva) pinta(actual(), { focus: false });
+  if (redibuixa && D && model && !passiva) pinta(actual());
+}
+
+/** This tab is Maryam again, from what the other tab left. */
+function recuperaPestanya() {
+  model = store.carrega() || model;
+  passiva = null;
+  hist = [];
+  tk = null;
+  tornades = [];
+  rel = null;
+  reclama(false);
 }
 
 /** A result handed over by the layer (js/io/marc.js): the activity is over either way, so the layer closes; the
- *  result counts as one sent by the address would (rep). */
+ *  result counts as one sent by the address would (rep), also when another tab took over while the student worked. */
 function deLaCapa(ret) {
   tancaCapa({ pinta: false });
-  if (!D || !model || passiva) return;
+  if (!D || !model) return;
+  if (passiva) recuperaPestanya();
   anotaTemps();
   if (rep(ret)) {
     reclama(false);
     hist = [];
     tk = null;
-    tornada = null;
+    tornades = [];
   } else mostraAvis(T.retornIgnorat);
   pinta(actual());
 }
@@ -400,7 +423,7 @@ function vistaDe() {
 // The rich code (js/io/codiric.js) is made after the view is drawn; «Copia el codi» waits for it.
 function ompleCodi(v) {
   if (!document.getElementById("copia")) return; // every end screen and the code view have the button; the guard is for the rest
-  codificaRic(model).then(
+  codificaRic(C.perAlCodi(DS, model, ctx())).then(
     (c) => {
       if (vista !== v) return; // the student has already moved on
       document.getElementById("codi").value = c;
@@ -519,6 +542,12 @@ function enfoca(v, focus) {
   if (focus) {
     const m = document.getElementById("entrada") || document.getElementById("missatge");
     if (m) m.focus();
+    else {
+      // a view without a message («El meu codi»): the page's own box, so that the keyboard goes on from here
+      arrel.tabIndex = -1;
+      arrel.style.outline = "none";
+      arrel.focus({ preventScroll: true });
+    }
   }
   // the end screen: its last answer must be reachable above the fixed licence line (scroll-margin in css/guia.css);
   // a no-op when it is already in view, instant when the student prefers reduced motion
@@ -659,26 +688,29 @@ const ACCIONS = {
     }),
   enrere: () => {
     if (!hist.length) return;
+    const p = model.pending;
     model = hist.pop();
     sinc();
-    tk = null;
+    // an opening undone keeps its token: the activity goes on where the student left it
+    tk = p && !model.pending && model.convo && model.convo.node === p.node ? p.token : null;
     desa();
     pinta(actual());
   },
   // «Carregar un codi», in the menu beside «Començar de nou»: always there
   carregaCodi: () => {
     plegaMenu({ focus: false });
-    if (!["codi", "entraCodi", "segur", "canviTema", "codiAntic"].includes(vista.tipus)) tornada = vista;
+    surt();
     pinta({ tipus: "entraCodi" });
   },
   elMeuCodi: () => {
     plegaMenu({ focus: false });
-    if (!["codi", "entraCodi", "segur", "canviTema", "codiAntic"].includes(vista.tipus)) tornada = vista;
+    surt();
     pinta({ tipus: "codi" });
   },
   exits: () => {
     plegaMenu({ focus: false });
-    if (!["codi", "entraCodi", "segur", "canviTema", "codiAntic", "exits"].includes(vista.tipus)) tornada = vista;
+    surt();
+    tornades = tornades.filter((v) => v.tipus !== "exits");
     pinta(vistaExits());
   },
   estils: () => desplega("estils"),
@@ -715,31 +747,25 @@ const ACCIONS = {
   },
   deNou: () => {
     plegaMenu({ focus: false });
-    if (!["codi", "entraCodi", "segur", "canviTema", "codiAntic"].includes(vista.tipus)) tornada = vista;
+    surt();
     pinta({ tipus: "segur" });
   },
   // «Canviar de tema»: first its confirmation, on a screen of its own
   canviaTema: () => {
     plegaMenu({ focus: false });
     if (!C.altreTema(model, temes)) return pintaTema();
-    if (!["codi", "entraCodi", "segur", "canviTema", "codiAntic"].includes(vista.tipus)) tornada = vista;
+    surt();
     const t = temes.get((model.temporada && model.temporada.tema) || (model.acabat && model.acabat.tema));
     pinta({ tipus: "canviTema", deTema: (t && t.paraules && t.paraules.deTema) || "" });
   },
   // the season closes as it is and the topic choice comes at once (conversation.canviaTema); «← Enrere» undoes it
   siCanvia: () => {
-    tornada = null;
+    tornades = [];
     pas((m) => C.canviaTema(m, ctx()));
   },
-  torna: () => pinta(tornada || actual()),
+  torna: () => pinta(tornades.pop() || actual()),
   continuaAqui: () => {
-    model = store.carrega() || model; // what the other tab left
-    passiva = null;
-    hist = [];
-    tk = null;
-    tornada = null;
-    rel = null;
-    reclama(false);
+    recuperaPestanya();
     pinta(actual());
   },
   usaCodi: () => {
@@ -748,6 +774,7 @@ const ACCIONS = {
   confirma: () => {
     reclama(false);
     store.esborra();
+    treuLS("guia:copiat", "guia:recordat"); // the new student has never had a code to copy
     model = { ...nouModel(), vocab: "simple" }; // «Sèries» off for a new student (David's decision)
     hist = [];
     tk = null;
@@ -819,8 +846,9 @@ function usa(nou) {
   model = nou;
   hist = [];
   tk = null;
-  tornada = null;
+  tornades = [];
   desa();
+  desaLS("guia:copiat", Date.now()); // it comes from a copy: the reminders count from here
   pinta(actual());
 }
 

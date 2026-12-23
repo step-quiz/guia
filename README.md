@@ -31,7 +31,7 @@ with the real Maryam, day after day until each one finishes the first season: th
 and each exercise of step-quiz.net with its real statement. `?tema=equacions&llavor=7` repeats a simulation.
 
 **What it will be:** a static site at `guia.step-quiz.net` with a tutor, Maryam (named after Maryam Mirzakhani).
-Every day the student opens it and picks 15, 30 or 45 minutes. Maryam remembers what the student has done, what is
+Every day the student opens it and picks 15 or 30 minutes. Maryam remembers what the student has done, what is
 missing and what they want to improve, and proposes the day's path one step at a time, using activities from
 step-quiz.net, repas, llibre, calc and cb.
 

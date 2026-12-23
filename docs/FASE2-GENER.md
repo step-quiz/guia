@@ -114,7 +114,7 @@ Each point as in the artifact: what happens · proposal · question. Decision: n
   year; teacher only on the first day. (David clicked and then cleared his answer.) Partly moot after B1/E2.
 - **B7** (mid) «Reptes» at the problems (level 6) is never confirmed: level 6 has no spaced review. → A problems
   review (3 repas problems, first attempt only), or no «reptes» at level 6.
-- **B8** (mid) «Vull fer la següent sessió, avui» promises the next session but a same-day session is a director's
+- **B8** (mid; done in version 154 by the wording: «Vull continuar una estona més» and «Avui has fet una estona més.») «Vull fer la següent sessió, avui» promises the next session but a same-day session is a director's
   cut (no chapter, no mastery). → Button «Vull fer una mica més» and at its end «Avui ja tenies el capítol fet: aquests
   minuts s'hi sumen.»
 - **E1** (high) Seasons last 6 chapters whatever the pace (Aran-3: 7 days; Aran-4: 13, the final test cuts the

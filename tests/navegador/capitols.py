@@ -73,7 +73,7 @@ with sync_playwright() as p:
     # 3. Too short
     ctx, pg, errs = obre(b, model(minuts=5, vocab="simple"))
     acaba(pg); pg.wait_for_timeout(700)
-    ok("massa curta: no compta", "Portes fetes 3 de 9 sessions." in pg.text_content("#missatge") and pg.locator(".festa").count() == 0, pg.text_content("#missatge")[:80])
+    ok("massa curta: no compta, i ho diu", "Aquesta sessió ha estat curta: la completem el proper dia." in pg.text_content("#missatge") and "Portes fetes" not in pg.text_content("#missatge") and pg.locator(".festa").count() == 0, pg.text_content("#missatge")[:80])
     ctx.close()
     # 4. Reduced motion: no animation
     ctx, pg, errs = obre(b, model(), reduce=True)
@@ -121,7 +121,7 @@ with sync_playwright() as p:
     nova.value.close(); pg.wait_for_timeout(2600)
     ok("pla: «Ja ho he vist»", "Ja ho he vist" in pg.text_content("#torn"))
     pas("#torn [data-acc=anat][data-i='0']")
-    ok("pla: després, la tanda del nivell", "Equacions amb la x als dos costats" in pg.text_content("#torn .etiqueta") and "equacions.html?nivell=2" in pg.get_attribute("#torn [data-acc=obre]", "href"), pg.text_content("#torn .etiqueta"))
+    ok("pla: després, la tanda del nivell", "Equacions amb la incògnita als dos costats" in pg.text_content("#torn .etiqueta") and "equacions.html?nivell=2" in pg.get_attribute("#torn [data-acc=obre]", "href"), pg.text_content("#torn .etiqueta"))
     with ctx.expect_page() as nova:
         pg.click("#torn [data-acc=obre]")
     nova.value.close(); pg.wait_for_timeout(2600)

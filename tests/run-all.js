@@ -119,6 +119,7 @@ const TESTS = [
   { file: "capitols.mjs", label: "capítols" },
   { file: "opcions.mjs", label: "preguntes d'opcions" },
   { file: "acabat.mjs", label: "tema acabat" },
+  { file: "camins-llargs.mjs", label: "camins llargs" },
   { file: "percentatges.mjs", label: "percentatges" },
   { file: "canvi-tema.mjs", label: "canvi de tema" },
   { file: "encarrec.mjs", label: "enllaç del professor" },

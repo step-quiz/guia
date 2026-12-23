@@ -5,15 +5,15 @@
  * from the seed. A frame: { t: pantalla | web | exercici | abandona | absent | fi | acabada, estat, … }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "../engine/conversation.js?v=153";
-import { aplica, nouModel } from "../engine/model.js?v=153";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=153";
-import { lectiu } from "../engine/exits.js?v=153";
-import { desplaca } from "../engine/dies.js?v=153";
-import { ANAT, prepara, vista } from "../vistes.js?v=153";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=153";
-import { Alumne, atzar, pesa } from "./alumne.js?v=153";
-import * as E from "./enunciats.js?v=153";
+import * as C from "../engine/conversation.js?v=154";
+import { aplica, nouModel } from "../engine/model.js?v=154";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=154";
+import { lectiu } from "../engine/exits.js?v=154";
+import { desplaca } from "../engine/dies.js?v=154";
+import { ANAT, prepara, vista } from "../vistes.js?v=154";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=154";
+import { Alumne, atzar, pesa } from "./alumne.js?v=154";
+import * as E from "./enunciats.js?v=154";
 
 /** The term simulated: from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
@@ -65,7 +65,7 @@ export function creaAran(nom, temaId, llavor, K) {
     UE: atzar(llavor ^ 0x5bd1e995), // the statements' own chance: they never change the student's path
     K,
     escala,
-    m: nouModel(),
+    m: { ...nouModel(), vocab: "simple" }, // the pilot's words, the ones every student reads
     ara: Date.UTC(2027, 0, 11, 16, 0, 0),
     acabat: false,
     tk: null,
@@ -179,7 +179,7 @@ function opcio(c, it) {
     case "docentAra":
       return Math.min(c.docent, n - 1);
     case "temps":
-      return [15, 30, 45].indexOf(pesa(U, P.minuts));
+      return [15, 30].indexOf(pesa(U, P.minuts));
     case "triaDia":
       return amb(P.triaDia);
     case "prioritat":
@@ -470,6 +470,8 @@ function* visita(c, day, unaMes) {
         darrer: c.ara,
         k: c.recordat && c.recordat.des === v.recorda.des ? c.recordat.k + 1 : 1,
       };
+    // the tab was closed on the season's last screen: it ended by itself since, and nothing else is simulated
+    if (acabada(c) && v.tipus !== "final") return {};
     // Aran-5 may close the tab at any turn or card
     if ((v.tipus === "torn" || v.tipus === "activitat") && P.abandona && U() < P.abandona) {
       yield* abandona(c, v, day);
@@ -520,7 +522,7 @@ function* dia(c, day) {
   let unaMes = false;
   for (let s = 0; s < 2; s++) {
     const r = yield* visita(c, day, unaMes);
-    if (!r.unaMes) break;
+    if (!r.unaMes || acabada(c)) break; // its season is what is simulated
     unaMes = true;
   }
   c.al.tancaDia();

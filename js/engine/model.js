@@ -3,7 +3,7 @@
  * Pure: no DOM, no storage, no clock. Every function returns a new model and never changes the one it gets.
  * The day of the session always comes from outside (ctx.day, "YYYY-MM-DD").
  */
-import { estat } from "./mastery.js?v=153";
+import { estat } from "./mastery.js?v=154";
 
 export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial)
 
@@ -17,6 +17,9 @@ export function nouModel() {
     // capítol; "simple": objectiu, tema, sessió), the season under way and the closed ones, in short.
     vocab: "serie",
     temporada: null,
+    acabat: null, // «tema acabat»: { tema, day }, maintenance visits (conversation.js)
+    torna: null, // the finished topic whose review went badly: the next visit goes back to it (conversation.temaOfert)
+    superat: null, // the last error overcome before a closed season's sessions were put in short (codiric.escurca)
     historial: [],
     goal: { kind: "obert" },
     skills: {},

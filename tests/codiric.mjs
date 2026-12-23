@@ -188,8 +188,10 @@ assert.ok(!JSON.stringify(compacta(curs(1))).includes('"bona"'), "«bona» no vi
   m.sessions[1].temporada = 2; // «Vull fer una mica més»: chapter 0 of season 2, the same day
   m.historial = [{ n: 1, tema: "equacions", inici: "2026-09-01", fi: dia, estat: "acabada", capitols: 6, fets: 6, talls: 0, minuts: 90, nivellInicial: 1, nivellFinal: 4, maxim: 6, guany: 0.6 }];
   m.temporada = { n: 2, tema: "equacions", inici: dia, zero: { day: dia }, capitols: null, nivellInicial: 4, nivellFinal: null, maxim: 6, fets: [] };
+  assert.ok(!(await descodificaRic(await codificaRic(m), nouModel)).model.sessions.some((s) => s.resum), "els últims 14 dies, sencers: el dia que s'acaba el tema el docent encara veu on fallava");
+  m.sessions.push({ day: new Date(Date.parse(dia) + 14 * 864e5).toISOString().slice(0, 10), temporada: 2, done: [] });
   const { model } = await descodificaRic(await codificaRic(m), nouModel);
-  assert.deepEqual(model.sessions.map((s) => !!s.resum), [true, false], "la temporada nova del mateix dia, sencera");
+  assert.deepEqual(model.sessions.map((s) => !!s.resum), [true, false, false], "la temporada nova del mateix dia, sencera");
   assert.equal(model.sessions[0].temporada, 1);
   n++;
 }

@@ -73,7 +73,8 @@
         ],
         "practica": "repas.full5.problemes.sistemes",
         "prerequisit": "op.llenguatge-algebraic",
-        "pregunta": "Ja domines el mètode de reducció. Vols practicar la resolució de problemes amb sistemes d'equacions?"
+        "pregunta": "Ja domines el mètode de reducció. Vols practicar la resolució de problemes amb sistemes d'equacions?",
+        "paraules": { "unesQuantes": "uns quants problemes", "alguna": "algun problema" }
       }
     ],
     "consolida": {

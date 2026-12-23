@@ -2,7 +2,7 @@
  * js/engine/base.js — a topic's levels, the start of a season and what has been done in it (ARCHITECTURE.md §4.1).
  * The leaf of the season modules (imports only model.js); temporada.js re-exports its public names. Pure.
  */
-import { copia } from "./model.js?v=153";
+import { copia } from "./model.js?v=154";
 
 export const DURADES = [6, 9, 12];
 
@@ -61,20 +61,14 @@ export const RESERVA_PROVA = 1;
 /**
  * The level the test reached: every level from 1, PER_NIVELL_PROVA questions each, or a topic's `provaEscala` ({ passos,
  * perPas }): only those levels, and an untested level passes with the next tested one (David's decision).
- * «No recordo res» (David's decision): a skipped question (`norecorda`) is no mistake and says nothing; a second one at
- * the same level ends the test there (operacions js/prova-reserva.js, the same rule).
+ * «No recordo res» (David's decision): a skipped question (`norecorda`) is no mistake and says nothing. When two skips
+ * end the test is the activity's business (operacions js/prova-reserva.js): the questions it went on with all count.
  */
 export function nivellDeProva(preguntes, provaEscala) {
   const per = new Map();
-  const saltades = new Map();
   let errades = 0;
   for (const p of preguntes || []) {
-    if (!Number.isInteger(p.nivell)) continue;
-    if (p.norecorda) {
-      saltades.set(p.nivell, (saltades.get(p.nivell) || 0) + 1);
-      if (saltades.get(p.nivell) >= 2) break;
-      continue;
-    }
+    if (!Number.isInteger(p.nivell) || p.norecorda) continue;
     if (!p.bona && ++errades > RESERVA_PROVA) break;
     if (!per.has(p.nivell)) per.set(p.nivell, []);
     if (p.bona) per.get(p.nivell).push(p);
@@ -122,9 +116,51 @@ export function nivellPartida(t) {
   return Number.isInteger(t.corregit) ? t.corregit : t.nivellInicial || 0;
 }
 
-export function nivellActual(model, escala) {
-  return Math.max(nivellConegut(model, escala), nivellConegut(model, escala, nivellPartida(model.temporada))) + 1;
+/**
+ * A level taken as known (≤ `des`) whose last set or review went badly: it alone is worked again, the levels above stay
+ * (David's decision). It closes with its next good set. → the lowest such level, or 0.
+ */
+export function forat(model, escala, des) {
+  const l = escala.nivells.find(
+    (x) => x.n >= 1 && x.n <= des && x.skills.length && x.skills.every((s) => darrera(model, s) === "gap")
+  );
+  return l ? l.n : 0;
 }
+
+/** The step the teacher's link sent a season under way to (mouAlPas), until a set of it goes well from that day on; or 0. */
+function pasDelDocent(model, escala) {
+  const e = model.temporada && model.temporada.enllac;
+  const l = e && escala.nivells.find((x) => x.n === e.nivell);
+  if (!l) return 0;
+  const be = (s) => ((model.skills[s] && model.skills[s].ev) || []).some((x) => x.r === "ok" && x.day >= e.day);
+  return l.skills.every(be) ? 0 : l.n;
+}
+
+/** The teacher's link, opened with the season already past its level test: it goes on at step `n` (David's decision). */
+export function mouAlPas(model, n, day) {
+  const m = copia(model);
+  Object.assign(m.temporada, { corregit: n - 1, enllac: { nivell: n, day }, perEncarrec: true, desviacio: null });
+  if (m.avui) delete m.avui.nivellDia;
+  return m;
+}
+
+export function nivellActual(model, escala) {
+  const des = nivellPartida(model.temporada);
+  const docent = pasDelDocent(model, escala);
+  if (docent) return docent;
+  return forat(model, escala, des) || Math.max(nivellConegut(model, escala), nivellConegut(model, escala, des)) + 1;
+}
+
+/** The start of the topic's season under way, or of its latest one: the levels taken as known without practising them. */
+function partidaDelTema(model, escala) {
+  const t = model.temporada;
+  if (t && t.tema === escala.id && t.zero) return nivellPartida(t);
+  return nivellPartida((model.historial || []).filter((h) => h.tema === escala.id).at(-1));
+}
+
+/** The highest level known: the ones mastered by sets, on top of those the topic's last level test took as known. */
+export const nivellSabut = (model, escala) =>
+  Math.max(nivellConegut(model, escala), nivellConegut(model, escala, partidaDelTema(model, escala)));
 
 /** The highest level of topic `escala` the student is known to have reached, in any season (a topic's `requereix` asks it). */
 export function nivellAssolit(model, escala) {
@@ -234,5 +270,6 @@ export function jaSap(model, escala) {
   );
 }
 
-/** Every level of the topic mastered (problems included): «tema acabat». */
-export const totDominat = (model, escala) => !!escala && nivellConegut(model, escala) >= maxim(escala);
+/** Every level of the topic known (problems included): «tema acabat». Not while one of them has to be worked again. */
+export const totDominat = (model, escala) =>
+  !!escala && nivellSabut(model, escala) >= maxim(escala) && !forat(model, escala, partidaDelTema(model, escala));

@@ -3,11 +3,11 @@
  * «Necessito uns altres reptes», the day's choice, the ladder's priority and the question that starts a level.
  * temporada.js re-exports its names. Pure.
  */
-import { copia } from "./model.js?v=153";
-import { estat as estatDe } from "./mastery.js?v=153";
-import { entre as dies } from "./dies.js?v=153";
-import { nivellActual, nivellPartida, totsFets } from "./base.js?v=153";
-import { opcionsAvui, repasDe, repasPendent } from "./repas.js?v=153";
+import { copia } from "./model.js?v=154";
+import { estat as estatDe } from "./mastery.js?v=154";
+import { entre as dies } from "./dies.js?v=154";
+import { nivellActual, nivellPartida, totsFets } from "./base.js?v=154";
+import { opcionsAvui, repasDe, repasPendent } from "./repas.js?v=154";
 
 /** At most one warm-up every DIES_ESCALFA days (the rules of the multiple-choice questions: repas.js, OPCIONS_SESSIO). */
 export const DIES_ESCALFA = 7;
@@ -48,6 +48,13 @@ export function repte(model, escala, day) {
     const ev = (model.skills[s] && model.skills[s].ev) || [];
     return ev.length && ev[ev.length - 1].r === "ok" && ev[ev.length - 1].day === day;
   };
+  // the day's level mastered in this very session: the student has already gone up
+  const dia = model.avui && escala.nivells.find((l) => l.n === model.avui.nivellDia);
+  if (dia && dia.n < nivell.n && dia.skills.length && dia.skills.every(avui)) {
+    const m = copia(model);
+    m.avui.repte = dia.n;
+    return m;
+  }
   if (!nivell.skills.every(avui)) return model;
   const m = copia(model);
   for (const s of nivell.skills) {

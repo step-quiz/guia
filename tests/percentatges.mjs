@@ -59,7 +59,7 @@ function temporada(tema, inicial, { capitol = 0, dominats = [] } = {}) {
 /** One day of the chapters: `respon(it)` gives what each activity brings back; every other turn takes its first option. */
 function unDia(m, minuts, respon, c, vist = []) {
   m = C.inicia(DC, m, c);
-  m = C.tria(DC, C.tria(DC, m, 0, c), [15, 30, 45].indexOf(minuts), c);
+  m = C.tria(DC, C.tria(DC, m, 0, c), [15, 30].indexOf(minuts), c);
   for (let k = 0; k < 30; k++) {
     const it = C.torn(DC, R, m, temes);
     vist.push(it);
@@ -99,7 +99,7 @@ check("la prova de nivell: passos 1, 3, 4 i 6 (l'escala de 7 passos, revisió «
 });
 
 check("una temporada sencera a l'atzar: cada dia s'acaba, mai una activitat que no existeixi", () => {
-  // a seeded walk (Mulberry32): every starting step, 15/30/45 minutes, 12 days of any answer
+  // a seeded walk (Mulberry32): every starting step, 15/30 minutes, 12 days of any answer
   let llavor = 7;
   const atzar = () => {
     llavor = (llavor + 0x6d2b79f5) | 0;
@@ -110,7 +110,7 @@ check("una temporada sencera a l'atzar: cada dia s'acaba, mai una activitat que 
   const tria = (xs) => xs[Math.floor(atzar() * xs.length)];
   let dies = 0;
   for (let inicial = 0; inicial <= 7; inicial++)
-    for (const minuts of [15, 30, 45])
+    for (const minuts of [15, 30])
       for (let rep = 0; rep < 3; rep++) {
         let m = temporada("percentatges", inicial);
         for (let d = 0; d < 12; d++) {

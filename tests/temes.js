@@ -20,7 +20,7 @@ const temes = llegeix("content", "temes.json").temes;
 // rule nobody wrote). Optional ones are checked only when present.
 const CAMPS = new Set(["id", "titol", "exemple", "paraules", "cursos", "requereix", "nivells", "acompanya", "consolida", "prova",
   "provaEscala", "repeteixDarrer", "centesimes", "errorsOpcions", "prerequisits"]);
-const NIVELL = new Set(["n", "nom", "skills", "practica", "resolucio", "prerequisit", "repas", "pregunta", "calc", "opcions"]);
+const NIVELL = new Set(["n", "nom", "skills", "practica", "resolucio", "prerequisit", "repas", "pregunta", "paraules", "calc", "opcions"]);
 const CURSOS = new Set(["1eso", "2eso", "3eso", "4eso"]);
 const MARK = /\\(?![nbum])/; // the marks allowed in texts, as in the dialogs
 
@@ -100,6 +100,11 @@ function escala(t, rv) {
       text(`prerequisits.${l.prerequisit}`, t.prerequisits && t.prerequisits[l.prerequisit]);
     }
     if ("pregunta" in l) text(`${on} pregunta`, l.pregunta);
+    // a level's own words for the dialogs, over the topic's (the problems are no «equacions»)
+    for (const [k, v] of Object.entries(l.paraules || {})) {
+      if (!t.paraules || !(k in t.paraules)) fail(`${on}: paraules.${k} is no word of the topic`);
+      text(`${on} paraules.${k}`, v);
+    }
     if ("calc" in l && !(R.get(l.calc) && R.get(l.calc).role === "calc")) fail(`${on} calc: ${l.calc} must be a calc worksheet (role calc)`);
     // its multiple-choice questions of repas (E5, E6; David 2026-12-18): { repas: 3 of them, escalfa: 2 }, both
     // reviews (not the day's sets), `opcions`, with the level's skills; only on a level that has its operacions review
@@ -156,7 +161,7 @@ function regles(t, { fail, text, recurs }, deNivell) {
     const c = t.consolida;
     recurs("consolida", c.recurs);
     if (!(Number.isInteger(c.desDe) && c.desDe >= 1 && c.desDe <= ultim)) fail("consolida.desDe: a level of the ladder");
-    if (![15, 30, 45].includes(c.minuts)) fail("consolida.minuts: 15, 30 or 45 (the session's length)");
+    if (![15, 30].includes(c.minuts)) fail("consolida.minuts: 15 or 30 (the session's length)");
   }
   // every topic starts its season with a success (version 98, review «L'Aran i la coherència tutorial» A1)
   if (t.repeteixDarrer !== true) fail("repeteixDarrer: true (every topic since version 98)");

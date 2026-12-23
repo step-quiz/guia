@@ -129,6 +129,7 @@ module.exports = (async () => {
     const [a, b] = dues.sessions;
     a.temporada = 1;
     b.temporada = 2;
+    b.day = "2027-01-20"; // 14 days or more after it: the last 14 days stay whole
     const tancat = { ...dues, historial: [{ n: 1, tema: "equacions", inici: a.day, fi: a.day, estat: "acabada" }] };
     assert.ok(st4.desa(tancat));
     const desat = st4.carrega();

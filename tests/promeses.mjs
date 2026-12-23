@@ -3,7 +3,7 @@
  * calma» → «Ja has acabat la sessió d'avui»). An exhaustive walk of the three dialogs, memoised by state, for every
  * topic of content/temes.json, every starting level and the usual situations of a season (a level that stalls, a
  * detour, a review due, the last chapter, two days of «Ho deixem per avui», a finished topic), with every answer of
- * every turn (15, 30 and 45 minutes included) and, at every activity, what can come back: «Ja ho he vist» / «No ho he
+ * every turn (15 and 30 minutes included) and, at every activity, what can come back: «Ja ho he vist» / «No ho he
  * pogut veure», a set well done, a weak one, a weak one that took 15 minutes, a self-report, too few questions, a set
  * answered at random, «Ara no». Invariants:
  *   P1 an answer that accepts an activity again («@activitat»: «Sí, amb calma», «Sí, en faig més», «Practiquem-ho»)

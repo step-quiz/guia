@@ -1,6 +1,6 @@
 /**
  * tests/capitols.mjs — every path of the chapters' dialog (content/dialogs/capitol.json), audit P2 (page version 38).
- * For 15, 30 and 45 minutes, every starting level, a season's ordinary chapter and its last one, the engine walks every
+ * For 15 and 30 minutes, every starting level, a season's ordinary chapter and its last one, the engine walks every
  * answer and every kind of return (well done, badly, too few questions and then more, the student's own report, «Ara
  * no», «Mira com es resol» seen or not, the level test). On every path:
  *   · it ends (no turn is reached twice without anything happening in between: audit B1 was such a loop);
@@ -114,7 +114,7 @@ function temporada(inicial, { darrer = false, dominats = 0, fluix = false, desvi
 
 let casos = 0;
 // CAPITOLS_RAPID=1 skips the walk of every path (minutes), to try the scenarios below quickly; the full run walks it
-for (const minuts of process.env.CAPITOLS_RAPID ? [] : [15, 30, 45])
+for (const minuts of process.env.CAPITOLS_RAPID ? [] : [15, 30])
   for (const inicial of [0, 1, 2, 3, 4, 5, 6])
     for (const darrer of [false, true])
       for (const cas of ["", "fluix", "fluix provat", "desviat", "repàs"]) {
@@ -123,7 +123,7 @@ for (const minuts of process.env.CAPITOLS_RAPID ? [] : [15, 30, 45])
         ambAtzar = cas === "";
         let m = C.inicia(DC, temporada(inicial, op), ctx);
         m = C.tria(DC, m, 0, ctx); // «Continuem…»
-        m = C.tria(DC, m, [15, 30, 45].indexOf(minuts), ctx); // the minutes
+        m = C.tria(DC, m, [15, 30].indexOf(minuts), ctx); // the minutes
         camina(m, 0, [`${minuts}' nivell ${inicial}${darrer ? " darrer" : ""}${cas ? " " + cas : ""}`]);
         casos++;
       }
@@ -143,10 +143,10 @@ for (const minuts of process.env.CAPITOLS_RAPID ? [] : [15, 30, 45])
   assert.equal(m.convo.node, "be", "les 2 + 2 preguntes compten juntes");
   casos++;
 }
-// The last chapter (audit v38 B2): the final test alone (~8 minutes) makes the chapter count, with 15, 30 or 45 minutes
-for (const minuts of [15, 30, 45]) {
+// The last chapter (audit v38 B2): the final test alone (~8 minutes) makes the chapter count, with 15 or 30 minutes
+for (const minuts of [15, 30]) {
   let m = C.inicia(DC, temporada(2, { darrer: true }), ctx);
-  m = C.tria(DC, C.tria(DC, m, 0, ctx), [15, 30, 45].indexOf(minuts), ctx);
+  m = C.tria(DC, C.tria(DC, m, 0, ctx), [15, 30].indexOf(minuts), ctx);
   assert.equal(torn(DC, R, m).resource, eq.prova, "el darrer capítol comença per la prova");
   m = C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), { ...prova(3), durada: 480, visible: 470 }, ctx);
   for (let k = 0; k < 8 && torn(DC, R, m).t !== "end"; k++) m = C.tria(DC, m, 0, ctx);
@@ -213,7 +213,7 @@ const fins = (m) => {
 // 3. The review worksheet (consolida) below 80 % says "learn": the levels mastered stay mastered
 {
   let m = temporada(0);
-  for (const l of eq.nivells.filter((l) => l.n >= 1 && l.n <= 4)) for (const s of l.skills) m.skills[s] = dominat();
+  for (const l of eq.nivells.filter((l) => l.n >= 1 && l.n <= 5)) for (const s of l.skills) m.skills[s] = dominat();
   m = C.inicia(DC, m, ctx);
   m = C.tria(DC, C.tria(DC, m, 0, ctx), 1, ctx); // 30 minutes
   m.convo.node = "consolida";
@@ -222,7 +222,7 @@ const fins = (m) => {
   m = C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), tanda(5, 3), ctx);
   const sk = R.get(eq.consolida.recurs).skills;
   for (const s of sk) assert.equal(m.skills[s].ev.at(-1).r, "learn", `${s}: «learn», no «gap»`);
-  assert.equal(T.nivellActual(m, eq), 5, "un full de repàs de 3/5 no fa baixar el nivell del dia");
+  assert.equal(T.nivellActual(m, eq), 6, "un full de repàs de 3/5 no fa baixar el nivell del dia");
   casos++;
 }
 // 4. A chapter: today's plan done (a set finished, not at random, the plan not left) or 15 active minutes
@@ -239,8 +239,15 @@ const fins = (m) => {
     m = C.tria(DC, C.tria(DC, m, 0, ctx), 0, ctx); // 15 minutes
     assert.equal(torn(DC, R, m).node, "veure");
     m = C.retorn(DC, R, C.obre(DC, R, m, "ABCD2345"), { answer: "fet" }, ctx);
+    const bona = () => C.retorn(DC, R, C.obre(DC, R, m, "EFGH2345"), { ...tanda(5, 5), preguntes: tanda(5, 5).preguntes.map((x) => ({ ...x, segons: 30 })) }, ctx);
     if (plantat) m = C.rebutja(DC, C.obre(DC, R, m, "EFGH2345"), ctx);
-    else m = C.retorn(DC, R, C.obre(DC, R, m, "EFGH2345"), { ...tanda(5, 5), preguntes: tanda(5, 5).preguntes.map((x) => ({ ...x, segons: 30 })) }, ctx);
+    else {
+      m = bona();
+      m = C.tria(DC, m, 0, ctx);
+      // the algebraic language (10 minutes) no longer fits: the time goes to the next step
+      assert.equal(m.convo.node, "seguent");
+      m = bona();
+    }
     m = fins(m);
     return m.sessions.at(-1);
   };
@@ -257,7 +264,7 @@ const fins = (m) => {
 // other turn takes its option `tria[node]` (0 if not given); `vist` collects what Maryam said and offered.
 function unDia(m, minuts, respon, tria = {}, c = ctx, vist = []) {
   m = C.inicia(DC, m, c);
-  m = C.tria(DC, C.tria(DC, m, 0, c), [15, 30, 45].indexOf(minuts), c);
+  m = C.tria(DC, C.tria(DC, m, 0, c), [15, 30].indexOf(minuts), c);
   for (let k = 0; k < 25; k++) {
     const it = torn(DC, R, m);
     vist.push(it);
@@ -306,7 +313,10 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.equal(T.desviacio(m), null, "enters dominats: la desviació s'acaba");
   v = [];
   m = unDia(m, 15, enters(5), {}, dia("2027-02-18"), v);
-  assert.deepEqual([primer(v).node, primer(v).resource], ["practica", "op.equacions.dos-passos"], "de tornada al nivell 2");
+  // the last day ended with «a la propera sessió ho tornarem a mirar pas a pas»: the worked example first, as promised
+  assert.deepEqual([primer(v).node, primer(v).resource], ["veure", "op.resolucio.equacions1b"], "de tornada al nivell 2: la pissarra promesa");
+  assert.match(primer(v).text, /^Avui tornem a un pas que ja has treballat\./);
+  assert.ok(v.some((it) => it.node === "practica" && it.resource === "op.equacions.dos-passos"), "i, tot seguit, la tanda");
   // a detour that does not get there ends after DIES_DESVIACIO days of practice
   m = unDia(temporada(1, { fluix: true, provat: true }), 15, enters(1), {}, dia("2027-03-01"));
   for (let d = 2; d <= 1 + T.DIES_DESVIACIO; d++) {
@@ -316,7 +326,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   }
   v = [];
   unDia(m, 15, enters(1), {}, dia("2027-03-08"), v);
-  assert.deepEqual([primer(v).node, primer(v).resource], ["practica", "op.equacions.dos-passos"]);
+  assert.deepEqual([primer(v).node, primer(v).resource], ["veure", "op.resolucio.equacions1b"], "la pissarra promesa");
   // the integers go well: back to the level the same day, and no second check this season
   v = [];
   m = unDia(temporada(1, { fluix: true, provat: true }), 30, enters(5), {}, dia("2027-02-15"), v);
@@ -424,7 +434,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   assert.ok(v.some((it) => it.node === "baixaMal") && v.some((it) => it.node === "reveure" && it.resource === "op.resolucio.equacions2"));
   v = [];
   m = unDia(m, 15, resol(5), {}, dia("2027-02-16"), v);
-  assert.deepEqual([primer(v).node, primer(v).resource], ["practica", "op.equacions.n2"], "l'endemà, el nivell 3");
+  assert.deepEqual([primer(v).node, primer(v).resource], ["veure", "op.resolucio.equacions2"], "l'endemà, el nivell 3: la pissarra promesa");
   // 80 % or more: the placement holds and «Tornem al d'ara» is kept: level 4 the same day (one check a day, version
   // 98: the prerequisite's check came at once and the promise was not kept); its prerequisite, the next session
   v = [];
@@ -494,7 +504,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   // ≤ 1 of 3: a gap; the level of the day again from the next session (not today: the review is the day's last thing)
   v = [];
   m = unDia(base(), 15, respon(1), {}, dia("2027-02-04"), v);
-  assert.equal(v.find((it) => it.node === "repasMal").text, "Això caldrà reforçar-ho una mica. La propera sessió hi tornarem.");
+  assert.equal(v.find((it) => it.node === "repasMal").text, "Això caldrà reforçar-ho una mica. Un altre dia hi tornarem.");
   assert.deepEqual([un(m).st, T.nivellActual(m, eq), estat(m)], ["gap", 1, "nou"], "1 de 3: el nivell 1 torna; el capítol compta");
   v = [];
   unDia(m, 15, respon(3), {}, dia("2027-02-05"), v);
@@ -540,7 +550,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   let k = 0;
   let m = unDia(temporada(1), 15, (it) => (!it.returns ? vistRes : k++ === 0 ? tandaSeg(1, 4) : tandaSeg(5, 40)), {}, dia("2027-02-15"), v);
   assert.match(v.find((it) => it.node === "rapida").text, /molt de pressa/);
-  assert.deepEqual(acts(v).filter((r) => !r.endsWith(".repas")).slice(-2), ["op.equacions.dos-passos", "op.equacions.dos-passos"], "la mateixa tanda, un altre cop");
+  assert.equal(acts(v).filter((r) => r === "op.equacions.dos-passos").length, 2, "la mateixa tanda, un altre cop");
   assert.deepEqual([estat(m), m.sessions.at(-1).done.filter((d) => d.atzar).length], ["nou", 1]);
   assert.deepEqual(m.skills["alg.eq1.dos-passos"].ev.map((e) => e.r), ["ok"], "la tanda a l'atzar no és cap evidència");
   m = unDia(temporada(1), 15, (it) => (!it.returns ? vistRes : tandaSeg(1, 4)), {}, dia("2027-02-15"));
@@ -632,7 +642,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   let m = unDia(base(), 15, respon, { triaDia: 0 }, dia("2027-02-03"), v);
   const t = v.find((it) => it.node === "triaDia");
   assert.deepEqual([t.text, t.options.map((o) => o.text)], ["Avui tries tu: comencem amb un repàs o amb un pas nou?", ["Un repàs", "Un pas nou", "M'és igual"]]);
-  assert.deepEqual(acts(v), ["op.equacions.un-pas.repas", "op.resolucio.equacions1b", "op.equacions.dos-passos"], "repàs primer, i un sol repàs");
+  assert.deepEqual(acts(v), ["op.equacions.un-pas.repas", "op.resolucio.equacions1b", "op.equacions.dos-passos", "op.equacions.n2"], "repàs primer, i un sol repàs");
   assert.ok(v.some((it) => it.node === "repasAraBe"));
   assert.deepEqual([m.temporada.tria, T.repasDe(m.skills["alg.eq1.un-pas"])], [{ day: "2027-02-03", r: "repas" }, { darrer: "2027-02-03", interval: 7 }]);
   // «Un pas nou»: no review today, even if one is due
@@ -673,7 +683,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   const v = [];
   let m = unDia(temporada(1), 30, (it) => (it.returns ? tandaSeg(1, 40) : vistRes), {}, dia("2027-02-15"), v);
   assert.equal(v.find((it) => it.node === "practica").text.split(".")[0], "Ara tu resoldràs unes quantes equacions");
-  assert.equal(m.dema, "les equacions on t'has encallat avui", "el pla de demà es desa ja amb les paraules del tema");
+  assert.equal(m.dema, "les equacions on et vas encallar", "el pla de demà es desa ja amb les paraules del tema");
   const pc = { ...eq, id: "percentatges", titol: "Percentatges", paraules: { tema: "percentatges", elTema: "els percentatges", aElTema: "als percentatges", deTema: "de percentatges", unesQuantes: "uns quants exercicis de percentatges", unesComPrimerDia: "uns exercicis com els del primer dia", alguna: "algun exercici", provaTotes: "Tots els exercicis bé" } };
   const temes2 = new Map([...temes, ["percentatges", pc]]);
   const s = temporada(1);
@@ -772,7 +782,7 @@ const ok = (d) => ({ day: d, r: "ok" });
   // the level below never offers the asked level as «el pas següent» before the yes
   const quatre = temporada(5);
   v = [];
-  unDia(quatre, 45, respon, {}, dia("2027-01-20"), v);
+  unDia(quatre, 30, respon, {}, dia("2027-01-20"), v);
   assert.ok(!acts(v).includes("repas.full5.problemes.equacions"), "sense el sí, cap problema ni com a «pas següent»");
   casos++;
 }

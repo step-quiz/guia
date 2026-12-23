@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=153";
-import { descodificaRic } from "../io/codiric.js?v=153";
-import { nouModel } from "../engine/model.js?v=153";
+import { diaDe } from "../io/rellotge.js?v=154";
+import { descodificaRic } from "../io/codiric.js?v=154";
+import { nouModel } from "../engine/model.js?v=154";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -17,14 +17,15 @@ import {
   perADilluns,
   perReconeixer,
   MINUTS_SETMANA,
+  netNom,
   perComentar,
   resolCodis,
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=153";
-import { esc } from "../voice/narrator.js?v=153";
-import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=153";
+} from "./informe.js?v=154";
+import { esc } from "../voice/narrator.js?v=154";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=154";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -36,6 +37,7 @@ const avui = () => diaDe(Date.now());
 // Every value printed here comes from a student's code, which anyone can write by hand: numbers are escaped too
 // (a crafted code put markup in `capitols` and it ran in the teacher's browser).
 const num = (v, suf = "") => (v === null || v === undefined ? "—" : esc(`${v}${suf}`));
+const coma = (v) => (Number.isFinite(v) ? String(v).replace(".", ",") : v);
 /** A season's start: the level test's figure, and the corrected one when «baixa» corrected it. */
 const inici = (t) =>
   (Number.isInteger(t.corregit) ? `prova ${num(t.nivellInicial)}, corregit ${num(t.corregit)}` : num(t.nivellInicial)) +
@@ -47,11 +49,15 @@ const encarrecLinia = (e) =>
     ? `<p class="mut">Enllaç del professor (${dataCurta(e.dia)}): ${esc(e.tema)}` +
       (Number.isInteger(e.nivell) ? `, comença al pas ${num(e.nivell)}` : ", amb la prova de nivell") +
       (e.missatge ? ` · «${esc(e.missatge)}»` : "") +
-      (e.lliure ? " · ja l'ha acabat" : "") +
+      (!e.lliure
+        ? ""
+        : e.assolit >= e.maxim
+          ? " · ja l'ha acabat"
+          : ` · sessions acabades (nivell ${num(e.assolit)} de ${num(e.maxim)})`) +
       `</p>`
     : "";
 const dataCurta = (d) => (typeof d === "string" && d.length >= 10 ? esc(d.slice(8, 10) + "/" + d.slice(5, 7)) : "—");
-const NOMS_SENTIMENT = { be: "bé", facil: "fàcil", dificil: "difícil", encallat: "encallat" };
+const NOMS_SENTIMENT = { be: "bé", facil: "fàcil", dificil: "difícil", encallat: "bastant bé, amb algun bloqueig" };
 const NOMS_ESTAT = { unknown: "sense dades", gap: "li falta una base", learning: "aprenent", mastered: "domina" };
 
 async function carregaContext() {
@@ -141,7 +147,7 @@ async function llegeixCodis() {
 const COLS = [
   ["nom", "Alumne", (f) => f.nom, false],
   ["sessions", "Sessions", (f) => f.inf.sessions, true],
-  ["regularitat", "Regularitat", (f) => f.inf.regularitat.pct, true],
+  ["regularitat", "Dies per setmana", (f) => f.inf.regularitat.perSetmana, true],
   ["ratxa", "Dies seguits", (f) => f.inf.regularitat.ratxa, true],
   ["minuts", "Minuts", (f) => f.inf.temps.total, true],
   // The active minutes of the last 7 days, against the evidence review's dose (MINUTS_SETMANA)
@@ -158,7 +164,7 @@ const COLS = [
   ],
   ["nivell", "Nivell", (f) => (f.inf.temporada ? f.inf.temporada.nivell : null), true],
   ["guany", "Guany", (f) => (f.inf.temporada ? f.inf.temporada.guany : null), true],
-  ["arano", "«Ara no»", (f) => (f.inf.rebutjades ? f.inf.rebutjades.n : 0), true],
+  ["arano", "«No l'he pogut fer»", (f) => (f.inf.rebutjades ? f.inf.rebutjades.n : 0), true],
   ["darrer", "Darrer dia", (f) => f.inf.darrer || "", false],
   // Stuck, an old code (days behind the newest code pasted), «tema acabat»
   ["avis", "Avís", (f) => avis(f), false],
@@ -176,7 +182,7 @@ function avis(f) {
     f.inf.encallatNivell
       ? `encallat al nivell ${f.inf.encallatNivell.nivell}`
       : f.inf.deixem
-        ? `dos dies «Ho deixem» a ${f.inf.deixem.nom}`
+        ? `dues vegades sense cap tanda bona a ${f.inf.deixem.nom}`
         : f.inf.encallat
           ? "encallat"
           : "",
@@ -230,7 +236,7 @@ function taula() {
       const t = i.temporada;
       return (
         `<tr><td><a href="#a-${files.indexOf(f)}">${esc(f.nom)}</a></td><td class="n">${num(i.sessions)}</td>` +
-        `<td class="n ${classe(i.regularitat.pct, 40, 75)}">${num(i.regularitat.pct, "%")}</td><td class="n">${num(i.regularitat.ratxa)}</td>` +
+        `<td class="n ${classe(i.regularitat.pct, 40, 75)}">${num(coma(i.regularitat.perSetmana))}</td><td class="n">${num(i.regularitat.ratxa)}</td>` +
         `<td class="n">${num(i.temps.total)}</td>${setmana(i.temps.setmana)}<td class="n">${num(i.preguntes.total)}</td>` +
         `<td class="n ${classe(i.preguntes.bones, 40, 75)}">${num(i.preguntes.bones, "%")}</td><td class="n">${num(i.preguntes.ajuda, "%")}</td>` +
         `<td>${esc(i.errors[0] ? i.errors[0].nom + " (" + i.errors[0].n + ")" : "—")}</td>` +
@@ -247,7 +253,7 @@ function taula() {
 
 // The class's errors in the last two weeks: each code by its name, with the students who had it
 function errorsClasse() {
-  const llista = errorsDeClasse(files, ctx && ctx.errors);
+  const llista = errorsDeClasse(files, ctx && ctx.errors, ctx && ctx.passos);
   if (!llista.length) return `<p class="mut">Cap error registrat en els darrers 14 dies.</p>`;
   return (
     `<div class="taula-wrap"><table><thead><tr><th>Error</th><th class="n">Alumnes</th><th>Qui</th></tr></thead><tbody>` +
@@ -314,12 +320,12 @@ function reconeixer() {
   );
 }
 
-// The «Ara no» of the last two weeks, by activity (the student chose not to do it then)
-function araNo(i) {
+// The «No l'he pogut fer» of the last two weeks, by activity
+function noHaPogut(i) {
   const r = i.rebutjades;
   if (!r) return "";
   return (
-    `<p>«Ara no» en els darrers ${num(r.dies)} dies: <b>${num(r.n)}</b>` +
+    `<p>«No l'he pogut fer» en els darrers ${num(r.dies)} dies: <b>${num(r.n)}</b>` +
     (r.activitats.length ? ` · ${r.activitats.map((a) => `${esc(a.nom)} <b>${num(a.n)}</b>`).join(" · ")}` : "") +
     `</p>`
   );
@@ -371,6 +377,7 @@ function onSEquivoca(i) {
 
 const NOMS_ORIGEN = {
   prova: "suposat per la prova",
+  enllac: "suposat pel teu enllaç",
   tandes: "dominat amb tandes",
   repas: "confirmat en un repàs",
   repte: "via ràpida (repte)",
@@ -452,7 +459,7 @@ function fitxa(f, k) {
   return (
     `<details class="fitxa" id="a-${k}"><summary>${esc(f.nom)} <span>${num(i.sessions)} sessions · ${num(i.dies)} dies · ${num(i.preguntes.bones, "%")} ben fetes</span></summary><div class="cos">` +
     encarrecLinia(i.encarrec) +
-    `<div class="bloc"><h3>Regularitat</h3><p>Ha vingut ${num(r.fets)} dels ${num(r.lectius)} dies de classe des del ${dataCurta(i.primer)} (${num(r.pct, "%")}).</p>` +
+    `<div class="bloc"><h3>Regularitat</h3><p>Hi ha treballat ${num(coma(r.perSetmana))} ${r.perSetmana === 1 ? "dia" : "dies"} per setmana: ${num(r.dies)} en ${num(coma(r.setmanes))} setmanes de classe des del ${dataCurta(i.primer)}.</p>` +
     `<p>Dies seguits ara: <b>${num(r.ratxa)}</b> · rècord: ${num(r.record)}</p><p class="mut">Primer dia ${dataCurta(i.primer)} · darrer ${dataCurta(i.darrer)}</p></div>` +
     `<div class="bloc"><h3>Temps de feina</h3><p><b>${num(i.temps.total)}</b> minuts en total · ${num(i.temps.mitjana)} per sessió · ${num(i.temps.perSetmana)} per setmana · ${num(i.temps.setmana)} els darrers 7 dies (fan falta uns ${MINUTS_SETMANA})</p>` +
     `<p class="mut">Temps que triava: ${i.temps.triat ? num(Math.round(i.temps.triat)) + " min de mitjana" : "—"} · Com se sentia: ${sent}</p></div>` +
@@ -460,13 +467,13 @@ function fitxa(f, k) {
     (i.preguntes.dites
       ? `<p class="mut">${num(i.preguntes.dites)} activitats sense preguntes (ho va dir l'alumne).</p>`
       : "") +
+    (i.preguntes.mirades
+      ? `<p class="mut">${num(i.preguntes.mirades)} ${i.preguntes.mirades === 1 ? "pissarra o full mirat" : "pissarres o fulls mirats"}.</p>`
+      : "") +
     (i.calibracio
       ? `<p class="mut">Quan deia que ho sabia fer, l'encertava ${num(i.calibracio.encerta)} de ${num(i.calibracio.de)} vegades.</p>`
       : "") +
     // what the student said at the close against what they did
-    (i.calibratge && i.calibratge.falsa.length
-      ? `<p class="baix">Falsa seguretat: deia «M'ha anat bé» amb menys del 60 % ben fet, dues sessions seguides (${esc(i.calibratge.falsa.map(dataCurta).join(", "))}).</p>`
-      : "") +
     (i.calibratge && i.calibratge.perSota.length
       ? `<p>Es valora per sota: deia «Massa difícil» amb un 80 % o més ben fet (${esc(i.calibratge.perSota.map(dataCurta).join(", "))}).</p>`
       : "") +
@@ -475,13 +482,13 @@ function fitxa(f, k) {
     (i.nivells && i.nivells.length
       ? `<div class="bloc ample"><h3>Nivells de la temporada en marxa</h3>${nivells(i)}</div>`
       : "") +
-    `<div class="bloc ample"><h3>Per activitat</h3>${act}${araNo(i)}</div>` +
+    `<div class="bloc ample"><h3>Per activitat</h3>${act}${noHaPogut(i)}</div>` +
     onSEquivoca(i) +
     opcions(i) +
     `<div class="bloc ample"><h3>Errors</h3>${errs}</div>` +
     `<div class="bloc ample"><h3>Destreses</h3>${dest}</div>` +
-    `<div class="bloc ample"><h3>El seu codi</h3><p>${f.de > 1 ? `N'has enganxat ${num(f.de)}; aquest informe és el del més recent. ` : ""}Si l'alumne perd les dades del navegador, dona-li aquest codi i que l'enganxi a «Ja he parlat amb la Maryam en un altre ordinador».</p>` +
-    `<div class="botons"><button type="button" data-copia="${k}">Copia el darrer codi</button><span class="copiat" id="copiat-${k}" role="status"></span></div></div>` +
+    `<div class="bloc ample"><h3>El seu codi</h3><p>${f.de > 1 ? `N'has enganxat ${num(f.de)}; aquest informe és el del més recent. ` : ""}Si l'alumne perd les dades del navegador, dona-li aquest codi i que l'enganxi a ☰ → «Carregar un codi».</p>` +
+    `<div class="botons"><button type="button" data-copia-codi="${k}">Copia el darrer codi</button><span class="copiat" id="copiat-${k}" role="status"></span></div></div>` +
     `</div></details>`
   );
 }
@@ -550,9 +557,9 @@ $("resultat").addEventListener("click", (e) => {
   };
   if (e.target.id === "csv") baixa(resumCsv(ordena()), `Mates-PRO-resum-${avui()}.csv`);
   if (e.target.id === "csv-detall") baixa(detallCsv(ordena()), `Mates-PRO-detall-${avui()}.csv`);
-  const cp = e.target.closest("[data-copia]");
+  const cp = e.target.closest("[data-copia-codi]");
   if (cp) {
-    const k = Number(cp.dataset.copia);
+    const k = Number(cp.dataset.copiaCodi);
     const diu = (t) => {
       const s = $("copiat-" + k);
       if (s) s.textContent = t;
@@ -587,9 +594,7 @@ async function preparaEnllac() {
       ((t && t.nivells) || [])
         .filter((l) => l.n >= 1)
         // (`\m…\m` marks the maths of a level's name: an <option> is only text)
-        .map(
-          (l) => `<option value="${l.n}">al pas ${l.n}${l.nom ? ": " + esc(l.nom.replace(/\\m/g, "")) : ""}</option>`
-        )
+        .map((l) => `<option value="${l.n}">al pas ${l.n}${l.nom ? ": " + esc(netNom(l.nom)) : ""}</option>`)
         .join("");
   };
   nivells();
@@ -624,3 +629,14 @@ async function preparaEnllac() {
   });
 }
 preparaEnllac().catch(() => ($("enllac").hidden = true));
+
+// On paper every report is open; on the screen, afterwards, each as it was (CSS cannot open a <details>).
+let tancats = [];
+window.addEventListener("beforeprint", () => {
+  tancats = [...document.querySelectorAll("details.fitxa:not([open]), details.fitxa details:not([open])")];
+  for (const d of tancats) d.open = true;
+});
+window.addEventListener("afterprint", () => {
+  for (const d of tancats) d.open = false;
+  tancats = [];
+});

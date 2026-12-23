@@ -4,8 +4,8 @@
  * by day. The thresholds: 80 % or more, 50 % or more, less.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "./templates.ca.js?v=153";
-import { posaVars } from "./narrator.js?v=153";
+import { T } from "./templates.ca.js?v=154";
+import { posaVars } from "./narrator.js?v=154";
 
 /** 1 or 2, alternating by day ("YYYY-MM-DD"). */
 export const variant = (day) =>
@@ -13,9 +13,9 @@ export const variant = (day) =>
 
 /**
  * entrada: the last of `avui.done` ({ resource, preguntes? , answer?, score?, font? }); recurs: its resource;
- * valora: the next turn judges the result; prova: it was the level test; no: «No l'he pogut fer» (declined).
+ * valora: the next turn judges the result; primer: only first attempts count (a review); prova: it was the level test; no: «No l'he pogut fer» (declined).
  */
-export function acusament({ entrada, recurs = {}, valora = false, prova = false, no = false, day }) {
+export function acusament({ entrada, recurs = {}, valora = false, primer = false, prova = false, no = false, day }) {
   const v = variant(day);
   if (no) return valora ? "" : T.ackNo;
   if (!entrada) return "";
@@ -24,6 +24,8 @@ export function acusament({ entrada, recurs = {}, valora = false, prova = false,
     if (prova) return "";
     const n = q.length;
     const k = q.filter((p) => p && p.bona).length;
+    if (valora && primer)
+      return posaVars(T.ackXifraRepas, { k: q.filter((p) => p && p.bona && p.intents === 1).length, n });
     if (valora) return posaVars(T.ackXifra, { k, n });
     const banda = k / n >= 0.8 - 1e-9 ? "Be" : k / n >= 0.5 - 1e-9 ? "Mig" : "Mal";
     return posaVars(T["ack" + banda + v], { k, n });

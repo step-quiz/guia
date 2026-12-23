@@ -82,44 +82,44 @@ check("cada habilitat del set rep el mateix; les que ja hi eren es conserven i s
   assert.deepStrictEqual(dins, { ev: { s1: "gap" } }, "no toca l'objecte del diàleg");
 });
 
-check("un repàs fet malament abaixa l'inici (baixa) si el nivell no passava de l'inici", () => {
+check("l'embranzida feta malament abaixa l'inici (baixa) si el nivell no passava de l'inici; un repàs, mai", () => {
   const T = (t) => ({ temporada: t });
   const baixa = (pas, o) => {
     const x = fa(pla(pas), { r: { score: 0.5 }, a: { ...SET, nivell: 4, ...o.a }, m: o.m, e: o.e });
     return x.temporada && x.temporada.baixa;
   };
-  assert.strictEqual(baixa("repas", { m: T({ nivellInicial: 4 }) }), true, "el nivell és el de l'inici");
-  assert.strictEqual(baixa("repas", { m: T({ nivellInicial: 5 }) }), true, "per sota de l'inici");
-  assert.strictEqual(baixa("repas", { m: T({ nivellInicial: 3 }) }), undefined, "per sobre de l'inici");
-  assert.strictEqual(baixa("repas", { m: T({ nivellInicial: 6, corregit: 3 }) }), undefined, "l'inici corregit mana: 4 > 3");
-  assert.strictEqual(baixa("repas", { m: T({ nivellInicial: 2, corregit: 4 }) }), true, "l'inici corregit mana: 4 ≤ 4");
-  assert.strictEqual(baixa("repas", { m: T({ nivellInicial: 4, corregit: 0 }) }), undefined, "corregit 0 és un nombre");
-  assert.strictEqual(baixa("repas", { m: T({}) }), undefined, "sense inici el nivell parteix de 0");
-  assert.strictEqual(baixa("repas", { m: T({ nivellInicial: 4 }), a: { nivell: 3 } }), true, "nivell 3");
-  assert.strictEqual(baixa("repas", { m: T({ nivellInicial: 4 }), a: { nivell: "4" } }), undefined, "nivell en text");
-  assert.strictEqual(baixa("repas", { m: T({ nivellInicial: 4 }), a: { nivell: 4.5 } }), undefined, "nivell fraccionari");
-  assert.strictEqual(baixa("repas", { m: T({ nivellInicial: 4 }), a: { nivell: undefined } }), undefined, "sense nivell");
-  assert.strictEqual(baixa("repas", { m: {} }), undefined, "sense temporada");
-  assert.strictEqual(baixa("repas", { m: null }), undefined, "sense model");
-  assert.strictEqual(baixa("repas", { m: null, a: { nivell: 0 } }), undefined, "sense model, nivell 0");
-  assert.strictEqual(baixa("repas", { m: {}, a: { nivell: 0 } }), undefined, "sense temporada, nivell 0");
-  assert.strictEqual(baixa("repas", { m: T({}), a: { nivell: 0 } }), true, "amb temporada sense inici, nivell 0");
-  assert.strictEqual(baixa("repas", { m: T({ nivellInicial: 4 }), a: { opcions: true } }), undefined, "preguntes d'opcions");
-  assert.strictEqual(baixa("repasAra", { m: T({ nivellInicial: 4 }) }), true);
-  assert.strictEqual(baixa("mRepas", { m: T({ nivellInicial: 4 }) }), true);
-  assert.strictEqual(baixa("embranzida", { m: T({ nivellInicial: 4 }) }), true);
+  assert.strictEqual(baixa("embranzida", { m: T({ nivellInicial: 4 }) }), true, "el nivell és el de l'inici");
+  assert.strictEqual(baixa("embranzida", { m: T({ nivellInicial: 5 }) }), true, "per sota de l'inici");
+  assert.strictEqual(baixa("embranzida", { m: T({ nivellInicial: 3 }) }), undefined, "per sobre de l'inici");
+  assert.strictEqual(baixa("embranzida", { m: T({ nivellInicial: 6, corregit: 3 }) }), undefined, "l'inici corregit mana: 4 > 3");
+  assert.strictEqual(baixa("embranzida", { m: T({ nivellInicial: 2, corregit: 4 }) }), true, "l'inici corregit mana: 4 ≤ 4");
+  assert.strictEqual(baixa("embranzida", { m: T({ nivellInicial: 4, corregit: 0 }) }), undefined, "corregit 0 és un nombre");
+  assert.strictEqual(baixa("embranzida", { m: T({}) }), undefined, "sense inici el nivell parteix de 0");
+  assert.strictEqual(baixa("embranzida", { m: T({ nivellInicial: 4 }), a: { nivell: 3 } }), true, "nivell 3");
+  assert.strictEqual(baixa("embranzida", { m: T({ nivellInicial: 4 }), a: { nivell: "4" } }), undefined, "nivell en text");
+  assert.strictEqual(baixa("embranzida", { m: T({ nivellInicial: 4 }), a: { nivell: 4.5 } }), undefined, "nivell fraccionari");
+  assert.strictEqual(baixa("embranzida", { m: T({ nivellInicial: 4 }), a: { nivell: undefined } }), undefined, "sense nivell");
+  assert.strictEqual(baixa("embranzida", { m: {} }), undefined, "sense temporada");
+  assert.strictEqual(baixa("embranzida", { m: null }), undefined, "sense model");
+  assert.strictEqual(baixa("embranzida", { m: null, a: { nivell: 0 } }), undefined, "sense model, nivell 0");
+  assert.strictEqual(baixa("embranzida", { m: {}, a: { nivell: 0 } }), undefined, "sense temporada, nivell 0");
+  assert.strictEqual(baixa("embranzida", { m: T({}), a: { nivell: 0 } }), true, "amb temporada sense inici, nivell 0");
+  assert.strictEqual(baixa("embranzida", { m: T({ nivellInicial: 4 }), a: { opcions: true } }), undefined, "preguntes d'opcions");
+  assert.strictEqual(baixa("repasAra", { m: T({ nivellInicial: 4 }) }), undefined);
+  assert.strictEqual(baixa("mRepas", { m: T({ nivellInicial: 4 }) }), undefined);
+  assert.strictEqual(baixa("repas", { m: T({ nivellInicial: 4 }) }), undefined, "un repàs només obre aquell pas");
   assert.strictEqual(baixa("practica", { m: T({ nivellInicial: 4 }) }), undefined, "un set normal no ho fa");
   assert.strictEqual(baixa("consolida", { m: T({ nivellInicial: 4 }) }), undefined);
   // not when it was only «hold» or «ok»
   const bo = fa(pla("repas"), { r: { score: 0.7 }, a: { ...SET, nivell: 4 }, m: T({ nivellInicial: 4 }) });
   assert.deepStrictEqual(bo, { ev: { s1: "hold" } });
   // it joins the effects' own temporada and does not repeat itself
-  assert.deepStrictEqual(fa(pla("repas"), { r: { score: 0.5 }, a: { ...SET, nivell: 4 }, m: T({ nivellInicial: 4 }), e: { temporada: { x: 1 } } }), { ev: { s1: "gap" }, temporada: { x: 1, baixa: true } });
+  assert.deepStrictEqual(fa(pla("embranzida"), { r: { score: 0.5 }, a: { ...SET, nivell: 4 }, m: T({ nivellInicial: 4 }), e: { temporada: { x: 1 } } }), { ev: { s1: "gap" }, temporada: { x: 1, baixa: true } });
   const ja = { temporada: { baixa: true, x: 1 } };
-  const out = fa(pla("repas"), { r: { score: 0.5 }, a: { ...SET, nivell: 4 }, m: T({ nivellInicial: 4 }), e: ja });
+  const out = fa(pla("embranzida"), { r: { score: 0.5 }, a: { ...SET, nivell: 4 }, m: T({ nivellInicial: 4 }), e: ja });
   assert.deepStrictEqual(out, { temporada: { baixa: true, x: 1 }, ev: { s1: "gap" } });
   assert.strictEqual(out.temporada, ja.temporada, "ja hi era: res no es copia");
-  assert.deepStrictEqual(Object.keys(fa(pla("repas"), { r: { score: 0.5 }, a: { ...SET, nivell: 4 }, m: T({ nivellInicial: 4 }) })), ["ev", "temporada"]);
+  assert.deepStrictEqual(Object.keys(fa(pla("embranzida"), { r: { score: 0.5 }, a: { ...SET, nivell: 4 }, m: T({ nivellInicial: 4 }) })), ["ev", "temporada"]);
 });
 
 check("un resultat que diu l'alumne: l'evidència passa a ser hipòtesi", () => {
@@ -132,7 +132,9 @@ check("un resultat que diu l'alumne: l'evidència passa a ser hipòtesi", () => 
   assert.deepStrictEqual(fa(pla("practica"), { res: alumne, r: { score: 0.9 } }), { hyp: { s1: "claims" } }, "després de la nota del set");
   assert.deepStrictEqual(fa(pla("practica"), { res: alumne, r: { score: 0.1 } }), { hyp: { s1: "suspect" } });
   assert.deepStrictEqual(fa(pla("practica"), { res: { font: "web" }, r: { score: 0.9 } }), { ev: { s1: "ok" } }, "un web no és l'alumne");
-  assert.deepStrictEqual(fa(pla("repas"), { res: alumne, r: { score: 0.5 }, a: { ...SET, nivell: 4 }, m: { temporada: { nivellInicial: 4 } } }), { hyp: { s1: "suspect" }, temporada: { baixa: true } });
+  assert.deepStrictEqual(fa(pla("embranzida"), { res: alumne, r: { score: 0.5 }, a: { ...SET, nivell: 4 }, m: { temporada: { nivellInicial: 4 } } }), { hyp: { s1: "suspect" }, temporada: { baixa: false } }, "el que diu l'alumne no baixa cap nivell");
+  assert.deepStrictEqual(fa(pla("comprova"), { res: alumne, r: { score: 0 }, e: { temporada: { comprova: "desvia" } } }).temporada, { comprova: "be" }, "ni comença cap desviament");
+  assert.strictEqual("temporada" in fa(pla("mRepas"), { res: alumne, r: { score: 0 }, e: { temporada: { acabat: false } } }), false, "ni treu el «tema acabat»");
 });
 
 check("capítol 0 i final de temporada: el nivell que ha arribat la prova", () => {

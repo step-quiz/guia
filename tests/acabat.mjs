@@ -90,7 +90,7 @@ check("E2: una temporada nova no torna a fer la prova si les tandes ja han mostr
   assert.equal(C.torn(DS["primer-dia"], R, n, temes).resource, eq.prova);
 });
 
-check("E2: un pas que la prova només suposa es comprova amb un repàs; si va malament, l'inici baixa", () => {
+check("E2: un pas que la prova només suposa es comprova amb un repàs; si va malament, es torna a treballar ell sol, i després es continua on era", () => {
   let m = T.durada(T.fixaInicial(T.comenca(nouModel(), "equacions", "2027-01-11"), 3, eq, "2027-01-11"), 6);
   m.profile.docent = "professora";
   const r = T.repasPendent(m, eq, "2027-01-12");
@@ -98,7 +98,9 @@ check("E2: un pas que la prova només suposa es comprova amb un repàs; si va ma
   const vist = [];
   m = visita(m, "2027-01-12", (it) => (R.get(it.resource).repas ? tanda(3, 0) : it.returns ? tanda(5, 5) : { answer: "fet" }), {}, vist);
   assert.ok(vist.some((it) => it.node === "repas" && it.resource === eq.nivells[1].repas), "el repàs del pas 1 al final");
-  assert.deepEqual([m.temporada.nivellInicial, m.temporada.corregit, T.nivellActual(m, eq)], [3, 0, 1], "corregit: torna al pas 1");
+  assert.deepEqual([m.temporada.nivellInicial, m.temporada.corregit, T.nivellActual(m, eq)], [3, undefined, 1], "avui el pas 1; l'inici es queda");
+  m = visita(m, "2027-01-14", (it) => (it.returns ? tanda(R.get(it.resource).repas ? 3 : 5, R.get(it.resource).repas ? 3 : 5) : { answer: "fet" }), {}, []);
+  assert.equal(T.nivellActual(m, eq), 4, "una tanda bona del pas 1: torna al 4, sense refer el 2 ni el 3");
 });
 
 check("E2: «Ara ja resols …» només els passos demostrats amb tandes", () => {

@@ -200,10 +200,8 @@
       ],
       "title": "Equacions (nivell 1)",
       "checks": [
-        "Resoldre x + a = b, també amb a o b negatius.",
-        "Resoldre ax = b, també amb una solució negativa o fraccionària.",
-        "Resoldre ax = b quan el coeficient és una fracció: ½x = 4, x/3 = −2.",
-        "Resoldre equacions en què la x té signe menys o és al costat dret: −3 = −x, 12 = 4x.",
+        "Resoldre ax = b, també amb una solució negativa.",
+        "Resoldre equacions en què la x té coeficient negatiu o és al costat dret: −3x = 12, 12 = 4x.",
         "Dir quina operació cal fer als dos costats per aïllar la x."
       ]
     },
@@ -221,9 +219,10 @@
       ],
       "title": "Equacions (nivell 2)",
       "checks": [
+        "Resoldre x + a = b, també amb a o b negatius.",
         "Resoldre ax + b = c.",
         "Resoldre equacions en què la x té coeficient negatiu: 5 − 2x = 11.",
-        "Resoldre equacions en què la x és al costat dret i el terme independent es repeteix: 3 = 3 − 2x, 5 = 2x + 5.",
+        "Resoldre equacions en què la x és al costat dret: 11 = 5 − 2x.",
         "Identificar l'error d'una resolució que passa un terme amb el signe equivocat."
       ]
     },
@@ -240,11 +239,10 @@
         "alg.eq1.dos-passos",
         "alg.reduir"
       ],
-      "title": "Equacions (nivell 3)",
+      "title": "Equacions amb la incògnita als dos costats",
       "checks": [
         "Resoldre equacions amb termes en x als dos costats: 3x − 4 = x + 6.",
-        "Resoldre equacions que tenen termes semblants per reduir abans de transposar.",
-        "Reconèixer una equació sense solució o amb infinites solucions."
+        "Resoldre equacions que tenen termes semblants per reduir abans de transposar."
       ]
     },
     {
@@ -1567,7 +1565,7 @@
         "alg.eq1.parentesis",
         "fra.mult-div"
       ],
-      "title": "Equacions de 1r grau",
+      "title": "Equacions amb denominadors",
       "checks": [
         "Treure un denominador multiplicant per ell tots els termes dels dos costats.",
         "Resoldre una equació amb un denominador sota un binomi, (x − 1)/3, posant-lo entre parèntesis."
@@ -1584,7 +1582,7 @@
       "prereq": [
         "alg.eq1.denominadors"
       ],
-      "title": "Equacions de 1r grau",
+      "title": "Equacions amb un menys davant d'una fracció",
       "checks": [
         "Canviar tots els signes d'un numerador quan hi ha un menys davant de la fracció.",
         "Resoldre una equació com 6 − (x + 3)/3 = 4, posant el numerador entre parèntesis en treure el denominador."

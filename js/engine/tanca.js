@@ -2,9 +2,9 @@
  * js/engine/tanca.js — registering and closing a session, the chapters, the season's stop and its end (ARCHITECTURE.md
  * §4.1, David's decision). Imports only model.js, dies.js and base.js; temporada.js re-exports its names. Pure.
  */
-import { copia } from "./model.js?v=153";
-import { entre as dies } from "./dies.js?v=153";
-import { feta, nivellConegut, nivellPartida } from "./base.js?v=153";
+import { copia } from "./model.js?v=154";
+import { entre as dies } from "./dies.js?v=154";
+import { feta, nivellConegut, nivellPartida } from "./base.js?v=154";
 
 export const MINUTS_CAPITOL = 15; // David's decision: at least 15 minutes
 
@@ -81,12 +81,26 @@ export const ALLARGA_CAPITOLS = 3;
 
 export const ALLARGA_DIES = 28;
 
+const potAllargar = (m, t, escala, day) =>
+  !!t.inici &&
+  !t.provaFinal &&
+  !t.allargada &&
+  nivellConegut(m, escala, nivellPartida(t)) <= nivellPartida(t) &&
+  dies(t.inici, day) < ALLARGA_DIES;
+
+/** Whether, today's session counted, only the season's last one (the final test) is left: Maryam promises nothing else then. */
+export function ultimaProxima(model, escala) {
+  const t = model.temporada;
+  const day = model.avui && model.avui.day;
+  if (!escala || !escala.prova || !t || !t.capitols || !t.zero || !day || t.provaFinal) return false;
+  if (model.avui.capitol && model.avui.capitol.estat === "no") return false; // too short: the same session comes again
+  return capitolDe(t, day).n === t.capitols - 1 && !potAllargar(model, t, escala, day);
+}
+
 function allarga(m, escala, day) {
   const t = m.temporada;
-  if (!escala || !t || !t.capitols || !t.inici || t.provaFinal || t.allargada) return false;
-  if (t.fets.length !== t.capitols - 1) return false;
-  if (nivellConegut(m, escala, nivellPartida(t)) > nivellPartida(t)) return false;
-  if (dies(t.inici, day) >= ALLARGA_DIES) return false;
+  if (!escala || !t || !t.capitols || t.fets.length !== t.capitols - 1) return false;
+  if (!potAllargar(m, t, escala, day)) return false;
   t.capitols += ALLARGA_CAPITOLS;
   t.allargada = ALLARGA_CAPITOLS;
   return true;
@@ -143,9 +157,12 @@ export function repren(model, day) {
   return m;
 }
 
-export function aturada(t, day) {
+export function aturada(t, day, sessions) {
   if (!t) return false;
   let darrer = t.fets.length ? t.fets[t.fets.length - 1].day : (t.zero && t.zero.day) || t.inici;
+  // the last day the student worked on it, whether the session counted or not
+  for (const s of sessions || [])
+    if (s.day > darrer && s.temporada === t.n && (s.resum || (s.done || []).some(feta))) darrer = s.day;
   if (t.represa && t.represa > darrer) darrer = t.represa; // «Continuem» after a stop: the days count from then
   return dies(darrer, day) >= DIES_ATURADA;
 }

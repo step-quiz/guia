@@ -281,7 +281,7 @@ function opcio(al, D, it, m, dia) {
   const amb = (pairs) => Math.min(pesa(pairs), opts.length - 1);
   switch (node) {
     case "temps":
-      return [15, 30, 45].indexOf(pesa(P.minuts));
+      return [15, 30].indexOf(pesa(P.minuts));
     case "triaTema": {
       // the personas are students of the equations (FAMILIA knows only their activities): a new season is again
       // the equations, never the first topic of the list by chance

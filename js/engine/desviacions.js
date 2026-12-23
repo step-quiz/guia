@@ -2,8 +2,8 @@
  * js/engine/desviacions.js — the stalled level and the detours (ARCHITECTURE.md §4.1, David's decision). Imports only
  * model.js and base.js; temporada.js re-exports its names. Pure.
  */
-import { copia } from "./model.js?v=153";
-import { deLaTemporada, nivellPartida, totsFets } from "./base.js?v=153";
+import { copia } from "./model.js?v=154";
+import { deLaTemporada, nivellPartida, totsFets } from "./base.js?v=154";
 
 /**
  * A stalled level (TANDES_FLUIXES sets below 80 % in a row) checks its prerequisite (comprova); below 80 % a detour starts:
@@ -137,7 +137,14 @@ export function encallat(sessions, R, prova, quantes = SESSIONS_ENCALLAT) {
   const tanda = (d) => {
     const r = R && R.get && R.get(d.resource);
     return (
-      Array.isArray(d.preguntes) && d.preguntes.length && !d.atzar && d.resource !== prova && r && r.returns && !r.repas
+      Array.isArray(d.preguntes) &&
+      d.preguntes.length &&
+      !d.atzar &&
+      d.resource !== prova &&
+      !/\.prova$/.test(d.resource || "") && // never a level test, also once its season is closed
+      r &&
+      r.returns &&
+      !r.repas
     );
   };
   const amb = (sessions || []).filter((s) => !s.resum && (s.done || []).some(tanda));

@@ -65,10 +65,15 @@ const { model } = await descodificaRic(await codificaRic(m), nouModel); // as th
 const i = informe(model, { cal, R, errors, passos, skills, avui: "2026-12-15" });
 assert.equal(i.sessions, 2);
 assert.equal(i.dies, 2);
-assert.deepEqual(i.regularitat, { lectius: 4, fets: 2, pct: 50, ratxa: 0, record: 2 }, "dj, dv, dl, dt: 2 de 4");
+assert.deepEqual(i.regularitat, { dies: 2, setmanes: 1, perSetmana: 2, pct: 67, ratxa: 0, record: 2 }, "2 dies en una setmana, dels 3 que demana la Maryam");
+{
+  // a weekend day is a day of work like any other
+  const amb = (dies) => informe({ ...nouModel(), sessions: dies.map((day) => ({ day, done: [] })) }, { cal, R, errors, passos, skills, avui: "2027-01-29" }).regularitat.pct;
+  assert.equal(amb(["2027-01-13", "2027-01-16", "2027-01-17", "2027-01-20", "2027-01-23", "2027-01-24"]), amb(["2027-01-13", "2027-01-14", "2027-01-15", "2027-01-20", "2027-01-21", "2027-01-22"]));
+}
 assert.equal(i.temps.total, 30, "(300 + 600) × 2 s");
 assert.equal(i.temps.triat, 22.5);
-assert.deepEqual(i.preguntes, { total: 8, encert: 88, bones: 63, ajuda: 13, dites: 1 });
+assert.deepEqual(i.preguntes, { total: 8, encert: 88, bones: 63, ajuda: 13, dites: 1, mirades: 0 });
 assert.equal(i.activitats[0].preguntes, 8);
 assert.deepEqual([i.activitats[0].abans, i.activitats[0].despres], [25, 100], "de 1 de 4 a 4 de 4");
 assert.equal(i.errors[0].codi, "EQ_TRANSPOSICIO_SIGNE");
@@ -109,7 +114,7 @@ n++;
   assert.equal(f.temporada.n, 2);
   assert.deepEqual(f.detall.map((d) => [d.dia, d.temporada, d.capitol && d.capitol.estat]), [["2026-10-05", 1, null], ["2026-11-25", 2, "nou"]]);
   const res = resumCsv([{ nom: "Anna", inf: f }]).split("\n");
-  assert.ok(res[0].endsWith("Nivell inicial;Nivell corregit;Nivell ara;Nivell màxim;Guany %;Falsa seguretat;Es valora per sota;«Ara no» (14 dies)") && res[1].endsWith(";2;Equacions;en marxa;1;6;4;;5;7;33;0;0;0"), res[1]);
+  assert.ok(res[0].endsWith("Nivell inicial;Nivell corregit;Nivell ara;Nivell màxim;Guany %;Es valora per sota;«No l'he pogut fer» (14 dies)") && res[1].endsWith(";2;Equacions;en marxa;1;6;4;;5;7;33;0;0"), res[1]);
   const det = detallCsv([{ nom: "Anna", inf: f }]).split("\n");
   assert.equal(det.length, 3);
   assert.ok(det[2].startsWith("Anna;2026-11-25;2;1;capítol;15;20;1;3;100;be"), det[2]);
@@ -129,7 +134,7 @@ n++;
   delete corr.skills["alg.eq1.parentesis"];
   const fc2 = informe(corr, { cal, R, errors, passos, skills, temes, avui: "2026-11-30" });
   assert.deepEqual([fc2.temporada.nivell, fc2.temporada.guany], [3, 0], "el 4 no dominat: ara 3, guany 0 des del nivell corregit (abans, -50)");
-  assert.ok(resumCsv([{ nom: "Anna", inf: fc }]).split("\n")[1].endsWith(";4;3;5;7;50;0;0;0"));
+  assert.ok(resumCsv([{ nom: "Anna", inf: fc }]).split("\n")[1].endsWith(";4;3;5;7;50;0;0"));
   // several codes of the same student: the most recent work counts
   const vell = { ...ms, sessions: ms.sessions.slice(0, 1), nSessions: 1 };
   const nomsDe = (g) => g.alumnes.map((a) => [a.nom, a.index, a.de]);
@@ -200,8 +205,8 @@ n++;
     { day: "2027-02-06", feeling: "be", done: [{ resource: "op.equacions.n1", atzar: true, preguntes: [pq(false), pq(false), pq(false)] }, { resource: "op.equacions.n1", preguntes: [pq(true), pq(true)] }] },
   ];
   const f = informe(m, { cal, R, errors, passos, skills, temes, avui: "2027-02-10" });
-  assert.deepEqual(f.calibratge, { falsa: ["2027-02-03"], perSota: ["2027-02-04"] }, "la tanda a l'atzar no compta; 4 preguntes no són prou");
-  assert.ok(resumCsv([{ nom: "Anna", inf: f }]).split("\n")[0].endsWith(";Falsa seguretat;Es valora per sota;«Ara no» (14 dies)"));
+  assert.deepEqual(f.calibratge, { perSota: ["2027-02-04"] }, "4 preguntes no són prou");
+  assert.ok(resumCsv([{ nom: "Anna", inf: f }]).split("\n")[0].endsWith(";Es valora per sota;«No l'he pogut fer» (14 dies)"));
   // the levels of the season under way: test 1 (level 1 assumed), 2 by sets, 3 by a review, 4 by a challenge, 5 not yet
   const eq = temes.get("equacions");
   const s = Tp.durada(Tp.fixaInicial(Tp.comenca(nouModel(), "equacions", "2026-10-01"), 1, eq, "2026-10-01"), 9);
@@ -250,6 +255,8 @@ n++;
   // D2 (David's decision): one bad day is not being stuck; a level already known is never named
   assert.equal(encallatNivell([tanda("2027-03-20", fils(nou))], passos), null, "tot en un sol dia: encara no");
   assert.equal(encallatNivell(dosDies(nou), passos, new Set([1, 2, 3, 4])), null, "un nivell que ja sap: mai");
+  const tast = dosDies(nou).map((s) => ({ ...s, done: s.done.map((d) => ({ ...d, tast: true })) }));
+  assert.equal(encallatNivell(tast, passos), null, "«el pas següent» encara no s'ha treballat: no és estar encallat");
   assert.deepEqual(encallatNivell(dosDies(nou), passos, new Set([1, 2, 3])), { nivell: 4, equacions: 10, pas: "treure parèntesis" });
   // «Per a dilluns» (D3): stuck first, then no code for 7 days; at most 6; nobody with nothing to say
   const inf = (sessions) => informe({ ...nouModel(), sessions }, { cal, R, errors, passos, skills, temes, avui: "2027-03-25" });
@@ -351,7 +358,7 @@ console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis eng
   const dies = (a, b) => [{ day: "2027-02-08", done: [set(a[0]), set(a[1])] }, { day: "2027-02-10", done: [set(b[0]), set(b[1], undefined, mostra)] }];
   const d = deixemDosDies(dies([2, 3], [3, 2]), R, temes, passos, errors);
   assert.deepEqual([d.recurs, d.nom, d.dies, d.fetes, d.bones], ["op.equacions.dos-passos", "Equacions de dos passos", ["2027-02-08", "2027-02-10"], 20, 10]);
-  assert.deepEqual([d.error, d.mostra], [`s'equivoca en ${errors.EQ_TRANSPOSICIO_SIGNE.alumne}`, { eq: "2x + 3 = 7", escrit: 5, bo: 2 }]);
+  assert.deepEqual([d.error, d.mostra], [`s'equivoca en ${errors.EQ_TRANSPOSICIO_SIGNE.alumne}`, { eq: "2x + 3 = 7", pas: null, escrit: 5, bo: 2 }]);
   assert.equal(deixemDosDies(dies([2, 4], [3, 2]), R, temes, passos), null, "un dia amb una tanda bona: no");
   assert.equal(deixemDosDies(dies([2, 3], [3, 2]).slice(1), R, temes, passos), null, "un sol dia: no");
   const other = [{ day: "2027-02-08", done: [set(2, "op.equacions.un-pas")] }, { day: "2027-02-10", done: [set(2)] }];
@@ -361,7 +368,7 @@ console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis eng
   const inf = informe(m, { cal, R, errors, passos, skills, temes, avui: "2027-02-10" });
   assert.equal(inf.deixem.nom, "Equacions de dos passos");
   const [f] = perADilluns([{ nom: "Aran", inf }]);
-  assert.match(f.motiu, /^Dos dies seguits amb «Ho deixem per avui» a «Equacions de dos passos»: 10 de 20 ben fetes; .+ Una resposta seva: a 2x \+ 3 = 7 va escriure x = 5 \(és x = 2\)\.$/);
+  assert.match(f.motiu, /^Les dues últimes vegades \(08\/02 i 10\/02\), cap tanda de «Equacions de dos passos» li ha sortit bé: 10 de 20 ben fetes; .+ Una resposta seva: a 2x \+ 3 = 7, va escriure 5 \(era 2\)\.$/);
   assert.equal(f.tipus, "encallat");
   assert.equal(inf.temps.setmana, 20, "4 tandes de 300 s visibles els darrers 7 dies");
   assert.equal(MINUTS_SETMANA, 35);

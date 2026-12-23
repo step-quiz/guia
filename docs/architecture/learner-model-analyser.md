@@ -11,11 +11,12 @@ mastered)), in absolute figures for the teacher only (B1): chapters done of the 
 level at the start → now (or at the end) / the top of the ladder, the normalized gain in % (B3), active minutes and
 questions of its days; a start corrected by «baixa» shows as «prova 3, corregit 2 → 4 / 6» and the
 gain stays measured from the test (B3). The class table shows the last season (Temporada «T1 · 6/9», Nivell «2 → 3 / 6», Guany); the
-summary CSV adds its columns (with «Nivell corregit», «Falsa seguretat» and «Es valora per sota»; «Curs» only when a
+summary CSV adds its columns (with «Nivell corregit» and «Es valora per sota»; «Curs» only when a
 code says it); «Descarrega el detall per sessió (CSV)» gives one line per session (day, season, chapter
 and what the session was, minutes chosen and worked, activities, questions, well done %, feeling, sets answered at random): the spreadsheet
 that keeps the whole detail (C3). Several codes of the same student: the most recent work counts, and each report
-offers «Copia el darrer codi» to give it back to a student who lost it (C2).
+offers «Copia el darrer codi» to give it back to a student who lost it (C2), and every student of the list has the button
+(version 154). A name after the code on the same line is that code's name.
 **A student is recognised by their history, not their label** (`agrupaAlumnes`, `model.mateixAlumne`: two codes share
 a session start time `inici` only if one grew out of the other), so two «Marc» stay two reports («Marc (2)», with a
 notice) and one student under two labels is one; codes with no start times fall back to the label, with a notice.
@@ -27,10 +28,11 @@ and a piece left over just before the next code is that code's name. Mail quotes
 comes from (`informe.nivells`: «suposat per la prova», «dominat amb tandes», «confirmat en un repàs», «via ràpida
 (repte)», «encara no»), with «fa N dies» when more than `DIES_SENSE_EVIDENCIA` = 30 days passed without evidence; and
 the class page's error table counts, for each code (by its name in `errors.json`), the students who had it in the 14
-days before the newest session of all the codes pasted, with their names (`informe.errorsDeClasse`).
+days before the newest session of all the codes pasted, with their names (`informe.errorsDeClasse`); a wrong step whose
+slip has no name counts too, as «Falla en …» (version 154).
 **«Per a dilluns»** (D1, D3, F1), above the class table: at most
 `PER_A_DILLUNS` = 6 students, most urgent first, one reason each with one thing to do (`informe.perADilluns`):
-stuck on a level (`encallatNivell`: `ENCALLAT_EQUACIONS` = 10 equations of the same level since the last
+stuck on a level (`encallatNivell`, without the tastes of the next step: `ENCALLAT_EQUACIONS` = 10 equations of the same level since the last
 `ENCALLAT_SEGUIDES` = 3 of that level well done in a row, on at least `ENCALLAT_DIES` = 2 different days, never a
 level the student already knows (`nivellsConeguts`: every skill mastered, or at most the test's placement in the
 current topic), with the step that failed most in them), stuck for sessions
@@ -48,7 +50,11 @@ student did; the student never sees them.
 test, or at a level) and an optional message → `encarrec.codificaEncarrec` → a link to this same site
 (`?encarrec=…`), copied. Each card shows the link the student opened (`informe.encarrec`: topic, level, message,
 day, whether that topic is finished), and a season started by it says «(enllaç)» beside its start
-(`learner-model-series.md`, «The teacher's link»).
+(`learner-model-series.md`, «The teacher's link»); a level the link took as known says «suposat pel teu enllaç», not the
+test (version 154). A teacher's goal says the sessions finished and «nivell x de y».
+
+**Regularity** (version 154): the days with work per week, weekends included, against 3 days a week
+(`DIES_PER_SETMANA`), of the last weeks; before, only school days counted.
 
 **«Per reconèixer»** (audit D1, version 146), a list of its own under «Per a dilluns» (`informe.perReconeixer`, at
 most `PER_RECONEIXER` = 3, most days first; the report's `reconeixer`, present only when it says something): in the

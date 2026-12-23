@@ -115,7 +115,7 @@
               },
               "pregunta": {
                 "type": "string"
-              },
+              }, "paraules": { "type": "object", "additionalProperties": { "type": "string" } },
               "calc": {
                 "type": "string"
               },

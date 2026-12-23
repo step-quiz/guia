@@ -4,8 +4,8 @@
  * row with the week's days done; not days, David's decision), victoria (questions well done), superacio (an error
  * overcome), esforc (active minutes), objectiu (this week's days).
  */
-import { desplaca, diaSetmana } from "./dies.js?v=153";
-import { minutsSessio } from "./temps.js?v=153";
+import { desplaca, diaSetmana } from "./dies.js?v=154";
+import { minutsSessio } from "./temps.js?v=154";
 
 export const TIPUS = ["forca", "victoria", "superacio", "esforc", "objectiu"];
 const SESSIONS_SETMANA = 3; // David's decision
@@ -19,7 +19,8 @@ export function superada(vegades, despres, finsDarrera) {
   return vegades >= 2 && despres >= Math.max(SENSE_TORNAR, Math.ceil((2 * finsDarrera) / vegades));
 }
 
-/** The rule on ONE activity's questions: whether `codi` is overcome there, and the questions since it last came. */
+/** The rule on ONE activity's questions: whether `codi` is overcome there, and the questions since it last came that
+ * could have brought it (of the step where it came, or of a higher one). */
 export function superadaEn(preguntes, codi) {
   let vegades = 0;
   let darrera = -1;
@@ -31,7 +32,10 @@ export function superadaEn(preguntes, codi) {
     }
   });
   if (darrera < 0) return { superada: false, despres: null };
-  const despres = preguntes.length - 1 - darrera;
+  const nivell = preguntes[darrera].nivell;
+  const despres = preguntes
+    .slice(darrera + 1)
+    .filter((p) => !Number.isInteger(nivell) || !Number.isInteger(p.nivell) || p.nivell >= nivell).length;
   return { superada: superada(vegades, despres, darrera + 1), despres };
 }
 
@@ -147,7 +151,7 @@ function minutsPerDia(model, R, pausaConversa) {
 }
 
 /** The most recent error overcome: seen at least twice, and absent from the last SENSE_TORNAR questions of its activity. */
-function superat(model, errors) {
+export function superat(model, errors) {
   const perAct = new Map(); // app:act → questions in order
   for (const { d } of activitats(model)) {
     if (!Array.isArray(d.preguntes)) continue;
@@ -163,7 +167,8 @@ function superat(model, errors) {
       if (ok && (!errors || errors[c]) && (!millor || despres < millor.despres)) millor = { codi: c, despres };
     }
   }
-  return millor && millor.codi;
+  const abans = model.superat && (!errors || errors[model.superat]) ? model.superat : null;
+  return millor ? millor.codi : abans;
 }
 
 export function exits(model, { cal, R, errors, pausaConversa, avui } = {}) {
@@ -174,7 +179,8 @@ export function exits(model, { cal, R, errors, pausaConversa, avui } = {}) {
 
   let bones = 0;
   for (const { d } of activitats(model)) for (const p of d.preguntes || []) if (p.bona) bones++;
-  for (const s of model.sessions || []) if (s.resum) bones += s.bones || 0; // sessions in short (js/io/codiric.js)
+  // sessions in short (js/io/codiric.js), the multiple-choice questions apart there
+  for (const s of model.sessions || []) if (s.resum) bones += (s.bones || 0) + (s.opcionsBe || 0);
   if (bones >= 1) aconseguits.push({ tipus: "victoria", n: bones });
 
   const codi = superat(model, errors);

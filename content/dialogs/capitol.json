@@ -12,20 +12,20 @@
   "defaults": {
     "decline": {
       "to": "tancament",
-      "tomorrow": "el que avui no hem pogut fer"
+      "tomorrow": "el que no vam poder fer"
     },
     "noMatch": {
       "to": "obert",
-      "tomorrow": "el que hem treballat avui"
+      "tomorrow": "el que vam treballar"
     },
     "noTime": {
       "to": "repas",
-      "tomorrow": "el que avui no ens ha donat temps de fer"
+      "tomorrow": "el que no vam tenir temps de fer"
     },
     "pocs": {
       "to": "pocs"
     },
-    "tomorrow": "a partir d'on ho hem deixat",
+    "tomorrow": "a partir d'on ho vam deixar",
     "challengeUp": ", amb un pas més difícil",
     "rapida": {
       "to": "rapida"
@@ -123,13 +123,6 @@
           "effects": {
             "sessionMinutes": 30
           }
-        },
-        {
-          "text": "45 minuts",
-          "to": "escalfa",
-          "effects": {
-            "sessionMinutes": 45
-          }
         }
       ]
     },
@@ -211,6 +204,7 @@
       "type": "pla",
       "regles": [{ "regla": "pla", "args": { "pas": "desvia" }, "sortides": { "buit": "baixa" } }],
       "text": "Uns quants dies practicarem {prerequisit}, i després tornarem {aElTema}.",
+      "ultima": "Avui practicarem {prerequisit}.",
       "results": [
         {
           "when": {
@@ -323,6 +317,7 @@
       "type": "say",
       "valora": true,
       "text": "Aquest pas et surt bé. La propera sessió hi tornarem.",
+      "ultima": "Aquest pas et surt bé. La propera sessió farem la prova final.",
       "options": [
         {
           "text": "D'acord",
@@ -335,6 +330,7 @@
       "valora": true,
       "text": "D'acord: ens quedarem uns quants capítols en aquest pas, abans de tornar al següent.",
       "simple": "D'acord: ens quedarem unes quantes sessions en aquest pas, abans de tornar al següent.",
+      "ultima": "D'acord: avui ens quedarem en aquest pas.",
       "options": [
         {
           "text": "D'acord",
@@ -394,6 +390,7 @@
       "type": "say",
       "valora": true,
       "text": "Això et surt bé. La propera sessió tornem {aElTema}.",
+      "ultima": "Això et surt bé. La propera sessió farem la prova final.",
       "options": [
         {
           "text": "D'acord",
@@ -405,6 +402,7 @@
       "type": "say",
       "valora": true,
       "text": "Això també costa una mica. Uns quants dies practicarem {prerequisit}, i després tornarem {aElTema}.",
+      "ultima": "Això també costa una mica. Avui practicarem {prerequisit}.",
       "options": [
         {
           "text": "D'acord",
@@ -465,6 +463,7 @@
       "type": "say",
       "valora": true,
       "text": "Això ja et surt bé. La propera sessió tornem al pas actual.",
+      "ultima": "Això ja et surt bé. La propera sessió farem la prova final.",
       "options": [
         {
           "text": "D'acord",
@@ -476,6 +475,7 @@
       "type": "say",
       "valora": true,
       "text": "Aquest pas ha quedat oblidat: el practicarem la propera sessió.",
+      "ultima": "Aquest pas ha quedat oblidat. La propera sessió farem la prova final.",
       "options": [
         {
           "text": "D'acord",
@@ -488,15 +488,12 @@
       "valora": true,
       "text": "\\bTemporada acabada!\\b\\nAra ja resols {novetats}. Has fet una feina molt bona!",
       "senseNovetats": "\\bTemporada acabada!\\b\\nHas treballat molt i ho tinc tot apuntat. A la propera temporada continuarem a partir d'aquí.",
-      "simple": "\\bHem acabat aquest tema!\\b\\nAra ja resols {novetats}. Has fet una feina molt bona!",
-      "simpleSenseNovetats": "\\bHem acabat aquest tema!\\b\\nHas treballat molt i ho tinc tot apuntat. Continuaràs millorant!",
+      "simple": "\\bHem acabat les sessions d'aquest tema.\\b Si vols, hi podem continuar.\\nAra ja resols {novetats}. Has fet una feina molt bona!",
+      "simpleSenseNovetats": "\\bHem acabat les sessions d'aquest tema.\\b Si vols, hi podem continuar.\\nHas treballat molt i ho tinc tot apuntat. Continuaràs millorant!",
       "options": [
         {
           "text": "Gràcies!",
-          "to": "tancament",
-          "effects": {
-            "tomorrow": "el tema de la teva temporada nova"
-          }
+          "to": "tancament"
         }
       ],
       "dominat": "\\bJa domines tot el que tinc {deTema}!\\b\\nA partir d'ara, quan vinguis, farem repassos perquè no se t'oblidi."
@@ -675,6 +672,7 @@
       "regles": [{ "regla": "pla", "args": { "pas": "resolucio" }, "sortides": { "buit": "practica" } }],
       "valora": false,
       "text": "Avui comencem un pas nou. En primer lloc, mira com es resol.",
+      "tornat": "Avui tornem a un pas que ja has treballat. En primer lloc, mira com es resol.",
       "results": [
         {
           "when": {
@@ -734,6 +732,8 @@
       "type": "pla",
       "regles": [{ "regla": "pla", "args": { "pas": "seguent" }, "sortides": { "buit": "consolida" } }],
       "text": "Provem el pas següent. Si {alguna} no et surt, és normal: encara no l'hem treballat.",
+      "tornaBe": "Tornem a provar el pas següent, que l'altre dia et va anar bé.",
+      "tornaMal": "Tornem a provar el pas següent. L'altre dia et va costar, i és normal.",
       "results": [
         {
           "when": {
@@ -876,13 +876,14 @@
       "type": "say",
       "valora": true,
       "text": "{millora}Ho deixem per avui. Hi has posat esforç, i això compta: a la propera sessió ho tornarem a mirar pas a pas.",
+      "ultima": "{millora}Ho deixem per avui. Hi has posat esforç, i això compta. La propera sessió farem la prova final.",
       "millora": "Has millorat! Fixa't: la vegada anterior en vas fer {abans} de {total} bé, i ara {ara}.",
       "options": [
         {
           "text": "D'acord",
           "to": "acompanyaDespres",
           "effects": {
-            "tomorrow": "{elTema} on t'has encallat avui"
+            "tomorrow": "{elTema} on et vas encallar"
           }
         }
       ]
@@ -1026,7 +1027,7 @@
     "repasMal": {
       "type": "say",
       "valora": true,
-      "text": "Això caldrà reforçar-ho una mica. La propera sessió hi tornarem.",
+      "text": "Això caldrà reforçar-ho una mica. Un altre dia hi tornarem.",
       "options": [
         {
           "text": "D'acord",
@@ -1075,6 +1076,7 @@
       "type": "say",
       "valora": true,
       "text": "Avui t'ha costat, però hi has dedicat temps, i això compta. A la propera sessió hi tornarem amb calma.",
+      "ultima": "Avui t'ha costat, però hi has dedicat temps, i això compta. La propera sessió farem la prova final.",
       "options": [
         {
           "text": "D'acord",

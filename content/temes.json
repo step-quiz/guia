@@ -57,7 +57,7 @@
         },
         {
           "n": 3,
-          "nom": "equacions de 1r grau completes",
+          "nom": "equacions amb la incògnita als dos costats",
           "skills": [
             "alg.eq1.dos-membres"
           ],
@@ -113,7 +113,11 @@
           ],
           "practica": "repas.full5.problemes.equacions",
           "prerequisit": "op.llenguatge-algebraic",
-          "pregunta": "Ja resols equacions amb denominadors, també amb un menys al davant. Vols que fem problemes amb equacions?"
+          "pregunta": "Ja resols equacions amb denominadors, també amb un menys al davant. Vols que fem problemes amb equacions?",
+          "paraules": {
+            "unesQuantes": "uns quants problemes",
+            "alguna": "algun problema"
+          }
         }
       ],
       "acompanya": {
@@ -127,7 +131,7 @@
       },
       "consolida": {
         "recurs": "repas.full5.primer_grau",
-        "desDe": 5,
+        "desDe": 6,
         "minuts": 30
       },
       "prova": "op.equacions.prova",
@@ -396,7 +400,11 @@
           ],
           "practica": "repas.full5.problemes.sistemes",
           "prerequisit": "op.llenguatge-algebraic",
-          "pregunta": "Ja domines el mètode de reducció. Vols practicar la resolució de problemes amb sistemes d'equacions?"
+          "pregunta": "Ja domines el mètode de reducció. Vols practicar la resolució de problemes amb sistemes d'equacions?",
+          "paraules": {
+            "unesQuantes": "uns quants problemes",
+            "alguna": "algun problema"
+          }
         }
       ],
       "consolida": {
@@ -728,7 +736,11 @@
           ],
           "practica": "repas.full7.problemes",
           "resolucio": "op.resolucio.pitagores4",
-          "pregunta": "Ja trobes qualsevol costat d'un triangle rectangle. Vols practicar problemes amb el teorema de Pitàgores?"
+          "pregunta": "Ja trobes qualsevol costat d'un triangle rectangle. Vols practicar problemes amb el teorema de Pitàgores?",
+          "paraules": {
+            "unesQuantes": "uns quants problemes",
+            "alguna": "algun problema"
+          }
         }
       ],
       "consolida": {

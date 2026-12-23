@@ -85,9 +85,13 @@ export const T = {
   // the end of a session (David's decision): how many of the season's sessions are done, today's included
   compteSerie: "Portes fets {n} de {de} episodis.",
   compteSimple: "Portes fetes {n} de {de} sessions.",
+  // a second session the same day (it goes on with the first), one too short to count, and the last one ahead
+  estonaMes: "Avui has fet una estona més.",
+  sessioCurta: "Aquesta sessió ha estat curta: la completem el proper dia.",
+  ultimaSessio: "La propera sessió farem la prova final.",
   // a season without a new step goes on (temporada.allarga)
-  allargadaSerie: "Hem afegit {mes} episodis a aquesta temporada: seguim amb aquest pas, que ja ho tenim.",
-  allargadaSimple: "Hem afegit {mes} sessions a aquest tema: seguim amb aquest pas, que ets a punt de dominar-lo.",
+  allargadaSerie: "Hem afegit {mes} episodis a aquesta temporada, perquè tinguis més temps per a aquest pas.",
+  allargadaSimple: "Hem afegit {mes} sessions a aquest tema, perquè tinguis més temps per a aquest pas.",
   // the end-of-episode card of the end screen (to David's sentence review)
   fiEpisodi: "Episodi {n} completat",
   // what Maryam says first when the student comes back from an activity (js/voice/acusament.js, his wording where he changed it, David's decision)
@@ -104,6 +108,8 @@ export const T = {
   ackNo: "Entesos.",
   // The next turn already judges the result: the figure only (to David's sentence review)
   ackXifra: "{k} de {n} bé.",
+  // a review counts first attempts only
+  ackXifraRepas: "{k} de {n} a la primera.",
   fiSessio: "Sessió {n} completada",
   exTitol: "La meva evolució",
   exMissatge: "Aquí tens tot el que ja has aconseguit",
@@ -131,7 +137,8 @@ export const T = {
   sub_magia: "Poders · habilitats",
   sub_esports: "CURS · · · {curs}", // «TEMPORADA» is the season of the series now
   // (manga has no subtitle: David left it empty)
-  sub_videojocs: "NIVELL {n}",
+  sub_videojocs: "{n} ÈXITS",
+  sub_videojocs1: "1 ÈXIT",
   color_violeta: "Violeta",
   color_lila: "Lila",
   color_fucsia: "Fúcsia",
@@ -163,10 +170,13 @@ export const T = {
   esperaProva: "Si l'has tancada, torna-la a obrir: la necessito per saber per on començar.",
   // the end screen, while a season is under way: «Necessito uns altres reptes» (it left the weekly close)
   // the end screen: the code to the teacher, and a student stuck
-  recordaCodi: "Fa dies que no copies el teu codi. Copia'l i envia'l a {docent}.",
-  encallat: "Fa uns quants dies que les tandes et costen. Explica-ho a {docent}: t'ajudarà.",
+  recordaCodi: "Fa dies que no copies el teu codi. Copia'l i envia'l {aDocent}.",
+  encallat: "Fa uns quants dies que les tandes et costen. Explica-ho {aDocent}: t'ajudarà.",
   repteDemana: "Necessito uns altres reptes, perquè aquests són massa fàcils per a mi",
   repteFet: "D'acord: la propera sessió farem un pas més difícil.",
+  // the last step, and the last session but one: only the final test comes next
+  repteUltim: "Ja ets a l'últim pas. La propera sessió farem la prova final.",
+  repteFinal: "Ho tinc apuntat.",
   repteNo: "Ho tinc apuntat. Abans de pujar, cal que avui t'hagi sortit bé una tanda d'aquest pas.",
   esperaLlibre: "Quan acabis, torna aquí.",
   hoHasFet: "Ho has fet?",
@@ -183,12 +193,12 @@ export const T = {
 
   // The continuation code
   codiTitol: "El teu codi",
-  codiExplica: "Copia el codi i desa'l en local, per si vols canviar de PC o tablet",
+  codiExplica: "Copia el codi i envia-te'l per correu. A l'altre ordinador: ☰ → Carregar un codi.",
   copia: "Copia el codi",
   copiat: "Codi copiat",
   noCopiat: "No l'he pogut copiar: selecciona'l i copia'l tu.",
   // The final screen: one more short session the same day
-  unaMicaMes: "Vull fer la següent sessió, avui",
+  unaMicaMes: "Vull continuar una estona més",
   veureExits: "Vull veure els meus objectius",
   // a question with 2–4 answers, as a WhatsApp poll: the group's name for screen readers only (David's decision)
   triaUna: "Tria'n una",
@@ -206,7 +216,7 @@ export const T = {
   // The last session's newest set did better than the one before it of the same activity
   millorat: "L'últim dia vas millorar: en vas fer {ara} de {total} bé, i la vegada anterior {abans}.",
   quedat: "L'últim dia vam quedar que la propera sessió treballaríem {dema}.",
-  aprenent: "Avui comencem una temporada nova.",
+  aprenent: "Avui comencem un tema nou.",
   comencem: "D'acord, comencem",
 
   // Starting again

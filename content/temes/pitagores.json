@@ -68,7 +68,8 @@
         ],
         "practica": "repas.full7.problemes",
         "resolucio": "op.resolucio.pitagores4",
-        "pregunta": "Ja trobes qualsevol costat d'un triangle rectangle. Vols practicar problemes amb el teorema de Pitàgores?"
+        "pregunta": "Ja trobes qualsevol costat d'un triangle rectangle. Vols practicar problemes amb el teorema de Pitàgores?",
+        "paraules": { "unesQuantes": "uns quants problemes", "alguna": "algun problema" }
       }
     ],
     "consolida": {

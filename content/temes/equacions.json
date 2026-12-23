@@ -56,7 +56,7 @@
       },
       {
         "n": 3,
-        "nom": "equacions de 1r grau completes",
+        "nom": "equacions amb la incògnita als dos costats",
         "skills": [
           "alg.eq1.dos-membres"
         ],
@@ -112,7 +112,8 @@
         ],
         "practica": "repas.full5.problemes.equacions",
         "prerequisit": "op.llenguatge-algebraic",
-        "pregunta": "Ja resols equacions amb denominadors, també amb un menys al davant. Vols que fem problemes amb equacions?"
+        "pregunta": "Ja resols equacions amb denominadors, també amb un menys al davant. Vols que fem problemes amb equacions?",
+        "paraules": { "unesQuantes": "uns quants problemes", "alguna": "algun problema" }
       }
     ],
     "acompanya": {
@@ -126,7 +127,7 @@
     },
     "consolida": {
       "recurs": "repas.full5.primer_grau",
-      "desDe": 5,
+      "desDe": 6,
       "minuts": 30
     },
     "prova": "op.equacions.prova",
@@ -189,7 +190,7 @@
       "returns": true,
       "pausa": 4,
       "verified": "nivell=2 «La x als dos costats»: 25 % level-1 forms, the rest with x on both sides or several x terms. Levels 3–5: parentheses, one denominator, minus before a fraction.",
-      "label": "Equacions amb la x als dos costats · 5 equacions · uns 8 minuts"
+      "label": "Equacions amb la incògnita als dos costats · 5 equacions · uns 8 minuts"
     },
     {
       "id": "op.equacions.n2.repas",
@@ -205,7 +206,7 @@
       "returns": true,
       "pausa": 4,
       "repas": true,
-      "label": "Repàs: equacions amb la x als dos costats · 3 equacions · uns 4 minuts",
+      "label": "Repàs: equacions amb la incògnita als dos costats · 3 equacions · uns 4 minuts",
       "verified": "as op.equacions.n2 with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
     },
     {

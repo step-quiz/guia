@@ -14,20 +14,20 @@
   "defaults": {
     "decline": {
       "to": "tancament",
-      "tomorrow": "el que avui no hem pogut fer"
+      "tomorrow": "el que no vam poder fer"
     },
     "noMatch": {
       "to": "obert",
-      "tomorrow": "el que hem treballat avui"
+      "tomorrow": "el que vam treballar"
     },
     "noTime": {
       "to": "tancament",
-      "tomorrow": "el que avui no ens ha donat temps de fer"
+      "tomorrow": "el que no vam tenir temps de fer"
     },
     "pocs": {
       "to": "pocs"
     },
-    "tomorrow": "a partir d'on ho hem deixat",
+    "tomorrow": "a partir d'on ho vam deixar",
     "challengeUp": ", amb un pas més difícil"
   },
   "nodes": {

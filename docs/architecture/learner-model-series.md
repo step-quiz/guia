@@ -183,11 +183,18 @@ optional but `provaEscala`.
   `requereix` (`obert`; David's D8, version 151), and while that topic can be chosen (`potTriar`), `temaOfert` offers only it, so
   `saltaSiUna` takes it and the menu has no «Canviar de tema». With a level, the `jaSap` rule of `provaNivell` skips
   the level test: `fixaInicial` at `nivell − 1`, `temporada.perEncarrec` (kept in `historial` as `encarrec: true`;
-  the analyser shows «(enllaç)» beside the start), once (`nivellFet`; also set when the link's topic was already past
-  its test). `tanca` releases it (`lliure`) when the season of its topic ends as `acabada` or `curs-nou`. The
+  the analyser shows «(enllaç)» beside the start), once (`nivellFet`). A link with a level always holds (version 154):
+  it starts exactly at that step (no «one step further» from `repetit`), and if the season is past its test,
+  `base.mouAlPas` moves it there (`temporada.enllac` = { nivell, day }). `tanca` releases it (`lliure`) when the season of its topic ends as `acabada` or `curs-nou`. The
   student is told once, in the notice: `T.encarrecTema` when the topic changed, `T.encarrecMissatge` with the
   teacher's message (≤ `MAX_MISSATGE` = 200 characters). `codiric.js` carries `encarrec` (the one field a blank model
   lacks). Tests: `tests/encarrec.mjs`.
+- **A finished topic whose review goes badly** (`mMal`, `mProbMal`; version 154): `acabat` ends and `model.torna` keeps the
+  topic; the next visit offers only it (`temaOfert`), so the season starts by itself, with no level test, at the very step
+  that failed (`temporada.torna`: no level repeated below it). The code carries `torna`.
+- **A closed season's sessions in short lose no achievement** (version 154): `escurca` keeps the error overcome in
+  `model.superat`, and «Victòria» also adds the multiple-choice questions right (`opcionsBe`). An error is overcome only by
+  questions of the step where it came or of a higher one (`exits.superadaEn`).
 - **The maintenance visits offer the other topic** (B1): `manteniment.json` starts at `nouTema` («Ja domines tot el
   que tinc {deTema}. Vols començar un tema nou?», «Sí, un tema nou» → `triaTema` of the first day by `dialeg`; «Avui
   no: fem un repàs» → `mRepas`), a `choose` with the rule `altreTema` (exit `sino` → `hola`): every visit while another topic

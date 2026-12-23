@@ -4,21 +4,22 @@
  * The teacher sees absolute figures (levels, gain, chapters, effort). «bona» is retorn.bona, the same rule as everywhere.
  * Pure: the day comes from outside.
  */
-import { minutsSessio } from "../engine/temps.js?v=153";
-import { desplaca } from "../engine/dies.js?v=153";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=153";
+import { minutsSessio } from "../engine/temps.js?v=154";
+import { desplaca } from "../engine/dies.js?v=154";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=154";
 import {
   deLaTemporada,
   encallat,
   guany,
   maxim,
   nivellConegut,
+  nivellSabut,
   nivellPartida,
   repasDe,
-} from "../engine/temporada.js?v=153";
-import { entre } from "../engine/dies.js?v=153";
-import { mateixAlumne } from "../engine/model.js?v=153";
-import { estat } from "../engine/mastery.js?v=153";
+} from "../engine/temporada.js?v=154";
+import { entre } from "../engine/dies.js?v=154";
+import { mateixAlumne } from "../engine/model.js?v=154";
+import { estat } from "../engine/mastery.js?v=154";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -40,16 +41,28 @@ export function trobaCodis(text) {
     if (i >= 0) {
       if (actual) actual.toca = true;
       const davant = netejaNom(linia.slice(0, i));
+      // the name in the next cell of a spreadsheet («code⇥name», «code;name»)
+      const cella = linia.slice(i).match(/^TM2\.[A-Za-z0-9_-]*"?\s*[\t;,]\s*(.+)$/i);
+      const darrere = (cella && netejaNom(cella[1])) || "";
       const [primer, ...resta] = linia.slice(i).split(/\s+/);
       const codi = primer.match(/^TM2\.[A-Za-z0-9_-]*/i)[0];
-      actual = { nom: davant || nomPendent, codi, trossos: [], toca: false };
+      actual = { nom: davant || darrere || nomPendent, codi, trossos: [], linies: [], toca: false, propies: 0 };
       trobats.push(actual);
       nomPendent = "";
       // punctuation right after it («…AAA.», «…AAA,») or words that are not code: the code ends on this line
-      if (codi.length < primer.length || !resta.every((w) => B64.test(w))) actual = null;
-      else actual.trossos.push(...resta);
+      if (codi.length < primer.length || darrere || !resta.every((w) => B64.test(w))) {
+        if (!actual.nom) actual.nom = netejaNom(resta.join(" "));
+        actual = null;
+      } else {
+        actual.trossos.push(...resta);
+        actual.linies.push(...resta.map(() => 0));
+        actual.propies = resta.length; // on the code's own line: pieces of it, or its name
+      }
     } else if (actual && linia.split(/\s+/).every((w) => B64.test(w))) {
-      actual.trossos.push(...linia.split(/\s+/));
+      const ws = linia.split(/\s+/);
+      const k = (actual.linies.at(-1) || 0) + 1; // which line each piece came on (resolCodis: a name's whole line)
+      actual.trossos.push(...ws);
+      actual.linies.push(...ws.map(() => k));
     } else {
       actual = null;
       nomPendent = netejaNom(linia);
@@ -87,7 +100,11 @@ export async function resolCodis(trobats, descodifica) {
       }
     }
     if (res[k].r && res[k].r.error && n) res[k].codi = t.codi + t.trossos.join(""); // unreadable: shown whole
-    if (t.toca && sobren.length && res[k + 1] && !res[k + 1].nom) res[k + 1].nom = sobren[sobren.length - 1];
+    // what is left of the code's own line is its name; what is left before the next code, the next one's
+    const seves = sobren.splice(0, Math.max(0, t.propies - (n - sobren.length)));
+    if (seves.length && !res[k].nom) res[k].nom = seves.join(" ");
+    if (t.toca && sobren.length && res[k + 1] && !res[k + 1].nom)
+      res[k + 1].nom = sobren.filter((_, i) => t.linies[n - sobren.length + i] === t.linies[n - 1]).join(" ");
   }
   return res;
 }
@@ -95,29 +112,35 @@ export async function resolCodis(trobats, descodifica) {
 const pct = (a, b) => (b ? Math.round((100 * a) / b) : null);
 const mitjana = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
 
-/** Regularity: days worked among the school days from the first one to today (or the last one worked). */
+/**
+ * Regularity: the days worked a week, whatever day it is (weekends count), in the weeks of class (5 school days; at least
+ * one) from the first day to today, or the last one worked. `pct`: against DIES_PER_SETMANA, the days Maryam asks for.
+ */
+export const DIES_PER_SETMANA = 3;
 function regularitat(dies, cal, avui) {
   let lectius = 0;
-  let lectiusFets = 0;
   const primer = dies[0];
-  if (!primer) return { lectius, lectiusFets };
+  if (!primer) return { dies: 0, setmanes: 0, perSetmana: null, pct: null };
   const darrer = dies[dies.length - 1];
   const fins = avui && avui > darrer ? avui : darrer;
-  const fets = new Set(dies);
   for (let d = primer, k = 0; d <= fins && k < DIES_MAX; k++) {
-    if (lectiu(cal, d)) {
-      lectius++;
-      if (fets.has(d)) lectiusFets++;
-    }
+    if (lectiu(cal, d)) lectius++;
     d = desplaca(d, 1);
   }
-  return { lectius, lectiusFets };
+  const setmanes = Math.max(1, lectius / 5);
+  const v = dies.length / setmanes;
+  return {
+    dies: dies.length,
+    setmanes: Math.round(setmanes * 10) / 10,
+    perSetmana: Math.round(v * 10) / 10,
+    pct: Math.min(100, Math.round((100 * v) / DIES_PER_SETMANA)),
+  };
 }
 
 /** The questions, by activity and in order (with their progress), the totals, and the errors (with «superat»).
  * Multiple-choice questions (`opcions` resources) are left out: one attempt among four options is another
  * measure (opcionsDe). */
-function preguntesIErrors(sessions, errors, R) {
+function preguntesIErrors(sessions, errors, R, V) {
   const perAct = new Map();
   const errs = new Map(); // codi → { n, darrera (index in its activity), act, total of that activity }
   let preguntes = 0,
@@ -125,6 +148,7 @@ function preguntesIErrors(sessions, errors, R) {
     bones = 0,
     ajudes = 0;
   let semblaFet = 0; // activities the student reported himself (no questions): «font: alumne»
+  let mirades = 0; // boards and worksheets that send no questions, looked at
   for (const s of sessions)
     if (s.resum) {
       preguntes += s.preguntes || 0;
@@ -136,7 +160,8 @@ function preguntesIErrors(sessions, errors, R) {
     for (const d of s.done || []) {
       if (esOpcions(R, d)) continue;
       if (!Array.isArray(d.preguntes)) {
-        semblaFet++;
+        if (d.font === "alumne") semblaFet++;
+        else if (d.answer !== "no") mirades++;
         continue;
       }
       const clau = d.app && d.act ? `${d.app} · ${d.act}` : d.resource || "?";
@@ -149,10 +174,10 @@ function preguntesIErrors(sessions, errors, R) {
         if (p.encert) encerts++;
         if (p.bona) bones++;
         if (p.ajuda) ajudes++;
-        for (const c of p.codis || []) {
-          const e = errs.get(c) || { codi: c, n: 0, acts: new Set() };
+        // Maryam's own codes, and the steps the siblings say failed
+        for (const c of [...(p.codis || []), ...(p.errors || []).filter((x) => V.nomPas[x])]) {
+          const e = errs.get(c) || { codi: c, n: 0 };
           e.n++;
-          e.acts.add(clau);
           e.darrera = { clau, i: a.preguntes.length - 1 };
           errs.set(c, e);
         }
@@ -175,21 +200,26 @@ function preguntesIErrors(sessions, errors, R) {
   activitats.sort((x, y) => y.preguntes - x.preguntes);
   const errors_ = [...errs.values()]
     .map((e) => {
+      // in the activity where it last came: overcome elsewhere and just made again here is not overcome
       const act = perAct.get(e.darrera.clau);
-      const despres = act.preguntes.length - 1 - e.darrera.i;
+      const sup = superadaEn(act.preguntes, e.codi);
+      const despres = sup.despres === null ? act.preguntes.length - 1 - e.darrera.i : sup.despres;
       return {
         codi: e.codi,
-        nom: (errors && errors[e.codi] && errors[e.codi].nom) || e.codi,
+        nom: nomError(errors, V, e.codi),
         n: e.n,
         despres, // questions of the same activity since the error last came
-        // overcome in some activity, counted within that activity: the same rule and inputs as «Superació»
-        superat: [...e.acts].some((clau) => superadaEn(perAct.get(clau).preguntes, e.codi).superada),
+        superat: sup.superada, // the same rule as «Superació»
       };
     })
     .sort((x, y) => y.n - x.n);
 
-  return { activitats, errors_, preguntes, encerts, bones, ajudes, semblaFet };
+  return { activitats, errors_, preguntes, encerts, bones, ajudes, semblaFet, mirades };
 }
+
+/** An error's name for the teacher: Maryam's code, or a step of the equations that failed. */
+const nomError = (errors, V, c) =>
+  (errors && errors[c] && errors[c].nom) || (V.nomPas[c] ? `Falla en ${V.nomPas[c]}` : c);
 
 const esOpcions = (R, d) => !!(R && R.get && d && d.resource && R.get(d.resource) && R.get(d.resource).opcions);
 
@@ -286,15 +316,10 @@ function opcionsDe(sessions, R, errors, prova) {
   };
 }
 
-/**
- * What the student said at the close against what they did: falsa = two «M'ha anat bé» in a row under 60 %;
- * perSota = «Ho he trobat massa difícil» with 80 % or more (at least 5 questions).
- */
+/** The days the student said «Ho he trobat massa difícil» with 80 % or more well done (at least 5 questions). */
 function calibratge(sessions, temes) {
   const proves = new Set([...((temes && temes.values && temes.values()) || [])].map((t) => t.prova).filter(Boolean));
-  const falsa = [],
-    perSota = [];
-  let abans = false;
+  const perSota = [];
   for (const s of sessions) {
     let total, bones;
     if (s.resum) [total, bones] = [s.preguntes || 0, s.bones || 0];
@@ -302,14 +327,13 @@ function calibratge(sessions, temes) {
       const ps = (s.done || []).filter((d) => !d.atzar && !proves.has(d.resource)).flatMap((d) => d.preguntes || []);
       [total, bones] = [ps.length, ps.filter((p) => p.bona).length];
     }
-    if (!total) continue;
-    const confiat = s.feeling === "be" && bones / total < 0.6;
-    if (confiat && abans) falsa.push(s.day);
-    abans = confiat;
     if (s.feeling === "dificil" && total >= 5 && bones / total >= 0.8) perSota.push(s.day);
   }
-  return { falsa, perSota };
+  return { perSota };
 }
+
+/** A level's name without the marks of its maths (`\\m…\\m`), for a plain text. */
+export const netNom = (nom) => (nom || "").replace(/\\m/g, "");
 
 /** Where each level of the season comes from: prova, tandes, repas, repte or no; and the days since its last evidence (> 30). */
 const DIES_SENSE_EVIDENCIA = 30;
@@ -342,13 +366,14 @@ function nivellsAra(model, temes, R, sessions, avui) {
         if (sk.some((s) => s.repte) && okDies.size < 2 && !evs.some((e) => e.r === "hold")) origen = "repte";
         else if (confirmat && l.repas && (repassos.get(confirmat) || new Set()).has(l.repas)) origen = "repas";
         else origen = "tandes";
-      } else if (l.n <= partida) origen = "prova";
-      return { n: l.n, nom: l.nom || "", origen, dies: dies !== null && dies > DIES_SENSE_EVIDENCIA ? dies : null };
+      } else if (l.n <= partida) origen = t.perEncarrec ? "enllac" : "prova";
+      return { n: l.n, nom: netNom(l.nom), origen, dies: dies !== null && dies > DIES_SENSE_EVIDENCIA ? dies : null };
     });
 }
 
 /** The class's error codes in the last `dies` days before the newest session, each with its students. */
-export function errorsDeClasse(files, errors, dies = 14) {
+export function errorsDeClasse(files, errors, passos, dies = 14) {
+  const V = vocabulari(passos);
   const darrer = files
     .map((f) => f.inf.darrer)
     .filter(Boolean)
@@ -360,12 +385,12 @@ export function errorsDeClasse(files, errors, dies = 14) {
     for (const [codi, dia] of Object.entries(f.inf.codisDies || {}))
       if (entre(dia, darrer) < dies) (per.get(codi) || per.set(codi, []).get(codi)).push(f.nom);
   return [...per.entries()]
-    .map(([codi, alumnes]) => ({ codi, nom: (errors && errors[codi] && errors[codi].nom) || codi, alumnes }))
+    .map(([codi, alumnes]) => ({ codi, nom: nomError(errors, V, codi), alumnes }))
     .sort((a, b) => b.alumnes.length - a.alumnes.length || a.nom.localeCompare(b.nom));
 }
 
 /** The seasons (closed and under way) with the questions and minutes of their days. */
-function temporadesDe(model, sessions, minutsDeSessio, temes) {
+function temporadesDe(model, sessions, minutsDeSessio, temes, R) {
   const periodes = (model.historial || []).map((h) => ({ n: h.n, inici: h.inici, fi: h.fi }));
   if (model.temporada) periodes.push({ n: model.temporada.n, inici: model.temporada.inici, fi: null });
   const temporadaDe = (s) => {
@@ -387,8 +412,8 @@ function temporadesDe(model, sessions, minutsDeSessio, temes) {
         b += s.bones || 0;
       }
       for (const d of s.done || [])
-        // what was done before «Canviar de tema» carries its own season
-        if ((Number.isInteger(d.temporada) ? d.temporada : seva) === num)
+        // what was done before «Canviar de tema» carries its own season; the multiple-choice questions have their own table
+        if (!esOpcions(R, d) && (Number.isInteger(d.temporada) ? d.temporada : seva) === num)
           for (const p of d.preguntes || []) {
             n++;
             if (p.bona) b++;
@@ -498,7 +523,8 @@ function recullOnSEquivoca(sessions, darrer, V) {
   };
   for (const s of sessions) {
     if (s.resum || !s.day || entre(s.day, darrer) >= DIES_ON) continue;
-    for (const d of s.done || [])
+    // (nothing of a set answered at random)
+    for (const d of (s.done || []).filter((x) => !x.atzar))
       for (const p of d.preguntes || []) {
         for (const t of p.errors || []) {
           if (V.nomPas[t]) acc.pas[t] = (acc.pas[t] || 0) + 1;
@@ -574,7 +600,7 @@ function mostresDe(sessions) {
   const r = [];
   for (const s of sessions) {
     if (s.resum || !s.day) continue;
-    for (const d of s.done || [])
+    for (const d of (s.done || []).filter((x) => !x.atzar))
       for (const p of d.preguntes || []) for (const m of p.mostres || []) r.push({ ...m, dia: s.day });
   }
   return r.sort((a, b) => (a.dia < b.dia ? 1 : a.dia > b.dia ? -1 : 0));
@@ -625,7 +651,8 @@ export function encallatNivell(sessions, passos, coneguts = new Set()) {
   const per = new Map(); // level → { seguides, despres: questions since the last run of ENCALLAT_SEGUIDES, dies }
   for (const s of sessions || [])
     for (const d of (s.resum ? [] : s.done) || [])
-      for (const p of d.app === "operacions" ? d.preguntes || [] : []) {
+      // (not «el pas següent», a step not worked yet, nor a set at random)
+      for (const p of d.app === "operacions" && !d.tast && !d.atzar ? d.preguntes || [] : []) {
         if (!Number.isInteger(p.nivell)) continue;
         const e = per.get(p.nivell) || per.set(p.nivell, { seguides: 0, despres: [], dies: new Set() }).get(p.nivell);
         e.despres.push(p);
@@ -682,7 +709,7 @@ function reconeixerDe(model, sessions, minutsDeSessio, escala, R, fins) {
   };
   for (const l of (escala && escala.nivells) || [])
     if (l.n >= 1 && l.skills.length && l.skills.every((id) => mestre(id)) && !l.skills.every((id) => mestre(id, des)))
-      nivell = { n: l.n, nom: l.nom || "" };
+      nivell = { n: l.n, nom: netNom(l.nom) };
   // or a practice that went clearly better than the week before
   let millora = null;
   if (!nivell) {
@@ -717,13 +744,16 @@ function encarrecDe(model, temes) {
   const e = model.encarrec;
   if (!e || typeof e !== "object" || typeof e.tema !== "string") return {};
   const t = temes && temes.get && temes.get(e.tema);
+  const maxim_ = t ? maxim(t) : null;
   return {
     encarrec: {
       tema: (t && t.titol) || e.tema,
       nivell: Number.isInteger(e.nivell) ? e.nivell : null,
       missatge: typeof e.missatge === "string" ? e.missatge : null,
       dia: e.dia || null,
+      // its topic's sessions are over: the level reached, which may be far from the whole topic
       lliure: e.lliure === true,
+      ...(e.lliure === true && t ? { assolit: Math.min(nivellSabut(model, t), maxim_), maxim: maxim_ } : {}),
     },
   };
 }
@@ -752,7 +782,8 @@ export function perReconeixer(files) {
 function nivellsConeguts(model, escala) {
   if (!escala || !escala.nivells) return new Set();
   const t = model.temporada && model.temporada.tema === escala.id ? model.temporada : null;
-  const partida = t ? nivellPartida(t) : 0;
+  // with no season under way, what the topic's last one took as known
+  const partida = t ? nivellPartida(t) : nivellSabut(model, escala);
   const mestre = (id) => model.skills && model.skills[id] && model.skills[id].st === "mastered";
   return new Set(
     escala.nivells
@@ -776,7 +807,7 @@ function tandesPerDia(sessions, practiques) {
     if (s.resum || !s.day) continue;
     for (const d of s.done || []) {
       const ps = d.preguntes || [];
-      if (!practiques.has(d.resource) || !ps.length || d.atzar || d.font === "alumne" || d.parcial) continue;
+      if (!practiques.has(d.resource) || !ps.length || d.atzar || d.tast || d.font === "alumne" || d.parcial) continue;
       const dia = dies.get(s.day) || dies.set(s.day, new Map()).get(s.day);
       const r = dia.get(d.resource) || dia.set(d.resource, []).get(d.resource);
       r.push(ps);
@@ -810,8 +841,14 @@ function errorMesFrequent(preguntes, passos, errors) {
   return codi ? `s'equivoca en ${errors[codi[0]].alumne || errors[codi[0]].nom}` : null;
 }
 
+/** The step of an equation a sample's box belongs to, by name («treure parèntesis»); null when it says none. */
+function nomDelPas(passos, etiqueta) {
+  const V = vocabulari(passos);
+  return V.nomPas[etiqueta] || V.nomPas[V.pasDe[etiqueta]] || null;
+}
+
 /**
- * Two days in a row of «Ho deixem per avui» on the same practice with no set ≥ 80 %: the moment for a person.
+ * The last two days with sets, no set ≥ 80 % of the same practice on either: the moment for a person.
  * → { recurs, nom, dies, fetes, bones, error, mostra } | null. The analyser's only.
  */
 export function deixemDosDies(sessions, R, temes, passos, errors) {
@@ -834,7 +871,7 @@ export function deixemDosDies(sessions, R, temes, passos, errors) {
     fetes: preguntes.length,
     bones: preguntes.filter((p) => p.bona).length,
     error,
-    mostra: m ? { eq: m.eq, escrit: m.escrit, bo: m.bo } : null,
+    mostra: m ? { eq: m.eq, pas: nomDelPas(passos, m.etiqueta), escrit: m.escrit, bo: m.bo } : null,
   };
 }
 
@@ -896,12 +933,13 @@ function sentimentsDe(sessions) {
 }
 
 /** The last day each error code came (the class table of the last two weeks). */
-function codisDiesDe(sessions) {
+function codisDiesDe(sessions, V) {
   const codisDies = {};
   for (const s of sessions)
     for (const d of s.done || [])
       for (const p of d.preguntes || [])
-        for (const c of p.codis || []) if (!codisDies[c] || codisDies[c] < s.day) codisDies[c] = s.day;
+        for (const c of [...(p.codis || []), ...(p.errors || []).filter((x) => V.nomPas[x])])
+          if (!codisDies[c] || codisDies[c] < s.day) codisDies[c] = s.day;
   return codisDies;
 }
 
@@ -935,19 +973,28 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
   const primer = dies[0] || null;
   const darrer = dies[dies.length - 1] || null;
 
-  const { lectius, lectiusFets } = regularitat(dies, cal, avui);
+  const reg = regularitat(dies, cal, avui);
   const { ara, record } = ratxes(model, cal, avui);
 
   // Time: Maryam's page and every sibling activity, each with its scale
   const minutsDeSessio = sessions.map((s) => minutsSessio(s, R, pausaConversa));
 
-  const { activitats, errors_, preguntes, encerts, bones, ajudes, semblaFet } = preguntesIErrors(sessions, errors, R);
+  const V = vocabulari(passos);
+  const { activitats, errors_, preguntes, encerts, bones, ajudes, semblaFet, mirades } = preguntesIErrors(
+    sessions,
+    errors,
+    R,
+    V
+  );
   // Stuck (the last sessions with sets, none ≥ 80 %), and «tema acabat»
-  const tema = (model.temporada && model.temporada.tema) || (model.acabat && model.acabat.tema);
+  const tema =
+    (model.temporada && model.temporada.tema) ||
+    (model.acabat && model.acabat.tema) ||
+    ((model.historial || []).at(-1) || {}).tema;
   const escalaT = temes && tema && (temes.get ? temes.get(tema) : null);
   const encalla = encallat(sessions, R, escalaT && escalaT.prova);
 
-  const { temporades, temporadaDe } = temporadesDe(model, sessions, minutsDeSessio, temes);
+  const { temporades, temporadaDe } = temporadesDe(model, sessions, minutsDeSessio, temes, R);
 
   return {
     curs: (model.profile && model.profile.curs) || null,
@@ -955,7 +1002,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
     dies: dies.length,
     primer,
     darrer,
-    regularitat: { lectius, fets: lectiusFets, pct: pct(lectiusFets, lectius), ratxa: ara, record },
+    regularitat: { ...reg, ratxa: ara, record },
     temps: tempsDe(sessions, minutsDeSessio, primer, darrer, avui),
     preguntes: {
       total: preguntes,
@@ -963,6 +1010,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
       bones: pct(bones, preguntes),
       ajuda: pct(ajudes, preguntes),
       dites: semblaFet,
+      mirades,
     },
     activitats,
     opcions: opcionsDe(sessions, R, errors, escalaT && escalaT.prova),
@@ -972,7 +1020,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
     sentiments: sentimentsDe(sessions),
     calibratge: calibratge(sessions, temes),
     nivells: nivellsAra(model, temes, R, sessions, avui),
-    codisDies: codisDiesDe(sessions),
+    codisDies: codisDiesDe(sessions, V),
     dema: model.dema || null,
     encallat: encalla,
     encallatNivell: encallatNivell(sessions, passos, nivellsConeguts(model, escalaT)),
@@ -980,7 +1028,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
       reconeixerDe(model, sessions, minutsDeSessio, escalaT, R, avui && darrer && avui > darrer ? avui : darrer)
     ),
     deixem: deixemDosDies(sessions, R, temes, passos, errors),
-    onSEquivoca: onSEquivoca(sessions, darrer, vocabulari(passos)),
+    onSEquivoca: onSEquivoca(sessions, darrer, V),
     mostres: mostresDe(sessions),
     rebutjades: rebutjadesDe(sessions, darrer, R),
     acabat: model.acabat && model.acabat.tema ? model.acabat : null,
@@ -1011,6 +1059,7 @@ function vaRapid(inf) {
   const bones = ps ? ps.reduce((a, n) => a + n.bones, 0) : 0;
   return fetes >= 20 && bones / fetes >= 0.85;
 }
+const diaCurt = (d) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 export function perADilluns(files) {
   const nou = files
     .map((f) => f.inf.darrer)
@@ -1034,12 +1083,12 @@ export function perADilluns(files) {
     } else if (i.deixem) {
       const d = i.deixem;
       const mostra = d.mostra
-        ? ` Una resposta seva: a ${d.mostra.eq} va escriure x = ${d.mostra.escrit} (és x = ${d.mostra.bo}).`
+        ? ` Una resposta seva: a ${d.mostra.eq}, ${d.mostra.pas ? `en ${d.mostra.pas} ` : ""}va escriure ${d.mostra.escrit} (era ${d.mostra.bo}).`
         : "";
       m = {
         tipus: "encallat",
         motiu:
-          `Dos dies seguits amb «Ho deixem per avui» a «${d.nom}»: ${d.bones} de ${d.fetes} ben fetes` +
+          `Les dues últimes vegades (${d.dies.map(diaCurt).join(" i ")}), cap tanda de «${d.nom}» li ha sortit bé: ${d.bones} de ${d.fetes} ben fetes` +
           (d.error ? `; ${d.error}.` : ".") +
           mostra,
         accio: `Feu-ne una junts, pas a pas${d.error ? "" : ", i mireu on s'encalla"}.`,
@@ -1055,7 +1104,7 @@ export function perADilluns(files) {
       m = {
         tipus: "araNo",
         motiu:
-          `Ha dit «Ara no» ${i.rebutjades.n} vegades en dues setmanes` +
+          `Ha dit «No l'he pogut fer» ${i.rebutjades.n} vegades en dues setmanes` +
           (a && a.n > 1 ? `, sobretot a «${a.nom}».` : "."),
         accio: "Pregunta-li què li costa i mireu-ho junts.",
       };
@@ -1104,7 +1153,7 @@ export function resumCsv(files) {
     ...(ambCurs ? ["Curs"] : []),
     "Sessions",
     "Dies",
-    "Regularitat %",
+    "Dies per setmana",
     "Dies seguits ara",
     "Rècord",
     "Minuts de feina",
@@ -1123,9 +1172,8 @@ export function resumCsv(files) {
     "Nivell ara",
     "Nivell màxim",
     "Guany %",
-    "Falsa seguretat",
     "Es valora per sota",
-    "«Ara no» (14 dies)",
+    "«No l'he pogut fer» (14 dies)",
   ];
   const linies = files.map(({ nom, inf }) => {
     const t = inf.temporada || {};
@@ -1134,7 +1182,7 @@ export function resumCsv(files) {
       ...(ambCurs ? [inf.curs] : []),
       inf.sessions,
       inf.dies,
-      inf.regularitat.pct,
+      inf.regularitat.perSetmana,
       inf.regularitat.ratxa,
       inf.regularitat.record,
       inf.temps.total,
@@ -1153,7 +1201,6 @@ export function resumCsv(files) {
       t.nivell,
       t.maxim,
       t.guany,
-      (inf.calibratge || { falsa: [] }).falsa.length,
       (inf.calibratge || { perSota: [] }).perSota.length,
       inf.rebutjades ? inf.rebutjades.n : 0,
     ]
@@ -1272,16 +1319,19 @@ export function agrupaAlumnes(trobats, models) {
 export function retorn(inf, nom) {
   const f = [];
   const reg = inf.regularitat ? inf.regularitat.pct : null;
-  if (reg !== null && reg !== undefined)
+  if (reg !== null && reg !== undefined) {
+    const v = inf.regularitat.perSetmana;
+    const dies = `${String(v).replace(".", ",")} ${v === 1 ? "dia" : "dies"} per setmana`;
     f.push(
       reg >= 80
-        ? `${nom} hi treballa amb molta constància (${reg} % dels dies de classe).`
+        ? `${nom} hi treballa amb molta constància (${dies}).`
         : reg >= 50
-          ? `${nom} hi treballa amb força regularitat (${reg} % dels dies de classe).`
-          : `${nom} hi entra poc (${reg} % dels dies de classe).`
+          ? `${nom} hi treballa amb força regularitat (${dies}).`
+          : `${nom} hi entra poc (${dies}).`
     );
+  }
   const t = inf.temporada;
-  const quiet = t && Number.isInteger(t.guany) && t.guany < 25 && inf.sessions >= 5;
+  const quiet = t && Number.isInteger(t.guany) && t.guany < 25 && t.fets >= 5; // the season's own sessions
   if (t && Number.isInteger(t.nivell))
     f.push(
       ((t.corregit ?? t.nivellInicial) === t.nivell
@@ -1299,14 +1349,17 @@ export function retorn(inf, nom) {
           ? `Encerta el ${b} % de les preguntes.`
           : `Només fa bé el ${b} % de les preguntes: li costa.`
     );
+  const encallat_ = inf.encallatNivell || inf.deixem || inf.encallat || (Number.isInteger(b) && b < 60);
   f.push(
     t && t.nivell === t.maxim
       ? "Ja pot passar a un tema nou o a problemes més difícils."
       : quiet
         ? "Proposa-li repassar el seu nivell amb tu i fer sessions curtes cada dia."
-        : reg !== null && reg < 50
-          ? "Recorda-li que n'hi ha prou amb 15 minuts, tres dies per setmana."
-          : "Que continuï així."
+        : encallat_
+          ? "Li convé que ho mireu junts una estona."
+          : reg !== null && reg < 50
+            ? "Recorda-li que n'hi ha prou amb 15 minuts, tres dies per setmana."
+            : "Que continuï així."
   );
   return f.join(" ");
 }

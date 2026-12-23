@@ -4,10 +4,10 @@
  * cells, inverse video for hover and focus (David's decision). Every clickable is a real <button>/<a> with an
  * aria-label; frame characters are aria-hidden.
  */
-import { esc, html, posaVars } from "../voice/narrator.js?v=153";
+import { esc, html, posaVars } from "../voice/narrator.js?v=154";
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=153";
-import { BETA, VERSIO } from "../versio.js?v=153";
+import { T } from "../voice/templates.ca.js?v=154";
+import { BETA, VERSIO } from "../versio.js?v=154";
 
 /** 力 is two cells: the two halves of the bitmap, in the font's private-use glyphs (vendor/fonts/dos-vga.woff2). */
 export const KANJI = "\uE000\uE001";
@@ -435,8 +435,9 @@ function dibuixaFinal(c, v) {
     caixaEpisodi(c, v.episodi);
     c.blank();
   }
-  if (v.repte === "fet" || v.repte === "no") {
-    c.par(v.repte === "fet" ? T.repteFet : T.repteNo);
+  const resposta = { fet: T.repteFet, no: T.repteNo, ultim: T.repteUltim, final: T.repteFinal }[v.repte];
+  if (resposta) {
+    c.par(resposta);
     c.blank();
   }
   c.radio(T.veureExits, accio("exits", T.veureExits, { text: clean(T.veureExits) }));
@@ -444,13 +445,13 @@ function dibuixaFinal(c, v) {
   c.blank();
   // «Copia el codi» on every end screen (as in screen.js); the reminder only when Maryam gives it
   if (v.recorda) {
-    c.par(tp("recordaCodi", { docent: v.recorda.docent }));
+    c.par(tp("recordaCodi", { aDocent: v.recorda.docent }));
     c.blank();
   }
   codiCol(c, true);
   c.extra = codiExtra();
   if (v.encallat) {
-    c.par(tp("encallat", { docent: v.encallat }));
+    c.par(tp("encallat", { aDocent: v.encallat }));
     c.blank();
   }
   if (v.repte === "pot") {

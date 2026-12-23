@@ -4,9 +4,10 @@
  * checksummed) → base64url after «TM2.». «bona» is worked out again on reading (retorn.bona). A conversation halfway,
  * an open activity and an unfinished session do not travel; a CLOSED season's sessions travel in short (David's decision).
  */
-import { bona } from "./retorn.js?v=153";
-import { entre } from "../engine/dies.js?v=153";
-import { deLaTemporada } from "../engine/temporada.js?v=153";
+import { bona } from "./retorn.js?v=154";
+import { entre } from "../engine/dies.js?v=154";
+import { superat } from "../engine/exits.js?v=154";
+import { deLaTemporada } from "../engine/temporada.js?v=154";
 
 export const PREFIX = "TM2.";
 const VERSIO_RIC = 2;
@@ -29,9 +30,13 @@ function compactaPreguntes(done) {
         p.codis || [],
         Number.isInteger(p.nivell) ? p.nivell : 0, // the ladder's level (§4.1); 0: none (older codes lack it)
         // repas, for the analyser only: hints opened, then 1 «Mostra'm les opcions» + 2 the worked solution opened;
-        // left out when both are 0 (most questions), so older codes and short ones read the same
-        ...(p.pistes || p.opcions || p.resolucio || (p.mostres && p.mostres.length)
-          ? [Number.isInteger(p.pistes) ? p.pistes : 0, (p.opcions ? 1 : 0) + (p.resolucio ? 2 : 0)]
+        // + 4 «No recordo res» (a level test's skipped question); left out when both are 0 (most questions), so older
+        // codes and short ones read the same
+        ...(p.pistes || p.opcions || p.resolucio || p.norecorda || (p.mostres && p.mostres.length)
+          ? [
+              Number.isInteger(p.pistes) ? p.pistes : 0,
+              (p.opcions ? 1 : 0) + (p.resolucio ? 2 : 0) + (p.norecorda ? 4 : 0),
+            ]
           : []),
         // operacions, for the analyser only: samples of a failed answer [eq, etiqueta, escrit, bo] (limitaMostres)
         ...(p.mostres && p.mostres.length ? [p.mostres.map((x) => [x.eq, x.etiqueta, x.escrit, x.bo])] : []),
@@ -50,6 +55,7 @@ function expandeixPreguntes(done) {
         if (Number.isInteger(a[8]) && a[8] > 0) p.pistes = a[8];
         if (Number.isInteger(a[9]) && a[9] & 1) p.opcions = true;
         if (Number.isInteger(a[9]) && a[9] & 2) p.resolucio = true;
+        if (Number.isInteger(a[9]) && a[9] & 4) p.norecorda = true;
         if (Array.isArray(a[10]) && a[10].length)
           p.mostres = a[10].map((x) => {
             if (!Array.isArray(x)) throw new Error("mostra");
@@ -119,11 +125,18 @@ const tancada = (historial, s) => {
   return dins(s) && (s.done || []).every((d) => !d.temporada || dins(d));
 };
 
-/** The model with its closed seasons' sessions in short (resumSessio), so years of ESO fit the browser's storage. */
+/**
+ * The model with its closed seasons' sessions in short (resumSessio), so years of ESO fit the browser's storage. The
+ * last DIES_SENCERS days stay whole: the day a topic ends, the teacher's analyser still sees where the student failed.
+ */
+const DIES_SENCERS = 14;
 export function escurca(model) {
   const ss = (model && model.sessions) || [];
-  if (!ss.some((s) => !s.resum && tancada(model.historial, s))) return model;
-  return { ...model, sessions: ss.map((s) => (tancada(model.historial, s) ? resumSessio(s) : s)) };
+  const darrer = ss.reduce((a, s) => (s.day > a ? s.day : a), "");
+  const curta = (s) => !s.resum && entre(s.day, darrer) >= DIES_SENCERS && tancada(model.historial, s);
+  if (!ss.some(curta)) return model;
+  // «Superació» reads the questions one by one: what they say now is kept apart
+  return { ...model, superat: superat(model), sessions: ss.map((s) => (curta(s) ? resumSessio(s) : s)) };
 }
 
 // Samples of failed answers travel only from the last 14 days before the student's latest session, and at most 20,
@@ -219,6 +232,7 @@ function preguntaBona(p) {
     opc(p.pistes, esEnter) &&
     opc(p.opcions, (x) => typeof x === "boolean") &&
     opc(p.resolucio, (x) => typeof x === "boolean") &&
+    opc(p.norecorda, (x) => typeof x === "boolean") &&
     opc(p.mostres, (x) => llistaDe(x, mostraBona, 2)) &&
     opc(p.id, (x) => cadena(x, 60)) &&
     llistaDe(p.errors, (x) => cadena(x, 60), 50) &&
@@ -336,6 +350,8 @@ function temporadaBona(t) {
     // detour to a prerequisite under way
     nivell(t.corregit) &&
     opc(t.perEncarrec, (x) => x === true) && // the start came from the teacher's link
+    opc(t.torna, (x) => x === true) && // a finished topic taken up again
+    opc(t.enllac, (x) => esObj(x) && esEnter(x.nivell) && esDia(x.day)) && // the step it sent the season to
     opc(t.comprovats, (x) => llistaDe(x, esEnter, 20)) &&
     opc(t.baixats, (x) => llistaDe(x, esEnter, 20)) &&
     opc(t.tria, (x) => esObj(x) && esDia(x.day) && ["repas", "nou", "igual"].includes(x.r)) && // the day's choice
@@ -407,6 +423,9 @@ export function modelValid(m) {
     esEnter(m.nSessions) &&
     opc(m.dema, cadena) &&
     opc(m.encarrec, encarrecBo) &&
+    opc(m.acabat, (a) => esObj(a) && cadena(a.tema, 40) && esDia(a.day)) &&
+    opc(m.torna, (x) => cadena(x, 40)) &&
+    opc(m.superat, (x) => cadena(x, 40)) &&
     // today's session is read as one more session (the analyser): the same checks
     opc(
       m.avui,

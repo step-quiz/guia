@@ -4,14 +4,14 @@
  * prova, enrere, celebrat, testimoni }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "./engine/conversation.js?v=153";
-import { exits } from "./engine/exits.js?v=153";
-import { cursEscolarDe } from "./engine/dies.js?v=153";
-import { PER_NIVELL_PROVA, encallat, millora } from "./engine/temporada.js?v=153";
-import { adreca } from "./io/launch.js?v=153";
-import { diaDe } from "./io/rellotge.js?v=153";
-import { T } from "./voice/templates.ca.js?v=153";
-import { posaVars } from "./voice/narrator.js?v=153";
+import * as C from "./engine/conversation.js?v=154";
+import { exits } from "./engine/exits.js?v=154";
+import { cursEscolarDe } from "./engine/dies.js?v=154";
+import { PER_NIVELL_PROVA, encallat, maxim, millora, ultimaProxima } from "./engine/temporada.js?v=154";
+import { adreca } from "./io/launch.js?v=154";
+import { diaDe } from "./io/rellotge.js?v=154";
+import { T } from "./voice/templates.ca.js?v=154";
+import { posaVars } from "./voice/narrator.js?v=154";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -114,14 +114,18 @@ function milloraDarrera(model, e) {
   return mi && mi.total === mi.totalAbans ? { abans: mi.abans, ara: mi.ara, total: mi.total } : null;
 }
 
+/** The next session goes on with a topic: a chapter, a finished topic's visit, or a level taken up again (`torna`). */
+const continua = (model, e) => !!model.torna || C.triaDialeg(e.DS, model, e.avui) !== e.DS["primer-dia"];
+
 /** «Hola de nou!»: the next session is a chapter when a season of this school year is under way. */
 const benvinguda = (model, e) => ({
   tipus: "benvinguda",
-  dema: model.dema,
+  // a new topic is all there is to say; what was agreed the last day, only when the topic goes on
+  dema: continua(model, e) ? model.dema : null,
   // The last session's newest set did better than the one before it of the same activity
   millora: milloraDarrera(model, e),
-  // «Avui comencem una temporada nova» only when a new season does start (not for a chapter nor «tema acabat»)
-  capitol: C.triaDialeg(e.DS, model, e.avui) !== e.DS["primer-dia"],
+  // «Avui comencem un tema nou» only when a new season does start (not for a chapter nor «tema acabat»)
+  capitol: continua(model, e),
 });
 
 // a resource whose page has «Torna a la Maryam»: one that returns questions, or only the student (`tornada`: «Mira
@@ -129,25 +133,33 @@ const benvinguda = (model, e) => ({
 const tornaAMaryam = (r) => r.returns || r.tornada === true;
 
 /** «Portes fetes 2 de 6 sessions» and a season's extension, under the closing turn; else "". */
-function compteDe(model, it) {
+function compteDe(model, e, it) {
   const t = model.temporada;
   const cap = model.avui.capitol;
   if (!(t && t.capitols && it.node === "fi")) return "";
+  if (cap && cap.estat === "no") return "\n" + T.sessioCurta; // it counts for nothing yet
   const simple = model.vocab === "simple";
   return (
     "\n" +
+    (cap && cap.estat === "tall" ? T.estonaMes + " " : "") +
     posaVars(T[simple ? "compteSimple" : "compteSerie"], { n: t.fets.length, de: t.capitols }) +
     (cap && cap.allargada
       ? "\n" + posaVars(T[simple ? "allargadaSimple" : "allargadaSerie"], { mes: cap.allargada })
-      : "")
+      : "") +
+    (ultimaProxima(model, e.temes && e.temes.get(t.tema)) ? "\n" + T.ultimaSessio : "")
   );
 }
 
 /** «Necessito uns altres reptes» on the end screen while a season is under way (David's decision). */
-function repteDe(model, it) {
+function repteDe(model, e, it) {
   const t = model.temporada;
   if (!(t && t.capitols && it.node === "fi")) return null;
-  return model.avui.repte ? "fet" : model.avui.repteDemanat ? "no" : "pot";
+  if (!model.avui.repteDemanat && !model.avui.repte) return "pot";
+  // no harder step to promise: the last one is done, or only the final test is left
+  const escala = e.temes && e.temes.get(t.tema);
+  if (escala && model.avui.repte && model.avui.repte >= maxim(escala)) return "ultim";
+  if (ultimaProxima(model, escala)) return "final";
+  return model.avui.repte ? "fet" : "no";
 }
 
 /** The end screen on the day the session ended (one across midnight is still today's); a new chapter's animation once. */
@@ -155,10 +167,10 @@ function vistaFinal(model, e, it) {
   if (!(model.avui && (model.avui.fi ? diaDe(model.avui.fi) : model.avui.day) === e.avui)) return benvinguda(model, e);
   const cap = model.avui.capitol;
   const t = model.temporada;
-  const compte = compteDe(model, it);
+  const compte = compteDe(model, e, it);
   const ara =
     cap && cap.estat === "nou" && model.avui.fi && e.ara - model.avui.fi < 60000 && e.celebrat !== model.avui.inici;
-  const repte = repteDe(model, it);
+  const repte = repteDe(model, e, it);
   // the code to the teacher, and a student stuck
   const primer = ((model.sessions || []).find((s) => Number.isFinite(s.inici)) || {}).inici;
   // shown again on every redraw of the session it was first shown in
@@ -169,7 +181,7 @@ function vistaFinal(model, e, it) {
     recordaCodi(e.ara, e.copiat, primer, e.recordat);
   const escala = t && e.temes && e.temes.get(t.tema);
   const encalla = encallat(model.sessions, e.R, escala && escala.prova);
-  const docent = C.docent(model);
+  const docent = C.aDocent(model);
   return {
     tipus: "final",
     text: it.text + compte,
@@ -180,7 +192,7 @@ function vistaFinal(model, e, it) {
     // the end of an episode: the topic, the episode just done and the season's episodes,
     // in the look of the student's world
     episodi:
-      compte && escala
+      compte && escala && !(cap && cap.estat === "no")
         ? {
             tema: escala.titol,
             n: t.fets.length,

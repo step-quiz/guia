@@ -52,7 +52,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 153")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 154")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -73,7 +73,7 @@ with sync_playwright() as p:
     ok("després de la prova: cap diagnòstic més (versió 52)", "Quan veus una equació" not in text(pg))
     pg.screenshot(path=SHOTS + "01c-temps.png")
     # review «Coherència de la conversa» (2026-12-18): a question with 2–4 answers is a poll on Maryam's side (C8)
-    ok("«Quanta estona…»: una enquesta (sense rètol visible), tres files amb cercle", pg.locator("#torn .opcions.enquesta[role=group] > .opcio").count() == 3
+    ok("«Quanta estona…»: una enquesta (sense rètol visible), dues files amb cercle", pg.locator("#torn .opcions.enquesta[role=group] > .opcio").count() == 2
        and pg.get_attribute("#torn .opcions.enquesta", "aria-label") == "Tria'n una"
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .enquesta > .opcio'), '::before').borderRadius") == "50%"
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .enquesta > .opcio'), '::after').content") == "none")
@@ -141,7 +141,7 @@ with sync_playwright() as p:
     ok("final: «Copia el codi» sempre, un sol botó, actiu, a la fila de la targeta", pg.locator("#copia").count() == 1
        and pg.locator("#torn .fi-fila > .fi-copia #copia").count() == 1)
     ok("final: dues respostes iguals, a la dreta, sense «›»", pg.locator("#torn .opcions.final .opcio").count() == 2
-       and pg.locator("#torn .opcions.final .opcio").all_text_contents() == ["Vull veure els meus objectius", "Vull fer la següent sessió, avui"]
+       and pg.locator("#torn .opcions.final .opcio").all_text_contents() == ["Vull veure els meus objectius", "Vull continuar una estona més"]
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final')).alignItems") in ("flex-end", "flow-end")
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final .opcio'), '::after').content") == "none"
        and len(set(pg.evaluate("[...document.querySelectorAll('#torn .opcions.final .opcio')].map(b => getComputedStyle(b).fontWeight + getComputedStyle(b).backgroundColor)"))) == 1)
@@ -167,6 +167,10 @@ with sync_playwright() as p:
     ok("final: «Mira els teus èxits», el primer", pg.locator("#torn .opcions .opcio").first.get_attribute("data-acc") == "exits")
     opcio(pg, "exits", "Vull veure els meus objectius"); pg.wait_for_timeout(80)
     ok("«Mira els teus èxits»: la finestra d'èxits", pg.locator("#torn .ex").count() == 1)
+    peu(pg, "elMeuCodi"); pg.wait_for_timeout(200)
+    ok("«El meu codi» des dels èxits, i el focus a la pantalla nova", pg.locator("#codi").count() == 1 and pg.evaluate("document.activeElement.id") == "torn")
+    opcio(pg, "torna", "Torna"); pg.wait_for_timeout(80)
+    ok("«Torna»: de nou als èxits", pg.locator("#torn .ex").count() == 1)
     opcio(pg, "torna", "Torna"); pg.wait_for_timeout(80)
     ok("«Torna»: de nou al final", "Portes fetes 1 de 6" in text(pg))
     pg.screenshot(path=SHOTS + "04-final.png", full_page=True)
@@ -183,7 +187,7 @@ with sync_playwright() as p:
     ok("recarregar el mateix dia: el final", "Portes fetes 1 de 6" in text(pg) and pg.locator("#torn [data-acc=unaMes]").count() == 1)
     # «Vull fer una mica més»: a second session the same day, the first one kept
     final = text(pg)
-    opcio(pg, "unaMes", "Vull fer la següent sessió, avui"); pg.wait_for_timeout(80)
+    opcio(pg, "unaMes", "Vull continuar una estona més"); pg.wait_for_timeout(80)
     m3 = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))
     ok("«Una mica més»: una sessió nova el mateix dia", text(pg) != final and m3["avui"]["day"] == model["avui"]["day"]
        and "fi" not in m3["avui"] and len(m3["sessions"]) == 1 and m3["convo"] is not None, text(pg)[:60])

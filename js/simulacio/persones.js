@@ -17,7 +17,7 @@
  *   lrEx    learning per worked example seen       ret   retention per calendar day (towards the floor f)
  *   cons    how much of a day's gain becomes floor (consolidation)
  *   seg     seconds per level-1 question (scaled by VEL)
- * Behaviour: dies (weekdays it may come: 1 = Monday), assist (probability of coming on such a day), minuts (15/30/45
+ * Behaviour: dies (weekdays it may come: 1 = Monday), assist (probability of coming on such a day), minuts (15/30
  * weights), choices at the turns of the chapters, and for Aran-5 the ways of not doing the work.
  */
 export const KEYS = ["L1", "L2", "L3", "L4", "L5", "L6", "ENT", "DIST", "LLA"];
@@ -103,10 +103,7 @@ export const PERSONES = {
     seg: 30,
     dies: [1, 2, 3, 4, 5],
     assist: 0.95,
-    minuts: [
-      [30, 0.6],
-      [45, 0.4],
-    ],
+    minuts: [[30, 1]],
     triaDia: [[0, 1]], // «Un repàs»: insecure
     prioritat: [[0, 1]],
     problemes: [
@@ -211,10 +208,7 @@ export const PERSONES = {
     seg: 40,
     dies: [1, 2, 3, 4, 5],
     assist: 0.95,
-    minuts: [
-      [30, 0.7],
-      [45, 0.3],
-    ],
+    minuts: [[30, 1]],
     triaDia: [[0, 1]], // «Un repàs»
     prioritat: [[0, 1]],
     problemes: [[1, 1]], // «Encara no»

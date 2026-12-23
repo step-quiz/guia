@@ -11,8 +11,9 @@ names skills, errors and plans by their ids, never by their positions, so the co
 
 ### 8.2 The rich code (`js/io/codiric.js`; David's decision A1)
 
-- **What:** the whole model except a conversation halfway (`convo`), an opened activity (`pending`) and an
-  unfinished `avui`: profile, goal, every skill with all its evidence, calibration, `dema`, and **every session**
+- **What:** the whole model except a conversation halfway (`convo`) and an opened activity (`pending`). A session
+  halfway goes as one that ends now (`conversation.perAlCodi` closes a *copy*; the conversation goes on; version 154), so
+  what was done that day is in the code: profile, goal, every skill with all its evidence, calibration, `dema`, and **every session**
   with what each activity returned (questions, the sibling's active time and pauses, Maryam's own clock).
 - **Form:** `TM2.` + base64url(deflate(JSON `{v: 2, m}`)). zlib's Adler-32 catches damage; any change of one
   character is refused (`tests/codiric.mjs`). **A code can be written by hand** (it is only deflate + base64 of JSON):
@@ -22,10 +23,12 @@ names skills, errors and plans by their ids, never by their positions, so the co
   `encarrecBo`: message ≤ 200 characters). The analyser escapes every value it prints, numbers included, and its CSV prefixes
   `'` to cells a spreadsheet would read as a formula. Questions travel as arrays `[encert, intents, ajuda, segons, errors,
   id, codis, nivell]` (nivell: the ladder's level, 0 = none; older codes have 7 elements), `[…, pistes, flags]`
-  (flags: 1 opcions + 2 resolucio) only when a repas question has any of them, and `[…, pistes, flags, mostres]` (each sample `[eq, etiqueta, escrit, bo]`) when a question has
+  (flags: 1 opcions + 2 resolucio + 4 norecorda) only when a question has any of them, and `[…, pistes, flags, mostres]` (each sample `[eq, etiqueta, escrit, bo]`) when a question has
   samples, but only those of the last `MOSTRES_DIES` = 14 days before the student's latest session and at most
   `MOSTRES_CODI` = 20, the newest (`limitaMostres`, David's decision: a whole season's would add about 5 000
-  characters; the cap, about 300). The browser's own model keeps them all until the season closes; `bona` is worked out again on reading (`retorn.bona`), so a change of `INTENTS_BONA` re-reads all history.
+  characters; the cap, about 300). The browser's own model keeps them all until the season closes.
+  A closed season's sessions are summed up, but those of its last `DIES_SENCERS` = 14 days stay whole (version 154: the
+  analyser had nothing on the last day of a season); `bona` is worked out again on reading (`retorn.bona`), so a change of `INTENTS_BONA` re-reads all history.
 - **Size:** a whole course (179 school days × 3 activities × 10 questions, random data) ≈ 37–43 KB.
 - **On screen:** never shown (A1). «El meu codi» shows «Copia el codi», and so does every end screen (since version 114; with the
   reminder to send it to the teacher when it is due, version 89), enabled once the code is

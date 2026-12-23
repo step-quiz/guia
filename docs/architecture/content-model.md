@@ -189,7 +189,7 @@ step-quiz.net, with «Mira com es resol» if the student gets stuck.
 
 **Node keys** — the whole vocabulary of a node, frozen by `tests/dialogs.js` (`NODE_KEYS`: a key outside its type's list
 fails the test, naming the node; a new key needs its row here in the same change). Only node keys are frozen: the keys of
-an option, a result or `defaults` are not. 23 of the 24 keys are used by today's three dialogs; `skill` and `activity`
+an option, a result or `defaults` are not. 19 of the 22 keys are used by today's three dialogs; `skill`, `araNo` and `activity`
 belong to the types `self` and `activity`, which no dialog uses yet.
 
 | Key | Node types | What it holds |
@@ -203,6 +203,9 @@ belong to the types `self` and `activity`, which no dialog uses yet.
 | `senseNovetats` | `say`, `choose`, `self`, `activity`, `pla` | What `{novetats}` says when the season gained no level (never a failure). |
 | `simpleSenseNovetats` | `say`, `choose`, `self`, `activity`, `pla` | `senseNovetats` in the plain vocabulary. |
 | `millora` | `say`, `choose`, `self`, `activity`, `pla` | The sentence that fills `{millora}` ({abans}, {ara}, {total}) when a weak set did better than the one before. |
+| `ultima` | `say`, `choose`, `self`, `activity`, `pla` | Wording used when the next session is the season's last one (`tanca.ultimaProxima`): only the final test is announced. |
+| `tornat` | `pla` | Wording of a worked example of a step the student has already worked on (the plan's `tornat`): it is no «pas nou». |
+| `tornaBe`, `tornaMal` | `pla` | Wordings of «el pas següent» tried another day, when it went well or badly (the plan's `torna`). |
 | `options` | `say`, `choose`, `self` | The student's answers (`say`: 1; `choose`/`self`: 2–5). |
 | `temes` | `choose` | `{ to }`, in place of `options`: one answer per topic of `content/temes.json`. |
 | `saltaSiUna` | `say`, `choose` | With one answer shown, the talk takes it by itself. |

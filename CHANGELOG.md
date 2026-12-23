@@ -7,6 +7,56 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 154 (2026-12-23) — «Auditoria en quatre passades»: the points David approved
+
+Three independent audits by Claude and one by Gemini (capture–recapture; review artifact «Auditoria en quatre passades», slug
+`fa6b27a3-ba7d-4176-9ffc-0fe09591aad0`). David answered its 98 points: all «Sí, fes-ho», B10 with «treu el botó de 45» and C23 with «Dir-ne sempre
+«equacions amb la incògnita als dos costats»». Done here and in the two siblings (`operacions`, `repas`: ZIPs of the same day; any order of upload works, each site alone is
+right). A5 and E24 were already right in version 153, B13 in operacions.
+
+- **Work that was lost.** A result returned to a tab that had stepped aside counts (A2); «← Enrere» and «D'acord» go on with
+  the activity left halfway (A6); the code copied during a session carries that session (A4); a finished topic can be told and
+  carried by the code (A9); «Torna» remembers the whole way back (A8); the last day of a closed season stays in the code (E1).
+- **The level of the student.** A weak review opens a *gap* (`base.forat`): that level alone is worked again, and the ones above
+  stay (B2); a topic is finished only with no gap left (B3); a new season starts from the levels really known (`nivellSabut`, B1,
+  B16); «No recordo res» does not lower the level test's result (B4); «Prefereixo tornar a començar» gives the level test it
+  announces (B5); what a student says of their own work changes no level (B15); a weak taste of the next step is no gap, and
+  counts neither for a detour nor for «stuck» (`tast`, B12, E10).
+- **The plan.** 15 or 30 minutes, no 45 (B10); the consolidation sheet waits for level 6 (`desDe`, B11); an activity is held in
+  reserve only if it fits (B9); «Molt bé!» at a review counts first attempts (B18); a set of multiple-choice questions does not
+  count as practice in a visit (B17) nor in a quiet day (B19).
+- **The teacher's link** starts exactly at the step it names (B7), also with a season under way (E4), and the analyser says so (E19).
+- **The analyser.** Regularity in days per week, weekends included (E13); failed steps without a named slip count as errors (E9);
+  samples say what was written and what it was (E2); «Copia el darrer codi» for every student (E3); a name after the code (E8);
+  sessions of the season only (E12); «deixem» names its two dates (E25); boards seen against boards said (E18); wordings E11,
+  E14, E15, E16, E17; «Falsa seguretat» removed (E7: its answers no longer exist). Flag 4 of the code: `norecorda` (E6).
+- **What Maryam says is true** (C1–C27). The plan for next time in the past (C1); «ho tornarem a mirar pas a pas» opens the
+  next day with the board (C2, `passos.promesa`); a step already worked is no «pas nou» (C4, `tornat`) and «el pas següent»
+  tried before says so (C10, `torna`); a season that grows says why (C3); a second session the same day and one too short to
+  count say it (C5, C8); reviews say how many «a la primera» (C7); «Necessito uns altres reptes» knows the step mastered today
+  (C9) and the last step (C20); only the final test left: nothing else is promised (C14, `tanca.ultimaProxima`, node key
+  `ultima`); «Hem acabat les sessions d'aquest tema» unless every step is mastered (C13); a new topic is just «un tema nou»
+  (C15); «al teu professor» (C16); how to take the code to another computer (C17); «Un altre dia hi tornarem» (C19); problems
+  are «problemes» (C22, a level's `paraules`); one name for step 3 (C23); «ÈXITS», not «NIVELL» (C27).
+- **What Maryam counts** (C6, C11, C12, C18, C21, C24–C26). The copy reminder starts afresh with «Començar de nou» and with a
+  code loaded; an error is overcome only by questions that could bring it; closing a season loses no achievement
+  (`model.superat`); short sessions are work too (`aturada`); the final test is never a weak set; maintenance visits have
+  minutes, so the strip counts them; a finished topic whose review goes badly is taken up again at that step (`model.torna`).
+- **Also in the analyser** (E20–E23, E26–E29): two skills with names of their own, the multiple-choice questions out of the
+  seasons' table, «bastant bé, amb algun bloqueig», sets at random out of «On s'equivoca», «Encallat al nivell» and «Per
+  comentar a classe», an error overcome only where it last came, whole names on a line of their own, reports open on paper;
+  the simulated students use the pilot's words.
+- **Screen.** The focus goes to the message when a layer or a screen closes (D14).
+- **Skill map** (`content/skills.json`, internal): `x + a = b` belongs to «two steps» (operacions' sets open with it now); what no
+  activity asks (a fraction as solution or coefficient, a solution 0, an equation with no solution) is out (B14).
+- **Waiting for David's sentence review** (artifact «Textos de l'auditoria», slug `cef0329d-6d9d-44f0-978d-90efe57cacca`): B6 (the exercises of the
+  consolidation sheet) and repas's texts D4, D5, D7, D13, with the few wordings of the analyser written while doing this.
+- **Known:** `vendor/operacions/` (the simulation's statements) is still operacions 46d420a: `scripts/operacions.mjs` copies only
+  a pushed commit. Refresh it in the next ZIP.
+- **Tests:** new `tests/camins-llargs.mjs` (25 groups: seasons of correct and incorrect answers walked to the end). Fixtures
+  rewritten: golden (8 788 walks), aran (360), informe (every case), pantalles (104 of 563), dos (97 of 564), pinta (152 of
+  284): `tests/fixtures/registre.json` says why.
+
 ## Version 153 (2026-12-22) — a topic left with «Canviar de tema» goes on where it was
 
 David tried it: Nombres enters, Equacions, another topic, Equacions again. The season had been closed for good: after a weak

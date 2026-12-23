@@ -10,8 +10,8 @@
  *
  * Levels are internal: the teacher sees them, the student only relative signs of improvement (David's decision).
  */
-export { cursEscolarDe } from "./dies.js?v=153";
-export { minutsSessio } from "./temps.js?v=153";
+export { cursEscolarDe } from "./dies.js?v=154";
+export { minutsSessio } from "./temps.js?v=154";
 export {
   CALC_VEGADES,
   comenca,
@@ -22,17 +22,19 @@ export {
   fixaInicial,
   jaSap,
   maxim,
+  mouAlPas,
   nivellActual,
   nivellAssolit,
   nivellConegut,
   nivellDeProva,
   nivellPartida,
+  nivellSabut,
   novetats,
   PER_NIVELL_PROVA,
   recomana,
   RESERVA_PROVA,
   totDominat,
-} from "./base.js?v=153";
+} from "./base.js?v=154";
 // tanca.js: registering and closing a session, chapters, the season's stop and its end.
 export {
   aLAtzar,
@@ -52,7 +54,8 @@ export {
   SEGONS_MIN,
   tanca,
   tancaSessio,
-} from "./tanca.js?v=153";
+  ultimaProxima,
+} from "./tanca.js?v=154";
 // desviacions.js: the stalled level (weak sets in a row), the detours to a prerequisite, the student stuck.
 export {
   baixat,
@@ -67,7 +70,7 @@ export {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=153";
+} from "./desviacions.js?v=154";
 // repas.js: the spaced review of the mastered levels and the multiple-choice questions that go with it.
 export {
   INTERVALS_REPAS,
@@ -77,7 +80,7 @@ export {
   repasDe,
   repasFetAvui,
   repasPendent,
-} from "./repas.js?v=153";
+} from "./repas.js?v=154";
 // reptes.js: the warm-up, the challenge, the day's choices and the level's question.
 export {
   DIES_ESCALFA,
@@ -94,7 +97,7 @@ export {
   TRIA_IGUAL,
   triaToca,
   triat,
-} from "./reptes.js?v=153";
+} from "./reptes.js?v=154";
 // passos.js: the plan of a chapter, its steps and the minutes of the day.
 export {
   DIES_PROBLEMES,
@@ -107,4 +110,4 @@ export {
   planifica,
   quedenTandes,
   repetit,
-} from "./passos.js?v=153";
+} from "./passos.js?v=154";

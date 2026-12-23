@@ -21,24 +21,36 @@ línies de resum»; `capitolDe` is still used by the end texts). `conversation.i
 closed (`curs-nou`) and the talk starts at `D.startNewYear` (node `cursNou`, then the profile); a season under way
 with ≥ 14 days without a chapter starts at `D.startStopped` (node `aturada`): «Continuem» (`{ temporada: { repren:
 true } }`: the 14 days count from that day, `temporada.represa`) or «Prefereixo tornar a començar» (`triaTema`: the
-season is closed `no-acabada` and the next one starts, with its number: `{temporada}` in the node `temporada`).
+season is closed `no-acabada` and the next one starts, with its number: `{temporada}` in the node `temporada`, and with
+its level test, which the rule `jaSap` no longer skips after that answer; version 154). The last day worked counts, whether the
+session became a chapter or not (`aturada`).
 **The chapter's plan** (David's decisions P1–P11 of the review «Mates-PRO · Pla del capítol»; P9 no). A season under way of this school year talks with
 `content/dialogs/capitol.json` (`conversation.triaDialeg`; the first day, chapter 0 and a new school year keep
-`primer-dia`): «Continuem…» → the minutes → the plan. The level of the day is `nivellActual` = the first one above the
-starting level and every mastered level (P1; mastered = 80 % on two days, §5.1): `nivellConegut(model, escala,
-nivellInicial)`, which takes the levels up to the start as known (they are never practised). **The level of the day
+`primer-dia`): «Continuem…» → the minutes (15 or 30; the 45 went, David, 2026-12-23) → the plan. The level of the day
+is `nivellActual` = the first one above the starting level and every mastered level (P1; mastered = 80 % on two days, §5.1): `nivellConegut(model, escala,
+nivellInicial)`, which takes the levels up to the start as known (they are never practised). **A gap** (`base.forat`,
+version 154): a level at or below the start whose latest evidence of this season is `gap` is the level of the day by
+itself, once; its next good set closes it and the student goes back to the step they were on. Before, one weak review
+took away every level from there up. `nivellSabut` = the levels mastered on top of the ones the topic's latest level
+test took as known: `totDominat` (the topic is finished only with no gap left), the start of a new season and the
+analyser read it. **The level of the day
 is fixed for the session** by its first set or worked example of the ladder (`avui.nivellDia`, set by
 `conversation.ves`): a set that masters it moves neither «el pas següent» nor «una altra tanda del teu pas» one level
 further (review «Coherència», S1, version 95; before, the next step skipped a level in 20–38 % of the simulated cases).
 The first time a level is the level of the day it starts with «Mira com es resol» (step-quiz.net `resolucio.html`, P3)
-unless that worked example was already seen this season, **even if «el pas següent» tried the level before** (R1,
+unless that worked example was already seen this season (or the last day ended with every set of the level badly done:
+`deixem` promises «ho tornarem a mirar pas a pas», and `passos.promesa` opens the next day with the board; a step
+already worked on says so, `tornat`, not «un pas nou»; version 154), **even if «el pas següent» tried the level before** (R1,
 version 95: the rule was «no evidence yet», and 79 % of the new steps of simulated Percentatges seasons were practised
-without ever seeing theirs); then a set of the level; well done (80 %) → a set of the next level; badly → «Mira com es
+without ever seeing theirs); then a set of the level; well done (80 %) → a set of the next level (marked `tast: true` in the plan and in
+`avui.done`: a weak one is evidence `learn`, never `gap`, and counts neither for a detour nor for «stuck»; version 154); badly → «Mira com es
 resol» again and a second set; badly again → the next session (P4). A further set depends on the minutes left
 (`temporada.quedenTandes`). **No «el pas següent» after two weak sessions** (A3, version 98): while the student's
 last `SESSIONS_FLUIXES` = 2 sessions of the season had no set well done (`temporada.encallat` with that count;
 `SESSIONS_ENCALLAT` = 4 stays the teacher's alarm), `seguent` gives nothing: the day of the first «Molt bé!» ends on
-it, not on a set of a step not worked yet. **A quiet day** (S2, `temporada.diaTranquil`): when the student's latest «Com t'ha anat?»
+it, not on a set of a step not worked yet. **Only the final test left** (`tanca.ultimaProxima`, version 154): when, with today's session, the next one is the
+season's last, Maryam promises nothing else: the nodes' `ultima` wording, no `dema`, and the end screen announces the
+test («La propera sessió farem la prova final.»). Not when the season is about to grow (`allarga`). **A quiet day** (S2, `temporada.diaTranquil`): when the student's latest «Com t'ha anat?»
 was «Ho he trobat massa difícil», at most `DIES_TRANQUIL` = 14 days ago, the session keeps to the level of the day and
 the review at the end: no `seguent`, `consolida`, `calc` nor `escalfa`. A level's `resolucio` is one worked example or
 a list of them (`temporada.pissarres`; Potències' step 1, the three properties): the first one not seen yet, one a
@@ -46,7 +58,8 @@ day; after a set that went badly (`reveure`) the first not seen, else the first 
 one (`tests/coherencia.mjs`). Equacions' levels → activities (P6): 1
 `equacions.html?nivell=1&formes=un-pas`, 2 `&formes=dos-passos` (guia mode only), 3 `nivell=2`, 4 `nivell=3`, 5
 `nivell=4`, 6 repàs full 5 problemes; step-quiz.net's own mix of earlier levels is kept (P7, «barreja»). From level 5, in sessions of 30 minutes
-or more, once a season: the repàs full 5 worksheet (P8); below 80 % it is evidence `learn` on its skills, never
+or more, once a season (`consolida.desDe` is 6 now: from level 6, when the forms it mixes have been worked; David, 2026-12-23):
+the repàs full 5 worksheet (P8); below 80 % it is evidence `learn` on its skills, never
 `gap` (it mixes levels the student mostly mastered, and one weak sheet took the known level from 5
 to 1). Every level mastered → «Ja domines tots els passos…» (P11;
 then the final test, «The end of the season» below). The aturada turn lives in `capitol.json`; «Prefereixo tornar a començar» closes the season
@@ -85,7 +98,7 @@ figure. `nivellPartida(t)` = `corregit` if set, else `nivellInicial`: it is what
 floor, `novetats` and the spaced review use. The teacher sees both («prova 3, corregit 2» in the analyser; the summary
 CSV's «Nivell corregit») and **the gain is measured from the corrected start** (David, 2026-12-17; it was from the
 test until v75, which gave −300 % to a student placed too high: test 6, corrected 0, final 3 of 7). The history keeps `corregit` too. It may go down again,
-one level each time.
+one level each time (a weak *review* no longer lowers the start: it opens a gap, above; only «baixa» and «embranzida» do).
 
 *One step back for momentum* (A4, version 98, pas `embranzida`, after `comprova`: `comprova.buit` → `embranzida` →
 `triaDia`). A level with `TANDES_EMBRANZIDA` = 4 weak sets in a row (two days of «Ho deixem per avui»; after a detour
@@ -145,9 +158,8 @@ A i B»).
   unknown (the load-failure notice says both: it shows when no script ran).
 - *The close against the day* (I1): `fetAvui(model, escala)` = today's questions (not a set at random, not the level
   test). «Ho he trobat massa difícil» with ≥ 80 % of at least 5 → `dades` («Avui n'has fet bé {bones} de {total}: et
-  surt millor del que et sembla.», option `siBe`) before the end. The teacher sees «Falsa seguretat» (two sessions in a
-  row «M'ha anat bé» with < 60 %; sessions without questions neither break nor lengthen a run) and «Es valora per
-  sota» (§4.1 analyser, `informe.calibratge`).
+  surt millor del que et sembla.», option `siBe`) before the end. The teacher sees «Es valora per sota» (§4.1 analyser,
+  `informe.calibratge`); «Falsa seguretat» went (version 154): its two answers no longer exist in the dialogs.
 - *Challenges* (I2 with R1–R3): «Necessito uns altres reptes» when every skill of the level of the day had a set ≥ 80 %
   today (its last evidence) → `temporada.repte`: `skill.repte` = the day and the level counts as mastered from that
   one day (`mastery.estat`); the next session goes on to the next level (one level each time, never straight to the
