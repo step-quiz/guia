@@ -11,7 +11,7 @@ o = json.load(open("mc.json"))
 ETIQ = {
     "benvinguda": "Hola de nou!",
     "espera": "Espera · «Les he\\nfet totes bé»",
-    "primer-dia:inici": "Hola! Sóc\\nla Maryam",
+    "primer-dia:inici": "Hola! Soc\\nla Maryam",
     "primer-dia:docent": "Professor o\\nprofessora?",
     "primer-dia:provaNivell": "Prova de nivell\\n(la del tema)",
     "primer-dia:z": "Autoavaluació\\nz1–z5",

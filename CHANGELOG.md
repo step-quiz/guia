@@ -7,6 +7,13 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Sense versió (2026-12-24) — operacions copies refreshed after the blind review
+
+- **`vendor/operacions/`** from operacions `15b5aee` (`node scripts/operacions.mjs ../operacions`), 4 modules: the statements of
+  Llenguatge algebraic, Percentatges (discounts under 100 %) and La recta (the missing bracket), and Pythagoras' options of a single kind.
+  Only the teacher's simulation (`simulador.html`) reads them.
+- `tools/aran/mapa.py`: a label still said «Sóc».
+
 ## Version 156 (2026-12-24) — the blind review: the points David approved
 
 Another Claude reviewed the three sites without reading any document (40 points, ids U1–F6); this one checked each point on the code
