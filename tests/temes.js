@@ -81,7 +81,7 @@ function escala(t, rv) {
       if (deNivell.has(s)) fail(`${on}: skill ${s} is also level ${deNivell.get(s)}'s (each level needs skills of its own)`);
       deNivell.set(s, l.n);
     }
-    text(`${on} nom`, l.nom); // «Ara ja resols …» at the end of the season
+    text(`${on} nom`, l.nom); // «Això ja ho saps fer: …» at the end of the season
     recurs(`${on} practica`, l.practica);
     if ("resolucio" in l) {
       // one worked example or a list of them (Potències' step 1, review «Coherència» R2)

@@ -27,9 +27,9 @@ its data.
 | Persona (David's words, shortened) | Path through Maryam | Verdict |
 |---|---|---|
 | Aran-1 remembers equations perfectly; maybe word problems still help | Day 1: test 10/10 → problems at once; «Necessito uns altres reptes» masters the problems in one day; day 2 the final test; then **every visit = course, teacher, level test, final test, «Temporada acabada!»** (from week 1.3; 85 % of visits; 93 % of its questions are test questions). A single slip in the 2-per-level test drops 26 % of them below level 5. | useful part too short, then an endless loop (B1) |
-| Aran-2 forgot, knew it, catches up fast | Placed 0–2 (the test stops at the first forgotten equation); one level per session (the two-distinct-days rule); season 1 = 6 sessions, +3.4 levels, true «Ara ja resols…»; 44 % of season-1 questions were already recovered; loop from week 4. | season 1 fine, then B1 |
+| Aran-2 forgot, knew it, catches up fast | Placed 0–2 (the test stops at the first forgotten equation); one level per session (the two-distinct-days rule); season 1 = 6 sessions, +3.4 levels, true «Això ja ho saps fer: …»; 44 % of season-1 questions were already recovered; loop from week 4. | season 1 fine, then B1 |
 | Aran-3 insecure, studied it, very hard-working | Daily 30–45 min; «et surt millor del que et sembla» helps; a season lasts 7 days; same-day extra sessions are director's cuts (no chapter, no mastery); «m'he bloquejat» changes nothing; loop from week 3. | season too short, effort invisible, then B1 |
-| Aran-4 weak base, fails again and again; aim: a minimum | Test stops at the first equation; 41 % of visits end at «Ho deixem per avui»; a season every 13 days, the final test cuts the integers detour; a new season's noisy test may place it above its level; **84 % of its «Ara ja resols…» are false**; real level 0 → 0.7 while Maryam believes 2.7; 31 % of its questions too hard. | too long, no minimum (P3, P4, E1, E2) |
+| Aran-4 weak base, fails again and again; aim: a minimum | Test stops at the first equation; 41 % of visits end at «Ho deixem per avui»; a season every 13 days, the final test cuts the integers detour; a new season's noisy test may place it above its level; **84 % of its «Això ja ho saps fer: …» are false**; real level 0 → 0.7 while Maryam believes 2.7; 31 % of its questions too hard. | too long, no minimum (P3, P4, E1, E2) |
 | Aran-5 inconsistent, not serious | 57 % never finish season 1 in a term; could say «Les he fet totes bé» without working and hear «Molt bé!» (3.4 times a term, fixed in v61); «Prefereixo tornar a començar» ended the visit (fixed); could skip the test by saying «Sí» five times and start at level 5 (fixed); sessions that do not count say nothing. | too long in calendar time, easy to fool |
 
 The phase-1 problems B1, B2 and B3 were also reproduced directly on the engine, without the personas.
@@ -52,7 +52,7 @@ pot ser una mica més llarga» → he chose **3 equations a level, 15 in all**):
    `nivellConegut`); the test is done once, at the start of the first season (and for a level with no evidence).
 2. Levels the test only assumed (≤ `nivellPartida`, never shown by a set) get a short review (3 equations, as the
    mastered ones) during the season, so a lucky or unlucky test is corrected.
-3. «Ara ja resols …» (`novetats`) names only levels shown by sets, never by the final test alone.
+3. «Això ja ho saps fer: …» (`novetats`) names only levels shown by sets, never by the final test alone.
 4. Test length: `op.equacions.prova` `totaloperations=15`, `temporada.PER_NIVELL_PROVA = 3`; operacions
    `js/equacions/prova-nivell.js` `PER_NIVELL` 3 / `MAX_PREGUNTES` 15 (an `OPERACIONS-…zip`), then
    `node scripts/contracte.mjs` and the new `tests/contracte-guia.json` into both siblings' ZIPs (ARCHITECTURE §7.5).

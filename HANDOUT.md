@@ -6,13 +6,13 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 155 (2026-12-23). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 156 (2026-12-24). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 156 (2026-12-24):** the blind review's points for guia (three sentences, thanks after the level test, an activity left open another day, `404.html`).
 - **Version 155 (2026-12-23):** the texts of the audit, approved; the consolidation sheet has 8 exercises.
 - **Version 154 (2026-12-23):** the 98 points of «Auditoria en quatre passades», all approved by David (`docs/temes/TOPIC-EQUACIONS.md`).
 - **Version 153 (2026-12-22):** a topic left with «Canviar de tema» goes on where it was (`historial[].pausa`); the day's minutes asked once.
 - **Version 152 (2026-12-22):** the strip stays empty until an activity is done.
-- **Version 151 (2026-12-22):** the teacher's link opens a topic that asks for a level of another one (D8); «ordenada a l'origen», «sense el terme en x» (D9).
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.

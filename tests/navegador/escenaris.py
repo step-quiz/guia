@@ -49,10 +49,10 @@ with sync_playwright() as p:
     ctx, pg, errs = nova(b, viewport={"width": 1100, "height": 900})
     pg.goto(BASE)
     pg.wait_for_selector("#missatge")
-    ok("primera visita: salutació", "Sóc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
+    ok("primera visita: salutació", "Soc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 155")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 156")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -416,10 +416,17 @@ with sync_playwright() as p:
     pg.screenshot(path=SHOTS + "07b-capa.png")
     # «Tanca ✕» and «Obre-la de nou»: the layer again, with the same token
     pg.click(".capa-tanca"); pg.wait_for_timeout(300)
+    passos = pg.evaluate("history.length")
     ok("capa: «Tanca» torna a la conversa, sense resultat", pg.locator(".capa").count() == 0 and len(guardat(pg)["avui"]["done"]) == n and pg.locator("a[data-acc=reobre]").count() == 1, text(pg)[:80])
     pg.click("a[data-acc=reobre]")
     pg.wait_for_selector(".capa iframe.capa-marc"); pg.wait_for_timeout(400)
     ok("capa: «Obre-la de nou» la torna a obrir aquí", pg.url == url and (guardat(pg).get("pending") or {}).get("token") == tk)
+    # one entry of the history for every opening (version 156): «Enrere» never stays dead once per activity opened
+    ok("capa: obrir-la un altre cop no afegeix cap pas a l'historial", pg.evaluate("history.length") == passos, f"{passos} → {pg.evaluate('history.length')}")
+    pg.go_back(); pg.wait_for_timeout(300)
+    ok("capa: l'«Enrere» del navegador la tanca, i la Maryam hi és", pg.locator(".capa").count() == 0 and pg.url == url and pg.locator("a[data-acc=reobre]").count() == 1)
+    pg.click("a[data-acc=reobre]")
+    pg.wait_for_selector(".capa iframe.capa-marc"); pg.wait_for_timeout(400)
     estat["torna"] = True
     pg.wait_for_selector(".capa", state="detached", timeout=5000); pg.wait_for_timeout(300)
     d = guardat(pg)["avui"]["done"]

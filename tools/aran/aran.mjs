@@ -474,7 +474,7 @@ function visita(st, day, { unaMes = false } = {}) {
       }
     : null;
   reg.nivellDespres = m.temporada && m.temporada.capitols ? T.nivellActual(m, EQ) : null;
-  // a season that closed in this visit: which of the levels Maryam announced («Ara ja resols …») the student
+  // a season that closed in this visit: which of the levels Maryam announced («Això ja ho saps fer: …») the student
   // could not really do (well done < 80 %)
   for (const h of (m.historial || []).slice(histAbans)) {
     const noves = (h.novetats || []).map((nom) => EQ.nivells.find((l) => l.nom === nom)).filter(Boolean);

@@ -213,6 +213,7 @@ Next step: decide 1–3 (analyser, `js/analisi/informe.js`), then rerun this tab
 
 ## State lines moved here at version 150
 
+- **Version 151 (2026-12-22):** the teacher's link opens a topic that asks for a level of another one (D8); «ordenada a l'origen», «sense el terme en x» (D9).
 - **Version 147 (2026-12-22):** David's review «Guia: textos nous abans de la beta» applied (7 of 25 changed: I4's bad-day sentences, the strip's spoken name «Constància»); D3 designed with David (PLAN §7, built next).
 - **Version 83**: Maryam in chat bubbles and the acknowledgement after a return (CHANGELOG v83, David's review
   «Bombolles i acusaments», slug `049984fd-dda2-4a32-a981-02014606b968`, closed).

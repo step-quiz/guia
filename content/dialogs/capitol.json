@@ -108,6 +108,7 @@
     "temps": {
       "type": "choose",
       "text": "Quanta estona vols dedicar avui a fer Matemàtiques?",
+      "despresProva": "Gràcies! Ja sé per on començar.\nQuanta estona vols dedicar avui a fer Matemàtiques?",
       "regles": [{ "regla": "minuts", "sortides": { "dits": "escalfa" } }],
       "options": [
         {
@@ -341,7 +342,7 @@
     "comprova": {
       "type": "pla",
       "regles": [{ "regla": "pla", "args": { "pas": "comprova" }, "sortides": { "buit": "embranzida" } }],
-      "text": "Abans de continuar amb {elTema}, mirem una cosa que fan servir a cada pas: {prerequisit}.",
+      "text": "Abans de continuar amb {elTema}, mirem una cosa que es fa servir a cada pas: {prerequisit}.",
       "results": [
         {
           "when": {
@@ -486,9 +487,9 @@
     "acabada": {
       "type": "say",
       "valora": true,
-      "text": "\\bTemporada acabada!\\b\\nAra ja resols {novetats}. Has fet una feina molt bona!",
+      "text": "\\bTemporada acabada!\\b\\nAixò ja ho saps fer: {novetats}. Has fet una feina molt bona!",
       "senseNovetats": "\\bTemporada acabada!\\b\\nHas treballat molt i ho tinc tot apuntat. A la propera temporada continuarem a partir d'aquí.",
-      "simple": "\\bHem acabat les sessions d'aquest tema.\\b Si vols, hi podem continuar.\\nAra ja resols {novetats}. Has fet una feina molt bona!",
+      "simple": "\\bHem acabat les sessions d'aquest tema.\\b Si vols, hi podem continuar.\\nAixò ja ho saps fer: {novetats}. Has fet una feina molt bona!",
       "simpleSenseNovetats": "\\bHem acabat les sessions d'aquest tema.\\b Si vols, hi podem continuar.\\nHas treballat molt i ho tinc tot apuntat. Continuaràs millorant!",
       "options": [
         {

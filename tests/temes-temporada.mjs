@@ -88,7 +88,7 @@ for (const t of temes.values()) {
     // top of the ladder; each end said what the student can do now
     const hs = m.historial.filter((x) => x.tema === t.id);
     assert.deepEqual([hs[0].nivellInicial, hs.at(-1).estat, hs.at(-1).nivellFinal], [0, "acabada", T.maxim(t)], t.id);
-    // the season's end in the topic's words: «Ara ja resols …» (its levels' names) or, with every level mastered,
+    // the season's end in the topic's words: «Això ja ho saps fer: …» (its levels' names) or, with every level mastered,
     // «Ja domines tot el que tinc {deTema}!»
     const finals = vist.filter((v) => v.it.node === "acabada").map((v) => v.it.text);
     assert.ok(finals.length >= hs.length, `${t.id}: cada temporada acaba amb «acabada»`);

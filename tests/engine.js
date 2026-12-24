@@ -226,7 +226,7 @@ module.exports = (async () => {
     const dia = { ...T, day: "2027-01-20" };
     const fets = (k) => Array.from({ length: k }, (_, i) => ({ day: `2027-01-${String(10 + i).padStart(2, "0")}`, minuts: 20, talls: 0 }));
     // the priority (D2, version 52) answered the day before: not asked today
-    // levels 3 and 4 shown by sets: since page version 62 only those are announced («Ara ja resols…», audit E2)
+    // levels 3 and 4 shown by sets: since page version 62 only those are announced («Això ja ho saps fer: …», audit E2)
     const dom = { st: "mastered", hyp: null, self: null, ev: [{ day: "2027-01-12", r: "ok" }, { day: "2027-01-13", r: "ok" }], errs: {} };
     const sk = { ...m0.skills, "alg.eq1.dos-membres": dom, "alg.eq1.parentesis": dom };
     const amb = (k) => ({ ...m0, skills: sk, temporada: { ...m0.temporada, fets: fets(k), prioritat: { r: "tema", day: "2027-01-19" }, tria: { r: "igual", day: "2027-01-19" } } });
@@ -239,7 +239,7 @@ module.exports = (async () => {
     m = C.retorn(DC, R, C.obre(DC, R, m, "T"), { preguntes: prova(4), visible: 600, pauses: [] }, dia);
     assert.deepStrictEqual([m.convo.node, m.temporada.nivellFinal, m.temporada.novetats.length], ["acabada", 4, 2]);
     it = C.torn(DC, R, m);
-    assert.match(it.text, /Ara ja resols equacions amb la incògnita als dos costats i equacions de 1r grau amb parèntesis\./);
+    assert.match(it.text, /Això ja ho saps fer: equacions amb la incògnita als dos costats i equacions de 1r grau amb parèntesis\./);
     assert.doesNotMatch(it.text, /nivell/, "cap nivell a la vista de l'alumne (B1)");
     assert.match(C.torn(DC, R, { ...m, vocab: "simple" }).text, /^\\bHem acabat les sessions d'aquest tema\./);
     m = C.tria(DC, m, 0, dia); // Gràcies!

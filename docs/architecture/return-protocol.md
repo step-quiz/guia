@@ -16,7 +16,8 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
   full-screen `<iframe>` with one slim bar above it, «Tanca ✕»; Maryam's page never leaves. While the layer is open the
   conversation's clock counts no time (the activity keeps its own), the page behind is `inert` (no click, no key: the
   keys 1–9 do nothing), and one history entry is pushed, so the browser's «Enrere», once the activity has no page of its
-  own to go back to, closes the layer. «Tanca ✕» closes it without a result: the screen of now («Com t'ha anat?» after
+  own to go back to, closes the layer. The entry is one for the whole visit (version 156: a layer closed by a result or by
+  «Tanca ✕» leaves it on top, and the next opening uses it again), so at most one «Enrere» does nothing. «Tanca ✕» closes it without a result: the screen of now («Com t'ha anat?» after
   `vistes.ESPERA_ANAT`). «Obre-la de nou» opens the layer again with the same token. `CAPA = false` in `js/app.js` brings
   back version 85's way (the activity takes the whole tab, version 91's veil). A new tab still for Ctrl/⌘/Shift/middle
   click, activities that return nothing, and `#prova`. The CSP's `frame-src` (`_headers`) lists `'self'` and every

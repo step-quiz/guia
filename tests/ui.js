@@ -271,7 +271,7 @@ module.exports = (async () => {
     assert.ok(scriptSrc.includes("'self'") && !scriptSrc.includes("unsafe-inline"), "script-src: 'self' i hashes, mai 'unsafe-inline'");
     for (const linia of cap.split("\n")) assert.ok(!/^\s+#/.test(linia), "un comentari dins d'un bloc de _headers: " + linia);
     const esperats = new Set();
-    for (const f of ["index.html", "analitzador.html", "simulador.html"]) {
+    for (const f of ["index.html", "analitzador.html", "simulador.html", "404.html"]) {
       const html = fs.readFileSync(path.join(ROOT, f), "utf8");
       for (const m of html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/g)) {
         const h = `'sha256-${crypto.createHash("sha256").update(m[1], "utf8").digest("base64")}'`;

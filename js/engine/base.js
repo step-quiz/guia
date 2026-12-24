@@ -2,7 +2,7 @@
  * js/engine/base.js — a topic's levels, the start of a season and what has been done in it (ARCHITECTURE.md §4.1).
  * The leaf of the season modules (imports only model.js); temporada.js re-exports its public names. Pure.
  */
-import { copia } from "./model.js?v=155";
+import { copia } from "./model.js?v=156";
 
 export const DURADES = [6, 9, 12];
 
@@ -255,7 +255,7 @@ export function novetats(t, escala, model) {
   if (!t || !escala || !Number.isInteger(t.nivellFinal)) return [];
   const des = nivellPartida(t); // the levels the student really gained: from the corrected start, if «baixa» corrected it
   // only levels shown by sets (mastered), never by the final test alone (David's decision): a lucky test of
-  // two or three equations a level announced «Ara ja resols …» what a weak student could not do
+  // two or three equations a level announced «Això ja ho saps fer: …» what a weak student could not do
   const mostrat = (l) => !model || l.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered");
   return escala.nivells.filter((l) => l.n > des && l.n <= t.nivellFinal && l.nom && mostrat(l)).map((l) => l.nom);
 }

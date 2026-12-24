@@ -20,7 +20,7 @@ of Equacions level 5 (denominators).
 
 | Id | Decision |
 |---|---|
-| E2 / F1 | Adding/subtracting and multiplying/dividing are **two absolutely independent** things (a global activity mixing them is a pedagogical error, David). **Option B: two topics.** As `acompanya` (option A) multiplying/dividing would be in no level test, never in «Ara ja resols…», and would not count to finish the topic. |
+| E2 / F1 | Adding/subtracting and multiplying/dividing are **two absolutely independent** things (a global activity mixing them is a pedagogical error, David). **Option B: two topics.** As `acompanya` (option A) multiplying/dividing would be in no level test, never in «Això ja ho saps fer: …», and would not count to finish the topic. |
 | E3 | Add/subtract: 3 levels (same denominator; one denominator a multiple of the other; any, with the l.c.m.); level 3's prerequisite = `op.mcd-mcm`. |
 | E4 | Multiply/divide: one activity, products and divisions together. |
 | E5 | No combined operations with fractions; `repas.full1.fraccions` is not used. |

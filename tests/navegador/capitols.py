@@ -151,7 +151,7 @@ with sync_playwright() as p:
         pg.click("#torn [data-acc=obre]")
     nova.value.close(); pg.wait_for_timeout(2600)
     pas("#torn [data-acc=prova][data-i='1']")
-    ok("final: les coses noves, sense cap nivell", "Ara ja resols" in pg.text_content("#missatge") and "nivell" not in pg.text_content("#missatge"), pg.text_content("#missatge")[:140])
+    ok("final: les coses noves, sense cap nivell", "Això ja ho saps fer:" in pg.text_content("#missatge") and "nivell" not in pg.text_content("#missatge"), pg.text_content("#missatge")[:140])
     pg.screenshot(path=OUT + "c8-acabada.png")
     pas("#torn [data-acc=tria][data-i='0']"); pas("#torn [data-acc=tria][data-i='0']")
     m = json.loads(pg.evaluate("localStorage.getItem('guia:v1')"))

@@ -204,6 +204,7 @@ belong to the types `self` and `activity`, which no dialog uses yet.
 | `simpleSenseNovetats` | `say`, `choose`, `self`, `activity`, `pla` | `senseNovetats` in the plain vocabulary. |
 | `millora` | `say`, `choose`, `self`, `activity`, `pla` | The sentence that fills `{millora}` ({abans}, {ara}, {total}) when a weak set did better than the one before. |
 | `ultima` | `say`, `choose`, `self`, `activity`, `pla` | Wording used when the next session is the season's last one (`tanca.ultimaProxima`): only the final test is announced. |
+| `despresProva` | `say`, `choose`, `self`, `activity`, `pla` | Wording used straight from the topic's level test, the last thing done today (`temps`: «Gràcies! Ja sé per on començar.» before the question). |
 | `tornat` | `pla` | Wording of a worked example of a step the student has already worked on (the plan's `tornat`): it is no «pas nou». |
 | `tornaBe`, `tornaMal` | `pla` | Wordings of «el pas següent» tried another day, when it went well or badly (the plan's `torna`). |
 | `options` | `say`, `choose`, `self` | The student's answers (`say`: 1; `choose`/`self`: 2–5). |

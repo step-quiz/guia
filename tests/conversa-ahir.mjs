@@ -51,6 +51,15 @@ assert.notEqual(C.tancaDiaAnterior(DS, nit, ctx(AVUI, t0 + 600e3 + C.HORES_CONTI
 // an activity open: its result may still come, nothing changes
 const obert = C.obre(D, R, m, "TOKEN234");
 assert.equal(C.tancaDiaAnterior(DS, obert, ctx(AVUI, t0 + 86400e3)), obert, "amb una activitat oberta no es toca");
+// opened 12 hours ago or more, its page has forgotten the work half done: it is no longer waited for
+const deFaEstona = (hores) => ({ ...obert, pending: { ...obert.pending, obert: t0 + 86400e3 - hores * 3600e3 } });
+assert.equal(C.HORES_ESPERA, 12);
+const recent = deFaEstona(11.9);
+assert.equal(C.tancaDiaAnterior(DS, recent, ctx(AVUI, t0 + 86400e3)), recent, "oberta fa menys de 12 hores: s'espera");
+const vella = C.tancaDiaAnterior(DS, deFaEstona(12), ctx(AVUI, t0 + 86400e3));
+assert.equal(vella.pending, null, "oberta fa 12 hores: ja no s'espera");
+assert.equal(vella.convo, null, "i la conversa d'ahir es tanca");
+assert.equal(C.tancaDiaAnterior(DS, deFaEstona(12), ctx(AHIR, t0 + 86400e3)).pending !== null, true, "el mateix dia no es toca");
 // nothing done: dropped, not a day of work
 const buit = C.tancaDiaAnterior(DS, m, ctx(AVUI, t0 + 86400e3));
 assert.deepEqual([buit.convo, buit.avui, buit.nSessions, buit.sessions.length], [null, null, m.nSessions, m.sessions.length], "sense feina: es descarta");

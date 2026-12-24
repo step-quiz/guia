@@ -6,20 +6,20 @@
  * Short names: D the dialog on screen, DS the dialogs by id, R the resources by id, C conversation.js, P pestanyes.js,
  * T the screen's sentences.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=155";
-import * as C from "./engine/conversation.js?v=155";
-import { creaStore } from "./io/store.js?v=155";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=155";
-import { token } from "./io/launch.js?v=155";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=155";
-import * as P from "./pestanyes.js?v=155";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=155";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=155";
-import { vistaHTML } from "./ui/screen.js?v=155";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=155";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=155";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=155";
-import * as dos from "./ui/dosPantalla.js?v=155";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=156";
+import * as C from "./engine/conversation.js?v=156";
+import { creaStore } from "./io/store.js?v=156";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=156";
+import { token } from "./io/launch.js?v=156";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=156";
+import * as P from "./pestanyes.js?v=156";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=156";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=156";
+import { vistaHTML } from "./ui/screen.js?v=156";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=156";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=156";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=156";
+import * as dos from "./ui/dosPantalla.js?v=156";
 import {
   LS,
   VOCABS,
@@ -38,11 +38,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=155";
-import { pintaProgres } from "./ui/progres.js?v=155";
-import { franja } from "./engine/franja.js?v=155";
-import { pintaFranja } from "./ui/franja.js?v=155";
-import { imant, vigila } from "./ui/imant.js?v=155";
+} from "./ui/menu.js?v=156";
+import { pintaProgres } from "./ui/progres.js?v=156";
+import { franja } from "./engine/franja.js?v=156";
+import { pintaFranja } from "./ui/franja.js?v=156";
+import { imant, vigila } from "./ui/imant.js?v=156";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -51,15 +51,15 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=155";
-import { acusament } from "./voice/acusament.js?v=155";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=155";
-import { festa } from "./ui/festa.js?v=155";
-import { gest, marcaAvatar } from "./ui/gest.js?v=155";
-import { T } from "./voice/templates.ca.js?v=155";
-import { omple, posaVars } from "./voice/narrator.js?v=155";
-import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=155";
-import { BETA, VERSIO } from "./versio.js?v=155";
+} from "./ui/coreografia.js?v=156";
+import { acusament } from "./voice/acusament.js?v=156";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=156";
+import { festa } from "./ui/festa.js?v=156";
+import { gest, marcaAvatar } from "./ui/gest.js?v=156";
+import { T } from "./voice/templates.ca.js?v=156";
+import { omple, posaVars } from "./voice/narrator.js?v=156";
+import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=156";
+import { BETA, VERSIO } from "./versio.js?v=156";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -306,7 +306,10 @@ function obreCapa(href) {
   capa = { el, marc, inerts };
   if (rel) rel.r.visible(Date.now(), false);
   try {
-    history.pushState({ capa: true }, "", location.pathname + location.search);
+    // one entry for all the openings: closing the layer leaves it there and the next opening takes it. With a new one
+    // each time, the browser's «Enrere» did nothing as many times as activities the student had opened
+    if (!(history.state && history.state.capa))
+      history.pushState({ capa: true }, "", location.pathname + location.search);
   } catch {
     /* no history: the browser's «Enrere» leaves the page, as before */
   }

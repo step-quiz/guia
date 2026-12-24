@@ -58,6 +58,19 @@ eq("alumne", diu({ text: "A", alumne: "L" }, {}, { informat: true }), "L");
 eq("alumne: no informat", diu({ text: "A", alumne: "L" }, {}, { informat: false }), "A");
 eq("alumne: sense convo.informat", diu({ text: "A", alumne: "L" }), "A");
 eq("alumne guanya el dominat", diu({ text: "A", dominat: "D", alumne: "L" }, T({ nivellInicial: 3 }), { informat: true }), "L");
+// straight from the level test: `despresProva`
+{
+  const P = { ...ESCALA, prova: "op.t.prova" };
+  const cas = (done, o = { text: "A", despresProva: "P" }) => {
+    const D = { defaults: {}, nodes: { x: { type: "say", ...o } } };
+    const m = { ...nouModel(), convo: { dialog: "d", node: "x", path: ["x"] }, avui: { day: "2027-01-12", done }, ...T() };
+    return torn(D, new Map(), m, new Map([["t", P]])).text;
+  };
+  eq("despresProva: just feta", cas([{ resource: "op.t.prova" }]), "P");
+  eq("despresProva: ja s'ha fet una altra cosa", cas([{ resource: "op.t.prova" }, { resource: "op.t.n1" }]), "A");
+  eq("despresProva: avui no s'ha fet res", cas([]), "A");
+  eq("despresProva: el node no en té", cas([{ resource: "op.t.prova" }], { text: "A" }), "A");
+}
 // {novetats}
 const N = { text: "Has guanyat {novetats}.", senseNovetats: "Res nou.", simpleSenseNovetats: "Res (simple)." };
 eq("novetats 1", diu(N, T({ novetats: ["a"] })), "Has guanyat a.");

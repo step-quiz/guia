@@ -7,6 +7,28 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 156 (2026-12-24) — the blind review: the points David approved
+
+Another Claude reviewed the three sites without reading any document (40 points, ids U1–F6); this one checked each point on the code
+and on a local copy of the sites, and David answered the opinion artifact «Revisió a cegues: què en penso» (slug
+`c4b106f9-a2b4-47a8-977a-871860668bee`): all «Sí», no text changed. The rest is in the ZIPs of `operacions` and `repas` of the same days.
+
+- **T1:** «Ara ja resols {novetats}» did not fit the levels named with a verb («Ara ja resols trobar el tant per cent»): the season's end now says
+  «Això ja ho saps fer: {novetats}. Has fet una feina molt bona!», right for every topic. «mirem una cosa que **es fa servir** a cada pas» (it
+  did not agree with «la recta»). «Hi haurà coses noves, com els interessos d'un compte.» (Percentatges 7).
+- **F4:** straight from the level test, the question of the day's minutes opens with «Gràcies! Ja sé per on començar.», the sentence of the turn
+  `seguim`, not shown since version 55 (`saltaSiUna`). New node key `despresProva` (`conversation.veDeLaProva`: the last thing done today is the
+  topic's level test).
+- **B6:** an activity opened `HORES_ESPERA` (12) hours ago or more, on an earlier day, is no longer waited for: its page has forgotten the work half
+  done by then (operacions `CADUCA`), and the day after Maryam only said «Quan acabis…» and the work went to the day before
+  (`conversation.tancaDiaAnterior`). 600 simulated Aran-5 (the one who leaves activities open): the same sessions and activities per student as before.
+- **B5:** one history entry for all the openings of the layer (`app.obreCapa`): the browser's «Enrere» did nothing as many times as activities
+  the student had opened; now once at most.
+- **F2, F3:** `404.html` (Cloudflare served `index.html`, which at `/a/b` stayed at «Un moment…»), its script's hash in `_headers`; `icona-180.png`, the
+  icon of the home screen. **T3:** «Soc» (current spelling), in Maryam's first sentence.
+- **Kept, by David's decision:** the whole repository is published (F1, 2026-12-13); the teacher's link carries a free message (F5).
+- **Fixtures:** the ones with these sentences or with the simulation's clock (it reads one more sentence): `tests/fixtures/registre.json`.
+
 ## Version 155 (2026-12-23) — «Textos de l'auditoria», approved
 
 David approved the 114 sentences of the review artifact «Textos de l'auditoria» as they were (no change, no comment).

@@ -31,7 +31,7 @@ const MARK = /\\(?![nbum])/; // the only marks allowed in texts are \n, \b, \u a
 // of an option, a result or `defaults` are not. A type with no node in today's dialogs (self, activity) lists the keys that
 // the schema (§3.5) and the checks below already give it.
 const TEXT_KEYS = ["type", "text", "simple", "valora"]; // every node: its words (plain vocabulary), and whether it judges a result
-const VARIANTS = ["dominat", "alumne", "senseNovetats", "simpleSenseNovetats", "millora", "ultima"]; // other wordings of `text`, chosen by conversation.diu
+const VARIANTS = ["dominat", "alumne", "senseNovetats", "simpleSenseNovetats", "millora", "ultima", "despresProva"]; // other wordings of `text`, chosen by conversation.diu
 const NODE_KEYS = {
   say: [...TEXT_KEYS, ...VARIANTS, "options", "saltaSiUna", "regles"],
   choose: [...TEXT_KEYS, ...VARIANTS, "options", "saltaSiUna", "temes", "regles"],

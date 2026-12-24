@@ -15,7 +15,8 @@ A browser without `CompressionStream` (Safari < 16.4, Firefox < 113) cannot make
 **A conversation left halfway on an earlier day** (`conversation.tancaDiaAnterior`):
 with no activity open and its clock stopped at least `HORES_CONTINUA` (4) hours ago, the old session is closed on its
 own day (its chapter, minutes and day count) and today starts as usual (school year rollover, 14-day stop); with
-nothing done in it, it is dropped. A session that crosses midnight while the student works goes on to its end screen.
+nothing done in it, it is dropped. An open activity is waited for `HORES_ESPERA` (12) hours at most, the time its page keeps
+the work half done (version 156): after that `pending` is forgotten and the day is closed like any other. A session that crosses midnight while the student works goes on to its end screen.
 **Closed seasons in short, in the browser too** (David's decision): `store.desa`
 saves the model with the sessions of its closed seasons in short (`codiric.escurca`, the same `resumSessio` as the
 code), and the season under way whole; the page's own model is not touched (it is shortened on the next load).

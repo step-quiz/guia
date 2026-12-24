@@ -2,13 +2,13 @@
 # Pages and content (HTML, JSON): the browser may keep them, but must ask the server whether they changed before using
 # them (no-cache): a quick «304» if they did not, the new ones if they did.
 # Security (audit S2, page version 38): the Content-Security-Policy allows only this site's own scripts, plus the four
-# inline scripts of index.html by their hash. tests/ui.js checks that every inline script of index.html and
-# analitzador.html is listed here and that no HTML file has an inline handler (onclick=…): if an inline script
+# inline scripts of index.html and the one of 404.html by their hash. tests/ui.js checks that every inline script of
+# index.html, analitzador.html and 404.html is listed here and that no HTML file has an inline handler (onclick=…): if an inline script
 # changes, its hash changes, and the test gives the new value. Inline styles stay allowed (the pages set colours with
 # style="--c:…"); data: images for the favicon. No comment lines inside a block: Cloudflare reads them as headers.
 /*
   Cache-Control: no-cache
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-BS8xD1uvGB3wgFBKGL0cnUwcqnrCcsyyL+Mw6IY9xyQ=' 'sha256-Qy7tqt8F9T1YX1frzF5dwtr+nGoVVvk0BL8wfaYjLS0=' 'sha256-BExGnc3fnQk1l/MMSj1YxThpvW4rgB5/VtmrLYvZbzA=' 'sha256-ZjJre2zQfy2QL2Ttx6VIO0zx/xYjx6mIZzH79KuspmU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' https://step-quiz.net https://repas.step-quiz.net https://step-quiz.github.io; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-lKFe1pG56NZvPminO4/duauVwOVLUSFh/c+AvRdnseQ=' 'sha256-BS8xD1uvGB3wgFBKGL0cnUwcqnrCcsyyL+Mw6IY9xyQ=' 'sha256-Qy7tqt8F9T1YX1frzF5dwtr+nGoVVvk0BL8wfaYjLS0=' 'sha256-BExGnc3fnQk1l/MMSj1YxThpvW4rgB5/VtmrLYvZbzA=' 'sha256-ZjJre2zQfy2QL2Ttx6VIO0zx/xYjx6mIZzH79KuspmU='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' https://step-quiz.net https://repas.step-quiz.net https://step-quiz.github.io; frame-ancestors 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
@@ -26,4 +26,4 @@
 # own and David's Google fonts: its own policy, whose script hashes tests/ui.js checks against the built file.
 /prototip/*
   ! Content-Security-Policy
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-UYbpcQ+O1SQhun5iqum5svn8TIidXuom5vGVjrDQxjM=' 'sha256-LNuCse4pEEtjZCpO0glBa548ljzZ/eplYIEN4taxsFA=' 'sha256-Tih6E0RMBJXPdEUiANjsBZ0iT5O4lPAWyom852SRrIs=' 'sha256-WgCI7bVf5JnbnEHx6IQQJZYJraPt1M8j1GUGy1gC7X4=' 'sha256-jjc6Wm3qsRrYV3FUhp+hI9y0qSgKlVST11Jw/fs85eE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' https://step-quiz.net https://repas.step-quiz.net https://step-quiz.github.io; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'sha256-UYbpcQ+O1SQhun5iqum5svn8TIidXuom5vGVjrDQxjM=' 'sha256-LNuCse4pEEtjZCpO0glBa548ljzZ/eplYIEN4taxsFA=' 'sha256-Tih6E0RMBJXPdEUiANjsBZ0iT5O4lPAWyom852SRrIs=' 'sha256-EdVyLLStGd5ICurB5p27sGBGBgxXOccRfEFnSEwpvPg=' 'sha256-LbTaPtRqK0BfAgFpXc29JzzE0FhLxlFpDMoHgoRx7CI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'self' https://step-quiz.net https://repas.step-quiz.net https://step-quiz.github.io; frame-ancestors 'self'

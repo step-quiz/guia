@@ -2,7 +2,7 @@
  * tests/acabat.mjs — page version 62 (audit «Maryam i els cinc Aran», David 2026-12-14):
  *   B1 «tema acabat»: every level mastered → no new season by itself; maintenance visits (content/dialogs/manteniment.json)
  *   E2 the level test: 3 a level; not taken again when the sets have shown the levels; an assumed level is checked;
- *      «Ara ja resols …» only for levels shown by sets
+ *      «Això ja ho saps fer: …» only for levels shown by sets
  *   E4 the code's reminders (7, then 5, then every 3 days) and a student stuck
  * ÚS: node tests/acabat.mjs (també des de tests/run-all.js)
  */
@@ -103,7 +103,7 @@ check("E2: un pas que la prova només suposa es comprova amb un repàs; si va ma
   assert.equal(T.nivellActual(m, eq), 4, "una tanda bona del pas 1: torna al 4, sense refer el 2 ni el 3");
 });
 
-check("E2: «Ara ja resols …» només els passos demostrats amb tandes", () => {
+check("E2: «Això ja ho saps fer: …» només els passos demostrats amb tandes", () => {
   const t = { nivellInicial: 1, nivellFinal: 4 };
   const m = { skills: { "alg.eq1.dos-passos": { st: "mastered", ev: [] }, "alg.eq1.dos-membres": { st: "learning", ev: [] } } };
   assert.deepEqual(T.novetats(t, eq, m), [eq.nivells[2].nom], "el 2 sí (dominat); el 3 i el 4, que només diu la prova final, no");

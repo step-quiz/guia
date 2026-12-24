@@ -33,7 +33,7 @@
   "nodes": {
     "inici": {
       "type": "say",
-      "text": "Hola! Sóc un programa informàtic i m'han posat com a nom Maryam.\\nT'ajudaré a \\bmillorar\\b el teu nivell de Matemàtiques, i sempre m'adaptaré al teu ritme.\\n\\bComencem?\\b",
+      "text": "Hola! Soc un programa informàtic i m'han posat com a nom Maryam.\\nT'ajudaré a \\bmillorar\\b el teu nivell de Matemàtiques, i sempre m'adaptaré al teu ritme.\\n\\bComencem?\\b",
       "options": [
         {
           "text": "Sí, comencem",

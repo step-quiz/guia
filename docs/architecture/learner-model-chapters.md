@@ -180,7 +180,7 @@ never below the levels Maryam knows mastered — from level 1, or above the star
 (a test the student only reported measures nothing: `null`, no gain); the test's plan carries no skills, so its score
 is no evidence on the levels,
 `provaFinal` (the day) and `novetats`: the levels gained above the starting one, by their plain names (`nom` of each
-level in temes.json). The turn `acabada` says «Ara ja resols {novetats}» (with nothing new, its `senseNovetats`: only
+level in temes.json). The turn `acabada` says «Això ja ho saps fer: {novetats}» (with nothing new, its `senseNovetats`: only
 effort, never a failure, B4; no level number ever, B1). When that session ends, its chapter is counted and the season
 goes to the history as `acabada` (with `novetats`; the teacher's figures: levels, gain, chapters, minutes). The next
 session asks the topic (`primer-dia` `startNoSeason` → `triaTema`), and season n + 1 starts with

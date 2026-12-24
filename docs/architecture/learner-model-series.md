@@ -67,7 +67,7 @@ David's metaphor of a streaming series is the structure of the whole product:
   effort (chapters, active minutes, questions); what counts as proportional will be calibrated from the first year's
   data, not invented (B3). **Levels and gain are for the teacher only** (absolute figures in the analyser); the
   student sees only relative signs of improvement, never a level number or a failure (B1, B4): at the end of a
-  season, **the new things they can do**, by the levels' plain names («Ara ja resols equacions amb parèntesis»). The
+  season, **the new things they can do**, by the levels' plain names («Això ja ho saps fer: equacions amb parèntesis»). The
   measure is
   formative: it does not grade (B5); if it ever does, the final test is taken in class.
 - **Data** (C1–C3): no server and no personal data. The backup is the teacher's: each chapter's code goes to the

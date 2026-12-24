@@ -5,9 +5,9 @@
  * Results: from a sibling (js/io/retorn.js) they are evidence; said by the student («Com t'ha anat?») only hypotheses.
  * Intents (§6): { t: "say" | "choose" | "self" | "activity" | "end", node, text, … }; texts keep their marks.
  */
-import { aplica, copia, skill } from "./model.js?v=155";
-import { entre } from "./dies.js?v=155";
-import { tempsActiu } from "./temps.js?v=155";
+import { aplica, copia, skill } from "./model.js?v=156";
+import { entre } from "./dies.js?v=156";
+import { tempsActiu } from "./temps.js?v=156";
 import {
   aLAtzar,
   jaSap,
@@ -49,8 +49,8 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=155";
-import { nivellEncarrec } from "./encarrec.js?v=155";
+} from "./temporada.js?v=156";
+import { nivellEncarrec } from "./encarrec.js?v=156";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -306,12 +306,20 @@ function textDelPla(model, o) {
   return (p.tornat && o.tornat) || (p.torna === "be" && o.tornaBe) || (p.torna === "mal" && o.tornaMal) || null;
 }
 
+/** The last thing done today is the topic's level test. */
+function veDeLaProva(model, escala) {
+  const d = ((model.avui && model.avui.done) || []).at(-1);
+  return !!(d && escala && escala.prova && d.resource === escala.prova);
+}
+
 /** The node's own text: the plain vocabulary when chosen, then, in this order, the variant for every level mastered and the one for a result the student only reported. */
 function textBase(model, o, escala) {
   let t = model.vocab === "simple" && o.simple ? o.simple : o.text;
   t = textDelPla(model, o) || t;
   // only the final test is left for the next session: nothing else is promised
   if (o.ultima && ultimaProxima(model, escala)) t = o.ultima;
+  // straight from the level test: it is thanked for before the next question
+  if (o.despresProva && veDeLaProva(model, escala)) t = o.despresProva;
   // every level mastered: the final test and the end of the season say so
   if (o.dominat && escala && model.temporada && nivellActual(model, escala) > maxim(escala)) t = o.dominat;
   // a result the student only reported («Les he fet totes bé»): no praise, only that it is noted (David's decision)
@@ -582,19 +590,28 @@ function acabaSessio(D, m, ctx) {
   return m;
 }
 
+/** An activity opened this long ago is no longer waited for: its page keeps the work half done for 12 hours (operacions
+ *  js/guia.js, CADUCA), so opened again it would start from the first question. */
+export const HORES_ESPERA = 12;
+const abandonada = (p, ara) =>
+  Number.isFinite(p.obert) && Number.isFinite(ara) && ara - p.obert >= HORES_ESPERA * 3600e3;
+
 /**
  * A conversation left halfway on an earlier day is closed on its own day (dropped if nothing was done), unless an
- * activity is still open. A session that crosses midnight while the student works goes on: only one whose clock
- * stopped HORES_CONTINUA hours ago is closed. → the model, the same one if there is nothing to close.
+ * activity is still open (for HORES_ESPERA hours at most). A session that crosses midnight while the student works goes
+ * on: only one whose clock stopped HORES_CONTINUA hours ago is closed. → the model, the same one if there is nothing to
+ * close.
  */
 export const HORES_CONTINUA = 4;
 export function tancaDiaAnterior(Ds, model, ctx) {
   const a = model.avui;
-  if (!model.convo || !a || a.fi || !a.day || a.day >= ctx.day || model.pending) return model;
+  if (!model.convo || !a || a.fi || !a.day || a.day >= ctx.day) return model;
+  if (model.pending && !abandonada(model.pending, ctx.ara)) return model;
   const fi = Number.isFinite(a.inici) ? a.inici + 1000 * ((a.rellotge && a.rellotge.visible) || 0) : null;
   if (fi !== null && Number.isFinite(ctx.ara) && ctx.ara - fi < HORES_CONTINUA * 3600e3) return model;
   const m = copia(model);
   m.convo = null;
+  m.pending = null;
   if (!(a.done || []).length) {
     m.avui = null;
     return m;

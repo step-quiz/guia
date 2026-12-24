@@ -66,7 +66,7 @@ GUIA=/path/to/guia node tools/aran/aran.mjs …  # another checkout (default: th
 `t1SenseNovetats`), term totals (tests, sets, examples, reviews, detours, «deixem», director's cuts, sessions not
 counted, random sets, self-reports, praise right after a self-report `lloaSense`, the `malament` promise with no
 example `promesaBuida`, stops, restarts), `bucle` / `primerBucle` (visits with the chapter-0 test AND the final
-test: a whole season in one visit), `novetatsFalses` («Ara ja resols …» levels the student cannot do: well done
+test: a whole season in one visit), `novetatsFalses` («Això ja ho saps fer: …» levels the student cannot do: well done
 < 80 %), `nivellMaryam` vs `realFi`, and `preguntesPerFase` (questions by zone: level tests, already known ≥ 90 %,
 useful 50–90 %, too hard < 50 %; first season `t1`, after it `despres`, `tot`). Fields `grafs[persona][t1|despres]`:
 share of visits through each turn and each step between turns.
@@ -75,5 +75,5 @@ share of visits through each turn and each step between turns.
 
 Aran-1 enters the loop (B1) at week 1.3; Aran-3 at 3.0; Aran-2 at 4.0; after it ≥ 77 % of their visits are loops
 and ≈ 90 % of their questions are level-test questions. Aran-4: real level 0 → 0.7 in a term while Maryam believes
-2.7; 41 % of visits end at `deixem`; 84 % of its «Ara ja resols …» are false; a season every 13 days. Aran-5: 57 %
+2.7; 41 % of visits end at `deixem`; 84 % of its «Això ja ho saps fer: …» are false; a season every 13 days. Aran-5: 57 %
 never finish season 1 in a term; 3.4 praises after a self-report per term; 1.8 restarts that end the visit.

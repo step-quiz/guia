@@ -44,9 +44,12 @@ primary-level roots (e.g. dividing by 1000, km↔cm) because deep gaps are real 
   `simulador.html` too (§13). Imports into `vendor/` carry no `?v=`: it is served `no-cache`, and the copies there
   import one another without it (one address, one module).
 - Security headers: `_headers` sends a `Content-Security-Policy` (only the site's own
-  scripts, plus the four inline scripts of `index.html` by their `sha256` hash; no inline handlers), `nosniff` and a
-  referrer policy. `tests/ui.js` checks every inline script's hash and that no HTML has an `on…=` attribute.
+  scripts, plus the four inline scripts of `index.html` and the one of `404.html` by their `sha256` hash; no inline
+  handlers), `nosniff` and a referrer policy. `tests/ui.js` checks every inline script's hash and that no HTML has an `on…=` attribute.
 - No request to any other server (no web fonts, no CDN), as in `calc`: the page only loads its own files.
+- `404.html` answers any address that does not exist (version 156; the same page in the three siblings). Without it Cloudflare Pages
+  serves `index.html` for every address, and at `/a/b` its relative files are not there. It carries its own style and is not
+  versioned (`noindex`, no `?v=`). `icona-180.png`: the page's icon for a phone's or tablet's home screen (`apple-touch-icon`).
 - **The GitHub Pages copies** (David's decision). When Cloudflare does not serve step-quiz.net (the
   Spanish football league's dispute with Cloudflare), David uses the sites from GitHub Pages: `https://step-quiz.github.io/guia/`,
   `/operacions/`, `/repas/`, `/llibre/`. A Maryam served from `step-quiz.github.io` opens the siblings there
