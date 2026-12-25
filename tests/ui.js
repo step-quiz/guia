@@ -306,6 +306,9 @@ module.exports = (async () => {
       if (w.mirall) esperat.add(new URL(w.mirall).origin);
     }
     assert.deepEqual(fs_.slice().sort(), [...esperat].sort(), "frame-src de _headers ≠ 'self' i els webs que tornen (js/webs.js)");
+    // and who may frame Maryam: herself (the inner page above) and the teachers' tour of step-quiz.net (operacions tour.html)
+    const fa = (csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("frame-ancestors ")) || "").split(/\s+/).slice(1);
+    assert.deepEqual(fa, ["'self'", "https://step-quiz.net"], "frame-ancestors de _headers: només ella mateixa i el tour de step-quiz.net");
   });
 
   check("els 16 colors de l'alumne", () => {

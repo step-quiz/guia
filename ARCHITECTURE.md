@@ -46,6 +46,8 @@ primary-level roots (e.g. dividing by 1000, km↔cm) because deep gaps are real 
 - Security headers: `_headers` sends a `Content-Security-Policy` (only the site's own
   scripts, plus the four inline scripts of `index.html` and the one of `404.html` by their `sha256` hash; no inline
   handlers), `nosniff` and a referrer policy. `tests/ui.js` checks every inline script's hash and that no HTML has an `on…=` attribute.
+  Only Maryam herself (§7.2) and `https://step-quiz.net` may show the site in a frame (`frame-ancestors`): operacions'
+  `tour.html` presents it to teachers, and there Maryam starts as usual (`js/io/marc.js` `reenvia`).
 - No request to any other server (no web fonts, no CDN), as in `calc`: the page only loads its own files.
 - `404.html` answers any address that does not exist (version 156; the same page in the three siblings). Without it Cloudflare Pages
   serves `index.html` for every address, and at `/a/b` its relative files are not there. It carries its own style and is not

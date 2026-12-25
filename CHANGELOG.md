@@ -7,6 +7,12 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Sense versió (2026-12-25) — step-quiz.net may show the site in a frame (the teachers' tour)
+
+- **`_headers`**: `frame-ancestors 'self' https://step-quiz.net` (was `'self'`; `/prototip/*` keeps its own). operacions' new `tour.html` shows
+  David's sites one after another inside the page, and the browser refused this one. Nothing else changes: framed by another site, Maryam
+  starts as usual (`js/io/marc.js`). `tests/ui.js` checks the list; `ARCHITECTURE.md` («Security headers») says it.
+
 ## Sense versió (2026-12-24) — operacions copies refreshed after the blind review
 
 - **`vendor/operacions/`** from operacions `15b5aee` (`node scripts/operacions.mjs ../operacions`), 4 modules: the statements of
