@@ -6,20 +6,20 @@
  * Short names: D the dialog on screen, DS the dialogs by id, R the resources by id, C conversation.js, P pestanyes.js,
  * T the screen's sentences.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=156";
-import * as C from "./engine/conversation.js?v=156";
-import { creaStore } from "./io/store.js?v=156";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=156";
-import { token } from "./io/launch.js?v=156";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=156";
-import * as P from "./pestanyes.js?v=156";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=156";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=156";
-import { vistaHTML } from "./ui/screen.js?v=156";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=156";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=156";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=156";
-import * as dos from "./ui/dosPantalla.js?v=156";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=158";
+import * as C from "./engine/conversation.js?v=158";
+import { creaStore } from "./io/store.js?v=158";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=158";
+import { ambFrases, token } from "./io/launch.js?v=158";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=158";
+import * as P from "./pestanyes.js?v=158";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=158";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=158";
+import { vistaHTML } from "./ui/screen.js?v=158";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=158";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=158";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=158";
+import * as dos from "./ui/dosPantalla.js?v=158";
 import {
   LS,
   VOCABS,
@@ -38,11 +38,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=156";
-import { pintaProgres } from "./ui/progres.js?v=156";
-import { franja } from "./engine/franja.js?v=156";
-import { pintaFranja } from "./ui/franja.js?v=156";
-import { imant, vigila } from "./ui/imant.js?v=156";
+} from "./ui/menu.js?v=158";
+import { pintaProgres } from "./ui/progres.js?v=158";
+import { franja } from "./engine/franja.js?v=158";
+import { pintaFranja } from "./ui/franja.js?v=158";
+import { imant, vigila } from "./ui/imant.js?v=158";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -51,21 +51,34 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=156";
-import { acusament } from "./voice/acusament.js?v=156";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=156";
-import { festa } from "./ui/festa.js?v=156";
-import { gest, marcaAvatar } from "./ui/gest.js?v=156";
-import { T } from "./voice/templates.ca.js?v=156";
-import { omple, posaVars } from "./voice/narrator.js?v=156";
-import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=156";
-import { BETA, VERSIO } from "./versio.js?v=156";
+} from "./ui/coreografia.js?v=158";
+import { acusament } from "./voice/acusament.js?v=158";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=158";
+import { festa } from "./ui/festa.js?v=158";
+import { gest, marcaAvatar } from "./ui/gest.js?v=158";
+import { T } from "./voice/templates.ca.js?v=158";
+import { omple, posaVars } from "./voice/narrator.js?v=158";
+import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=158";
+import { BETA, VERSIO } from "./versio.js?v=158";
+import { WEBS } from "./webs.js?v=158";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
 const MOU = () => MOU_SISTEMA() && !dos.actiu();
 const avis = document.getElementById("avis");
 const PROVA = location.hash === "#prova" || new URLSearchParams(location.search).get("prova") === "1";
+/** «?frases=1», the sentence review on the page itself (js/frases.js): while this tab lives, or until «?frases=0». */
+const FRASES = (() => {
+  const q = new URLSearchParams(location.search).get("frases");
+  try {
+    if (q === "0" || q === "1") sessionStorage.setItem("guia:frases", q);
+    return sessionStorage.getItem("guia:frases") === "1";
+  } catch {
+    return q === "1";
+  }
+})();
+/** In #prova an activity opens in another tab, so that its box stays in sight; in the sentence review, in the layer too. */
+const PROVA_A_PART = PROVA && !FRASES;
 
 // ---- The state of this tab: everything that changes, in one place ----
 // The content (content/*.json), set once when the page loads.
@@ -298,9 +311,11 @@ function obreCapa(href) {
   const marc = document.createElement("iframe");
   marc.className = "capa-marc";
   marc.title = T.capaNom;
-  marc.src = href;
+  marc.src = FRASES ? ambFrases(href) : href;
   el.append(barra, marc);
-  const inerts = [...document.body.children].filter((c) => c.tagName !== "SCRIPT" && !c.inert);
+  const inerts = [...document.body.children].filter(
+    (c) => c.tagName !== "SCRIPT" && !c.inert && !("frases" in c.dataset)
+  );
   for (const c of inerts) c.inert = true;
   document.body.appendChild(el);
   capa = { el, marc, inerts };
@@ -637,7 +652,7 @@ const ACCIONS = {
         },
         { dibuixa }
       );
-    if (!novaPestanya && !PROVA) {
+    if (!novaPestanya && !PROVA_A_PART) {
       obrint = true; // a second click before the page leaves must not note a token-less opening over this one
       setTimeout(() => (obrint = false), 3000);
       // the same tab (David's decision): no «waiting» screen, which showed for a blink before the page left; the
@@ -654,12 +669,12 @@ const ACCIONS = {
       return;
     }
     obrint = true;
-    if (PROVA && !novaPestanya) window.open(href, "_blank");
+    if (PROVA_A_PART && !novaPestanya) window.open(href, "_blank");
     setTimeout(() => {
       obrint = false;
       nota();
     }, 0);
-    return PROVA && !novaPestanya ? undefined : "deixa";
+    return PROVA_A_PART && !novaPestanya ? undefined : "deixa";
   },
   // «Necessito uns altres reptes» on the end screen: the same rule as it had at the close (temporada.repte)
   repte: () => pas((m) => demanaRepte(m, m.temporada && temes.get(m.temporada.tema), m.avui.day)),
@@ -667,7 +682,7 @@ const ACCIONS = {
   reobre: (i, e, el) => {
     const pestanyaNova =
       !el || el.target === "_blank" || (e && (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1));
-    if (!CAPA || pestanyaNova || PROVA) return "deixa";
+    if (!CAPA || pestanyaNova || PROVA_A_PART) return "deixa";
     const href = el.getAttribute("href");
     if (dos.actiu()) dos.obrint(() => obreCapa(href));
     else obreCapa(href);
@@ -685,7 +700,7 @@ const ACCIONS = {
     }),
   prova: (i) =>
     pas((m) => {
-      const d = C.retorn(D, R, m, caixaProva(m, { DS, temes })[i].res, ctx());
+      const d = C.retorn(D, R, m, caixaProva(m, { DS, R, temes })[i].res, ctx());
       notaAcusa(m, d);
       return d;
     }),
@@ -1195,4 +1210,18 @@ export async function arrenca() {
   carregaMemoria();
   if (!pintaPrimera()) return;
   connectaEntrada();
+  if (FRASES) revisaFrases();
+}
+
+/** The sentence review: a box under every sentence, of the conversation and of the activities in the layer. */
+async function revisaFrases() {
+  const F = await import("./frases.js?v=158");
+  F.engega({
+    web: "guia",
+    versio: VERSIO,
+    lloc: () => (model && model.convo ? `${model.convo.dialog}:${model.convo.node}` : (vista && vista.tipus) || ""),
+    fora: ".qui, .sr, .marca, .ma, .capa-barra, .versio, .llicencia, .detall",
+    webs: [...new Set(WEBS.flatMap((w) => [w.origen, w.mirall && new URL(w.mirall).origin]).filter(Boolean))],
+    estil: "css/frases.css?v=158",
+  });
 }

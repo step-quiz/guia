@@ -220,3 +220,6 @@ Next step: decide 1–3 (analyser, `js/analisi/informe.js`), then rerun this tab
 - **Version 82** (`VERSIO` in `js/versio.js`): David's review UX/UI of version 81 applied (CHANGELOG v82; ARCHITECTURE
   §12 «The layout», «The student's world»). Version 72: `simulador.html`, the five Aran live for the teacher.
   Version 69 (a topic is only data, three new topics, the course not asked) needed operacions' ZIP of the same day.
+
+Moved from HANDOUT §3 at version 157: the texts of the teacher's link, «Guia: textos de l'enllaç del professor» (2026-12-22), slug
+`1b217cc7-c113-421e-8a66-8d63a4e94725`, approved as they are; db `canvis/<id>` {original, nou, t}.

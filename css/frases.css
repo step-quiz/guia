@@ -1,0 +1,26 @@
+/* css/frases.css — «?frases=1», the sentence review on the page itself (js/frases.js). Never loaded for a student. */
+.frases-barra { position: fixed; top: 0; left: 0; z-index: 3000; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
+  max-width: calc(100vw - 110px); padding: 4px; color: #1F1A08; font: 600 15px/1.25 system-ui, sans-serif; }
+.frases-barra button { min-height: 40px; padding: 4px 12px; border: 2px solid #1F1A08; border-radius: 10px; background: #FFD23F; color: inherit; font: inherit; cursor: pointer; }
+.frases-barra span:not(:empty) { padding: 4px 8px; border-radius: 8px; background: #FFF7D6; }
+.frases-barra textarea { display: block; width: min(80vw, 420px); margin-top: 6px; font: 13px/1.3 ui-monospace, monospace; }
+.frases-barra[hidden] { display: none; }
+
+.frases-casella { display: flex; align-items: stretch; gap: 4px; box-sizing: border-box; flex: 1 0 100%; grid-column: 1 / -1; width: 100%; min-width: min(250px, 74vw); margin: 6px 0 8px;
+  opacity: 1; text-align: left; letter-spacing: normal; text-transform: none; }
+.frases-casella textarea { flex: 1; min-width: 0; box-sizing: border-box; min-height: 40px; margin: 0; padding: 7px 9px; border: 2px dashed #B8860B; border-radius: 8px; background: #FFFBEA;
+  color: #1F1A08; font: 400 16px/1.35 system-ui, sans-serif; resize: none; overflow: hidden; field-sizing: content; }
+.frases-casella textarea:focus { outline: 3px solid #1D4ED8; outline-offset: 1px; }
+.frases-casella.canviada textarea { border: 2px solid #15803D; background: #ECFDF3; }
+.frases-casella.fora textarea { border-color: #B91C1C; background: #FEF2F2; }
+/* the arrow back to the sentence of now: only on a changed one, and drawn here (it is no text of the page) */
+.frases-torna { display: none; flex: none; width: 40px; border: 2px solid #15803D; border-radius: 8px; background: #FFFFFF; color: #14532D; font: 700 18px/1 system-ui, sans-serif; cursor: pointer; }
+.frases-torna::before { content: "↺"; }
+.canviada > .frases-torna { display: block; }
+.frases-altres { flex: 1 0 100%; grid-column: 1 / -1; width: 100%; margin: 0 0 10px; color: inherit; font: 400 15px/1.35 system-ui, sans-serif; text-align: left; }
+.frases-altres summary { min-height: 40px; padding: 8px 4px; cursor: pointer; text-decoration: underline; }
+.frases-altres p { margin: 8px 0 0; }
+.frases-fila { flex-wrap: wrap !important; }
+/* the page leaves the button its place (also Maryam's name, fixed at the top left on a wide screen) */
+html.amb-frases body { padding-top: 50px; }
+@media (min-width: 760px) { html.amb-frases .cap { top: 64px; } }

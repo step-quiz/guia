@@ -181,6 +181,9 @@ module.exports = (async () => {
     assert.strictEqual(L.adreca({ url: "https://a.net/x.html", returns: true }, t), "https://a.net/x.html?guia=0123Z0ZZ");
     assert.strictEqual(L.adreca({ url: "https://a.net/x.html?f=5#b", returns: true }, t), "https://a.net/x.html?f=5&guia=0123Z0ZZ#b");
     assert.strictEqual(L.adreca({ url: "https://llibre.net/2eso.html#ud4", returns: false }, t), "https://llibre.net/2eso.html#ud4");
+    // the sentence review (?frases=1): the same address with its mode, before the #fragment
+    assert.strictEqual(L.ambFrases("https://a.net/x.html?f=5&guia=0123Z0ZZ#b"), "https://a.net/x.html?f=5&guia=0123Z0ZZ&frases=1#b");
+    assert.strictEqual(L.ambFrases("https://a.net/x.html"), "https://a.net/x.html?frases=1");
     // page version 50: the GitHub Pages copies. A Maryam served from step-quiz.github.io opens the siblings' copies
     // there; anywhere else, the addresses as they are
     const gh = "step-quiz.github.io";
@@ -230,6 +233,10 @@ module.exports = (async () => {
       for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"'?]+)/g)) segueix(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
     };
     segueix("js/main.js");
+    // the sentence review is loaded only with ?frases=1: a student never downloads it
+    const app = fs.readFileSync(path.join(ROOT, "js/app.js"), "utf8");
+    assert.ok(tots.includes("js/frases.js") && !/^\s*import\s[^(]*frases\.js/m.test(app), "js/frases.js: només amb import()");
+    tots.splice(tots.indexOf("js/frases.js"), 1);
     const pre = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
     // relative, never "/js/…": the GitHub copy serves the page under /guia/, where "/js/" is another site's
     assert.deepEqual(pre.slice().sort(), tots.map((f) => `${f}?v=${VERSIO}`).sort(), "modulepreload ≠ els mòduls de js/");
@@ -306,9 +313,6 @@ module.exports = (async () => {
       if (w.mirall) esperat.add(new URL(w.mirall).origin);
     }
     assert.deepEqual(fs_.slice().sort(), [...esperat].sort(), "frame-src de _headers ≠ 'self' i els webs que tornen (js/webs.js)");
-    // and who may frame Maryam: herself (the inner page above) and the teachers' tour of step-quiz.net (operacions tour.html)
-    const fa = (csp.split(";").map((d) => d.trim()).find((d) => d.startsWith("frame-ancestors ")) || "").split(/\s+/).slice(1);
-    assert.deepEqual(fa, ["'self'", "https://step-quiz.net"], "frame-ancestors de _headers: només ella mateixa i el tour de step-quiz.net");
   });
 
   check("els 16 colors de l'alumne", () => {

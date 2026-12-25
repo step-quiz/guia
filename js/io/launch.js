@@ -5,7 +5,7 @@
  * David's decision (guide mode): with any guia= the siblings show their extra help; only a token Maryam made brings a
  * result back. A resource that does not return (llibre, calc) opens as it is.
  */
-import { WEBS, MIRALL } from "../webs.js?v=156";
+import { WEBS, MIRALL } from "../webs.js?v=158";
 
 const ALFABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
@@ -29,16 +29,35 @@ export function mirall(url, host) {
   return url;
 }
 
+/** The same address in the sentence review (js/frases.js): the sibling's page shows its boxes too. */
+export function ambFrases(url) {
+  const i = url.indexOf("#");
+  const base = i < 0 ? url : url.slice(0, i);
+  return base + (base.includes("?") ? "&" : "?") + "frases=1" + (i < 0 ? "" : url.slice(i));
+}
+
 /**
  * The address of a resource for one opening: guia= goes before the #fragment, with ? or & as needed. `host`: where
- * this Maryam is served (location.hostname): on the GitHub copy, the siblings' GitHub copies (mirall).
+ * this Maryam is served (location.hostname): on the GitHub copy, the siblings' GitHub copies (mirall). `paraula`: the
+ * trust in the student's word (model.paraula), which a topic's flexible first activity goes on from. `neta`: a worked
+ * example with a simple equation, the first time the student sees the step's (only the resources that say `neta`).
  */
-export function adreca(resource, tk, host = "") {
+export function adreca(resource, tk, host = "", paraula = null, neta = false) {
   const url = mirall(resource.url, host);
   // also a resource that only brings the student back (`tornada`: «Mira com es resol»)
   if (!resource.returns && !resource.tornada) return url;
   const i = url.indexOf("#");
   const base = i < 0 ? url : url.slice(0, i);
   const hash = i < 0 ? "" : url.slice(i);
-  return base + (base.includes("?") ? "&" : "?") + "guia=" + encodeURIComponent(tk) + hash;
+  const c = /\.primera$/.test(resource.id || "") && paraula;
+  const confianca = c ? `&paraula=${[c.a, c.b, c.dites, c.certes, c.mitges].join("_")}` : "";
+  return (
+    base +
+    (base.includes("?") ? "&" : "?") +
+    (neta && resource.neta ? "neta=1&" : "") +
+    "guia=" +
+    encodeURIComponent(tk) +
+    confianca +
+    hash
+  );
 }

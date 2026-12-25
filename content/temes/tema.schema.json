@@ -151,6 +151,36 @@
             }
           }
         },
+        "primera": {
+          "type": "object",
+          "required": [
+            "recurs",
+            "paraules"
+          ],
+          "properties": {
+            "recurs": {
+              "type": "string"
+            },
+            "paraules": {
+              "type": "object",
+              "required": [
+                "unaAltra"
+              ],
+              "properties": {
+                "unaAltra": {
+                  "enum": [
+                    "una altra",
+                    "un altre"
+                  ]
+                }
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
         "prova": {
           "type": "string"
         },
@@ -273,6 +303,7 @@
             "type": "string"
           },
           "tornada": {},
+          "neta": {},
           "opcions": {
             "type": "boolean"
           },

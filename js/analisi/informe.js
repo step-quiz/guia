@@ -4,22 +4,25 @@
  * The teacher sees absolute figures (levels, gain, chapters, effort). «bona» is retorn.bona, the same rule as everywhere.
  * Pure: the day comes from outside.
  */
-import { minutsSessio } from "../engine/temps.js?v=156";
-import { desplaca } from "../engine/dies.js?v=156";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=156";
+import { minutsSessio } from "../engine/temps.js?v=158";
+import { desplaca } from "../engine/dies.js?v=158";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=158";
 import {
   deLaTemporada,
   encallat,
+  esMesura,
   guany,
   maxim,
   nivellConegut,
+  nivellGuany,
   nivellSabut,
   nivellPartida,
   repasDe,
-} from "../engine/temporada.js?v=156";
-import { entre } from "../engine/dies.js?v=156";
-import { mateixAlumne } from "../engine/model.js?v=156";
-import { estat } from "../engine/mastery.js?v=156";
+  vistAlPrincipi,
+} from "../engine/temporada.js?v=158";
+import { entre } from "../engine/dies.js?v=158";
+import { mateixAlumne } from "../engine/model.js?v=158";
+import { estat } from "../engine/mastery.js?v=158";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -317,14 +320,13 @@ function opcionsDe(sessions, R, errors, prova) {
 }
 
 /** The days the student said «Ho he trobat massa difícil» with 80 % or more well done (at least 5 questions). */
-function calibratge(sessions, temes) {
-  const proves = new Set([...((temes && temes.values && temes.values()) || [])].map((t) => t.prova).filter(Boolean));
+function calibratge(sessions) {
   const perSota = [];
   for (const s of sessions) {
     let total, bones;
     if (s.resum) [total, bones] = [s.preguntes || 0, s.bones || 0];
     else {
-      const ps = (s.done || []).filter((d) => !d.atzar && !proves.has(d.resource)).flatMap((d) => d.preguntes || []);
+      const ps = (s.done || []).filter((d) => !d.atzar && !esMesura(d.resource)).flatMap((d) => d.preguntes || []);
       [total, bones] = [ps.length, ps.filter((p) => p.bona).length];
     }
     if (s.feeling === "dificil" && total >= 5 && bones / total >= 0.8) perSota.push(s.day);
@@ -335,7 +337,8 @@ function calibratge(sessions, temes) {
 /** A level's name without the marks of its maths (`\\m…\\m`), for a plain text. */
 export const netNom = (nom) => (nom || "").replace(/\\m/g, "");
 
-/** Where each level of the season comes from: prova, tandes, repas, repte or no; and the days since its last evidence (> 30). */
+/** Where each level of the season comes from: tandes, repas, repte, enllac, prova, what the flexible first activity saw
+ * (surt, recuperat, diu) or no; and the days since its last evidence (> 30). */
 const DIES_SENSE_EVIDENCIA = 30;
 function nivellsAra(model, temes, R, sessions, avui) {
   const t = model.temporada;
@@ -366,9 +369,57 @@ function nivellsAra(model, temes, R, sessions, avui) {
         if (sk.some((s) => s.repte) && okDies.size < 2 && !evs.some((e) => e.r === "hold")) origen = "repte";
         else if (confirmat && l.repas && (repassos.get(confirmat) || new Set()).has(l.repas)) origen = "repas";
         else origen = "tandes";
-      } else if (l.n <= partida) origen = t.perEncarrec ? "enllac" : "prova";
+      } else if (l.n <= partida) origen = t.perEncarrec ? "enllac" : vistAlPrincipi(t, l.n) || "prova";
       return { n: l.n, nom: netNom(l.nom), origen, dies: dies !== null && dies > DIES_SENSE_EVIDENCIA ? dies : null };
     });
+}
+
+/** What the student said at the end of each worked example of a flexible first activity, in order, season after season. */
+function explicacionsDe(model, temes) {
+  const t = model.temporada;
+  return [...(model.historial || []), ...(t && t.zero ? [{ tema: t.tema, explicacions: t.zero.explicacions }] : [])]
+    .filter((h) => h.explicacions)
+    .flatMap((h) => {
+      const escala = temes && temes.get && temes.get(h.tema);
+      return h.explicacions.map(({ pas, diu }) => {
+        const l = escala && escala.nivells.find((x) => x.n === pas);
+        // «una altra» or «un altre», as the button said it
+        const unaAltra = diu === "altra" && escala && escala.primera && escala.primera.paraules.unaAltra;
+        return {
+          tema: (escala && escala.titol) || h.tema,
+          nivell: pas,
+          nom: netNom(l && l.nom),
+          diu,
+          ...(unaAltra ? { unaAltra } : {}),
+        };
+      });
+    });
+}
+
+/**
+ * The class at those worked examples, by step: how many students, how many ended seeing it, how many wanted another one,
+ * and who ended on «Encara no ho veig clar». A slip says nothing of the explanation: it does not count.
+ */
+export function explicacionsDeClasse(files) {
+  const per = new Map();
+  for (const f of files)
+    for (const { tema, nivell, nom, diu } of (f.inf.explicacions || []).filter((x) => x.diu !== "despistat")) {
+      const k = `${tema}:${nivell}`;
+      const e = per.get(k) || per.set(k, { tema, nivell, nom, qui: new Map() }).get(k);
+      e.qui.set(f, (e.qui.get(f) || []).concat(diu));
+    }
+  return [...per.values()]
+    .map(({ qui, ...e }) => {
+      const son = (be) => [...qui].filter(([, dits]) => be(dits)).map(([f]) => f.nom);
+      return {
+        ...e,
+        alumnes: qui.size,
+        clar: son((d) => ["clar", "recordo"].includes(d.at(-1))).length,
+        altra: son((d) => d.includes("altra")).length,
+        encaraNo: son((d) => d.at(-1) === "encaraNo"),
+      };
+    })
+    .sort((a, b) => a.tema.localeCompare(b.tema) || a.nivell - b.nivell);
 }
 
 /** The class's error codes in the last `dies` days before the newest session, each with its students. */
@@ -433,6 +484,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes, R) {
     fets: h.fets,
     talls: h.talls,
     nivellInicial: h.nivellInicial,
+    ...(Number.isInteger(h.partida) ? { partida: h.partida } : {}), // where a flexible first activity made it start
     corregit: Number.isInteger(h.corregit) ? h.corregit : null, // «baixa» corrected the start
     nivell: h.nivellFinal,
     maxim: h.maxim,
@@ -450,8 +502,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes, R) {
           Math.max(nivellConegut(model, escala), nivellConegut(model, escala, nivellPartida(t)))
         : t.nivellInicial;
     const max = t.maxim || (escala ? maxim(escala) : null);
-    // from the corrected start when «baixa» corrected it (David's decision), as temporada.tanca
-    const g = guany(Number.isInteger(t.corregit) ? t.corregit : t.nivellInicial, ara, max);
+    const g = guany(nivellGuany(t), ara, max); // as temporada.tanca
     temporades.push({
       n: t.n,
       tema: titolTema(t.tema),
@@ -462,6 +513,7 @@ function temporadesDe(model, sessions, minutsDeSessio, temes, R) {
       fets: t.fets.length,
       talls: t.fets.reduce((s, c) => s + (c.talls || 0), 0),
       nivellInicial: t.nivellInicial,
+      ...(Number.isInteger(t.partida) ? { partida: t.partida } : {}),
       corregit: Number.isInteger(t.corregit) ? t.corregit : null,
       nivell: ara,
       maxim: max,
@@ -749,6 +801,7 @@ function encarrecDe(model, temes) {
     encarrec: {
       tema: (t && t.titol) || e.tema,
       nivell: Number.isInteger(e.nivell) ? e.nivell : null,
+      ...(t && t.primera ? { primera: true } : {}), // its topic starts with the flexible first activity
       missatge: typeof e.missatge === "string" ? e.missatge : null,
       dia: e.dia || null,
       // its topic's sessions are over: the level reached, which may be far from the whole topic
@@ -995,6 +1048,7 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
   const encalla = encallat(sessions, R, escalaT && escalaT.prova);
 
   const { temporades, temporadaDe } = temporadesDe(model, sessions, minutsDeSessio, temes, R);
+  const explicacions = explicacionsDe(model, temes);
 
   return {
     curs: (model.profile && model.profile.curs) || null,
@@ -1017,8 +1071,11 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
     errors: errors_,
     destreses: destresesDe(model, skills),
     calibracio: model.calib && model.calib.total ? { encerta: model.calib.agree, de: model.calib.total } : null,
+    // the student's word, checked: how many times it came out, at the first attempt or at the second
+    ...(model.paraula && model.paraula.dites ? { paraula: model.paraula } : {}),
+    ...(explicacions.length ? { explicacions } : {}),
     sentiments: sentimentsDe(sessions),
-    calibratge: calibratge(sessions, temes),
+    calibratge: calibratge(sessions),
     nivells: nivellsAra(model, temes, R, sessions, avui),
     codisDies: codisDiesDe(sessions, V),
     dema: model.dema || null,
@@ -1048,12 +1105,7 @@ const PER_A_DILLUNS = 6;
 const SENSE_CODI = 7;
 function vaRapid(inf) {
   const t = inf.temporada;
-  if (
-    !t ||
-    !Number.isInteger(t.nivellInicial) ||
-    !(t.nivell > (Number.isInteger(t.corregit) ? t.corregit : t.nivellInicial))
-  )
-    return false;
+  if (!t || !Number.isInteger(t.nivellInicial) || !(t.nivell > nivellGuany(t))) return false;
   const ps = inf.onSEquivoca && inf.onSEquivoca.perNivell;
   const fetes = ps ? ps.reduce((a, n) => a + n.fetes, 0) : 0;
   const bones = ps ? ps.reduce((a, n) => a + n.bones, 0) : 0;
@@ -1078,7 +1130,7 @@ export function perADilluns(files) {
         motiu:
           `Encallat al nivell ${e.nivell}: ${e.equacions} equacions sense ${ENCALLAT_SEGUIDES} de bones seguides` +
           (e.pas ? `; falla sobretot a ${e.pas}.` : "."),
-        accio: `Feu-ne una junts, pas a pas${e.pas ? `, fixant-vos en ${e.pas}` : ""}.`,
+        accio: `Feu-ne una, pas a pas${e.pas ? `, fixant-vos en ${e.pas}` : ""}.`,
       };
     } else if (i.deixem) {
       const d = i.deixem;
@@ -1091,13 +1143,13 @@ export function perADilluns(files) {
           `Les dues últimes vegades (${d.dies.map(diaCurt).join(" i ")}), cap tanda de «${d.nom}» li ha sortit bé: ${d.bones} de ${d.fetes} ben fetes` +
           (d.error ? `; ${d.error}.` : ".") +
           mostra,
-        accio: `Feu-ne una junts, pas a pas${d.error ? "" : ", i mireu on s'encalla"}.`,
+        accio: `Feu-ne una, pas a pas${d.error ? "" : ", i mireu on s'encalla"}.`,
       };
     } else if (i.encallat)
       m = {
         tipus: "encallat",
         motiu: "Les darreres sessions, cap tanda amb un 80 % ben fet.",
-        accio: "Parla-hi: mireu junts on s'encalla.",
+        accio: "Parla-hi: mireu on s'encalla.",
       };
     else if (i.rebutjades && i.rebutjades.n >= NO_PER_A_DILLUNS) {
       const a = i.rebutjades.activitats[0];
@@ -1106,7 +1158,7 @@ export function perADilluns(files) {
         motiu:
           `Ha dit «No l'he pogut fer» ${i.rebutjades.n} vegades en dues setmanes` +
           (a && a.n > 1 ? `, sobretot a «${a.nom}».` : "."),
-        accio: "Pregunta-li què li costa i mireu-ho junts.",
+        accio: "Pregunta-li què li costa i mireu-ho.",
       };
     } else if (enrere >= SENSE_CODI)
       m = {
@@ -1334,9 +1386,9 @@ export function retorn(inf, nom) {
   const quiet = t && Number.isInteger(t.guany) && t.guany < 25 && t.fets >= 5; // the season's own sessions
   if (t && Number.isInteger(t.nivell))
     f.push(
-      ((t.corregit ?? t.nivellInicial) === t.nivell
+      (nivellGuany(t) === t.nivell
         ? `A ${t.tema} es manté al nivell ${t.nivell} (de ${t.maxim})`
-        : `A ${t.tema} ha passat del nivell ${t.corregit ?? t.nivellInicial} al ${t.nivell} (de ${t.maxim})`) +
+        : `A ${t.tema} ha passat del nivell ${nivellGuany(t)} al ${t.nivell} (de ${t.maxim})`) +
         (t.estat === "acabada" ? " i ha acabat la temporada" : "") +
         (quiet ? ", però gairebé no avança." : ".")
     );
@@ -1356,7 +1408,7 @@ export function retorn(inf, nom) {
       : quiet
         ? "Proposa-li repassar el seu nivell amb tu i fer sessions curtes cada dia."
         : encallat_
-          ? "Li convé que ho mireu junts una estona."
+          ? "Li convé que ho mireu una estona."
           : reg !== null && reg < 50
             ? "Recorda-li que n'hi ha prou amb 15 minuts, tres dies per setmana."
             : "Que continuï així."

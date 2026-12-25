@@ -11,15 +11,15 @@
  * one student at a time (tabs). The address keeps the topic and the seed (?tema=…&llavor=…): the same simulation again.
  * The page writes nothing anywhere (no storage: a teacher who also uses Maryam in this browser keeps their own work).
  */
-import { VERSIO } from "../versio.js?v=156";
-import { index } from "../io/retorn.js?v=156";
-import { vistaHTML } from "../ui/screen.js?v=156";
-import { esc } from "../voice/narrator.js?v=156";
-import { postits } from "../ui/postit.js?v=156";
-import { festa } from "../ui/festa.js?v=156";
-import { codificaRic } from "../io/codiric.js?v=156";
-import { PERSONES } from "./persones.js?v=156";
-import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=156";
+import { VERSIO } from "../versio.js?v=158";
+import { index } from "../io/retorn.js?v=158";
+import { vistaHTML } from "../ui/screen.js?v=158";
+import { esc } from "../voice/narrator.js?v=158";
+import { postits } from "../ui/postit.js?v=158";
+import { festa } from "../ui/festa.js?v=158";
+import { codificaRic } from "../io/codiric.js?v=158";
+import { PERSONES } from "./persones.js?v=158";
+import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=158";
 
 const arrel = document.getElementById("sim");
 const NOMS = Object.keys(PERSONES).filter((n) => !PERSONES[n].eines);
@@ -106,7 +106,7 @@ function estatHTML(e) {
       ? "Encara no ha començat"
       : e.capitol && e.capitol.de && e.zero
         ? `Temporada ${e.temporada} · capítol ${e.capitol.n} de ${e.capitol.de}`
-        : `Temporada ${e.temporada} · capítol 0 (la prova de nivell)`;
+        : `Temporada ${e.temporada} · capítol 0 (per on ha de començar)`;
   const nivell =
     e.nivellMaryam === null
       ? `De debò: nivell ${e.nivellReal} de ${e.maxim}`
@@ -134,9 +134,10 @@ function columna(nom, k) {
 /** An exercise on step-quiz.net's tab: its statement, then (fase 1) how it went. */
 function exercici(f, fase) {
   const a = f.act;
-  let cos = `<p class="web-compte">${a.prova ? `Pregunta ${f.k}` : `Exercici ${f.k} de ${f.n}`}${f.nivell && a.prova ? ` · nivell ${f.nivell}` : ""}</p>`;
+  const compte = a.prova ? `Pregunta ${f.k}` : f.n ? `Exercici ${f.k} de ${f.n}` : `${a.nom} ${f.k}`;
+  let cos = `<p class="web-compte">${compte}${f.nivell && (a.prova || !f.n) ? ` · ${f.mitges ? "a mitges, " : ""}nivell ${f.nivell}` : ""}</p>`;
   cos += f.enunciat
-    ? `<p class="enunciat${f.enunciat.mates ? " quad" : ""}">${esc(f.enunciat.text)}</p>`
+    ? enunciatHTML(f.enunciat)
     : `<p class="enunciat buit">Un exercici del full de repàs (els seus enunciats són a repas.step-quiz.net)</p>`;
   if (fase < 1) return cos;
   const r = f.res;
@@ -153,17 +154,36 @@ function exercici(f, fase) {
   );
 }
 
+/** What the student says at the flexible first activity, its own words (operacions js/primera/pantalla.js, COMUNS and FINALS). */
+const DIU = {
+  facil: "Això em surt fàcilment",
+  costava: "Això recordo que em costava",
+  clar: "Ara ho veig clar",
+  recordo: "Ara ho recordo",
+  encaraNo: "Encara no ho veig clar",
+  despistat: "M'havia despistat",
+  res: "Res a dir",
+};
+/** The exercise's statement: equations in handwriting, as on the board. */
+const enunciatHTML = (e) => `<p class="enunciat${e.mates ? " quad" : ""}">${esc(e.text)}</p>`;
+
 /** What the tab shows at the other moments: opened, a worked example, calc, closed, «Torna a la Maryam». */
 function moment(f) {
   const a = f.act;
   if (f.fase === "obre")
-    return `<p class="web-compte">${a.prova ? "Prova de nivell" : a.n ? `${a.n} exercicis` : "S'obre l'activitat"}</p><p class="nota">L'Aran l'obre en una pestanya nova.</p>`;
+    return `<p class="web-compte">${a.prova ? "Prova de nivell" : a.n ? `${a.n} exercicis` : "S'obre l'activitat"}</p>`;
+  if (f.fase === "diu")
+    return (
+      `<p class="web-compte">${f.diu === "facil" || f.diu === "costava" ? "Abans de fer-ho, diu" : "Al final de l'explicació, diu"}</p>` +
+      enunciatHTML(f.enunciat) +
+      `<p><span class="torna triada">${esc(f.diu === "altra" ? `Vull veure'n ${a.unaAltra}` : DIU[f.diu])}</span></p>`
+    );
   if (f.fase === "exemple")
     return (
       `<p class="web-compte">Un exemple resolt pas a pas</p>` +
-      (f.enunciat ? `<p class="enunciat${f.enunciat.mates ? " quad" : ""}">${esc(f.enunciat.text)}</p>` : "") +
+      (f.enunciat ? enunciatHTML(f.enunciat) : "") +
       (f.enunciat && f.enunciat.solucio ? `<p class="solucio">Solució: ${esc(f.enunciat.solucio)}</p>` : "") +
-      `<p class="resultat ${f.mirat ? "ok" : "mal"}">${f.mirat ? `El mira pas a pas (${Math.round(f.segons / 6) / 10} min)` : "Hi torna sense mirar-lo"}</p>`
+      `<p class="resultat ${f.mirat ? "ok" : "mal"}">${f.mirat ? `El mira pas a pas (${String(Math.round(f.segons / 6) / 10).replace(".", ",")} min)` : "Hi torna sense mirar-lo"}</p>`
     );
   if (f.fase === "calc")
     return `<p class="resultat ${f.fet ? "ok" : "mal"}">${f.fet ? "Fa la fitxa amb la calculadora" : "No la fa"}</p>`;
@@ -247,7 +267,7 @@ function acabada(car, e) {
   return (
     `<div class="rotul acabat"><p class="gran">✓ Temporada acabada</p>` +
     `<p>${esc(dataDe(e.dia))}, després de ${dies} ${dies === 1 ? "dia" : "dies"} amb la Maryam.</p>` +
-    `<p>Prova de nivell: ${h.nivellInicial ?? "—"} · al final: ${h.nivellFinal ?? "sense mesura"} (de ${e.maxim}).</p>` +
+    `<p>Nivell al principi: ${h.nivellInicial ?? "—"} · al final: ${h.nivellFinal ?? "sense mesura"} (de ${e.maxim}).</p>` +
     `<p>De debò, ara: nivell ${e.nivellReal}.</p></div>`
   );
 }
@@ -265,9 +285,10 @@ function seguent(car) {
   // the exercises done so far in this activity go with each frame (the squares under the tab)
   const f = r.value;
   const ant = car.cua[car.cua.length - 1];
-  if (f.t === "exercici")
-    f.fets = (ant && ant.t === "exercici" && ant.act.resource === f.act.resource ? ant.fets : []).concat([f.bona]);
-  else if (f.t === "web" && f.fase === "torna" && ant && ant.t === "exercici") f.fets = ant.fets;
+  if (f.act && f.fase !== "obre") {
+    const abans = (ant && ant.act && ant.act.resource === f.act.resource && ant.fets) || [];
+    f.fets = f.t === "exercici" ? abans.concat([f.bona]) : abans;
+  }
   if (f.t === "acabada") car.fiFrame = f;
   car.cua.push(f);
   return f;

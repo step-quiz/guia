@@ -29,6 +29,11 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
   from its own origin and from its layer's window (`js/pestanyes.js` `retornDeMarc`), closes the layer and applies the
   result as one sent by the address (`rep`; not awaited → `T.retornIgnorat`). A page framed by another site with no
   result starts as usual.
+- **The sentence review** (`?frases=1`, §12; `js/frases.js`, the same code in every site): the layer opens the address with `&frases=1`
+  (`launch.ambFrases`), the sibling puts its own boxes and posts `{ tipus: "frases", web, nou, canvis }` to Maryam's origin (at the start, `nou`, and
+  at every change); Maryam takes it only from the origins of `js/webs.js`, keeps one list for all the sites and answers the first one with `{ tipus:
+  "frases-ok", canvis }`, what she already had of that site: from then on the list is hers and the sibling hides its own button. A
+  sibling opened on its own (`?frases=1`, with or without `guia`) keeps its own list.
 - «Mode guia» in a sibling = `guia` present in its address, whatever its value. In that mode the sibling may show
   its extra help (operacions: the new messages of equacions and enters, B2–B3, only in this mode). «Torna a la Maryam»
   shows only when the value is a token Maryam could have made (`/^[0-9A-Z]{8}$/`): `?guia=1` gives the help
@@ -76,12 +81,34 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
       pistes: 2,                // repas: hints opened, 0–20 (optional; since 65)
       opcions: true,            // repas: «Mostra'm les opcions» asked (optional; since 65)
       resolucio: true,          // repas: the worked solution opened (optional; since 65)
-      mostres: [ { eq: "3(x − 2) = x + 4", etiqueta: "PARENTESI_SUMA", escrit: 1, bo: -6 } ] } ] }
+      diu: "facil",             // operacions' flexible first activity: what the student had said of it (optional; since
+                                //   157): "facil" «Això em surt fàcilment», "costava" «Això recordo que em costava»
+      mostres: [ { eq: "3(x − 2) = x + 4", etiqueta: "PARENTESI_SUMA", escrit: 1, bo: -6 } ] } ],
                                 // operacions' equations in guia mode: up to 2 samples of a wrong answer, the first
                                 //   ones (optional; since 66): the equation as shown, in plain text; the slip's most
                                 //   specific tag (the A4 or sign tag, else the DEN_ one, else the step's PAS_); the
                                 //   value written; the expected one
+  primera: {                    // operacions' flexible first activity only (?primera=1, equations and percentages; optional; since 157)
+    lloc: 4,                    // the step to work on, 1 … passos.length + 1 (all of them came out)
+    passos: ["surt", "surt", "recuperat", "treball", "nose", "nose"],
+                                // what it saw of each step, from the ladder's level 1: surt (it came out), recuperat
+                                //   (after a worked example), diu (the student said so, not done), treball (= lloc),
+                                //   nose (not reached)
+    mirats: [3],                // the steps already explained, with no need to explain them again: not the ones where the
+                                //   student's last word was «Encara no ho veig clar», or a slip that was none
+    explicacions: [{ pas: 3, diu: "clar" }, { pas: 4, diu: "altra" }, { pas: 4, diu: "encaraNo" }],
+                                // what the student said at the end of each worked example, in order, 18 at most: clar,
+                                //   recordo, encaraNo, despistat, altra («Res a dir» is not sent)
+    paraula: { a: 3.9, b: 1, dites: 2, certes: 2, mitges: 0 } } }
+                                // the trust in the student's word after it (§4): the beta model, and the claims
+                                //   checked, those that came out at the first attempt and at the second
 ```
+
+- **The flexible first activity is opened with what Maryam already knows of the student's word**:
+  `&paraula=<a>_<b>_<dites>_<certes>_<mitges>` after `guia=` (`launch.adreca`), only when there is something to say.
+  operacions reads it with `js/confianca.js` `llegeix` (anything else → a new student's). The half-solved equations are no
+  questions: they are not sent. `&neta=1`, before `guia=`, on a board whose resource says `neta` and the student has not
+  seen yet this season (`resolucio.html?activitat=equacions`): a simple equation (operacions `math-engine.js` `genSenzilla`).
 
 - **For the analyser only** (David's decisions A1, A2, A5 of the pedagogy review). In guia mode
   operacions' equations add to `errors`, for each wrong step, the step's type — `PAS_DENOMINADOR`, `PAS_PARENTESI`,
@@ -96,12 +123,13 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
   (§10, js/analisi/informe.js). In guia mode and outside the level test, operacions also makes the 1st, 3rd and 5th
   equation of each set of the set's own level (B1: a level-4 set of 5 has at least 3 with brackets).
 
-- `llegeix` (`js/io/retorn.js`) rejects the whole result on any field that is wrong (keys it does not know, in the payload or in a question, are ignored and not passed on; the order of the codes is form, token, act, time, questions): token `[0-9A-Z]{8}`, `act`
+- `llegeix` (`js/io/retorn.js`) rejects the whole result on any field that is wrong (keys it does not know, in the payload or in a question, are ignored and not passed on; the order of the codes is form, token, act, time, questions, first activity): token `[0-9A-Z]{8}`, `act`
   `[\w.-]{1,40}`, `durada`, `visible`, `segons` integers 0–86 400, at most 1000 pauses, at most 100 questions,
   `intents` 1–20, at most 20 tags of `[A-Z][A-Z0-9_]{0,39}`, `id` `[\w.-]{1,40}`, `nivell` an integer 1–9, `pistes`
 an integer 0–20, `opcions`, `resolucio` and `norecorda` booleans (only `true` and non-zero `pistes` are kept; `norecorda`:
   «No recordo res» at a level test, a skipped question, no mistake: `nivellDeProva` passes over it, and the level reached
-  is the one its well-done questions fill), `mostres` at most 2
+  is the one its well-done questions fill), `diu` one of its two words, `primera` whole and of the right types (`passos`
+  1–9 of its five words, `lloc` ≤ `passos.length` + 1, `a` and `b` 1–100, `certes` + `mitges` ≤ `dites`), `mostres` at most 2
   objects with exactly `eq` (1–80 characters, no control characters, no `<` `>`), `etiqueta` (a tag), `escrit` and `bo`
   (integers, |v| ≤ 10⁶); an empty list is dropped. `escriu(app, dades)` is the
   reference encoder; in a sibling: `btoa` over the UTF-8 bytes of `JSON.stringify(dades)`, then `+` → `-`, `/` → `_`,
@@ -163,14 +191,16 @@ an integer 0–20, `opcions`, `resolucio` and `norecorda` booleans (only `true` 
 
 ### 7.5 The contract as test vectors (`tests/contracte-guia.json`)
 
-operacions (`js/guia-pur.js`, `js/equacions/prova-nivell.js`) and repas (`js/guia.js`) keep their own copies of the
-clock, the token check, the return address and the level test's rule; each site tests its copy, so nothing said they
-agree. `scripts/contracte.mjs` writes `tests/contracte-guia.json`: inputs written in the script, every expected value
+operacions (`js/guia-pur.js`, `js/equacions/prova-nivell.js`, `js/confianca.js`) and repas (`js/guia.js`) keep their own
+copies of the clock, the token check, the return address, the level test's rule and the text of the trust in the address;
+each site tests its copy, so nothing said they agree. `scripts/contracte.mjs` writes `tests/contracte-guia.json`: inputs written in the script, every expected value
 computed with guia's own code (`js/io/rellotge.js`, `js/io/retorn.js`, `js/engine/temporada.js`,
 `content/resources.json`):
 
 - `constants`: `PAUSA_MIN`, `PAUSES_MAX`, `INTENTS_BONA`, and the level test's `PROVA_PREGUNTES` (the
   `totaloperations` of `op.equacions.prova`), `PROVA_PER_NIVELL` (`PER_NIVELL_PROVA`), `PROVA_NIVELLS`;
+  `PRIMERA_PASSOS`, the steps of the flexible first activity (the skills of `op.equacions.primera`; every topic's has as many);
+- `paraules`: the trust in the student's word and its text in the address;
 - `testimonis` valid and invalid; `mirall`: from each host, which Maryam a result goes to (`desti`) and the origin of
   its message (`origen`);
 - `rellotges`: step lists (`["toca", t]`, `["visible", t, bool]`, `["toques", t, pas, n]`, `["foto", t, expected]`)

@@ -10,6 +10,7 @@
  *   exemple(r, U)                           → { text, mates, solucio? } | null   the example of «Mira com es resol»
  *   posicio(preguntes)                      → i      the position of a level test's next question (the spare repeats it)
  *   continua(r, preguntes)                  → bool   a level test goes on after these questions (the page's own rule)
+ *   enunciatPrimera(act, { familia, pas })  → an exercise of the flexible first activity (js/simulacio/primera.js)
  * `U`: the chance to use (step-quiz.net's generators call Math.random: it is lent to them while they run).
  * nivell: the level the page sends with the question to Maryam (level tests; every equation of a set); nivellEq: the
  * equation's level on Maryam's ladder (what the student really faced, for js/simulacio/aran.js).
@@ -18,6 +19,7 @@ import { MathEngine } from "../../vendor/operacions/js/equacions/math-engine.js"
 import { Renderer } from "../../vendor/operacions/js/equacions/renderer.js";
 import { Resolucio as ResolucioEQ } from "../../vendor/operacions/js/equacions/resolucio.js";
 import * as ProvaEQ from "../../vendor/operacions/js/equacions/prova-nivell.js";
+import * as FamiliesEQ from "../../vendor/operacions/js/equacions/primera-families.js";
 import { PREGUNTA_NIVELL, generateExpression } from "../../vendor/operacions/js/enters/math-engine.js";
 import { generaPreguntaEA, tipusEA } from "../../vendor/operacions/js/expressions-algebraiques/math-engine.js";
 import { QuestionBank } from "../../vendor/operacions/js/llenguatge-algebraic/question-bank.js";
@@ -29,6 +31,7 @@ import { generaPreguntaFD } from "../../vendor/operacions/js/fraccio-decimal-per
 import { generaPreguntaPE, tipusPE } from "../../vendor/operacions/js/percentatges/math-engine.js";
 import { ResolucioPE } from "../../vendor/operacions/js/percentatges/resolucio.js";
 import * as ProvaPE from "../../vendor/operacions/js/percentatges/prova-nivell.js";
+import * as FamiliesPE from "../../vendor/operacions/js/percentatges/primera-families.js";
 import { genRepte1, genRepte2 } from "../../vendor/operacions/js/sistemes-equacions/math-engine.js";
 import { ResolucioSE } from "../../vendor/operacions/js/sistemes-equacions/resolucio.js";
 import * as ProvaSE from "../../vendor/operacions/js/sistemes-equacions/prova-nivell.js";
@@ -174,6 +177,7 @@ function enunciatEquacions(r, i, n, estat, prova) {
     prova,
     formes: param(r, "formes"),
     pur: !prova && i % 2 === 0, // guia mode: the 1st, 3rd and 5th equation of the set's own level
+    graduada: !prova, // and a set of 5 opens with two simple ones
   });
   const nivellEq = MathEngine.nivellEscala(eq);
   return {
@@ -387,7 +391,19 @@ const ENUNCIATS = {
   "equacions-segon-grau": enunciatEquacionsSegonGrau,
 };
 
+/** The flexible first activity (?primera=1): what comes next depends on the student, so it is not asked by position. */
+const esPrimera = (r) => param(r, "primera") === "1";
+export function enunciatPrimera(act, { familia, pas }) {
+  if (act === "percentatges") {
+    const q = FamiliesPE.problema(familia, pas);
+    return { text: q.enunciat, solucio: q.solucio, nivell: pas, nivellEq: pas };
+  }
+  const eq = FamiliesEQ.equacio(familia, pas);
+  return { text: textEquacio(eq), mates: true, solucio: `x = ${signe(eq.xSol)}`, nivell: pas, nivellEq: pas };
+}
+
 export function enunciat(r, i, n, estat, U) {
+  if (esPrimera(r)) return null;
   return ambAtzar(U, () => {
     const prova = esProva(r);
     return Object.hasOwn(ENUNCIATS, r.act) ? ENUNCIATS[r.act](r, i, n, estat, prova) : null; // repas, calc: no statement here
@@ -400,7 +416,7 @@ export function exemple(r, U) {
     const nivell = Number(param(r, "nivell")) || 1;
     switch (param(r, "activitat")) {
       case "equacions": {
-        const eq = ResolucioEQ.exercici(nivell);
+        const eq = ResolucioEQ.exercici(nivell, { formes: param(r, "formes"), neta: r.neta ? "1" : null });
         return { text: textEquacio(eq), mates: true, solucio: `x = ${signe(eq.xSol)}` };
       }
       case "fraccions": {

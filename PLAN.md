@@ -17,6 +17,16 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
+**2026-12-25, v158: the flexible first activity of Percentatges** (David: «m'interessa mirar com funcionen dos temes diferents»). ZIPs in this
+order: operacions, repas, guia; each includes v157's. With them, **the sentence review on the page, `?frases=1`** (David: no artifact). Next: David
+tries both topics and reads their sentences there (new: Percentatges' masculine ones, and Equacions' 12 + 9 equivalent ones), and pastes
+the JSON; `vendor/operacions/ORIGEN.txt` with the commit where the operacions ZIP lands (same files); then, if both work, which topics
+get it (`learner-model-series.md`, «A new topic»). Open, a question to him (it is for everyone, not only Maryam's): operacions says «Ja ho fas tot
+sol!» at the end of a faded exercise (`js/game-core.js`, `js/passos/textos.js`, `js/prioritat/strings.js`); proposed: «Ja ho fas sense ajuda!».
+
+**2026-12-24, v157: the flexible first activity of Equacions** (features lane, approved by David for before the pilot). The class test before and
+after the pilot (S3) is David's.
+
 **2026-12-22, v153:** a topic left with «Canviar de tema» goes on where it was (CHANGELOG). Open for David: «Prefereixo tornar a començar» loses the test's level.
 
 **2026-12-22, v152:** David's three remarks trying it: the strip is empty until an activity is done; in operacions (`1-OPERACIONS-no-recordo-res.zip`), «No recordo res» goes away while only «Següent» is left, and two Δ captions in the singular.

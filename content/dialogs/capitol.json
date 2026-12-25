@@ -674,6 +674,7 @@
       "valora": false,
       "text": "Avui comencem un pas nou. En primer lloc, mira com es resol.",
       "tornat": "Avui tornem a un pas que ja has treballat. En primer lloc, mira com es resol.",
+      "noHoVeia": "Gràcies per la teva confiança. Mira com es resol {unaAltra}, amb calma.",
       "results": [
         {
           "when": {

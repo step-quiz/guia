@@ -15,8 +15,9 @@
  * CHANGELOG entry how many sessions changed (tests/informe-fixat.mjs already worked that way).
  *
  * The scenarios and the walker are a frozen copy of the skeleton of tests/promeses.mjs (without its invariants): this file
- * does not follow that one's edits. It was edited once, in version 117, when the dialogs' `pas` key became a rule
- * (`.pas` → `C.pasDe`), with the traces unchanged. Seeds: mulberry32, seed s0, s0+1…, as there. Nothing here reads the clock or
+ * does not follow that one's edits. It was edited in version 117, when the dialogs' `pas` key became a rule
+ * (`.pas` → `C.pasDe`), with the traces unchanged, and in version 157, for the flexible first activity (`primera`: its
+ * results at the first day, and part 4). Seeds: mulberry32, seed s0, s0+1…, as there. Nothing here reads the clock or
  * Math.random.
  *
  * ÚS: node tests/golden.mjs            compare with the fixture (exit 1 and the first differences if they differ)
@@ -71,6 +72,17 @@ function prova(escala, k) {
   return { font: "web", preguntes: i0(preguntes), durada: 400, visible: 390, pauses: [] };
 }
 
+/** A flexible first activity: `passos`, a letter a step (s surt, r recuperat, d diu, t treball; the rest are not known). */
+const VISTOS = { s: "surt", r: "recuperat", d: "diu", t: "treball" };
+function primera(escala, passos) {
+  const quants = R.get(escala.primera.recurs).skills.length;
+  const ps = Array.from({ length: quants }, (_, i) => VISTOS[passos[i]] || "nose");
+  const lloc = ps.indexOf("treball") + 1 || quants + 1;
+  const mirats = ps.flatMap((p, i) => (p === "recuperat" || p === "treball" ? [i + 1] : []));
+  const preguntes = ps.slice(0, lloc).flatMap((p, i) => (p === "diu" ? [] : [q(p !== "treball", { nivell: i + 1 })]));
+  return { font: "web", preguntes, durada: 400, visible: 390, pauses: [], primera: { lloc, passos: ps, mirats, explicacions: mirats.map((pas) => ({ pas, diu: "clar" })), paraula: { a: 2, b: 1, dites: 0, certes: 0, mitges: 0 } } };
+}
+
 /** What can come back from the activity on screen (the order matters: the seeded draw indexes into it). */
 function retorns(D, it, m) {
   const r = R.get(it.resource);
@@ -78,6 +90,8 @@ function retorns(D, it, m) {
   if (!r.returns) return [{ answer: "fet" }, { answer: "no" }, "araNo", ...rar];
   const t = m.temporada && temes.get(m.temporada.tema);
   const pas = D.nodes[m.convo.node] && C.pasDe(D.nodes[m.convo.node]);
+  // (as many as a level test's, so the draws after it stay where they were)
+  if (t && t.primera && it.resource === t.primera.recurs) return [primera(t, "t"), primera(t, "srt"), primera(t, "sdsrss"), { score: 1, font: "alumne" }, "araNo"];
   if (t && (pas === "prova" || pas === "final" || it.resource === t.prova)) {
     const n = (t.provaEscala ? t.provaEscala.passos : [1, 2, 3, 4, 5]).length;
     const poques = r.minim ? [{ ...prova(t, 0), preguntes: [] }] : [];
@@ -223,6 +237,23 @@ for (const t of temes.values())
       if (cas === "recent") m.sessions = [{ day: "2027-02-14", done: [{ resource: "repas.full5.problemes.equacions", ...tanda(5, 5) }] }];
       sessio(C.inicia(C.triaDialeg(DS, m, DIA), m, ctx), rnd, `${t.id}:acabat:${cas}`);
     });
+
+// 4. A season begun with the flexible first activity: from every step, all below it known, the last two recovered, or only said
+for (const t of temes.values())
+  for (let k = 0; t.primera && k <= R.get(t.primera.recurs).skills.length; k++)
+    for (const [cas, sota] of [["surt", "ssssss"], ["recuperat", "ssssss".slice(0, Math.max(0, k - 2)) + "rr"], ["diu", "ssssss".slice(0, Math.max(0, k - 2)) + "ds"]])
+      recorre((rnd) => {
+        const { primera: p } = primera(t, sota.slice(0, k) + "t");
+        let m = T.durada(T.fixaInicial(T.comenca(nouModel(), t.id, "2027-02-14"), p.lloc - 1, t, "2027-02-14", p), 6);
+        m.profile.docent = "professora";
+        m.temporada.fets = [{ day: "2027-02-14", minuts: 20, talls: 0 }];
+        for (const d of [DIA, "2027-02-16", "2027-02-17"]) {
+          const c = { ...ctx, day: d, ara: Date.parse(d) + 17 * 3600e3 };
+          m = sessio(C.inicia(C.triaDialeg(DS, m, d), m, c), rnd, `${t.id}:primera:${cas}:${k} ${d}`);
+          m = { ...m, avui: null, convo: null, pending: null };
+          if (!m.temporada) break;
+        }
+      });
 
 // Coverage, so that nobody mistakes a thin fixture for a wide one.
 const totsNodes = Object.entries(DS).flatMap(([id, D]) => Object.keys(D.nodes).map((k) => `${id}:${k}`));

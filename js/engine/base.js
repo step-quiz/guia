@@ -2,7 +2,7 @@
  * js/engine/base.js — a topic's levels, the start of a season and what has been done in it (ARCHITECTURE.md §4.1).
  * The leaf of the season modules (imports only model.js); temporada.js re-exports its public names. Pure.
  */
-import { copia } from "./model.js?v=156";
+import { copia } from "./model.js?v=158";
 
 export const DURADES = [6, 9, 12];
 
@@ -23,6 +23,9 @@ export function nivellConegut(model, escala, desDe = 0) {
 
 export const maxim = (escala) => Math.max(...escala.nivells.map((l) => l.n));
 
+/** What measures where a topic starts, by its id: the level test («….prova») and the flexible first activity («….primera»). */
+export const esMesura = (id) => /\.(prova|primera)$/.test(id || "");
+
 export function comenca(model, tema, day) {
   const m = copia(model);
   m.temporada = {
@@ -30,7 +33,8 @@ export function comenca(model, tema, day) {
     n: Math.max(0, ...(m.historial || []).map((h) => h.n)) + 1,
     tema,
     inici: day,
-    zero: null, // chapter 0: { day } once the level test is done
+    // chapter 0: { day } once the level test is done; { day, passos, mirats, explicacions } after a flexible first activity
+    zero: null,
     capitols: null, // 6 | 9 | 12, chosen after chapter 0
     nivellInicial: null,
     nivellFinal: null,
@@ -40,13 +44,39 @@ export function comenca(model, tema, day) {
   return m;
 }
 
-export function fixaInicial(model, nivell, escala, day) {
+/** The steps the student already did before any explanation: the first ones in a row that came out, or that they said. */
+const sabia = (passos) => {
+  const i = passos.findIndex((p) => p !== "surt" && p !== "diu");
+  return i < 0 ? passos.length : i;
+};
+
+/**
+ * The start of the season. `primera` (io/retorn.js): the flexible first activity teaches on its way, so the teacher's
+ * figure is what came out before any explanation (David's decision) and Maryam starts from `partida`, the step before
+ * the one to work on.
+ */
+export function fixaInicial(model, nivell, escala, day, primera = null) {
   const m = copia(model);
   const t = m.temporada;
+  const conegut = nivellConegut(model, escala);
   t.zero = { day };
   t.maxim = maxim(escala);
-  t.nivellInicial = Math.max(nivell, nivellConegut(model, escala));
+  t.nivellInicial = Math.max(primera ? sabia(primera.passos) : nivell, conegut);
+  if (primera) {
+    t.partida = Math.max(nivell, conegut);
+    const { passos, mirats, explicacions } = primera;
+    Object.assign(t.zero, { passos, mirats }, explicacions.length ? { explicacions } : {});
+  }
   return m;
+}
+
+/** What the flexible first activity saw of level `n` («surt», «recuperat», «diu»…); undefined without one. */
+export const vistAlPrincipi = (t, n) => (t && t.zero && t.zero.passos ? t.zero.passos[n - 1] : undefined);
+
+/** Whether level `n` is where it left the student, and the last they said of its explanation was «Encara no ho veig clar». */
+export function noHoVeia(t, n) {
+  const dits = ((t && t.zero && t.zero.explicacions) || []).filter((x) => x.pas === n);
+  return vistAlPrincipi(t, n) === "treball" && dits.length > 0 && dits.at(-1).diu === "encaraNo";
 }
 
 /** Questions per level of the level test (operacions js/equacions/prova-nivell.js PER_NIVELL): fewer say too little. */
@@ -108,12 +138,17 @@ export function durada(model, n) {
 export const feta = (d) => d && d.answer !== "no";
 
 /**
- * The start Maryam works from: the test's `nivellInicial` (the teacher's figure, the gain's base), or `corregit` when
- * «baixa» showed it too high. Two fields, so the test's figure is never lost.
+ * The start Maryam works from: `corregit` when «baixa» showed the first one too high, else `partida` (a flexible first
+ * activity), else the test's `nivellInicial`. Apart from `nivellInicial`, the teacher's figure, which is never lost.
  */
 export function nivellPartida(t) {
-  if (!t) return 0;
-  return Number.isInteger(t.corregit) ? t.corregit : t.nivellInicial || 0;
+  return (t && [t.corregit, t.partida, t.nivellInicial].find(Number.isInteger)) || 0;
+}
+
+/** The level the gain counts from: the teacher's figure, or the corrected start (after a flexible first activity, the lower of them). */
+export function nivellGuany(t) {
+  if (!Number.isInteger(t.corregit)) return t.nivellInicial;
+  return Number.isInteger(t.partida) ? Math.min(t.nivellInicial, t.corregit) : t.corregit;
 }
 
 /**
@@ -243,10 +278,9 @@ export const totsFets = (model) =>
     .flatMap((s) => (s.done || []).map((d) => ({ ...d, day: s.day, temporada: d.temporada ?? s.temporada })));
 
 /** Today's questions of sets: not those answered at random nor the level test's. → { bones, total } */
-export function fetAvui(model, escala) {
-  const prova = escala && escala.prova;
+export function fetAvui(model) {
   const ps = ((model.avui && model.avui.done) || [])
-    .filter((d) => Array.isArray(d.preguntes) && !d.atzar && d.resource !== prova && !/\.prova$/.test(d.resource || ""))
+    .filter((d) => Array.isArray(d.preguntes) && !d.atzar && !esMesura(d.resource))
     .flatMap((d) => d.preguntes);
   return { bones: ps.filter((p) => p.bona).length, total: ps.length };
 }

@@ -31,8 +31,11 @@ teacher's detailed CSV, from the codes pasted while the season was under way. **
   profile: { curs: null | "3eso" | "4eso", calc: "si" | "cap" | null, itinerari: null | "A" | "B",   // not asked (below)
              docent: null | "professor" | "professora" },   // who teaches the student
   vocab: "serie" | "simple",              // the words the student sees (§4.1)
-  temporada: null | { n, tema, inici, zero, capitols, nivellInicial, nivellFinal, maxim, fets: [{ day, minuts, talls }] },
-  historial: [{ n, tema, inici, fi, estat, capitols, fets, talls, minuts, nivellInicial, nivellFinal, maxim, guany }],  // [D3]; unitat (null | "llibre:3eso-ud3" | free text): later
+  temporada: null | { n, tema, inici, zero, capitols, nivellInicial, partida?, nivellFinal, maxim, fets: [{ day, minuts, talls }] },
+                                          // zero: { day } or, after a flexible first activity, { day, passos, mirats,
+                                          // explicacions? }; partida: where that activity made it start (§4.1)
+  paraula?: { a, b, dites, certes, mitges },  // the trust in what the student says they know (below)
+  historial: [{ n, tema, inici, fi, estat, capitols, fets, talls, minuts, nivellInicial, partida?, explicacions?, nivellFinal, maxim, guany }],  // [D3]; unitat (null | "llibre:3eso-ud3" | free text): later
   goal: { kind: "obert" },                // [D2]; { kind: "examen", skills: [...], date } comes with the planner
   skills: { "<skillId>": { st: "unknown"|"gap"|"learning"|"mastered", hyp: "suspect"|"claims"|null,
                            self: lastSelfReport, ev: [{ day, r: "ok"|"learn"|"hold"|"gap", code? }], errs: {code: n} } },
@@ -53,6 +56,10 @@ teacher's detailed CSV, from the codes pasted while the season was under way. **
   dema: null | "<noun phrase>" }          // the plan set by today's conversation («La propera sessió treballarem …»)
 ```
 
+- **`paraula`** (David, 2026-12-24: «hem de guardar quina confiança ens dóna l'alumne»): a beta reputation model of the
+  student's word, worked out in operacions (`js/confianca.js`: prior Beta(2, 1), evidence 1 / 0.5 / 0 for a claim that came
+  out at the first attempt / at the second / not, memory 0.9; believed from a/(a+b) ≥ 0.8). Maryam only keeps it and gives
+  it back; `dites`, `certes`, `mitges` count the claims checked, for the analyser.
 - Goal kinds: `examen` (topic + date: the planner concentrates on that topic and its prerequisites) and `obert`
   («el que em calgui»: discovered through conversations). No "recover a pending course" goal [D2].
 - `unitat` is optional and may be free text because most classes do not use the textbook [D3].

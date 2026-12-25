@@ -1,9 +1,9 @@
 /**
  * tests/primer-dia.mjs — the first day: only chapter 0. Who teaches the student (the course is not asked: David's
- * decision), the topic (from content/temes.json), the
- * topic's own level test (a plan step, pas "prova"; no label, no «Ara no»), and then, at once, chapter 1's plan in the
- * same session (the chapters' dialog) or the end. Every path is walked; none reaches the old diagnosis (gone), and the
- * season is always of 6 sessions (S1: the length is in the menu).
+ * decision), the topic (from content/temes.json), the topic's own level test (a plan step, pas "prova"; no label, no «Ara
+ * no») or its flexible first activity (`primera`; tests/primera.mjs), and then, at once, chapter 1's plan in the same
+ * session (the chapters' dialog) or the end. Every path is walked; none reaches the old diagnosis (gone), and the season is
+ * always of 6 sessions (S1: the length is in the menu).
  * ÚS: node tests/primer-dia.mjs (també des de tests/run-all.js)
  */
 import assert from "node:assert/strict";
@@ -42,16 +42,18 @@ assert.ok(oberts.includes("Equacions") && !oberts.includes("Sistemes d'equacions
 m = C.tria(D, m, 0, ctx); // Equacions
 assert.deepEqual([m.convo.path.includes("triaTema"), m.temporada && m.temporada.tema], [true, "equacions"]);
 const it = C.torn(D, R, m, temes);
-assert.deepEqual([it.node, it.resource, it.label, it.sensAraNo, it.text], ["provaNivell", eq.prova, null, true, eq.paraules.provaIntro]);
-assert.equal(it.text, "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.");
-// every topic: its own test, with its own words (temes.json `prova`, `paraules.provaIntro`)
+assert.deepEqual([it.node, it.resource, it.label, it.sensAraNo, it.text], ["provaNivell", eq.primera.recurs, null, true, eq.primera.paraules.provaIntro]);
+assert.equal(eq.paraules.provaIntro, "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.");
+// every topic: its first activity or its own test, with its own words (temes.json `primera`; `prova`, `paraules.provaIntro`)
 for (const t of temes.values()) {
   const x = C.tria(D, C.tria(D, C.inicia(D, nouModel(), ctx), 0, ctx), 0, ctx);
   const k = [...temes.values()].filter((y) => !y.requereix).indexOf(t);
   if (k < 0) continue; // a topic that waits for another: tests/canvi-tema.mjs
   const p = C.torn(D, R, C.tria(D, x, k, ctx), temes);
-  assert.deepEqual([p.node, p.resource, p.text], ["provaNivell", t.prova, t.paraules.provaIntro], t.id);
+  const { recurs, paraules } = t.primera || { recurs: t.prova, paraules: t.paraules };
+  assert.deepEqual([p.node, p.resource, p.text], ["provaNivell", recurs, paraules.provaIntro], t.id);
 }
+// (from here on, the level test's results: what a page of step-quiz.net without the first activity would send)
 // 2. After it, straight on to the chapters' dialog, the same session, 6 sessions: «Quanta estona…» (version 55, David:
 // no «Continuem ara?», so no «Ho deixem per avui»; `seguim` has one answer and `saltaSiUna`)
 const zero = C.retorn(D, R, C.obre(D, R, m, "ABCD2345"), prova(3), ctx);
@@ -92,7 +94,8 @@ function camina(x, pas) {
   if (t.t === "end") return camins++;
   if (t.t === "activity") {
     const obert = C.obre(D, R, x, "ABCD2345");
-    const rs = R.get(t.resource).returns ? [prova(0), prova(2), prova(5), { score: 1, font: "alumne" }] : [{ answer: "fet" }];
+    const primera = { lloc: 3, passos: ["surt", "surt", "treball", "nose", "nose", "nose"], mirats: [3], explicacions: [{ pas: 3, diu: "clar" }], paraula: { a: 2, b: 1, dites: 0, certes: 0, mitges: 0 } };
+    const rs = R.get(t.resource).returns ? [prova(0), prova(2), prova(5), { ...prova(2), primera }, { score: 1, font: "alumne" }] : [{ answer: "fet" }];
     for (const res of rs) {
       const y = C.retorn(D, R, obert, res, ctx);
       if (y.convo.dialog !== D.id) {

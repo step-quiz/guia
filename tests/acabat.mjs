@@ -18,6 +18,8 @@ const DS = { "primer-dia": llegeix("content/dialogs/primer-dia.json"), capitol: 
 const RJ = llegeix("content/resources.json");
 const R = new Map(RJ.resources.map((r) => [r.id, r]));
 const temes = new Map(llegeix("content/temes.json").temes.map((t) => [t.id, t]));
+// these walks start with the level test, as every topic without `primera` does; the flexible first activity: tests/primera.mjs
+delete temes.get("equacions").primera;
 const eq = temes.get("equacions");
 const cx = (day) => ({ day, ara: Date.parse(day) + 17 * 3600e3, temes, R, pausaConversa: RJ.pausaConversa, dialegs: DS });
 const q = (bona, nivell) => ({ encert: bona, intents: 1, ajuda: false, segons: 30, errors: [], codis: [], bona, ...(nivell ? { nivell } : {}) });

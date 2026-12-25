@@ -38,7 +38,9 @@ counts** (C3: a question well done at the second attempt is still «ben feta» i
 day and no gap: still mastered, the same interval again from today); ≤ 1 → `gap` (no longer mastered: the level of the
 day again from the next session). With 2 of 3 to pass (step 4 as first written), a student who gets half the equations
 right passed half the reviews; with these outcomes such a student advances 12 % of the time, one at 90 % 73 %. Not
-reviewed: levels only assumed from the start, level 6 (a repàs worksheet of 12 minutes) and a detour's prerequisites.
+reviewed: levels only assumed from the start (each is checked once, `repasSuposat`), level 6 (a repàs worksheet of 12
+minutes) and a detour's prerequisites. A step recovered in a flexible first activity is reviewed as one mastered that day
+(§4.1, «The flexible first activity»).
 
 ### 5.3 Session planner [S1]
 

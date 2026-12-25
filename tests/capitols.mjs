@@ -21,7 +21,7 @@ const R = new Map(RJ.resources.map((r) => [r.id, r]));
 // The chapters' dynamics above the season's first level: every topic repeats, in chapter 1, the level its test passed
 // (repeteixDarrer, version 98, review «L'Aran i la coherència tutorial» A1), which tests/percentatges.mjs and
 // tests/primer-dia.mjs check; here the equations go without it, so each scenario starts at the level it names
-const temes = new Map(llegeix("content/temes.json").temes.map((t) => [t.id, t.id === "equacions" ? { ...t, repeteixDarrer: false } : t]));
+const temes = new Map(llegeix("content/temes.json").temes.map((t) => [t.id, t.id === "equacions" ? { ...t, repeteixDarrer: false, primera: undefined } : t])); // (its first activity: tests/primera.mjs)
 const eq = temes.get("equacions");
 const DIA = "2027-02-15";
 const ctx = { day: DIA, ara: 1, temes, R, pausaConversa: RJ.pausaConversa };

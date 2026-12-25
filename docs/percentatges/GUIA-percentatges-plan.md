@@ -10,6 +10,28 @@ its own skill `pct.centesimes` (with `pct.concepte` it would end at once for a s
 step holds for the whole of chapter 1's day. The code is ground truth: where this plan and the code disagree, re-check
 the code and tell David.
 
+**The first day since page version 158 (David, 2026-12-25): the flexible first activity, not a level test.** His words:
+«Acaba percentatges, perquè m'interessa mirar com funcionen dos temes diferents»; asked how the topic should start (a
+dialog), «Amb la sessió flexible». Everything about the activity decided for Equacions holds here
+(`docs/temes/TOPIC-EQUACIONS.md`, 2026-12-24; `learner-model-series.md`, «The flexible first activity»): the same rules, the
+same two sentences before an exercise, the same answers at the end of an explanation, no result told. What is its own:
+
+| What | Decision | Where |
+|---|---|---|
+| Steps | The ladder's 1–6, all of them (the level test asks only 1, 3, 4 and 6): 20 % of 80 → 12 of 40 → 45 € up 20 % → 60 € down 20 % → the price before → two changes in a row | operacions `js/percentatges/primera-families.js`: ten problems a step, clean numbers, never the answer of the one before |
+| The answer | One number, by any path (David's rule for the sets, 2026-12-18; applied here by Claude and told to him): a first step «Expressa 20 % com un decimal» would give the method away before knowing whether the student has one | `problema(familia, pas)` |
+| Half solved | The same problem step by step, as the sets ask it, with the first step done (the decimal, the quotient, the factor; the two factors in step 6). From step 1 on: its problem has two steps, an equation 3x = 12 only one | `problema(…, { aMitges: true })`, `nous`; `mitgesDes` 1 (Equacions, 2) |
+| Words | Masculine («un problema»), never what the next one brings; `unaAltra`: «un altre» | operacions `js/percentatges/primera.js` `TEXTOS`; `tema.primera.paraules` |
+| Sets and boards | Unchanged: their problems are the activity's with less clean numbers, no longer ones, so no simple openers and no `neta` board (as in Equacions). C3, M1, M2 and P3 hold | — |
+| The level test | `op.pct.prova` stays the season's last test; `provaEscala` is for it | `tema.prova` |
+
+It replaces what had been approved on 2026-12-24 and never uploaded («Mesura, però no ensenya»: an explanation and a guided set when a
+step of the level test did not come out). Simulated (`js/simulacio/`, invented numbers: good for comparing; 300 first days a
+persona, Aran-1 … Aran-6): it takes 3–10 minutes (the level test, 3–6); it starts the student within one step of what they could do
+that morning 100, 44, 85, 93, 60 and 97 % of the times (the level test, with one or two problems a step and none of steps 2 and 5:
+98, 38, 36, 89, 52 and 89 %; the rest, nearly all, too high: in the activity, partly what they have learnt on the way), and the season ends
+at about the same level.
+
 **The ladder since page version 95 (David, review «Coherència de les tres webs germanes», 2026-12-18, artifact
 https://claude.ai/artifact/K6WWRSTrNnASeMgkJJRZip; it overrides §1–§2 below and version 86's order):** 1 calcular el %
 (`op.pct.calcul2`), 2 quin % és (`op.pct.part`, prerequisite `op.pct.decimal`), 3 augments (`op.pct.augment`), 4 rebaixes

@@ -2,9 +2,9 @@
  * js/engine/tanca.js — registering and closing a session, the chapters, the season's stop and its end (ARCHITECTURE.md
  * §4.1, David's decision). Imports only model.js, dies.js and base.js; temporada.js re-exports its names. Pure.
  */
-import { copia } from "./model.js?v=156";
-import { entre as dies } from "./dies.js?v=156";
-import { feta, nivellConegut, nivellPartida } from "./base.js?v=156";
+import { copia } from "./model.js?v=158";
+import { entre as dies } from "./dies.js?v=158";
+import { feta, nivellConegut, nivellGuany, nivellPartida } from "./base.js?v=158";
 
 export const MINUTS_CAPITOL = 15; // David's decision: at least 15 minutes
 
@@ -196,11 +196,12 @@ export function tanca(model, estat, day) {
       talls: t.fets.reduce((s, c) => s + (c.talls || 0), 0),
       minuts,
       nivellInicial: t.nivellInicial,
+      ...(Number.isInteger(t.partida) ? { partida: t.partida } : {}), // a flexible first activity: where it started
+      ...(t.zero && t.zero.explicacions ? { explicacions: t.zero.explicacions } : {}), // … and what was said of it
       ...(Number.isInteger(t.corregit) ? { corregit: t.corregit } : {}), // «baixa» corrected the start
       nivellFinal: t.nivellFinal,
       maxim: t.maxim,
-      // from the corrected start when «baixa» corrected it (David's decision)
-      guany: guany(Number.isInteger(t.corregit) ? t.corregit : t.nivellInicial, t.nivellFinal, t.maxim),
+      guany: guany(nivellGuany(t), t.nivellFinal, t.maxim),
       ...(t.novetats ? { novetats: t.novetats } : {}), // what the student saw at the end (step 5)
       ...(t.perEncarrec ? { encarrec: true } : {}), // the start came from the teacher's link, not from a test
     },

@@ -11,6 +11,8 @@ const C = await js("engine/conversation.js"), T = await js("engine/temporada.js"
 const { codificaRic, descodificaRic } = await js("io/codiric.js"), INF = await js("analisi/informe.js");
 const RJ = llegeix("content/resources.json"), R = new Map(RJ.resources.map((r) => [r.id, r]));
 const temes = new Map(llegeix("content/temes.json").temes.map((t) => [t.id, t])), eq = temes.get("equacions");
+// these walks start with the level test, as every topic without `primera` does; the flexible first activity: tests/primera.mjs
+delete eq.primera;
 const er = llegeix("content/errors.json"), skills = llegeix("content/skills.json").skills, cal = llegeix("content/calendari.json");
 const DS = Object.fromEntries(["primer-dia", "capitol", "manteniment"].map((d) => [d, llegeix(`content/dialogs/${d}.json`)]));
 const cx = (day, min = 0) => ({ day, ara: Date.parse(day + "T17:00:00Z") + min * 60e3, temes, R, pausaConversa: RJ.pausaConversa, dialegs: DS });
@@ -136,7 +138,7 @@ await check("el dia que s'acaba el tema, l'analitzador encara veu on fallava; i 
   const i = inf(model, DIES[k - 1]);
   assert.ok(i.onSEquivoca && i.onSEquivoca.passos[0].n > 5 && i.errors[0].codi === "PAS_REDUIR");
   assert.equal(INF.perADilluns([{ nom: "Pol", inf: i }])[0].tipus, "encallat");
-  assert.match(INF.retorn(i, "Pol"), /(Li convé que ho mireu junts una estona|Proposa-li repassar el seu nivell amb tu.*)\.$/);
+  assert.match(INF.retorn(i, "Pol"), /(Li convé que ho mireu una estona|Proposa-li repassar el seu nivell amb tu.*)\.$/);
   assert.ok(i.temporades[0].saltades >= 1);
 });
 await check("noms enganxats després del codi, a la mateixa línia", async () => {

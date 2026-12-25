@@ -187,7 +187,7 @@ await check("el codi per continuar el porta", async () => {
 await check("l'analitzador el mostra", () => {
   const r = C.aplicaEncarrec(aLaProva("equacions"), enllac({ tema: "percentatges", nivell: 2, missatge: "Hola" }), cx("2027-02-16"));
   const i = informe(r.model, { temes, R, avui: "2027-02-16" });
-  assert.deepEqual(i.encarrec, { tema: "Percentatges", nivell: 2, missatge: "Hola", dia: "2027-02-16", lliure: false });
+  assert.deepEqual(i.encarrec, { tema: "Percentatges", nivell: 2, primera: true, missatge: "Hola", dia: "2027-02-16", lliure: false });
   assert.equal(i.temporada.encarrec, true);
   assert.ok(!("encarrec" in informe(aLaProva("equacions"), { temes, R, avui: "2027-02-16" })), "sense enllaç, cap camp");
 });

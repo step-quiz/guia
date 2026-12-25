@@ -18,7 +18,9 @@
  *   cons    how much of a day's gain becomes floor (consolidation)
  *   seg     seconds per level-1 question (scaled by VEL)
  * Behaviour: dies (weekdays it may come: 1 = Monday), assist (probability of coming on such a day), minuts (15/30
- * weights), choices at the turns of the chapters, and for Aran-5 the ways of not doing the work.
+ * weights), choices at the turns of the chapters, biaix (how far above or below the truth the student thinks they are
+ * when they say «Això em surt fàcilment» or «Això recordo que em costava»; 0 when absent), and for Aran-5 the ways of
+ * not doing the work.
  */
 export const KEYS = ["L1", "L2", "L3", "L4", "L5", "L6", "ENT", "DIST", "LLA"];
 export const VEL = { L1: 1, L2: 1.3, L3: 1.8, L4: 2.2, L5: 2.8, L6: 6, ENT: 0.8, DIST: 1.5, LLA: 1.6 };
@@ -105,6 +107,7 @@ export const PERSONES = {
     assist: 0.95,
     minuts: [[30, 1]],
     triaDia: [[0, 1]], // «Un repàs»: insecure
+    biaix: -0.35,
     prioritat: [[0, 1]],
     problemes: [
       [0, 0.7],
@@ -186,6 +189,7 @@ export const PERSONES = {
     unaMes: 0,
     tanca: () => [[0, 1]], // «M'ha anat bé, la veritat», always: the fastest click
     // the ways of not doing the work
+    biaix: 0.35,
     atzar: 0.25, // a set answered at random, to finish
     autoinforme: 0.15, // «Les he fet totes bé» in the waiting view, without doing it
     diuSi: 0.7, // at the self-check ladder of the level test (z1–z5): «Sí, la sé resoldre»
@@ -210,6 +214,7 @@ export const PERSONES = {
     assist: 0.95,
     minuts: [[30, 1]],
     triaDia: [[0, 1]], // «Un repàs»
+    biaix: -0.35,
     prioritat: [[0, 1]],
     problemes: [[1, 1]], // «Encara no»
     persisteix: 1,

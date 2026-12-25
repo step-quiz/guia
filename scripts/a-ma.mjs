@@ -36,6 +36,7 @@ const NAVEGADOR = [
   "franja",
   "final-viewport",
   "paraules",
+  "frases",
 ].map((n) => [n, ["python3", `tests/navegador/${n}.py`]]);
 
 const args = process.argv.slice(2);

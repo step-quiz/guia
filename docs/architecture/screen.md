@@ -77,7 +77,8 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   "resolucio"`) gets `guia=<token>` like one that returns (`launch.adreca`) but sends no questions; the page shows one
   example and «Torna a la Maryam» at its last step; `conversation.retorn` takes that return as `{ answer: "fet" }` with
   its real minutes. The waiting view says «prem «Torna a la Maryam»» and offers the dialog's own answers («Ja ho he
-  vist», «No ho he pogut veure») for a tab already closed.
+  vist», «No ho he pogut veure») for a tab already closed. With `neta: true` (the boards of Equacions) the first one of the
+  season is a simple equation (`&neta=1`).
 - **The menu** (David's decision): ☰ is in the header, left of «Mates PRO», where the day's
   icon was; there is no «Menú» button. Groups «Dades»
   («El meu codi», «Carregar un codi», «Començar de nou», «Canviar de tema» (§4.1) and «Sessions de la temporada» 6 · 9 · 12:
@@ -106,6 +107,15 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   resource that does not return (`llibre`), the options are the results' `sim` («Ho he fet», «No he pogut»).
 - **`#prova`** (or `?prova=1`): the waiting view adds the mock's violet box with every result's `sim`, sent as a
   measured result, to walk every branch. Not visible without it.
+- **The sentence review, `?frases=1`** (David, 2026-12-25; `js/frases.js`, `css/frases.css`, loaded only then): under each sentence
+  on the screen, a box with it. `repassa` finds the text blocks that are visible (`blocs`: the nearest box, or the whole of what can be pressed), cuts their
+  text into sentences (`frasesDe`) and puts a box after each one, in its place; a `MutationObserver` does it again when the page changes.
+  Whatever happens in a box stays in it (`escolta`, on `window`, before the page's own listeners): the keys 1–9 answer nothing. A change is
+  kept in `localStorage` «frases:v1»; it leaves the list when the page says the new text, or once copied and a newer version comes. «Copiar les
+  frases» (top left, over the layer too) → JSON in the clipboard (`HANDOUT.md` §3). The mode lasts while the tab lives (`sessionStorage`
+  «guia:frases»), until `?frases=0`. With `&prova=1` too, an activity opens in the layer (not in another tab): one list, one button; the violet box is
+  under it. The siblings have the same file; what goes between them: §7.1. Tests:
+  `tests/navegador/frases.py`.
 - **Memory.** The model is saved after every step (`store.js`); without storage, a notice says so and the day still
   works. Codes: under «El meu codi», with «Copia el codi» (also on every end screen, version 114).
 - **Robustness.** If the first view is not drawn within 6 s (a file that did not load, an old browser that fails on

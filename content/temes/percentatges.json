@@ -138,6 +138,13 @@
       "desDe": 5,
       "minuts": 30
     },
+    "primera": {
+      "recurs": "op.pct.primera",
+      "paraules": {
+        "provaIntro": "Et proposo uns quants problemes. Si algun no et surt, no et preocupis: jo t'ajudaré.",
+        "unaAltra": "un altre"
+      }
+    },
     "prova": "op.pct.prova",
     "provaEscala": {
       "passos": [
@@ -395,6 +402,25 @@
       "pausa": 4,
       "label": "El factor d’un preu · 5 preguntes · uns 5 minuts",
       "verified": "js/percentatges/math-engine.js (decimalPE, Maryam-only): &formes=variacio, behind guia=: the factor of a price's increase or decrease, or reading a factor, always with a price: the reinforcement of steps 3, 4 and 6, and the ÷100 detour's. David (review «Coherència» (2026-12-18), M4): «sempre en el context de calcular un percentatge o una variació percentual, i no en abstracte». The ÷100 error is DECIMAL_5. Guia mode through js/passos/joc-passos.js (js/guia.js): every question returns, with its errors (`anotaError`)."
+    },
+    {
+      "id": "op.pct.primera",
+      "app": "operacions",
+      "url": "https://step-quiz.net/percentatges.html?primera=1&maxintents=2&totalsessions=1",
+      "act": "percentatges",
+      "skills": [
+        "pct.calcul",
+        "pct.part",
+        "pct.augments",
+        "pct.rebaixes",
+        "pct.invers",
+        "pct.encadenats"
+      ],
+      "role": "measure",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/percentatges/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-25), the same rules and screen as Equacions' (js/primera/). Its steps 1–6 are the ladder's levels 1–6 (js/percentatges/primera-families.js: one problem each, clean numbers); each problem is answered with one number, by any path; half solved, step by step. It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.pct.prova",

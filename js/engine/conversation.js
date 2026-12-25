@@ -5,9 +5,9 @@
  * Results: from a sibling (js/io/retorn.js) they are evidence; said by the student («Com t'ha anat?») only hypotheses.
  * Intents (§6): { t: "say" | "choose" | "self" | "activity" | "end", node, text, … }; texts keep their marks.
  */
-import { aplica, copia, skill } from "./model.js?v=156";
-import { entre } from "./dies.js?v=156";
-import { tempsActiu } from "./temps.js?v=156";
+import { aplica, copia, skill } from "./model.js?v=158";
+import { entre } from "./dies.js?v=158";
+import { tempsActiu } from "./temps.js?v=158";
 import {
   aLAtzar,
   jaSap,
@@ -20,6 +20,7 @@ import {
   centesimes,
   errorOpcions,
   comprovat,
+  esMesura,
   fetAvui,
   nivellActual,
   cursEscolarDe,
@@ -49,8 +50,8 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=156";
-import { nivellEncarrec } from "./encarrec.js?v=156";
+} from "./temporada.js?v=158";
+import { nivellEncarrec } from "./encarrec.js?v=158";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -169,7 +170,9 @@ function temporada(m, e, ctx) {
   if (Number.isInteger(e.zero)) {
     const escala = ctx.temes && ctx.temes.get(m.temporada.tema);
     if (!escala) throw new Error(`conversa: tema desconegut ${m.temporada.tema}`);
-    return fixaInicial(m, e.zero, escala, ctx.day);
+    const f = fixaInicial(m, e.zero, escala, ctx.day, e.primera);
+    if (e.primera) f.paraula = e.primera.paraula;
+    return f;
   }
   if (e.durada) return durada(m, e.durada);
   if ("final" in e) {
@@ -273,10 +276,13 @@ export const PARAULES_TEMA = [
   "prioritatAltre",
 ];
 export function paraulesTema(text, escala) {
-  const p = escala && escala.paraules;
-  if (!p || typeof text !== "string" || !text.includes("{")) return text;
+  if (!escala || !escala.paraules || typeof text !== "string" || !text.includes("{")) return text;
+  // the flexible first activity's own words, over the topic's
+  const p = { ...escala.paraules, ...(escala.primera && escala.primera.paraules) };
   let s = text;
   for (const k of PARAULES_TEMA) if (s.includes(`{${k}}`)) s = s.split(`{${k}}`).join(p[k]);
+  // «Mira com es resol una altra» (an equation) or «un altre» (a problem): only the flexible first activity's
+  if (s.includes("{unaAltra}")) s = s.split("{unaAltra}").join(p.unaAltra);
   // what goes with the ladder, by its name
   if (s.includes("{acompanyaNom}"))
     s = s.split("{acompanyaNom}").join((escala.acompanya && escala.acompanya.nom) || "");
@@ -299,17 +305,24 @@ function ambParaulesDelNivell(model, escala) {
   return l && l.paraules ? { ...escala, paraules: { ...escala.paraules, ...l.paraules } } : escala;
 }
 
-/** The text of a plan met before: a step already worked (`tornat`), «el pas següent» tried another day (`tornaBe`, `tornaMal`). */
+/** The text of a plan met before: a step already worked (`tornat`), one the student did not see yet at the flexible first
+ * activity (`noHoVeia`), «el pas següent» tried another day (`tornaBe`, `tornaMal`). */
 function textDelPla(model, o) {
   const p = model.convo && model.convo.pla;
   if (!p) return null;
-  return (p.tornat && o.tornat) || (p.torna === "be" && o.tornaBe) || (p.torna === "mal" && o.tornaMal) || null;
+  return (
+    (p.tornat && o.tornat) ||
+    (p.noHoVeia && o.noHoVeia) ||
+    (p.torna === "be" && o.tornaBe) ||
+    (p.torna === "mal" && o.tornaMal) ||
+    null
+  );
 }
 
-/** The last thing done today is the topic's level test. */
-function veDeLaProva(model, escala) {
+/** The last thing done today is what the topic starts with: its level test, or its flexible first activity. */
+function veDeLaProva(model) {
   const d = ((model.avui && model.avui.done) || []).at(-1);
-  return !!(d && escala && escala.prova && d.resource === escala.prova);
+  return !!d && esMesura(d.resource);
 }
 
 /** The node's own text: the plain vocabulary when chosen, then, in this order, the variant for every level mastered and the one for a result the student only reported. */
@@ -319,7 +332,7 @@ function textBase(model, o, escala) {
   // only the final test is left for the next session: nothing else is promised
   if (o.ultima && ultimaProxima(model, escala)) t = o.ultima;
   // straight from the level test: it is thanked for before the next question
-  if (o.despresProva && veDeLaProva(model, escala)) t = o.despresProva;
+  if (o.despresProva && veDeLaProva(model)) t = o.despresProva;
   // every level mastered: the final test and the end of the season say so
   if (o.dominat && escala && model.temporada && nivellActual(model, escala) > maxim(escala)) t = o.dominat;
   // a result the student only reported («Les he fet totes bé»): no praise, only that it is noted (David's decision)
@@ -339,7 +352,7 @@ function ambNovetats(t, model, o) {
 function deTemporada(s, model) {
   const tp = model.temporada;
   if (s.includes("{capitols}"))
-    s = s.split("{capitols}").join(String((tp && recomana(tp.nivellInicial, tp.maxim)) || 6));
+    s = s.split("{capitols}").join(String((tp && recomana(nivellPartida(tp), tp.maxim)) || 6));
   if (s.includes("{temporada}")) s = s.split("{temporada}").join(String((tp && tp.n) || 1));
   if (s.includes("{docent}")) s = s.split("{docent}").join(docent(model));
   return s;
@@ -746,7 +759,7 @@ function alTancar(o, model, ctx) {
   const escala = ctx && ctx.temes && m.temporada && ctx.temes.get(m.temporada.tema);
   if (o.effects && o.effects.challenge === "up" && ctx) m = repte(m, escala, ctx.day);
   if (o.siBe && m.avui) {
-    const f = fetAvui(m, escala);
+    const f = fetAvui(m);
     if (f.total >= o.siBe.preguntes && f.bones / f.total >= o.siBe.min) {
       to = o.siBe.to;
       if (m.convo) m.convo.dades = f;
@@ -1011,7 +1024,7 @@ function minutsDeLaTornada(a, recurs, res) {
 }
 
 /** What came back goes into today's session (`m.avui.done`), with when it was done, and its minutes into today's time. */
-function anotaTornada(m, a, recurs, res, ctx) {
+function anotaTornada(m, a, recurs, { primera, ...res }, ctx) {
   // `exit`: the set that ends a weak day on a success (temporada PASSOS.exit): at most one a day;
   // `embranzida`: the level a step back was for (PASSOS.embranzida): once a level a season; `tast`: «el pas següent», a
   // step not worked yet (the analyser does not take it for being stuck)
@@ -1132,7 +1145,8 @@ function ajuntaPreguntes(D, m, id, recurs, res, ctx) {
   // the spaced review (pas "repas"): only a first attempt counts, since it keeps a level mastered for weeks
   if (n.type === "pla" && PASSOS_REPAS.has(pasDe(n)))
     r.score = preguntes.filter((p) => p.bona && p.intents === 1).length / preguntes.length;
-  if (preguntes.some((p) => Number.isInteger(p.nivell))) {
+  if (res.primera) r.nivell = res.primera.lloc - 1;
+  else if (preguntes.some((p) => Number.isInteger(p.nivell))) {
     // the topic's own test may test only some levels (temes.json provaEscala)
     const escala = m.temporada && ctx && ctx.temes && ctx.temes.get(m.temporada.tema);
     r.nivell = nivellDeProva(preguntes, escala && escala.provaEscala);
@@ -1186,10 +1200,14 @@ function efectesDelSet(e, n, a, r, m) {
   return e;
 }
 
-/** A level test's level goes where the dialog says: { zero: "prova" } (chapter 0) or { final: "prova" } (the season's end). */
+/**
+ * A level test's level goes where the dialog says: { zero: "prova" } (chapter 0) or { final: "prova" } (the season's end).
+ * A flexible first activity goes to chapter 0 whole (base.fixaInicial).
+ */
 function nivellDelTest(e, r, res) {
   const nivell = Number.isInteger(r.nivell) ? r.nivell : 0;
-  if (e && e.temporada && e.temporada.zero === "prova") e = { ...e, temporada: { zero: nivell } };
+  if (e && e.temporada && e.temporada.zero === "prova")
+    e = { ...e, temporada: { zero: nivell, ...(r.primera ? { primera: r.primera } : {}) } };
   if (e && e.temporada && e.temporada.final === "prova")
     e = { ...e, temporada: { final: res.font === "alumne" ? null : nivell } };
   return e;

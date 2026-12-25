@@ -96,7 +96,15 @@ for (const tema of K.temes.keys())
       for (const f of frames.filter((x) => x.t === "exercici")) {
         if (sense.has(f.act.app)) assert.strictEqual(f.enunciat, null, `${qui}: ${f.act.resource} no té enunciats aquí`);
         else assert.ok(f.enunciat && f.enunciat.text, `${qui}: ${f.act.resource}, exercici ${f.k} sense enunciat`);
-        assert.ok(f.k <= f.n, `${qui}: ${f.act.resource} ${f.k} de ${f.n}`);
+        if (f.n === undefined) assert.ok(/\.primera$/.test(f.act.resource) && f.k <= 25, `${qui}: ${f.act.resource}, equació ${f.k}`);
+        else assert.ok(f.k <= f.n, `${qui}: ${f.act.resource} ${f.k} de ${f.n}`);
+      }
+      // the flexible first activity: Maryam starts at the step it says, and it always ends on something done
+      if (K.temes.get(tema).primera) {
+        const t0 = [...(c.m.historial || []), c.m.temporada].find((t) => t && t.tema === tema);
+        const fets = frames.filter((x) => x.act && x.act.resource === K.temes.get(tema).primera.recurs);
+        assert.ok(fets.length && Number.isInteger(t0.partida) && t0.nivellInicial <= t0.partida, `${qui}: la primera activitat`);
+        assert.ok(c.m.paraula.certes + c.m.paraula.mitges <= c.m.paraula.dites, `${qui}: la paraula`);
       }
       // a level test stops at the second question not well done, not at the first (the second chance: a spare of the
       // same level, version 101; the page's own rule)

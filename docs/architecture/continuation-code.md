@@ -19,11 +19,11 @@ names skills, errors and plans by their ids, never by their positions, so the co
   character is refused (`tests/codiric.mjs`). **A code can be written by hand** (it is only deflate + base64 of JSON):
   `descodificaRic` inflates with a size cap (8 MB, checked while streaming) and refuses as `illegible`
   any model whose fields have the wrong type (`modelValid`: numbers where numbers go, `YYYY-MM-DD` days, short
-  strings; not the vocabulary). Only the fields of a blank model are taken, and `encarrec` (the teacher's link,
-  `encarrecBo`: message ≤ 200 characters). The analyser escapes every value it prints, numbers included, and its CSV prefixes
+  strings; not the vocabulary). Only the fields of a blank model are taken, `encarrec` (the teacher's link,
+  `encarrecBo`: message ≤ 200 characters) and `paraula` (`retorn.paraulaBona`). The analyser escapes every value it prints, numbers included, and its CSV prefixes
   `'` to cells a spreadsheet would read as a formula. Questions travel as arrays `[encert, intents, ajuda, segons, errors,
   id, codis, nivell]` (nivell: the ladder's level, 0 = none; older codes have 7 elements), `[…, pistes, flags]`
-  (flags: 1 opcions + 2 resolucio + 4 norecorda) only when a question has any of them, and `[…, pistes, flags, mostres]` (each sample `[eq, etiqueta, escrit, bo]`) when a question has
+  (flags: 1 opcions + 2 resolucio + 4 norecorda + 8 `diu: "facil"` + 16 `diu: "costava"`) only when a question has any of them, and `[…, pistes, flags, mostres]` (each sample `[eq, etiqueta, escrit, bo]`) when a question has
   samples, but only those of the last `MOSTRES_DIES` = 14 days before the student's latest session and at most
   `MOSTRES_CODI` = 20, the newest (`limitaMostres`, David's decision: a whole season's would add about 5 000
   characters; the cap, about 300). The browser's own model keeps them all until the season closes.

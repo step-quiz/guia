@@ -25,12 +25,16 @@ exercise of step-quiz.net **with its real statement**.
   `C.obre` (the token of the card), `C.retorn`, `C.rebutja` («No l'he pogut fer»), `C.inicia` («D'acord, comencem»,
   «Vull fer una mica més»), `temporada.demanaRepte` («Necessito uns altres reptes»). Each activity comes back through
   the return protocol as the sibling sends it: `escriu` → `llegeix` → `accepta` → `tradueix` (§7), with `nivell` where
-  step-quiz.net sends it (level tests, every equation). The conversation's clock is kept as `anotaTemps` does
+  step-quiz.net sends it (level tests, every equation). The flexible first activity (`js/simulacio/primera.js`, shared with
+  `tools/aran/aran.mjs`) runs step-quiz.net's own rules, copied in `vendor/operacions/`, with each topic's exercises; what
+  the persona says of each one follows what they believe they can do (`biaix`, persones.js). The page shows it exercise by
+  exercise («Problema 3 · a mitges, nivell 2», a square for each one done), with what the student says before one and at the
+  end of an explanation (`js/simulacio/pagina.js` `DIU`). The conversation's clock is kept as `anotaTemps` does
   (`avui.rellotge`), so minutes, chapters and the 4-hour rule are the engine's. The persona's choices are the audit's
   (`opcio`), on today's dialogs; Aran-5 closes the tab, answers sets at random, self-reports («Les he fet totes bé»
   once the answers show, 3 minutes after opening) and restarts after a stop.
 - **Statements.** `js/simulacio/enunciats.js` calls step-quiz.net's own generators (`vendor/operacions/`, verbatim
-  copies of 28 pure modules of `step-quiz/operacions`: `scripts/operacions.mjs` `ENTRADES` and what they import;
+  copies of the pure modules of `step-quiz/operacions` it needs: `scripts/operacions.mjs` `ENTRADES` and what they import;
   `ORIGEN.txt` says the commit) with each activity's own address parameters, in guia mode; their `Math.random` is lent
   a seeded chance of the statements' own. Equations, integers, parentheses, algebraic language, gcd/lcm, fraction ↔
   decimal ↔ percentage, percentages, systems, and the level tests (with each page's own stop rule, `continua`);

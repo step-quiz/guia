@@ -5,7 +5,7 @@ const navegador = Object.fromEntries(
     "window document location history localStorage sessionStorage navigator fetch setTimeout clearTimeout setInterval " +
     "clearInterval requestAnimationFrame cancelAnimationFrame matchMedia getComputedStyle console crypto btoa atob URL " +
     "URLSearchParams AbortController CompressionStream DecompressionStream TextEncoder TextDecoder Response Blob " +
-    "HTMLElement Event MutationObserver ResizeObserver structuredClone queueMicrotask performance Node DOMParser"
+    "HTMLElement Event MutationObserver ResizeObserver structuredClone queueMicrotask performance Node NodeFilter DOMParser CSS parent"
   )
     .split(/\s+/)
     .map((g) => [g, "readonly"])

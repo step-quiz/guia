@@ -79,6 +79,7 @@ const FAMILIA = {
 // each level in its ladder, as the simulation page does (js/simulacio/alumne.js posicio). Without this, a set of a
 // topic the map above does not know would be answered wrong every time (an artefact, not a student who fails).
 const { posicio } = await mod("js/simulacio/alumne.js");
+const { diuAlFinal, fesPrimera } = await mod("js/simulacio/primera.js");
 const NIVELL_DE = new Map(); // resource → { t, n }: the level of a ladder it practises or explains
 for (const t of temes.values())
   for (const l of t.nivells || [])
@@ -96,6 +97,8 @@ for (const t of temes.values()) {
 }
 const familiaDe = (t, n) => `L${Math.min(6, Math.max(1, Math.round(posicio(t, n))))}`;
 const PROVA_DE = new Map([...temes.values()].filter((t) => t.prova).map((t) => [t.prova, t]));
+// where a topic starts: its level test or its flexible first activity (js/simulacio/primera.js), never sets
+const esMesura = (id) => /\.(prova|primera)$/.test(id || "");
 const CONSOLIDA_DE = new Map([...temes.values()].filter((t) => t.consolida).map((t) => [t.consolida.recurs, t]));
 function familia(resource) {
   if (FAMILIA[resource]) return FAMILIA[resource];
@@ -229,8 +232,33 @@ const esFi = (m) =>
   );
 const TOKEN = "ABCD2345";
 
+/** the flexible first activity of the equations: its steps are levels 1–6 (6, the denominators' family, as above) */
+function fesPrimeraActivitat(al) {
+  const k = (n) => `L${Math.min(n, 5)}`;
+  const pb = (n) => al.pb(k(n));
+  const creu = (n) => pb(n) + (al.P.biaix || 0);
+  const qui = {
+    diu: (n) => (creu(n) >= 0.85 && U() < 0.8 ? "facil" : creu(n) < 0.5 && U() < 0.8 ? "costava" : null),
+    despistat: (n) => pb(n) >= 0.85 && U() < 0.5,
+    mira: (n) => {
+      const mira = !(al.P.noMira && U() < al.P.noMira);
+      if (mira) al.aprèn(k(n), al.P.lrEx);
+      return { mira, s: mira ? 60 + Math.floor(U() * 90) : 15 };
+    },
+    final: (n, opcions) => diuAlFinal(creu(n), opcions, U),
+    respon: (n) => al.pregunta(k(n), n),
+  };
+  const cami = fesPrimera("equacions", TOKEN, al.paraula, qui);
+  let s = 0;
+  let x = cami.next();
+  for (; !x.done; x = cami.next()) s += x.value.s || (x.value.res && x.value.res.segons) || 0;
+  al.paraula = x.value.primera.paraula;
+  return { font: "web", app: "operacions", ...x.value, durada: s + 20, visible: s + 15, pauses: [] };
+}
+
 /** what the activity brings back when the student really does it */
 function fesActivitat(al, resource, atzar) {
+  if (/\.primera$/.test(resource)) return fesPrimeraActivitat(al);
   const fam = familia(resource);
   // a set the map does not know would be answered wrong every time: a bug of this tool, not a student who fails
   if (!fam && !PROVA_DE.has(resource) && R.get(resource) && R.get(resource).returns)
@@ -433,7 +461,7 @@ function visita(st, day, { unaMes = false } = {}) {
         act.autoinforme = true;
         pantalla("espera", "Si ja l'has tancada, digues-me com t'ha anat: «Les he fet totes bé»");
       } else {
-        const atzar = !!(P.atzar && U() < P.atzar && it.resource !== EQ.prova);
+        const atzar = !!(P.atzar && U() < P.atzar && !esMesura(it.resource));
         res = fesActivitat(al, it.resource, atzar);
         act.atzar = atzar;
         act.n = res.preguntes.length;
@@ -441,7 +469,7 @@ function visita(st, day, { unaMes = false } = {}) {
         act.segons = res.preguntes.reduce((s, q) => s + q.segons, 0);
         act.familia = familia(it.resource);
         act.zona = res.preguntes.map(() => null);
-        if (!r.repas && it.resource !== EQ.prova && act.n) dia.sets.push(act.bones / act.n);
+        if (!r.repas && !esMesura(it.resource) && act.n) dia.sets.push(act.bones / act.n);
         ara += res.durada * 1000;
       }
       act.nivellPla = m.convo.pla ? m.convo.pla.nivell : null;
@@ -540,8 +568,8 @@ function resumAlumne(a) {
   const totes = ss.flatMap((s) => s.pantalles.filter((p) => p.clau));
   const compta = (re) => totes.filter((p) => re.test(p.clau)).length;
   const acts = ss.flatMap((s) => s.acts);
-  const proves = acts.filter((x) => x.resource === EQ.prova);
-  const sets = acts.filter((x) => x.n && !R.get(x.resource).repas && x.resource !== EQ.prova && !x.atzar);
+  const proves = acts.filter((x) => esMesura(x.resource));
+  const sets = acts.filter((x) => x.n && !R.get(x.resource).repas && !esMesura(x.resource) && !x.atzar);
   // the first season
   const t1 =
     hist[0] || (a.model.temporada && a.model.temporada.n === 1 ? { ...a.model.temporada, estat: "en curs" } : null);
@@ -634,7 +662,7 @@ function resumAlumne(a) {
       let r = 0;
       let millor = 0;
       for (const s of ss) {
-        const ok = s.acts.some((x) => x.n && !x.atzar && x.resource !== EQ.prova && x.bones / x.n >= 0.8);
+        const ok = s.acts.some((x) => x.n && !x.atzar && !esMesura(x.resource) && x.bones / x.n >= 0.8);
         r = ok ? 0 : r + 1;
         millor = Math.max(millor, r);
       }

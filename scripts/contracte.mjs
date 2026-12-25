@@ -1,9 +1,9 @@
 /**
  * scripts/contracte.mjs — the contract with the sibling sites as test vectors (ARCHITECTURE.md §7.5).
  *
- * operacions (js/guia-pur.js, js/equacions/prova-nivell.js) and repas (js/guia.js) keep their own copies of the
- * clock, the token check, the return address and the level test's rule. Each site tests its copy, so nothing said
- * they agree: these vectors do. The inputs are written here; every expected value is computed with guia's own code.
+ * operacions (js/guia-pur.js, js/equacions/prova-nivell.js, js/confianca.js) and repas (js/guia.js) keep their own copies of
+ * the clock, the token check, the return address, the level test's rule and the trust in the student's word as the
+ * address carries it. Each site tests its copy, so nothing said they agree: these vectors do. The inputs are written here; every expected value is computed with guia's own code.
  *
  *   node scripts/contracte.mjs     writes tests/contracte-guia.json
  *
@@ -233,6 +233,39 @@ const RETORNS = [
     },
   },
   {
+    nom: "la primera activitat flexible: el que en diu l'alumne, i el resum",
+    dades: {
+      tk: "F1RST234",
+      act: "equacions",
+      durada: 420,
+      visible: 405,
+      pauses: [],
+      preguntes: [
+        pregunta(true, 1, { ajuda: false, segons: 30, errors: [], nivell: 1, id: "f3.1" }),
+        pregunta(true, 1, { ajuda: false, segons: 41, errors: [], nivell: 2, id: "f3.2", diu: "facil" }),
+        pregunta(false, 2, { ajuda: false, segons: 120, errors: ["PAS_PARENTESI"], nivell: 4, id: "f3.4" }),
+        pregunta(true, 2, {
+          ajuda: false,
+          segons: 95,
+          errors: ["PAS_PARENTESI"],
+          nivell: 4,
+          id: "f0.4",
+          diu: "costava",
+        }),
+      ],
+      primera: {
+        lloc: 4,
+        passos: ["surt", "surt", "diu", "treball", "nose", "nose"],
+        mirats: [],
+        explicacions: [
+          { pas: 4, diu: "altra" },
+          { pas: 4, diu: "encaraNo" },
+        ],
+        paraula: { a: 3, b: 1, dites: 1, certes: 1, mitges: 0 },
+      },
+    },
+  },
+  {
     nom: "una resolució vista: cap pregunta",
     dades: { tk: "ZZZZ9999", act: "resolucio", durada: 61, visible: 58, pauses: [], preguntes: [] },
   },
@@ -251,6 +284,7 @@ const RETORNS = [
 
 // what Maryam never takes (the whole return is rejected): written down for the siblings' authors
 const bo = RETORNS[0].dades;
+const { primera: PRIMERA } = RETORNS.find((r) => r.dades.primera).dades;
 const REBUTJATS = [
   ["1001 pauses", { ...bo, pauses: Array(1001).fill(60) }],
   ["més d'un dia", { ...bo, durada: 86401 }],
@@ -289,6 +323,16 @@ const REBUTJATS = [
     },
   ],
   ["101 preguntes", { ...bo, preguntes: Array(101).fill(pregunta(true, 1)) }],
+  ["una frase que no és cap de les dues", { ...bo, preguntes: [pregunta(true, 1, { diu: "regular" })] }],
+  ["la primera activitat, amb un lloc que no existeix", { ...bo, primera: { ...PRIMERA, lloc: 8 } }],
+  ["la primera activitat, sense la confiança", { ...bo, primera: { ...PRIMERA, paraula: undefined } }],
+];
+
+// the trust in the student's word: Maryam's address carries it (js/io/launch.js), the activity goes on from it
+const PARAULES = [
+  { a: 2, b: 1, dites: 0, certes: 0, mitges: 0 },
+  { a: 4.71, b: 1.5, dites: 4, certes: 3, mitges: 1 },
+  { a: 11.99, b: 1, dites: 120, certes: 120, mitges: 0 },
 ];
 
 const BONA = [
@@ -362,7 +406,7 @@ export async function genera() {
   const { creaRellotge, PAUSA_MIN, PAUSES_MAX } = await carrega("js/io/rellotge.js");
   const T = await carrega("js/io/retorn.js");
   const { nivellDeProva, PER_NIVELL_PROVA, RESERVA_PROVA } = await carrega("js/engine/temporada.js");
-  const { token } = await carrega("js/io/launch.js");
+  const { token, adreca } = await carrega("js/io/launch.js");
   const webs = await carrega("js/webs.js");
   const R = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "resources.json"), "utf8")).resources;
   const prova = new URL(R.find((r) => r.id === "op.equacions.prova").url).searchParams;
@@ -394,6 +438,12 @@ export async function genera() {
     return { nom, base64url: T.escriu("operacions", dades).split(".").pop(), error: l.error };
   });
 
+  const primera = R.find((r) => r.id === "op.equacions.primera");
+  const paraules = PARAULES.map((paraula) => {
+    const text = new URL(adreca(primera, "ABCD2345", "", paraula)).searchParams.get("paraula");
+    return { text, paraula };
+  });
+
   const testimoni = token((n) => Uint8Array.from({ length: n }, (_, i) => i * 37 + 11));
   return {
     nota:
@@ -407,12 +457,14 @@ export async function genera() {
       PROVA_PER_NIVELL: PER_NIVELL_PROVA,
       PROVA_NIVELLS: (preguntesProva - RESERVA_PROVA) / PER_NIVELL_PROVA,
       PROVA_RESERVA: RESERVA_PROVA,
+      PRIMERA_PASSOS: primera.skills.length,
     },
     testimonis: {
       valids: ["ABCD2345", "0123Z0ZZ", testimoni],
       invalids: ["", "abcd2345", "ABCD234", "ABCD23456", "ABCD 234", "ABCDÉ234", "ABCD-234", null, 12345678],
     },
     mirall: mirallDe(webs),
+    paraules,
     rellotges,
     retorns,
     rebutjats,

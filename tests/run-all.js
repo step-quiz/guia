@@ -116,6 +116,7 @@ const TESTS = [
   { file: "codiric.mjs", label: "codi ric" },
   { file: "temporada.mjs", label: "temporades" },
   { file: "primer-dia.mjs", label: "primer dia" },
+  { file: "primera.mjs", label: "la primera activitat flexible" },
   { file: "capitols.mjs", label: "capítols" },
   { file: "opcions.mjs", label: "preguntes d'opcions" },
   { file: "acabat.mjs", label: "tema acabat" },

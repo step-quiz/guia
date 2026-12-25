@@ -28,6 +28,25 @@ with sync_playwright() as p:
         codis += [f"{tema}-{k}: {c}" for k, c in enumerate(trobats)]
         if tema == "equacions": pg.screenshot(path=SH + "simulador.png")
         pg.close()
+    # the flexible first activity, on the first day, step by step: each exercise by its page's name, one square per
+    # exercise done from the first one on (also while the student speaks or watches), what they say, and equations only in
+    # handwriting
+    for tema, nom in (("equacions", "Equació"), ("percentatges", "Problema")):
+        pg = ctx.new_page()
+        pg.on("pageerror", lambda x: e.append(f"simulador {tema}: {x}"))
+        pg.goto(B + f"simulador.html?tema={tema}&llavor=4"); pg.wait_for_selector("[data-acc=pas]")
+        vistos = []
+        for _ in range(70):
+            pg.click("[data-acc=pas]")
+            vistos += pg.evaluate("""() => [...document.querySelectorAll(".carril .web")].filter((w) => /Primera activitat/.test(w.textContent)).map((w) => ({
+                compte: (w.querySelector(".web-compte") || {}).textContent || "", quadrets: w.querySelectorAll(".fets li").length,
+                quad: !!w.querySelector(".quad"), diu: (w.querySelector(".torna.triada") || {}).textContent || "" }))""")
+        fets = [(int(m.group(1)), v) for v in vistos if (m := re.match(nom + r" (\d+) · (a mitges, )?nivell \d", v["compte"]))]
+        ok(f"simulador «{tema}»: la primera activitat, cada exercici amb el seu nom i un quadret per exercici", len(fets) > 20 and all(n == v["quadrets"] for n, v in fets), str(fets[:3]))
+        dites = {v["diu"] for v in vistos} - {"", "Torna a la Maryam"}
+        ok(f"simulador «{tema}»: el que en diuen, abans i després de l'explicació", {"Això em surt fàcilment", "Això recordo que em costava", "Ara ho veig clar"} <= dites, str(dites))
+        ok(f"simulador «{tema}»: a mà, només les equacions", {v["quad"] for _, v in fets} == {tema == "equacions"})
+        pg.close()
     # each topic's five codes on their own: across topics the analyser joins the codes of the same student (by their
     # history, agrupaAlumnes), and the simulated Aran of two topics may share a start
     pg = ctx.new_page()

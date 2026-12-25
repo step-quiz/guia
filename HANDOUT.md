@@ -6,13 +6,15 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 156 (2026-12-24). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 158 (2026-12-25). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 158 (2026-12-25):** Percentatges starts with the flexible first activity too (`docs/percentatges/`; the same rules and screen,
+  operacions `js/primera/`).
+- **Version 157 (2026-12-24):** Equacions starts with a flexible first activity, not a level test (`docs/temes/TOPIC-EQUACIONS.md`;
+  `learner-model-series.md`, «The flexible first activity»); one field of the topic switches it off.
 - **Version 156 (2026-12-24):** the blind review's points for guia (three sentences, thanks after the level test, an activity left open another day, `404.html`).
 - **Version 155 (2026-12-23):** the texts of the audit, approved; the consolidation sheet has 8 exercises.
 - **Version 154 (2026-12-23):** the 98 points of «Auditoria en quatre passades», all approved by David (`docs/temes/TOPIC-EQUACIONS.md`).
-- **Version 153 (2026-12-22):** a topic left with «Canviar de tema» goes on where it was (`historial[].pausa`); the day's minutes asked once.
-- **Version 152 (2026-12-22):** the strip stays empty until an activity is done.
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -22,8 +24,8 @@ is ground truth: where a document disagrees with it, fix the document.
 
 | Topic (`id`) | Levels | Notes | Decisions |
 |---|---|---|---|
-| Equacions (`equacions`) | 1–7 | `acompanya`: algebraic language | ARCHITECTURE §4.1, CHANGELOG |
-| Percentatges (`percentatges`) | 1–7 | | `docs/percentatges/` |
+| Equacions (`equacions`) | 1–7 | starts with `primera`; `acompanya`: algebraic language | `docs/temes/TOPIC-EQUACIONS.md`, ARCHITECTURE §4.1, CHANGELOG |
+| Percentatges (`percentatges`) | 1–7 | starts with `primera` | `docs/percentatges/` |
 | Sistemes d'equacions (`sistemes`) | 1–3 | offered from Equacions level 4 (`requereix`) | `docs/temes/TOPIC-SISTEMES.md` |
 | Sumar i restar fraccions (`fraccions-suma`) | 1–3 | | `docs/temes/TOPIC-FRACCIONS.md` |
 | Multiplicar i dividir fraccions (`fraccions-producte`) | 1 | | `docs/temes/TOPIC-FRACCIONS.md` |
@@ -43,7 +45,8 @@ is ground truth: where a document disagrees with it, fix the document.
    to David's sentence review first, Percentatges first), D1 mixed review (`&nivells=…`); **5** errades
    (errades.step-quiz.net, repository not in this session yet: ask David) C1–C3, flash lessons «1 de 3 té un error»,
    Equacions and Percentatges first. Known limit of A1/A3: a student whose test passed nothing (p = 0) has no step
-   to repeat nor a mastered one to end on: B1 is meant for them.
+   to repeat nor a mastered one to end on: B1 is meant for them. **Since v158** both topics start with the flexible
+   first activity, which explains, leaves exercises half solved and ends on one done: ask David whether B1 is still wanted.
 01. **Review «Maryam · Coherència de tots els temes»**: done in version 97. Open for a later block: equations with
    several denominators (a new operacions level, board and tests, then a guia step; David, 2026-12-19).
 1. **Open with David** (details and links: `docs/REVISIO-PROPOSTES.md`, «Pending»): E9, which repas questions go to
@@ -99,20 +102,25 @@ level tests `?prova=nivell`), `repas` (worksheets with error feedback), and, rea
 - **Many points to decide** → a review artifact: each point with an id, buttons («Sí, fes-ho», «No», «Més endavant»,
   «En parlem»), a comment; db `respostes/<id>` = `{decisio, comentari, quan}` by David, `replica/<id>` = `{text}` by
   Claude, shown under the point.
-- **Student texts** → a sentence-by-sentence review: every sentence an editable field; db `textos/<id>` (or `canvis/`
-  in older ones) = `{original, nou, quan}`, only for changed sentences (none = approved as it is),
-  `comentaris/<group>`, `replica/<id>`.
-- **«Revisa artifact»:** read the db (`db_list`), answer every point or changed sentence in `replica`, do what David
-  approved (a text: its `nou` verbatim), rebuild the mock, bump, test, ZIP; then update the decision records of the
-  topics it touched (`docs/temes/README.md`).
+- **Student texts** → on the page itself, **`https://guia.step-quiz.net/?frases=1`** (David, 2026-12-25: «Per revisar les frases, no vull un
+  artifact. Vull un mode especial del web»; `docs/architecture/screen.md`, «The sentence review»): a box under each sentence, also in the
+  activities Maryam opens; he changes what he wants and pastes in the chat the JSON of «Copiar les frases»: `{ frases, versio,
+  canviades: [{ web, lloc, original, nova }] }`. Not in it = approved. `web`: the repository; `lloc`: where he saw it (`dialog:node #id`
+  here; the page and its parameters in a sibling); `nova: ""`: take it out. Apply each `nova` **verbatim** where the text is written (find `original`: the
+  dialogs with their marks and {words}, `templates.ca.js`, the sibling's strings; a generated statement → its template) and check the
+  same sentence elsewhere; then the mock, bump, tests, ZIP. Tell him the address of what is new, and `&prova=1` to jump ahead. (Before: artifacts, db `textos/<id>`, `canvis/<id>`.)
+- **«Revisa artifact»:** read the db (`db_list`), answer every point in `replica`, do what David approved, rebuild the mock, bump,
+  test, ZIP; then update the decision records of the topics it touched (`docs/temes/README.md`).
 - **The page's code** never names an identifier `claude` (`window["claude"]`); test it with `window.claude` stubbed
   before publishing.
-- **Latest reviews** (2026-12-21/22): decisions «Auditoria v140: què en penso», slug
+- **Latest review** (2026-12-24): «Primera activitat flexible», slug `ad5e41d3-a2cd-4aa7-935a-4001135d1ce7` (db `respostes`, `replica`);
+  to try the activity alone, both topics, slug `360fad26-fbeb-41fb-9169-8a44b7575b1e` (operacions' files, no Maryam); its first texts, slug
+  `5d9b3360-4d1e-48c7-93fb-5e5db8b2b6d1` (db `canvis`: all applied; the rest, with `?frases=1`).
+- **Reviews before** (2026-12-21/22): decisions «Auditoria v140: què en penso», slug
   `d0893ba2-8cb8-4262-80dd-974b7aa536bc`; checks «Guia: comprovacions per a la beta», slug
   `54c13faa-ba2c-4f5b-8be5-f922a7f21963`; texts «Guia: textos per revisar abans de la beta», slug
   `be8d50e0-3a32-4002-98f0-7ffd550c0da0`, and «Guia: textos nous abans de la beta», slug
-  `072e0ce9-79b0-4a8d-b81a-34222c20afc3`; the link's texts «Guia: textos de l'enllaç del professor», slug
-  `1b217cc7-c113-421e-8a66-8d63a4e94725` (all approved as they are; all three db `canvis/<id>` {original, nou, t}); the new
+  `072e0ce9-79b0-4a8d-b81a-34222c20afc3` (approved as they are; db `canvis/<id>` {original, nou, t}); the new
   topics, «Maryam · Temes nous», slug `1acedf92-e816-4110-be57-d00a3a128d03`, and their texts, «Maryam · Textos dels temes
   nous», slug `5c33c0e4-9c55-4992-a10a-b5896590592f` (both rounds applied, versions 150 and 151). Older ones (versions 65–81, with the
   id → place map of a text review): `docs/arxiu/HANDOUT-estat-v143.md`.

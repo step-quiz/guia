@@ -130,6 +130,13 @@
       "desDe": 6,
       "minuts": 30
     },
+    "primera": {
+      "recurs": "op.equacions.primera",
+      "paraules": {
+        "provaIntro": "Et proposo unes quantes equacions. Si alguna no et surt, no et preocupis: jo t'ajudaré.",
+        "unaAltra": "una altra"
+      }
+    },
     "prova": "op.equacions.prova",
     "provaEscala": {
       "passos": [
@@ -208,6 +215,25 @@
       "repas": true,
       "label": "Repàs: equacions amb la incògnita als dos costats · 3 equacions · uns 4 minuts",
       "verified": "as op.equacions.n2 with totaloperations=3 (the session's length, game-core.js): the spaced review of a mastered level (page version 48); `repas: true` keeps it out of the day's sets (temporada.tandesAvui, planFet)."
+    },
+    {
+      "id": "op.equacions.primera",
+      "app": "operacions",
+      "url": "https://step-quiz.net/equacions.html?primera=1&maxintents=2&totalsessions=1",
+      "act": "equacions",
+      "skills": [
+        "alg.eq1.un-pas",
+        "alg.eq1.dos-passos",
+        "alg.eq1.dos-membres",
+        "alg.eq1.parentesis",
+        "alg.eq1.denominadors",
+        "alg.eq1.menys-fraccio"
+      ],
+      "role": "measure",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/equacions/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-24, review «Primera activitat flexible»). Its steps 1–6 are the ladder's levels 1–6 (js/equacions/primera-families.js, each equation the one before plus one thing); js/primera/regles.js decides what comes next; it returns `primera` { lloc, passos, mirats, paraula } besides the questions (ARCHITECTURE §7.2). It has no fixed number of questions (4–12); the half-solved ones at the end are not sent."
     },
     {
       "id": "op.equacions.prova",
@@ -391,6 +417,7 @@
       "label": "Mira com es resol · 1 minut",
       "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=1 = «La x en un costat»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5. &formes=un-pas: only the equations of one step (ax = b, b = ax), as level 1's sets (R2, operacions ZIP of the review «Coherència» (2026-12-18)).",
       "tornada": true,
+      "neta": true,
       "act": "resolucio"
     },
     {
@@ -406,6 +433,7 @@
       "label": "Mira com es resol · 1 minut",
       "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=1 = «La x en un costat»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5. &formes=dos-passos: only the equations of two steps (ax + b = c, c = ax + b), as level 2's sets (R2, operacions ZIP of the review «Coherència» (2026-12-18)).",
       "tornada": true,
+      "neta": true,
       "act": "resolucio"
     },
     {
@@ -421,6 +449,7 @@
       "label": "Mira com es resol · uns 2 minuts",
       "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=2 = «La x als dos costats»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
       "tornada": true,
+      "neta": true,
       "act": "resolucio"
     },
     {
@@ -436,6 +465,7 @@
       "label": "Mira com es resol · uns 2 minuts",
       "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=3 = «Amb parèntesis»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
       "tornada": true,
+      "neta": true,
       "act": "resolucio"
     },
     {
@@ -451,6 +481,7 @@
       "label": "Mira com es resol · uns 2 minuts",
       "verified": "js/resolucio/activitats.js: equacions, nivells 1–5; nivell=4 = «Amb un denominador»: an equation of that level solved step by step, like the teacher at the board. No questions return; since page version 53 (operacions ZIP of 2026-12-14) Maryam opens it with guia=<token>: one example, no «← Resolucions», level, «Ara fes-ho tu», «Projectar», «Un altre exercici» or «Ara busca l'errada», and «Torna a la Maryam» at its last step (`tornada`: coming back is «Ja ho he vist»). Minutes by level (David): 1 for levels 1–2, 2 for 3–5.",
       "tornada": true,
+      "neta": true,
       "act": "resolucio"
     },
     {
@@ -466,6 +497,7 @@
       "label": "Mira com es resol · uns 2 minuts",
       "verified": "js/resolucio/activitats.js: equacions, nivell=5 = «Un menys davant de la fracció»: an equation of that level solved step by step (Maryam opens it with guia=<token>: one example and «Torna a la Maryam» at its last step; with guia the board says «costat», never «membre», and each detail ends naming «passar», js/paraules-maryam.js and js/equacions/resolucio.js). Minutes by level (David): 2 for 3–5.",
       "tornada": true,
+      "neta": true,
       "act": "resolucio"
     },
     {

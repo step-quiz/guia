@@ -94,10 +94,12 @@ day stalls and the level just below is ≤ the start (`temporada.nivellPartida`)
 first gives a set of that level, once a level a season (`temporada.baixats`): ≥ 80 % → `baixaBe`, the placement holds
 and the prerequisite check follows; below → `baixaMal`, `{ temporada: { baixa: true } }` (`temporada.baixat`) and its
 «Mira com es resol». **B3:** the corrected start is kept apart, `temporada.corregit`; `nivellInicial` stays the test's
-figure. `nivellPartida(t)` = `corregit` if set, else `nivellInicial`: it is what `nivellActual`, the final level's
+figure. `nivellPartida(t)` = `corregit` if set, else `partida` (a flexible first activity,
+[`learner-model-series.md`](learner-model-series.md)), else `nivellInicial`: it is what `nivellActual`, the final level's
 floor, `novetats` and the spaced review use. The teacher sees both («prova 3, corregit 2» in the analyser; the summary
 CSV's «Nivell corregit») and **the gain is measured from the corrected start** (David, 2026-12-17; it was from the
-test until v75, which gave −300 % to a student placed too high: test 6, corrected 0, final 3 of 7). The history keeps `corregit` too. It may go down again,
+test until v75, which gave −300 % to a student placed too high: test 6, corrected 0, final 3 of 7; `base.nivellGuany`:
+after a flexible first activity, from the lower of `nivellInicial` and `corregit`). The history keeps `corregit` too. It may go down again,
 one level each time (a weak *review* no longer lowers the start: it opens a gap, above; only «baixa» and «embranzida» do).
 
 *One step back for momentum* (A4, version 98, pas `embranzida`, after `comprova`: `comprova.buit` → `embranzida` →

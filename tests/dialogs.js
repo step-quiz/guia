@@ -37,7 +37,7 @@ const NODE_KEYS = {
   choose: [...TEXT_KEYS, ...VARIANTS, "options", "saltaSiUna", "temes", "regles"],
   self: [...TEXT_KEYS, ...VARIANTS, "options", "skill"],
   activity: [...TEXT_KEYS, ...VARIANTS, "activity", "results", "araNo", "sensAraNo"],
-  pla: [...TEXT_KEYS, ...VARIANTS, "results", "sensAraNo", "regles", "tornat", "tornaBe", "tornaMal"],
+  pla: [...TEXT_KEYS, ...VARIANTS, "results", "sensAraNo", "regles", "tornat", "noHoVeia", "tornaBe", "tornaMal"],
   end: [...TEXT_KEYS],
 };
 const VOCABULARI = [...new Set(Object.values(NODE_KEYS).flat())];
@@ -302,7 +302,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
 // every topic gives them all). So a new topic is only data.
 {
   const PARAULES = ["tema", "elTema", "aElTema", "deTema", "unesQuantes", "unesComPrimerDia", "alguna", "provaTotes", "provaIntro", "prioritatPregunta", "prioritatTema", "prioritatAltre"];
-  const ALTRES = ["capitols", "temporada", "docent", "bones", "total", "prerequisit", "novetats", "dema", "acompanyaNom", "preguntaNivell", "millora", "abans", "ara"]; // millora: A2, version 99 (a node's `millora`, with {abans} {ara} {total})
+  const ALTRES = ["capitols", "temporada", "docent", "bones", "total", "prerequisit", "novetats", "dema", "acompanyaNom", "preguntaNivell", "millora", "abans", "ara", "unaAltra"]; // millora: A2, version 99 (a node's `millora`, with {abans} {ara} {total})
   const tots = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes;
   const noms = tots.flatMap((t) => [t.titol, t.paraules && t.paraules.tema].filter(Boolean));
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {
@@ -340,6 +340,10 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
     for (const k of VOCABULARI) if (!codi.has(k)) errors.push(`ARCHITECTURE §3.5 (docs/architecture/content-model.md): the node key «${k}» is allowed by tests/dialogs.js but has no row in the «Node keys» table`);
   }
 }
+
+// David: never the generic masculine («la mirarem junts»), neither to the student nor to the teacher.
+for (const f of [...fs.readdirSync(dir).map((x) => `content/dialogs/${x}`), "content/temes.json", "content/errors.json", "js/voice/templates.ca.js", "js/analisi/informe.js", "js/analisi/pagina.js", "index.html", "analitzador.html"])
+  for (const m of fs.readFileSync(path.join(ROOT, f), "utf8").matchAll(/.{0,40}\b(junts|plegats)\b.{0,20}/gi)) errors.push(`${f}: generic masculine: «${m[0].trim()}»`);
 
 if (errors.length) {
   console.error(errors.map((e) => "✗ " + e).join("\n"));

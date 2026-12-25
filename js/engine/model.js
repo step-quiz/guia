@@ -3,11 +3,15 @@
  * Pure: no DOM, no storage, no clock. Every function returns a new model and never changes the one it gets.
  * The day of the session always comes from outside (ctx.day, "YYYY-MM-DD").
  */
-import { estat } from "./mastery.js?v=156";
+import { estat } from "./mastery.js?v=158";
 
 export const SCHEMA = 2; // 2: the series (vocab, profile.itinerari, temporada, historial)
 
-/** A blank model: what Maryam knows about a student on the first visit. */
+/**
+ * A blank model: what Maryam knows about a student on the first visit. Two fields come only when there is something to
+ * keep: `encarrec` (the teacher's link, encarrec.js) and `paraula`, the trust in the student's word when they say «Això em
+ * surt fàcilment»: { a, b (operacions js/confianca.js), dites, certes (at the first attempt), mitges (at the second) }.
+ */
 export function nouModel() {
   return {
     schema: SCHEMA,

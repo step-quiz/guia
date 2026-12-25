@@ -64,7 +64,7 @@ keeps both.
 
 | Topic (`id`) | Record |
 |---|---|
-| Equacions (`equacions`) | The original ladder: ARCHITECTURE.md §4.1, CHANGELOG (versions 25–62). |
+| Equacions (`equacions`) | [`TOPIC-EQUACIONS.md`](TOPIC-EQUACIONS.md); the original ladder: ARCHITECTURE.md §4.1, CHANGELOG (versions 25–62). |
 | Percentatges (`percentatges`) | [`docs/percentatges/GUIA-percentatges-plan.md`](../percentatges/GUIA-percentatges-plan.md) (plan and decisions), [`docs/percentatges/OPERACIONS-percentatges.md`](../percentatges/OPERACIONS-percentatges.md). |
 | Sistemes d'equacions (`sistemes`) | [`TOPIC-SISTEMES.md`](TOPIC-SISTEMES.md) |
 | Sumar i restar fraccions (`fraccions-suma`), Multiplicar i dividir fraccions (`fraccions-producte`) | [`TOPIC-FRACCIONS.md`](TOPIC-FRACCIONS.md) |

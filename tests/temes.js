@@ -15,10 +15,11 @@ const skills = new Set(llegeix("content", "skills.json").skills.map((s) => s.id)
 const R = new Map(llegeix("content", "resources.json").resources.map((r) => [r.id, r]));
 const codis = new Set(Object.keys(llegeix("content", "errors.json").errors));
 const temes = llegeix("content", "temes.json").temes;
+const { PRIMERA_PASSOS } = llegeix("tests", "contracte-guia.json").constants; // operacions js/primera/regles.js PASSOS
 
 // The fields of a topic and of a level, and nothing else: a field the engine does not read is a mistake (a typo, or a
 // rule nobody wrote). Optional ones are checked only when present.
-const CAMPS = new Set(["id", "titol", "exemple", "paraules", "cursos", "requereix", "nivells", "acompanya", "consolida", "prova",
+const CAMPS = new Set(["id", "titol", "exemple", "paraules", "cursos", "requereix", "nivells", "acompanya", "consolida", "primera", "prova",
   "provaEscala", "repeteixDarrer", "centesimes", "errorsOpcions", "prerequisits"]);
 const NIVELL = new Set(["n", "nom", "skills", "practica", "resolucio", "prerequisit", "repas", "pregunta", "paraules", "calc", "opcions"]);
 const CURSOS = new Set(["1eso", "2eso", "3eso", "4eso"]);
@@ -146,6 +147,25 @@ function prova(t, { fail, recurs }) {
     fail(`prova: ${t.prova} must ask ${total} questions (totaloperations), ${JSON.stringify(e.perPas)} for the levels tested`);
 }
 
+/** The flexible first activity (optional): it takes the level test's place in chapter 0 (operacions ?primera=1). */
+function primera(t, { fail, text, recurs }) {
+  if (!("primera" in t)) return;
+  const f = t.primera || {};
+  if (Object.keys(f).sort().join() !== "paraules,recurs") fail("primera: { recurs, paraules }");
+  const r = recurs("primera.recurs", f.recurs);
+  if (r && (r.role !== "measure" || !/[?&]primera=1(&|$)/.test(r.url) || !f.recurs.endsWith(".primera")))
+    fail(`primera: ${f.recurs} must be a flexible first activity (role measure, primera=1, an id ending in «.primera»)`);
+  if (r && r.skills.length !== PRIMERA_PASSOS) fail(`primera: ${PRIMERA_PASSOS} steps, as many skills`);
+  // its steps are the ladder's levels from 1 on, one skill each, in order (io/retorn.js `primera.passos`)
+  const skillsEscala = (t.nivells || []).slice(1, 1 + ((r && r.skills) || []).length).flatMap((l) => l.skills);
+  if (r && JSON.stringify(r.skills) !== JSON.stringify(skillsEscala)) fail("primera: its skills must be the ladder's from level 1 on");
+  if (!["una altra", "un altre"].includes((f.paraules || {}).unaAltra)) fail("primera: paraules.unaAltra («una altra» or «un altre»)");
+  for (const [k, v] of Object.entries(f.paraules || {})) {
+    if (k !== "unaAltra" && (!t.paraules || !(k in t.paraules))) fail(`primera: paraules.${k} is no word of the topic`);
+    text(`primera paraules.${k}`, v);
+  }
+}
+
 /** What goes with the ladder (D2), the review worksheet, the topic's own rules, the prerequisites' words. */
 function regles(t, { fail, text, recurs }, deNivell) {
   const ultim = (t.nivells || []).length - 1;
@@ -220,6 +240,7 @@ function requisits(perId) {
     identitat(t, rv, PARAULES_TEMA);
     const deNivell = escala(t, rv);
     prova(t, rv);
+    primera(t, rv);
     regles(t, rv, deNivell);
   }
   requisits(perId);

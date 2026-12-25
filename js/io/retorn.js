@@ -3,8 +3,8 @@
  * payload = base64url JSON { tk, act, durada, visible, pauses, preguntes: [{ encert, intents, … }] } (ARCHITECTURE.md §7).
  * Siblings send facts in their own vocabulary; turning them into Maryam's codes is done here. Pure.
  */
-import { PAUSES_MAX } from "./rellotge.js?v=156";
-import { WEBS } from "../webs.js?v=156";
+import { PAUSES_MAX } from "./rellotge.js?v=158";
+import { WEBS } from "../webs.js?v=158";
 
 /** The apps that send results back (js/webs.js). */
 export const APPS = WEBS.filter((w) => w.retorna).map((w) => w.app);
@@ -101,11 +101,39 @@ const OPCIONALS = {
   errors: errorsBons,
   // «No recordo res» at a level test opened by Maryam (David's decision): a skipped question, not a mistake
   norecorda: esBool,
+  // what the student said of it at the flexible first activity: «Això em surt fàcilment», «Això recordo que em costava»
+  diu: (v) => v === "facil" || v === "costava",
 };
 const opcionalsBons = (p) => Object.entries(OPCIONALS).every(([k, bo]) => p[k] === undefined || bo(p[k]));
 const preguntaBona = (p) => esObjecte(p) && esBool(p.encert) && enter(p.intents, 1, 20) && opcionalsBons(p);
 
-/** The first thing wrong with a payload, or null; the families are checked in a fixed order: form, token, act, time, questions. */
+/**
+ * What the flexible first activity adds (`primera`): `lloc`, the step to work on (one more than its steps: all of them
+ * come out); `passos`, what it saw of each step from the first; `mirats`, the steps already explained, with no need to
+ * explain them again; `explicacions`, what the student said at the end of each worked example; `paraula`, the trust in
+ * the student's word (operacions js/confianca.js).
+ */
+const VISTOS = ["surt", "recuperat", "diu", "treball", "nose"];
+export const passosVistos = (ps) => Array.isArray(ps) && enter(ps.length, 1, 9) && ps.every((x) => VISTOS.includes(x));
+export const passosMirats = (ns) => Array.isArray(ns) && ns.length <= 9 && ns.every((n) => enter(n, 1, 9));
+/** «Ara ho veig clar», «Ara ho recordo», «Encara no ho veig clar», «M'havia despistat», «Vull veure'n una altra». */
+const FINALS = ["clar", "recordo", "encaraNo", "despistat", "altra"];
+export const explicacionsBones = (xs) =>
+  Array.isArray(xs) && xs.length <= 18 && xs.every((x) => esObjecte(x) && enter(x.pas, 1, 9) && FINALS.includes(x.diu));
+export const paraulaBona = (c) =>
+  esObjecte(c) &&
+  [c.a, c.b].every((v) => typeof v === "number" && v >= 1 && v < 100) &&
+  [c.dites, c.certes, c.mitges].every((v) => enter(v, 0, 9999)) &&
+  c.certes + c.mitges <= c.dites;
+const primeraBona = (p) =>
+  esObjecte(p) &&
+  passosVistos(p.passos) &&
+  enter(p.lloc, 1, p.passos.length + 1) &&
+  passosMirats(p.mirats) &&
+  explicacionsBones(p.explicacions) &&
+  paraulaBona(p.paraula);
+
+/** The first thing wrong with a payload, or null; the families are checked in a fixed order: form, token, act, time, questions, first activity. */
 function falla(d) {
   if (!esObjecte(d)) return "forma";
   if (!esText(d.tk, TOKEN)) return "token";
@@ -113,7 +141,19 @@ function falla(d) {
   if (!enter(d.durada, 0, DIA) || !enter(d.visible, 0, DIA) || !pausesBones(d.pauses)) return "temps";
   const qs = d.preguntes;
   if (!Array.isArray(qs) || qs.length > PREGUNTES_MAX || !qs.every(preguntaBona)) return "preguntes";
+  if (d.primera !== undefined && !primeraBona(d.primera)) return "primera";
   return null;
+}
+
+function llegeixPrimera({ lloc, passos, mirats, explicacions, paraula }) {
+  const { a, b, dites, certes, mitges } = paraula;
+  return {
+    lloc,
+    passos: passos.slice(),
+    mirats: mirats.slice(),
+    explicacions: explicacions.map(({ pas, diu }) => ({ pas, diu })),
+    paraula: { a, b, dites, certes, mitges },
+  };
 }
 
 export function llegeix(hash) {
@@ -150,8 +190,10 @@ export function llegeix(hash) {
       ...(p.opcions ? { opcions: true } : {}),
       ...(p.resolucio ? { resolucio: true } : {}),
       ...(p.norecorda ? { norecorda: true } : {}),
+      ...(p.diu ? { diu: p.diu } : {}),
       ...(p.mostres && p.mostres.length ? { mostres: p.mostres.map((m) => ({ ...m })) } : {}),
     })),
+    ...(d.primera ? { primera: llegeixPrimera(d.primera) } : {}),
   };
 }
 
@@ -184,5 +226,6 @@ export function tradueix(ret, idx) {
       bona: bona(p),
       codis: p.errors.flatMap((t) => taula[clau(t)] || []),
     })),
+    ...(ret.primera ? { primera: ret.primera } : {}),
   };
 }

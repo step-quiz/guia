@@ -35,6 +35,11 @@ function respon(t, be) {
   return (it) => {
     const r = R.get(it.resource);
     if (!r.returns) return { answer: "fet" }; // «Mira com es resol»: seen
+    if (t.primera && it.resource === t.primera.recurs) {
+      // the flexible first activity, as badly as a level test: the first step, after its worked example
+      const passos = r.skills.map((_, i) => (i ? "nose" : "treball"));
+      return { ...torna([q(false, 1)]), primera: { lloc: 1, passos, mirats: [1], explicacions: [], paraula: { a: 2, b: 1, dites: 0, certes: 0, mitges: 0 } } };
+    }
     if (it.resource === t.prova) {
       const { passos, perPas } = t.provaEscala;
       // chapter 0 always badly (the whole ladder is walked); the final test as the student is
@@ -82,7 +87,7 @@ for (const t of temes.values()) {
     const fets = vist.filter((v) => v.it.t === "activity").map((v) => v.it.resource);
     assert.ok(m.acabat && m.acabat.tema === t.id, `${t.id}: el tema no s'acaba en ${k} visites (${fets.slice(-6).join(" → ")})`);
     assert.ok(T.totDominat(m, t), `${t.id}: «tema acabat» amb tots els nivells dominats`);
-    assert.equal(fets[0], t.prova, `${t.id}: el primer dia, la seva prova de nivell`);
+    assert.equal(fets[0], t.primera ? t.primera.recurs : t.prova, `${t.id}: el primer dia, la seva primera activitat o prova de nivell`);
     for (const l of t.nivells.filter((x) => x.n >= 1)) assert.ok(fets.includes(l.practica), `${t.id}: el nivell ${l.n} es practica (${l.practica})`);
     // seasons of 6 chapters (S1) until the topic is done: the first from the level test's 0, the last finished at the
     // top of the ladder; each end said what the student can do now

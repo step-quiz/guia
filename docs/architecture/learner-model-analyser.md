@@ -26,10 +26,17 @@ a code reads with exactly the right pieces and fails with one piece more or less
 and a piece left over just before the next code is that code's name. Mail quotes («> ») are dropped.
 **Levels and the class's errors** (I3, I4): each report shows the levels of the season under way and where each
 comes from (`informe.nivells`: «suposat per la prova», «dominat amb tandes», «confirmat en un repàs», «via ràpida
-(repte)», «encara no»), with «fa N dies» when more than `DIES_SENSE_EVIDENCIA` = 30 days passed without evidence; and
+(repte)», «encara no»; after a flexible first activity, what it saw: «li va sortir el primer dia», «recuperat el primer dia,
+amb una explicació», «ho va dir el primer dia, encara no l'ha fet»), with «fa N dies» when more than `DIES_SENSE_EVIDENCIA` = 30 days passed without evidence; and
 the class page's error table counts, for each code (by its name in `errors.json`), the students who had it in the 14
 days before the newest session of all the codes pasted, with their names (`informe.errorsDeClasse`); a wrong step whose
 slip has no name counts too, as «Falla en …» (version 154).
+**The student's word** (version 157): «Ha dit 6 vegades que en sabia («Això em surt fàcilment» o «M'havia despistat»); 5 li han
+sortit (1, a la segona).», from `model.paraula`, in the block «Preguntes» of each report. Only here: the student never sees it.
+**The explanations of the first activity** (version 157): in the same block, what the student said at the end of each one
+(`informe.explicacions`, from `zero.explicacions` and, of the closed seasons, `historial[].explicacions`); and for the class,
+after «Per comentar a classe», a table by step (`explicacionsDeClasse`): students, how many ended seeing it, how many wanted
+another one, who ended on «Encara no ho veig clar». Its use, in David's words' sense: which explanations are not understood.
 **«Per a dilluns»** (D1, D3, F1), above the class table: at most
 `PER_A_DILLUNS` = 6 students, most urgent first, one reason each with one thing to do (`informe.perADilluns`):
 stuck on a level (`encallatNivell`, without the tastes of the next step: `ENCALLAT_EQUACIONS` = 10 equations of the same level since the last

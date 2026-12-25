@@ -4,14 +4,15 @@
  * prova, enrere, celebrat, testimoni }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "./engine/conversation.js?v=156";
-import { exits } from "./engine/exits.js?v=156";
-import { cursEscolarDe } from "./engine/dies.js?v=156";
-import { PER_NIVELL_PROVA, encallat, maxim, millora, ultimaProxima } from "./engine/temporada.js?v=156";
-import { adreca } from "./io/launch.js?v=156";
-import { diaDe } from "./io/rellotge.js?v=156";
-import { T } from "./voice/templates.ca.js?v=156";
-import { posaVars } from "./voice/narrator.js?v=156";
+import { fet } from "./engine/base.js?v=158";
+import * as C from "./engine/conversation.js?v=158";
+import { exits } from "./engine/exits.js?v=158";
+import { cursEscolarDe } from "./engine/dies.js?v=158";
+import { PER_NIVELL_PROVA, encallat, maxim, millora, ultimaProxima } from "./engine/temporada.js?v=158";
+import { adreca } from "./io/launch.js?v=158";
+import { diaDe } from "./io/rellotge.js?v=158";
+import { T } from "./voice/templates.ca.js?v=158";
+import { posaVars } from "./voice/narrator.js?v=158";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -58,6 +59,15 @@ const provaFinsEscala = (k, { passos, perPas }) => [
     .flatMap((l) => [0, 1].map(() => ({ bona: false, codis: [], intents: 2, nivell: l }))),
 ];
 
+/** A flexible first activity that placed the student at step k + 1: the k steps below came out, no worked example watched. */
+const primeraFins = (k, passos) => ({
+  lloc: k + 1,
+  passos: Array.from({ length: passos }, (_, i) => (i < k ? "surt" : i === k ? "treball" : "nose")),
+  mirats: [],
+  explicacions: [],
+  paraula: { a: 2, b: 1, dites: 0, certes: 0, mitges: 0 },
+});
+
 /** The violet test box (#prova) for the activity on screen: one button per level for a level test, else one per result. */
 export function caixaProva(model, e) {
   const n = e.DS[model.convo.dialog].nodes[model.convo.node];
@@ -65,10 +75,15 @@ export function caixaProva(model, e) {
   const boto = (x) => ({ text: C.paraulesTema(x.sim, escala), res: simula(x.when) });
   if (n.type !== "pla" || !["prova", "final"].includes(C.pasDe(n)) || !escala || !escala.provaEscala)
     return n.results.map(boto);
-  return [0, ...escala.provaEscala.passos]
+  const recurs = C.pasDe(n) === "prova" && escala.primera && e.R.get(escala.primera.recurs);
+  const passos = recurs ? recurs.skills.map((_, i) => i + 1) : escala.provaEscala.passos;
+  return [0, ...passos]
     .map((k) => ({
       text: k ? `Supera la prova fins al nivell ${k}` : "No supera cap nivell de la prova",
-      res: { preguntes: provaFinsEscala(k, escala.provaEscala) },
+      res: {
+        preguntes: provaFinsEscala(k, recurs ? { passos, perPas: 1 } : escala.provaEscala),
+        ...(recurs ? { primera: primeraFins(k, passos.length) } : {}),
+      },
     }))
     .concat(n.results.filter((x) => !("nivell" in (x.when || {}))).map(boto));
 }
@@ -214,7 +229,7 @@ function vistaEspera(model, e, it, D, r) {
   return {
     tipus: "espera",
     label: it.label,
-    href: adreca(r, model.pending.token, e.host),
+    href: adreca(r, model.pending.token, e.host, model.paraula, !fet(model, r.id)),
     returns: tornaAMaryam(r),
     sensAnat: !!it.sensAraNo,
     aviat: it.sensAraNo ? null : aviat,
@@ -238,7 +253,7 @@ function vistaActivitat(model, e, it, D) {
     tipus: "activitat",
     text: it.text,
     label: it.label,
-    href: adreca(r, token, e.host),
+    href: adreca(r, token, e.host, model.paraula, !fet(model, r.id)),
     returns: tornaAMaryam(r),
     sensAraNo: it.sensAraNo,
     enrere: !!e.enrere,

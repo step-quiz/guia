@@ -3,6 +3,68 @@
 Equacions de 1r grau (`content/temes/equacions.json`). Older decisions: `docs/architecture/learner-model-chapters.md`
 (P1–P11, B1–B3, A3, A4, S1, S2, R1, R2) and `docs/architecture/content-model.md`.
 
+## 2026-12-24 — review «Primera activitat flexible» (slug `ad5e41d3-a2cd-4aa7-935a-4001135d1ce7`), version 157
+
+David's worry, in his words: «Un aspecte pedagògic»; Maryam «practica, però no ensenya», «procediment sense comprensió», and «l'alumne
+comença fent una suposada prova de nivell … I un cop acabat això, la següent cosa que fa és... Un altre cop les mateixes activitats!».
+His idea: «una primera activitat més flexible que va preguntant segons va veient com respon i com encerta l'alumne», in which the student
+«pot anar dient sempre que vulgui "això em surt fàcilment" o bé "això recordo que em costava"».
+
+| ID | Decision | Where |
+|---|---|---|
+| A, D | Yes: one step at a time, with equations that grow (each is the one before plus one thing) | operacions `js/primera/regles.js`, `js/equacions/primera-families.js` |
+| B, C | B «No» («No m'agrada aquesta»); C discarded | — |
+| F1 | «Això em surt fàcilment» has to be proved: that equation is done all the same, and if it comes out at once the student goes up two steps. «S'ha de demostrar, sobretot quan l'alumne ha mentit… En canvi, un alumne que diu que li surt i després es compleix, l'anem coneixent com a persona acomplidora i que te'n pots refiar» | `regles.js` `diu`, `resposta` |
+| F2 | The word is worth what it has been worth, and nothing is said about it. «Un alumne incoherent anirà acumulant un historial de mitges veritats que faran que Maryam sigui més prudent […]. A mida que vagi dient la veritat, anirà recuperant la confiança», with a statistical model that balances false positives and false negatives | operacions `js/confianca.js` (beta reputation, Jøsang and Ismail 2002; threshold of Elkan 2001) |
+| F3 | «Això recordo que em costava» gives help before failing: a similar one solved on the board, then their own; no mistake | `regles.js` `pissarra` |
+| F4 | Only these two sentences before an equation («No recordo res» goes from this activity). «M'havia despistat», first a button under the board all the time, is now one of the five answers at the end of an explanation (below) | `js/primera/pantalla.js` |
+| R1–R4 | Clean exercises; one success a step until the first stumble, then two in a row; one step back before deciding; it ends with half-solved equations | `primera-families.js`, `regles.js` |
+| S1 | **«No».** «No volem saturar l'alumne amb informacions. L'alumne ja ha escoltat massa vegades que no és bo en matemàtiques. No cal dir-li res que podria recordar una avaluació»: no summary, no points, no «Intents: 2» | operacions `css/primera.css`; the end is «Gràcies! Ja sé per on començar.» |
+| S2 | Kept for each step: it came out, recovered, only said, to work, not known; the recovered ones come back at +2 days. «També hem de guardar quina confiança ens dóna l'alumne, és a dir, la correlació entre les seves opinions i els seus èxits reals» | `temporada.zero.passos`, `model.paraula`, `js/engine/repas.js` |
+| S3 | The gain counts from what came out before any explanation; the final test stays as it is. The class test before and after the pilot: «la faré jo» | `base.fixaInicial`, `nivellGuany` |
+| T1, T2 | Equacions first; before the January pilot, with today's level test ready to come back | `primera` of `content/temes/equacions.json` (take it out and rebuild) |
+
+**Answered in dialogs, the same day:** always step by step, as today; the explanation on the animated board; the student never sees
+the attempts (there are two); the end is «Gràcies! Ja sé per on començar.»; once trusted, the student is believed and the equation is skipped;
+an equation too hard is worse than one exercise more (counted four times worse); the two sentences only in the first activity for now;
+the trust only for the teacher, in the analyser; what is new in each equation is **not** marked in yellow («Treure'l del tot»: it
+pointed at a term the step was not about); Percentatges: after this (version 158, the same activity: `docs/percentatges/GUIA-percentatges-plan.md`).
+
+**The end of an explanation**, after David tried it («"M'havia despistat" és molt molt estrany que estigui tota l'estona. De fet, no m'agrada. Hi hauria
+d'haver diverses opcions i només al final de l'explicació!»): while the student watches, no button but the board's arrows; at the last step «Com
+ho veus, ara?» and, after a failure, five answers:
+
+| Answer | What comes next |
+|---|---|
+| «Ara ho veig clar» · «Res a dir» (his own; nothing is noted) | a similar one, alone |
+| «Encara no ho veig clar» | a half-solved one, what is new already done, and then a whole one; if that does not come out either, Maryam explains it again before the set |
+| «M'havia despistat» | another one, alone; at the first attempt the failure is forgotten; if not, Maryam trusts them a little less |
+| «Vull veure'n una altra» | a second explanation with another equation; once in a row, then the button is gone |
+
+After an explanation the student asked for («Això recordo que em costava»): «Ara ho recordo» (their own equation) and «Encara no ho veig clar». The
+analyser shows what each student said, and the class step by step («Així sabràs quines explicacions no s'entenen»).
+
+**From the activity to the chapters** (dialog): the sets and boards of the chapters were longer than the activity's equations. The first two
+exercises of every set of 5 are simple («Dues de senzilles»: positive numbers, one thing of each; operacions `genSenzilla`), and so is the
+first board of each step («La primera, senzilla»; field `neta` of the resource); the rest, as before. This takes the place of B8 and B14's
+openings (x + a = b still opens step 2; one bracket, step 4); the lone minus before a bracket (B14) now comes in the fourth one.
+
+**The texts, sentence by sentence** (review `5d9b3360-4d1e-48c7-93fb-5e5db8b2b6d1`, 58 sentences; David, the same night):
+
+| Where | Decision |
+|---|---|
+| Before the activity | The sentence that announced the two buttons goes; «Si alguna no et surt, no et preocupis: jo t'ajudaré.» |
+| Everywhere | «Has d'evitar el genèric masculí "junts".» Also out of the board's strip («Aquesta, mirem-la.») and of the analyser |
+| How each equation is introduced | «No m'agrada que entris en detalls […]. No vull que diguis "parèntesis, fraccions, signe menys". Vull que busquis moltes fórmules equivalents per dir "et proposo una equació més complexa" o bé "ara faràs una equació més senzilla"»: `TEXTOS.complexa` (12) and `TEXTOS.senzilla` (9) of operacions `js/equacions/primera.js`, another one each time (`js/primera/torns.js` `perTorns`); none says «més llarga» or «més passos», which are not always true |
+| The first half-solved one | «Aquesta la fem a mitges: l'últim pas et toca a tu.» |
+| When Maryam explains it again | «Gràcies per la teva confiança. Mira com es resol una altra, amb calma.» |
+
+**Decided by Claude, on simulations** (guia's personas; invented numbers, good for comparing): what the student says never decides the place by
+itself. A second «em costava» at a step is noted and the equation tried all the same: when it decided («aquí és on ha de treballar»), an
+insecure student who could do more was left below what they know 4 times out of 5, and ended the season one level lower. A slip is
+forgotten only while the student's word still counts (`SALT`): someone who always says «M'havia despistat» would end too high. Whatever a student
+says at the end of the explanations, the place found hardly changes (within reach 82 → 84 % of the times for a sincere one).
+
 ## 2026-12-23 — review «Auditoria en quatre passades» (slug `fa6b27a3-ba7d-4176-9ffc-0fe09591aad0`)
 
 Three independent audits by Claude (each without reading the others or any older audit) and one by Gemini, on guia +

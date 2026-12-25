@@ -4,10 +4,10 @@
  * checksummed) → base64url after «TM2.». «bona» is worked out again on reading (retorn.bona). A conversation halfway,
  * an open activity and an unfinished session do not travel; a CLOSED season's sessions travel in short (David's decision).
  */
-import { bona } from "./retorn.js?v=156";
-import { entre } from "../engine/dies.js?v=156";
-import { superat } from "../engine/exits.js?v=156";
-import { deLaTemporada } from "../engine/temporada.js?v=156";
+import { bona, explicacionsBones, paraulaBona, passosMirats, passosVistos } from "./retorn.js?v=158";
+import { entre } from "../engine/dies.js?v=158";
+import { superat } from "../engine/exits.js?v=158";
+import { deLaTemporada, esMesura } from "../engine/temporada.js?v=158";
 
 export const PREFIX = "TM2.";
 const VERSIO_RIC = 2;
@@ -30,12 +30,15 @@ function compactaPreguntes(done) {
         p.codis || [],
         Number.isInteger(p.nivell) ? p.nivell : 0, // the ladder's level (§4.1); 0: none (older codes lack it)
         // repas, for the analyser only: hints opened, then 1 «Mostra'm les opcions» + 2 the worked solution opened;
-        // + 4 «No recordo res» (a level test's skipped question); left out when both are 0 (most questions), so older
-        // codes and short ones read the same
-        ...(p.pistes || p.opcions || p.resolucio || p.norecorda || (p.mostres && p.mostres.length)
+        // + 4 «No recordo res» (a level test's skipped question) + 8 «em surt fàcilment» + 16 «em costava» (the flexible
+        // first activity); left out when both are 0 (most questions), so older codes and short ones read the same
+        ...(p.pistes || p.opcions || p.resolucio || p.norecorda || p.diu || (p.mostres && p.mostres.length)
           ? [
               Number.isInteger(p.pistes) ? p.pistes : 0,
-              (p.opcions ? 1 : 0) + (p.resolucio ? 2 : 0) + (p.norecorda ? 4 : 0),
+              (p.opcions ? 1 : 0) +
+                (p.resolucio ? 2 : 0) +
+                (p.norecorda ? 4 : 0) +
+                (p.diu === "facil" ? 8 : p.diu === "costava" ? 16 : 0),
             ]
           : []),
         // operacions, for the analyser only: samples of a failed answer [eq, etiqueta, escrit, bo] (limitaMostres)
@@ -56,6 +59,7 @@ function expandeixPreguntes(done) {
         if (Number.isInteger(a[9]) && a[9] & 1) p.opcions = true;
         if (Number.isInteger(a[9]) && a[9] & 2) p.resolucio = true;
         if (Number.isInteger(a[9]) && a[9] & 4) p.norecorda = true;
+        if (Number.isInteger(a[9]) && a[9] & 24) p.diu = a[9] & 8 ? "facil" : "costava";
         if (Array.isArray(a[10]) && a[10].length)
           p.mostres = a[10].map((x) => {
             if (!Array.isArray(x)) throw new Error("mostra");
@@ -90,7 +94,8 @@ export function resumSessio(s) {
   const tanda = (d) =>
     d.app === "operacions" &&
     !d.atzar &&
-    !/\.(repas|prova)$/.test(d.resource || "") &&
+    !esMesura(d.resource) &&
+    !/\.repas$/.test(d.resource || "") &&
     Array.isArray(d.preguntes) &&
     d.preguntes.length;
   const op = done.filter(tanda).flatMap((d) => d.preguntes);
@@ -233,6 +238,7 @@ function preguntaBona(p) {
     opc(p.opcions, (x) => typeof x === "boolean") &&
     opc(p.resolucio, (x) => typeof x === "boolean") &&
     opc(p.norecorda, (x) => typeof x === "boolean") &&
+    opc(p.diu, (x) => x === "facil" || x === "costava") &&
     opc(p.mostres, (x) => llistaDe(x, mostraBona, 2)) &&
     opc(p.id, (x) => cadena(x, 60)) &&
     llistaDe(p.errors, (x) => cadena(x, 60), 50) &&
@@ -324,6 +330,8 @@ function historialBo(h) {
     opc(h.talls, esEnter) &&
     opc(h.minuts, esNum) &&
     nivell(h.nivellInicial) &&
+    nivell(h.partida) &&
+    opc(h.explicacions, explicacionsBones) &&
     nivell(h.corregit) &&
     nivell(h.nivellFinal) &&
     nivell(h.maxim) &&
@@ -337,9 +345,18 @@ function temporadaBona(t) {
     esEnter(t.n) &&
     cadena(t.tema, 40) &&
     esDia(t.inici) &&
-    opc(t.zero, (z) => esObj(z) && esDia(z.day)) &&
+    opc(
+      t.zero,
+      (z) =>
+        esObj(z) &&
+        esDia(z.day) &&
+        opc(z.passos, passosVistos) &&
+        opc(z.mirats, passosMirats) &&
+        opc(z.explicacions, explicacionsBones)
+    ) &&
     opc(t.capitols, esEnter) &&
     nivell(t.nivellInicial) &&
+    nivell(t.partida) && // where the flexible first activity made it start
     nivell(t.nivellFinal) &&
     nivell(t.maxim) &&
     llistaDe(t.fets, (c) => esObj(c) && esDia(c.day) && esNum(c.minuts) && opc(c.talls, esEnter), 100) &&
@@ -419,6 +436,7 @@ export function modelValid(m) {
     esObj(m.calib) &&
     esEnter(m.calib.agree) &&
     esEnter(m.calib.total) &&
+    opc(m.paraula, paraulaBona) &&
     llistaDe(m.sessions, sessioBona, 5000) &&
     esEnter(m.nSessions) &&
     opc(m.dema, cadena) &&
@@ -483,9 +501,9 @@ export async function descodificaRic(text, nouModel) {
   // fields a newer blank model has keep their blank value; only the model's own fields are taken (a hand-made code could
   // set «__proto__» or smuggle in keys)
   const buit = nouModel();
-  // (`encarrec`, the teacher's link, is the one field a blank model does not have)
+  // (the two fields a blank model does not have: engine/model.js)
   const propis = Object.fromEntries(
-    [...Object.keys(buit), "encarrec"].filter((k) => Object.hasOwn(m, k)).map((k) => [k, m[k]])
+    [...Object.keys(buit), "encarrec", "paraula"].filter((k) => Object.hasOwn(m, k)).map((k) => [k, m[k]])
   );
   const model = Object.assign(buit, propis, {
     convo: null,

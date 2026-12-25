@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { nouModel } from "../js/engine/model.js";
 import * as T from "../js/engine/temporada.js";
 import * as C from "../js/engine/conversation.js";
-import { escriu } from "../js/io/retorn.js";
+import { escriu, llegeix as llegeixRetorn, tradueix } from "../js/io/retorn.js";
 import * as V from "../js/vistes.js";
 import * as P from "../js/pestanyes.js";
 import * as M from "../js/io/marc.js";
@@ -73,12 +73,16 @@ check("una activitat: l'enllaç amb el testimoni, i l'oferta per apuntar", () =>
   const v = V.vista(m, e({ enrere: true }));
   assert.deepStrictEqual([v.tipus, v.sensAraNo, v.returns, v.enrere], ["activitat", true, true, true]);
   assert.ok(/[?&]guia=ABCD2345(&|#|$)/.test(v.href) && v.href.startsWith("https://step-quiz.net/"), v.href);
-  assert.deepStrictEqual(v.oferta, { token: "ABCD2345", resource: "op.equacions.prova", node: "provaNivell" });
+  assert.deepStrictEqual(v.oferta, { token: "ABCD2345", resource: "op.equacions.primera", node: "provaNivell" });
+  // the trust in the student's word goes with the first activity's address, also when it is opened again
+  const paraula = { a: 3, b: 1, dites: 1, certes: 1, mitges: 0 };
+  assert.ok(!v.href.includes("paraula=") && V.vista({ ...m, paraula }, e()).href.endsWith("&paraula=3_1_1_1_0"));
+  assert.ok(V.vista(C.obre(D, R, { ...m, paraula }, "ABCD2345"), e()).href.endsWith("&guia=ABCD2345&paraula=3_1_1_1_0"));
   const g = V.vista(m, e({ host: "step-quiz.github.io" }));
   assert.ok(g.href.startsWith("https://step-quiz.github.io/operacions/"), g.href);
 });
 
-check("oberta: la prova de nivell no es pot saltar; la caixa de prova només amb #prova", () => {
+check("oberta: la primera activitat (i la prova de nivell) no es pot saltar; la caixa de prova només amb #prova", () => {
   const o = C.obre(D, R, m, "ABCD2345");
   const v = V.vista(o, e());
   // the level test: no «Com t'ha anat?» at all (David's decision, page version 61)
@@ -109,6 +113,15 @@ check("la caixa de prova d'una prova de nivell: un botó per nivell que pot asso
     const m = C.inicia(D, T.comenca(nouModel(), t.id, DIA), ctx); // chapter 0 of the topic: its level test
     assert.equal(m.convo.node, "provaNivell", t.id);
     const b = V.caixaProva(C.obre(D, R, m, "ABCD2345"), e());
+    if (t.primera) {
+      // the flexible first activity: a button per step it may place the student at, read as step-quiz.net's result is
+      assert.deepEqual(b.map((x) => x.res.primera.lloc), R.get(t.primera.recurs).skills.map((_, i) => i + 1).concat(b.length), t.id);
+      for (const x of b) {
+        const { font, ...res } = tradueix(llegeixRetorn(escriu("operacions", { tk: "ABCD2345", act: R.get(t.primera.recurs).act, durada: 60, visible: 50, pauses: [], preguntes: x.res.preguntes.map((q) => ({ encert: q.bona, intents: q.intents, nivell: q.nivell })), primera: x.res.primera })), { operacions: {}, repas: {} });
+        assert.deepEqual([font, res.primera], ["web", x.res.primera], `${t.id} ${x.text}`);
+      }
+      continue;
+    }
     assert.equal(b.length, t.provaEscala.passos.length + 1, t.id);
     // each button gives the level it says, read as the engine reads it
     b.forEach((x, i) => assert.equal(T.nivellDeProva(x.res.preguntes, t.provaEscala), [0, ...t.provaEscala.passos][i], `${t.id} ${x.text}`));

@@ -69,6 +69,10 @@ module.exports = (async () => {
     for (const tk of c.testimonis.invalids) assert.strictEqual(amb(tk).error, "token", String(tk));
   });
 
+  check("la confiança en la paraula: el text de l'adreça", () => {
+    for (const { text, paraula: p } of c.paraules) assert.strictEqual(text, [p.a, p.b, p.dites, p.certes, p.mitges].join("_"));
+  });
+
   check("«ben feta» i la prova de nivell", () => {
     for (const b of c.bona) assert.strictEqual(!!T.bona(b.pregunta), b.bona, JSON.stringify(b.pregunta));
     for (const p of c.proves)

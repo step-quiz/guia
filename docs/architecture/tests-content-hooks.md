@@ -65,7 +65,7 @@ errors), `npm run format` (Prettier on `js/`).
 **In a real browser** (Python Playwright, by hand before each delivery; the server `tests/navegador/servidor.py`
 applies `_headers`, the CSP included): `tests/navegador/escenaris.py` (the whole page, two tabs included: a result
 coming back, the old tab stepping aside, a result never counted twice, a forged one ignored), `capitols.py`,
-`paraules.py`, `menu.py`.
+`paraules.py`, `menu.py`, `frases.py` (the sentence review)…: all of them, `npm run a-ma -- --navegador`.
 
 ## 11. Content
 

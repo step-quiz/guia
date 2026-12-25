@@ -206,6 +206,7 @@ belong to the types `self` and `activity`, which no dialog uses yet.
 | `ultima` | `say`, `choose`, `self`, `activity`, `pla` | Wording used when the next session is the season's last one (`tanca.ultimaProxima`): only the final test is announced. |
 | `despresProva` | `say`, `choose`, `self`, `activity`, `pla` | Wording used straight from the topic's level test, the last thing done today (`temps`: «Gràcies! Ja sé per on començar.» before the question). |
 | `tornat` | `pla` | Wording of a worked example of a step the student has already worked on (the plan's `tornat`): it is no «pas nou». |
+| `noHoVeia` | `pla` | Wording of the worked example of the step where the flexible first activity left a student whose last word on its explanation was «Encara no ho veig clar» (the plan's `noHoVeia`; `base.noHoVeia`). |
 | `tornaBe`, `tornaMal` | `pla` | Wordings of «el pas següent» tried another day, when it went well or badly (the plan's `torna`). |
 | `options` | `say`, `choose`, `self` | The student's answers (`say`: 1; `choose`/`self`: 2–5). |
 | `temes` | `choose` | `{ to }`, in place of `options`: one answer per topic of `content/temes.json`. |

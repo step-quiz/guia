@@ -50,12 +50,14 @@ for (const r of R) {
   if (typeof r.verified !== "string" || !r.verified.trim()) fail("say in «verified» what was checked in the sibling's code");
   // the label the chapters' plan shows (page version 32): «uns N minuts» = minutes, as in the dialogs
   // (the level test, role measure, says no length since page version 52, and has no label since 54: David)
-  if (r.id.endsWith(".prova")) { if ("label" in r) fail("the level test's card has no label (page version 54)"); }
+  if (/\.(prova|primera)$/.test(r.id)) { if ("label" in r) fail("the level test's card has no label (page version 54), nor the flexible first activity's"); }
   else if ("label" in r && !(typeof r.label === "string" && new RegExp(r.minutes === 1 ? "· 1 minut$" : `uns ${r.minutes} minuts`).test(r.label))) fail(`the label must say «uns ${r.minutes} minuts» (or «1 minut»)`);
   // Maryam's equations always with 2 attempts (page version 56, David): «bé» is at the 1st or 2nd attempt
   if (r.app === "operacions" && /\/equacions\.html\?/.test(r.url) && !/[?&]maxintents=2(&|$)/.test(r.url)) fail("equacions.html is opened with maxintents=2");
   // `tornada` (page version 53): no questions come back, only the student with «Torna a la Maryam» (resolucio.html)
   if ("tornada" in r && !(r.tornada === true && !r.returns && r.app === "operacions" && /\/resolucio\.html\?/.test(r.url))) fail("«tornada» is only for operacions' resolucio.html, which returns no questions");
+  // `neta`: the board takes &neta=1, a simple equation, for the first time the student sees the step's (js/vistes.js)
+  if ("neta" in r && !(r.neta === true && r.tornada === true && /[?&]activitat=equacions(&|$)/.test(r.url))) fail("«neta» is only for the boards that take &neta=1 (operacions js/resolucio/activitats.js, «opcions»)");
   // what its result must say it is (`act`, audit v39 D3; js/io/retorn.js, accepta): the page of operacions, the
   // «full<N>.<bloc>» of repas, as each sibling sends it (ARCHITECTURE §7)
   if (r.returns) {

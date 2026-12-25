@@ -83,7 +83,10 @@ by David, `replica/<id>` by Claude):
   denominators' slips, A2 the level of every equation, B1 1st/3rd/5th equation of the set's level) and repas (A5
   hints, options, worked solution). Without them «On s'equivoca» and «Per a dilluns» stay nearly empty.
 - **The class test** (start and end): one equation per level of the ladder (1–5), the same form as the ladder's
-  levels, so a level gained in Maryam can be compared with a level gained on paper.
+  levels, so a level gained in Maryam can be compared with a level gained on paper. David writes it himself (2026-12-24).
+- **Since version 157** Equacions starts with the flexible first activity: the «Nivell inicial» of the analyser is what came out
+  before any explanation, and what was recovered that day already counts as gained. The class test is the measure that does
+  not depend on it. New to read each Friday: «Ha dit N vegades «Això em surt fàcilment»; M li han sortit».
 - **What to read in the analyser** each Friday: minutes a week per student («Temps de feina»; the assigned work is
   about 3 × 15 = 45), «Per a dilluns» (who needs the teacher), «On s'equivoca» (which step), the levels gained.
 

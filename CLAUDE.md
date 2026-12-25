@@ -63,14 +63,15 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   `js/engine/dies.js` only, active minutes in `js/engine/temps.js` only.
 - **Student texts:** the dialog's in `content/dialogs/`, the screen's in `js/voice/templates.ca.js` (and the three
   copies in `index.html` that must show without JavaScript). Every text Claude writes or changes on its own goes to
-  David's sentence-by-sentence review (`HANDOUT.md` §3).
+  David's sentence-by-sentence review, **on the page itself, `?frases=1`, never in an artifact** (David, 2026-12-25; `HANDOUT.md` §3). Never the generic masculine («junts»; `tests/dialogs.js`), and no
+  details of what is new in the next exercise: «una equació més complexa» (David).
 
 - **Axioms:** never overwhelming (one question per screen); Maryam converses and routes, she never asks maths
   questions of her own: every measurement happens in a sibling site and comes back (`ARCHITECTURE.md` §3.3, §3.5);
   deterministic engine, replaceable narrator; no backend, no personal data; the engine is pure (no DOM) and tested
   with node.
 - **Process:** propose before implementing and wait for David's OK. Many open points → review artifact; texts for
-  students → sentence-by-sentence review artifact (see his preferences).
+  students → he reads them on the page, `?frases=1`, and pastes the JSON (this overrides the artifact of his older preferences).
 - **Questions to David:** always with the multiple-choice dialog (AskUserQuestion).
 - **Hover (UI rule, as in the siblings):** every clickable control reacts on hover with a thick pure-black border and
   a light-grey background, without moving anything (a 1–1.5 px `box-shadow` over the border).

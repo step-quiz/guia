@@ -32,6 +32,8 @@ const D = DS["primer-dia"];
 const RJ = llegeix("content/resources.json");
 const R = new Map(RJ.resources.map((r) => [r.id, r]));
 const temes = new Map(llegeix("content/temes.json").temes.map((t) => [t.id, t]));
+// these walks start with the level test, as every topic without `primera` does; the flexible first activity: tests/primera.mjs
+for (const t of temes.values()) delete t.primera;
 const eq = temes.get("equacions");
 const pct = temes.get("percentatges");
 const sis = temes.get("sistemes");

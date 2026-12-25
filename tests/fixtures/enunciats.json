@@ -31,9 +31,16 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=2&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
   "preguntes": [
    {
-    "text": "−x − 5 − x = −2x − 29 − 4x",
+    "text": "4x + 7 = x + 13",
     "mates": true,
-    "solucio": "x = −6",
+    "solucio": "x = 2",
+    "nivell": 3,
+    "nivellEq": 3
+   },
+   {
+    "text": "4x + 3 = x + 21",
+    "mates": true,
+    "solucio": "x = 6",
     "nivell": 3,
     "nivellEq": 3
    },
@@ -55,13 +62,6 @@
     "text": "−x − 3 − 6x = −5x − 31 + 2x",
     "mates": true,
     "solucio": "x = 7",
-    "nivell": 3,
-    "nivellEq": 3
-   },
-   {
-    "text": "−6x + 6 − 2x = 2x − 59 + 3x",
-    "mates": true,
-    "solucio": "x = 5",
     "nivell": 3,
     "nivellEq": 3
    }
@@ -96,6 +96,21 @@
     "nivell": 3,
     "nivellEq": 3
    }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/equacions.html?primera=1&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
   ],
   "estat": {
    "usades": [],
@@ -352,37 +367,37 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=4&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
   "preguntes": [
    {
-    "text": "−8 + (x − 6)/3 = −7",
+    "text": "(x + 5)/3 = 7",
     "mates": true,
-    "solucio": "x = 9",
+    "solucio": "x = 16",
     "nivell": 5,
     "nivellEq": 5
    },
    {
-    "text": "−2(x − 5) + 4x + 2 = 3(x + 6) + 2x − 9",
+    "text": "(x + 2)/2 + 3 = 5",
     "mates": true,
-    "solucio": "x = 1",
+    "solucio": "x = 2",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "x/2 − 4 = 1",
+    "mates": true,
+    "solucio": "x = 10",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "−5(x − 4) − 2x + 3 = 3(x + 1) − 5x + 25",
+    "mates": true,
+    "solucio": "x = −1",
     "nivell": 4,
     "nivellEq": 4
    },
    {
-    "text": "(x + 9)/2 − 7 = 2",
+    "text": "−9 + x/2 = −15",
     "mates": true,
-    "solucio": "x = 9",
-    "nivell": 5,
-    "nivellEq": 5
-   },
-   {
-    "text": "x/2 + 9 = 7",
-    "mates": true,
-    "solucio": "x = −4",
-    "nivell": 5,
-    "nivellEq": 5
-   },
-   {
-    "text": "8 + 3x/2 = 11",
-    "mates": true,
-    "solucio": "x = 2",
+    "solucio": "x = −12",
     "nivell": 5,
     "nivellEq": 5
    }
@@ -397,23 +412,23 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=5&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
   "preguntes": [
    {
-    "text": "3 − (x + 7)/2 = 1",
+    "text": "9 − (x + 9)/3 = 4",
     "mates": true,
-    "solucio": "x = −3",
+    "solucio": "x = 6",
     "nivell": 6,
     "nivellEq": 6
    },
    {
-    "text": "−6 + 3x/4 = −12",
-    "mates": true,
-    "solucio": "x = −8",
-    "nivell": 5,
-    "nivellEq": 5
-   },
-   {
-    "text": "9 − (x − 6)/2 = 6",
+    "text": "6 − (x + 3)/3 = 1",
     "mates": true,
     "solucio": "x = 12",
+    "nivell": 6,
+    "nivellEq": 6
+   },
+   {
+    "text": "−(x − 9)/4 − 9 = −5",
+    "mates": true,
+    "solucio": "x = −7",
     "nivell": 6,
     "nivellEq": 6
    },
@@ -502,19 +517,19 @@
   }
  },
  "exemple https://step-quiz.net/resolucio.html?activitat=equacions&nivell=1&formes=un-pas": {
-  "text": "−16 = 5x + 4",
+  "text": "8x = 32",
   "mates": true,
-  "solucio": "x = −4"
+  "solucio": "x = 4"
  },
  "exemple https://step-quiz.net/resolucio.html?activitat=equacions&nivell=1&formes=dos-passos": {
-  "text": "2x = 12",
+  "text": "5x + 1 = 41",
   "mates": true,
-  "solucio": "x = 6"
+  "solucio": "x = 8"
  },
  "exemple https://step-quiz.net/resolucio.html?activitat=equacions&nivell=2": {
-  "text": "x − 7 = 5x + 17",
+  "text": "5x + 1 = 3x + 5",
   "mates": true,
-  "solucio": "x = −6"
+  "solucio": "x = 2"
  },
  "exemple https://step-quiz.net/resolucio.html?activitat=equacions&nivell=3": {
   "text": "−2(x + 2) − 3x + 5 = 2(x + 3) + 4x − 27",
@@ -522,14 +537,14 @@
   "solucio": "x = 2"
  },
  "exemple https://step-quiz.net/resolucio.html?activitat=equacions&nivell=4": {
-  "text": "(x + 4)/3 − 9 = −5",
+  "text": "(x + 5)/3 + 8 = 13",
   "mates": true,
-  "solucio": "x = 8"
+  "solucio": "x = 10"
  },
  "exemple https://step-quiz.net/resolucio.html?activitat=equacions&nivell=5": {
-  "text": "3 − (x + 2)/6 = 2",
+  "text": "8 − (x + 6)/3 = 4",
   "mates": true,
-  "solucio": "x = 4"
+  "solucio": "x = 6"
  },
  "enunciat https://repas.step-quiz.net/preguntes.html?f=5&ids=75c,75d,75e,75f&n=3 n=5": {
   "preguntes": [
@@ -955,6 +970,21 @@
     "text": "Un preu de 75 € es multiplica per 1,09. Quant puja o baixa, en percentatge?",
     "mates": false
    }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/percentatges.html?primera=1&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
   ],
   "estat": {
    "usades": [],
@@ -3497,14 +3527,21 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=1&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
   "preguntes": [
    {
-    "text": "−6x − 9 = −33",
+    "text": "2x = 14",
     "mates": true,
-    "solucio": "x = 4",
+    "solucio": "x = 7",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "3x + 1 = 25",
+    "mates": true,
+    "solucio": "x = 8",
     "nivell": 2,
     "nivellEq": 2
    },
    {
-    "text": "12 = −5x − 3",
+    "text": "−5x − 3 = 12",
     "mates": true,
     "solucio": "x = −3",
     "nivell": 2,
@@ -3523,13 +3560,6 @@
     "solucio": "x = 6",
     "nivell": 1,
     "nivellEq": 1
-   },
-   {
-    "text": "4x − 4 = −32",
-    "mates": true,
-    "solucio": "x = −7",
-    "nivell": 2,
-    "nivellEq": 2
    }
   ],
   "estat": {
@@ -3577,37 +3607,37 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=1&formes=un-pas&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
   "preguntes": [
    {
-    "text": "6 = 2x",
+    "text": "7x = 49",
     "mates": true,
-    "solucio": "x = 3",
+    "solucio": "x = 7",
     "nivell": 1,
     "nivellEq": 1
    },
    {
-    "text": "−5x = 45",
+    "text": "5x = 10",
     "mates": true,
-    "solucio": "x = −9",
+    "solucio": "x = 2",
     "nivell": 1,
     "nivellEq": 1
    },
    {
-    "text": "−35 = 5x",
+    "text": "−4x = −20",
     "mates": true,
-    "solucio": "x = −7",
+    "solucio": "x = 5",
     "nivell": 1,
     "nivellEq": 1
    },
    {
-    "text": "20 = −4x",
+    "text": "−27 = −3x",
     "mates": true,
-    "solucio": "x = −5",
+    "solucio": "x = 9",
     "nivell": 1,
     "nivellEq": 1
    },
    {
-    "text": "15 = −5x",
+    "text": "6x = −36",
     "mates": true,
-    "solucio": "x = −3",
+    "solucio": "x = −6",
     "nivell": 1,
     "nivellEq": 1
    }
@@ -3622,37 +3652,37 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=3&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
   "preguntes": [
    {
-    "text": "−2(x − 2) + 4x − 5 = −5(x − 3) + 2x − 1",
+    "text": "3(x + 2) = 21",
     "mates": true,
-    "solucio": "x = 3",
+    "solucio": "x = 5",
     "nivell": 4,
     "nivellEq": 4
    },
    {
-    "text": "3x − 3 + 3x = 3x + 21 − x",
+    "text": "5(x + 6) = x + 46",
     "mates": true,
-    "solucio": "x = 6",
-    "nivell": 3,
-    "nivellEq": 3
-   },
-   {
-    "text": "−2(x + 5) − x + 3 = 4(x + 1) − 2x + 24",
-    "mates": true,
-    "solucio": "x = −7",
+    "solucio": "x = 4",
     "nivell": 4,
     "nivellEq": 4
    },
    {
-    "text": "−5(x − 4) − 4x + 4 = 3(x + 6) − 4x − 2",
+    "text": "3(x + 6) + 5x − 1 = −4(x + 6) − x − 24",
     "mates": true,
-    "solucio": "x = 1",
+    "solucio": "x = −5",
     "nivell": 4,
     "nivellEq": 4
    },
    {
-    "text": "2(x + 4) + 3x + 2 = 5(x + 4) − 2x − 16",
+    "text": "1 − (x − 6) = 3x + 23",
     "mates": true,
-    "solucio": "x = −3",
+    "solucio": "x = −4",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "4(x + 1) − 5x + 5 = −3(x + 5) − x + 6",
+    "mates": true,
+    "solucio": "x = −6",
     "nivell": 4,
     "nivellEq": 4
    }
@@ -3809,9 +3839,16 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=1&formes=dos-passos&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
   "preguntes": [
    {
-    "text": "5x + 5 = 45",
+    "text": "x + 3 = 12",
     "mates": true,
-    "solucio": "x = 8",
+    "solucio": "x = 9",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "6x + 9 = 51",
+    "mates": true,
+    "solucio": "x = 7",
     "nivell": 2,
     "nivellEq": 2
    },
@@ -3823,9 +3860,9 @@
     "nivellEq": 2
    },
    {
-    "text": "3x + 8 = 11",
+    "text": "27 = 5x + 7",
     "mates": true,
-    "solucio": "x = 1",
+    "solucio": "x = 4",
     "nivell": 2,
     "nivellEq": 2
    },
@@ -3833,13 +3870,6 @@
     "text": "4x + 6 = 26",
     "mates": true,
     "solucio": "x = 5",
-    "nivell": 2,
-    "nivellEq": 2
-   },
-   {
-    "text": "54 = −6x + 6",
-    "mates": true,
-    "solucio": "x = −8",
     "nivell": 2,
     "nivellEq": 2
    }
@@ -4018,39 +4048,39 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=1&totaloperations=5 n=5": {
   "preguntes": [
    {
-    "text": "−5x = −20",
+    "text": "2x = 14",
     "mates": true,
-    "solucio": "x = 4",
+    "solucio": "x = 7",
     "nivell": 1,
     "nivellEq": 1
    },
    {
-    "text": "61 = −6x + 7",
+    "text": "2x + 9 = 21",
     "mates": true,
-    "solucio": "x = −9",
+    "solucio": "x = 6",
     "nivell": 2,
     "nivellEq": 2
    },
    {
-    "text": "−4 = 3x + 2",
+    "text": "5x = 35",
+    "mates": true,
+    "solucio": "x = 7",
+    "nivell": 1,
+    "nivellEq": 1
+   },
+   {
+    "text": "−3x + 3 = −18",
+    "mates": true,
+    "solucio": "x = 7",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "−6 = 3x",
     "mates": true,
     "solucio": "x = −2",
-    "nivell": 2,
-    "nivellEq": 2
-   },
-   {
-    "text": "−35 = 5x",
-    "mates": true,
-    "solucio": "x = −7",
     "nivell": 1,
     "nivellEq": 1
-   },
-   {
-    "text": "−10 = 6x + 8",
-    "mates": true,
-    "solucio": "x = −3",
-    "nivell": 2,
-    "nivellEq": 2
    }
   ],
   "estat": {
@@ -4063,37 +4093,37 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=2&totaloperations=5 n=5": {
   "preguntes": [
    {
-    "text": "2x + 3 = −4x + 15",
+    "text": "5x + 3 = x + 31",
     "mates": true,
-    "solucio": "x = 2",
+    "solucio": "x = 7",
     "nivell": 3,
     "nivellEq": 3
    },
    {
-    "text": "−5x − 1 = 5x + 19",
+    "text": "3x + 7 = x + 17",
     "mates": true,
-    "solucio": "x = −2",
+    "solucio": "x = 5",
     "nivell": 3,
     "nivellEq": 3
    },
    {
-    "text": "−2x − 9 = −5x − 24",
+    "text": "−x + 8 = −5x − 20",
     "mates": true,
-    "solucio": "x = −5",
+    "solucio": "x = −7",
     "nivell": 3,
     "nivellEq": 3
    },
    {
-    "text": "−2x − 2 = 5x + 19",
+    "text": "−4x − 8 = −2x − 2",
     "mates": true,
     "solucio": "x = −3",
     "nivell": 3,
     "nivellEq": 3
    },
    {
-    "text": "x − 9 − 5x = 3x − 1 − 5x",
+    "text": "−x − 6 = 3x − 34",
     "mates": true,
-    "solucio": "x = −4",
+    "solucio": "x = 7",
     "nivell": 3,
     "nivellEq": 3
    }
@@ -4108,37 +4138,37 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=3&totaloperations=5 n=5": {
   "preguntes": [
    {
+    "text": "5(x + 1) = 25",
+    "mates": true,
+    "solucio": "x = 4",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "5(x + 2) = x + 22",
+    "mates": true,
+    "solucio": "x = 3",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "3(x − 2) + x − 3 = 4(x + 4) − 2x − 21",
+    "mates": true,
+    "solucio": "x = 2",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "9 − (x − 6) = −4x + 33",
+    "mates": true,
+    "solucio": "x = 6",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
     "text": "2(x + 3) + 4x + 8 = −2(x + 4) − 3x − 11",
     "mates": true,
     "solucio": "x = −3",
-    "nivell": 4,
-    "nivellEq": 4
-   },
-   {
-    "text": "−4(x − 4) − 5x − 9 = −2(x + 3) − 2x − 22",
-    "mates": true,
-    "solucio": "x = 7",
-    "nivell": 4,
-    "nivellEq": 4
-   },
-   {
-    "text": "−5(x + 5) − x − 5 = 3(x − 1) − 4x + 8",
-    "mates": true,
-    "solucio": "x = −7",
-    "nivell": 4,
-    "nivellEq": 4
-   },
-   {
-    "text": "−4(x + 5) + 5x − 2 = 5(x + 2) + 5x + 4",
-    "mates": true,
-    "solucio": "x = −4",
-    "nivell": 4,
-    "nivellEq": 4
-   },
-   {
-    "text": "5(x − 6) + 5x + 6 = −2(x − 5) + 3x − 16",
-    "mates": true,
-    "solucio": "x = 2",
     "nivell": 4,
     "nivellEq": 4
    }
@@ -4153,37 +4183,37 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=4&totaloperations=5 n=5": {
   "preguntes": [
    {
-    "text": "(x − 5)/2 = 2",
+    "text": "(x + 8)/5 = 2",
     "mates": true,
-    "solucio": "x = 9",
+    "solucio": "x = 2",
     "nivell": 5,
     "nivellEq": 5
    },
    {
-    "text": "x/2 − 2 = 3",
+    "text": "(x + 8)/3 + 3 = 10",
     "mates": true,
-    "solucio": "x = 10",
+    "solucio": "x = 13",
     "nivell": 5,
     "nivellEq": 5
    },
    {
-    "text": "(x − 9)/2 = −1",
+    "text": "(x + 5)/2 = 6",
     "mates": true,
     "solucio": "x = 7",
     "nivell": 5,
     "nivellEq": 5
    },
    {
-    "text": "−2x − 8 = 4x + 4",
+    "text": "(x − 5)/2 + 8 = 10",
     "mates": true,
-    "solucio": "x = −2",
-    "nivell": 3,
-    "nivellEq": 3
+    "solucio": "x = 9",
+    "nivell": 5,
+    "nivellEq": 5
    },
    {
-    "text": "(x + 5)/2 = 2",
+    "text": "(x + 9)/3 = 4",
     "mates": true,
-    "solucio": "x = −1",
+    "solucio": "x = 3",
     "nivell": 5,
     "nivellEq": 5
    }
@@ -4198,16 +4228,16 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=5&totaloperations=5 n=5": {
   "preguntes": [
    {
-    "text": "−9 − (x − 7)/4 = −10",
+    "text": "2 − (x + 4)/5 = 1",
     "mates": true,
-    "solucio": "x = 11",
+    "solucio": "x = 1",
     "nivell": 6,
     "nivellEq": 6
    },
    {
-    "text": "−(x + 5)/4 − 6 = −5",
+    "text": "4 − (x + 4)/4 = 1",
     "mates": true,
-    "solucio": "x = −9",
+    "solucio": "x = 8",
     "nivell": 6,
     "nivellEq": 6
    },
@@ -4243,37 +4273,37 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=6&totaloperations=5 n=5": {
   "preguntes": [
    {
-    "text": "4x = −12",
+    "text": "(x + 4)/5 = 3",
     "mates": true,
-    "solucio": "x = −3",
-    "nivell": 1,
-    "nivellEq": 1
+    "solucio": "x = 11",
+    "nivell": 5,
+    "nivellEq": 5
    },
    {
-    "text": "2x = −12",
-    "mates": true,
-    "solucio": "x = −6",
-    "nivell": 1,
-    "nivellEq": 1
-   },
-   {
-    "text": "4x − 8 = −12",
-    "mates": true,
-    "solucio": "x = −1",
-    "nivell": 2,
-    "nivellEq": 2
-   },
-   {
-    "text": "4x + 1 = 41",
+    "text": "(x + 2)/4 + 8 = 11",
     "mates": true,
     "solucio": "x = 10",
+    "nivell": 5,
+    "nivellEq": 5
+   },
+   {
+    "text": "5x + 7 = −33",
+    "mates": true,
+    "solucio": "x = −8",
     "nivell": 2,
     "nivellEq": 2
    },
    {
-    "text": "−6x − 8 = 2x + 72",
+    "text": "−5x − 10 = −15",
     "mates": true,
-    "solucio": "x = −10",
+    "solucio": "x = 1",
+    "nivell": 2,
+    "nivellEq": 2
+   },
+   {
+    "text": "−5x + 3 = −x − 13",
+    "mates": true,
+    "solucio": "x = 4",
     "nivell": 3,
     "nivellEq": 3
    }
@@ -4288,23 +4318,23 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=7&totaloperations=5 n=5": {
   "preguntes": [
    {
-    "text": "5x = 35",
+    "text": "(x + 5)/5 = 5",
     "mates": true,
-    "solucio": "x = 7",
-    "nivell": 1,
-    "nivellEq": 1
+    "solucio": "x = 20",
+    "nivell": 5,
+    "nivellEq": 5
    },
    {
-    "text": "6x = −48",
+    "text": "(x + 2)/5 + 5 = 9",
     "mates": true,
-    "solucio": "x = −8",
-    "nivell": 1,
-    "nivellEq": 1
+    "solucio": "x = 18",
+    "nivell": 5,
+    "nivellEq": 5
    },
    {
-    "text": "−3x − 8 = −26",
+    "text": "−3x − 8 = −5",
     "mates": true,
-    "solucio": "x = 6",
+    "solucio": "x = −1",
     "nivell": 2,
     "nivellEq": 2
    },
@@ -4399,37 +4429,37 @@
  "enunciat https://step-quiz.net/equacions.html?nivell=3&formes=inversa&totaloperations=5 n=5": {
   "preguntes": [
    {
-    "text": "3(x − 6) − x + 5 = 2(x + 1) + 3x − 18",
+    "text": "4(x + 1) = 40",
     "mates": true,
-    "solucio": "x = 1",
+    "solucio": "x = 9",
     "nivell": 4,
     "nivellEq": 4
+   },
+   {
+    "text": "4(x + 3) = x + 18",
+    "mates": true,
+    "solucio": "x = 2",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "5(x + 4) − 4x − 6 = −5(x − 4) + x − 26",
+    "mates": true,
+    "solucio": "x = −4",
+    "nivell": 4,
+    "nivellEq": 4
+   },
+   {
+    "text": "10 = 2x",
+    "mates": true,
+    "solucio": "x = 5",
+    "nivell": 1,
+    "nivellEq": 1
    },
    {
     "text": "2(x − 2) + 4x + 6 = −3(x + 2) + 4x − 27",
     "mates": true,
     "solucio": "x = −7",
-    "nivell": 4,
-    "nivellEq": 4
-   },
-   {
-    "text": "3(x + 2) − 5x − 3 = −4(x + 2) − 2x + 27",
-    "mates": true,
-    "solucio": "x = 4",
-    "nivell": 4,
-    "nivellEq": 4
-   },
-   {
-    "text": "−2x − 8 = 5x − 57",
-    "mates": true,
-    "solucio": "x = 7",
-    "nivell": 3,
-    "nivellEq": 3
-   },
-   {
-    "text": "−2(x + 2) − 3x + 8 = 5(x + 1) + x − 23",
-    "mates": true,
-    "solucio": "x = 2",
     "nivell": 4,
     "nivellEq": 4
    }

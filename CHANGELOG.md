@@ -7,11 +7,76 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
-## Sense versió (2026-12-25) — step-quiz.net may show the site in a frame (the teachers' tour)
+## Version 158 (2026-12-25) — the flexible first activity of Percentatges
 
-- **`_headers`**: `frame-ancestors 'self' https://step-quiz.net` (was `'self'`; `/prototip/*` keeps its own). operacions' new `tour.html` shows
-  David's sites one after another inside the page, and the browser refused this one. Nothing else changes: framed by another site, Maryam
-  starts as usual (`js/io/marc.js`). `tests/ui.js` checks the list; `ARCHITECTURE.md` («Security headers») says it.
+David: «Acaba percentatges, perquè m'interessa mirar com funcionen dos temes diferents»; asked which of the two (a dialog), «Amb la sessió
+flexible», not the level test with an explanation after it. That unfinished change («Mesura, però no ensenya», `dubtesAlRepas`) is dropped: the
+flexible activity already does what it was for.
+
+- **Percentatges starts like Equacions** (`tema.primera`: `op.pct.primera`, `percentatges.html?primera=1`): the same rules and screen
+  (operacions `js/primera/`), with its own six steps, those of its ladder: a percentage of a quantity, which percentage it is, increases,
+  discounts, the price before, two changes in a row. Each problem is answered with one number, by any path (David's rule for the sets,
+  2026-12-18), so the way to do it is not given away; the ones left half solved are step by step, with the first one done. Ten problems a
+  step, with clean numbers.
+- **The sentence review is on the page: `?frases=1`** (David: «Per revisar les frases, no vull un artifact. Vull un mode especial del web»): under each
+  sentence, a box to change it, kept at once; «Copiar les frases», always at the top left, puts the changed ones in the clipboard as JSON,
+  to paste it in the conversation. Also in the activities Maryam opens (operacions and repas have the same `js/frases.js`), with one button and one list; of the
+  sentences the first activity says in turns, all of them, folded under the one on the screen. A student loads nothing of it.
+- **Nothing just done is explained again, in both topics:** a student whose every step came out and who answered «Encara no» to the problems got
+  «Avui comencem un pas nou. En primer lloc, mira com es resol.» with the step they had just done. Now, a set of that step
+  (`passos.js`, `resolucio`: what the activity saw come out is not explained, unless a set of it has been done since).
+- **The words of each topic:** `primera.paraules.unaAltra` («una altra», an equation; «un altre», a problem) for `veure.noHoVeia`.
+- **The simulator (`simulador.html`) lives it in both topics** (David asked): the five Aran do it with step-quiz.net's own rules and
+  exercises. Seen on the screen, three things were wrong and are right: each exercise by the name its page gives it («Problema 3», not
+  «Equació 3»), one square per exercise from the first one on (they started again each time the student spoke or watched an explanation), and only
+  the equations in handwriting. What the student says now says when: before the exercise, or at the end of the explanation.
+- **The simulation** knows the activity of each topic (`js/simulacio/primera.js`, `enunciatPrimera(act, …)`); `vendor/operacions` has
+  `js/primera/regles.js` and `torns.js` in place of `js/equacions/primera-regles.js`.
+- **Checked:** without the topic's field, `golden` (9258 sessions), `aran-fixat` (360 walks) and `informe-fixat` (176 cases) were byte-identical to
+  version 157's. With it, only Percentatges and what goes through it change (735 sessions, 471 more in golden's part 4; its 36 walks). The «Encara no»
+  above: 108 sessions of Equacions. `tests/primera.mjs` checks both topics; `tests/navegador/eines.py`, the simulator's first day in both.
+
+## Version 157 (2026-12-24) — the flexible first activity of Equacions
+
+David's worry: «practica, però no ensenya», and after the level test, «un altre cop les mateixes activitats». Review «Primera activitat
+flexible» (slug `ad5e41d3-a2cd-4aa7-935a-4001135d1ce7`): 17 points, 15 «Sí», 2 «No» (B, the variant «Primer m'ho dius»; S1, telling the student
+what came out), and 19 questions answered in dialogs (`docs/temes/TOPIC-EQUACIONS.md`). Needs the operacions ZIP of the same days
+(`equacions.html?primera=1`); with an older page, the result is read as a level test's.
+
+- **Chapter 0 of Equacions** opens `op.equacions.primera` (new topic field `primera` { recurs, paraules }) instead of the level test: one
+  activity that starts with 3x = 12, grows with the answers and with «Això em surt fàcilment» / «Això recordo que em costava», explains on the
+  animated board what does not come out, asks at the end of each explanation how the student sees it now (five answers, and only there), and ends on
+  something done. `prova` stays the season's last test. **To go back: take the field
+  `primera` out of `content/temes/equacions.json` and rebuild** (`node scripts/temes.mjs`, the mock, the bump).
+- **The start** (`base.fixaInicial`): Maryam starts at the step the activity found (`temporada.partida`); `nivellInicial`, the teacher's figure and
+  the gain's base, is what the student knew before any explanation (S3; `base.nivellGuany`).
+- **Nothing just done is asked again:** no repeated level, no «Mira com es resol» of a step explained there, no review before two days.
+- **What the student still did not see is explained again**: the last word at the step to work on was «Encara no ho veig clar» → «Gràcies per
+  la teva confiança. Mira com es resol una altra, amb calma.» (`veure.noHoVeia`, the plan's `noHoVeia`), and then the set.
+- **No jump from the activity to the chapters** (dialog of the same day: «Dues de senzilles», «La primera, senzilla»): after 3x + 5 = x + 17, the
+  step's board could be «6x + 8 − 4x = 6x + 17 − x» and its first exercise «−3x + 7 − 2x = 4x − 4 + 2x». Now the first board of a step seen in a
+  season is a simple equation (new resource field `neta`: `&neta=1` while it is not done), and operacions opens every set of 5 with two (it had
+  only the steps 2 and 4 graded, audit B8 and B14).
+- **What was recovered is reviewed** at +2 days, then +7, +21, +60 (S2; `repas.repasDe`); of the other steps, first those the student only said
+  they knew.
+- **The trust in the student's word** (`model.paraula`, F1, F2): a beta reputation model worked out in operacions; Maryam keeps it, gives it back
+  in the address (`paraula=`) and shows it only to the teacher: «Ha dit 6 vegades que en sabia («Això em surt fàcilment» o «M'havia despistat»); 5 li
+  han sortit (1, a la segona).»
+- **The analyser** says where each level comes from after such a first day («li va sortir el primer dia», «recuperat el primer dia, amb una
+  explicació», «ho va dir el primer dia, encara no l'ha fet»), what the student said at the end of each explanation, and, for the class, «Explicacions
+  de la primera activitat»: step by step, how many saw it, how many ended seeing it, how many wanted another one and who still did not see it.
+- **Contract** (§7.2, §7.5): top-level `primera`, a question's `diu`, `paraules` vectors; the same file in the ZIPs of operacions and repas.
+- **The simulation** lives it too (`js/simulacio/primera.js`, shared with `tools/aran`), with step-quiz.net's own rules; each persona has a `biaix`,
+  how far its opinion of itself is from the truth.
+- **Checked:** without the topic's field, `golden` (8787 sessions), `aran-fixat` (360 walks) and `informe-fixat` (177 cases) are byte-identical to
+  version 156's: nothing else changes. With it, 270 of golden's 3376 walks change, every one through chapter 0 of Equacions (471 sessions more:
+  new part 4); 36 of 360 simulated walks (Equacions). A term of 40 students a persona (`tools/aran`), version 156 → 157: the first
+  season ends at level 6.9 → 7, 5.6 → 6.2, 5.2 → 5.1, 1.3 → 1.4 (200 students), 1.9 → 2.8 (Aran-1 … 5); Aran-1 finishes it in 3.2 visits instead of 4.7.
+- **Texts, reviewed sentence by sentence** (slug `5d9b3360-4d1e-48c7-93fb-5e5db8b2b6d1`, 58 sentences): 54 as they were, 4 changed by David
+  (`primera.paraules.provaIntro` is two sentences: «Et proposo unes quantes equacions. Si alguna no et surt, no et preocupis: jo t'ajudaré.»;
+  `veure.noHoVeia`), and two rules: never the generic masculine («junts»: also out of five lines of the analyser, `js/analisi/informe.js`, and
+  checked by `tests/dialogs.js`), and no details of what is new in the next equation (operacions: 12 ways of saying «una equació més complexa», 9
+  of «més senzilla», never repeated in one activity).
 
 ## Sense versió (2026-12-24) — operacions copies refreshed after the blind review
 

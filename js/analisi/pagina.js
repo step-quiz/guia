@@ -5,14 +5,15 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=156";
-import { descodificaRic } from "../io/codiric.js?v=156";
-import { nouModel } from "../engine/model.js?v=156";
+import { diaDe } from "../io/rellotge.js?v=158";
+import { descodificaRic } from "../io/codiric.js?v=158";
+import { nouModel } from "../engine/model.js?v=158";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
   detallCsv,
   errorsDeClasse,
+  explicacionsDeClasse,
   informe,
   perADilluns,
   perReconeixer,
@@ -23,9 +24,10 @@ import {
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=156";
-import { esc } from "../voice/narrator.js?v=156";
-import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=156";
+} from "./informe.js?v=158";
+import { nivellGuany } from "../engine/temporada.js?v=158";
+import { esc } from "../voice/narrator.js?v=158";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=158";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -38,16 +40,22 @@ const avui = () => diaDe(Date.now());
 // (a crafted code put markup in `capitols` and it ran in the teacher's browser).
 const num = (v, suf = "") => (v === null || v === undefined ? "—" : esc(`${v}${suf}`));
 const coma = (v) => (Number.isFinite(v) ? String(v).replace(".", ",") : v);
-/** A season's start: the level test's figure, and the corrected one when «baixa» corrected it. */
+/** A season's start: the first day's figure, and the corrected one when «baixa» corrected it. */
+const corregit = (t) =>
+  Number.isInteger(t.partida) ? nivellGuany(t) !== t.nivellInicial : Number.isInteger(t.corregit);
 const inici = (t) =>
-  (Number.isInteger(t.corregit) ? `prova ${num(t.nivellInicial)}, corregit ${num(t.corregit)}` : num(t.nivellInicial)) +
+  (corregit(t)
+    ? `${Number.isInteger(t.partida) ? "inicial" : "prova"} ${num(t.nivellInicial)}, corregit ${num(t.corregit)}`
+    : num(t.nivellInicial)) +
   (t.encarrec ? " (enllaç)" : "") +
   (t.saltades ? ` (${num(t.saltades)} «No recordo res»)` : "");
+/** How a topic starts without a level from the teacher. */
+const comenca = (t) => (t && t.primera ? "amb la primera activitat" : "amb la prova de nivell");
 /** The teacher's link the student opened, one line at the top of the card. */
 const encarrecLinia = (e) =>
   e
     ? `<p class="mut">Enllaç del professor (${dataCurta(e.dia)}): ${esc(e.tema)}` +
-      (Number.isInteger(e.nivell) ? `, comença al pas ${num(e.nivell)}` : ", amb la prova de nivell") +
+      (Number.isInteger(e.nivell) ? `, comença al pas ${num(e.nivell)}` : `, ${comenca(e)}`) +
       (e.missatge ? ` · «${esc(e.missatge)}»` : "") +
       (!e.lliure
         ? ""
@@ -268,6 +276,26 @@ function errorsClasse() {
   );
 }
 
+// What the students said at the end of the first activity's worked examples: which ones are not understood
+function explicacionsClasse() {
+  const llista = explicacionsDeClasse(files);
+  if (!llista.length) return "";
+  const temes = new Set(llista.map((e) => e.tema));
+  return (
+    `<h2>Explicacions de la primera activitat</h2>` +
+    `<div class="taula-wrap"><table><thead><tr><th>Explicació</th><th class="n">Alumnes</th><th class="n">Ho veuen clar</th><th class="n">En volen una altra</th><th class="n">Encara no ho veuen clar</th><th>Qui</th></tr></thead><tbody>` +
+    llista
+      .map(
+        (e) =>
+          `<tr><td>${temes.size > 1 ? esc(e.tema) + ": " : ""}${esc(e.nom)}</td><td class="n">${num(e.alumnes)}</td><td class="n">${num(e.clar)}</td>` +
+          `<td class="n">${num(e.altra)}</td><td class="n">${num(e.encaraNo.length)}</td><td>${esc(e.encaraNo.join(", ")) || "—"}</td></tr>`
+      )
+      .join("") +
+    `</tbody></table></div>` +
+    `<p class="mut">El que han dit al final de cada explicació del primer dia. Els que no han volgut dir res, o que s'havien despistat, no hi surten.</p>`
+  );
+}
+
 // The class's most repeated slips in the equations, each with one real example and no names, to project
 const signe = (v) => String(v).replace("-", "−");
 function comentar() {
@@ -375,8 +403,43 @@ function onSEquivoca(i) {
   );
 }
 
+/** How far the student's word can be trusted: what they said they knew, against what came out. */
+function paraula(p) {
+  if (!p) return "";
+  const be = p.certes + p.mitges;
+  return (
+    `<p>Ha dit ${p.dites === 1 ? "1 vegada" : `${num(p.dites)} vegades`} que en sabia («Això em surt fàcilment» o «M'havia despistat»); ` +
+    `${be === 1 ? "1 li ha sortit" : `${num(be)} li han sortit`}` +
+    (p.mitges ? ` (${num(p.mitges)}, a la segona)` : "") +
+    `.</p>`
+  );
+}
+
+/** The student's own words at the end of a worked example of the first activity (operacions js/primera/pantalla.js, FINALS). */
+const NOMS_FINAL = {
+  clar: "Ara ho veig clar",
+  recordo: "Ara ho recordo",
+  encaraNo: "Encara no ho veig clar",
+  despistat: "M'havia despistat",
+};
+const nomFinal = (x) =>
+  x.diu === "altra" ? `Vull veure'n ${esc(x.unaAltra || "una altra")}` : NOMS_FINAL[x.diu] || esc(x.diu);
+function explicacions(xs) {
+  if (!xs) return "";
+  const per = new Map();
+  for (const x of xs) per.set(x.nom, (per.get(x.nom) || []).concat(`«${nomFinal(x)}»`));
+  return (
+    `<p>Al final de cada explicació de la primera activitat ha dit: ` +
+    [...per].map(([nom, dits]) => `${dits.join(" i ")} (${esc(nom)})`).join(" · ") +
+    `.</p>`
+  );
+}
+
 const NOMS_ORIGEN = {
   prova: "suposat per la prova",
+  surt: "li va sortir el primer dia",
+  recuperat: "recuperat el primer dia, amb una explicació",
+  diu: "ho va dir el primer dia, encara no l'ha fet",
   enllac: "suposat pel teu enllaç",
   tandes: "dominat amb tandes",
   repas: "confirmat en un repàs",
@@ -446,7 +509,7 @@ function fitxa(f, k) {
         )
         .join("") +
       `</tbody></table></div>` +
-      `<p class="mut">Nivell: el de l'escala del tema (0 = els prerequisits). Guany = (nivell ara − inicial) / (màxim − inicial). L'alumne no veu mai aquestes xifres.</p>`
+      `<p class="mut">Nivell: el de l'escala del tema (0 = els prerequisits). Guany = (nivell ara − inicial) / (màxim − inicial). En un tema que comença amb la primera activitat, l'inicial és el que ja li sortia abans de cap explicació. L'alumne no veu mai aquestes xifres.</p>`
     : `<p class="mut">Encara no ha començat cap temporada.</p>`;
   const sent =
     Object.entries(i.sentiments)
@@ -473,6 +536,8 @@ function fitxa(f, k) {
     (i.calibracio
       ? `<p class="mut">Quan deia que ho sabia fer, l'encertava ${num(i.calibracio.encerta)} de ${num(i.calibracio.de)} vegades.</p>`
       : "") +
+    paraula(i.paraula) +
+    explicacions(i.explicacions) +
     // what the student said at the close against what they did
     (i.calibratge && i.calibratge.perSota.length
       ? `<p>Es valora per sota: deia «Massa difícil» amb un 80 % o més ben fet (${esc(i.calibratge.perSota.map(dataCurta).join(", "))}).</p>`
@@ -515,7 +580,7 @@ function pinta(dolents) {
       ? `<p class="illegibles">No es poden llegir: ${dolents.map((d) => esc(d.nom) + (d.error === "versio" ? " (d'una versió més nova de la Maryam)" : " (tallat o modificat)")).join(", ")}.</p>`
       : "") +
     (files.length
-      ? `<h2>Errors de la classe</h2>${errorsClasse()}<h2>Per comentar a classe</h2>${comentar()}<h2>Fitxes</h2>${files.map(fitxa).join("")}`
+      ? `<h2>Errors de la classe</h2>${errorsClasse()}<h2>Per comentar a classe</h2>${comentar()}${explicacionsClasse()}<h2>Fitxes</h2>${files.map(fitxa).join("")}`
       : "");
 }
 
@@ -590,7 +655,7 @@ async function preparaEnllac() {
   const nivells = () => {
     const t = temes.get(tema.value);
     nivell.innerHTML =
-      `<option value="">amb la prova de nivell</option>` +
+      `<option value="">${comenca(t)}</option>` +
       ((t && t.nivells) || [])
         .filter((l) => l.n >= 1)
         // (`\m…\m` marks the maths of a level's name: an <option> is only text)

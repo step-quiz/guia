@@ -50,7 +50,8 @@ David's metaphor of a streaming series is the structure of the whole product:
   - **its choice**: «Quin tema vols millorar?» (`primer-dia` `triaTema`) is a turn with `temes: { to }`, whose answers
     are the topics, in the file's order (`conversation.opcions`: the topic's `titol` and `exemple`, on to `to`,
     starting its season); the screen draws them as a cloud of post-its (§12);
-  - **its level test**: chapter 0 is the plan step `"prova"` (`primer-dia` `provaNivell`), which opens the season's
+  - **where it starts**: a flexible first activity (`primera`; «The flexible first activity» below) or, without it,
+    **its level test**: chapter 0 is the plan step `"prova"` (`primer-dia` `provaNivell`), which opens the season's
     topic's `prova` (as the final test, pas `"final"`), read with the topic's `provaEscala` { passos, perPas }; the
     sibling's test asks `perPas` questions of each level tested, each returning its `nivell`;
   - **its rules**: optional fields read by the engine for every topic (`acompanya`, `consolida`, `pregunta`,
@@ -149,8 +150,8 @@ optional but `provaEscala`.
   and it is not mastered (`totDominat`); the topic just left is offered too (David, version 153). If that leaves no topic, every topic open to the student is shown (and if still none, all).
   `torn` and `tria` use the same filter (an answer's index is its index among those shown), and `saltaSiUna` counts
   the answers shown: with one topic left it is taken by itself.
-- Every topic's level test is the same turn, `provaNivell` (the plan step `"prova"`), with the topic's own resource
-  (`prova`) and words (`paraules.provaIntro`): so `startSeason` (chapter 0 left halfway) and «Prefereixo tornar a
+- Every topic's level test (or flexible first activity) is the same turn, `provaNivell` (the plan step `"prova"`), with the
+  topic's own resource (`primera.recurs`, else `prova`) and words (`paraules.provaIntro`, `primera.paraules` over them): so `startSeason` (chapter 0 left halfway) and «Prefereixo tornar a
   començar» (`reinici` → `provaNivell` of the first day) open the right test. `conversation.inicia` reaches its first
   turn through `ves`, as any other turn.
 - A new season after a finished topic clears `model.acabat` (its maintenance visits stop; its levels stay mastered).
@@ -216,3 +217,38 @@ them (`nivellDeProva`, `RESERVA_PROVA` = 1; every topic's test opens with `total
 `{ nivell: { min } }`, and the effect `{ temporada: { zero: "prova" } }` takes the test's level. A result's
 `{ font: "alumne" }` matches a return the student only reported. The test offers no «Ara no» (`sensAraNo`); a student
 who leaves finds chapter 0 again (`startSeason`). Its minutes count in today's time.
+
+**The flexible first activity** (David, 2026-12-24, review «Primera activitat flexible», version 157 for Equacions, 158 for
+Percentatges). A level test and then a set asked the same things twice, and what the student could not do was never explained. A topic with
+`primera: { recurs, paraules }` opens in chapter 0, in the test's place, one activity that starts with a short exercise and
+grows with the answers and with what the student says («Això em surt fàcilment», «Això recordo que em costava»), explains
+what does not come out and ends on something done. The rules and the screen are the same for every topic (operacions
+`js/primera/`, its README); the exercises and the words are each topic's (`js/<activity>/primera-families.js`,
+`primera.js`); `vendor/operacions/` has a copy of the rules and the exercises for the simulation. `prova` stays the
+season's last test. **Going back is taking the field out of the topic** (`content/temes/<id>.json`): chapter 0 is the level
+test again, and nothing else changes (golden, `aran-fixat` and `informe-fixat` were byte-identical without it, both times).
+**A new topic** needs, in operacions, a page with `?primera=1`, its six steps (the ladder's 1–6) and its sentences; here,
+the resource (`….primera`, role `measure`, one skill a step) and the field.
+- Its steps are the ladder's levels from 1 on. It returns `primera: { lloc, passos, mirats, explicacions, paraula }` (§7.2);
+  `conversation.ajuntaPreguntes` reads `lloc − 1` as the level reached, and `base.fixaInicial` sets `temporada.zero =
+  { day, passos, mirats, explicacions? }`, `partida = lloc − 1` (where Maryam starts) and **`nivellInicial` = the steps known before any
+  explanation** (the first ones in a row «surt» or «diu»: the teacher's figure and the gain's base). A result without
+  `primera` (an old page of step-quiz.net) is read as a level test's.
+- **Nothing just done is asked again:** no repeated level (`passos.repetit`), no «Mira com es resol» of a step already
+  explained there (`mirats`; after a weak day, the promised one does come) or that came out there, with no set of it since
+  (everything came out and the student does not want the problems yet: a set of the last step), no review before two days.
+- **What the student did not see there is explained again** (David, the same day). At the end of each worked example, and
+  only there, the student says how they see it: «Ara ho veig clar», «Encara no ho veig clar», «M'havia despistat», «Vull
+  veure'n una altra», «Res a dir» (not sent); `zero.explicacions` keeps [{ pas, diu }]. A step whose last word was «Encara
+  no ho veig clar» (or a slip that was none) is not in `mirats`, so chapter 1 opens with its «Mira com es resol»; after
+  «Encara no ho veig clar» (`base.noHoVeia`), with its own words (`veure.noHoVeia`, with the topic's `unaAltra`).
+- **From the activity to the chapters, no jump** (David, the same day; Equacions): the step's usual equations are longer than
+  the activity's («−3x + 7 − 2x = 4x − 4 + 2x» after 3x + 5 = x + 17). The first board of a step the student sees in a season is a simple
+  one (a resource with `neta`: `launch.adreca` adds `neta=1` while it is not `fet`), and every set of 5 opens with two (operacions,
+  `MathEngine` `graduada`).
+- **The recovered steps are reviewed as mastered ones** (`repas.repasDe`, `recuperat`): +2 days, then +7, +21, +60, until
+  a review goes badly (then the step is worked again, `forat`). The other steps below the start are checked once, as always
+  (`repasSuposat`), those the student only said they knew first.
+- **The trust in the student's word** (`model.paraula`, §4) goes with the activity's address (`launch.adreca`,
+  `paraula=`), so a later first activity goes on from it. The student never sees it.
+- What measures the start, `base.esMesura` (ids in «.prova» or «.primera»), is no set of the day anywhere.
