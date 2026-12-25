@@ -44,6 +44,12 @@ ho veus, ara?» and, after a failure, five answers:
 After an explanation the student asked for («Això recordo que em costava»): «Ara ho recordo» (their own equation) and «Encara no ho veig clar». The
 analyser shows what each student said, and the class step by step («Així sabràs quines explicacions no s'entenen»).
 
+**How many equations there will be** (David, 2026-12-25, on a screenshot of «Equació 7»; version 159, every topic): «Has d'indicar, en la primera sessió
+que Maryam fa amb l'alumne Aran, quantes equacions (o quantes preguntes, en altres temes) hi haurà, per l'alumne usuari no ho sap i no pot
+preveure quanta estona hi estarà.» Maryam says «Et proposo 8 equacions, com a màxim.», and the page, «Equació 3 de 8». The activity had no limit: 8 is
+Claude's choice, measured (`learner-model-series.md`, «The flexible first activity»), told to David. The same day: no «Resol-la pas a pas» under
+the title of an activity Maryam opens.
+
 **From the activity to the chapters** (dialog): the sets and boards of the chapters were longer than the activity's equations. The first two
 exercises of every set of 5 are simple («Dues de senzilles»: positive numbers, one thing of each; operacions `genSenzilla`), and so is the
 first board of each step («La primera, senzilla»; field `neta` of the resource); the rest, as before. This takes the place of B8 and B14's

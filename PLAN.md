@@ -17,12 +17,13 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
-**2026-12-25, v158: the flexible first activity of Percentatges** (David: «m'interessa mirar com funcionen dos temes diferents»). ZIPs in this
-order: operacions, repas, guia; each includes v157's. With them, **the sentence review on the page, `?frases=1`** (David: no artifact). Next: David
-tries both topics and reads their sentences there (new: Percentatges' masculine ones, and Equacions' 12 + 9 equivalent ones), and pastes
-the JSON; `vendor/operacions/ORIGEN.txt` with the commit where the operacions ZIP lands (same files); then, if both work, which topics
-get it (`learner-model-series.md`, «A new topic»). Open, a question to him (it is for everyone, not only Maryam's): operacions says «Ja ho fas tot
-sol!» at the end of a faded exercise (`js/game-core.js`, `js/passos/textos.js`, `js/prioritat/strings.js`); proposed: «Ja ho fas sense ajuda!».
+**2026-12-25, v159: how many exercises there will be** (David, after uploading v158: Maryam and the first activity of every topic say it; a ceiling of 8 for
+the flexible one). Two ZIPs, in this order: operacions, guia (repas has no change).
+
+**2026-12-25, v158: the flexible first activity of Percentatges** (David: «m'interessa mirar com funcionen dos temes diferents») and **the sentence
+review on the page, `?frases=1`** (David: no artifact). Uploaded the same day (operacions `f91f63d`, repas `3b762fc`, guia `569f196`). Next: David tries
+both topics and reads their sentences there (new: Percentatges' masculine ones, and Equacions' 12 + 9 equivalent ones), and pastes the JSON;
+then, if both work, which topics get it (`learner-model-series.md`, «A new topic»).
 
 **2026-12-24, v157: the flexible first activity of Equacions** (features lane, approved by David for before the pilot). The class test before and
 after the pilot (S3) is David's.

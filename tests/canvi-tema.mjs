@@ -129,7 +129,7 @@ await check("«Percentatges»: la seva prova de nivell, sense «Ara no», amb el
     [m.temporada.tema, it.node, it.resource, it.sensAraNo, it.label],
     ["percentatges", "provaNivell", pct.prova, true, null]
   );
-  assert.equal(it.text, "Et proposo uns quants problemes de percentatges. Si n'hi ha un que no saps fer, prem «Aquest no el sé». Només vull saber per on començar a ajudar.");
+  assert.equal(it.text, "Et proposo 7 problemes de percentatges, com a màxim. Si n'hi ha un que no saps fer, prem «Aquest no el sé». Només vull saber per on començar a ajudar.");
   // steps 1 and 3 (two problems each) and 4 right, 6 wrong: placed at 4 (the 7-step ladder, review «Coherència»)
   const prova = { font: "web", preguntes: [q(true, 1), q(true, 1), q(true, 3), q(true, 3), q(true, 4), q(false, 6)], durada: 300, visible: 290, pauses: [] };
   m = C.retorn(D, R, C.obre(D, R, m, "ABCD2345"), prova, c);

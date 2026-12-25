@@ -13,8 +13,8 @@ the code and tell David.
 **The first day since page version 158 (David, 2026-12-25): the flexible first activity, not a level test.** His words:
 «Acaba percentatges, perquè m'interessa mirar com funcionen dos temes diferents»; asked how the topic should start (a
 dialog), «Amb la sessió flexible». Everything about the activity decided for Equacions holds here
-(`docs/temes/TOPIC-EQUACIONS.md`, 2026-12-24; `learner-model-series.md`, «The flexible first activity»): the same rules, the
-same two sentences before an exercise, the same answers at the end of an explanation, no result told. What is its own:
+(`docs/temes/TOPIC-EQUACIONS.md`, 2026-12-24; `learner-model-series.md`, «The flexible first activity»): the same rules, at most
+8 exercises (version 159), the same two sentences before an exercise, the same answers at the end of an explanation, no result told. What is its own:
 
 | What | Decision | Where |
 |---|---|---|

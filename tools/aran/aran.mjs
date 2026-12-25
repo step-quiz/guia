@@ -248,7 +248,7 @@ function fesPrimeraActivitat(al) {
     final: (n, opcions) => diuAlFinal(creu(n), opcions, U),
     respon: (n) => al.pregunta(k(n), n),
   };
-  const cami = fesPrimera("equacions", TOKEN, al.paraula, qui);
+  const cami = fesPrimera("equacions", TOKEN, al.paraula, PREGUNTES("op.equacions.primera"), qui);
   let s = 0;
   let x = cami.next();
   for (; !x.done; x = cami.next()) s += x.value.s || (x.value.res && x.value.res.segons) || 0;

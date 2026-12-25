@@ -28,9 +28,9 @@ with sync_playwright() as p:
         codis += [f"{tema}-{k}: {c}" for k, c in enumerate(trobats)]
         if tema == "equacions": pg.screenshot(path=SH + "simulador.png")
         pg.close()
-    # the flexible first activity, on the first day, step by step: each exercise by its page's name, one square per
-    # exercise done from the first one on (also while the student speaks or watches), what they say, and equations only in
-    # handwriting
+    # the flexible first activity, on the first day, step by step: each exercise by its page's name and number, of the most
+    # there can be; one square per exercise done from the first one on, with its number (also while the student speaks or
+    # watches); what they say; and equations only in handwriting
     for tema, nom in (("equacions", "Equació"), ("percentatges", "Problema")):
         pg = ctx.new_page()
         pg.on("pageerror", lambda x: e.append(f"simulador {tema}: {x}"))
@@ -39,10 +39,11 @@ with sync_playwright() as p:
         for _ in range(70):
             pg.click("[data-acc=pas]")
             vistos += pg.evaluate("""() => [...document.querySelectorAll(".carril .web")].filter((w) => /Primera activitat/.test(w.textContent)).map((w) => ({
-                compte: (w.querySelector(".web-compte") || {}).textContent || "", quadrets: w.querySelectorAll(".fets li").length,
+                compte: (w.querySelector(".web-compte") || {}).textContent || "", quadrets: [...w.querySelectorAll(".fets li")].map((x) => +x.textContent),
                 quad: !!w.querySelector(".quad"), diu: (w.querySelector(".torna.triada") || {}).textContent || "" }))""")
-        fets = [(int(m.group(1)), v) for v in vistos if (m := re.match(nom + r" (\d+) · (a mitges, )?nivell \d", v["compte"]))]
-        ok(f"simulador «{tema}»: la primera activitat, cada exercici amb el seu nom i un quadret per exercici", len(fets) > 20 and all(n == v["quadrets"] for n, v in fets), str(fets[:3]))
+        fets = [(int(m.group(1)), v) for v in vistos if (m := re.match(nom + r" (\d+) de 8 · (a mitges, )?nivell \d", v["compte"]))]
+        ok(f"simulador «{tema}»: la primera activitat, cada exercici amb el seu nom i el seu número, i un quadret per exercici", len(fets) > 20 and all(n == v["quadrets"][-1] <= 8 and v["quadrets"] == sorted(set(v["quadrets"])) for n, v in fets), str(fets[:3]))
+        ok(f"simulador «{tema}»: en obrir-la, quants n'hi haurà", "Com a màxim, 8 exercicis" in {v["compte"] for v in vistos})
         dites = {v["diu"] for v in vistos} - {"", "Torna a la Maryam"}
         ok(f"simulador «{tema}»: el que en diuen, abans i després de l'explicació", {"Això em surt fàcilment", "Això recordo que em costava", "Ara ho veig clar"} <= dites, str(dites))
         ok(f"simulador «{tema}»: a mà, només les equacions", {v["quad"] for _, v in fets} == {tema == "equacions"})

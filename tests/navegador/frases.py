@@ -57,7 +57,7 @@ with sync_playwright() as p:
         # the topics, the last exchange (faded, no box) and the activity in the layer
         for t in ("Sí, comencem", "Un professor", "Percentatges"):
             pg.locator("#torn button", has_text=t).first.click(); pg.wait_for_timeout(450)
-        ok(f"{nom}: l'historial, sense caselles; dues frases, dues caselles", pg.locator(".hist .frases-casella").count() == 0 and casella(pg, "Et proposo uns quants problemes.").count() == 1 and casella(pg, "Si algun no et surt, no et preocupis: jo t'ajudaré.").count() == 1)
+        ok(f"{nom}: l'historial, sense caselles; dues frases, dues caselles", pg.locator(".hist .frases-casella").count() == 0 and casella(pg, "Et proposo 8 problemes, com a màxim.").count() == 1 and casella(pg, "Si algun no et surt, no et preocupis: jo t'ajudaré.").count() == 1)
         pg.locator("a[data-acc=obre]").click(); pg.wait_for_selector(".capa-marc"); pg.wait_for_timeout(500)
         f = pg.frames[-1]
         ok(f"{nom}: l'activitat s'obre en el mateix mode i rep la llista", re.search(r"[?&]frases=1$", f.url) and f.evaluate("document.body.dataset.llista") == "{}", f.url)

@@ -7,6 +7,29 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 159 (2026-12-25) — how many exercises there will be
+
+David, on a screenshot of «Equació 7»: «Has d'indicar, en la primera sessió que Maryam fa amb l'alumne Aran, quantes equacions (o quantes
+preguntes, en altres temes) hi haurà»: the student does not know, and cannot foresee how long it will take.
+
+- **Maryam says it before the first activity of every topic:** «Et proposo 8 equacions, com a màxim. Si alguna no et surt, no et preocupis: jo
+  t'ajudaré.», not «unes quantes» (`paraules.provaIntro` of the ten topics and `primera.paraules.provaIntro`). The number is the one its
+  address asks for (`totaloperations`): `tests/temes.js` compares them.
+- **And the activity, at every exercise** (operacions, `comptePreguntes` of `js/game-core.js`): «Equació 3 de 8», in the flexible activity and in
+  the level tests, which end at the second failure and so said only «Equació 3». One skipped with «No recordo res» does not count (the next one takes its place).
+  When it ends before: «Ja està, gràcies! No cal fer-ne més.», so that nobody thinks it stopped because they were doing badly. On a phone, a
+  half-solved exercise keeps its number and what Maryam says at the top, also when its steps do not fit.
+- **The flexible first activity has a ceiling:** `op.equacions.primera` and `op.pct.primera` ask for `totaloperations=8`. It had none, and the simulated
+  students did from 3 to 18. When only the half-solved ones at the end still fit, the step to work on is decided with what is known
+  (operacions `js/primera/regles.js`, `maxim`). With it they start within one step of their level at least as often as before (83 % of 6 000 first days; 80 %
+  without a ceiling), in 6 minutes (half of them) or up to 9 (nine out of ten; it was 12).
+- **No «Resol-la pas a pas»** (David), nor any other subtitle, under the title of an activity Maryam opens; the title, in the middle also on a phone.
+- **«Ja ho fas sense ajuda!»**, not «Ja ho fas tot sol!», at the end of a guided set, for everyone (David: «Sí, canvia-ho»).
+- **The simulator (`simulador.html`) says it too:** «Equació 3 de 8», «Pregunta 3 de 11»; the squares have the page's numbers.
+- **The teachers' tour shows this site again.** Version 158's ZIPs were made before the tour's were uploaded, and landed on top of them: they undid
+  `frame-ancestors` in `_headers`, its test (`tests/ui.js`) and its entry below, and two documents of operacions. Merged again. Before a ZIP goes out: `git fetch`, and a
+  look at what came in since the one it was built on.
+
 ## Version 158 (2026-12-25) — the flexible first activity of Percentatges
 
 David: «Acaba percentatges, perquè m'interessa mirar com funcionen dos temes diferents»; asked which of the two (a dialog), «Amb la sessió
@@ -77,6 +100,12 @@ what came out), and 19 questions answered in dialogs (`docs/temes/TOPIC-EQUACION
   `veure.noHoVeia`), and two rules: never the generic masculine («junts»: also out of five lines of the analyser, `js/analisi/informe.js`, and
   checked by `tests/dialogs.js`), and no details of what is new in the next equation (operacions: 12 ways of saying «una equació més complexa», 9
   of «més senzilla», never repeated in one activity).
+
+## Sense versió (2026-12-25) — step-quiz.net may show the site in a frame (the teachers' tour)
+
+- **`_headers`**: `frame-ancestors 'self' https://step-quiz.net` (was `'self'`; `/prototip/*` keeps its own). operacions' new `tour.html` shows
+  David's sites one after another inside the page, and the browser refused this one. Nothing else changes: framed by another site, Maryam
+  starts as usual (`js/io/marc.js`). `tests/ui.js` checks the list; `ARCHITECTURE.md` («Security headers») says it.
 
 ## Sense versió (2026-12-24) — operacions copies refreshed after the blind review
 

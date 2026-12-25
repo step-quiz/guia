@@ -28,7 +28,7 @@ exercise of step-quiz.net **with its real statement**.
   step-quiz.net sends it (level tests, every equation). The flexible first activity (`js/simulacio/primera.js`, shared with
   `tools/aran/aran.mjs`) runs step-quiz.net's own rules, copied in `vendor/operacions/`, with each topic's exercises; what
   the persona says of each one follows what they believe they can do (`biaix`, persones.js). The page shows it exercise by
-  exercise («Problema 3 · a mitges, nivell 2», a square for each one done), with what the student says before one and at the
+  exercise («Problema 3 de 8 · a mitges, nivell 2», the number on step-quiz.net's page, a square for each one done), with what the student says before one and at the
   end of an explanation (`js/simulacio/pagina.js` `DIU`). The conversation's clock is kept as `anotaTemps` does
   (`avui.rellotge`), so minutes, chapters and the 4-hour rule are the engine's. The persona's choices are the audit's
   (`opcio`), on today's dialogs; Aran-5 closes the tab, answers sets at random, self-reports («Les he fet totes bé»

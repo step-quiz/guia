@@ -13,7 +13,7 @@
       "unesComPrimerDia": "unes equacions com les del primer dia",
       "alguna": "alguna equació",
       "provaTotes": "Les 15 equacions bé",
-      "provaIntro": "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+      "provaIntro": "Et proposo 16 equacions, com a màxim. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
       "prioritatPregunta": "Aquests dies, què vols treballar més: resoldre equacions o llenguatge algebraic?",
       "prioritatTema": "Resoldre equacions",
       "prioritatAltre": "Llenguatge algebraic"
@@ -133,7 +133,7 @@
     "primera": {
       "recurs": "op.equacions.primera",
       "paraules": {
-        "provaIntro": "Et proposo unes quantes equacions. Si alguna no et surt, no et preocupis: jo t'ajudaré.",
+        "provaIntro": "Et proposo 8 equacions, com a màxim. Si alguna no et surt, no et preocupis: jo t'ajudaré.",
         "unaAltra": "una altra"
       }
     },
@@ -219,7 +219,7 @@
     {
       "id": "op.equacions.primera",
       "app": "operacions",
-      "url": "https://step-quiz.net/equacions.html?primera=1&maxintents=2&totalsessions=1",
+      "url": "https://step-quiz.net/equacions.html?primera=1&totaloperations=8&maxintents=2&totalsessions=1",
       "act": "equacions",
       "skills": [
         "alg.eq1.un-pas",
@@ -233,7 +233,7 @@
       "minutes": 8,
       "returns": true,
       "pausa": 4,
-      "verified": "js/equacions/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-24, review «Primera activitat flexible»). Its steps 1–6 are the ladder's levels 1–6 (js/equacions/primera-families.js, each equation the one before plus one thing); js/primera/regles.js decides what comes next; it returns `primera` { lloc, passos, mirats, paraula } besides the questions (ARCHITECTURE §7.2). It has no fixed number of questions (4–12); the half-solved ones at the end are not sent."
+      "verified": "js/equacions/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-24, review «Primera activitat flexible»). Its steps 1–6 are the ladder's levels 1–6 (js/equacions/primera-families.js, each equation the one before plus one thing); js/primera/regles.js decides what comes next; it returns `primera` { lloc, passos, mirats, paraula } besides the questions (ARCHITECTURE §7.2). At most totaloperations exercises, the half-solved ones at the end included (8: David, 2026-12-25, the student must know how many there will be); it may end before. The half-solved ones are not sent."
     },
     {
       "id": "op.equacions.prova",

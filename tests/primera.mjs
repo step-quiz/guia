@@ -17,6 +17,8 @@ import { adreca } from "../js/io/launch.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
 import { escriu, index, llegeix as llegeixRetorn, tradueix } from "../js/io/retorn.js";
 import { explicacionsDeClasse, informe, retorn as paragraf } from "../js/analisi/informe.js";
+import { creaAran, diesDelCurs } from "../js/simulacio/aran.js";
+import { PERSONES } from "../js/simulacio/persones.js";
 import { vista } from "../js/vistes.js";
 
 const llegeix = (f) => JSON.parse(fs.readFileSync(new URL("../" + f, import.meta.url), "utf8"));
@@ -102,9 +104,29 @@ await check("el primer dia: la primera activitat en lloc de la prova, amb les se
   assert.deepEqual([it.node, it.resource, it.label, it.sensAraNo, it.text], ["provaNivell", eq.primera.recurs, null, true, eq.primera.paraules.provaIntro]);
   assert.notEqual(it.text, eq.paraules.provaIntro);
   const r = R.get(it.resource);
-  assert.match(adreca(r, "ABCD2345"), /\?primera=1&maxintents=2&totalsessions=1&guia=ABCD2345$/, "un alumne nou: sense confiança");
+  assert.match(adreca(r, "ABCD2345"), /\?primera=1&totaloperations=8&maxintents=2&totalsessions=1&guia=ABCD2345$/, "un alumne nou: sense confiança");
   assert.match(adreca(r, "ABCD2345", "", { a: 4.71, b: 1.5, dites: 4, certes: 3, mitges: 1 }), /&guia=ABCD2345&paraula=4\.71_1\.5_4_3_1$/, "la que ja en té va amb l'adreça");
   assert.ok(!adreca(R.get(eq.prova), "ABCD2345", "", NOVA).includes("paraula"), "a cap altra activitat");
+});
+
+await check("quants exercicis hi haurà: els alumnes simulats no en fan mai més dels que diu la Maryam", () => {
+  const K = { DS, R, temes, idx, pausaConversa: RJ.pausaConversa };
+  const dies = diesDelCurs(llegeix("content/calendari.json"));
+  const n = Number(/^Et proposo (\d+) /.exec(eq.primera.paraules.provaIntro)[1]);
+  const vistos = new Set();
+  for (const nom of Object.keys(PERSONES))
+    for (let llavor = 1; llavor <= 25; llavor++) {
+      const c = creaAran(nom, eq.id, llavor, K);
+      let abans = 0; // the number on the page goes up; a new visit starts again
+      for (const f of dies.slice(0, 5).flatMap((d) => [...c.dia(d)])) {
+        if (!f.act || f.act.resource !== eq.primera.recurs) continue;
+        if (f.fase === "obre") abans = 0;
+        if (f.t !== "exercici") continue;
+        assert.ok(f.act.n === n && f.k > abans && f.k <= n, `${nom} ${llavor}: ${f.k} de ${f.act.n}, després del ${abans}`);
+        vistos.add((abans = f.k));
+      }
+    }
+  assert.ok(vistos.has(n), "algú hi arriba");
 });
 
 await check("on comença: el pas on ha de treballar, i el que ja sabia abans de cap explicació", () => {

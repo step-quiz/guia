@@ -43,7 +43,7 @@ m = C.tria(D, m, 0, ctx); // Equacions
 assert.deepEqual([m.convo.path.includes("triaTema"), m.temporada && m.temporada.tema], [true, "equacions"]);
 const it = C.torn(D, R, m, temes);
 assert.deepEqual([it.node, it.resource, it.label, it.sensAraNo, it.text], ["provaNivell", eq.primera.recurs, null, true, eq.primera.paraules.provaIntro]);
-assert.equal(eq.paraules.provaIntro, "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.");
+assert.equal(eq.paraules.provaIntro, "Et proposo 16 equacions, com a màxim. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.");
 // every topic: its first activity or its own test, with its own words (temes.json `primera`; `prova`, `paraules.provaIntro`)
 for (const t of temes.values()) {
   const x = C.tria(D, C.tria(D, C.inicia(D, nouModel(), ctx), 0, ctx), 0, ctx);

@@ -14,7 +14,7 @@
         "unesComPrimerDia": "unes equacions com les del primer dia",
         "alguna": "alguna equació",
         "provaTotes": "Les 15 equacions bé",
-        "provaIntro": "Et proposo unes quantes equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "provaIntro": "Et proposo 16 equacions, com a màxim. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més: resoldre equacions o llenguatge algebraic?",
         "prioritatTema": "Resoldre equacions",
         "prioritatAltre": "Llenguatge algebraic"
@@ -137,7 +137,7 @@
       "primera": {
         "recurs": "op.equacions.primera",
         "paraules": {
-          "provaIntro": "Et proposo unes quantes equacions. Si alguna no et surt, no et preocupis: jo t'ajudaré.",
+          "provaIntro": "Et proposo 8 equacions, com a màxim. Si alguna no et surt, no et preocupis: jo t'ajudaré.",
           "unaAltra": "una altra"
         }
       },
@@ -182,7 +182,7 @@
         "unesComPrimerDia": "uns problemes com els del primer dia",
         "alguna": "algun problema de percentatges",
         "provaTotes": "Els 4 problemes bé",
-        "provaIntro": "Et proposo uns quants problemes de percentatges. Si n'hi ha un que no saps fer, prem «Aquest no el sé». Només vull saber per on començar a ajudar.",
+        "provaIntro": "Et proposo 7 problemes de percentatges, com a màxim. Si n'hi ha un que no saps fer, prem «Aquest no el sé». Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més?",
         "prioritatTema": "Percentatges",
         "prioritatAltre": "Una altra cosa"
@@ -310,7 +310,7 @@
       "primera": {
         "recurs": "op.pct.primera",
         "paraules": {
-          "provaIntro": "Et proposo uns quants problemes. Si algun no et surt, no et preocupis: jo t'ajudaré.",
+          "provaIntro": "Et proposo 8 problemes, com a màxim. Si algun no et surt, no et preocupis: jo t'ajudaré.",
           "unaAltra": "un altre"
         }
       },
@@ -354,7 +354,7 @@
         "unesComPrimerDia": "uns sistemes com els del primer dia",
         "alguna": "algun sistema",
         "provaTotes": "Els 4 sistemes bé",
-        "provaIntro": "Et proposo uns quants sistemes d'equacions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "provaIntro": "Et proposo 5 sistemes d'equacions, com a màxim. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més?",
         "prioritatTema": "Sistemes d'equacions",
         "prioritatAltre": "Una altra cosa"
@@ -463,7 +463,7 @@
         "unesComPrimerDia": "unes operacions com les del primer dia",
         "alguna": "alguna operació amb fraccions",
         "provaTotes": "Les 9 operacions bé",
-        "provaIntro": "Et proposo unes quantes sumes i restes de fraccions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "provaIntro": "Et proposo 10 sumes i restes de fraccions, com a màxim. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més?",
         "prioritatTema": "Sumar i restar fraccions",
         "prioritatAltre": "Una altra cosa"
@@ -536,7 +536,7 @@
         "unesComPrimerDia": "unes operacions com les del primer dia",
         "alguna": "alguna operació amb fraccions",
         "provaTotes": "Les 3 operacions bé",
-        "provaIntro": "Et proposo uns quants productes i divisions de fraccions. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "provaIntro": "Et proposo 4 productes i divisions de fraccions, com a màxim. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més?",
         "prioritatTema": "Multiplicar i dividir fraccions",
         "prioritatAltre": "Una altra cosa"
@@ -587,7 +587,7 @@
         "unesComPrimerDia": "uns exercicis com els del primer dia",
         "alguna": "algun exercici",
         "provaTotes": "Els 10 exercicis bé",
-        "provaIntro": "Et proposo uns quants exercicis de potències. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "provaIntro": "Et proposo 11 exercicis de potències, com a màxim. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més?",
         "prioritatTema": "Potències",
         "prioritatAltre": "Una altra cosa"
@@ -695,7 +695,7 @@
         "unesComPrimerDia": "uns triangles com els del primer dia",
         "alguna": "algun triangle",
         "provaTotes": "Els 9 triangles bé",
-        "provaIntro": "Et proposo uns quants triangles rectangles. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "provaIntro": "Et proposo 10 triangles rectangles, com a màxim. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més?",
         "prioritatTema": "Teorema de Pitàgores",
         "prioritatAltre": "Una altra cosa"
@@ -787,7 +787,7 @@
         "unesComPrimerDia": "unes operacions com les del primer dia",
         "alguna": "alguna operació",
         "provaTotes": "Les 10 operacions bé",
-        "provaIntro": "Et proposo unes quantes operacions amb nombres enters. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "provaIntro": "Et proposo 11 operacions amb nombres enters, com a màxim. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més?",
         "prioritatTema": "Nombres enters",
         "prioritatAltre": "Una altra cosa"
@@ -890,7 +890,7 @@
         "unesComPrimerDia": "uns exercicis com els del primer dia",
         "alguna": "algun exercici",
         "provaTotes": "Els 8 exercicis bé",
-        "provaIntro": "Et proposo uns quants exercicis de rectes. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "provaIntro": "Et proposo 9 exercicis de rectes, com a màxim. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més?",
         "prioritatTema": "La recta",
         "prioritatAltre": "Una altra cosa"
@@ -993,7 +993,7 @@
         "unesComPrimerDia": "unes equacions com les del primer dia",
         "alguna": "alguna equació",
         "provaTotes": "Les 6 equacions bé",
-        "provaIntro": "Et proposo unes quantes equacions de 2n grau. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
+        "provaIntro": "Et proposo 7 equacions de 2n grau, com a màxim. Si no et surten, no et preocupis. Només vull saber per on començar a ajudar.",
         "prioritatPregunta": "Aquests dies, què vols treballar més?",
         "prioritatTema": "Equacions de 2n grau",
         "prioritatAltre": "Una altra cosa"

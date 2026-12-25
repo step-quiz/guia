@@ -32,17 +32,17 @@ export function diuAlFinal(creu, opcions, U) {
 }
 
 /**
- * `act`, the activity; `al`, the student at step n: { diu(n) → "facil" | "costava" | null, before an exercise;
+ * `act`, the activity; `maxim`, the most exercises its address allows (totaloperations); `al`, the student at step n: { diu(n) → "facil" | "costava" | null, before an exercise;
  * despistat(n) → whether the failure was a slip, asked before the worked example teaches; mira(n) → { mira, s }, at a
  * worked example; final(n, opcions) → what they say at its end; respon(n) → { encert, intents, segons } }. Yields each
- * moment, { que: "diu" | "mira" | "exercici", ara: { familia, pas }, … }; returns { preguntes, primera }, as the page
- * sends them. A half-solved exercise is as hard as the steps left to do (after «Encara no ho veig clar», those of the
+ * moment, { que: "diu" | "mira" | "exercici", ara: { familia, pas }, … }, an exercise with its number on the page (`n`);
+ * returns { preguntes, primera }, as the page sends them. A half-solved exercise is as hard as the steps left to do (after «Encara no ho veig clar», those of the
  * step before), and is no question.
  */
-export function* fesPrimera(act, tk, paraula, al) {
+export function* fesPrimera(act, tk, paraula, maxim, al) {
   const { families, mitgesDes } = TEMES[act];
   const reparteix = repartidor(tk, families);
-  let estat = inicial(paraula || undefined, { mitgesDes });
+  let estat = inicial(paraula || undefined, { mitgesDes, maxim });
   let ara = reparteix(estat.mostra);
   const preguntes = [];
   const passa = (f) => {
@@ -71,7 +71,7 @@ export function* fesPrimera(act, tk, paraula, al) {
     const id = `f${ara.familia}.${ara.pas}`;
     if (!mitges)
       preguntes.push({ ajuda: false, errors: [], ...res, nivell: m.pas, id, ...(dita ? { diu: dita } : {}) });
-    yield { que: "exercici", ara, res, mitges };
+    yield { que: "exercici", ara, res, mitges, n: estat.n };
     passa({ r: res.encert ? res.intents : 0 });
   }
   const { a, b, ...comptes } = estat.confianca;

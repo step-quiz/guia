@@ -104,8 +104,11 @@
    }
   }
  },
- "enunciat https://step-quiz.net/equacions.html?primera=1&maxintents=2&totalsessions=1 n=5": {
+ "enunciat https://step-quiz.net/equacions.html?primera=1&totaloperations=8&maxintents=2&totalsessions=1 n=8": {
   "preguntes": [
+   null,
+   null,
+   null,
    null,
    null,
    null,
@@ -978,8 +981,11 @@
    }
   }
  },
- "enunciat https://step-quiz.net/percentatges.html?primera=1&maxintents=2&totalsessions=1 n=5": {
+ "enunciat https://step-quiz.net/percentatges.html?primera=1&totaloperations=8&maxintents=2&totalsessions=1 n=8": {
   "preguntes": [
+   null,
+   null,
+   null,
    null,
    null,
    null,

@@ -11,15 +11,15 @@
  * one student at a time (tabs). The address keeps the topic and the seed (?tema=…&llavor=…): the same simulation again.
  * The page writes nothing anywhere (no storage: a teacher who also uses Maryam in this browser keeps their own work).
  */
-import { VERSIO } from "../versio.js?v=158";
-import { index } from "../io/retorn.js?v=158";
-import { vistaHTML } from "../ui/screen.js?v=158";
-import { esc } from "../voice/narrator.js?v=158";
-import { postits } from "../ui/postit.js?v=158";
-import { festa } from "../ui/festa.js?v=158";
-import { codificaRic } from "../io/codiric.js?v=158";
-import { PERSONES } from "./persones.js?v=158";
-import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=158";
+import { VERSIO } from "../versio.js?v=159";
+import { index } from "../io/retorn.js?v=159";
+import { vistaHTML } from "../ui/screen.js?v=159";
+import { esc } from "../voice/narrator.js?v=159";
+import { postits } from "../ui/postit.js?v=159";
+import { festa } from "../ui/festa.js?v=159";
+import { codificaRic } from "../io/codiric.js?v=159";
+import { PERSONES } from "./persones.js?v=159";
+import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=159";
 
 const arrel = document.getElementById("sim");
 const NOMS = Object.keys(PERSONES).filter((n) => !PERSONES[n].eines);
@@ -134,8 +134,8 @@ function columna(nom, k) {
 /** An exercise on step-quiz.net's tab: its statement, then (fase 1) how it went. */
 function exercici(f, fase) {
   const a = f.act;
-  const compte = a.prova ? `Pregunta ${f.k}` : f.n ? `Exercici ${f.k} de ${f.n}` : `${a.nom} ${f.k}`;
-  let cos = `<p class="web-compte">${compte}${f.nivell && (a.prova || !f.n) ? ` · ${f.mitges ? "a mitges, " : ""}nivell ${f.nivell}` : ""}</p>`;
+  const compte = `${a.nom || (a.prova ? "Pregunta" : "Exercici")} ${f.k} de ${a.n || f.n}`;
+  let cos = `<p class="web-compte">${compte}${f.nivell && (a.prova || a.nom) ? ` · ${f.mitges ? "a mitges, " : ""}nivell ${f.nivell}` : ""}</p>`;
   cos += f.enunciat
     ? enunciatHTML(f.enunciat)
     : `<p class="enunciat buit">Un exercici del full de repàs (els seus enunciats són a repas.step-quiz.net)</p>`;
@@ -171,7 +171,7 @@ const enunciatHTML = (e) => `<p class="enunciat${e.mates ? " quad" : ""}">${esc(
 function moment(f) {
   const a = f.act;
   if (f.fase === "obre")
-    return `<p class="web-compte">${a.prova ? "Prova de nivell" : a.n ? `${a.n} exercicis` : "S'obre l'activitat"}</p>`;
+    return `<p class="web-compte">${a.n ? `${a.prova || a.nom ? "Com a màxim, " : ""}${a.n} ${a.prova ? "preguntes" : "exercicis"}` : "S'obre l'activitat"}</p>`;
   if (f.fase === "diu")
     return (
       `<p class="web-compte">${f.diu === "facil" || f.diu === "costava" ? "Abans de fer-ho, diu" : "Al final de l'explicació, diu"}</p>` +
@@ -201,11 +201,11 @@ function web(f, fase) {
   return `<div class="web">${cap}<div class="web-cos">${cos}</div>${fets(f)}</div>`;
 }
 
-/** The questions of the activity so far, one square each (the exercises one after another). */
+/** The questions of the activity so far, one square each, with its number on the page. */
 function fets(f) {
   const ll = f.fets || [];
   if (!ll.length) return "";
-  return `<ol class="fets" aria-label="Exercicis fets">${ll.map((x, i) => `<li class="${x ? "ok" : "mal"}">${i + 1}</li>`).join("")}</ol>`;
+  return `<ol class="fets" aria-label="Exercicis fets">${ll.map((x) => `<li class="${x.bona ? "ok" : "mal"}">${x.k}</li>`).join("")}</ol>`;
 }
 
 const PREM = (p) =>
@@ -287,7 +287,7 @@ function seguent(car) {
   const ant = car.cua[car.cua.length - 1];
   if (f.act && f.fase !== "obre") {
     const abans = (ant && ant.act && ant.act.resource === f.act.resource && ant.fets) || [];
-    f.fets = f.t === "exercici" ? abans.concat([f.bona]) : abans;
+    f.fets = f.t === "exercici" ? abans.concat([{ k: f.k, bona: f.bona }]) : abans;
   }
   if (f.t === "acabada") car.fiFrame = f;
   car.cua.push(f);

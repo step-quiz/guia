@@ -80,9 +80,12 @@ David's metaphor of a streaming series is the structure of the whole product:
 **The first day** (David's principle: «that Maryam gets to work ASAP with the student, so that
 she doesn't lose his/her attention and motivation»). `primer-dia.json` is chapter 0 only: «Hola!», who teaches the
 student (`docent`; the course is not asked), the topic (`triaTema`; with one topic open it is taken
-by itself, `saltaSiUna`), then the topic's level test (`provaNivell`, the plan step `"prova"`, with no label and no
-number of questions; `sensAraNo`: no «Ara no», since without the test the tutoring makes no sense, and a student who
-leaves comes back to it, `startSeason`). The test is opened with `maxintents=2` (well done = 1st or 2nd attempt). Its
+by itself, `saltaSiUna`), then the topic's level test or flexible first activity (`provaNivell`, the plan step `"prova"`, with
+no label; `sensAraNo`: no «Ara no», since without the test the tutoring makes no sense, and a student who
+leaves comes back to it, `startSeason`). **Its words say how many questions there will be, at most** («Et proposo 8 equacions, com a
+màxim.»; David, 2026-12-25: the student does not know, and cannot foresee how long it will take; before, «unes quantes»): the number its
+address asks for (`totaloperations`; `tests/temes.js` compares them), and step-quiz.net's heading says it at every exercise («Equació 3
+de 8»). The test is opened with `maxintents=2` (well done = 1st or 2nd attempt). Its
 result goes on at once, the same session, to chapter 1's plan (`seguim`, one answer and `saltaSiUna`, hands over with
 `dialeg: "capitol"` to its `temps`: «Quanta estona…»), with `avui.usats = 0` and `avui.desDe`, so the level test spends
 neither the chapter's minutes nor its sets (`tandesAvui` counts from `desDe`). The season has 6 sessions (S1); its
@@ -229,6 +232,11 @@ season's last test. **Going back is taking the field out of the topic** (`conten
 test again, and nothing else changes (golden, `aran-fixat` and `informe-fixat` were byte-identical without it, both times).
 **A new topic** needs, in operacions, a page with `?primera=1`, its six steps (the ladder's 1–6) and its sentences; here,
 the resource (`….primera`, role `measure`, one skill a step) and the field.
+- **It has at most `totaloperations` exercises** (8, in both topics' addresses; version 159). Before, it had no end known in advance, and
+  the simulated students did from 3 to 18. The last two are half solved: when only they fit, the step to work on is decided with what is
+  known (operacions `js/primera/regles.js`, `maxim`). Measured with 6 000 first days of the simulated students: within one step of their
+  level 83 % of the days (80 % without a ceiling; 81 % with 10), 6 minutes in the middle and 9 at nine out of ten (12 without). Watching an
+  explanation is no exercise.
 - Its steps are the ladder's levels from 1 on. It returns `primera: { lloc, passos, mirats, explicacions, paraula }` (§7.2);
   `conversation.ajuntaPreguntes` reads `lloc − 1` as the level reached, and `base.fixaInicial` sets `temporada.zero =
   { day, passos, mirats, explicacions? }`, `partida = lloc − 1` (where Maryam starts) and **`nivellInicial` = the steps known before any

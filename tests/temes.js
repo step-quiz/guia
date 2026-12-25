@@ -127,6 +127,13 @@ function escala(t, rv) {
   return deNivell;
 }
 
+/** The words before chapter 0's activity say how many exercises it can have, the number its address asks for (David, 2026-12-25). */
+function diuQuants(on, words, r, fail) {
+  const m = r && /[?&]totaloperations=(\d+)/.exec(r.url);
+  const n = words && /^Et proposo (\d+) [^.]+, com a màxim\. /.exec(words.provaIntro || "");
+  if (r && (!m || !n || n[1] !== m[1])) fail(`${on}: «Et proposo ${m ? m[1] : "?"} …, com a màxim.», the number of questions of ${r.id}`);
+}
+
 /** The level test (chapter 0, and the season's last chapter) and how its result is read (`provaEscala`). */
 function prova(t, { fail, recurs }) {
   const p = recurs("prova", t.prova);
@@ -145,6 +152,7 @@ function prova(t, { fail, recurs }) {
   const total = (Array.isArray(e.perPas) ? e.perPas.reduce((a, b) => a + b, 0) : passos.length * e.perPas) + 1;
   if (p && (!m || +m[1] !== total))
     fail(`prova: ${t.prova} must ask ${total} questions (totaloperations), ${JSON.stringify(e.perPas)} for the levels tested`);
+  diuQuants("paraules.provaIntro", t.paraules, p, fail);
 }
 
 /** The flexible first activity (optional): it takes the level test's place in chapter 0 (operacions ?primera=1). */
@@ -156,6 +164,7 @@ function primera(t, { fail, text, recurs }) {
   if (r && (r.role !== "measure" || !/[?&]primera=1(&|$)/.test(r.url) || !f.recurs.endsWith(".primera")))
     fail(`primera: ${f.recurs} must be a flexible first activity (role measure, primera=1, an id ending in «.primera»)`);
   if (r && r.skills.length !== PRIMERA_PASSOS) fail(`primera: ${PRIMERA_PASSOS} steps, as many skills`);
+  diuQuants("primera.paraules.provaIntro", f.paraules, r, fail);
   // its steps are the ladder's levels from 1 on, one skill each, in order (io/retorn.js `primera.passos`)
   const skillsEscala = (t.nivells || []).slice(1, 1 + ((r && r.skills) || []).length).flatMap((l) => l.skills);
   if (r && JSON.stringify(r.skills) !== JSON.stringify(skillsEscala)) fail("primera: its skills must be the ladder's from level 1 on");
