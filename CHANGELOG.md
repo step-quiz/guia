@@ -7,6 +7,33 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 160 (2026-12-26) — the flexible first activity of Nombres enters and Equacions de 2n grau
+
+David, after uploading version 159: «Ja pots modificar "Nombres enters i Equacions de 2n grau" amb la prova primera flexible».
+
+- **Both topics start with it** (`tema.primera`: `op.enters.primera`, `op.eq2.primera`), the same rules, screen and sentences as Equacions
+  and Percentatges (operacions `js/primera/`), done step by step as always. Its steps are the ladder's, so not always six any more: five for
+  the integers (−7 + 3 → 3 · (−4) → 5 + 3 · (−4) → 5 · 2 + 3 · (−4) → 5 · 2 + 3 · (−4) − 6) and four for the equations of 2n grau (x² − 9 = 0 →
+  x² − 5x = 0 → x² − 5x + 6 = 0 → x² = 5x − 4): step 4, which their level test leaves out, is asked too. `tests/temes.js` takes the number from
+  operacions' own code (`PASSOS` of `vendor/operacions/js/<act>/primera-families.js`).
+- **How many:** «Et proposo 8 operacions amb nombres enters, com a màxim.»; 6 equations of 2n grau (one a step and the two at the end), because
+  a complete one has five steps. In 1 800 simulated first days of each topic, they start within one step of their level 87 % and 88 % of the
+  times. With the minutes of the sets, half of them would be done in 6 and 8 minutes, and nine out of ten in 9 and 13; with 8 equations, 11 and
+  19 minutes, and no better placed.
+- **The boards of the integers explain** (operacions `js/enters/resolucio.js`, only with Maryam, here and in «Mira com es resol»). Her boards
+  have no «Vull més detall», where the sign rule was: they only said «Calcula 4 : (−4) = −1. Aquest és el resultat.» Now, for one operation,
+  which sign and why, the value and, for a sum, the number line; for several, which one goes first.
+- **The first board a student sees of a step of 2n grau is a simple one** (`neta`, as in Equacions). On a phone, the three boxes of the coefficients
+  stay in one row, also in the sets (operacions `css/passos.css`, only with Maryam): «c =» was left at the end of the line and its box on the next.
+- **Who does everything well does not repeat it at once.** These two topics have no word problems: with every step out, the engine went straight to
+  the final level test («Ja domines tots els passos! Et poso unes operacions com les del primer dia per acabar.»), minutes after doing them. That day
+  has one set of the last step instead, and the final test comes another day (`passos.repetit`, `prouDUnaTanda`), as after a level test.
+- **The simulator** (`simulador.html`) lives it in both topics: the five Aran, with step-quiz.net's own rules and exercises.
+- **Checked:** with `primera` and `neta` taken out of the two topics, `golden` (9729 sessions), `aran-fixat` (360 walks) and `informe-fixat` are
+  byte-identical to version 159's. With them, only these two topics change, and the walks of others that choose Nombres enters
+  (`tests/fixtures/registre.json`). `tests/primera.mjs` checks the four topics, with four, five and six steps.
+- Two ZIPs, in this order: operacions, guia. repas has no change (the contract is the same).
+
 ## Version 159 (2026-12-25) — how many exercises there will be
 
 David, on a screenshot of «Equació 7»: «Has d'indicar, en la primera sessió que Maryam fa amb l'alumne Aran, quantes equacions (o quantes

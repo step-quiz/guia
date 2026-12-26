@@ -88,7 +88,7 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
                                 //   ones (optional; since 66): the equation as shown, in plain text; the slip's most
                                 //   specific tag (the A4 or sign tag, else the DEN_ one, else the step's PAS_); the
                                 //   value written; the expected one
-  primera: {                    // operacions' flexible first activity only (?primera=1, equations and percentages; optional; since 157)
+  primera: {                    // operacions' flexible first activity only (?primera=1; optional; since 157)
     lloc: 4,                    // the step to work on, 1 … passos.length + 1 (all of them came out)
     passos: ["surt", "surt", "recuperat", "treball", "nose", "nose"],
                                 // what it saw of each step, from the ladder's level 1: surt (it came out), recuperat
@@ -108,7 +108,8 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
   `&paraula=<a>_<b>_<dites>_<certes>_<mitges>` after `guia=` (`launch.adreca`), only when there is something to say.
   operacions reads it with `js/confianca.js` `llegeix` (anything else → a new student's). The half-solved equations are no
   questions: they are not sent. `&neta=1`, before `guia=`, on a board whose resource says `neta` and the student has not
-  seen yet this season (`resolucio.html?activitat=equacions`): a simple equation (operacions `math-engine.js` `genSenzilla`).
+  seen yet this season (`resolucio.html?activitat=equacions` and `equacions-segon-grau`): a simple equation (operacions, `exercici` of each
+  board).
 
 - **For the analyser only** (David's decisions A1, A2, A5 of the pedagogy review). In guia mode
   operacions' equations add to `errors`, for each wrong step, the step's type — `PAS_DENOMINADOR`, `PAS_PARENTESI`,
@@ -199,7 +200,8 @@ computed with guia's own code (`js/io/rellotge.js`, `js/io/retorn.js`, `js/engin
 
 - `constants`: `PAUSA_MIN`, `PAUSES_MAX`, `INTENTS_BONA`, and the level test's `PROVA_PREGUNTES` (the
   `totaloperations` of `op.equacions.prova`), `PROVA_PER_NIVELL` (`PER_NIVELL_PROVA`), `PROVA_NIVELLS`;
-  `PRIMERA_PASSOS`, the steps of the flexible first activity (the skills of `op.equacions.primera`; every topic's has as many);
+  `PRIMERA_PASSOS`, the steps of Equacions' flexible first activity (the skills of `op.equacions.primera`), which its rules take when a topic does
+  not say its own (each one's, `PASSOS` of operacions' `primera-families.js`: `tests/temes.js` reads it from the vendored copy);
 - `paraules`: the trust in the student's word and its text in the address;
 - `testimonis` valid and invalid; `mirall`: from each host, which Maryam a result goes to (`desti`) and the origin of
   its message (`origen`);

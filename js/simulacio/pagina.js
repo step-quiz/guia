@@ -11,15 +11,15 @@
  * one student at a time (tabs). The address keeps the topic and the seed (?tema=…&llavor=…): the same simulation again.
  * The page writes nothing anywhere (no storage: a teacher who also uses Maryam in this browser keeps their own work).
  */
-import { VERSIO } from "../versio.js?v=159";
-import { index } from "../io/retorn.js?v=159";
-import { vistaHTML } from "../ui/screen.js?v=159";
-import { esc } from "../voice/narrator.js?v=159";
-import { postits } from "../ui/postit.js?v=159";
-import { festa } from "../ui/festa.js?v=159";
-import { codificaRic } from "../io/codiric.js?v=159";
-import { PERSONES } from "./persones.js?v=159";
-import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=159";
+import { VERSIO } from "../versio.js?v=160";
+import { index } from "../io/retorn.js?v=160";
+import { vistaHTML } from "../ui/screen.js?v=160";
+import { esc } from "../voice/narrator.js?v=160";
+import { postits } from "../ui/postit.js?v=160";
+import { festa } from "../ui/festa.js?v=160";
+import { codificaRic } from "../io/codiric.js?v=160";
+import { PERSONES } from "./persones.js?v=160";
+import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=160";
 
 const arrel = document.getElementById("sim");
 const NOMS = Object.keys(PERSONES).filter((n) => !PERSONES[n].eines);
@@ -154,7 +154,7 @@ function exercici(f, fase) {
   );
 }
 
-/** What the student says at the flexible first activity, its own words (operacions js/primera/pantalla.js, COMUNS and FINALS). */
+/** What the student says at the flexible first activity, its own words (operacions js/primera/textos.js). */
 const DIU = {
   facil: "Això em surt fàcilment",
   costava: "Això recordo que em costava",

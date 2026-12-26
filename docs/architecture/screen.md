@@ -77,7 +77,7 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   "resolucio"`) gets `guia=<token>` like one that returns (`launch.adreca`) but sends no questions; the page shows one
   example and «Torna a la Maryam» at its last step; `conversation.retorn` takes that return as `{ answer: "fet" }` with
   its real minutes. The waiting view says «prem «Torna a la Maryam»» and offers the dialog's own answers («Ja ho he
-  vist», «No ho he pogut veure») for a tab already closed. With `neta: true` (the boards of Equacions) the first one of the
+  vist», «No ho he pogut veure») for a tab already closed. With `neta: true` (the boards of Equacions and 2n grau) the first one of the
   season is a simple equation (`&neta=1`).
 - **The menu** (David's decision): ☰ is in the header, left of «Mates PRO», where the day's
   icon was; there is no «Menú» button. Groups «Dades»

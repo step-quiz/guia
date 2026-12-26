@@ -222,21 +222,25 @@ them (`nivellDeProva`, `RESERVA_PROVA` = 1; every topic's test opens with `total
 who leaves finds chapter 0 again (`startSeason`). Its minutes count in today's time.
 
 **The flexible first activity** (David, 2026-12-24, review «Primera activitat flexible», version 157 for Equacions, 158 for
-Percentatges). A level test and then a set asked the same things twice, and what the student could not do was never explained. A topic with
+Percentatges, 160 for Nombres enters and Equacions de 2n grau). A level test and then a set asked the same things twice, and what the student could not do was never explained. A topic with
 `primera: { recurs, paraules }` opens in chapter 0, in the test's place, one activity that starts with a short exercise and
 grows with the answers and with what the student says («Això em surt fàcilment», «Això recordo que em costava»), explains
 what does not come out and ends on something done. The rules and the screen are the same for every topic (operacions
 `js/primera/`, its README); the exercises and the words are each topic's (`js/<activity>/primera-families.js`,
 `primera.js`); `vendor/operacions/` has a copy of the rules and the exercises for the simulation. `prova` stays the
 season's last test. **Going back is taking the field out of the topic** (`content/temes/<id>.json`): chapter 0 is the level
-test again, and nothing else changes (golden, `aran-fixat` and `informe-fixat` were byte-identical without it, both times).
-**A new topic** needs, in operacions, a page with `?primera=1`, its six steps (the ladder's 1–6) and its sentences; here,
-the resource (`….primera`, role `measure`, one skill a step) and the field.
-- **It has at most `totaloperations` exercises** (8, in both topics' addresses; version 159). Before, it had no end known in advance, and
+test again, and nothing else changes (golden, `aran-fixat` and `informe-fixat` were byte-identical without it, every time).
+**A new topic** needs, in operacions, a page with `?primera=1`, its steps (the ladder's from 1 on: six in Equacions and Percentatges, five in
+Nombres enters, four in 2n grau; `PASSOS` of its `primera-families.js`), the name of its exercise for the sentences (`js/primera/textos.js`) and a
+board that explains what each step has of new; here, the resource (`….primera`, role `measure`, one skill a step), the field, and its exercises
+for the simulator (`scripts/operacions.mjs` `ENTRADES`, `js/simulacio/primera.js` `TEMES`, `js/simulacio/enunciats.js` `PRIMERES`).
+- **It has at most `totaloperations` exercises** (8; 6 in 2n grau, one a step and the two at the end: a complete equation has five steps; version 159). Before, it had no end known in advance, and
   the simulated students did from 3 to 18. The last two are half solved: when only they fit, the step to work on is decided with what is
   known (operacions `js/primera/regles.js`, `maxim`). Measured with 6 000 first days of the simulated students: within one step of their
   level 83 % of the days (80 % without a ceiling; 81 % with 10), 6 minutes in the middle and 9 at nine out of ten (12 without). Watching an
-  explanation is no exercise.
+  explanation is no exercise. Nombres enters and 2n grau (6 × 300 first days each): within one step, 87 % and 88 %.
+- **A long question finished with more than one mistake** (two attempts a step or an operation) came out, at the second attempt: another one like it
+  before going up, not the board of something the student has just finished. Its mistakes come in the result, as always.
 - Its steps are the ladder's levels from 1 on. It returns `primera: { lloc, passos, mirats, explicacions, paraula }` (§7.2);
   `conversation.ajuntaPreguntes` reads `lloc − 1` as the level reached, and `base.fixaInicial` sets `temporada.zero =
   { day, passos, mirats, explicacions? }`, `partida = lloc − 1` (where Maryam starts) and **`nivellInicial` = the steps known before any
@@ -245,12 +249,14 @@ the resource (`….primera`, role `measure`, one skill a step) and the field.
 - **Nothing just done is asked again:** no repeated level (`passos.repetit`), no «Mira com es resol» of a step already
   explained there (`mirats`; after a weak day, the promised one does come) or that came out there, with no set of it since
   (everything came out and the student does not want the problems yet: a set of the last step), no review before two days.
+  Everything came out and the ladder has no word problems: one set of its last step that day (`passos.repetit`), and the final level
+  test another day, not at once.
 - **What the student did not see there is explained again** (David, the same day). At the end of each worked example, and
   only there, the student says how they see it: «Ara ho veig clar», «Encara no ho veig clar», «M'havia despistat», «Vull
   veure'n una altra», «Res a dir» (not sent); `zero.explicacions` keeps [{ pas, diu }]. A step whose last word was «Encara
   no ho veig clar» (or a slip that was none) is not in `mirats`, so chapter 1 opens with its «Mira com es resol»; after
   «Encara no ho veig clar» (`base.noHoVeia`), with its own words (`veure.noHoVeia`, with the topic's `unaAltra`).
-- **From the activity to the chapters, no jump** (David, the same day; Equacions): the step's usual equations are longer than
+- **From the activity to the chapters, no jump** (David, the same day; Equacions, and the boards of 2n grau): the step's usual equations are longer than
   the activity's («−3x + 7 − 2x = 4x − 4 + 2x» after 3x + 5 = x + 17). The first board of a step the student sees in a season is a simple
   one (a resource with `neta`: `launch.adreca` adds `neta=1` while it is not `fet`), and every set of 5 opens with two (operacions,
   `MathEngine` `graduada`).

@@ -1,6 +1,19 @@
 # Topic «Nombres enters» (`enters`) — decision record
 
-Audience: a cold-start Claude. Method: `docs/temes/README.md`. Page version 150 (2026-12-22).
+Audience: a cold-start Claude. Method: `docs/temes/README.md`. Page version 160 (2026-12-26); the topic, since 150 (2026-12-22).
+
+## 2026-12-26 — it starts with the flexible first activity (version 160)
+
+David: «Ja pots modificar "Nombres enters i Equacions de 2n grau" amb la prova primera flexible». Everything decided for Equacions
+(`TOPIC-EQUACIONS.md`, 2026-12-24; `learner-model-series.md`, «The flexible first activity») holds here. Claude's choices, told to David:
+
+| What | Choice | Where |
+|---|---|---|
+| Steps | The ladder's five: −7 + 3 → 3 · (−4) → 5 + 3 · (−4) → 5 · 2 + 3 · (−4) → 5 · 2 + 3 · (−4) − 6. From the second on, each is the one before plus one thing. At step 3 the sum comes before the product: worked out from left to right it gives another result, so the answer tells whether the student knows which goes first | operacions `js/enters/primera-families.js`, ten families |
+| How it is done | As always: which operation goes now, the sign, the value; two attempts at each operation (D1) | `js/enters/enters.js` `posaExpressio` |
+| How many | 8 at most (half the simulated students, 6 minutes) | `op.enters.primera` |
+| Half solved | One operation: the sign is said, with its rule, and the student does the value. Several: the first ones are done, with the board's words | `posaExpressio`, `js/enters/explicacions.js` |
+| The board | With Maryam it explains: the sign and why, the value and, for a sum, the number line (levels 1 and 2); which operation goes first (3 to 5: «Primer, la multiplicació: …»). Before, it said only the result: the rule was in «Vull més detall», which her boards do not have (2026-12-14). David's B1 and B4 of the board (2026-11-28: the caption does not say why) stay for the site without Maryam. Also in «Mira com es resol» | `js/enters/resolucio.js` `maryam` |
 
 ## Source
 

@@ -6,8 +6,10 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 159 (2026-12-25). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 160 (2026-12-26). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 160 (2026-12-26):** Nombres enters (five steps, at most 8 exercises) and Equacions de 2n grau (four, at most 6) start with the
+  flexible first activity too; the integers' boards explain the sign and which operation goes first.
 - **Version 159 (2026-12-25):** Maryam and the first activity say how many exercises there will be, at most («Equació 3 de 8»), in every topic;
   the flexible one has a ceiling (`totaloperations=8`).
 - **Version 158 (2026-12-25):** Percentatges starts with the flexible first activity too (`docs/percentatges/`; the same rules and screen,
@@ -15,7 +17,6 @@ is ground truth: where a document disagrees with it, fix the document.
 - **Version 157 (2026-12-24):** Equacions starts with a flexible first activity, not a level test (`docs/temes/TOPIC-EQUACIONS.md`;
   `learner-model-series.md`, «The flexible first activity»); one field of the topic switches it off.
 - **Version 156 (2026-12-24):** the blind review's points for guia (three sentences, thanks after the level test, an activity left open another day, `404.html`).
-- **Version 155 (2026-12-23):** the texts of the audit, approved; the consolidation sheet has 8 exercises.
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -32,9 +33,9 @@ is ground truth: where a document disagrees with it, fix the document.
 | Multiplicar i dividir fraccions (`fraccions-producte`) | 1 | | `docs/temes/TOPIC-FRACCIONS.md` |
 | Potències (`potencies`) | 1–5 | generic level test | `docs/temes/TOPIC-POTENCIES.md` |
 | Teorema de Pitàgores (`pitagores`) | 1–4 | multiple choice, one attempt (`tria`) | `docs/temes/TOPIC-PITAGORES.md` |
-| Nombres enters (`enters`) | 1–5 | hints and two attempts an operation (operacions `js/enters/`) | `docs/temes/TOPIC-ENTERS.md` |
+| Nombres enters (`enters`) | 1–5 | starts with `primera`; hints and two attempts an operation (operacions `js/enters/`) | `docs/temes/TOPIC-ENTERS.md` |
 | La recta (`recta`) | 1–4 | the step player's level test | `docs/temes/TOPIC-RECTA.md` |
-| Equacions de 2n grau (`equacions-2`) | 1–4 | offered from Equacions level 4; two attempts a step | `docs/temes/TOPIC-EQUACIONS-2.md` |
+| Equacions de 2n grau (`equacions-2`) | 1–4 | starts with `primera`; offered from Equacions level 4; two attempts a step | `docs/temes/TOPIC-EQUACIONS-2.md` |
 
 ## 1. Open — to do with David (propose first; he decides)
 
@@ -46,8 +47,9 @@ is ground truth: where a document disagrees with it, fix the document.
    to David's sentence review first, Percentatges first), D1 mixed review (`&nivells=…`); **5** errades
    (errades.step-quiz.net, repository not in this session yet: ask David) C1–C3, flash lessons «1 de 3 té un error»,
    Equacions and Percentatges first. Known limit of A1/A3: a student whose test passed nothing (p = 0) has no step
-   to repeat nor a mastered one to end on: B1 is meant for them. **Since v158** both topics start with the flexible
-   first activity, which explains, leaves exercises half solved and ends on one done: ask David whether B1 is still wanted.
+   to repeat nor a mastered one to end on: B1 is meant for them. **Since v158** Equacions and Percentatges
+   (since v160, Nombres enters and 2n grau too) start with the flexible first activity, which explains, leaves exercises half solved and ends on one
+   done: ask David whether B1 is still wanted.
 01. **Review «Maryam · Coherència de tots els temes»**: done in version 97. Open for a later block: equations with
    several denominators (a new operacions level, board and tests, then a guia step; David, 2026-12-19).
 1. **Open with David** (details and links: `docs/REVISIO-PROPOSTES.md`, «Pending»): E9, which repas questions go to

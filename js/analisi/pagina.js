@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=159";
-import { descodificaRic } from "../io/codiric.js?v=159";
-import { nouModel } from "../engine/model.js?v=159";
+import { diaDe } from "../io/rellotge.js?v=160";
+import { descodificaRic } from "../io/codiric.js?v=160";
+import { nouModel } from "../engine/model.js?v=160";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -24,10 +24,10 @@ import {
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=159";
-import { nivellGuany } from "../engine/temporada.js?v=159";
-import { esc } from "../voice/narrator.js?v=159";
-import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=159";
+} from "./informe.js?v=160";
+import { nivellGuany } from "../engine/temporada.js?v=160";
+import { esc } from "../voice/narrator.js?v=160";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=160";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -415,7 +415,7 @@ function paraula(p) {
   );
 }
 
-/** The student's own words at the end of a worked example of the first activity (operacions js/primera/pantalla.js, FINALS). */
+/** The student's own words at the end of a worked example of the first activity (operacions js/primera/textos.js). */
 const NOMS_FINAL = {
   clar: "Ara ho veig clar",
   recordo: "Ara ho recordo",

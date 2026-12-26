@@ -91,6 +91,13 @@
       "desDe": 3,
       "minuts": 30
     },
+    "primera": {
+      "recurs": "op.eq2.primera",
+      "paraules": {
+        "provaIntro": "Et proposo 6 equacions de 2n grau, com a màxim. Si alguna no et surt, no et preocupis: jo t'ajudaré.",
+        "unaAltra": "una altra"
+      }
+    },
     "prova": "op.eq2.prova",
     "provaEscala": {
       "passos": [
@@ -153,8 +160,9 @@
       "minutes": 2,
       "returns": false,
       "tornada": true,
+      "neta": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/equacions-segon-grau/resolucio.js level 1, without b; with guia=, an equation with two solutions, solved without the formula, which comes at step 3 (`maryamSempre`). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/equacions-segon-grau/resolucio.js level 1, without b; with guia=, an equation with two solutions, solved without the formula, which comes at step 3 (`maryamSempre`). With &neta=1 (the first time in a season), a simple one: whole solutions, x² with no coefficient from step 2 on. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.eq2.sense-c",
@@ -201,8 +209,9 @@
       "minutes": 2,
       "returns": false,
       "tornada": true,
+      "neta": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/equacions-segon-grau/resolucio.js level 2, without c; with guia=, solved without the formula, which comes at step 3 (`maryamSempre`). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/equacions-segon-grau/resolucio.js level 2, without c; with guia=, solved without the formula, which comes at step 3 (`maryamSempre`). With &neta=1 (the first time in a season), a simple one: whole solutions, x² with no coefficient from step 2 on. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.eq2.completes",
@@ -249,8 +258,9 @@
       "minutes": 2,
       "returns": false,
       "tornada": true,
+      "neta": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/equacions-segon-grau/resolucio.js level 3; with guia=, an equation with two solutions, the discriminant on its own line first and then the formula, as the set asks (David, D3). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/equacions-segon-grau/resolucio.js level 3; with guia=, an equation with two solutions, the discriminant on its own line first and then the formula, as the set asks (David, D3). With &neta=1 (the first time in a season), a simple one: whole solutions, x² with no coefficient from step 2 on. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.eq2.ordenar",
@@ -280,8 +290,26 @@
       "minutes": 2,
       "returns": false,
       "tornada": true,
+      "neta": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/equacions-segon-grau/resolucio.js level 4: expand, all to the left, the discriminant and the formula. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/equacions-segon-grau/resolucio.js level 4: expand, all to the left, the discriminant and the formula. With &neta=1 (the first time in a season), a simple one: whole solutions, x² with no coefficient from step 2 on. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.eq2.primera",
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?primera=1&totaloperations=6&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.sense-b",
+        "alg.eq2.incompletes",
+        "alg.eq2.completes",
+        "alg.eq2.ordenar"
+      ],
+      "role": "measure",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/equacions-segon-grau/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-26), the same rules and screen as Equacions' (js/primera/). Its steps 1–4 are the ladder's levels 1–4 (js/equacions-segon-grau/primera-families.js: two whole solutions, never the ones of the equation before); step by step as always, two attempts a step but at step 2; half solved, with the first steps written. At most totaloperations equations (6: one a step and the two at the end; a complete one has five steps). It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.eq2.prova",

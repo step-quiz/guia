@@ -21,6 +21,7 @@ import { Resolucio as ResolucioEQ } from "../../vendor/operacions/js/equacions/r
 import * as ProvaEQ from "../../vendor/operacions/js/equacions/prova-nivell.js";
 import * as FamiliesEQ from "../../vendor/operacions/js/equacions/primera-families.js";
 import { PREGUNTA_NIVELL, generateExpression } from "../../vendor/operacions/js/enters/math-engine.js";
+import * as FamiliesEN from "../../vendor/operacions/js/enters/primera-families.js";
 import { generaPreguntaEA, tipusEA } from "../../vendor/operacions/js/expressions-algebraiques/math-engine.js";
 import { QuestionBank } from "../../vendor/operacions/js/llenguatge-algebraic/question-bank.js";
 import { computeMCD, computeMCM, generatePair } from "../../vendor/operacions/js/mcd-mcm/math-engine.js";
@@ -54,6 +55,7 @@ import {
   generaEquacioSG,
   resolEquacioSG,
 } from "../../vendor/operacions/js/equacions-segon-grau/math-engine.js";
+import * as FamiliesSG from "../../vendor/operacions/js/equacions-segon-grau/primera-families.js";
 
 /** step-quiz.net's generators use Math.random: `U` is lent to them while `fer` runs (the same seed, the same text). */
 function ambAtzar(U, fer) {
@@ -365,13 +367,11 @@ function enunciatEquacionsSegonGrau(r, i, n, estat, prova) {
   const tipus = e ? [GRAONS_SG[Prova.nivellDe(e, i)]] : TIPUS_MARYAM_SG[param(r, "tipus") || ""];
   const nivell = e ? 1 + Prova.dinsDelNivell(e, i) : nivellProgressiu(Number(param(r, "nivell")) || 0, i, n);
   const eq = generaEquacioSG(tipus[Math.floor(Math.random() * tipus.length)], Math.min(nivell, 2));
+  return { ...textSegonGrau(eq), ...(e ? { nivell: Prova.passDe(e, i) } : {}) };
+}
+function textSegonGrau(eq) {
   const sols = resolEquacioSG(eq).map(([p, q]) => signe(q === 1 ? p : `${p}/${q}`));
-  return {
-    text: signe(eq.text),
-    mates: true,
-    solucio: sols.length ? `x = ${sols.join(", x = ")}` : "cap solució",
-    ...(e ? { nivell: Prova.passDe(e, i) } : {}),
-  };
+  return { text: signe(eq.text), mates: true, solucio: sols.length ? `x = ${sols.join(", x = ")}` : "cap solució" };
 }
 
 /** The statement of each activity of step-quiz.net by its `act`; repas and calc have none here. */
@@ -393,14 +393,26 @@ const ENUNCIATS = {
 
 /** The flexible first activity (?primera=1): what comes next depends on the student, so it is not asked by position. */
 const esPrimera = (r) => param(r, "primera") === "1";
-export function enunciatPrimera(act, { familia, pas }) {
-  if (act === "percentatges") {
+const PRIMERES = {
+  equacions(familia, pas) {
+    const eq = FamiliesEQ.equacio(familia, pas);
+    return { text: textEquacio(eq), mates: true, solucio: `x = ${signe(eq.xSol)}` };
+  },
+  percentatges(familia, pas) {
     const q = FamiliesPE.problema(familia, pas);
-    return { text: q.enunciat, solucio: q.solucio, nivell: pas, nivellEq: pas };
-  }
-  const eq = FamiliesEQ.equacio(familia, pas);
-  return { text: textEquacio(eq), mates: true, solucio: `x = ${signe(eq.xSol)}`, nivell: pas, nivellEq: pas };
-}
+    return { text: q.enunciat, solucio: q.solucio };
+  },
+  enters(familia, pas) {
+    const t = FamiliesEN.operacio(familia, pas);
+    return { text: textEnters(t), mates: true, solucio: signe(valorEnters(t)) };
+  },
+  "equacions-segon-grau": (familia, pas) => textSegonGrau(FamiliesSG.equacio(familia, pas)),
+};
+export const enunciatPrimera = (act, { familia, pas }) => ({
+  ...PRIMERES[act](familia, pas),
+  nivell: pas,
+  nivellEq: pas,
+});
 
 export function enunciat(r, i, n, estat, U) {
   if (esPrimera(r)) return null;

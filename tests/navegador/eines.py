@@ -8,7 +8,7 @@ B = "http://127.0.0.1:8765/"
 SH = os.environ.get("CAPTURES", "/tmp/guia-captures/"); os.makedirs(SH, exist_ok=True)
 R = []
 def ok(n, c, x=""): R.append(("OK " if c else "XX ") + n + (f" — {x}" if x else ""))
-TEMES = ["equacions", "percentatges", "sistemes", "fraccions-suma", "fraccions-producte"]
+TEMES = ["equacions", "percentatges", "sistemes", "fraccions-suma", "fraccions-producte", "enters", "equacions-2"]
 with sync_playwright() as p:
     b = p.chromium.launch()
     ctx = b.new_context(viewport={"width": 1280, "height": 900}, reduced_motion="reduce")
@@ -25,13 +25,13 @@ with sync_playwright() as p:
         text = pg.evaluate("navigator.clipboard.readText()")
         trobats = re.findall(r"TM2\.[A-Za-z0-9_-]+", text)
         ok(f"simulador «{tema}»: la temporada sencera i 5 codis finals", len(trobats) == 5, str(len(trobats)))
-        codis += [f"{tema}-{k}: {c}" for k, c in enumerate(trobats)]
+        codis += [f"{tema} {k}: {c}" for k, c in enumerate(trobats)]
         if tema == "equacions": pg.screenshot(path=SH + "simulador.png")
         pg.close()
     # the flexible first activity, on the first day, step by step: each exercise by its page's name and number, of the most
     # there can be; one square per exercise done from the first one on, with its number (also while the student speaks or
-    # watches); what they say; and equations only in handwriting
-    for tema, nom in (("equacions", "Equació"), ("percentatges", "Problema")):
+    # watches); what they say; and handwriting, but for the problems
+    for tema, nom, maxim in (("equacions", "Equació", 8), ("percentatges", "Problema", 8), ("enters", "Operació", 8), ("equacions-2", "Equació", 6)):
         pg = ctx.new_page()
         pg.on("pageerror", lambda x: e.append(f"simulador {tema}: {x}"))
         pg.goto(B + f"simulador.html?tema={tema}&llavor=4"); pg.wait_for_selector("[data-acc=pas]")
@@ -41,12 +41,12 @@ with sync_playwright() as p:
             vistos += pg.evaluate("""() => [...document.querySelectorAll(".carril .web")].filter((w) => /Primera activitat/.test(w.textContent)).map((w) => ({
                 compte: (w.querySelector(".web-compte") || {}).textContent || "", quadrets: [...w.querySelectorAll(".fets li")].map((x) => +x.textContent),
                 quad: !!w.querySelector(".quad"), diu: (w.querySelector(".torna.triada") || {}).textContent || "" }))""")
-        fets = [(int(m.group(1)), v) for v in vistos if (m := re.match(nom + r" (\d+) de 8 · (a mitges, )?nivell \d", v["compte"]))]
-        ok(f"simulador «{tema}»: la primera activitat, cada exercici amb el seu nom i el seu número, i un quadret per exercici", len(fets) > 20 and all(n == v["quadrets"][-1] <= 8 and v["quadrets"] == sorted(set(v["quadrets"])) for n, v in fets), str(fets[:3]))
-        ok(f"simulador «{tema}»: en obrir-la, quants n'hi haurà", "Com a màxim, 8 exercicis" in {v["compte"] for v in vistos})
+        fets = [(int(m.group(1)), v) for v in vistos if (m := re.match(nom + rf" (\d+) de {maxim} · (a mitges, )?nivell \d", v["compte"]))]
+        ok(f"simulador «{tema}»: la primera activitat, cada exercici amb el seu nom i el seu número, i un quadret per exercici", len(fets) > 20 and all(n == v["quadrets"][-1] <= maxim and v["quadrets"] == sorted(set(v["quadrets"])) for n, v in fets), str(fets[:3]))
+        ok(f"simulador «{tema}»: en obrir-la, quants n'hi haurà", f"Com a màxim, {maxim} exercicis" in {v["compte"] for v in vistos})
         dites = {v["diu"] for v in vistos} - {"", "Torna a la Maryam"}
         ok(f"simulador «{tema}»: el que en diuen, abans i després de l'explicació", {"Això em surt fàcilment", "Això recordo que em costava", "Ara ho veig clar"} <= dites, str(dites))
-        ok(f"simulador «{tema}»: a mà, només les equacions", {v["quad"] for _, v in fets} == {tema == "equacions"})
+        ok(f"simulador «{tema}»: a mà, les equacions i les operacions; els problemes, no", {v["quad"] for _, v in fets} == {nom != "Problema"})
         pg.close()
     # each topic's five codes on their own: across topics the analyser joins the codes of the same student (by their
     # history, agrupaAlumnes), and the simulated Aran of two topics may share a start
@@ -56,7 +56,7 @@ with sync_playwright() as p:
     pg.goto(B + "analitzador.html"); pg.wait_for_selector("#codis")
     opc = 0
     for tema in TEMES:
-        pg.fill("#codis", "\n".join(c for c in codis if c.startswith(tema + "-"))); pg.click("#analitza")
+        pg.fill("#codis", "\n".join(c for c in codis if c.startswith(tema + " "))); pg.click("#analitza")
         # the codes are read asynchronously (inflate): wait until the cards stop changing (a slow machine drew 3 of 5)
         fitxes, quiets = -1, 0
         for _ in range(60):

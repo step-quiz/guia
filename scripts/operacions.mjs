@@ -27,6 +27,7 @@ export const ENTRADES = [
   "js/primera/torns.js",
   "js/equacions/primera-families.js",
   "js/enters/math-engine.js",
+  "js/enters/primera-families.js",
   "js/expressions-algebraiques/math-engine.js",
   "js/llenguatge-algebraic/question-bank.js",
   "js/mcd-mcm/math-engine.js",
@@ -46,6 +47,7 @@ export const ENTRADES = [
   "js/triangle-rectangle/problemes.js",
   "js/recta/math-engine.js",
   "js/equacions-segon-grau/math-engine.js",
+  "js/equacions-segon-grau/primera-families.js",
 ];
 
 /** Every module the entries need: themselves and, transitively, what they import (static imports only). */

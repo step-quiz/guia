@@ -2702,6 +2702,24 @@
   }
  },
  "exemple https://step-quiz.net/resolucio.html?activitat=enters&nivell=5": null,
+ "enunciat https://step-quiz.net/enters.html?primera=1&totaloperations=8&maxintents=2&totalsessions=1 n=8": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
  "enunciat https://step-quiz.net/enters.html?prova=nivell&escala=1,2,3,4,5&per=2&totaloperations=11&maxintents=2&totalsessions=1 n=11": {
   "preguntes": [
    {
@@ -3362,6 +3380,22 @@
   }
  },
  "exemple https://step-quiz.net/resolucio.html?activitat=equacions-segon-grau&nivell=4": null,
+ "enunciat https://step-quiz.net/equacions-segon-grau.html?primera=1&totaloperations=6&maxintents=2&totalsessions=1 n=6": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
  "enunciat https://step-quiz.net/equacions-segon-grau.html?prova=nivell&escala=1,2,3&per=2&totaloperations=7&maxintents=2&totalsessions=1 n=7": {
   "preguntes": [
    {

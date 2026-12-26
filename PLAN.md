@@ -17,8 +17,12 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
+**2026-12-26, v160: the flexible first activity of Nombres enters and Equacions de 2n grau** (David: «Ja pots modificar…»). Two ZIPs, in this order:
+operacions, guia (repas has no change). Next: David tries both and reads their sentences with `?frases=1` (the operations' are Equacions' with «una
+operació» and «Fes-la»; new ones, in the integers' boards: «Primer, la multiplicació: …», «I també, …»). The other six topics start with their level test.
+
 **2026-12-25, v159: how many exercises there will be** (David, after uploading v158: Maryam and the first activity of every topic say it; a ceiling of 8 for
-the flexible one). Two ZIPs, in this order: operacions, guia (repas has no change).
+the flexible one). Uploaded the same day (operacions `5b4ded2`, guia `bdb3045`).
 
 **2026-12-25, v158: the flexible first activity of Percentatges** (David: «m'interessa mirar com funcionen dos temes diferents») and **the sentence
 review on the page, `?frases=1`** (David: no artifact). Uploaded the same day (operacions `f91f63d`, repas `3b762fc`, guia `569f196`). Next: David tries

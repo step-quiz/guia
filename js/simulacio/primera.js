@@ -1,21 +1,24 @@
 /**
- * js/simulacio/primera.js — a simulated student at the flexible first activity of a topic (step-quiz.net
- * equacions.html?primera=1, percentatges.html?primera=1), by its own rules (vendor/operacions/js/primera/): what comes next
- * depends on each answer and on what the student says of each exercise. For js/simulacio/aran.js and tools/aran/aran.mjs.
- * Pure.
+ * js/simulacio/primera.js — a simulated student at the flexible first activity of a topic (step-quiz.net, ?primera=1), by
+ * its own rules (vendor/operacions/js/primera/): what comes next depends on each answer and on what the student says of
+ * each exercise. For js/simulacio/aran.js and tools/aran/aran.mjs. Pure.
  */
 import { fet, inicial, mateixa, resum } from "../../vendor/operacions/js/primera/regles.js";
 import { repartidor } from "../../vendor/operacions/js/primera/torns.js";
-import { FAMILIES as EQUACIONS } from "../../vendor/operacions/js/equacions/primera-families.js";
-import { FAMILIES as PERCENTATGES } from "../../vendor/operacions/js/percentatges/primera-families.js";
+import * as Enters from "../../vendor/operacions/js/enters/primera-families.js";
+import * as Equacions from "../../vendor/operacions/js/equacions/primera-families.js";
+import * as SegonGrau from "../../vendor/operacions/js/equacions-segon-grau/primera-families.js";
+import * as Percentatges from "../../vendor/operacions/js/percentatges/primera-families.js";
 
 /**
- * By the sibling's activity (`act`): how many families of exercises, the first step that can be left half solved, and what
- * its page calls an exercise.
+ * By the sibling's activity (`act`): its exercises (`F`: FAMILIES, and the ladder's PASSOS), the first step that can be left
+ * half solved, and what its page calls an exercise.
  */
 const TEMES = {
-  equacions: { families: EQUACIONS.length, mitgesDes: 2, nom: "Equació" },
-  percentatges: { families: PERCENTATGES.length, mitgesDes: 1, nom: "Problema" },
+  equacions: { F: Equacions, mitgesDes: 2, nom: "Equació" },
+  percentatges: { F: Percentatges, mitgesDes: 1, nom: "Problema" },
+  enters: { F: Enters, mitgesDes: 1, nom: "Operació" },
+  "equacions-segon-grau": { F: SegonGrau, mitgesDes: 1, nom: "Equació" },
 };
 export const nomExercici = (act) => TEMES[act].nom;
 
@@ -40,9 +43,9 @@ export function diuAlFinal(creu, opcions, U) {
  * step before), and is no question.
  */
 export function* fesPrimera(act, tk, paraula, maxim, al) {
-  const { families, mitgesDes } = TEMES[act];
-  const reparteix = repartidor(tk, families);
-  let estat = inicial(paraula || undefined, { mitgesDes, maxim });
+  const { F, mitgesDes } = TEMES[act];
+  const reparteix = repartidor(tk, F.FAMILIES.length);
+  let estat = inicial(paraula || undefined, { passos: F.PASSOS, mitgesDes, maxim });
   let ara = reparteix(estat.mostra);
   const preguntes = [];
   const passa = (f) => {

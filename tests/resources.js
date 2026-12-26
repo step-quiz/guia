@@ -57,7 +57,7 @@ for (const r of R) {
   // `tornada` (page version 53): no questions come back, only the student with «Torna a la Maryam» (resolucio.html)
   if ("tornada" in r && !(r.tornada === true && !r.returns && r.app === "operacions" && /\/resolucio\.html\?/.test(r.url))) fail("«tornada» is only for operacions' resolucio.html, which returns no questions");
   // `neta`: the board takes &neta=1, a simple equation, for the first time the student sees the step's (js/vistes.js)
-  if ("neta" in r && !(r.neta === true && r.tornada === true && /[?&]activitat=equacions(&|$)/.test(r.url))) fail("«neta» is only for the boards that take &neta=1 (operacions js/resolucio/activitats.js, «opcions»)");
+  if ("neta" in r && !(r.neta === true && r.tornada === true && /[?&]activitat=equacions(-segon-grau)?(&|$)/.test(r.url))) fail("«neta» is only for the boards that take &neta=1 (operacions js/resolucio/activitats.js, «opcions»)");
   // what its result must say it is (`act`, audit v39 D3; js/io/retorn.js, accepta): the page of operacions, the
   // «full<N>.<bloc>» of repas, as each sibling sends it (ARCHITECTURE §7)
   if (r.returns) {

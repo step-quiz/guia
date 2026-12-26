@@ -1,7 +1,22 @@
 # Topic «Equacions de 2n grau» (`equacions-2`) — decision record
 
-Audience: a cold-start Claude. Method: `docs/temes/README.md`. Page version 150 (2026-12-22). Proposed first on
+Audience: a cold-start Claude. Method: `docs/temes/README.md`. Page version 160 (2026-12-26); the topic, since 150 (2026-12-22). Proposed first on
 2026-12-18, with Potències and Pitàgores (`TOPIC-POTENCIES.md`).
+
+## 2026-12-26 — it starts with the flexible first activity (version 160)
+
+David: «Ja pots modificar "Nombres enters i Equacions de 2n grau" amb la prova primera flexible». Everything decided for Equacions
+(`TOPIC-EQUACIONS.md`, 2026-12-24; `learner-model-series.md`, «The flexible first activity») holds here. Claude's choices, told to David:
+
+| What | Choice | Where |
+|---|---|---|
+| Steps | The ladder's four, the last one too (the level test, P1 below, leaves it out): x² − 9 = 0 (or 2x² − 18 = 0) → x² − 5x = 0 → x² − 5x + 6 = 0 → x² = 5x − 4 (or x² + 6x = −5, or x(x + 5) = 14). Two whole solutions, never the ones of the equation before | operacions `js/equacions-segon-grau/primera-families.js`, ten families |
+| How it is done | Step by step, as always (David, for Equacions: «Sempre pas a pas»); two attempts a step (P2). Finished with more than one mistake, it came out, at the second attempt: another one like it, not its board | `js/passos/joc-passos.js` `acabaPrimera` |
+| How many | 6 at most, one a step and the two at the end: a complete one has five steps. With the sets' minutes, half the simulated students are done in 8 minutes and nine out of ten in 13; with 8 equations, 11 and 19, and no better placed | `op.eq2.primera` |
+| Half solved | Everything but the solutions; the common factor; the coefficients, Δ and how many solutions; the equation in order | `nous` |
+| The first board of each step | A simple one, as in Equacions: whole solutions, x² with no coefficient from step 2 on (`neta`) | `js/equacions-segon-grau/resolucio.js` `exercici` |
+
+The season's final test is still the level test, up to step 3; step 4 counts as gained when its sets show it mastered, as before.
 
 ## Source
 

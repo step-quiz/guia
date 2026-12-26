@@ -2002,7 +2002,7 @@
       "returns": false,
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/enters/resolucio.js level 1: a sum or a difference. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/enters/resolucio.js level 1: a sum or a difference. With guia=, on the number line, then the sign and why, the value and the result (`maryam`). One example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.enters.n2.repas",
@@ -2034,7 +2034,7 @@
       "returns": false,
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/enters/resolucio.js level 2: a product or a quotient. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/enters/resolucio.js level 2: a product or a quotient. With guia=, the sign and why, the value and the result (`maryam`). One example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.enters.n3.repas",
@@ -2066,7 +2066,7 @@
       "returns": false,
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/enters/resolucio.js level 3: a product and a sum. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/enters/resolucio.js level 3: a product and a sum. With guia=, it says that the product goes first (`maryam`). One example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.enters.n4.repas",
@@ -2098,7 +2098,7 @@
       "returns": false,
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/enters/resolucio.js level 4: two products. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/enters/resolucio.js level 4: two products. With guia=, it says that the products go first (`maryam`). One example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.enters.n5",
@@ -2129,7 +2129,25 @@
       "returns": false,
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/enters/resolucio.js level 5: three terms. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/enters/resolucio.js level 5: three terms. With guia=, it says that the products go first (`maryam`). One example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.enters.primera",
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?primera=1&totaloperations=8&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.suma-resta",
+        "ent.mult-div",
+        "ent.prioritat",
+        "ent.dos-productes",
+        "ent.tres-termes"
+      ],
+      "role": "measure",
+      "minutes": 7,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/enters/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-26), the same rules and screen as Equacions' (js/primera/). Its steps 1–5 are the ladder's levels 1–5 (js/enters/primera-families.js: from the product on, each expression is the one before plus one thing); done as always, two attempts at each operation; half solved, the sign already said or the first operations done. At most totaloperations expressions (8), as Equacions'. It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.enters.prova",
@@ -2526,8 +2544,9 @@
       "minutes": 2,
       "returns": false,
       "tornada": true,
+      "neta": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/equacions-segon-grau/resolucio.js level 1, without b; with guia=, an equation with two solutions, solved without the formula, which comes at step 3 (`maryamSempre`). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/equacions-segon-grau/resolucio.js level 1, without b; with guia=, an equation with two solutions, solved without the formula, which comes at step 3 (`maryamSempre`). With &neta=1 (the first time in a season), a simple one: whole solutions, x² with no coefficient from step 2 on. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.eq2.sense-c",
@@ -2574,8 +2593,9 @@
       "minutes": 2,
       "returns": false,
       "tornada": true,
+      "neta": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/equacions-segon-grau/resolucio.js level 2, without c; with guia=, solved without the formula, which comes at step 3 (`maryamSempre`). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/equacions-segon-grau/resolucio.js level 2, without c; with guia=, solved without the formula, which comes at step 3 (`maryamSempre`). With &neta=1 (the first time in a season), a simple one: whole solutions, x² with no coefficient from step 2 on. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.eq2.completes",
@@ -2622,8 +2642,9 @@
       "minutes": 2,
       "returns": false,
       "tornada": true,
+      "neta": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/equacions-segon-grau/resolucio.js level 3; with guia=, an equation with two solutions, the discriminant on its own line first and then the formula, as the set asks (David, D3). With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/equacions-segon-grau/resolucio.js level 3; with guia=, an equation with two solutions, the discriminant on its own line first and then the formula, as the set asks (David, D3). With &neta=1 (the first time in a season), a simple one: whole solutions, x² with no coefficient from step 2 on. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.eq2.ordenar",
@@ -2653,8 +2674,26 @@
       "minutes": 2,
       "returns": false,
       "tornada": true,
+      "neta": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/equacions-segon-grau/resolucio.js level 4: expand, all to the left, the discriminant and the formula. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/equacions-segon-grau/resolucio.js level 4: expand, all to the left, the discriminant and the formula. With &neta=1 (the first time in a season), a simple one: whole solutions, x² with no coefficient from step 2 on. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.eq2.primera",
+      "app": "operacions",
+      "act": "equacions-segon-grau",
+      "url": "https://step-quiz.net/equacions-segon-grau.html?primera=1&totaloperations=6&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.eq2.sense-b",
+        "alg.eq2.incompletes",
+        "alg.eq2.completes",
+        "alg.eq2.ordenar"
+      ],
+      "role": "measure",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/equacions-segon-grau/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-26), the same rules and screen as Equacions' (js/primera/). Its steps 1–4 are the ladder's levels 1–4 (js/equacions-segon-grau/primera-families.js: two whole solutions, never the ones of the equation before); step by step as always, two attempts a step but at step 2; half solved, with the first steps written. At most totaloperations equations (6: one a step and the two at the end; a complete one has five steps). It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.eq2.prova",

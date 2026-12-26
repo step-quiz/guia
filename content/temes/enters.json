@@ -89,6 +89,13 @@
       "desDe": 4,
       "minuts": 30
     },
+    "primera": {
+      "recurs": "op.enters.primera",
+      "paraules": {
+        "provaIntro": "Et proposo 8 operacions amb nombres enters, com a màxim. Si alguna no et surt, no et preocupis: jo t'ajudaré.",
+        "unaAltra": "una altra"
+      }
+    },
     "prova": "op.enters.prova",
     "provaEscala": {
       "passos": [
@@ -134,7 +141,7 @@
       "returns": false,
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/enters/resolucio.js level 1: a sum or a difference. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/enters/resolucio.js level 1: a sum or a difference. With guia=, on the number line, then the sign and why, the value and the result (`maryam`). One example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.enters.n2.repas",
@@ -166,7 +173,7 @@
       "returns": false,
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/enters/resolucio.js level 2: a product or a quotient. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/enters/resolucio.js level 2: a product or a quotient. With guia=, the sign and why, the value and the result (`maryam`). One example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.enters.n3.repas",
@@ -198,7 +205,7 @@
       "returns": false,
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/enters/resolucio.js level 3: a product and a sum. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/enters/resolucio.js level 3: a product and a sum. With guia=, it says that the product goes first (`maryam`). One example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.enters.n4.repas",
@@ -230,7 +237,7 @@
       "returns": false,
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/enters/resolucio.js level 4: two products. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/enters/resolucio.js level 4: two products. With guia=, it says that the products go first (`maryam`). One example and «Torna a la Maryam» at its last step (`tornada`)."
     },
     {
       "id": "op.enters.n5",
@@ -261,7 +268,25 @@
       "returns": false,
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
-      "verified": "js/enters/resolucio.js level 5: three terms. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+      "verified": "js/enters/resolucio.js level 5: three terms. With guia=, it says that the products go first (`maryam`). One example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.enters.primera",
+      "app": "operacions",
+      "act": "enters",
+      "url": "https://step-quiz.net/enters.html?primera=1&totaloperations=8&maxintents=2&totalsessions=1",
+      "skills": [
+        "ent.suma-resta",
+        "ent.mult-div",
+        "ent.prioritat",
+        "ent.dos-productes",
+        "ent.tres-termes"
+      ],
+      "role": "measure",
+      "minutes": 7,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/enters/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-26), the same rules and screen as Equacions' (js/primera/). Its steps 1–5 are the ladder's levels 1–5 (js/enters/primera-families.js: from the product on, each expression is the one before plus one thing); done as always, two attempts at each operation; half solved, the sign already said or the first operations done. At most totaloperations expressions (8), as Equacions'. It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.enters.prova",

@@ -863,6 +863,13 @@
         "desDe": 4,
         "minuts": 30
       },
+      "primera": {
+        "recurs": "op.enters.primera",
+        "paraules": {
+          "provaIntro": "Et proposo 8 operacions amb nombres enters, com a màxim. Si alguna no et surt, no et preocupis: jo t'ajudaré.",
+          "unaAltra": "una altra"
+        }
+      },
       "prova": "op.enters.prova",
       "provaEscala": {
         "passos": [
@@ -1070,6 +1077,13 @@
         "recurs": "repas.full5.eq2",
         "desDe": 3,
         "minuts": 30
+      },
+      "primera": {
+        "recurs": "op.eq2.primera",
+        "paraules": {
+          "provaIntro": "Et proposo 6 equacions de 2n grau, com a màxim. Si alguna no et surt, no et preocupis: jo t'ajudaré.",
+          "unaAltra": "una altra"
+        }
       },
       "prova": "op.eq2.prova",
       "provaEscala": {

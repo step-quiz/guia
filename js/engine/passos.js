@@ -3,7 +3,7 @@
  * `planifica`, which picks a step's activity, with the day's minutes, the quiet day and the maintenance visits. Top of
  * the season modules' import graph; temporada.js re-exports its names. Pure; the day comes from outside.
  */
-import { entre as dies } from "./dies.js?v=159";
+import { entre as dies } from "./dies.js?v=160";
 import {
   CALC_VEGADES,
   darrera,
@@ -20,8 +20,8 @@ import {
   vistAlPrincipi,
   tandesAvui,
   totsFets,
-} from "./base.js?v=159";
-import { capitolDe } from "./tanca.js?v=159";
+} from "./base.js?v=160";
+import { capitolDe } from "./tanca.js?v=160";
 import {
   desviacio,
   encallat,
@@ -29,9 +29,9 @@ import {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=159";
-import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=159";
-import { acompanyant, enPausa, escalfament } from "./reptes.js?v=159";
+} from "./desviacions.js?v=160";
+import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=160";
+import { acompanyant, enPausa, escalfament } from "./reptes.js?v=160";
 
 /** The minutes still free today: the ones the student chose, less the ones really used (usats). */
 const resten = (model) => ((model.avui && model.avui.minutes) || 15) - ((model.avui && model.avui.usats) || 0);
@@ -242,16 +242,18 @@ const PASSOS = {
 
 /**
  * `repeteixDarrer`: chapter 1 practises the level the test placed, so the season starts with a success, unless the test
- * left no doubt about it (`segurALaProva`) and the step above can be taken (David's decision). Never after a flexible first
- * activity: it ends with a success, and what it saw is not asked again. → the level to repeat, or 0.
+ * left no doubt about it (`segurALaProva`) and the step above can be taken (David's decision). After a flexible first activity,
+ * only when every step came out and the ladder has none above them: it ends with a success, and what it saw is not asked
+ * again. → the level to repeat, or 0.
  */
 export function repetit(model, escala, n0) {
   const t = model.temporada;
   const p = nivellPartida(t);
   // a start the teacher's link gave is where the teacher wants it, and a finished topic taken up again (`torna`) starts
   // at the step to work: no level is repeated below it
-  if (!escala.repeteixDarrer || t.perEncarrec || t.torna || p < 1 || n0 !== p + 1 || (t.zero && t.zero.passos))
-    return 0;
+  if (!escala.repeteixDarrer || t.perEncarrec || t.torna || p < 1 || n0 !== p + 1) return 0;
+  const vistos = t.zero && t.zero.passos;
+  if (vistos && Math.min(n0 - 1, vistos.length) < maxim(escala)) return 0;
   const c = capitolDe(t, (model.avui && model.avui.day) || t.inici);
   if (!c || c.n !== 1) return 0;
   const l = escala.nivells.find((x) => x.n === p);
@@ -271,12 +273,12 @@ function segurALaProva(model, p) {
   return qs.length >= 2 && qs.every((q) => q.bona && q.intents === 1);
 }
 
-/** A repeated level the test left no doubt about takes one set: once today's went well, no «una altra tanda». */
+/** A repeated level the first day left no doubt about takes one set: once today's went well, no «una altra tanda». */
 function prouDUnaTanda(model, nivell) {
   const d = ((model.avui && model.avui.done) || []).filter((x) => x.resource === nivell.practica && x.preguntes).pop();
   if (!d || !d.preguntes.length) return false;
   const be = d.preguntes.filter((q) => q.bona).length / d.preguntes.length >= 0.8 - 1e-9;
-  return be && segurALaProva(model, nivell.n);
+  return be && (segurALaProva(model, nivell.n) || vistAlPrincipi(model.temporada, nivell.n) === "surt");
 }
 
 const ben = (d) => d.preguntes.filter((p) => p.bona).length / d.preguntes.length >= 0.8 - 1e-9;
