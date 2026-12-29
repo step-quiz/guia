@@ -7,6 +7,14 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 161 (2026-12-29) — David's review of the sentences of Nombres enters and Equacions de 2n grau
+
+- **35 sentences** reviewed by David with `?frases=1`, applied verbatim in operacions (its row of 2026-12-29 in `PROJECTS-TECHNICAL-REFERENCE.md`).
+  The ones the four flexible first activities share change in all of them (his answer: «Als quatre temes»).
+- **Here:** what a student says after an explanation they asked for is «Sí, ara millor» (before, «Ara ho recordo»; the code is still `recordo`), in the
+  analyser and the simulator; `vendor/operacions/` refreshed. No path changes: every fixture is the same.
+- Two ZIPs, in this order: operacions, guia.
+
 ## Version 160 (2026-12-26) — the flexible first activity of Nombres enters and Equacions de 2n grau
 
 David, after uploading version 159: «Ja pots modificar "Nombres enters i Equacions de 2n grau" amb la prova primera flexible».

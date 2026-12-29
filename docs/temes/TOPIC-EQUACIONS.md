@@ -41,7 +41,7 @@ ho veus, ara?» and, after a failure, five answers:
 | «M'havia despistat» | another one, alone; at the first attempt the failure is forgotten; if not, Maryam trusts them a little less |
 | «Vull veure'n una altra» | a second explanation with another equation; once in a row, then the button is gone |
 
-After an explanation the student asked for («Això recordo que em costava»): «Ara ho recordo» (their own equation) and «Encara no ho veig clar». The
+After an explanation the student asked for («Això recordo que em costava»): «Sí, ara millor» (their own equation) and «Encara no ho veig clar». The
 analyser shows what each student said, and the class step by step («Així sabràs quines explicacions no s'entenen»).
 
 **How many equations there will be** (David, 2026-12-25, on a screenshot of «Equació 7»; version 159, every topic): «Has d'indicar, en la primera sessió
@@ -62,7 +62,7 @@ openings (x + a = b still opens step 2; one bracket, step 4); the lone minus bef
 | Before the activity | The sentence that announced the two buttons goes; «Si alguna no et surt, no et preocupis: jo t'ajudaré.» |
 | Everywhere | «Has d'evitar el genèric masculí "junts".» Also out of the board's strip («Aquesta, mirem-la.») and of the analyser |
 | How each equation is introduced | «No m'agrada que entris en detalls […]. No vull que diguis "parèntesis, fraccions, signe menys". Vull que busquis moltes fórmules equivalents per dir "et proposo una equació més complexa" o bé "ara faràs una equació més senzilla"»: `TEXTOS.complexa` (12) and `TEXTOS.senzilla` (9) of operacions `js/equacions/primera.js`, another one each time (`js/primera/torns.js` `perTorns`); none says «més llarga» or «més passos», which are not always true |
-| The first half-solved one | «Aquesta la fem a mitges: l'últim pas et toca a tu.» |
+| The first half-solved one | «En aquesta equació jo t'ajudo a començar.» (since 2026-12-29; first, «Aquesta la fem a mitges: l'últim pas et toca a tu.») |
 | When Maryam explains it again | «Gràcies per la teva confiança. Mira com es resol una altra, amb calma.» |
 
 **Decided by Claude, on simulations** (guia's personas; invented numbers, good for comparing): what the student says never decides the place by

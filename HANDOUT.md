@@ -6,8 +6,10 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 160 (2026-12-26). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 161 (2026-12-29). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 161 (2026-12-29):** David's sentence review of the first activities of Nombres enters and 2n grau (35 sentences, in operacions; the shared
+  ones, in the four topics).
 - **Version 160 (2026-12-26):** Nombres enters (five steps, at most 8 exercises) and Equacions de 2n grau (four, at most 6) start with the
   flexible first activity too; the integers' boards explain the sign and which operation goes first.
 - **Version 159 (2026-12-25):** Maryam and the first activity say how many exercises there will be, at most («Equació 3 de 8»), in every topic;
@@ -16,7 +18,6 @@ is ground truth: where a document disagrees with it, fix the document.
   operacions `js/primera/`).
 - **Version 157 (2026-12-24):** Equacions starts with a flexible first activity, not a level test (`docs/temes/TOPIC-EQUACIONS.md`;
   `learner-model-series.md`, «The flexible first activity»); one field of the topic switches it off.
-- **Version 156 (2026-12-24):** the blind review's points for guia (three sentences, thanks after the level test, an activity left open another day, `404.html`).
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.

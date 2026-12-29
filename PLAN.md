@@ -17,9 +17,11 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
+**2026-12-29, v161: David's sentences of Nombres enters and 2n grau** (`?frases=1`). Two ZIPs, in this order: operacions, guia. Next: he tries the four topics;
+then the other six get the flexible first activity, with these sentences.
+
 **2026-12-26, v160: the flexible first activity of Nombres enters and Equacions de 2n grau** (David: «Ja pots modificar…»). Two ZIPs, in this order:
-operacions, guia (repas has no change). Next: David tries both and reads their sentences with `?frases=1` (the operations' are Equacions' with «una
-operació» and «Fes-la»; new ones, in the integers' boards: «Primer, la multiplicació: …», «I també, …»). The other six topics start with their level test.
+operacions, guia (repas has no change). Uploaded the same day (operacions `32944ed`, guia `365736a`). The other six topics start with their level test.
 
 **2026-12-25, v159: how many exercises there will be** (David, after uploading v158: Maryam and the first activity of every topic say it; a ceiling of 8 for
 the flexible one). Uploaded the same day (operacions `5b4ded2`, guia `bdb3045`).

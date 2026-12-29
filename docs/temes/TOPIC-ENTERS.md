@@ -2,6 +2,10 @@
 
 Audience: a cold-start Claude. Method: `docs/temes/README.md`. Page version 160 (2026-12-26); the topic, since 150 (2026-12-22).
 
+## 2026-12-29 — David's sentence review (version 161)
+
+His wording, verbatim, is in operacions (`js/primera/textos.js` and the topic's own files); do not change it without telling him. «Els signes són diferents, i guanya el −9: sabem que el resultat és negatiu.»; with a positive winner, «guanya el +9».
+
 ## 2026-12-26 — it starts with the flexible first activity (version 160)
 
 David: «Ja pots modificar "Nombres enters i Equacions de 2n grau" amb la prova primera flexible». Everything decided for Equacions

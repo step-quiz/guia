@@ -3,8 +3,8 @@
  * payload = base64url JSON { tk, act, durada, visible, pauses, preguntes: [{ encert, intents, … }] } (ARCHITECTURE.md §7).
  * Siblings send facts in their own vocabulary; turning them into Maryam's codes is done here. Pure.
  */
-import { PAUSES_MAX } from "./rellotge.js?v=160";
-import { WEBS } from "../webs.js?v=160";
+import { PAUSES_MAX } from "./rellotge.js?v=161";
+import { WEBS } from "../webs.js?v=161";
 
 /** The apps that send results back (js/webs.js). */
 export const APPS = WEBS.filter((w) => w.retorna).map((w) => w.app);
@@ -116,7 +116,7 @@ const preguntaBona = (p) => esObjecte(p) && esBool(p.encert) && enter(p.intents,
 const VISTOS = ["surt", "recuperat", "diu", "treball", "nose"];
 export const passosVistos = (ps) => Array.isArray(ps) && enter(ps.length, 1, 9) && ps.every((x) => VISTOS.includes(x));
 export const passosMirats = (ns) => Array.isArray(ns) && ns.length <= 9 && ns.every((n) => enter(n, 1, 9));
-/** «Ara ho veig clar», «Ara ho recordo», «Encara no ho veig clar», «M'havia despistat», «Vull veure'n una altra». */
+/** «Ara ho veig clar», «Sí, ara millor», «Encara no ho veig clar», «M'havia despistat», «Vull veure'n una altra». */
 const FINALS = ["clar", "recordo", "encaraNo", "despistat", "altra"];
 export const explicacionsBones = (xs) =>
   Array.isArray(xs) && xs.length <= 18 && xs.every((x) => esObjecte(x) && enter(x.pas, 1, 9) && FINALS.includes(x.diu));
