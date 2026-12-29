@@ -2,6 +2,19 @@
 
 Audience: a cold-start Claude. Method: `docs/temes/README.md`. Page version 150 (2026-12-22).
 
+## 2026-12-29 — it starts with the flexible first activity (version 162)
+
+David, offered the six topics that were missing with the sentences he had just reviewed: «continua». Everything decided for Equacions
+(`TOPIC-EQUACIONS.md`, 2026-12-24; `learner-model-series.md`, «The flexible first activity») holds here. Claude's choices, told to David:
+
+| What | Choice | Where |
+|---|---|---|
+| Steps | The ladder's four: read a line → draw it → the equation through two points, whole slope → with a fraction. Everything fits in the grid | operacions `js/recta/primera-families.js`, ten families |
+| How it is done | With the step player, two attempts a question, as always | `js/recta/recta.js` `config.primera` |
+| How many | 7 at most | `op.recta.primera` |
+| Half solved | The intercept read, the two points calculated or the slope found, written; the student does the rest | `js/passos/joc-passos.js` |
+| On a phone | The line to read is as big as fits over the keyboard; to draw it there is no keyboard, and the OK button stays | `css/primera.css` |
+
 ## Source
 
 Two review artifacts of David's:

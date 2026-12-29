@@ -41,6 +41,13 @@
         "repas": "op.fraccions.producte.repas"
       }
     ],
+    "primera": {
+      "recurs": "op.fraccions.producte.primera",
+      "paraules": {
+        "provaIntro": "Et proposo 5 productes i divisions de fraccions, com a màxim. Si algun no et surt, no et preocupis: jo t'ajudaré.",
+        "unaAltra": "una altra"
+      }
+    },
     "prova": "op.fraccions.producte.prova",
     "provaEscala": {
       "passos": [
@@ -68,6 +75,20 @@
       "repas": true,
       "label": "Repàs: productes i divisions de fraccions · 3 operacions · uns 4 minuts",
       "verified": "as op.fraccions.producte with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.fraccions.producte.primera",
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?primera=1&tipus=producte&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.mult-div"
+      ],
+      "role": "measure",
+      "minutes": 3,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/fraccions/primera.js: ?primera=1&tipus=producte, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-29), the same rules and screen as Equacions' (js/primera/). Its two steps, a product and a quotient, are both the ladder's level 1 (js/fraccions/primera-families-producte.js NIVELLS; js/primera/regles.js agrupa): `primera.passos` has one entry, the weaker of the two. Half solved, the second fraction already turned over. At most totaloperations operations (5). It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.fraccions.producte.prova",

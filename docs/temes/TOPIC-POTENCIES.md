@@ -2,6 +2,18 @@
 
 Audience: a cold-start Claude. Method: `docs/temes/README.md`. Built in page version 93 (2026-12-18).
 
+## 2026-12-29 — it starts with the flexible first activity (version 162)
+
+David, offered the six topics that were missing with the sentences he had just reviewed: «continua». Everything decided for Equacions
+(`TOPIC-EQUACIONS.md`, 2026-12-24; `learner-model-series.md`, «The flexible first activity») holds here. Claude's choices, told to David:
+
+| What | Choice | Where |
+|---|---|---|
+| Steps | The ladder's five, the page's reptes 1, 2, 4, 3 and 5: 10² · 10⁵ → −5² or (−4)² → 2⁻³ → 34000 = 3,4 · 10⁴ → (3,2 · 10⁴) · (2 · 10³) | operacions `js/potencies/primera-families.js`, ten families |
+| How many | 8 at most | `op.potencies.primera` |
+| Half solved | The first steps written with their reason («Amb els exponents cal restar.», «Hi ha 4 factors negatius, un nombre parell: el resultat és positiu.»). In scientific notation, done at one go, the mantissa is already there | `potencies.js` `posaExercici`, `fet` of each step |
+| «diferent» | The next exercise is «diferent», not «més complex»: each repte is another thing | `js/potencies/primera.js` |
+
 ## Source
 
 David, 2026-12-18, in the chat: «Proposa'm tres temes nous… fàcilment incorporables» → Claude proposed Potències,

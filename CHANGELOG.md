@@ -7,6 +7,25 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 162 (2026-12-29) — the flexible first activity of the six topics that were missing
+
+David, after uploading version 161 and being offered the six that were missing with the same sentences: «continua».
+
+- **Sistemes, Sumar i restar fraccions, Multiplicar i dividir fraccions, Potències, Teorema de Pitàgores and La recta start with it**
+  (`tema.primera`: `op.sistemes.primera`, `op.fraccions.suma.primera`, `op.fraccions.producte.primera`, `op.potencies.primera`,
+  `op.pitagores.primera`, `op.recta.primera`). So every topic does. The rules, the screen and the sentences are the ones of the other four
+  (operacions `js/primera/`); each exercise is done as always on its page. What each step asks and what a half-solved exercise shows:
+  `docs/temes/TOPIC-*.md`, 2026-12-29.
+- **At most:** 5 systems, 7 sums, 5 products and quotients, 8 powers, 7 triangles, 7 lines. In 240 simulated first days of each topic, they
+  start within one step of their level 99, 93, 100, 90, 93 and 90 % of the times; by the rules alone, one or two exercises more place nobody better.
+- **A level of the ladder can have more than one step** (Multiplicar i dividir fraccions: a product, then a quotient, both level 1): the page
+  sends `primera` already by levels (operacions `js/primera/regles.js` `agrupa`, `NIVELLS` of the exercises' module); nothing changes in the
+  protocol. `tests/temes.js` counts the levels of the steps, not the steps.
+- **Two topics, one page** (fraccions.html `?tipus=`): the simulator knows a first activity by `clauPrimera(resource)`, not by `act`.
+- **The simulator** (`simulador.html`) lives it in the ten topics: the five Aran, with step-quiz.net's own rules and exercises.
+- **Checked:** with `primera` taken out of the six topics, `golden`, `aran-fixat` and `informe-fixat` are byte-identical to version 161.
+- Two ZIPs, in this order: operacions, guia.
+
 ## Version 161 (2026-12-29) — David's review of the sentences of Nombres enters and Equacions de 2n grau
 
 - **35 sentences** reviewed by David with `?frases=1`, applied verbatim in operacions (its row of 2026-12-29 in `PROJECTS-TECHNICAL-REFERENCE.md`).

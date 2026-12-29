@@ -16,6 +16,20 @@ level has a verified activity). Student texts reviewed by David, sentence by sen
 **Purpose.** A base topic (1r–2n ESO content) for 3r/4t students who fail at fractions, and the missing prerequisite
 of Equacions level 5 (denominators).
 
+## 2026-12-29 — it starts with the flexible first activity (version 162)
+
+David, offered the six topics that were missing with the sentences he had just reviewed: «continua». Everything decided for Equacions
+(`TOPIC-EQUACIONS.md`, 2026-12-24; `learner-model-series.md`, «The flexible first activity») holds here. Claude's choices, told to David:
+
+| What | Choice | Where |
+|---|---|---|
+| Steps, sums | The ladder's three: same denominator → one denominator a multiple of the other → neither. Positive results | operacions `js/fraccions/primera-families.js`, ten families |
+| Steps, products | Two of the only level: a product, then a quotient. `NIVELLS = [1, 1]`: the result comes by levels, the weaker of the two; if only the product was explained and the quotient is what has to be worked on, the board is shown again | `primera-families-producte.js`, `js/primera/regles.js` `agrupa` |
+| How it is done | As always, two attempts; any fraction equal to the result is right (F-decisions: never asked to simplify), so the box «Fracció irreductible com a resultat» is hidden | `fraccions.js` `posaOperacio` |
+| How many | 7 sums and 5 products at most | `op.fraccions.suma.primera`, `op.fraccions.producte.primera` |
+| Half solved | Sums: the common denominator found, or the two fractions already written with it. Quotients: the second fraction already turned over, with the reason. From step 2 on (the first is done at one go) | `posaOperacio` |
+| The board | Its explanation is all open (the common denominator; turning over the fraction), without «Vull més detall» | `primera.js` `oberts` |
+
 ## 1. Decisions
 
 | Id | Decision |

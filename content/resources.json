@@ -1130,6 +1130,21 @@
       "verified": "as op.sistemes.reduccio: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
     },
     {
+      "id": "op.sistemes.primera",
+      "app": "operacions",
+      "act": "sistemes-equacions",
+      "url": "https://step-quiz.net/sistemes-equacions.html?primera=1&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.sis.substitucio",
+        "alg.sis.reduccio"
+      ],
+      "role": "measure",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/sistemes-equacions/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-29), the same rules and screen as Equacions' (js/primera/). Its steps 1–2 are the ladder's levels 1–2 (js/sistemes-equacions/primera-families.js: substitution, a letter with coefficient 1 or −1; reduction, one equation times a factor); two attempts at each step, and here a warning about the factors counts as one; half solved, the first steps written. At most totaloperations systems (5): with 5, the simulated students take 10 minutes (one in ten, 19), and with 7 no better placed than one step away. It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
+    },
+    {
       "id": "op.sistemes.prova",
       "app": "operacions",
       "act": "sistemes-equacions",
@@ -1361,6 +1376,22 @@
       "verified": "as op.fraccions.suma3 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
     },
     {
+      "id": "op.fraccions.suma.primera",
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?primera=1&tipus=suma&totaloperations=7&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.suma-mateix",
+        "fra.suma-multiple",
+        "fra.comu-denominador"
+      ],
+      "role": "measure",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/fraccions/primera.js: ?primera=1&tipus=suma, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-29), the same rules and screen as Equacions' (js/primera/). Its steps 1–3 are the ladder's levels 1–3 (js/fraccions/primera-families.js: same denominator; one a multiple of the other; neither); half solved, the common denominator already found, or the two fractions already written with it. At most totaloperations operations (7). It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
+    },
+    {
       "id": "op.fraccions.suma.prova",
       "app": "operacions",
       "act": "fraccions",
@@ -1437,6 +1468,20 @@
       "repas": true,
       "label": "Repàs: productes i divisions de fraccions · 3 operacions · uns 4 minuts",
       "verified": "as op.fraccions.producte with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.fraccions.producte.primera",
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?primera=1&tipus=producte&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.mult-div"
+      ],
+      "role": "measure",
+      "minutes": 3,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/fraccions/primera.js: ?primera=1&tipus=producte, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-29), the same rules and screen as Equacions' (js/primera/). Its two steps, a product and a quotient, are both the ladder's level 1 (js/fraccions/primera-families-producte.js NIVELLS; js/primera/regles.js agrupa): `primera.passos` has one entry, the weaker of the two. Half solved, the second fraction already turned over. At most totaloperations operations (5). It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.fraccions.producte.prova",
@@ -1614,6 +1659,24 @@
       "pausa": 3,
       "label": "Operacions en notació científica · 5 exercicis · uns 8 minuts",
       "verified": "js/potencies/potencies.js: ?repte=1–5 skips the menu (1 properties: product, quotient, power of a power; 2 negative base; 3 scientific notation, also negative exponents; 4 zero and negative exponents, fractional bases; 5 × and : in scientific notation); each question is solved step by step (a step's mistake costs an attempt). Attempts: maxintents (2 with guia=). Guia mode through game-core.js (js/guia.js). Topic «Potències» (David, 2026-12-18)."
+    },
+    {
+      "id": "op.potencies.primera",
+      "app": "operacions",
+      "act": "potencies",
+      "url": "https://step-quiz.net/potencies.html?primera=1&totaloperations=8&maxintents=2&totalsessions=1",
+      "skills": [
+        "pot.propietats",
+        "pot.enteres",
+        "pot.exponent-negatiu",
+        "num.cientifica",
+        "num.cientifica-operar"
+      ],
+      "role": "measure",
+      "minutes": 6,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/potencies/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-29), the same rules and screen as Equacions' (js/primera/). Its steps 1–5 are the ladder's levels 1–5, the page's reptes 1, 2, 4, 3 and 5 (js/potencies/primera-families.js); half solved, the first steps written (in scientific notation, the mantissa). At most totaloperations exercises (8). It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.potencies.prova",
@@ -1860,6 +1923,23 @@
       "repas": true,
       "label": "Repàs: triangles rectangles amb arrels · 3 triangles · uns 3 minuts",
       "verified": "as op.pitagores.n3 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.pitagores.primera",
+      "app": "operacions",
+      "act": "triangle-rectangle",
+      "url": "https://step-quiz.net/triangle-rectangle.html?primera=1&totaloperations=7&maxintents=1&totalsessions=1",
+      "skills": [
+        "geo.pitagores",
+        "geo.pitagores-catet",
+        "geo.pitagores-arrels"
+      ],
+      "role": "measure",
+      "minutes": 6,
+      "returns": true,
+      "pausa": 4,
+      "tria": true,
+      "verified": "js/triangle-rectangle/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-29), the same rules and screen as Equacions' (js/primera/). Its steps 1–3 are the ladder's levels 1–3 (js/triangle-rectangle/primera-families.js: the hypotenuse, a leg, with roots); four options and one attempt, as always there; half solved, the theorem written, with the numbers and with the sums done. At most totaloperations triangles (7). Level 4 (problems, repas) is not asked. It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.pitagores.prova",
@@ -2394,6 +2474,23 @@
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
       "verified": "js/recta/resolucio.js level 2: through two points, slope never whole. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.recta.primera",
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?primera=1&totaloperations=7&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.llegir-recta",
+        "fun.afi",
+        "fun.equacio-recta",
+        "fun.equacio-recta-fraccio"
+      ],
+      "role": "measure",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/recta/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-29), the same rules and screen as Equacions' (js/primera/). Its steps 1–4 are the ladder's levels 1–4 (js/recta/primera-families.js: read a line, draw it, the equation through two points with a whole slope, with a fraction); done with the step player, half solved, the first step written. At most totaloperations exercises (7). It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.recta.prova",

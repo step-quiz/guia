@@ -82,6 +82,13 @@
       "desDe": 2,
       "minuts": 30
     },
+    "primera": {
+      "recurs": "op.sistemes.primera",
+      "paraules": {
+        "provaIntro": "Et proposo 5 sistemes d'equacions, com a màxim. Si algun no et surt, no et preocupis: jo t'ajudaré.",
+        "unaAltra": "un altre"
+      }
+    },
     "prova": "op.sistemes.prova",
     "provaEscala": {
       "passos": [
@@ -188,6 +195,21 @@
       "repas": true,
       "label": "Repàs: sistemes pel mètode de reducció · 3 sistemes · uns 10 minuts",
       "verified": "as op.sistemes.reduccio: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.sistemes.primera",
+      "app": "operacions",
+      "act": "sistemes-equacions",
+      "url": "https://step-quiz.net/sistemes-equacions.html?primera=1&totaloperations=5&maxintents=2&totalsessions=1",
+      "skills": [
+        "alg.sis.substitucio",
+        "alg.sis.reduccio"
+      ],
+      "role": "measure",
+      "minutes": 10,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/sistemes-equacions/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-29), the same rules and screen as Equacions' (js/primera/). Its steps 1–2 are the ladder's levels 1–2 (js/sistemes-equacions/primera-families.js: substitution, a letter with coefficient 1 or −1; reduction, one equation times a factor); two attempts at each step, and here a warning about the factors counts as one; half solved, the first steps written. At most totaloperations systems (5): with 5, the simulated students take 10 minutes (one in ten, 19), and with 7 no better placed than one step away. It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.sistemes.prova",

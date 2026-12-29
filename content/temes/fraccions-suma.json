@@ -61,6 +61,13 @@
         "repas": "op.fraccions.suma3.repas"
       }
     ],
+    "primera": {
+      "recurs": "op.fraccions.suma.primera",
+      "paraules": {
+        "provaIntro": "Et proposo 7 sumes i restes de fraccions, com a màxim. Si alguna no et surt, no et preocupis: jo t'ajudaré.",
+        "unaAltra": "una altra"
+      }
+    },
     "prova": "op.fraccions.suma.prova",
     "provaEscala": {
       "passos": [
@@ -172,6 +179,22 @@
       "repas": true,
       "label": "Repàs: sumes i restes de fraccions amb denominadors diferents · 3 operacions · uns 4 minuts",
       "verified": "as op.fraccions.suma3 with totaloperations=3: the spaced review of a mastered level; `repas: true` keeps it out of the day's sets."
+    },
+    {
+      "id": "op.fraccions.suma.primera",
+      "app": "operacions",
+      "act": "fraccions",
+      "url": "https://step-quiz.net/fraccions.html?primera=1&tipus=suma&totaloperations=7&maxintents=2&totalsessions=1",
+      "skills": [
+        "fra.suma-mateix",
+        "fra.suma-multiple",
+        "fra.comu-denominador"
+      ],
+      "role": "measure",
+      "minutes": 5,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/fraccions/primera.js: ?primera=1&tipus=suma, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-29), the same rules and screen as Equacions' (js/primera/). Its steps 1–3 are the ladder's levels 1–3 (js/fraccions/primera-families.js: same denominator; one a multiple of the other; neither); half solved, the common denominator already found, or the two fractions already written with it. At most totaloperations operations (7). It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.fraccions.suma.prova",

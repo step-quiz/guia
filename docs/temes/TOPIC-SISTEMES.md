@@ -13,6 +13,20 @@ level has a verified activity). Student texts reviewed by David, sentence by sen
 (https://claude.ai/artifact/1bwajuNcdJSGAz34egaM3b, slug `04e0ece4-5ca7-4617-a6d5-98e75c85a2de`). In both, db
 `respostes/<id>` = David's `{decisio, comentari, quan}`, `replica/<id>` = Claude's `{text}`.
 
+## 2026-12-29 — it starts with the flexible first activity (version 162)
+
+David, offered the six topics that were missing with the sentences he had just reviewed: «continua». Everything decided for Equacions
+(`TOPIC-EQUACIONS.md`, 2026-12-24; `learner-model-series.md`, «The flexible first activity») holds here. Claude's choices, told to David:
+
+| What | Choice | Where |
+|---|---|---|
+| Steps | The ladder's two: substitution, a letter with coefficient 1 or −1 (2x − 3y = 7; 4x + y = 7), then reduction, one equation times a factor (2x + 4y = 10; 3x − 2y = −9). Whole solutions. The next one is «diferent», not «més complex»: it is solved in another way | operacions `js/sistemes-equacions/primera-families.js`, ten families |
+| How it is done | As always, step by step, two attempts at each step. In this activity the warnings that say what to look at («Amb aquests factors cap variable s'elimina») count as an attempt too: outside it they are free, and a student who cannot choose the factors would never get out | `sistemes-equacions.js` `checkStep`, `posaSistema` |
+| How many | 5 at most: a system takes three minutes or more, and with 7 the simulated students are no better placed | `op.sistemes.primera` |
+| Half solved | The first steps written, with what was done («Multiplica la 2a equació per 2: en sumar-les, desapareix la y.», «Suma-les: 8x = −8. Per tant:») | `fes` of each step |
+| On a phone | No «Si us plau, gira el teu mòbil»: it fits upright (each row of the substitution in one line) | `css/primera.css` |
+| Not asked | Level 3 (word problems, repas), as the level test |  |
+
 ## 1. Decisions
 
 | Id | Decision |

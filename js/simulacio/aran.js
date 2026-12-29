@@ -5,16 +5,16 @@
  * from the seed. A frame: { t: pantalla | web | exercici | abandona | absent | fi | acabada, estat, … }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "../engine/conversation.js?v=161";
-import { aplica, nouModel } from "../engine/model.js?v=161";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=161";
-import { lectiu } from "../engine/exits.js?v=161";
-import { desplaca } from "../engine/dies.js?v=161";
-import { ANAT, prepara, vista } from "../vistes.js?v=161";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=161";
-import { Alumne, atzar, pesa } from "./alumne.js?v=161";
-import * as E from "./enunciats.js?v=161";
-import { diuAlFinal, fesPrimera, nomExercici } from "./primera.js?v=161";
+import * as C from "../engine/conversation.js?v=162";
+import { aplica, nouModel } from "../engine/model.js?v=162";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=162";
+import { lectiu } from "../engine/exits.js?v=162";
+import { desplaca } from "../engine/dies.js?v=162";
+import { ANAT, prepara, vista } from "../vistes.js?v=162";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=162";
+import { Alumne, atzar, pesa } from "./alumne.js?v=162";
+import * as E from "./enunciats.js?v=162";
+import { clauPrimera, diuAlFinal, fesPrimera, nivellDe, nomExercici } from "./primera.js?v=162";
 
 /** The term simulated: from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
@@ -248,7 +248,7 @@ function actDe(c, r, a) {
     prova,
     n,
     nivell: Number.isInteger(a.nivell) && a.nivell > 0 ? a.nivell : null,
-    ...(esPrimera(r) ? { nom: nomExercici(r.act), unaAltra: c.escala.primera.paraules.unaAltra } : {}),
+    ...(esPrimera(r) ? { nom: nomExercici(clauPrimera(r)), unaAltra: c.escala.primera.paraules.unaAltra } : {}),
   };
 }
 
@@ -327,7 +327,8 @@ function diuDe(c, k) {
 function* primeraActivitat(c, D, day, tk, r, act) {
   const { U, al } = c;
   const familia = (n) => `${c.escala.id}:${n}`;
-  const cami = fesPrimera(r.act, tk, c.m.paraula, act.n, {
+  const clau = clauPrimera(r);
+  const cami = fesPrimera(clau, tk, c.m.paraula, act.n, {
     diu: (n) => diuDe(c, familia(n)),
     despistat: (n) => al.pb(familia(n)) >= 0.85 && U() < 0.5,
     mira: (n) => mirada(c, n),
@@ -338,11 +339,21 @@ function* primeraActivitat(c, D, day, tk, r, act) {
   let x = cami.next();
   for (; !x.done; x = cami.next()) {
     const { que, ara, diu, mira, s, res, mitges, n } = x.value;
-    const enunciat = E.enunciatPrimera(r.act, ara);
+    const enunciat = E.enunciatPrimera(clau, ara);
     segons += (s || 0) + ((res && res.segons) || 0);
     if (que === "diu") yield fr(c, day, { t: "web", fase: "diu", act, enunciat, diu });
     else if (que === "mira") yield fr(c, day, { t: "web", fase: "exemple", act, enunciat, mirat: mira, segons: s });
-    else yield fr(c, day, { t: "exercici", act, k: n, enunciat, nivell: ara.pas, res, bona: res.encert, mitges });
+    else
+      yield fr(c, day, {
+        t: "exercici",
+        act,
+        k: n,
+        enunciat,
+        nivell: nivellDe(clau, ara.pas),
+        res,
+        bona: res.encert,
+        mitges,
+      });
   }
   c.ara += (segons + 20) * 1000;
   torna(c, D, day, r, tk, { durada: segons + 20, visible: segons + 15, ...x.value });

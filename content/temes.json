@@ -426,6 +426,13 @@
         "desDe": 2,
         "minuts": 30
       },
+      "primera": {
+        "recurs": "op.sistemes.primera",
+        "paraules": {
+          "provaIntro": "Et proposo 5 sistemes d'equacions, com a màxim. Si algun no et surt, no et preocupis: jo t'ajudaré.",
+          "unaAltra": "un altre"
+        }
+      },
       "prova": "op.sistemes.prova",
       "provaEscala": {
         "passos": [
@@ -511,6 +518,13 @@
           "repas": "op.fraccions.suma3.repas"
         }
       ],
+      "primera": {
+        "recurs": "op.fraccions.suma.primera",
+        "paraules": {
+          "provaIntro": "Et proposo 7 sumes i restes de fraccions, com a màxim. Si alguna no et surt, no et preocupis: jo t'ajudaré.",
+          "unaAltra": "una altra"
+        }
+      },
       "prova": "op.fraccions.suma.prova",
       "provaEscala": {
         "passos": [
@@ -564,6 +578,13 @@
           "repas": "op.fraccions.producte.repas"
         }
       ],
+      "primera": {
+        "recurs": "op.fraccions.producte.primera",
+        "paraules": {
+          "provaIntro": "Et proposo 5 productes i divisions de fraccions, com a màxim. Si algun no et surt, no et preocupis: jo t'ajudaré.",
+          "unaAltra": "una altra"
+        }
+      },
       "prova": "op.fraccions.producte.prova",
       "provaEscala": {
         "passos": [
@@ -665,6 +686,13 @@
         "desDe": 3,
         "minuts": 30
       },
+      "primera": {
+        "recurs": "op.potencies.primera",
+        "paraules": {
+          "provaIntro": "Et proposo 8 exercicis de potències, com a màxim. Si algun no et surt, no et preocupis: jo t'ajudaré.",
+          "unaAltra": "un altre"
+        }
+      },
       "prova": "op.potencies.prova",
       "provaEscala": {
         "passos": [
@@ -761,6 +789,13 @@
         "recurs": "repas.full7.triangles",
         "desDe": 3,
         "minuts": 30
+      },
+      "primera": {
+        "recurs": "op.pitagores.primera",
+        "paraules": {
+          "provaIntro": "Et proposo 7 exercicis amb triangles rectangles, com a màxim. Si algun no et surt, no et preocupis: jo t'ajudaré.",
+          "unaAltra": "un altre"
+        }
       },
       "prova": "op.pitagores.prova",
       "provaEscala": {
@@ -970,6 +1005,13 @@
         "recurs": "repas.full10.recta",
         "desDe": 3,
         "minuts": 30
+      },
+      "primera": {
+        "recurs": "op.recta.primera",
+        "paraules": {
+          "provaIntro": "Et proposo 7 exercicis de rectes, com a màxim. Si algun no et surt, no et preocupis: jo t'ajudaré.",
+          "unaAltra": "un altre"
+        }
       },
       "prova": "op.recta.prova",
       "provaEscala": {

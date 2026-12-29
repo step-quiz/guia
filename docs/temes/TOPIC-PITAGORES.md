@@ -2,6 +2,19 @@
 
 Audience: a cold-start Claude. Method: `docs/temes/README.md`. Built in page version 93 (2026-12-18).
 
+## 2026-12-29 — it starts with the flexible first activity (version 162)
+
+David, offered the six topics that were missing with the sentences he had just reviewed: «continua». Everything decided for Equacions
+(`TOPIC-EQUACIONS.md`, 2026-12-24; `learner-model-series.md`, «The flexible first activity») holds here. Claude's choices, told to David:
+
+| What | Choice | Where |
+|---|---|---|
+| Steps | The ladder's three: the hypotenuse, a leg, a result with a root (which cannot be simplified) | operacions `js/triangle-rectangle/primera-families.js`, ten families |
+| How it is done | Four options and one attempt, as T1. One that does not come out at once is «no surt»: there is no second attempt to recover | `triangle-rectangle.js` `posaProblema` |
+| How many | 7 at most | `op.pitagores.primera` |
+| Half solved | The theorem written, with the numbers, and with the sums done: only the root is left to choose | `fets` of `primera-families.js` |
+| Not asked | Level 4 (problems, repas), as the level test |  |
+
 ## Source
 
 David, 2026-12-18, in the chat («Implementa "Potències" i "Teorema de Pitàgores"») and his answers to the poll of the

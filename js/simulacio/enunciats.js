@@ -10,7 +10,7 @@
  *   exemple(r, U)                           → { text, mates, solucio? } | null   the example of «Mira com es resol»
  *   posicio(preguntes)                      → i      the position of a level test's next question (the spare repeats it)
  *   continua(r, preguntes)                  → bool   a level test goes on after these questions (the page's own rule)
- *   enunciatPrimera(act, { familia, pas })  → an exercise of the flexible first activity (js/simulacio/primera.js)
+ *   enunciatPrimera(act, { familia, pas })  → (act: primera.js clauPrimera) an exercise of the flexible first activity (js/simulacio/primera.js)
  * `U`: the chance to use (step-quiz.net's generators call Math.random: it is lent to them while they run).
  * nivell: the level the page sends with the question to Maryam (level tests; every equation of a set); nivellEq: the
  * equation's level on Maryam's ladder (what the student really faced, for js/simulacio/aran.js).
@@ -56,6 +56,13 @@ import {
   resolEquacioSG,
 } from "../../vendor/operacions/js/equacions-segon-grau/math-engine.js";
 import * as FamiliesSG from "../../vendor/operacions/js/equacions-segon-grau/primera-families.js";
+import * as FamiliesSE from "../../vendor/operacions/js/sistemes-equacions/primera-families.js";
+import * as FamiliesFR from "../../vendor/operacions/js/fraccions/primera-families.js";
+import * as FamiliesFP from "../../vendor/operacions/js/fraccions/primera-families-producte.js";
+import * as FamiliesPT from "../../vendor/operacions/js/potencies/primera-families.js";
+import * as FamiliesTR from "../../vendor/operacions/js/triangle-rectangle/primera-families.js";
+import * as FamiliesRC from "../../vendor/operacions/js/recta/primera-families.js";
+import { nivellDe as nivellPrimera } from "./primera.js?v=162";
 
 /** step-quiz.net's generators use Math.random: `U` is lent to them while `fer` runs (the same seed, the same text). */
 function ambAtzar(U, fer) {
@@ -407,12 +414,32 @@ const PRIMERES = {
     return { text: textEnters(t), mates: true, solucio: signe(valorEnters(t)) };
   },
   "equacions-segon-grau": (familia, pas) => textSegonGrau(FamiliesSG.equacio(familia, pas)),
+  "sistemes-equacions"(familia, pas) {
+    const p = FamiliesSE.sistema(familia, pas);
+    return { text: textSistema(p), mates: true, solucio: solucioSistema(p) };
+  },
+  "fraccions-suma": (familia, pas) => primeraFraccions(FamiliesFR.operacio(familia, pas)),
+  "fraccions-producte": (familia, pas) => primeraFraccions(FamiliesFP.operacio(familia, pas)),
+  potencies: (familia, pas) => ({
+    text: textPotencia(FamiliesPT.exercici(familia, pas).p),
+    mates: true,
+    solucio: FamiliesPT.solucio(familia, pas),
+  }),
+  "triangle-rectangle"(familia, pas) {
+    const p = FamiliesTR.problema(familia, pas);
+    return { text: textTriangle(p), mates: true, solucio: `${p.find} = ${p.answer}` };
+  },
+  recta(familia, pas) {
+    const q = FamiliesRC.pregunta(familia, pas);
+    const dades = q.textCurt ? `: ${q.textCurt}` : ""; // the page draws it on the grid
+    return { text: signe(q.enunciat.replace(/\.$/, "") + dades), mates: false, solucio: signe(q.solucio) };
+  },
 };
-export const enunciatPrimera = (act, { familia, pas }) => ({
-  ...PRIMERES[act](familia, pas),
-  nivell: pas,
-  nivellEq: pas,
-});
+const primeraFraccions = (ex) => ({ text: textFraccions(ex), mates: true, solucio: solucioFraccions(ex) });
+export function enunciatPrimera(act, { familia, pas }) {
+  const nivell = nivellPrimera(act, pas);
+  return { ...PRIMERES[act](familia, pas), nivell, nivellEq: nivell };
+}
 
 export function enunciat(r, i, n, estat, U) {
   if (esPrimera(r)) return null;

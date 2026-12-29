@@ -91,6 +91,13 @@
       "desDe": 3,
       "minuts": 30
     },
+    "primera": {
+      "recurs": "op.potencies.primera",
+      "paraules": {
+        "provaIntro": "Et proposo 8 exercicis de potències, com a màxim. Si algun no et surt, no et preocupis: jo t'ajudaré.",
+        "unaAltra": "un altre"
+      }
+    },
     "prova": "op.potencies.prova",
     "provaEscala": {
       "passos": [
@@ -256,6 +263,24 @@
       "pausa": 3,
       "label": "Operacions en notació científica · 5 exercicis · uns 8 minuts",
       "verified": "js/potencies/potencies.js: ?repte=1–5 skips the menu (1 properties: product, quotient, power of a power; 2 negative base; 3 scientific notation, also negative exponents; 4 zero and negative exponents, fractional bases; 5 × and : in scientific notation); each question is solved step by step (a step's mistake costs an attempt). Attempts: maxintents (2 with guia=). Guia mode through game-core.js (js/guia.js). Topic «Potències» (David, 2026-12-18)."
+    },
+    {
+      "id": "op.potencies.primera",
+      "app": "operacions",
+      "act": "potencies",
+      "url": "https://step-quiz.net/potencies.html?primera=1&totaloperations=8&maxintents=2&totalsessions=1",
+      "skills": [
+        "pot.propietats",
+        "pot.enteres",
+        "pot.exponent-negatiu",
+        "num.cientifica",
+        "num.cientifica-operar"
+      ],
+      "role": "measure",
+      "minutes": 6,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/potencies/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-29), the same rules and screen as Equacions' (js/primera/). Its steps 1–5 are the ladder's levels 1–5, the page's reptes 1, 2, 4, 3 and 5 (js/potencies/primera-families.js); half solved, the first steps written (in scientific notation, the mantissa). At most totaloperations exercises (8). It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.potencies.prova",

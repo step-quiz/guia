@@ -48,6 +48,12 @@ export const ENTRADES = [
   "js/recta/math-engine.js",
   "js/equacions-segon-grau/math-engine.js",
   "js/equacions-segon-grau/primera-families.js",
+  "js/sistemes-equacions/primera-families.js",
+  "js/fraccions/primera-families.js",
+  "js/fraccions/primera-families-producte.js",
+  "js/potencies/primera-families.js",
+  "js/triangle-rectangle/primera-families.js",
+  "js/recta/primera-families.js",
 ];
 
 /** Every module the entries need: themselves and, transitively, what they import (static imports only). */

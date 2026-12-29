@@ -87,6 +87,13 @@
       "desDe": 3,
       "minuts": 30
     },
+    "primera": {
+      "recurs": "op.recta.primera",
+      "paraules": {
+        "provaIntro": "Et proposo 7 exercicis de rectes, com a màxim. Si algun no et surt, no et preocupis: jo t'ajudaré.",
+        "unaAltra": "un altre"
+      }
+    },
     "prova": "op.recta.prova",
     "provaEscala": {
       "passos": [
@@ -278,6 +285,23 @@
       "tornada": true,
       "label": "Mira com es resol · uns 2 minuts",
       "verified": "js/recta/resolucio.js level 2: through two points, slope never whole. With guia=: one example and «Torna a la Maryam» at its last step (`tornada`)."
+    },
+    {
+      "id": "op.recta.primera",
+      "app": "operacions",
+      "act": "recta",
+      "url": "https://step-quiz.net/recta.html?primera=1&totaloperations=7&maxintents=2&totalsessions=1",
+      "skills": [
+        "fun.llegir-recta",
+        "fun.afi",
+        "fun.equacio-recta",
+        "fun.equacio-recta-fraccio"
+      ],
+      "role": "measure",
+      "minutes": 8,
+      "returns": true,
+      "pausa": 4,
+      "verified": "js/recta/primera.js: ?primera=1, only with Maryam's token: the flexible first activity of chapter 0 (David, 2026-12-29), the same rules and screen as Equacions' (js/primera/). Its steps 1–4 are the ladder's levels 1–4 (js/recta/primera-families.js: read a line, draw it, the equation through two points with a whole slope, with a fraction); done with the step player, half solved, the first step written. At most totaloperations exercises (7). It returns `primera` { lloc, passos, mirats, explicacions, paraula } besides the questions (ARCHITECTURE §7.2)."
     },
     {
       "id": "op.recta.prova",

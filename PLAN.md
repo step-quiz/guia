@@ -17,8 +17,11 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
+**2026-12-29, v162: the flexible first activity of the six topics that were missing** (David: «continua»). Two ZIPs, in this order: operacions, guia.
+Next: he tries them and reads the few new sentences with `?frases=1`; January's pilot topics.
+
 **2026-12-29, v161: David's sentences of Nombres enters and 2n grau** (`?frases=1`). Two ZIPs, in this order: operacions, guia. Next: he tries the four topics;
-then the other six get the flexible first activity, with these sentences.
+then the other six get the flexible first activity, with these sentences (v162).
 
 **2026-12-26, v160: the flexible first activity of Nombres enters and Equacions de 2n grau** (David: «Ja pots modificar…»). Two ZIPs, in this order:
 operacions, guia (repas has no change). Uploaded the same day (operacions `32944ed`, guia `365736a`). The other six topics start with their level test.

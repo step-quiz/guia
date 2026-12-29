@@ -16,7 +16,7 @@ const R = new Map(llegeix("content", "resources.json").resources.map((r) => [r.i
 const codis = new Set(Object.keys(llegeix("content", "errors.json").errors));
 const temes = llegeix("content", "temes.json").temes;
 const modul = (...f) => import(pathToFileURL(path.join(ROOT, ...f)).href);
-/** How many steps the flexible first activity of each operacions page has: its own code says it (js/<act>/primera-families.js). */
+/** How many of the ladder's levels each flexible first activity asks: its own code says it (js/<act>/primera-families.js PASSOS, or the levels of its steps, NIVELLS). */
 const PASSOS_PRIMERA = {};
 
 // The fields of a topic and of a level, and nothing else: a field the engine does not read is a mistake (a typo, or a
@@ -165,7 +165,7 @@ function primera(t, { fail, text, recurs }) {
   const r = recurs("primera.recurs", f.recurs);
   if (r && (r.role !== "measure" || !/[?&]primera=1(&|$)/.test(r.url) || !f.recurs.endsWith(".primera")))
     fail(`primera: ${f.recurs} must be a flexible first activity (role measure, primera=1, an id ending in «.primera»)`);
-  if (r && r.skills.length !== PASSOS_PRIMERA[r.act]) fail(`primera: ${r.act} has ${PASSOS_PRIMERA[r.act]} steps, as many skills`);
+  if (r && r.skills.length !== PASSOS_PRIMERA[f.recurs]) fail(`primera: ${f.recurs} asks ${PASSOS_PRIMERA[f.recurs]} levels, as many skills`);
   diuQuants("primera.paraules.provaIntro", f.paraules, r, fail);
   // its steps are the ladder's levels from 1 on, one skill each, in order (io/retorn.js `primera.passos`)
   const skillsEscala = (t.nivells || []).slice(1, 1 + ((r && r.skills) || []).length).flatMap((l) => l.skills);
@@ -244,8 +244,10 @@ function requisits(perId) {
 (async () => {
   const { PARAULES_TEMA } = await modul("js", "engine", "conversation.js");
   for (const t of temes) {
-    const { act } = (t.primera && R.get(t.primera.recurs)) || {};
-    if (act) PASSOS_PRIMERA[act] = (await modul("vendor", "operacions", "js", act, "primera-families.js")).PASSOS;
+    const { act, url } = (t.primera && R.get(t.primera.recurs)) || {};
+    if (!act) continue;
+    const F = await modul("vendor", "operacions", "js", act, `primera-families${/[?&]tipus=producte/.test(url) ? "-producte" : ""}.js`);
+    PASSOS_PRIMERA[t.primera.recurs] = F.NIVELLS ? new Set(F.NIVELLS).size : F.PASSOS;
   }
   const perId = new Map(temes.map((t) => [t.id, t]));
   if (perId.size !== temes.length) errors.push("two topics with the same id");

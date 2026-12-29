@@ -108,23 +108,28 @@ const ambEv = (m, n, evs) => {
 };
 
 await check("els temes que comencen així", () => {
-  assert.deepEqual(AMB.map((t) => t.id).sort(), ["enters", "equacions", "equacions-2", "percentatges"]);
-  assert.deepEqual(AMB.map((t) => t.primera.paraules.unaAltra), AMB.map((t) => (t.id === "percentatges" ? "un altre" : "una altra")), "una equació, un problema");
+  assert.deepEqual(AMB.map((t) => t.id), [...temes.keys()], "tots");
+  const una = ["equacions", "equacions-2", "enters", "fraccions-suma", "fraccions-producte"]; // una equació, una operació
+  assert.deepEqual(AMB.map((t) => t.primera.paraules.unaAltra), AMB.map((t) => (una.includes(t.id) ? "una altra" : "un altre")), "un problema, un sistema, un exercici");
 });
 
+/** How many exercises each asks, at most: 8, but fewer where one is long or the ladder is short. */
+const QUANTS = { "equacions-2": 6, sistemes: 5, "fraccions-suma": 7, "fraccions-producte": 5, pitagores: 7, recta: 7 };
 for (eq of AMB) {
 N = R.get(eq.primera.recurs).skills.length;
 [R3, T5] = N > 4 ? [3, 5] : [2, 3];
 max = Math.max(...eq.nivells.map((l) => l.n));
+// the ladders of one to three steps have no room for the cases below: theirs are in «una escala curta»
+const checkLlarga = N < 4 ? async () => {} : check;
 await check("el primer dia: la primera activitat en lloc de la prova, amb les seves paraules", () => {
   const m = alPrincipi();
   const it = C.torn(D, R, m, temes);
   assert.deepEqual([it.node, it.resource, it.label, it.sensAraNo, it.text], ["provaNivell", eq.primera.recurs, null, true, eq.primera.paraules.provaIntro]);
   assert.notEqual(it.text, eq.paraules.provaIntro);
   const r = R.get(it.resource);
-  // a complete equation of 2n grau has five steps: one equation a step and the two at the end
-  const quants = eq.id === "equacions-2" ? N + 2 : 8;
-  assert.ok(adreca(r, "ABCD2345").endsWith(`?primera=1&totaloperations=${quants}&maxintents=2&totalsessions=1&guia=ABCD2345`), "un alumne nou: sense confiança");
+  const tipus = eq.id.startsWith("fraccions-") ? `&tipus=${eq.id.slice(10)}` : "";
+  const cua = `?primera=1${tipus}&totaloperations=${QUANTS[eq.id] || 8}&maxintents=${r.tria ? 1 : 2}&totalsessions=1&guia=ABCD2345`;
+  assert.ok(adreca(r, "ABCD2345").endsWith(cua), "un alumne nou: sense confiança");
   assert.match(adreca(r, "ABCD2345", "", { a: 4.71, b: 1.5, dites: 4, certes: 3, mitges: 1 }), /&guia=ABCD2345&paraula=4\.71_1\.5_4_3_1$/, "la que ja en té va amb l'adreça");
   assert.ok(!adreca(R.get(eq.prova), "ABCD2345", "", NOVA).includes("paraula"), "a cap altra activitat");
 });
@@ -149,7 +154,25 @@ await check("quants exercicis hi haurà: els alumnes simulats no en fan mai més
   assert.ok(vistos.has(n), "algú hi arriba");
 });
 
-await check("on comença: el pas on ha de treballar, i el que ja sabia abans de cap explicació", () => {
+await check("una escala curta: on comença, què ve després i què torna a explicar", () => {
+  if (N >= 4) return;
+  for (let t = 1; t <= N; t++) {
+    const vist = comenca(torna(veu({ t }), [t]));
+    assert.deepEqual([vist.temporada.nivellInicial, vist.temporada.partida, T.nivellActual(vist, eq)], [t - 1, t - 1, t]);
+    assert.match(C.torn(DC, R, vist, temes).text, /^Gràcies! Ja sé per on començar\.\n/);
+    assert.deepEqual(despres(vist), ["practica", nivell(t).practica], "ja n'ha vist una de resolta: la tanda");
+    assert.deepEqual(despres(comenca(torna(veu({ t })))), ["veure", nivell(t).resolucio], "si no l'havia vista, primer «Mira com es resol»");
+    const dubta = comenca(torna(veu({ t }), [], NOVA, [{ pas: t, diu: "encaraNo" }]));
+    assert.equal(C.torn(DC, R, C.tria(DC, dubta, 0, cx(DIA)), temes).text, `Gràcies per la teva confiança. Mira com es resol ${eq.primera.paraules.unaAltra}, amb calma.`);
+  }
+  const recuperat = comenca(torna(veu({ r: [N] }), [N]));
+  assert.deepEqual([recuperat.temporada.nivellInicial, recuperat.temporada.partida], [N - 1, N]);
+  assert.equal(repas(recuperat, mes(1)), null);
+  assert.deepEqual([repas(recuperat, mes(2)).nivell, repas(recuperat, mes(2)).suposat], [N, undefined]);
+  if (max > N) assert.equal(despres(comenca(torna(veu({}))))[0], "problemes", "tot li surt: la pregunta dels problemes");
+});
+
+await checkLlarga("on comença: el pas on ha de treballar, i el que ja sabia abans de cap explicació", () => {
   const c = { a: 3.9, b: 1, dites: 2, certes: 2, mitges: 0 };
   const m = comenca(torna(veu({ t: T5, r: [R3] }), [R3, T5], c));
   const t = m.temporada;
@@ -163,7 +186,7 @@ await check("on comença: el pas on ha de treballar, i el que ja sabia abans de 
   assert.deepEqual([comenca(torna(veu({}))).temporada].map((x) => [x.nivellInicial, x.partida]), [[N, N]]);
 });
 
-await check("després: «Gràcies! Ja sé per on començar.» i la tanda del seu pas; res del que acaba de fer", () => {
+await checkLlarga("després: «Gràcies! Ja sé per on començar.» i la tanda del seu pas; res del que acaba de fer", () => {
   const m = comenca(torna(veu({ t: T5, r: [R3] }), [R3, T5]));
   assert.deepEqual([m.convo.dialog, m.convo.node, m.temporada.capitols], ["capitol", "temps", 6]);
   assert.match(C.torn(DC, R, m, temes).text, /^Gràcies! Ja sé per on començar\.\n/);
@@ -221,7 +244,7 @@ await check("no és cap tanda: ni compta a les ben fetes d'avui, ni tanca el dia
   }
 });
 
-await check("els recuperats tornen al repàs al cap de dos dies, i després com qualsevol pas dominat (+7, +21)", () => {
+await checkLlarga("els recuperats tornen al repàs al cap de dos dies, i després com qualsevol pas dominat (+7, +21)", () => {
   const m = comenca(torna(veu({ t: T5, r: [R3] }), [R3, T5]));
   const que = (x, k, tots) => ((r) => r && [r.nivell, !!r.suposat])(repas(x, mes(k), tots));
   assert.equal(que(m, 0), null, "el mateix dia, cap repàs del que acaba de fer");
@@ -238,7 +261,7 @@ await check("els recuperats tornen al repàs al cap de dos dies, i després com 
   assert.equal(T.nivellActual(ambEv(m, R3, [[2, "gap"], [3, "ok"]]), eq), T5, "i després, on era");
 });
 
-await check("dels que no ha recuperat, primer els que només va dir que li sortien", () => {
+await checkLlarga("dels que no ha recuperat, primer els que només va dir que li sortien", () => {
   const m = comenca(torna(veu({ t: T5, d: [R3] }), [T5]));
   assert.equal(repas(m, mes(1)), null);
   assert.deepEqual([repas(m, mes(2)).nivell, repas(m, mes(2)).suposat], [R3, true]);
@@ -248,12 +271,12 @@ await check("dels que no ha recuperat, primer els que només va dir que li sorti
   assert.deepEqual([repas(p, DIA).nivell, repas(p, DIA).suposat], [1, true]);
 });
 
-await check("la tria «un repàs o un pas nou» no surt perquè hagi recuperat un pas avui mateix", () => {
+await checkLlarga("la tria «un repàs o un pas nou» no surt perquè hagi recuperat un pas avui mateix", () => {
   const m = C.tria(DC, comenca(torna(veu({ t: 3, r: [2] }), [2, 3])), 0, cx(DIA));
   assert.equal(T.triaToca(m, eq, R), false);
 });
 
-await check("encara no ho veia clar: la Maryam li ho torna a explicar, amb un exercici del mateix pas, i després la tanda", () => {
+await checkLlarga("encara no ho veia clar: la Maryam li ho torna a explicar, amb un exercici del mateix pas, i després la tanda", () => {
   const dit = (...xs) => xs.map(([pas, diu]) => ({ pas, diu }));
   const m = comenca(torna(veu({ t: 3 }), [], NOVA, dit([3, "altra"], [3, "encaraNo"])));
   assert.deepEqual(m.temporada.zero.explicacions, dit([3, "altra"], [3, "encaraNo"]));
@@ -282,7 +305,7 @@ await check("encara no ho veia clar: la Maryam li ho torna a explicar, amb un ex
   assert.deepEqual([p.resource, p.tornat, p.noHoVeia], [nivell(3).resolucio, true, undefined]);
 });
 
-await check("el Guany del professor: des del que sabia abans de cap explicació, i es corregeix cap avall", () => {
+await checkLlarga("el Guany del professor: des del que sabia abans de cap explicació, i es corregeix cap avall", () => {
   const m = comenca(torna(veu({ t: T5, r: [R3] }), [R3, T5]));
   const acaba = (t) => T.tanca({ ...m, temporada: { ...m.temporada, nivellFinal: T5, ...t } }, "acabada", mes(30)).historial.at(-1);
   const des = (n) => (T5 - n) / (max - n);
@@ -294,7 +317,7 @@ await check("el Guany del professor: des del que sabia abans de cap explicació,
   assert.deepEqual([T.nivellGuany(p), T.nivellGuany({ ...p, corregit: 2 }), T.nivellGuany({ ...p, corregit: 5 })], [4, 2, 5]);
 });
 
-await check("«Prefereixo tornar a començar»: la confiança continua, i el tema es pot tornar a situar", () => {
+await checkLlarga("«Prefereixo tornar a començar»: la confiança continua, i el tema es pot tornar a situar", () => {
   const c = { a: 5.44, b: 1, dites: 4, certes: 4, mitges: 0 };
   const m = comenca(torna(veu({ t: 3 }), [3], c));
   const nou = T.comenca(T.tanca(m, "no-acabada", mes(20)), eq.id, mes(20));
@@ -303,7 +326,7 @@ await check("«Prefereixo tornar a començar»: la confiança continua, i el tem
   assert.deepEqual([y.temporada.nivellInicial, y.temporada.partida, y.paraula.dites], [T5 - 2, T5 - 1, 5]);
 });
 
-await check("sense el resum (una pàgina de step-quiz.net d'abans): es llegeix com la prova de nivell", () => {
+await checkLlarga("sense el resum (una pàgina de step-quiz.net d'abans): es llegeix com la prova de nivell", () => {
   const res = torna(veu({ t: 3 }));
   delete res.primera;
   // the questions a level that the topic's level test asks
@@ -321,7 +344,7 @@ await check("per tornar a la prova de nivell, treure el camp «primera» del tem
   assert.deepEqual([it.resource, it.text], [eq.prova, eq.paraules.provaIntro]);
 });
 
-await check("el codi de l'alumne ho porta tot; un de fet a mà que no quadra, no es llegeix", async () => {
+await checkLlarga("el codi de l'alumne ho porta tot; un de fet a mà que no quadra, no es llegeix", async () => {
   const c = { a: 3.1, b: 1.9, dites: 3, certes: 1, mitges: 1 };
   const res = torna(veu({ t: T5, r: [R3] }), [R3, T5], c);
   res.preguntes[1].diu = "facil";
@@ -340,7 +363,7 @@ await check("el codi de l'alumne ho porta tot; un de fet a mà que no quadra, no
   for (const z of [{ passos: ["bé"] }, { passos: "surt" }, { mirats: [0] }, { explicacions: [{ pas: 3, diu: "res" }] }, { explicacions: [[3, "clar"]] }]) assert.equal((await torna_(amb(z))).error, "illegible", JSON.stringify(z));
 });
 
-await check("el que ha dit al final de cada explicació es guarda també quan la temporada es tanca", async () => {
+await checkLlarga("el que ha dit al final de cada explicació es guarda també quan la temporada es tanca", async () => {
   const xs = [{ pas: R3, diu: "recordo" }, { pas: T5, diu: "encaraNo" }];
   const m = comenca(torna(veu({ t: T5, r: [R3] }), [R3], NOVA, xs));
   const tancada = { ...T.tanca(m, "acabada", mes(30)), avui: null, convo: null };
@@ -357,7 +380,7 @@ await check("un resultat que no quadra es rebutja sencer", () => {
     assert.equal(llegeix_(p).error, "primera", JSON.stringify(p));
 });
 
-await check("l'analitzador: d'on surt cada nivell, el Guany i la paraula de l'alumne", () => {
+await checkLlarga("l'analitzador: d'on surt cada nivell, el Guany i la paraula de l'alumne", () => {
   const c = { a: 5.1, b: 1.8, dites: 6, certes: 4, mitges: 1 };
   // a ladder of four has room for no more than one step below the one to work on, besides these two
   const t = N > 4 ? 5 : 4;
@@ -370,7 +393,7 @@ await check("l'analitzador: d'on surt cada nivell, el Guany i la paraula de l'al
   assert.ok(!("paraula" in informe(nouModel(), { cal: null, R, errors: ERR.errors, passos: ERR.passos, skills: [], temes, avui: DIA })), "sense haver dit res, res");
 });
 
-await check("l'analitzador: què diuen els alumnes al final de cada explicació, un per un i tota la classe", () => {
+await checkLlarga("l'analitzador: què diuen els alumnes al final de cada explicació, un per un i tota la classe", () => {
   const inf = (xs, tanca) => {
     const m = comenca(torna(veu({ t: T5, r: [R3] }), [R3], NOVA, xs.map(([pas, diu]) => ({ pas, diu }))));
     return informe({ ...(tanca ? T.tanca(m, "acabada", mes(9)) : m), sessions: [{ day: DIA, done: m.avui.done, temporada: m.temporada.n }], avui: null, convo: null }, { cal: null, R, errors: ERR.errors, passos: ERR.passos, skills: [], temes, avui: DIA });

@@ -1351,6 +1351,21 @@
    }
   }
  },
+ "enunciat https://step-quiz.net/sistemes-equacions.html?primera=1&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
  "enunciat https://step-quiz.net/sistemes-equacions.html?prova=nivell&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
   "preguntes": [
    {
@@ -1662,6 +1677,23 @@
    }
   }
  },
+ "enunciat https://step-quiz.net/fraccions.html?primera=1&tipus=suma&totaloperations=7&maxintents=2&totalsessions=1 n=7": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
  "enunciat https://step-quiz.net/fraccions.html?prova=nivell&tipus=suma&totaloperations=10&maxintents=2&totalsessions=1 n=10": {
   "preguntes": [
    {
@@ -1764,6 +1796,21 @@
     "mates": true,
     "solucio": "35/8"
    }
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/fraccions.html?primera=1&tipus=producte&totaloperations=5&maxintents=2&totalsessions=1 n=5": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null
   ],
   "estat": {
    "usades": [],
@@ -2095,6 +2142,24 @@
    }
   }
  },
+ "enunciat https://step-quiz.net/potencies.html?primera=1&totaloperations=8&maxintents=2&totalsessions=1 n=8": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
  "enunciat https://step-quiz.net/potencies.html?prova=nivell&escala=1,2,4,3,5&per=2&totaloperations=11&maxintents=2&totalsessions=1 n=11": {
   "preguntes": [
    {
@@ -2419,6 +2484,23 @@
      "a||3|1",
      "b|√5||1"
     ]
+   }
+  }
+ },
+ "enunciat https://step-quiz.net/triangle-rectangle.html?primera=1&totaloperations=7&maxintents=1&totalsessions=1 n=7": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
    }
   }
  },
@@ -3072,6 +3154,23 @@
   }
  },
  "exemple https://step-quiz.net/resolucio.html?activitat=recta&nivell=2": null,
+ "enunciat https://step-quiz.net/recta.html?primera=1&totaloperations=7&maxintents=2&totalsessions=1 n=7": {
+  "preguntes": [
+   null,
+   null,
+   null,
+   null,
+   null,
+   null,
+   null
+  ],
+  "estat": {
+   "usades": [],
+   "sistemes": {
+    "set": []
+   }
+  }
+ },
  "enunciat https://step-quiz.net/recta.html?prova=nivell&escala=1,2,3,4&per=2&totaloperations=9&maxintents=2&totalsessions=1 n=9": {
   "preguntes": [
    {
