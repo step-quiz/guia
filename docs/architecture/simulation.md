@@ -42,6 +42,8 @@ exercise of step-quiz.net **with its real statement**.
   activity's own lives inside its page). repas worksheets and calc have none here.
 - **One attempt** on the pages of options (`opcions`, `tria`): the frame carries the answer Maryam receives, guess included (`act.unIntent`),
   in the flexible first activity of Pitàgores too.
+- **The sign first** (David, 2026-12-30): Nombres enters and Potències level 2 ask for the sign with one attempt; half of the first errors there are
+  of the sign (`alumne.js` `SIGNE`, invented), and the exercise does not count (`res.signe`).
 - **Its address:** `/simulador` or, from Maryam's page, `/?simulador=1` (version 163; `&tema=…&llavor=…` go with it).
 - **Its times are not each topic's:** seconds a question by persona and level (`seg` × `VEL`), so a system of equations takes 40–60 s and not
   the three minutes of the plan. The paths are valid; the minutes, only compared with each other.

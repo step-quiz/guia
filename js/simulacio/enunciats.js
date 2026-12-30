@@ -62,7 +62,7 @@ import * as FamiliesFP from "../../vendor/operacions/js/fraccions/primera-famili
 import * as FamiliesPT from "../../vendor/operacions/js/potencies/primera-families.js";
 import * as FamiliesTR from "../../vendor/operacions/js/triangle-rectangle/primera-families.js";
 import * as FamiliesRC from "../../vendor/operacions/js/recta/primera-families.js";
-import { nivellDe as nivellPrimera } from "./primera.js?v=163";
+import { nivellDe as nivellPrimera } from "./primera.js?v=164";
 
 /** step-quiz.net's generators use Math.random: `U` is lent to them while `fer` runs (the same seed, the same text). */
 function ambAtzar(U, fer) {

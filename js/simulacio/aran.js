@@ -5,16 +5,16 @@
  * from the seed. A frame: { t: pantalla | web | exercici | abandona | absent | fi | acabada, estat, … }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "../engine/conversation.js?v=163";
-import { aplica, nouModel } from "../engine/model.js?v=163";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=163";
-import { lectiu } from "../engine/exits.js?v=163";
-import { desplaca } from "../engine/dies.js?v=163";
-import { ANAT, prepara, vista } from "../vistes.js?v=163";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=163";
-import { Alumne, atzar, pesa } from "./alumne.js?v=163";
-import * as E from "./enunciats.js?v=163";
-import { clauPrimera, diuAlFinal, fesPrimera, nivellDe, nomExercici } from "./primera.js?v=163";
+import * as C from "../engine/conversation.js?v=164";
+import { aplica, nouModel } from "../engine/model.js?v=164";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=164";
+import { lectiu } from "../engine/exits.js?v=164";
+import { desplaca } from "../engine/dies.js?v=164";
+import { ANAT, prepara, vista } from "../vistes.js?v=164";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=164";
+import { Alumne, SIGNE, atzar, pesa } from "./alumne.js?v=164";
+import * as E from "./enunciats.js?v=164";
+import { clauPrimera, diuAlFinal, fesPrimera, nivellDe, nomExercici } from "./primera.js?v=164";
 
 /** The term simulated: from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
@@ -268,6 +268,14 @@ const ETIQUETES_OPCIONS = ["SIGNE_FINAL", "MENYS_PARENTESI", "ARITMETICA_PAS_INT
 /** The ÷100 slips of a percentages problem done wrong (the tags step-quiz.net sends; errors.json PCT_CENTESIMES). */
 const CENTESIMES = ["SENSE_100", "DECIMAL_5", "PER_100", "COMA"];
 
+/** Whether step-quiz.net asks for the sign before the value: every operation with integers, and a power of a negative base (level 2). */
+const demanaSigne = (r, nivell) =>
+  r.app === "operacions" && (r.act === "enters" || (r.act === "potencies" && nivell === 2));
+
+/** An answer where the sign comes first: missed, they are told it and do the value, but the exercise does not count as well done. */
+const ambSigne = (c, res) =>
+  (res.encert && res.intents === 1) || c.U() >= SIGNE ? res : { ...res, encert: false, signe: true };
+
 /** The activity open now (C.obre done): the student does it, frame by frame, and it comes back to Maryam. */
 function* fesla(c, D, day, tk) {
   const a = C.activitat(D, c.m);
@@ -283,7 +291,8 @@ function* fesla(c, D, day, tk) {
   for (let i = 0; i < total; i++) {
     // a level test asks the question of its position (the questions well done so far: the spare repeats it)
     const en = E.enunciat(r, act.prova ? E.posicio(preguntes) : i, total, estatAct, c.UE);
-    const res = c.al.resposta(familia(c, r, a, i, en), atzarTanda);
+    let res = c.al.resposta(familia(c, r, a, i, en), atzarTanda);
+    if (demanaSigne(r, (en && en.nivell) || Number(new URL(r.url).searchParams.get("repte")))) res = ambSigne(c, res);
     const p = respostaDe(c, r, i, en, res);
     preguntes.push(p);
     const bona = p.encert && p.intents <= 2;
@@ -337,7 +346,7 @@ function* primeraActivitat(c, D, day, tk, r, act) {
     respon(n) {
       const res = al.resposta(familia(n));
       if (r.tria) triaDePagina(c, res, res);
-      return res;
+      return demanaSigne(r, n) ? ambSigne(c, res) : res;
     },
   });
   let segons = 0;

@@ -17,6 +17,8 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
+**2026-12-30, v164: the question of the sign, one attempt** (David). Two ZIPs: operacions, guia. Next: he reads the new sentences with `?frases=1`.
+
 **2026-12-30, v163: the simulator checked against the real pages; `/?simulador=1`.** One ZIP: guia. Known limit: its times are the personas' (12–40 s a question,
 by level), not each topic's: a system takes it a quarter of the 10 minutes planned.
 

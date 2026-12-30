@@ -79,7 +79,8 @@ systems); `content/dialogs/primer-dia.json` is the first-day conversation, and `
   they must behave exactly as before. Every activity Maryam opens hides «Codi», «Mira com es resol» and «Sessió 1 de
   1» (David, always: operacions `js/guia.js` + `css/shared.css`, its CLAUDE.md). And **always two attempts a question** (David, «SEMPRE», every topic now or to come): every operacions
   activity that returns has `maxintents=2` in `content/resources.json` (`tests/resources.js`), and operacions forces 2
-  with `?guia=` whatever the address says (`js/config.js` `INTENTS_GUIA`). **The one exception** (David, 2026-12-18,
+  with `?guia=` whatever the address says (`js/config.js` `INTENTS_GUIA`). The question «positiu, negatiu o zero?» of Nombres enters and Potències has one (David, 2026-12-30;
+  `docs/temes/TOPIC-ENTERS.md`): missed, the sign is said and the value asked, and the exercise does not count. **The other exception** (David, 2026-12-18,
   review «Encaix de repas» E3): repas's **multiple-choice questions** (`repas/preguntes.html`, resources with
   `opcions: true`) have ONE attempt, since with four options a second try is a guess among three (25 % vs 50 % by
   chance). They never make a level mastered nor take it away (only "hold"/"learn", `conversation.efectesDe`); the

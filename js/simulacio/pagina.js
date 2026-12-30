@@ -11,15 +11,15 @@
  * one student at a time (tabs). The address keeps the topic and the seed (?tema=…&llavor=…): the same simulation again.
  * The page writes nothing anywhere (no storage: a teacher who also uses Maryam in this browser keeps their own work).
  */
-import { VERSIO } from "../versio.js?v=163";
-import { index } from "../io/retorn.js?v=163";
-import { vistaHTML } from "../ui/screen.js?v=163";
-import { esc } from "../voice/narrator.js?v=163";
-import { postits } from "../ui/postit.js?v=163";
-import { festa } from "../ui/festa.js?v=163";
-import { codificaRic } from "../io/codiric.js?v=163";
-import { PERSONES } from "./persones.js?v=163";
-import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=163";
+import { VERSIO } from "../versio.js?v=164";
+import { index } from "../io/retorn.js?v=164";
+import { vistaHTML } from "../ui/screen.js?v=164";
+import { esc } from "../voice/narrator.js?v=164";
+import { postits } from "../ui/postit.js?v=164";
+import { festa } from "../ui/festa.js?v=164";
+import { codificaRic } from "../io/codiric.js?v=164";
+import { PERSONES } from "./persones.js?v=164";
+import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=164";
 
 const arrel = document.getElementById("sim");
 const NOMS = Object.keys(PERSONES).filter((n) => !PERSONES[n].eines);
@@ -147,7 +147,9 @@ function exercici(f, fase) {
       ? a.unIntent
         ? "Bé"
         : `Bé, al ${ordinal(r.intents)} intent`
-      : `No li surt (${a.unIntent ? "un intent" : "dos intents"})`;
+      : r.signe
+        ? "No encerta el signe (un sol intent): li diem quin és, i no compta"
+        : `No li surt (${a.unIntent ? "un intent" : "dos intents"})`;
   return (
     cos +
     `<p class="resultat ${f.bona ? "ok" : "mal"}"><span class="marca-res" aria-hidden="true">${f.bona ? "✓" : "✗"}</span>${esc(com)} · ${r.segons} s</p>` +

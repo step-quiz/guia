@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 163 (2026-12-30). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 164 (2026-12-30). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 164 (2026-12-30):** the question of the sign (Nombres enters, Potències level 2) has one attempt; missed, it is said and the value is asked, but it does not count.
 - **Version 163 (2026-12-30):** the simulator checked against the real pages (Pitàgores, one attempt) and opened by `/?simulador=1` too.
 - **Version 162 (2026-12-29):** the six topics that were missing start with the flexible first activity: now, all ten do.
 - **Version 161 (2026-12-29):** David's sentence review of the first activities of Nombres enters and 2n grau (35 sentences, in operacions; the shared
@@ -34,7 +35,7 @@ is ground truth: where a document disagrees with it, fix the document.
 | Multiplicar i dividir fraccions (`fraccions-producte`) | 1 | starts with `primera` (two steps, one level) | `docs/temes/TOPIC-FRACCIONS.md` |
 | Potències (`potencies`) | 1–5 | starts with `primera` | `docs/temes/TOPIC-POTENCIES.md` |
 | Teorema de Pitàgores (`pitagores`) | 1–4 | starts with `primera`; multiple choice, one attempt (`tria`) | `docs/temes/TOPIC-PITAGORES.md` |
-| Nombres enters (`enters`) | 1–5 | starts with `primera`; hints and two attempts an operation (operacions `js/enters/`) | `docs/temes/TOPIC-ENTERS.md` |
+| Nombres enters (`enters`) | 1–5 | starts with `primera`; hints and two attempts an operation, the sign one (operacions `js/enters/`) | `docs/temes/TOPIC-ENTERS.md` |
 | La recta (`recta`) | 1–4 | starts with `primera`; the step player | `docs/temes/TOPIC-RECTA.md` |
 | Equacions de 2n grau (`equacions-2`) | 1–4 | starts with `primera`; offered from Equacions level 4; two attempts a step | `docs/temes/TOPIC-EQUACIONS-2.md` |
 

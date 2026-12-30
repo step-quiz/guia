@@ -4,8 +4,14 @@
  * comes in as `U`. Level n of any topic sits on the persona's curve L1..L6 of the equations (David's decision); a second
  * attempt succeeds with 0.5·p.
  */
-import { PERSONES, VEL } from "./persones.js?v=163";
-import { diaSetmana, entre, numero } from "../engine/dies.js?v=163";
+import { PERSONES, VEL } from "./persones.js?v=164";
+import { diaSetmana, entre, numero } from "../engine/dies.js?v=164";
+
+/**
+ * Where the page asks for the sign first (operacions: enters.html, potencies.html ?repte=2), it has one attempt (with
+ * two, at random it was always got right). INVENTED: the share of the first errors there that are of the sign.
+ */
+export const SIGNE = 0.5;
 
 /** A seeded generator of numbers in [0, 1) (mulberry32): the same seed, the same sequence. */
 export function atzar(llavor) {

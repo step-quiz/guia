@@ -2,6 +2,13 @@
 
 Audience: a cold-start Claude. Method: `docs/temes/README.md`. Built in page version 93 (2026-12-18).
 
+## 2026-12-30 — the question of the sign has one attempt (version 164)
+
+David: «gairebé mai és zero i per tant, si un alumne a l'atzar no encerta el signe, al segon intent pot posar el signe oposat». Where: level 2 (negative base), also in the level test and the first activity. Zero is never the answer.
+Missed («Li diem el signe i continua», his choice): «No és positiu.», the sign and why; then the value, with its two attempts; the exercise ends, but
+comes back as not well done, and the bar says «El resultat és correcte, però el signe no t'ha sortit.» (a draft until he reads it). It replaces, for the
+sign, the two attempts of an operation (D1) and the hint that did not say it. Only with `guia`. Code: operacions README, «Nombres enters amb la Maryam».
+
 ## 2026-12-29 — it starts with the flexible first activity (version 162)
 
 David, offered the six topics that were missing with the sentences he had just reviewed: «continua». Everything decided for Equacions

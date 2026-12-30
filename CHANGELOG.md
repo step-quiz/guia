@@ -7,6 +7,18 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 164 (2026-12-30) — the question of the sign, one attempt
+
+David: «crec que els 2 intents que Maryam deixa a l'alumne Aran són excessius en un sol cas: quan la pregunta és "quin signe té el resultat: positiu,
+negatiu o zero?"». Asked what should happen to who misses it: «se li diu quin signe té i se li pregunta quin és el resultat numèric».
+
+- **In operacions** (its own ZIP): `enters.html`, at every operation, and `potencies.html?repte=2`. Missed, the page says the sign and why, asks for the
+  value (two attempts, as always) and the exercise comes back as not well done. The return protocol does not change.
+- **The simulator:** where the page asks for the sign (`demanaSigne`), half of the first errors are of the sign (`SIGNE`, invented) and end the same way;
+  the teacher reads it. In 30 seasons a persona: Aran-1, 2 and 3 end at the same level; Aran-4 and 5, up to half a level lower (Nombres
+  enters: 2.1 → 1.6 and 1.3 → 1.1; Potències: 1.8 → 1.4 and 1.9 → 1.2), and nobody gets stuck. `tools/aran/aran.mjs` does not know it.
+- Two ZIPs, in this order: operacions, guia.
+
 ## Version 163 (2026-12-30) — the simulator, checked against the real pages; `?simulador=1` opens it
 
 David: «tu creus que actualment la flag "?simulador=1" està funcionant adequadament amb aquesta opció de primera pregunta flexible?»
