@@ -5,16 +5,16 @@
  * from the seed. A frame: { t: pantalla | web | exercici | abandona | absent | fi | acabada, estat, … }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "../engine/conversation.js?v=162";
-import { aplica, nouModel } from "../engine/model.js?v=162";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=162";
-import { lectiu } from "../engine/exits.js?v=162";
-import { desplaca } from "../engine/dies.js?v=162";
-import { ANAT, prepara, vista } from "../vistes.js?v=162";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=162";
-import { Alumne, atzar, pesa } from "./alumne.js?v=162";
-import * as E from "./enunciats.js?v=162";
-import { clauPrimera, diuAlFinal, fesPrimera, nivellDe, nomExercici } from "./primera.js?v=162";
+import * as C from "../engine/conversation.js?v=163";
+import { aplica, nouModel } from "../engine/model.js?v=163";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=163";
+import { lectiu } from "../engine/exits.js?v=163";
+import { desplaca } from "../engine/dies.js?v=163";
+import { ANAT, prepara, vista } from "../vistes.js?v=163";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=163";
+import { Alumne, atzar, pesa } from "./alumne.js?v=163";
+import * as E from "./enunciats.js?v=163";
+import { clauPrimera, diuAlFinal, fesPrimera, nivellDe, nomExercici } from "./primera.js?v=163";
 
 /** The term simulated: from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
@@ -248,6 +248,7 @@ function actDe(c, r, a) {
     prova,
     n,
     nivell: Number.isInteger(a.nivell) && a.nivell > 0 ? a.nivell : null,
+    ...(r.opcions || r.tria ? { unIntent: true } : {}),
     ...(esPrimera(r) ? { nom: nomExercici(clauPrimera(r)), unaAltra: c.escala.primera.paraules.unaAltra } : {}),
   };
 }
@@ -294,7 +295,7 @@ function* fesla(c, D, day, tk) {
       n: total,
       enunciat: en,
       nivell: p.nivell || null,
-      res,
+      res: act.unIntent ? { ...res, encert: p.encert, intents: 1, segons: p.segons } : res, // as it reaches Maryam
       bona,
       atzar: atzarTanda,
       atura,
@@ -333,7 +334,11 @@ function* primeraActivitat(c, D, day, tk, r, act) {
     despistat: (n) => al.pb(familia(n)) >= 0.85 && U() < 0.5,
     mira: (n) => mirada(c, n),
     final: (n, opcions) => diuAlFinal(creuDe(c, familia(n)), opcions, U),
-    respon: (n) => al.resposta(familia(n)),
+    respon(n) {
+      const res = al.resposta(familia(n));
+      if (r.tria) triaDePagina(c, res, res);
+      return res;
+    },
   });
   let segons = 0;
   let x = cami.next();

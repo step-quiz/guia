@@ -79,7 +79,7 @@ const FAMILIA = {
 // each level in its ladder, as the simulation page does (js/simulacio/alumne.js posicio). Without this, a set of a
 // topic the map above does not know would be answered wrong every time (an artefact, not a student who fails).
 const { posicio } = await mod("js/simulacio/alumne.js");
-const { diuAlFinal, fesPrimera } = await mod("js/simulacio/primera.js");
+const { clauPrimera, diuAlFinal, fesPrimera } = await mod("js/simulacio/primera.js");
 const NIVELL_DE = new Map(); // resource → { t, n }: the level of a ladder it practises or explains
 for (const t of temes.values())
   for (const l of t.nivells || [])
@@ -232,9 +232,12 @@ const esFi = (m) =>
   );
 const TOKEN = "ABCD2345";
 
-/** the flexible first activity of the equations: its steps are levels 1–6 (6, the denominators' family, as above) */
-function fesPrimeraActivitat(al) {
-  const k = (n) => `L${Math.min(n, 5)}`;
+const PRIMERA_DE = new Map([...temes.values()].filter((t) => t.primera).map((t) => [t.primera.recurs, t]));
+/** a topic's flexible first activity: the equations' steps are levels 1–6 (6, the denominators' family, as above); one attempt on a page of options */
+function fesPrimeraActivitat(al, resource) {
+  const t = PRIMERA_DE.get(resource);
+  const r = R.get(resource);
+  const k = (n) => (t === EQ ? `L${Math.min(n, 5)}` : familiaDe(t, n));
   const pb = (n) => al.pb(k(n));
   const creu = (n) => pb(n) + (al.P.biaix || 0);
   const qui = {
@@ -246,9 +249,12 @@ function fesPrimeraActivitat(al) {
       return { mira, s: mira ? 60 + Math.floor(U() * 90) : 15 };
     },
     final: (n, opcions) => diuAlFinal(creu(n), opcions, U),
-    respon: (n) => al.pregunta(k(n), n),
+    respon(n) {
+      const q = al.pregunta(k(n), n);
+      return r.tria ? { ...q, encert: (q.encert && q.intents === 1) || U() < 0.25, intents: 1 } : q;
+    },
   };
-  const cami = fesPrimera("equacions", TOKEN, al.paraula, PREGUNTES("op.equacions.primera"), qui);
+  const cami = fesPrimera(clauPrimera(r), TOKEN, al.paraula, PREGUNTES(resource), qui);
   let s = 0;
   let x = cami.next();
   for (; !x.done; x = cami.next()) s += x.value.s || (x.value.res && x.value.res.segons) || 0;
@@ -258,7 +264,7 @@ function fesPrimeraActivitat(al) {
 
 /** what the activity brings back when the student really does it */
 function fesActivitat(al, resource, atzar) {
-  if (/\.primera$/.test(resource)) return fesPrimeraActivitat(al);
+  if (/\.primera$/.test(resource)) return fesPrimeraActivitat(al, resource);
   const fam = familia(resource);
   // a set the map does not know would be answered wrong every time: a bug of this tool, not a student who fails
   if (!fam && !PROVA_DE.has(resource) && R.get(resource) && R.get(resource).returns)

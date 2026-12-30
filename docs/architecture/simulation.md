@@ -40,6 +40,11 @@ exercise of step-quiz.net **with its real statement**.
   decimal ↔ percentage, percentages, systems, and the level tests (with each page's own stop rule, `continua`);
   fractions take the generator of their «Mira com es resol» (`resolucio.js` `exercici`, «com l'activitat»: the
   activity's own lives inside its page). repas worksheets and calc have none here.
+- **One attempt** on the pages of options (`opcions`, `tria`): the frame carries the answer Maryam receives, guess included (`act.unIntent`),
+  in the flexible first activity of Pitàgores too.
+- **Its address:** `/simulador` or, from Maryam's page, `/?simulador=1` (version 163; `&tema=…&llavor=…` go with it).
+- **Its times are not each topic's:** seconds a question by persona and level (`seg` × `VEL`), so a system of equations takes 40–60 s and not
+  the three minutes of the plan. The paths are valid; the minutes, only compared with each other.
 - **The page** (`js/simulacio/pagina.js`, `css/simulacio.css` over `css/guia.css`): each frame of a student's day is
   shown for a reading time (×1 … ×20), then what they press is marked (`.triada`, as the choreography does); an
   activity is step-quiz.net's tab, each exercise its statement and then how it went, the squares of those done below;

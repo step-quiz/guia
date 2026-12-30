@@ -7,6 +7,23 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 163 (2026-12-30) — the simulator, checked against the real pages; `?simulador=1` opens it
+
+David: «tu creus que actualment la flag "?simulador=1" està funcionant adequadament amb aquesta opció de primera pregunta flexible?»
+
+- **There was no such flag:** the simulator was only at `simulador.html`, and `/?simulador=1` opened Maryam as for any student. Now it goes there,
+  with `?tema=` and `?llavor=` if they come; nothing is written in the browser (`js/app.js` `arrenca`).
+- **Checked against the real pages:** 30 walks of `js/simulacio/primera.js` (three students a topic, ten topics) done again on operacions' own pages in a
+  browser, answer by answer: the same exercises, buttons, numbers and `primera` in all of them.
+- **Pitàgores, one attempt** (`tria`: four options): the simulated students had two at the first activity, so 86 of 300 first days showed «al segon
+  intent», which that page cannot give (an error of version 162). Now one, with the guess of any set (`triaDePagina`).
+- **Pages of options** (Pitàgores' sets and test, repas's questions): the exercise shown was the answer before the guess, so one in six of the
+  sets said «✗ Bé, al primer intent» or «✓ No li surt». Now it is the answer Maryam receives (`act.unIntent`); she always received the right one.
+- **`tools/aran/aran.mjs`** walked every topic's first activity with the equations' steps; now with the topic's own.
+- The first activity's worked example, when Aran-5 does not look: «Passa els passos sense mirar-los» (there, one cannot come back from it).
+- **Tests:** `tests/simulacio.mjs` (what is seen is what Maryam receives; one attempt where there is one); `eines.py`, the ten topics.
+- One ZIP: guia.
+
 ## Version 162 (2026-12-29) — the flexible first activity of the six topics that were missing
 
 David, after uploading version 161 and being offered the six that were missing with the same sentences: «continua».

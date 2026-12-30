@@ -11,15 +11,15 @@
  * one student at a time (tabs). The address keeps the topic and the seed (?tema=…&llavor=…): the same simulation again.
  * The page writes nothing anywhere (no storage: a teacher who also uses Maryam in this browser keeps their own work).
  */
-import { VERSIO } from "../versio.js?v=162";
-import { index } from "../io/retorn.js?v=162";
-import { vistaHTML } from "../ui/screen.js?v=162";
-import { esc } from "../voice/narrator.js?v=162";
-import { postits } from "../ui/postit.js?v=162";
-import { festa } from "../ui/festa.js?v=162";
-import { codificaRic } from "../io/codiric.js?v=162";
-import { PERSONES } from "./persones.js?v=162";
-import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=162";
+import { VERSIO } from "../versio.js?v=163";
+import { index } from "../io/retorn.js?v=163";
+import { vistaHTML } from "../ui/screen.js?v=163";
+import { esc } from "../voice/narrator.js?v=163";
+import { postits } from "../ui/postit.js?v=163";
+import { festa } from "../ui/festa.js?v=163";
+import { codificaRic } from "../io/codiric.js?v=163";
+import { PERSONES } from "./persones.js?v=163";
+import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=163";
 
 const arrel = document.getElementById("sim");
 const NOMS = Object.keys(PERSONES).filter((n) => !PERSONES[n].eines);
@@ -144,8 +144,10 @@ function exercici(f, fase) {
   const com = f.atzar
     ? "Respon a l'atzar, per acabar"
     : r.encert
-      ? `Bé, al ${ordinal(r.intents)} intent`
-      : "No li surt (dos intents)";
+      ? a.unIntent
+        ? "Bé"
+        : `Bé, al ${ordinal(r.intents)} intent`
+      : `No li surt (${a.unIntent ? "un intent" : "dos intents"})`;
   return (
     cos +
     `<p class="resultat ${f.bona ? "ok" : "mal"}"><span class="marca-res" aria-hidden="true">${f.bona ? "✓" : "✗"}</span>${esc(com)} · ${r.segons} s</p>` +
@@ -183,7 +185,7 @@ function moment(f) {
       `<p class="web-compte">Un exemple resolt pas a pas</p>` +
       (f.enunciat ? enunciatHTML(f.enunciat) : "") +
       (f.enunciat && f.enunciat.solucio ? `<p class="solucio">Solució: ${esc(f.enunciat.solucio)}</p>` : "") +
-      `<p class="resultat ${f.mirat ? "ok" : "mal"}">${f.mirat ? `El mira pas a pas (${String(Math.round(f.segons / 6) / 10).replace(".", ",")} min)` : "Hi torna sense mirar-lo"}</p>`
+      `<p class="resultat ${f.mirat ? "ok" : "mal"}">${f.mirat ? `El mira pas a pas (${String(Math.round(f.segons / 6) / 10).replace(".", ",")} min)` : a.nom ? "Passa els passos sense mirar-los" : "Hi torna sense mirar-lo"}</p>`
     );
   if (f.fase === "calc")
     return `<p class="resultat ${f.fet ? "ok" : "mal"}">${f.fet ? "Fa la fitxa amb la calculadora" : "No la fa"}</p>`;

@@ -107,6 +107,7 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   resource that does not return (`llibre`), the options are the results' `sim` («Ho he fet», «No he pogut»).
 - **`#prova`** (or `?prova=1`): the waiting view adds the mock's violet box with every result's `sim`, sent as a
   measured result, to walk every branch. Not visible without it.
+- **`?simulador=1`** (version 163): the simulator for teachers (`simulador.html`), with `?tema=` and `?llavor=`.
 - **The sentence review, `?frases=1`** (David, 2026-12-25; `js/frases.js`, `css/frases.css`, loaded only then): under each sentence
   on the screen, a box with it. `repassa` finds the text blocks that are visible (`blocs`: the nearest box, or the whole of what can be pressed), cuts their
   text into sentences (`frasesDe`) and puts a box after each one, in its place; a `MutationObserver` does it again when the page changes.

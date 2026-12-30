@@ -6,8 +6,9 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 162 (2026-12-29). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 163 (2026-12-30). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 163 (2026-12-30):** the simulator checked against the real pages (Pitàgores, one attempt) and opened by `/?simulador=1` too.
 - **Version 162 (2026-12-29):** the six topics that were missing start with the flexible first activity: now, all ten do.
 - **Version 161 (2026-12-29):** David's sentence review of the first activities of Nombres enters and 2n grau (35 sentences, in operacions; the shared
   ones, in the four topics).

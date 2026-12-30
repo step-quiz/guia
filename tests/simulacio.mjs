@@ -98,6 +98,11 @@ for (const tema of K.temes.keys())
         else assert.ok(f.enunciat && f.enunciat.text, `${qui}: ${f.act.resource}, exercici ${f.k} sense enunciat`);
         if (f.n === undefined) assert.ok(/\.primera$/.test(f.act.resource) && f.k <= 25, `${qui}: ${f.act.resource}, equació ${f.k}`);
         else assert.ok(f.k <= f.n, `${qui}: ${f.act.resource} ${f.k} de ${f.n}`);
+        // what the teacher sees of it is what Maryam receives; on a page of options (Pitàgores, repas) there is one attempt
+        const vist = `${qui}: ${f.act.resource} ${f.k}, ${JSON.stringify(f.res)}`;
+        assert.strictEqual(f.bona, f.res.encert && f.res.intents <= 2, vist);
+        const r = K.R.get(f.act.resource);
+        if (r.tria || r.opcions) assert.ok(f.act.unIntent && f.res.intents === 1, vist);
       }
       // the flexible first activity: Maryam starts at the step it says, and it always ends on something done
       if (K.temes.get(tema).primera) {
