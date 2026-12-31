@@ -3,6 +3,20 @@
 Equacions de 1r grau (`content/temes/equacions.json`). Older decisions: `docs/architecture/learner-model-chapters.md`
 (P1–P11, B1–B3, A3, A4, S1, S2, R1, R2) and `docs/architecture/content-model.md`.
 
+## 2026-12-31 — the pedagogical audit, before the pilot (version 165)
+
+David quoted the audit («Ha restat 3. Ningú no li diu què ha de mirar», «ensenyar el perquè que les pissarres ja tenen escrit i amaguen») and chose, of the
+options asked:
+
+| Decision | Where |
+|---|---|
+| Each board opens only the detail of its own new step («Només el del pas nou»); «Aïlla la x» has one. It changes «res que distregui» (2026-12-14) | operacions `js/equacions/resolucio.js` `PAS_NOU`, `js/pissarra/formules.js` `ambElPerque` |
+| 3x = 21 → 18, 24 or 63: «El 3 multiplica la x. Per tant, per aïllar-la no has de restar, sinó dividir.» Any other slip that is not a known one: its check, or the calculation to go over. Not in the test | operacions `js/equacions/pistes.js` |
+| The sets with parentheses, only 3 and 4 steps until one goes well («Fins que en superi una»); after a set below 80 %, again | `curtes` in `op.equacions.n3`, `mastery.beDesDelForat`, `vistes.adrecaDe`; operacions `genSenzilla` |
+
+Figures behind the last one (each step right 80 % of the times, one slip allowed an equation, two sets a session): a good set, 30 % now and 71 % short; the
+step mastered in 14.5 sets (8.5 sessions) before, 8.0 (5.2) now; 3.4 (2.6) if they stayed short until it is mastered, which he did not choose.
+
 ## 2026-12-24 — review «Primera activitat flexible» (slug `ad5e41d3-a2cd-4aa7-935a-4001135d1ce7`), version 157
 
 David's worry, in his words: «Un aspecte pedagògic»; Maryam «practica, però no ensenya», «procediment sense comprensió», and «l'alumne

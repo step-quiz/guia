@@ -4,15 +4,17 @@
  * prova, enrere, celebrat, testimoni }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { fet } from "./engine/base.js?v=164";
-import * as C from "./engine/conversation.js?v=164";
-import { exits } from "./engine/exits.js?v=164";
-import { cursEscolarDe } from "./engine/dies.js?v=164";
-import { PER_NIVELL_PROVA, encallat, maxim, millora, ultimaProxima } from "./engine/temporada.js?v=164";
-import { adreca } from "./io/launch.js?v=164";
-import { diaDe } from "./io/rellotge.js?v=164";
-import { T } from "./voice/templates.ca.js?v=164";
-import { posaVars } from "./voice/narrator.js?v=164";
+import { fet } from "./engine/base.js?v=165";
+import * as C from "./engine/conversation.js?v=165";
+import { exits } from "./engine/exits.js?v=165";
+import { beDesDelForat } from "./engine/mastery.js?v=165";
+import { benFeta } from "./engine/passos.js?v=165";
+import { cursEscolarDe } from "./engine/dies.js?v=165";
+import { PER_NIVELL_PROVA, encallat, maxim, millora, ultimaProxima } from "./engine/temporada.js?v=165";
+import { adreca } from "./io/launch.js?v=165";
+import { diaDe } from "./io/rellotge.js?v=165";
+import { T } from "./voice/templates.ca.js?v=165";
+import { posaVars } from "./voice/narrator.js?v=165";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -166,10 +168,14 @@ function compteDe(model, e, it) {
 }
 
 /** «Necessito uns altres reptes» on the end screen while a season is under way (David's decision). */
+/** «Too easy for me» is only offered on a day that went well: some set did, and the student did not say it was hard. */
+const anatBe = (model) =>
+  !["dificil", "encallat"].includes(model.avui.feeling) && (model.avui.done || []).some(benFeta);
+
 function repteDe(model, e, it) {
   const t = model.temporada;
   if (!(t && t.capitols && it.node === "fi")) return null;
-  if (!model.avui.repteDemanat && !model.avui.repte) return "pot";
+  if (!model.avui.repteDemanat && !model.avui.repte) return anatBe(model) ? "pot" : null;
   // no harder step to promise: the last one is done, or only the final test is left
   const escala = e.temes && e.temes.get(t.tema);
   if (escala && model.avui.repte && model.avui.repte >= maxim(escala)) return "ultim";
@@ -219,6 +225,10 @@ function vistaFinal(model, e, it) {
   };
 }
 
+/** The activity's address for this student: the first example of a step, simple; its sets, short until one goes well. */
+const adrecaDe = (model, e, r, token) =>
+  adreca(r, token, e.host, model.paraula, !fet(model, r.id), !!r.curtes && !beDesDelForat(model, r.skills));
+
 /** The waiting view: the activity is open in its tab and the student has not come back (or says what happened). */
 function vistaEspera(model, e, it, D, r) {
   // a result's label for the mock buttons, with the topic's words («{provaTotes}»)
@@ -229,7 +239,7 @@ function vistaEspera(model, e, it, D, r) {
   return {
     tipus: "espera",
     label: it.label,
-    href: adreca(r, model.pending.token, e.host, model.paraula, !fet(model, r.id)),
+    href: adrecaDe(model, e, r, model.pending.token),
     returns: tornaAMaryam(r),
     sensAnat: !!it.sensAraNo,
     aviat: it.sensAraNo ? null : aviat,
@@ -253,7 +263,7 @@ function vistaActivitat(model, e, it, D) {
     tipus: "activitat",
     text: it.text,
     label: it.label,
-    href: adreca(r, token, e.host, model.paraula, !fet(model, r.id)),
+    href: adrecaDe(model, e, r, token),
     returns: tornaAMaryam(r),
     sensAraNo: it.sensAraNo,
     enrere: !!e.enrere,

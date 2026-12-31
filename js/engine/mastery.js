@@ -14,6 +14,16 @@ export function fiable(calib) {
   return calib.total >= FIABLE.cases && calib.agree / calib.total >= FIABLE.ratio;
 }
 
+/**
+ * Whether a set of these skills went well after the last one that did not: until then, the sets that have `curtes`
+ * are opened with short equations only (js/vistes.js, launch.adreca).
+ */
+export const beDesDelForat = (model, skills) =>
+  skills.every((id) => {
+    const ev = (model.skills[id] && model.skills[id].ev) || [];
+    return ev.slice(ev.findLastIndex((e) => e.r === "gap") + 1).some((e) => e.r === "ok");
+  });
+
 export function estat(s, calib) {
   if (!s.ev.length) return "unknown";
   if (s.ev[s.ev.length - 1].r === "gap") return "gap";

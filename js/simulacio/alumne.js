@@ -4,8 +4,8 @@
  * comes in as `U`. Level n of any topic sits on the persona's curve L1..L6 of the equations (David's decision); a second
  * attempt succeeds with 0.5·p.
  */
-import { PERSONES, VEL } from "./persones.js?v=164";
-import { diaSetmana, entre, numero } from "../engine/dies.js?v=164";
+import { PERSONES, VEL } from "./persones.js?v=165";
+import { diaSetmana, entre, numero } from "../engine/dies.js?v=165";
 
 /**
  * Where the page asks for the sign first (operacions: enters.html, potencies.html ?repte=2), it has one attempt (with

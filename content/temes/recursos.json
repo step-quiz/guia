@@ -95,7 +95,8 @@
       "returns": true,
       "pausa": 4,
       "label": "Equacions amb parèntesis · 5 equacions · uns 8 minuts",
-      "verified": "js/equacions/math-engine.js: nivell=3 «Amb parèntesis»: 40 % parentheses, the rest levels 1–2 (review: David chose the mix, 2026-12-12)."
+      "curtes": true,
+      "verified": "js/equacions/math-engine.js: nivell=3 «Amb parèntesis»: 40 % parentheses, the rest levels 1–2 (review: David chose the mix, 2026-12-12). `curtes` (David, 2026-12-31): with &curtes=1 (guia mode only) the five have 3 and 4 steps, as the first two always do."
     },
     {
       "id": "op.pct.variacio2",

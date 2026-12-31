@@ -5,7 +5,7 @@
  * David's decision (guide mode): with any guia= the siblings show their extra help; only a token Maryam made brings a
  * result back. A resource that does not return (llibre, calc) opens as it is.
  */
-import { WEBS, MIRALL } from "../webs.js?v=164";
+import { WEBS, MIRALL } from "../webs.js?v=165";
 
 const ALFABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
@@ -41,8 +41,9 @@ export function ambFrases(url) {
  * this Maryam is served (location.hostname): on the GitHub copy, the siblings' GitHub copies (mirall). `paraula`: the
  * trust in the student's word (model.paraula), which a topic's flexible first activity goes on from. `neta`: a worked
  * example with a simple equation, the first time the student sees the step's (only the resources that say `neta`).
+ * `curtes`: a set of short equations only, until one goes well (only the resources that say `curtes`).
  */
-export function adreca(resource, tk, host = "", paraula = null, neta = false) {
+export function adreca(resource, tk, host = "", paraula = null, neta = false, curtes = false) {
   const url = mirall(resource.url, host);
   // also a resource that only brings the student back (`tornada`: «Mira com es resol»)
   if (!resource.returns && !resource.tornada) return url;
@@ -55,6 +56,7 @@ export function adreca(resource, tk, host = "", paraula = null, neta = false) {
     base +
     (base.includes("?") ? "&" : "?") +
     (neta && resource.neta ? "neta=1&" : "") +
+    (curtes && resource.curtes ? "curtes=1&" : "") +
     "guia=" +
     encodeURIComponent(tk) +
     confianca +

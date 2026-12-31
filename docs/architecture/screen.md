@@ -34,7 +34,7 @@ It needs a web server (ES modules and `fetch` do not work from `file://`): Cloud
   version 109 the end offers two answers alike, on the right: «Vull veure els meus objectius», «Vull fer la següent
   sessió, avui» (version 89 to 108 also had «Vull tancar aquesta pestanya: ja hem acabat»; removed because a browser
   closes only a tab a script opened, and the student opens this page, so `window.close()` never worked). Since version
-  110 the answer to «Necessito uns altres reptes» (`repteFet`/`repteNo`) is a continuation bubble (`.repte-resp`, no tail)
+  110 (offered only when a set went well that day and the student did not say it was hard: `vistes.anatBe`, version 165) the answer to «Necessito uns altres reptes» (`repteFet`/`repteNo`) is a continuation bubble (`.repte-resp`, no tail)
   between the card and the answers; after the click `pinta` marks `#torn[data-nomes-bombolla]` and only that bubble
   enters (the rest of the screen is the same, so it does not blink). Since version 114 «Copia el codi» is on every end
   screen (it reverses review decision C7, which kept it in the menu and showed it at the end only with the reminder):

@@ -6,8 +6,10 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 164 (2026-12-30). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 165 (2026-12-31). Master plan: `PLAN.md` (read it after this file)
 
+- **Version 165 (2026-12-31):** after the pedagogical audit: the boards show the reason open, a hint for 3x = 21, short sets with parentheses until one
+  goes well (`&curtes=1`), no points or attempts anywhere, and «massa fàcils per a mi» only on a day that went well. Not done, for after the pilot: the rest of the audit.
 - **Version 164 (2026-12-30):** the question of the sign (Nombres enters, Potències level 2) has one attempt; missed, it is said and the value is asked, but it does not count.
 - **Version 163 (2026-12-30):** the simulator checked against the real pages (Pitàgores, one attempt) and opened by `/?simulador=1` too.
 - **Version 162 (2026-12-29):** the six topics that were missing start with the flexible first activity: now, all ten do.

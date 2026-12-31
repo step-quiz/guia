@@ -5,16 +5,17 @@
  * from the seed. A frame: { t: pantalla | web | exercici | abandona | absent | fi | acabada, estat, … }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "../engine/conversation.js?v=164";
-import { aplica, nouModel } from "../engine/model.js?v=164";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=164";
-import { lectiu } from "../engine/exits.js?v=164";
-import { desplaca } from "../engine/dies.js?v=164";
-import { ANAT, prepara, vista } from "../vistes.js?v=164";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=164";
-import { Alumne, SIGNE, atzar, pesa } from "./alumne.js?v=164";
-import * as E from "./enunciats.js?v=164";
-import { clauPrimera, diuAlFinal, fesPrimera, nivellDe, nomExercici } from "./primera.js?v=164";
+import * as C from "../engine/conversation.js?v=165";
+import { aplica, nouModel } from "../engine/model.js?v=165";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=165";
+import { lectiu } from "../engine/exits.js?v=165";
+import { beDesDelForat } from "../engine/mastery.js?v=165";
+import { desplaca } from "../engine/dies.js?v=165";
+import { ANAT, prepara, vista } from "../vistes.js?v=165";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=165";
+import { Alumne, SIGNE, atzar, pesa } from "./alumne.js?v=165";
+import * as E from "./enunciats.js?v=165";
+import { clauPrimera, diuAlFinal, fesPrimera, nivellDe, nomExercici } from "./primera.js?v=165";
 
 /** The term simulated: from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
@@ -286,7 +287,7 @@ function* fesla(c, D, day, tk) {
   if (esPrimera(r)) return yield* primeraActivitat(c, D, day, tk, r, act);
   const atzarTanda = !!(c.P.atzar && c.U() < c.P.atzar && !act.prova);
   const preguntes = [];
-  const estatAct = E.nouEstat();
+  const estatAct = { ...E.nouEstat(), curtes: !!r.curtes && !beDesDelForat(c.m, r.skills) };
   const total = act.n || PER_FULL;
   for (let i = 0; i < total; i++) {
     // a level test asks the question of its position (the questions well done so far: the spare repeats it)

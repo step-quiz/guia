@@ -96,7 +96,7 @@ export const T = {
   fiEpisodi: "Episodi {n} completat",
   // what Maryam says first when the student comes back from an activity (js/voice/acusament.js, his wording where he changed it, David's decision)
   ackRes1: "Molt bé, has vist un exemple de com es resol.",
-  ackRes2: "Perfecte: ara ja saps com es fa.",
+  ackRes2: "Perfecte: ja has vist com es fa, pas a pas.",
   ackBe1: "Has tornat amb {k} de {n} bé. Molt bé!",
   ackBe2: "{k} de {n}! T'ha sortit molt bé.",
   ackMig1: "{k} de {n} bé. Anem bé.",

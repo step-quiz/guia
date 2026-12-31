@@ -7,6 +7,25 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 165 (2026-12-31) — the reason shown open, a hint for 3x = 21, short sets with parentheses, no points
+
+David, from the pedagogical audit of 2026-12-30 (a 15-year-old with lifelong difficulties), quoted the sentences that struck him: «són les que vull que
+apliquis una estratègia de millora».
+
+- **The boards show the reason open** (operacions; he changes his «res que distregui» of 2026-12-14): the detail of the step each board teaches, and only
+  that one, from the start and with nothing to press. «Aïlla la x» has one now: 3x/3 = 12/3, «3x vol dir 3 vegades x». 18 of the 42 boards have it.
+- **Equations, a wrong answer that is no known slip** (operacions): at 3x = 21, who writes 18, 24 or 63 reads that the 3 multiplies the x and that, so, one
+  divides; any other value, its check (3 · 8 = 24 and it has to be 21); at the other steps, the calculation to go over. Before: «Mira el pas amb calma».
+  Not in the level test nor in the final one.
+- **The sets with parentheses, only equations of 3 and 4 steps until one goes well** (his choice): `curtes` in `op.equacions.n3`, `&curtes=1` in its address
+  while no set of the step went well since its last gap (`mastery.beDesDelForat`, `vistes.adrecaDe`). Then, as always: two short ones and three long ones. With
+  80 % of the steps right, a good set goes from 30 to 71 %, and mastering the step from 8.5 sessions to 5.2.
+- **No «Punts», «Intents» or «0 punts» in anything Maryam opens** (operacions), nor «Intents esgotats» in Fraccions and Sistemes (his A1 of 2026-12-22).
+- **«… aquests són massa fàcils per a mi»** is offered at the end only when some set went well that day and the student did not say it was hard or that they
+  got stuck (`vistes.anatBe`). After a board, «ja has vist com es fa, pas a pas» (it was «ara ja saps com es fa»).
+- **The simulator** asks the short sets too. The golden record and the fixtures change on purpose: `tests/fixtures/registre.json`.
+- Two ZIPs, in this order: operacions, guia.
+
 ## Version 164 (2026-12-30) — the question of the sign, one attempt
 
 David: «crec que els 2 intents que Maryam deixa a l'alumne Aran són excessius en un sol cas: quan la pregunta és "quin signe té el resultat: positiu,

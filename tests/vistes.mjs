@@ -149,6 +149,35 @@ check("el final: el dia que s'acaba la sessió; un altre dia, «Hola de nou!»",
   assert.strictEqual(V.vista(tard, E()).tipus, "final");
 });
 
+check("les tandes amb parèntesis, curtes fins que una surt bé després de l'últim forat (el David, versió 165)", () => {
+  const r = R.get("op.equacions.n3");
+  const curtes = (rs, recurs = r) => {
+    const ev = rs.map((x, i) => ({ r: x, day: `2027-02-0${i + 1}` }));
+    const u = { id: "u", start: "a", defaults: {}, nodes: { a: { type: "activity", text: "Fes-la.", activity: { resource: recurs.id }, results: [] } } };
+    const model = { ...nouModel(), nSessions: 1, skills: { [r.skills[0]]: { st: "learning", ev } }, convo: { dialog: "u", node: "a", path: ["a"] } };
+    const v = V.vista({ ...model, avui: { day: DIA, inici: 1, done: [] } }, e({ DS: { u, capitol: DS.capitol } }));
+    assert.strictEqual(v.tipus, "activitat");
+    return /&curtes=1&guia=/.test(v.href);
+  };
+  const casos = [[], ["gap"], ["gap", "learn"], ["ok", "gap"], ["gap", "ok"], ["ok"], ["gap", "ok", "learn"], ["ok", "gap", "ok"]];
+  assert.deepStrictEqual(casos.map((x) => curtes(x)), [true, true, true, true, false, false, false, false]);
+  // the other sets never, nor its spaced review
+  for (const id of ["op.equacions.n2", "op.equacions.n4", "op.equacions.n3.repas"]) assert.ok(!curtes(["gap"], R.get(id)), id);
+});
+
+check("«Necessito uns altres reptes»: només si avui una tanda ha sortit bé i no ha dit que li ha costat (el David, versió 165)", () => {
+  const eq = temes.get("equacions");
+  const cap = { id: "capitol", start: "fi", defaults: {}, nodes: { fi: { type: "end", text: "Fins demà!" } } };
+  const t = T.durada(T.fixaInicial(T.comenca(nouModel(), eq.id, DIA), 3, eq, DIA), 6);
+  const set = (k, extra = {}) => ({ resource: "op.equacions.n2", preguntes: [0, 1, 2, 3, 4].map((i) => ({ encert: i < k, intents: 1, bona: i < k })), ...extra });
+  const boto = (done, feeling = null) => {
+    const avui = { day: DIA, inici: 1, minutes: null, feeling, challenge: null, done, usats: 0, repetides: [] };
+    return V.vista({ ...t, nSessions: 1, convo: { dialog: "capitol", node: "fi", path: ["fi"] }, avui }, e({ DS: { capitol: cap } })).repte === "pot";
+  };
+  assert.deepStrictEqual([[set(4)], [set(1), set(5)], [set(3)], [set(5, { atzar: true })], []].map((x) => boto(x)), [true, true, false, false, false]);
+  assert.deepStrictEqual(["be", "dificil", "encallat"].map((f) => boto([set(5)], f)), [true, false, false]);
+});
+
 check("pestanyes: qui és la Maryam", () => {
   const d = new Map();
   const st = { setItem: (k, v) => d.set(k, v) };

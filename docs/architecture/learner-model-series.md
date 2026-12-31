@@ -261,7 +261,7 @@ for the simulator (`scripts/operacions.mjs` `ENTRADES`, `js/simulacio/primera.js
 - **From the activity to the chapters, no jump** (David, the same day; Equacions, and the boards of 2n grau): the step's usual equations are longer than
   the activity's («−3x + 7 − 2x = 4x − 4 + 2x» after 3x + 5 = x + 17). The first board of a step the student sees in a season is a simple
   one (a resource with `neta`: `launch.adreca` adds `neta=1` while it is not `fet`), and every set of 5 opens with two (operacions,
-  `MathEngine` `graduada`).
+  `MathEngine` `graduada`); those with parentheses, only short ones until one goes well (`curtes`, version 165).
 - **The recovered steps are reviewed as mastered ones** (`repas.repasDe`, `recuperat`): +2 days, then +7, +21, +60, until
   a review goes badly (then the step is worked again, `forat`). The other steps below the start are checked once, as always
   (`repasSuposat`), those the student only said they knew first.

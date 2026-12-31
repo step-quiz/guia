@@ -109,7 +109,8 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
   operacions reads it with `js/confianca.js` `llegeix` (anything else → a new student's). The half-solved equations are no
   questions: they are not sent. `&neta=1`, before `guia=`, on a board whose resource says `neta` and the student has not
   seen yet this season (`resolucio.html?activitat=equacions` and `equacions-segon-grau`): a simple equation (operacions, `exercici` of each
-  board).
+  board). `&curtes=1`, in the same place, on a set whose resource says `curtes` (the equations with parentheses) while none went well since
+  the step's last gap (`mastery.beDesDelForat`): only equations of 3 and 4 steps.
 
 - **For the analyser only** (David's decisions A1, A2, A5 of the pedagogy review). In guia mode
   operacions' equations add to `errors`, for each wrong step, the step's type — `PAS_DENOMINADOR`, `PAS_PARENTESI`,

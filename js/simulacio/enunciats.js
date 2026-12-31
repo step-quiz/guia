@@ -62,7 +62,7 @@ import * as FamiliesFP from "../../vendor/operacions/js/fraccions/primera-famili
 import * as FamiliesPT from "../../vendor/operacions/js/potencies/primera-families.js";
 import * as FamiliesTR from "../../vendor/operacions/js/triangle-rectangle/primera-families.js";
 import * as FamiliesRC from "../../vendor/operacions/js/recta/primera-families.js";
-import { nivellDe as nivellPrimera } from "./primera.js?v=164";
+import { nivellDe as nivellPrimera } from "./primera.js?v=165";
 
 /** step-quiz.net's generators use Math.random: `U` is lent to them while `fer` runs (the same seed, the same text). */
 function ambAtzar(U, fer) {
@@ -187,6 +187,7 @@ function enunciatEquacions(r, i, n, estat, prova) {
     formes: param(r, "formes"),
     pur: !prova && i % 2 === 0, // guia mode: the 1st, 3rd and 5th equation of the set's own level
     graduada: !prova, // and a set of 5 opens with two simple ones
+    curtes: !!estat.curtes, // or has only those (aran.js)
   });
   const nivellEq = MathEngine.nivellEscala(eq);
   return {

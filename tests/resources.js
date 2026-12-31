@@ -58,6 +58,8 @@ for (const r of R) {
   if ("tornada" in r && !(r.tornada === true && !r.returns && r.app === "operacions" && /\/resolucio\.html\?/.test(r.url))) fail("«tornada» is only for operacions' resolucio.html, which returns no questions");
   // `neta`: the board takes &neta=1, a simple equation, for the first time the student sees the step's (js/vistes.js)
   if ("neta" in r && !(r.neta === true && r.tornada === true && /[?&]activitat=equacions(-segon-grau)?(&|$)/.test(r.url))) fail("«neta» is only for the boards that take &neta=1 (operacions js/resolucio/activitats.js, «opcions»)");
+  // `curtes`: the set takes &curtes=1, short equations only, until one goes well (js/vistes.js, David 2026-12-31)
+  if ("curtes" in r && !(r.curtes === true && r.returns === true && !r.repas && /\/equacions\.html\?nivell=3&/.test(r.url))) fail("«curtes» is only for the sets with parentheses, which take &curtes=1 (operacions js/equacions/equacions.js)");
   // what its result must say it is (`act`, audit v39 D3; js/io/retorn.js, accepta): the page of operacions, the
   // «full<N>.<bloc>» of repas, as each sibling sends it (ARCHITECTURE §7)
   if (r.returns) {
