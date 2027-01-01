@@ -5,14 +5,17 @@
  "caminsPerInici": 8,
  "inicis": 565,
  "sessions": 11943,
- "nodes": "81 of 86 visited",
- "respostes": "74 of 80 taken",
+ "nodes": "81 of 89 visited",
+ "respostes": "74 of 83 taken",
  "nodesSenseVisitar": [
   "primer-dia:seguim",
   "primer-dia:cursNou",
   "primer-dia:dades",
   "primer-dia:pocs",
-  "capitol:complet"
+  "capitol:repasAraSegon",
+  "capitol:complet",
+  "capitol:repasSegon",
+  "manteniment:mSegon"
  ],
  "respostesSenseTriar": [
   "primer-dia:seguim → Sí, continuem",
@@ -20,7 +23,10 @@
   "primer-dia:dades → D'acord",
   "primer-dia:pocs → Sí, en faig més",
   "primer-dia:pocs → No, ho deixem per a la propera sessió",
-  "capitol:complet → Que bé!"
+  "capitol:repasAraSegon → D'acord",
+  "capitol:complet → Que bé!",
+  "capitol:repasSegon → D'acord",
+  "manteniment:mSegon → D'acord"
  ]
 },
 "sessions": [

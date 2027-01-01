@@ -119,9 +119,10 @@ the student already knows (I5: «Acabem amb un repàs ràpid d'una cosa que ja d
 `conversation.noHiCap` skips it, and `defaults.noTime` goes to `repas`). Not after «Ara no», «Ho deixem aquí» or the
 final test (those go straight to `tancament`). «Ara no» at the review only skips it: no `plantat`, the chapter still
 counts, and the review stays due (B1). Outcomes:
-`repasBe` (3 of 3: «Encara te'n recordes. Molt bé!»), `repasMig` (2 of 3: «Gairebé tot bé. D'aquí a uns dies ho
-repassarem una altra vegada.»), `repasMal` (≤ 1: «Això s'ha refredat una mica. La propera sessió hi tornarem.»): the
-level is no longer mastered and is the level of the day from the next session.
+`repasBe` (3 of 3: «Encara te'n recordes. Molt bé!»), `repasSegon` (the three well done, not all at the first attempt: «3 de 3 bé.
+Com que no tot t'ha sortit a la primera, d'aquí a uns dies ho repassarem una altra vegada.»), `repasMig` (2 of 3: «Gairebé tot bé.
+D'aquí a uns dies ho repassarem una altra vegada.»), `repasMal` (≤ 1: «Això caldrà reforçar-ho una mica. Un altre dia hi tornarem.»):
+the level is no longer mastered and is the level of the day from the next session.
 
 *Ending on a success* (A3 + E2, version 98). After the review (`repas`'s `buit`, and `repasMal`), pas `exit`
 (`PASSOS.exit`): when the day's last set with questions (not at random, not the level test) is below 80 % and no exit
@@ -171,8 +172,8 @@ A i B»).
   tu: comencem amb un repàs o amb un pas nou?» only when it is real (`temporada.triaToca`: the level of the day has no
   evidence yet and some mastered level above the start can be reviewed), at most once every `TRIA_CADA` = 3 chapters,
   `TRIA_IGUAL` = 6 after «M'és igual», once a day (`temporada.tria` = `{ day, r }`). «Un repàs» → pas `repasAra`: a
-  review now, the closest to due even if not due (`repasPendent(…, true)`), first attempt only, three outcomes as the
-  end review (nodes `repasAraBe`/`Mig`/`Mal`, «…Avui hi tornarem.»), «Ara no» only skips it (`araNo: "veure"`), then
+  review now, the closest to due even if not due (`repasPendent(…, true)`), judged as the end review
+  (nodes `repasAraBe`/`Segon`/`Mig`/`Mal`, «…Avui hi tornarem.»), «Ara no» only skips it (`araNo: "veure"`), then
   the new step; «Un pas nou» → the new step and no review at the end today; «M'és igual» → Maryam's own plan.
 
 **The end of the season.** In the season's last chapter (or as soon as every level is

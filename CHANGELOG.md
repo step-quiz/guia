@@ -7,6 +7,21 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 166 (2027-01-01) — a review well done at the second attempt is never a step back
+
+David answered 51 questions about a Maryam with an AI. One of them (B2) was a pupil who solves everything, often at the second attempt: 42 of 42 equations in six sessions,
+and Maryam sent them back from the parentheses to 3x = 12, because a review only counted first attempts. «Endavant: qui ho resol al segon intent també en sap.» Asked, he wants it in MaryamD too, before the pilot.
+
+- **The rule** (`repas.notaRepas`): the first attempts count, as before (3 of 3 ok, 2 of 3 hold, less gap); but all three well done, some or all at the second attempt, is a «hold»: the level stays mastered and the
+  review comes back after the same interval. One not well done and at most one at the first attempt: a gap, as before. The same pupil: levels 4, 5, 5, 5, 6, 6 instead of 4, 1, 2, 4, 3, 4.
+- **One new sentence**, in three turns (`repasSegon`, `repasAraSegon`, `mSegon`): «3 de 3 bé. Com que no tot t'ha sortit a la primera, d'aquí a uns dies ho repassarem una altra vegada.» To be read by David with `?frases=1`.
+  The bold line says «3 de 3 bé.» there, no longer «1 de 3 a la primera.» (`acusament.js`).
+- **What changes and what does not**: golden, 0 of 11,943 sessions (its pupils do everything at the first attempt), only the count of turns; `aran.json`, 40 of 360 walks. With the rule off, the old fixture passes byte for byte. Over a term, 25 pupils a
+  persona (`tools/aran/aran.mjs mc 25 11`), the five personas end within 0.1 of the level they reached with 165 (Aran-3, 6 and 6; Aran-4, 0.8 and 0.7).
+- **Tests:** the whole pupil of B2 (`camins-llargs.mjs`), the three outcomes of a review (`capitols.mjs`), and `navegador/escenaris.py`, which had stopped halfway since 165 (it pressed «Necessito uns altres reptes» after a hard day): 135 of 135.
+- **`docs/MARYAMH.md`** (new): David's decisions about the AI, the design and the calendar; `tools/maryamh/causa.mjs`, the experiment behind one of them.
+- One ZIP: guia. Apart from it, one of operacions: no box takes anything but a number.
+
 ## Version 165 (2026-12-31) — the reason shown open, a hint for 3x = 21, short sets with parentheses, no points
 
 David, from the pedagogical audit of 2026-12-30 (a 15-year-old with lifelong difficulties), quoted the sentences that struck him: «són les que vull que

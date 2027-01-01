@@ -17,6 +17,9 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
+**2027-01-01, v166: all well done at the second attempt is never a step back** (David, from the survey for MaryamH, `docs/MARYAMH.md`). Two ZIPs, independent of each other:
+operacions (numbers only in every box), guia. Next: he reads the new sentence with `?frases=1`; from 11 to 25 January, the pilot, with no change for pupils; then `docs/MARYAMH.md` §9.
+
 **2026-12-31, v165: the five changes of the pedagogical audit before the pilot** (David; CHANGELOG 165). Two ZIPs: operacions, guia. Next: he reads the new
 sentences with `?frases=1`: the hints of the equations, the boards with the reason open and «ja has vist com es fa, pas a pas».
 

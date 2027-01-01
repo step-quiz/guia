@@ -550,6 +550,15 @@
         {
           "when": {
             "score": {
+              "min": 0.9
+            }
+          },
+          "to": "repasAraSegon",
+          "sim": "3 de 3, alguna al segon intent"
+        },
+        {
+          "when": {
+            "score": {
               "min": 0.66
             }
           },
@@ -578,6 +587,17 @@
         }
       ],
       "alumne": "D'acord, ho tinc apuntat."
+    },
+    "repasAraSegon": {
+      "type": "say",
+      "valora": true,
+      "text": "Com que no tot t'ha sortit a la primera, d'aquí a uns dies ho repassarem una altra vegada.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "veure"
+        }
+      ]
     },
     "repasAraMig": {
       "type": "say",
@@ -986,6 +1006,15 @@
         {
           "when": {
             "score": {
+              "min": 0.9
+            }
+          },
+          "to": "repasSegon",
+          "sim": "3 de 3, alguna al segon intent"
+        },
+        {
+          "when": {
+            "score": {
               "min": 0.66
             }
           },
@@ -1014,6 +1043,17 @@
         }
       ],
       "alumne": "D'acord, ho tinc apuntat."
+    },
+    "repasSegon": {
+      "type": "say",
+      "valora": true,
+      "text": "Com que no tot t'ha sortit a la primera, d'aquí a uns dies ho repassarem una altra vegada.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "tancament"
+        }
+      ]
     },
     "repasMig": {
       "type": "say",

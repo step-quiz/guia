@@ -52,7 +52,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Soc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 165")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 166")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -145,6 +145,14 @@ with sync_playwright() as p:
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final')).alignItems") in ("flex-end", "flow-end")
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .opcions.final .opcio'), '::after').content") == "none"
        and len(set(pg.evaluate("[...document.querySelectorAll('#torn .opcions.final .opcio')].map(b => getComputedStyle(b).fontWeight + getComputedStyle(b).backgroundColor)"))) == 1)
+    # the challenge is offered only on a day that went well (version 165), and this one did not: the same day, going well
+    ok("final: després d'un dia difícil, cap «uns altres reptes»", pg.locator("#torn [data-acc=repte]").count() == 0)
+    dificil = pg.evaluate("localStorage.getItem('guia:v1')")
+    be = json.loads(dificil)
+    for s in [be["avui"], *be["sessions"]]:
+        s["feeling"] = "be"
+        for q in (q for d in s["done"] for q in d.get("preguntes") or []): q.update(encert=True, intents=1, bona=True)
+    pg.evaluate("m => localStorage.setItem('guia:v1', m)", json.dumps(be)); pg.reload(); pg.wait_for_selector("#torn .fi-fila")
     ok("final: «Necessito uns altres reptes», un botó a part (versió 61)", pg.locator("#torn [data-acc=repte]").count() == 1)
     # the answer bubble's entrance is an animation: this one step runs with motion (the scenario is under «reduce»)
     pg.emulate_media(reduced_motion="no-preference")
@@ -162,6 +170,7 @@ with sync_playwright() as p:
        and pg.evaluate("getComputedStyle(document.querySelector('#torn #missatge .b')).animationName") == "none"
        and pg.evaluate("getComputedStyle(document.querySelector('#torn .repte-resp .b')).animationName") == "guia-entra")
     pg.emulate_media(reduced_motion="reduce")
+    pg.evaluate("m => localStorage.setItem('guia:v1', m)", dificil); pg.reload(); pg.wait_for_selector("#torn .fi-fila")
     ok("final: cap botó «tancar la pestanya» ni línia d'estat (versió 109)", pg.locator("#torn [data-acc=tancaPestanya]").count() == 0 and pg.locator("#tancat").count() == 0)
     ok("final: «Vull fer una mica més»", pg.locator("#torn [data-acc=unaMes]").count() == 1)
     ok("final: «Mira els teus èxits», el primer", pg.locator("#torn .opcions .opcio").first.get_attribute("data-acc") == "exits")

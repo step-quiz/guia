@@ -243,7 +243,7 @@ accepted it).
   `sim` is the outcome as the mock (and the screen's `#prova` box) shows it. For a resource that does not return,
   `sim` is also what the student answers to «Ho has fet?», so it is student-facing there.
 - `effects`: `hyp` `{skill: "suspect" | "claims"}`; `ev` `{skill: "ok" | "learn" | "gap:<CODE>"}` (the engine also writes
-  "hold" for a spaced review of 2 of 3, never a dialog; calibration is
+  "hold" for a spaced review of 2 of 3 or of 3 with a second attempt, never a dialog; calibration is
   not an effect: the engine works it out, §5.1); `tomorrow` (a noun phrase that fits «La propera sessió treballarem …»);
   `sessionMinutes` (15/30/45); `profile` `{docent}` (`curs`, `calc` and `itinerari` are in the model but not
   asked: §4 «Not asked any more»); `feeling` (be/encallat/dificil/facil); `challenge: "up"`.

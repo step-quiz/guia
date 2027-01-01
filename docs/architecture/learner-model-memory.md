@@ -39,7 +39,7 @@ teacher's detailed CSV, from the codes pasted while the season was under way. **
   goal: { kind: "obert" },                // [D2]; { kind: "examen", skills: [...], date } comes with the planner
   skills: { "<skillId>": { st: "unknown"|"gap"|"learning"|"mastered", hyp: "suspect"|"claims"|null,
                            self: lastSelfReport, ev: [{ day, r: "ok"|"learn"|"hold"|"gap", code? }], errs: {code: n} } },
-                                          // "hold": a spaced review of 2 of 3 (§5.2); the review's
+                                          // "hold": a spaced review of 2 of 3, or 3 with a second attempt (§5.2); the review's
                                           // schedule is derived from ev (temporada.repasDe), no due/step fields
   calib: { agree: 0, total: 0 },          // self-report vs. accuracy [S3]
   sessions: [{ day, inici, fi, minutes, feeling, challenge, done: [...], rellotge, dialog, dema, minutsActius?, capitol?, temporada }],

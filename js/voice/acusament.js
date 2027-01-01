@@ -4,8 +4,8 @@
  * by day. The thresholds: 80 % or more, 50 % or more, less.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "./templates.ca.js?v=165";
-import { posaVars } from "./narrator.js?v=165";
+import { T } from "./templates.ca.js?v=166";
+import { posaVars } from "./narrator.js?v=166";
 
 /** 1 or 2, alternating by day ("YYYY-MM-DD"). */
 export const variant = (day) =>
@@ -24,8 +24,9 @@ export function acusament({ entrada, recurs = {}, valora = false, primer = false
     if (prova) return "";
     const n = q.length;
     const k = q.filter((p) => p && p.bona).length;
-    if (valora && primer)
-      return posaVars(T.ackXifraRepas, { k: q.filter((p) => p && p.bona && p.intents === 1).length, n });
+    const primeres = q.filter((p) => p && p.bona && p.intents === 1).length;
+    // a review with all well done, not all at the first attempt, says so («3 de 3 bé.»): the next turn tells why it comes back
+    if (valora && primer && !(k === n && primeres < n)) return posaVars(T.ackXifraRepas, { k: primeres, n });
     if (valora) return posaVars(T.ackXifra, { k, n });
     const banda = k / n >= 0.8 - 1e-9 ? "Be" : k / n >= 0.5 - 1e-9 ? "Mig" : "Mal";
     return posaVars(T["ack" + banda + v], { k, n });

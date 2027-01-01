@@ -6,8 +6,11 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 165 (2026-12-31). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 166 (2027-01-01). Master plan: `PLAN.md` (read it after this file)
 
+- **MaryamH** (Maryam with an AI, for pupils who sign in): David's 51 answers, the design and the calendar are in `docs/MARYAMH.md`. Nothing of it is built. On 11 January the pupils
+  start with MaryamD only; **no change for pupils until the 25th**.
+- **Version 166 (2027-01-01):** a review with everything well done, some of it at the second attempt, is never a step back (`repas.notaRepas`, one new sentence).
 - **Version 165 (2026-12-31):** after the pedagogical audit: the boards show the reason open, a hint for 3x = 21, short sets with parentheses until one
   goes well (`&curtes=1`), no points or attempts anywhere, and «massa fàcils per a mi» only on a day that went well. Not done, for after the pilot: the rest of the audit.
 - **Version 164 (2026-12-30):** the question of the sign (Nombres enters, Potències level 2) has one attempt; missed, it is said and the value is asked, but it does not count.
@@ -15,12 +18,6 @@ is ground truth: where a document disagrees with it, fix the document.
 - **Version 162 (2026-12-29):** the six topics that were missing start with the flexible first activity: now, all ten do.
 - **Version 161 (2026-12-29):** David's sentence review of the first activities of Nombres enters and 2n grau (35 sentences, in operacions; the shared
   ones, in the four topics).
-- **Version 160 (2026-12-26):** Nombres enters (five steps, at most 8 exercises) and Equacions de 2n grau (four, at most 6) start with the
-  flexible first activity too; the integers' boards explain the sign and which operation goes first.
-- **Version 159 (2026-12-25):** Maryam and the first activity say how many exercises there will be, at most («Equació 3 de 8»), in every topic;
-  the flexible one has a ceiling (`totaloperations`).
-- **Version 158 (2026-12-25):** Percentatges starts with the flexible first activity too (`docs/percentatges/`; the same rules and screen,
-  operacions `js/primera/`; `learner-model-series.md`, «The flexible first activity»: one field of the topic switches it off).
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -67,7 +64,7 @@ is ground truth: where a document disagrees with it, fix the document.
 3. **Later, per the decision records:** suggest «Sumar i restar fraccions» when Equacions stalls (F5); a systems-only
    problems block in repas (S4); word problems with fractions (E6); Sistemes' pair check, graph and special systems
    (A4); Percentatges step 1's «Mira com es resol» once David publishes his board (`op.resolucio.fdp2`).
-4. **The January pilot and phase 2:** `docs/FASE2-GENER.md`.
+4. **The January pilot and phase 2:** `docs/FASE2-GENER.md`; the AI: `docs/MARYAMH.md` (its §9 is the calendar).
 5. **Older open points:** cb (return protocol) and calc
    (worksheets), `TODO.md` §D; ESLint warnings; one clock (this computer's) for the day
    and for the school year, and `HORES_CONTINUA` = 4 h (to confirm); the known limitation of ARCHITECTURE §4.
@@ -90,15 +87,16 @@ is ground truth: where a document disagrees with it, fix the document.
 | `content/temes/` | One file per topic (`<id>.json`: `tema` + its own `recursos`), `index.json` (`ordre`, the fields' `note`), `recursos.json` (shared), `tema.schema.json` (for editors). `node scripts/nou-tema.mjs` starts one. |
 | `content/temes.json`, `content/resources.json` | **Built** from `content/temes/` by `node scripts/temes.mjs` (182 activities, each URL checked in the sibling's code, `verified`); never edited by hand. |
 | `content/skills.json`, `content/errors.json`, `content/recu.json` | 143 skills (ids never reused); 56 error codes; the curriculum map. |
-| `content/dialogs/` | `primer-dia.json` (chapter 0, 11 turns), `capitol.json` (chapters, 61), `manteniment.json` (after a topic, 14). |
+| `content/dialogs/` | `primer-dia.json` (chapter 0, 11 turns), `capitol.json` (chapters, 63), `manteniment.json` (after a topic, 15). |
 | `content/calendari.json` | School years (holidays do not count as days away). |
 | `prototip/` | The clickable mock, built: `python3 prototip/construeix.py` (needs Graphviz `dot`) after any dialog or topic change. |
 | `tests/` | `npm test` (fast tier, ~10 s), `npm run test:full` (everything); browser walks in `tests/navegador/`. |
 | `scripts/` | `bump.mjs` (versions), `contracte.mjs` (the contract with the siblings), `germans.mjs` + `recu.mjs` (nightly check, workflow `germans.yml`). |
+| `tools/maryamh/` | `causa.mjs`: how many wrong answers a cause must explain (`docs/MARYAMH.md` §8). |
 | `tools/aran/` | The five simulated students of the audit «Maryam i els cinc Aran» (its README); the personas live in `js/simulacio/persones.js`. |
 | `simulador.html`, `js/simulacio/`, `css/simulacio.css` | The teacher's simulation: the five Aran live on the real engine (ARCHITECTURE §13). |
 | `vendor/operacions/`, `scripts/operacions.mjs` | Verbatim copies of step-quiz.net's exercise generators (the simulation's statements) and the script that refreshes them. |
-| `docs/` | `temes/` (decision records), `percentatges/`, `FASE2-GENER.md` (the pilot), `arxiu/` (closed; the former handout and architecture). |
+| `docs/` | `temes/` (decision records), `percentatges/`, `FASE2-GENER.md` (the pilot), `MARYAMH.md` (the AI: decisions, design, calendar), `arxiu/` (closed; the former handout and architecture). |
 
 Sibling repositories (`step-quiz/<name>` on GitHub; clone them beside this one): `operacions` (step-quiz.net: sets with step-by-step resolution;
 level tests `?prova=nivell`), `repas` (worksheets with error feedback), and, read-only, `recu` (the curriculum map),

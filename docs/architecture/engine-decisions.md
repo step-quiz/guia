@@ -36,7 +36,10 @@ due. A review is the level's `repas` activity (`content/temes.json`; `op.equacio
 counts** (C3: a question well done at the second attempt is still «ben feta» in the sets, not in a review), and it has
 **three outcomes** (B2): 3 of 3 → «ok» (the next interval); 2 of 3 → «hold» (`mastery.estat` treats it as no new «ok»
 day and no gap: still mastered, the same interval again from today); ≤ 1 → `gap` (no longer mastered: the level of the
-day again from the next session). With 2 of 3 to pass (step 4 as first written), a student who gets half the equations
+day again from the next session). **And the three well done, some or all at the second attempt → «hold» too, never a
+`gap`** (David, 2027-01-01: «qui ho resol al segon intent també en sap»; `repas.notaRepas` gives 0.9, between 2/3 and 1, so
+the dialogs have a turn for it). One question not well done with at most one at the first attempt is a `gap`, as before. A student at 50 %
+(and 50 % at the second attempt) goes back 39 % of the times, not 50 %. With 2 of 3 to pass (step 4 as first written), a student who gets half the equations
 right passed half the reviews; with these outcomes such a student advances 12 % of the time, one at 90 % 73 %. Not
 reviewed: levels only assumed from the start (each is checked once, `repasSuposat`), level 6 (a repàs worksheet of 12
 minutes) and a detour's prerequisites. A step recovered in a flexible first activity is reviewed as one mastered that day

@@ -3,7 +3,7 @@
  * `planifica`, which picks a step's activity, with the day's minutes, the quiet day and the maintenance visits. Top of
  * the season modules' import graph; temporada.js re-exports its names. Pure; the day comes from outside.
  */
-import { entre as dies } from "./dies.js?v=165";
+import { entre as dies } from "./dies.js?v=166";
 import {
   CALC_VEGADES,
   darrera,
@@ -20,8 +20,8 @@ import {
   vistAlPrincipi,
   tandesAvui,
   totsFets,
-} from "./base.js?v=165";
-import { capitolDe } from "./tanca.js?v=165";
+} from "./base.js?v=166";
+import { capitolDe } from "./tanca.js?v=166";
 import {
   desviacio,
   encallat,
@@ -29,9 +29,9 @@ import {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=165";
-import { plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=165";
-import { acompanyant, enPausa, escalfament } from "./reptes.js?v=165";
+} from "./desviacions.js?v=166";
+import { notaRepas, plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=166";
+import { acompanyant, enPausa, escalfament } from "./reptes.js?v=166";
 
 /** The minutes still free today: the ones the student chose, less the ones really used (usats). */
 const resten = (model) => ((model.avui && model.avui.minutes) || 15) - ((model.avui && model.avui.usats) || 0);
@@ -221,10 +221,11 @@ const PASSOS = {
     const ambNota = done.filter((d) => Array.isArray(d.preguntes) && d.preguntes.length && !d.atzar);
     const ultima = ambNota[ambNota.length - 1];
     if (!ultima || esMesura(ultima.resource)) return null;
-    // a review counts first attempts only, as when Maryam judged it (conversation.ajuntaPreguntes)
+    // a review is judged as when it came back (conversation.ajuntaPreguntes)
     const r = R.get(ultima.resource);
-    const be = (p) => p.bona && (!(r && r.repas) || p.intents === 1);
-    if (ultima.preguntes.filter(be).length / ultima.preguntes.length >= 0.8 - 1e-9) return null;
+    const ps = ultima.preguntes;
+    const nota = r && r.repas ? notaRepas(ps) : ps.filter((p) => p.bona).length / ps.length;
+    if (nota >= 0.8 - 1e-9) return null;
     if (done.some((d) => d.exit)) return null;
     const mestre = (l) =>
       l.skills.length && l.skills.every((s) => model.skills[s] && model.skills[s].st === "mastered");

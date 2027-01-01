@@ -494,13 +494,24 @@ const ok = (d) => ({ day: d, r: "ok" });
   // (E6, David 2026-12-18: the reviews alternate, operacions then multiple-choice questions, tests/opcions.mjs; since
   // the review «Coherència» P2 level 1 has none, since no repas question is of its form: operacions again)
   assert.equal(acts(v).at(-1), "op.equacions.un-pas.repas", "7 dies: sí (el pas 1 no té preguntes d'opcions)");
-  // B2: 2 of 3 holds (still mastered, the same interval again from today); C3: a second attempt does not count
-  for (const [bones, segon] of [[2, 0], [3, 1]]) {
+  // B2: 2 of 3 holds (still mastered, the same interval again from today). C3: first attempts count; but the three well
+  // done, some or all at the second attempt, hold too: never a step back (David, 2027-01-01, MaryamH's B2)
+  const torna = "d'aquí a uns dies ho repassarem una altra vegada.";
+  for (const [bones, segon, torn, text] of [
+    [2, 0, "repasMig", `Gairebé tot bé. D${torna.slice(1)}`],
+    [3, 1, "repasSegon", `Com que no tot t'ha sortit a la primera, ${torna}`],
+    [3, 2, "repasSegon", `Com que no tot t'ha sortit a la primera, ${torna}`],
+    [3, 3, "repasSegon", `Com que no tot t'ha sortit a la primera, ${torna}`],
+  ]) {
     v = [];
     m = unDia(base(), 15, respon(bones, segon), {}, dia("2027-02-04"), v);
-    assert.equal(v.find((it) => it.node === "repasMig").text, "Gairebé tot bé. D'aquí a uns dies ho repassarem una altra vegada.");
+    assert.equal(v.find((it) => /^repas[A-Z]/.test(it.node) && it.node !== "repasAra").node, torn);
+    assert.equal(v.find((it) => it.node === torn).text, text);
     assert.deepEqual([un(m).st, un(m).ev.at(-1).r, T.repasDe(un(m))], ["mastered", "hold", { darrer: "2027-02-04", interval: 2 }], `${bones} de 3, ${segon} al segon intent`);
   }
+  // one at the first attempt, one at the second and one not well done: a gap, as always
+  m = unDia(base(), 15, respon(2, 1), {}, dia("2027-02-04"));
+  assert.equal(un(m).ev.at(-1).r, "gap", "una de mal feta i una sola a la primera");
   // ≤ 1 of 3: a gap; the level of the day again from the next session (not today: the review is the day's last thing)
   v = [];
   m = unDia(base(), 15, respon(1), {}, dia("2027-02-04"), v);

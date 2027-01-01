@@ -2,15 +2,27 @@
  * js/engine/repas.js — the spaced review of the mastered levels (ARCHITECTURE.md §5.2, David's decision). Imports only
  * dies.js and base.js; temporada.js re-exports its names. Pure.
  */
-import { entre as dies } from "./dies.js?v=165";
-import { nivellPartida, totsFets, vistAlPrincipi } from "./base.js?v=165";
+import { entre as dies } from "./dies.js?v=166";
+import { nivellPartida, totsFets, vistAlPrincipi } from "./base.js?v=166";
 
 /**
  * A level mastered by sets comes back INTERVALS_REPAS days after its last review or "ok" (+2, +7, +21, +60, then every
  * 60). A review is 3 equations, first attempts only: 3 → ok (next interval), 2 → hold (same interval), ≤ 1 → gap (the
- * level again). Assumed levels and detour prerequisites have no review.
+ * level again); all 3 well done, some at the second attempt → hold (notaRepas). Assumed levels and detour prerequisites
+ * have no review.
  */
 export const INTERVALS_REPAS = [2, 7, 21, 60];
+
+/**
+ * What the questions of a review say, as a share: the first attempts, since it keeps a level mastered for weeks. But
+ * all of them well done, whatever the attempt, is never a step back (David's decision): TOT_BE, a "hold" with its own
+ * turn in the dialogs (score ≥ 0.9).
+ */
+const TOT_BE = 0.9;
+export function notaRepas(preguntes) {
+  const primeres = preguntes.filter((p) => p.bona && p.intents === 1).length / preguntes.length;
+  return primeres < 1 && preguntes.every((p) => p.bona) ? TOT_BE : primeres;
+}
 
 /**
  * A mastered skill's review: { darrer (its last "ok" or "hold" day), interval (days) }, or null (not mastered).

@@ -91,6 +91,15 @@
         {
           "when": {
             "score": {
+              "min": 0.9
+            }
+          },
+          "to": "mSegon",
+          "sim": "3 de 3, alguna al segon intent"
+        },
+        {
+          "when": {
+            "score": {
               "min": 0.66
             }
           },
@@ -121,6 +130,17 @@
       "options": [
         {
           "text": "Gràcies!",
+          "to": "mProblemes"
+        }
+      ]
+    },
+    "mSegon": {
+      "type": "say",
+      "valora": true,
+      "text": "Com que no tot t'ha sortit a la primera, d'aquí a uns dies ho repassarem una altra vegada.",
+      "options": [
+        {
+          "text": "D'acord",
           "to": "mProblemes"
         }
       ]

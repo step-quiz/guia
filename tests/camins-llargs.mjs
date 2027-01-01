@@ -100,6 +100,21 @@ await check("dues tandes fluixes del pas on el va posar la prova: l'endemà, el 
   const m = visita(nou(), "2027-01-11", (it, r) => (it.resource === eq.prova ? dubte : r.returns && !r.repas ? tanda(1) : be(2)(it, r)));
   assert.equal(T.nivellActual(m, eq), 2);
 });
+await check("qui ho resol tot bé, sovint al segon intent, no torna mai enrere", () => {
+  // (David, 2027-01-01: «Endavant: qui ho resol al segon intent també en sap»)
+  const segon = (it, r) => {
+    const t = be(3)(it, r);
+    return r.repas && !r.opcions ? { ...t, preguntes: t.preguntes.map((p, i) => ({ ...p, intents: i ? 2 : 1 })) } : t;
+  };
+  let m = nou();
+  const nivells = [], v = [];
+  for (const d of DIES.slice(0, 5)) {
+    m = visita(m, d, segon, { v });
+    nivells.push(T.nivellActual(m, eq));
+  }
+  assert.ok(v.some((it) => it.node === "repasSegon"), "hi ha hagut repassos");
+  assert.ok(nivells.every((n, i) => !i || n >= nivells[i - 1]) && nivells.at(-1) > nivells[0], nivells.join(" "));
+});
 await check("el que diu l'alumne no canvia de nivell", () => {
   let m = visita(nou(), "2027-01-11", be(4), { fins: "repas" });
   m = C.retorn(DS.capitol, R, C.obre(DS.capitol, R, m, "ABCD2345"), { score: 0.4, font: "alumne" }, cx("2027-01-11", 30));
@@ -195,9 +210,14 @@ await check("C5, C8: una estona més el mateix dia ho diu; una sessió massa cur
   else assert.fail(JSON.stringify(c.avui.capitol));
 });
 await check("C7: als repassos, quantes a la primera", () => {
-  const entrada = { preguntes: [q(true), { ...q(true), intents: 2 }, { ...q(true), intents: 2 }] };
-  assert.equal(acusament({ entrada, valora: true, primer: true, day: DIES[0] }), "1 de 3 a la primera.");
-  assert.equal(acusament({ entrada, valora: true, day: DIES[0] }), "3 de 3 bé.");
+  const segon = { ...q(true), intents: 2 };
+  const diu = (...preguntes) => acusament({ entrada: { preguntes }, valora: true, primer: true, day: DIES[0] });
+  assert.equal(diu(q(true), q(true), q(true)), "3 de 3 a la primera.");
+  assert.equal(diu(q(true), segon, q(false)), "1 de 3 a la primera.");
+  // all well done, not all at the first attempt: never «1 de 3» (David, 2027-01-01)
+  assert.equal(diu(q(true), segon, segon), "3 de 3 bé.");
+  assert.equal(diu(segon, segon, segon), "3 de 3 bé.");
+  assert.equal(acusament({ entrada: { preguntes: [q(true), segon, segon] }, valora: true, day: DIES[0] }), "3 de 3 bé.");
   assert.ok(C.comptaPrimer(DS.capitol.nodes.repas) && !C.comptaPrimer(DS.capitol.nodes.practica));
 });
 await check("C9, C20: demanar més reptes: el pas dominat avui compta, i a l'últim pas no se'n promet cap més", () => {

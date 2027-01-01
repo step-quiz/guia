@@ -5,9 +5,9 @@
  * Results: from a sibling (js/io/retorn.js) they are evidence; said by the student («Com t'ha anat?») only hypotheses.
  * Intents (§6): { t: "say" | "choose" | "self" | "activity" | "end", node, text, … }; texts keep their marks.
  */
-import { aplica, copia, skill } from "./model.js?v=165";
-import { entre } from "./dies.js?v=165";
-import { tempsActiu } from "./temps.js?v=165";
+import { aplica, copia, skill } from "./model.js?v=166";
+import { entre } from "./dies.js?v=166";
+import { tempsActiu } from "./temps.js?v=166";
 import {
   aLAtzar,
   jaSap,
@@ -34,6 +34,7 @@ import {
   nivellSabut,
   nivellDeProva,
   nivellPartida,
+  notaRepas,
   novetats,
   preguntaToca,
   preguntat,
@@ -50,8 +51,8 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=165";
-import { nivellEncarrec } from "./encarrec.js?v=165";
+} from "./temporada.js?v=166";
+import { nivellEncarrec } from "./encarrec.js?v=166";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -1142,9 +1143,8 @@ function ajuntaPreguntes(D, m, id, recurs, res, ctx) {
     }
   }
   const r = { ...res, ...resum(preguntes) };
-  // the spaced review (pas "repas"): only a first attempt counts, since it keeps a level mastered for weeks
-  if (n.type === "pla" && PASSOS_REPAS.has(pasDe(n)))
-    r.score = preguntes.filter((p) => p.bona && p.intents === 1).length / preguntes.length;
+  // the spaced review (pas "repas"): first attempts count, and all well done is never a step back (repas.notaRepas)
+  if (n.type === "pla" && PASSOS_REPAS.has(pasDe(n))) r.score = notaRepas(preguntes);
   if (res.primera) r.nivell = res.primera.lloc - 1;
   else if (preguntes.some((p) => Number.isInteger(p.nivell))) {
     // the topic's own test may test only some levels (temes.json provaEscala)
