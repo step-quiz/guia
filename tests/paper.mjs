@@ -83,15 +83,15 @@ let n = 0;
   const e = (eq, tag) => ({ tag, curt: "Aquesta", falla: 7, de: 8, mostra: mostra(eq, tag), exemple: {} });
   const senseMostra = { ...e("", "DIVIDIR_SIGNE"), curt: "Una altra", mostra: null };
   const ms = [mostra("(x + 5)/2 + 2 = 10", "DEN_UN_TERME")];
-  for (const [eq, tag, diu] of [["−3x = 12", "DIVIDIR_SIGNE", /^En l'equació .*, la solució és positiva o negativa\?/], ["5x + 8 = 33", "AILLAR_SIGNE", /^Quan passes el terme \d+ a l'altre costat/], ["8 − (x + 4) = x − 2", "PARENTESI_MENYS", /^Quan treus el parèntesi de −\(x . \d+\), el \d+ queda/]]) {
+  for (const [eq, tag, diu] of [["−3x = 12", "DIVIDIR_SIGNE", /^La solució de l'equació .* és positiva o negativa\?$/], ["5x + 8 = 33", "AILLAR_SIGNE", /^Quan passes el terme \d+ a l'altre costat/], ["8 − (x + 4) = x − 2", "PARENTESI_MENYS", /^Quan treus el parèntesi de −\(x . \d+\), el \d+ queda/]]) {
     const a = papers([{ nom: "Aina", inf: inf(ms, { vegades: [["PAS_DENOMINADOR", 9]] }), ara: { encallades: [senseMostra, e(eq, tag)] } }], { passos, pas: 3 }).alumnes[0];
     assert.deepEqual([a.falla.curt, a.falla.falla, a.falla.de], ["Aquesta", 7, 8]);
     assert.ok(oportunitats(a.seva.eq).has(tag), a.seva.text);
     assert.match(a.pregunta, diu);
   }
-  // nothing that repeats and nothing wrong: one of the step they are on, and a question for any equation
+  // nothing that repeats and nothing wrong: one of the step they are on, and no question
   const iris = papers([{ nom: "Iris", inf: inf([], { n: 0 }), ara: { encallades: [], pas: { id: "equacions", n: 1 } } }], { passos, pas: 4 }).alumnes[0];
-  assert.deepEqual([iris.seva.pas, iris.pregunta], [1, orals.general]);
+  assert.deepEqual([iris.seva.pas, iris.pregunta], [1, ""]);
   assert.equal(papers([{ nom: "Iris", inf: inf([], { n: 0 }), ara: { encallades: [], pas: { id: "percentatges", n: 1 } } }], { passos, pas: 4 }).alumnes[0].seva.pas, 4);
   n++;
 }

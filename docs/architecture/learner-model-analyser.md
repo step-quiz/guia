@@ -153,9 +153,9 @@ later one, which is the more basic: David, B5 of the survey for MaryamH). From i
 (`oportunitats`); of the first four found, the one with the fewest numbers in common. If that kind is too rare (1 in 100), the same terms with other signs. With no sample, a simple one of the step they work on, or else of the one they are on. The paper
 never says which equation is theirs, nor why. Seeded by name and sample: the same codes, the same papers. Only Equacions sends samples today: a student of another topic gets an equation of the class's step.
 
-**The question of each paper** (version 170, accepted by David: an oral question for each pupil): in the solutions, one to ask about equation 2, on the step they fail and with its numbers (`oral.js`; `orals` in `content/indicacions.json`, one for each
-slip and each step, and a general one for who has nothing wrong). They are texts for students: David reads them with `analitzador.html?frases=1`, which shows all of them with an example and nothing else; in the JSON he pastes, `lloc` ends in the key
-(`#oral-DIVIDIR_SIGNE`) and the numbers go back to their braces.
+**The question of each paper** (versions 170 and 171, accepted by David): in the solutions, one to ask about equation 2, on the step they fail and with its numbers (`oral.js`; `orals` in `content/indicacions.json`, one for each slip and each step). They are
+texts for students, and the words are his. He took out the one of `PAS_TRANSPOSAR`, and its students get the one of `AILLAR_SIGNE`, the sign of that same step; and the one for who has nothing wrong: «—». To read them all with an example:
+`analitzador.html?frases=1`; in the JSON he pastes, `lloc` ends in the key (`#oral-DIVIDIR_SIGNE`) and the numbers go back to their braces.
 
 **«Enllaç per a un alumne»** (version 148), a folded section under the codes: topic, where it starts (with the level
 test, or at a level) and an optional message → `encarrec.codificaEncarrec` → a link to this same site

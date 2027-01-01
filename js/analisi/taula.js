@@ -4,15 +4,15 @@
  * the instruction proposed (indicacio.js). Pure: the facts (`filaDe`), the cells with their colours (`celles`) and what is
  * behind a row, week by week (`cellesEvolucio`) and in words (`detall`); js/analisi/vista-taula.js draws it.
  */
-import { entre } from "../engine/dies.js?v=170";
-import { estat } from "../engine/mastery.js?v=170";
-import { maxim, nivellActual, nivellSabut } from "../engine/temporada.js?v=170";
-import { encallades, greu, vegades } from "./errades.js?v=170";
-import { evolucio } from "./evolucio.js?v=170";
-import { POQUES, TALLS_BE, colorDe, motiuBase, nomIndicacio, percentatge, situacio } from "./indicacio.js?v=170";
-import { DIES_ON, DIES_PER_SETMANA, MINUTS_SETMANA, sessionsDe } from "./informe.js?v=170";
-import { seguent } from "./seguent.js?v=170";
-import { abans, diaCurt, diesDe, exercicis, feina, nomDia, salt } from "./setmanes.js?v=170";
+import { entre } from "../engine/dies.js?v=171";
+import { estat } from "../engine/mastery.js?v=171";
+import { maxim, nivellActual, nivellSabut } from "../engine/temporada.js?v=171";
+import { encallades, greu, vegades } from "./errades.js?v=171";
+import { evolucio } from "./evolucio.js?v=171";
+import { POQUES, TALLS_BE, colorDe, motiuBase, nomIndicacio, percentatge, situacio } from "./indicacio.js?v=171";
+import { DIES_ON, DIES_PER_SETMANA, MINUTS_SETMANA, sessionsDe } from "./informe.js?v=171";
+import { seguent } from "./seguent.js?v=171";
+import { abans, diaCurt, diesDe, exercicis, feina, nomDia, salt } from "./setmanes.js?v=171";
 
 /** The student's memory as it was at the end of `dia`: the evidence of later days taken out. */
 function memoriaFins(model, dia) {

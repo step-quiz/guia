@@ -3,7 +3,7 @@
  * they fail, with the numbers of that equation. Pure. The texts are in content/indicacions.json `orals`.
  */
 import { Renderer } from "../../vendor/operacions/js/equacions/renderer.js";
-import { equacioDe, pasAmb, textDe } from "./equacions.js?v=170";
+import { equacioDe, pasAmb, textDe } from "./equacions.js?v=171";
 
 const un = (t) => Renderer.textTerms([t]);
 const linia = (esquerra, dreta) => [esquerra, dreta].map(Renderer.textTerms).join(" = ");
@@ -11,7 +11,17 @@ const nombre = (v) => String(v).replace("-", "−");
 /** The terms a step puts together: «−6 + 4», «5x − x». */
 function junts({ type, dispLeftBefore, dispRightBefore }) {
   const costat = type.startsWith("simplify_left") ? dispLeftBefore : dispRightBefore;
-  return Renderer.textTerms(costat.filter((t) => t.k === (type.endsWith("_x") ? "x" : "n")));
+  return costat.filter((t) => t.k === (type.endsWith("_x") ? "x" : "n"));
+}
+/** And in euros: «et gastes 2 euros i després guanyes 5 euros» (David's words); «més», if the verb is the same again. */
+function enEuros(s) {
+  const fets = junts(s).map((t) => (t.k === "x" ? t.c : t.v));
+  return fets
+    .map((v, i) => {
+      const quants = Math.abs(v) === 1 ? "1 euro" : `${Math.abs(v)} euros`;
+      return `${v < 0 ? "et gastes" : "guanyes"} ${quants}${i && v < 0 === fets[i - 1] < 0 ? " més" : ""}`;
+    })
+    .join(" i després ");
 }
 /** The term that goes to the other side: the number beside the x, or the x beside the number. */
 const passa = ({ type, dispLeftBefore, dispRightBefore }) =>
@@ -26,19 +36,24 @@ const FORATS = {
   },
   c: (s) => nombre(s.distOuter || s.dispLeftBefore.find((t) => t.k === "x").c),
   t: passa,
-  s: junts,
+  s: (s) => Renderer.textTerms(junts(s)),
+  g: enEuros,
   p: (s) => un({ k: "p", c: s.distOuter, n: s.distInner }),
   n: (s) => nombre(Math.abs(s.distInner)),
   d: (s) => nombre(s.denominador),
   v: (s) => nombre(s.answer / s.denominador),
 };
 
-/** The question about `tag` (a slip, or a step) in an equation; the general one when it does not come in it. */
+/** The step of passing a term has no question of its own (David took it out): the one of its sign. */
+const quinaPregunta = (tag, s) =>
+  // (and a lone minus before the brackets makes no products to speak of)
+  tag === "PAS_TRANSPOSAR" ? "AILLAR_SIGNE" : tag === "PAS_PARENTESI" && s.distOuter === -1 ? "PARENTESI_MENYS" : tag;
+
+/** The question about `tag` (a slip, or a step) in an equation; "" when there is none, or it does not come in it. */
 export function preguntaOral(q, tag, orals) {
-  const s = tag && orals[tag] && pasAmb(q, tag);
-  if (!s) return orals.general;
-  // (a lone minus before the brackets makes no products to speak of)
-  const quina = tag === "PAS_PARENTESI" && s.distOuter === -1 ? "PARENTESI_MENYS" : tag;
+  const s = tag && pasAmb(q, tag);
+  const quina = s && quinaPregunta(tag, s);
+  if (!quina || !orals[quina]) return "";
   return orals[quina].replace(/\{(\w+)\}/g, (_, x) => FORATS[x](s, q));
 }
 
@@ -48,7 +63,6 @@ const EXEMPLES = {
   DIVIDIR_RESTA: "5x = 20",
   PAS_AILLAR: "3x = 12",
   AILLAR_SIGNE: "5x + 8 = 33",
-  PAS_TRANSPOSAR: "5x + 4 = 3x + 12",
   REDUIR_SIGNES: "−2x + 5x + 3 = 12",
   PAS_REDUIR: "4x − 9 − 2x = 7",
   PARENTESI_UN_TERME: "3(x + 2) = 21",
@@ -62,9 +76,10 @@ const EXEMPLES = {
   DEN_SIGNE: "x/4 − 7 = −5",
   PAS_DENOMINADOR: "(x + 1)/5 = 4",
 };
-/** Every question once, with an example: [{ tag, eq, pregunta }], the general one last. */
+/** Every question once, with an example: [{ tag, eq, pregunta }]. */
 export const totesLesPreguntes = (orals) =>
-  Object.keys(orals).map((tag) => {
-    const eq = EXEMPLES[tag] || "";
-    return { tag, eq, pregunta: eq ? preguntaOral(equacioDe(eq), tag, orals) : orals[tag] };
-  });
+  Object.keys(orals).map((tag) => ({
+    tag,
+    eq: EXEMPLES[tag],
+    pregunta: preguntaOral(equacioDe(EXEMPLES[tag]), tag, orals),
+  }));

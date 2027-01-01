@@ -5,10 +5,10 @@
  * same papers. Pure: no DOM.
  */
 import { MathEngine } from "../../vendor/operacions/js/equacions/math-engine.js";
-import { entre } from "../engine/dies.js?v=170";
-import { RESTA, ambLlavor, esResta, htmlDe, oportunitats, queVaEscriure, textDe } from "./equacions.js?v=170";
-import { DIES_ON, vocabulari } from "./informe.js?v=170";
-import { preguntaOral } from "./oral.js?v=170";
+import { entre } from "../engine/dies.js?v=171";
+import { RESTA, ambLlavor, esResta, htmlDe, oportunitats, queVaEscriure, textDe } from "./equacions.js?v=171";
+import { DIES_ON, vocabulari } from "./informe.js?v=171";
+import { preguntaOral } from "./oral.js?v=171";
 
 /** The generator's options for each step of the ladder (content/temes/equacions.json, the addresses of its sets). */
 const OPCIONS = [

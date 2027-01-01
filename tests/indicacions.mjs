@@ -227,15 +227,19 @@ grup("la pregunta oral, amb els nombres de la seva equació", () => {
     ["8 − (x − 4) = x − 2", "PARENTESI_MENYS", "−(x − 4), el 4" ],
     ["8 − (x + 4) = x − 2", "PAS_PARENTESI", "−(x + 4), el 4" ],
     ["3x/4 − 7 = −10", "DEN_SIGNE", "−7 per 4" ],
-    ["29 = 5x + 9", "PAS_TRANSPOSAR", "29 = 5x + 9" ],
+    ["29 = 5x + 9", "PAS_TRANSPOSAR", "terme 9 a l'altre costat" ],
+    ["4x − 9 − 2x = 7", "REDUIR_SIGNES", "(si guanyes 4 euros i després et gastes 2 euros)" ],
+    ["−x − 5x = 12", "REDUIR_SIGNES", "(si et gastes 1 euro i després et gastes 5 euros més)" ],
   ])
     assert.ok(pregunta(eq, tag).includes(surt), `${tag}: ${pregunta(eq, tag)}`);
-  // a slip that cannot come in the equation, or none: the general one
-  for (const tag of ["DEN_SIGNE", "QUALSEVOL", null, undefined]) assert.equal(pregunta("5x = 20", tag), orals.general);
+  // a slip that cannot come in the equation, or none: no question
+  for (const tag of ["DEN_SIGNE", "QUALSEVOL", null, undefined]) assert.equal(pregunta("5x = 20", tag), "");
   // every slip and step has one, and none leaves a hole, whatever the equation
   const tags = er.passos.pagines.equacions.flatMap((p) => [p.tag, ...Object.keys(p.errades)]);
-  assert.deepEqual(Object.keys(orals).sort(), [...tags, "general"].sort());
-  assert.deepEqual(totesLesPreguntes(orals).map((x) => !!x.eq), [...tags.map(() => true), false]);
+  assert.deepEqual(Object.keys(orals).sort(), tags.filter((t) => t !== "PAS_TRANSPOSAR").sort());
+  assert.ok(totesLesPreguntes(orals).every((x) => x.eq && x.pregunta && !x.pregunta.includes("{")));
+  assert.equal(totesLesPreguntes(orals).find((x) => x.tag === "REDUIR_SIGNES").pregunta,
+    "Quin és el resultat de −2x + 5x? Et pot ajudar pensar en euros (si et gastes 2 euros i després guanyes 5 euros).");
   const vistos = new Set();
   for (const id of ["un-pas", "dos-passos", "n2", "n3", "n4", "n5"])
     for (let t = 0; t < 60; t++)
@@ -243,7 +247,7 @@ grup("la pregunta oral, amb els nombres de la seva equació", () => {
         for (const tag of oportunitats(q)) {
           const p = preguntaOral(q, tag, orals);
           vistos.add(tag);
-          assert.ok(!/[{}]|undefined|NaN/.test(p) && p !== orals.general && p.endsWith("?"), `${tag}: ${p}`);
+          assert.ok(!/[{}]|undefined|NaN/.test(p) && /[?.]$/.test(p), `${tag}: ${p}`);
         }
   assert.deepEqual(tags.filter((t) => !vistos.has(t)), []);
 });

@@ -6,15 +6,15 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 170 (2027-01-01). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 171 (2027-01-01). Master plan: `PLAN.md` (read it after this file)
 
 - **No AI for now** (David, 2027-01-01): MaryamH (`docs/MARYAMH.md`) is paused for the legal work it brings. guia stays static: no accounts, no server. The pupil copies the code and sends it through a Google Form of the
   school (the answers' sheet: date, e-mail, code); **never a link to that form here, the site and the repository are public.** **What comes now** (`PLAN.md` §0, his decisions and the four steps): he tells Maryam what to do with each pupil by one link for
   the class, from what he sees in a much better analyser. One step at a time: **step 1 is done and accepted (versions 168 and 169); step 2 is done (version 170: an instruction proposed for each pupil) and waits for him to try it; do not start step 3 before he says so.**
-- The pilot starts on 11 January. Under way: he corrects ten examples (artifact «Deu exemples per corregir», `docs/MARYAMH.md` §3).
+- The pilot starts on 11 January. Under way: he corrects the examples (artifact «Els exemples de la Maryam, segona versió», `docs/MARYAMH.md` §3): step 3 needs them.
+- **Version 171 (2027-01-01):** the oral questions of the paper, with his corrections.
 - **Version 170 (2027-01-01):** in that table, an instruction proposed for each pupil by fixed rules, and the others to choose from (`indicacio.js`, `content/indicacions.json`); each slip week by week; the table copied to Google Sheets; a question for each pupil in the solutions of the paper (texts to David's review: `analitzador.html?frases=1`).
 - **Version 169 (2027-01-01):** that table with a word or a figure in each cell and five soft colours with one meaning each (`taula.js` `celles`, `COLORS`); the detail, behind each row.
-- **Version 168 (2027-01-01):** the analyser's table of the week: his Form's sheet pasted as it is, one row per pupil, «7 de 12 vegades», what Maryam would open next; an invented class to try it (`docs/architecture/learner-model-analyser.md`).
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -109,7 +109,7 @@ level tests `?prova=nivell`), `repas` (worksheets with error feedback), and, rea
   artifact. Vull un mode especial del web»; `docs/architecture/screen.md`, «The sentence review»): a box under each sentence, also in the
   activities Maryam opens; he changes what he wants and pastes in the chat the JSON of «Copiar les frases»: `{ frases, versio,
   canviades: [{ web, lloc, original, nova }] }`. Not in it = approved. `web`: the repository; `lloc`: where he saw it (`dialog:node #id`
-  here; the page and its parameters in a sibling); `nova: ""`: take it out. Apply each `nova` **verbatim** where the text is written (find `original`: the
+  here; the page and its parameters in a sibling); `nova: ""`: take it out. **A repeated sentence comes once and its change goes to every copy** (`canvia` in `js/frases.js`: he sees them all change). Apply each `nova` **verbatim** where the text is written (find `original`: the
   dialogs with their marks and {words}, `templates.ca.js`, the sibling's strings; a generated statement → its template) and check the
   same sentence elsewhere; then the mock, bump, tests, ZIP. Tell him the address of what is new, and `&prova=1` to jump ahead. (Before: artifacts, db `textos/<id>`, `canvis/<id>`.)
 - **«Revisa artifact»:** read the db (`db_list`), answer every point in `replica`, do what David approved, rebuild the mock, bump,

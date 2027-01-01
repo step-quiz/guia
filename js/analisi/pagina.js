@@ -7,9 +7,9 @@
  * report a student. The facts come from those files; this one only lays them out. With several codes of the same student,
  * only the one with the newest work counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=170";
-import { descodificaRic } from "../io/codiric.js?v=170";
-import { nouModel } from "../engine/model.js?v=170";
+import { diaDe } from "../io/rellotge.js?v=171";
+import { descodificaRic } from "../io/codiric.js?v=171";
+import { nouModel } from "../engine/model.js?v=171";
 import {
   NOMS_ESTAT_TEMPORADA,
   detallCsv,
@@ -23,19 +23,19 @@ import {
   perComentar,
   resumCsv,
   retorn,
-} from "./informe.js?v=170";
-import { vegades } from "./errades.js?v=170";
-import { llegeixEnganxat } from "./lectura.js?v=170";
-import { diesDe, properLectiu, setmanaInicial, setmanesDe } from "./setmanes.js?v=170";
-import { perAlFull } from "./copia.js?v=170";
-import { colorDe, indicacionsDe } from "./indicacio.js?v=170";
-import { filaDe, vaEscriure } from "./taula.js?v=170";
-import { totesLesPreguntes } from "./oral.js?v=170";
-import { vistaTaula } from "./vista-taula.js?v=170";
-import { nivellGuany } from "../engine/temporada.js?v=170";
-import { PASSOS, papers, pasComu } from "./paper.js?v=170";
-import { esc } from "../voice/narrator.js?v=170";
-import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=170";
+} from "./informe.js?v=171";
+import { vegades } from "./errades.js?v=171";
+import { llegeixEnganxat } from "./lectura.js?v=171";
+import { diesDe, properLectiu, setmanaInicial, setmanesDe } from "./setmanes.js?v=171";
+import { perAlFull } from "./copia.js?v=171";
+import { colorDe, indicacionsDe } from "./indicacio.js?v=171";
+import { filaDe, vaEscriure } from "./taula.js?v=171";
+import { totesLesPreguntes } from "./oral.js?v=171";
+import { vistaTaula } from "./vista-taula.js?v=171";
+import { nivellGuany } from "../engine/temporada.js?v=171";
+import { PASSOS, papers, pasComu } from "./paper.js?v=171";
+import { esc } from "../voice/narrator.js?v=171";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=171";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -457,7 +457,7 @@ const solucions = ({ comuna, alumnes }) =>
   alumnes
     .map(
       (a, i) =>
-        `<tr><td>${esc(a.nom) || `sense nom ${i + 1 - files.length}`}</td><td class="eq">${a.seva.html}</td><td class="n">x = ${esc(signe(a.seva.solucio))}</td>${queLiFallava(a)}<td>${esc(a.pregunta)}</td></tr>`
+        `<tr><td>${esc(a.nom) || `sense nom ${i + 1 - files.length}`}</td><td class="eq">${a.seva.html}</td><td class="n">x = ${esc(signe(a.seva.solucio))}</td>${queLiFallava(a)}<td>${esc(a.pregunta) || "—"}</td></tr>`
     )
     .join("") +
   `</tbody></table></div>`;
@@ -475,7 +475,7 @@ function paperClasse() {
   const passos = ((escala && escala.nivells) || []).filter((l) => l.n >= 1 && l.n <= PASSOS);
   return (
     `<div class="paper-classe">` +
-    `<div class="entrada paper-tria"><p class="ajuda">Un paper per alumne, amb dues equacions per resoldre a mà. La 1 és la mateixa per a tothom, i així pots comparar. La 2 és com la que aquell alumne falla, amb uns altres nombres. Surten dos papers per full i, al final, les solucions, amb una pregunta oral per a cadascú.</p>` +
+    `<div class="entrada paper-tria"><p class="ajuda">Un paper per alumne, amb dues equacions per resoldre a mà. La 1 és la mateixa per a tothom, i així pots comparar. La 2 és com la que aquell alumne falla, amb uns altres nombres. Surten dos papers per full i, al final, les solucions, amb una pregunta oral sobre el que falla cadascú.</p>` +
     `<div class="camps"><label>La 1, del pas <select id="pap-pas">${passos
       .map(
         (l) => `<option value="${l.n}"${l.n === paper.pas ? " selected" : ""}>${l.n}: ${esc(netNom(l.nom))}</option>`
@@ -929,10 +929,10 @@ async function revisaPreguntes() {
     totesLesPreguntes(indicacions.orals)
       .map(
         ({ tag, eq, pregunta }) =>
-          `<div class="pregunta" id="oral-${esc(tag)}"><p class="mut">${esc(nom(tag))}${eq ? ` · ${esc(eq)}` : ""}</p><p>${esc(pregunta)}</p></div>`
+          `<div class="pregunta" id="oral-${esc(tag)}"><p class="mut">${esc(nom(tag))} · ${esc(eq)}</p><p>${esc(pregunta)}</p></div>`
       )
       .join("");
-  const [{ engega }, { VERSIO }] = await Promise.all([import("../frases.js?v=170"), import("../versio.js?v=170")]);
+  const [{ engega }, { VERSIO }] = await Promise.all([import("../frases.js?v=171"), import("../versio.js?v=171")]);
   engega({ web: "guia", versio: VERSIO, lloc: () => "content/indicacions.json", fora: ".mut, h1, h2" });
 }
 if (new URLSearchParams(location.search).get("frases") === "1") revisaPreguntes();

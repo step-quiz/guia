@@ -3,7 +3,7 @@
  * rules from the one thing of them that matters most, and the others the teacher can choose instead. Every rule is in
  * SITUACIONS, and the page shows that same list under the table. Pure.
  */
-import { greu, vegades } from "./errades.js?v=170";
+import { greu, vegades } from "./errades.js?v=171";
 
 /** With fewer exercises, a % («setmana») or «nothing repeats» («recents») would say too much. */
 export const POQUES = { setmana: 5, recents: 15 };

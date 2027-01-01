@@ -3,14 +3,14 @@
  * phone too, where the instructions are a second view of the same rows; behind each row, for who touches it, the student week
  * by week and the detail. Only HTML: js/analisi/pagina.js puts it on the page and listens to it.
  */
-import { esc } from "../voice/narrator.js?v=170";
-import { SESSIONS_ENCALLAT } from "../engine/desviacions.js?v=170";
-import { BONES_ATZAR, SEGONS_MIN } from "../engine/tanca.js?v=170";
-import { maxim } from "../engine/temporada.js?v=170";
-import { MINIM, SEGUIDES } from "./errades.js?v=170";
-import { POQUES, QUE_FARA, SITUACIONS, colorDe, indicacionsDe, nomIndicacio } from "./indicacio.js?v=170";
-import { DIES_ON, ENCALLAT_EQUACIONS, ENCALLAT_SEGUIDES, netNom } from "./informe.js?v=170";
-import { nomDia, nomSetmana } from "./setmanes.js?v=170";
+import { esc } from "../voice/narrator.js?v=171";
+import { SESSIONS_ENCALLAT } from "../engine/desviacions.js?v=171";
+import { BONES_ATZAR, SEGONS_MIN } from "../engine/tanca.js?v=171";
+import { maxim } from "../engine/temporada.js?v=171";
+import { MINIM, SEGUIDES } from "./errades.js?v=171";
+import { POQUES, QUE_FARA, SITUACIONS, colorDe, indicacionsDe, nomIndicacio } from "./indicacio.js?v=171";
+import { DIES_ON, ENCALLAT_EQUACIONS, ENCALLAT_SEGUIDES, netNom } from "./informe.js?v=171";
+import { nomDia, nomSetmana } from "./setmanes.js?v=171";
 import {
   COLORS,
   COLUMNES,
@@ -21,7 +21,7 @@ import {
   cellesSense,
   detall,
   perUltimaSessio,
-} from "./taula.js?v=170";
+} from "./taula.js?v=171";
 
 /** The classes of column `i`: its name, and where there is room for it (taula.js COLUMNES). */
 const classe = (i, mes = "") => {

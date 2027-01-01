@@ -7,6 +7,16 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 171 (2027-01-01) — the oral questions of the paper, in David's words
+
+He read the 18 questions at `analitzador.html?frases=1` and changed 13 sentences. Nothing changes for the pupils.
+
+- **His questions** (`content/indicacions.json` `orals`): they start with what is asked («La solució de l'equació −6x = 24 és positiva o negativa?», «Per resoldre l'equació 5x = 20, divideixes entre 5 o restes 5?»), one question at a time (no «Com ho saps?», «i per què?»),
+  and they do not give the answer away («Quins productes fas…», not «Quins dos productes…»). Signs, in euros: «Et pot ajudar pensar en euros (si et gastes 2 euros i després guanyes 5 euros)», with the numbers and the verbs of each equation (`enEuros` in `oral.js`).
+- **Two taken out**: the one of «Passar termes», whose pupils get the one of the sign of that same step, and the one for who has nothing wrong, who has none («—»).
+- **The examples of the slips**: he corrected the first two of the ten and asked for a new artifact that learns from it: «Els exemples de la Maryam, segona versió» (`docs/MARYAMH.md` §3), eleven more, one for each slip of the table.
+- **Code:** `js/analisi/oral.js`, `pagina.js`. **Tests:** `indicacions.mjs`, `paper.mjs`, `navegador/paper.py`. One ZIP: guia. Next: his corrections of the examples, and step 3 when he says so.
+
 ## Version 170 (2027-01-01) — an instruction proposed for each pupil, week by week, and a question to ask them
 
 Step 2 of 4 (`PLAN.md` §0). David accepted the five colours («Endavant amb el pas 2»). Nothing changes for the pupils: the instructions do not reach them until step 3.

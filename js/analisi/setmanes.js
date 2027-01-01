@@ -2,11 +2,11 @@
  * js/analisi/setmanes.js — a student's work week by week, for the teacher's table: which week to look at, what was done in
  * it, and a sudden jump from one day to the next. Pure. A week goes from Monday to Sunday.
  */
-import { esMesura } from "../engine/base.js?v=170";
-import { desplaca, diaSetmana } from "../engine/dies.js?v=170";
-import { lectiu } from "../engine/exits.js?v=170";
-import { minutsSessio } from "../engine/temporada.js?v=170";
-import { esOpcions, sessionsDe } from "./informe.js?v=170";
+import { esMesura } from "../engine/base.js?v=171";
+import { desplaca, diaSetmana } from "../engine/dies.js?v=171";
+import { lectiu } from "../engine/exits.js?v=171";
+import { minutsSessio } from "../engine/temporada.js?v=171";
+import { esOpcions, sessionsDe } from "./informe.js?v=171";
 
 const DIES = ["diumenge", "dilluns", "dimarts", "dimecres", "dijous", "divendres", "dissabte"];
 const MESOS =

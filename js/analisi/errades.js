@@ -4,10 +4,10 @@
  * again (js/analisi/equacions.js). A slip repeats (David's decision) when it came on two different days and it is not yet
  * right at the first attempt several times in a row; now and then is not a slip that repeats.
  */
-import { entre } from "../engine/dies.js?v=170";
-import { superadaEn } from "../engine/exits.js?v=170";
-import { RESTA, equacionsDe, esResta, oportunitats, queVaEscriure } from "./equacions.js?v=170";
-import { DIES_ON, vocabulari } from "./informe.js?v=170";
+import { entre } from "../engine/dies.js?v=171";
+import { superadaEn } from "../engine/exits.js?v=171";
+import { RESTA, equacionsDe, esResta, oportunitats, queVaEscriure } from "./equacions.js?v=171";
+import { DIES_ON, vocabulari } from "./informe.js?v=171";
 
 /**
  * What one equation says of each slip and step: [tag, { falla, mostra? }]. Right (`falla: false`) only when the whole

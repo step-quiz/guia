@@ -62,8 +62,8 @@ import * as FamiliesFP from "../../vendor/operacions/js/fraccions/primera-famili
 import * as FamiliesPT from "../../vendor/operacions/js/potencies/primera-families.js";
 import * as FamiliesTR from "../../vendor/operacions/js/triangle-rectangle/primera-families.js";
 import * as FamiliesRC from "../../vendor/operacions/js/recta/primera-families.js";
-import { ambAtzar } from "./alumne.js?v=170";
-import { nivellDe as nivellPrimera } from "./primera.js?v=170";
+import { ambAtzar } from "./alumne.js?v=171";
+import { nivellDe as nivellPrimera } from "./primera.js?v=171";
 
 const MENYS = "\u2212";
 const signe = (s) => String(s).replace(/-/g, MENYS);

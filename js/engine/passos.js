@@ -3,7 +3,7 @@
  * `planifica`, which picks a step's activity, with the day's minutes, the quiet day and the maintenance visits. Top of
  * the season modules' import graph; temporada.js re-exports its names. Pure; the day comes from outside.
  */
-import { entre as dies } from "./dies.js?v=170";
+import { entre as dies } from "./dies.js?v=171";
 import {
   CALC_VEGADES,
   darrera,
@@ -20,8 +20,8 @@ import {
   vistAlPrincipi,
   tandesAvui,
   totsFets,
-} from "./base.js?v=170";
-import { capitolDe } from "./tanca.js?v=170";
+} from "./base.js?v=171";
+import { capitolDe } from "./tanca.js?v=171";
 import {
   desviacio,
   encallat,
@@ -29,9 +29,9 @@ import {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=170";
-import { notaRepas, plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=170";
-import { acompanyant, enPausa, escalfament } from "./reptes.js?v=170";
+} from "./desviacions.js?v=171";
+import { notaRepas, plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=171";
+import { acompanyant, enPausa, escalfament } from "./reptes.js?v=171";
 
 /** The minutes still free today: the ones the student chose, less the ones really used (usats). */
 const resten = (model) => ((model.avui && model.avui.minutes) || 15) - ((model.avui && model.avui.usats) || 0);
