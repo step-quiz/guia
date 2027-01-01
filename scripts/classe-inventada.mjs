@@ -23,7 +23,8 @@ const { nouModel } = await mod("engine/model.js");
 const { perAlCodi } = await mod("engine/conversation.js");
 const { informe } = await mod("analisi/informe.js");
 const { RESTA, refes, textDe } = await mod("analisi/equacions.js");
-const { situacio } = await mod("analisi/indicacio.js");
+const { perAlLink, situacio } = await mod("analisi/indicacio.js");
+const { rep } = await mod("engine/indicacio.js");
 const { filaDe, celles, cellesEvolucio, detall, COLUMNES } = await mod("analisi/taula.js");
 const { diesDe } = await mod("analisi/setmanes.js");
 const { MathEngine } = await import(
@@ -121,6 +122,8 @@ function tanda(c, r, tk, preguntes) {
 const passa = (f, id, color) => situacio(f).id === id && (!color || situacio(f).color === color);
 const encalla = (f, tag) => f.encallades[0] && f.encallades[0].tag === tag && f.encallades[0].de >= 5;
 const proposa = (f, que) => situacio(f).proposta.startsWith(que);
+/** The last instruction, if it is of a kind. */
+const darrera = (f, mena) => f.indicacions.filter((x) => x.que.startsWith(mena)).at(-1) || {};
 const dies = (f, k) => (f.evolucio.setmanes.at(k) || { feina: { dies: 0 } }).feina.dies;
 /** A slip week by week, as parts of the times it could come: [1, 0.5, 0]. */
 function parts(f, tag) {
@@ -138,9 +141,16 @@ function salta(c, r, preguntes) {
 /** The class's rhythm: two or three days a week, a quarter of an hour. */
 const RITME = { dies: [1, 2, 3, 4, 5], assist: 0.55, minuts: [[15, 1]], unaMes: 0, setmanaFora: 0 };
 /**
+ * On Monday of the third week the teacher hangs the class's link, with what the table of the second one proposed for each
+ * student. They open it that day (but for `noObre`), and go on in Maryam's real conversation; with `serveix`, the slip stops
+ * coming from the day after the example.
+ */
+const ENLLAC = { id: "gener-25", dia: SETMANES[2].des };
+/**
  * Each student: the persona that answers (js/simulacio/persones.js), the slips that are theirs with their weight, and what
  * the row of the table has to show (`cond`): the first seed that gives it is used. `setmanes`: the last week with a code that
- * can be read, if it is not the third; `tallat`: and the next one, cut.
+ * can be read, if it is not the third; `tallat`: and the next one, cut; `explica`: in their last activity they ask for an
+ * explanation in class.
  */
 const CLASSE = [
   {
@@ -148,7 +158,12 @@ const CLASSE = [
     nom: "aina.p",
     tipus: "Aran-4",
     errades: { DIVIDIR_SIGNE: 1 },
-    cond: (f) => passa(f, "errada") && encalla(f, "DIVIDIR_SIGNE") && parts(f, "DIVIDIR_SIGNE").every((x) => x >= 0.4),
+    // and the example did not help: the base
+    cond: (f) =>
+      passa(f, "errada") &&
+      encalla(f, "DIVIDIR_SIGNE") &&
+      parts(f, "DIVIDIR_SIGNE").every((x) => x >= 0.4) &&
+      proposa(f, "base"),
   },
   {
     nom: "bilal.r",
@@ -196,6 +211,7 @@ const CLASSE = [
   {
     nom: "hamza.e",
     tipus: "Aran-3",
+    noObre: true,
     errades: { DEN_UN_TERME: 1, PARENTESI_MENYS: 0.4 },
     cond: (f) => encalla(f, "DEN_UN_TERME") && f.pas.n === 5 && dies(f, -1) >= 2,
   },
@@ -245,12 +261,14 @@ const CLASSE = [
     cond: (f) => passa(f, "errada") && encalla(f, "AILLAR_SIGNE") && f.encallat && f.pas.n === 2,
   },
   {
-    // a slip already overcome
+    // a slip overcome, after its example
     nom: "paula.n",
     tipus: "Aran-3",
     errades: { PARENTESI_SIGNE: 1 },
+    serveix: true,
     cond: (f) =>
       passa(f, "res") &&
+      darrera(f, "exemple").estat === "be" &&
       parts(f, "PARENTESI_SIGNE")
         .slice(0, 2)
         .some((x) => x >= 0.5) &&
@@ -279,7 +297,8 @@ const CLASSE = [
     nom: "txell.v",
     tipus: "Aran-4",
     errades: { [RESTA]: 1 },
-    cond: (f) => passa(f, "errada") && encalla(f, RESTA) && f.pas.n === 1 && dies(f, -1) >= 2,
+    explica: true,
+    cond: (f) => passa(f, "ajuda") && encalla(f, RESTA) && f.pas.n === 1 && dies(f, -1) >= 2,
   },
 ];
 const SENSE = ["jana.r", "nil.c"]; // in the class's list of e-mails, and no code of theirs
@@ -295,22 +314,49 @@ function perEnviar(c, day, segons) {
   return JSON.parse(JSON.stringify(m, hora));
 }
 /** The weeks of a student, with a seed: their memory and the time of their last session, at the end of each week. */
-function viu({ tipus, errades, canvia }, llavor, segons) {
+function viu({ tipus, errades, canvia, noObre, serveix, explica }, llavor, segons) {
   const c = creaAran(tipus, "equacions", llavor, K);
+  c.docent = 0; // one class, one teacher: «Un professor», the first answer
   c.P = c.al.P = { ...c.P, ...RITME };
   Object.assign(c, { errades, canvia, UErr: atzar(llavor ^ 0x1f2e3d4c) });
   const caps = SETMANES.map(() => null);
   for (const d of DIES) {
     c.avuiDia = d;
+    if (d === ENLLAC.dia && !noObre && caps[1]) {
+      const f = filaDel(caps[1].m, 1);
+      const que = perAlLink(situacio(f).proposta, f);
+      if (que) c.m = rep(c.m, { id: ENLLAC.id, que }, d).model;
+    }
+    const llegit = ((c.m.indicacions || []).at(-1) || {}).feta;
+    if (serveix && llegit && llegit < d) c.errades = {};
     for (const _ of c.dia(d)) void _;
+    if (explica && d >= ENLLAC.dia) demanaExplicacio(c.m);
     if (c.acabat) return null; // the simulation stops when the topic is over
     if (c.m.sessions.length) caps[SETMANES.findIndex((w) => d <= w.fins)] = { m: perEnviar(c, d, segons), ara: c.ara };
   }
   return caps;
 }
+/** The row of a memory on the table of week `k`. */
+function filaDel(m, k) {
+  const w = SETMANES[k];
+  const dia = w.fins < AVUI ? w.fins : AVUI;
+  const dema = (SETMANES[k + 1] || { des: DEMA }).des;
+  return filaDe(m, informe(m, { ...ctx, avui: dia }), ctx, {
+    w,
+    setmanes: SETMANES.slice(0, k + 1),
+    dema,
+    enviat: dia,
+  });
+}
 const ULTIMA = SETMANES.at(-1);
-const filaDelFinal = (m) =>
-  filaDe(m, informe(m, { ...ctx, avui: AVUI }), ctx, { w: ULTIMA, setmanes: SETMANES, dema: DEMA, enviat: AVUI });
+const filaDelFinal = (m) => filaDel(m, SETMANES.length - 1);
+/** «Vull que el meu professor m'ho expliqui a classe», at the third equation of the last set. */
+function demanaExplicacio(m) {
+  const s = m.sessions.at(-1);
+  const d = s && (s.done || []).filter((x) => x.tk && /^op\.equacions\./.test(x.resource)).at(-1);
+  for (const x of m.sessions) delete x.explica;
+  if (d) s.explica = [{ r: d.resource, tk: d.tk, n: 2 }];
+}
 /** The last week of a student with a code that can be read. */
 const llegible = (a) => (a.setmanes || SETMANES.length) - 1;
 

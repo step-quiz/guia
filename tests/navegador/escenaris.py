@@ -52,7 +52,7 @@ with sync_playwright() as p:
     ok("primera visita: salutació", "Soc un programa informàtic i m'han posat com a nom Maryam" in text(pg), text(pg)[:80])
     ok("primera visita: negreta", pg.locator("#missatge strong").count() >= 1)
     ok("primera visita: sense «Ja he parlat…» (versió 50: és al menú)", pg.locator("[data-acc=tincCodi]").count() == 0)
-    ok("peu amb la versió", pg.text_content(".versio") == "Versió 172")
+    ok("peu amb la versió", pg.text_content(".versio") == "Versió 173")
     pg.screenshot(path=SHOTS + "01-inici.png")
     tria(pg, "Sí, comencem")
     ok("cap «Quin curs fas?»", "curs" not in text(pg), text(pg)[:80])
@@ -407,7 +407,9 @@ with sync_playwright() as p:
     torna = BASE + "#r1.operacions." + base64.urlsafe_b64encode(json.dumps(dades).encode()).decode().rstrip("=")
     estat = {"torna": False}
     # the sibling's page: «Torna a la Maryam» when the test says so (no opener in a frame: the #r1 address, plan B)
+    # (and while it is open it says how many questions are done: {tipus: "guia-pas"})
     germa = ("<!doctype html><title>step-quiz.net</title><p id=g>Activitat de prova</p><script>"
+             "parent.postMessage({tipus:'guia-pas',tk:" + json.dumps(tk) + ",n:2},'*');"
              "setInterval(function(){fetch('https://step-quiz.net/torna').then(function(r){return r.text()})"
              ".then(function(t){if(t==='si')location.href=" + json.dumps(torna) + "})},150)</script>")
     pg.route("https://step-quiz.net/**", lambda r: r.fulfill(status=200, content_type="text/html", body=("si" if estat["torna"] else "no") if r.request.url.endswith("/torna") else germa))
@@ -419,6 +421,7 @@ with sync_playwright() as p:
     marc = pg.frame_locator(".capa iframe.capa-marc")
     ok("capa: l'activitat, dins la pàgina de la Maryam, que no marxa", pg.url == url and len(ctx.pages) == 1 and marc.locator("#g").count() == 1, pg.url)
     ok("capa: l'obertura es desa en obrir-la", (guardat(pg).get("pending") or {}).get("token") == tk, str(guardat(pg).get("pending")))
+    ok("capa: l'activitat diu quantes preguntes porta fetes", (guardat(pg).get("pending") or {}).get("n") == 2, str(guardat(pg).get("pending")))
     ok("capa: la pàgina del darrere no pren tecles ni clics", pg.evaluate("[...document.body.children].filter(c => !c.classList.contains('capa') && c.tagName !== 'SCRIPT').every(c => c.inert)"))
     pg.keyboard.press("1"); pg.wait_for_timeout(100)
     ok("capa: una tecla no tria res de darrere", (guardat(pg).get("pending") or {}).get("token") == tk)

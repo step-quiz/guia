@@ -4,17 +4,17 @@
  * prova, enrere, celebrat, testimoni }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { fet } from "./engine/base.js?v=172";
-import * as C from "./engine/conversation.js?v=172";
-import { exits } from "./engine/exits.js?v=172";
-import { beDesDelForat } from "./engine/mastery.js?v=172";
-import { benFeta } from "./engine/passos.js?v=172";
-import { cursEscolarDe } from "./engine/dies.js?v=172";
-import { PER_NIVELL_PROVA, encallat, maxim, millora, ultimaProxima } from "./engine/temporada.js?v=172";
-import { adreca } from "./io/launch.js?v=172";
-import { diaDe } from "./io/rellotge.js?v=172";
-import { T } from "./voice/templates.ca.js?v=172";
-import { posaVars } from "./voice/narrator.js?v=172";
+import { fet } from "./engine/base.js?v=173";
+import * as C from "./engine/conversation.js?v=173";
+import { exits } from "./engine/exits.js?v=173";
+import { beDesDelForat } from "./engine/mastery.js?v=173";
+import { benFeta } from "./engine/passos.js?v=173";
+import { cursEscolarDe } from "./engine/dies.js?v=173";
+import { PER_NIVELL_PROVA, encallat, maxim, millora, ultimaProxima } from "./engine/temporada.js?v=173";
+import { adreca } from "./io/launch.js?v=173";
+import { diaDe } from "./io/rellotge.js?v=173";
+import { T } from "./voice/templates.ca.js?v=173";
+import { posaVars } from "./voice/narrator.js?v=173";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [
@@ -22,6 +22,7 @@ export const ANAT = [
   { text: T.anatMajoria, res: { score: 0.8, font: "alumne" } },
   { text: T.anatPoques, res: { score: 0.4, font: "alumne" } },
   { text: T.anatNoPogut, decline: true },
+  { text: T.anatExplica, explica: true }, // (where the dialog has a turn for it: defaults.explica)
 ];
 
 // The level test (chapter 0) for the mock: PER_NIVELL_PROVA questions per level, well done up to the level, then a level not passed
@@ -247,7 +248,9 @@ function vistaEspera(model, e, it, D, r) {
       it.sensAraNo || aviat
         ? []
         : r.returns
-          ? ANAT.map((a) => ({ text: a.text }))
+          ? ANAT.filter((a) => !a.explica || D.defaults.explica).map((a) => ({
+              text: posaVars(a.text, { meuDocent: C.meuDocent(model) }),
+            }))
           : results.map((x) => ({ text: sim(x) })),
     prova: e.prova && r.returns ? caixaProva(model, e).map((b) => ({ text: b.text })) : null,
     enrere: !!e.enrere,

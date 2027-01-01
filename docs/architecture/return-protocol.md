@@ -104,6 +104,8 @@ David's decisions A1–C3 (review «Guia: el pas 4, com ho farem»). Maryam's si
                                 //   checked, those that came out at the first attempt and at the second
 ```
 
+- **How many questions are done, while the activity is open** (version 173, operacions only): inside the layer, `js/guia.js` `diuPerOnVa` posts `{tipus: "guia-pas", tk, n}` to Maryam's origin when it starts and after every question. Maryam takes it only from a sibling's origin, from the window of her layer and with the token
+  awaited (`js/pestanyes.js` `pasDeMarc`), and keeps it in `pending.n`: if the student closes the activity halfway («Tanca ✕») and wants it explained in class, the teacher reads the very equation. It is no result: nothing else is decided with it. Without it (repas, a tab of its own), everything goes as before.
 - **The flexible first activity is opened with what Maryam already knows of the student's word**:
   `&paraula=<a>_<b>_<dites>_<certes>_<mitges>` after `guia=` (`launch.adreca`), only when there is something to say.
   operacions reads it with `js/confianca.js` `llegeix` (anything else → a new student's). The half-solved equations are no

@@ -4,10 +4,10 @@
  * checksummed) → base64url after «TM2.». «bona» is worked out again on reading (retorn.bona). A conversation halfway,
  * an open activity and an unfinished session do not travel; a CLOSED season's sessions travel in short (David's decision).
  */
-import { bona, explicacionsBones, paraulaBona, passosMirats, passosVistos } from "./retorn.js?v=172";
-import { entre } from "../engine/dies.js?v=172";
-import { superat } from "../engine/exits.js?v=172";
-import { deLaTemporada, esMesura } from "../engine/temporada.js?v=172";
+import { bona, explicacionsBones, paraulaBona, passosMirats, passosVistos } from "./retorn.js?v=173";
+import { entre } from "../engine/dies.js?v=173";
+import { superat } from "../engine/exits.js?v=173";
+import { deLaTemporada, esMesura } from "../engine/temporada.js?v=173";
 
 export const PREFIX = "TM2.";
 const VERSIO_RIC = 2;
@@ -311,7 +311,10 @@ function sessioBona(s) {
     comuns &&
     opc(s.done, (x) => llistaDe(x, fetBo, 200)) &&
     opc(s.rellotge, rellotgeBo) &&
-    opc(s.rebutjades, (x) => llistaDe(x, (r) => cadena(r, 80), 20))
+    opc(s.rebutjades, (x) => llistaDe(x, (r) => cadena(r, 80), 20)) &&
+    opc(s.explica, (x) =>
+      llistaDe(x, (e) => esObj(e) && cadena(e.r, 80) && opc(e.tk, (y) => cadena(y, 20)) && opc(e.n, esEnter), 20)
+    )
   );
 }
 const nivell = (v) => opc(v, esEnter);
@@ -428,7 +431,7 @@ const indicacioBona = (x) =>
   cadena(x.que, 80) &&
   esDia(x.dia) &&
   opc(x.feta, esDia) &&
-  opc(x.sabuda, (y) => y === true);
+  [x.sabuda, x.fora].every((y) => opc(y, (z) => z === true));
 
 /** Whether a decoded model (already merged over a blank one) has the shape every reader expects. */
 export function modelValid(m) {

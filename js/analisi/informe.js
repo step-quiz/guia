@@ -4,9 +4,9 @@
  * The teacher sees absolute figures (levels, gain, chapters, effort). «bona» is retorn.bona, the same rule as everywhere.
  * Pure: the day comes from outside.
  */
-import { minutsSessio } from "../engine/temps.js?v=172";
-import { desplaca } from "../engine/dies.js?v=172";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=172";
+import { minutsSessio } from "../engine/temps.js?v=173";
+import { desplaca } from "../engine/dies.js?v=173";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=173";
 import {
   deLaTemporada,
   encallat,
@@ -19,10 +19,10 @@ import {
   nivellPartida,
   repasDe,
   vistAlPrincipi,
-} from "../engine/temporada.js?v=172";
-import { entre } from "../engine/dies.js?v=172";
-import { mateixAlumne } from "../engine/model.js?v=172";
-import { estat } from "../engine/mastery.js?v=172";
+} from "../engine/temporada.js?v=173";
+import { entre } from "../engine/dies.js?v=173";
+import { mateixAlumne } from "../engine/model.js?v=173";
+import { estat } from "../engine/mastery.js?v=173";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -1099,8 +1099,9 @@ export function informe(model, { cal, R, errors, passos, skills, temes, pausaCon
 }
 
 /**
- * «Per a dilluns»: at most PER_A_DILLUNS students who need the teacher this week, most urgent first, one reason each:
- * stuck on a level, stuck for sessions, no code for SENSE_CODI days, topic finished, going fast (FA_RAPID).
+ * «Per a dilluns»: at most PER_A_DILLUNS students who need the teacher this week, most urgent first, one reason each: they
+ * want something explained in class (`ara.ajuda`, of the table: taula.js), stuck on a level, stuck for sessions, no code for
+ * SENSE_CODI days, topic finished, going fast (FA_RAPID).
  */
 const PER_A_DILLUNS = 6;
 const SENSE_CODI = 7;
@@ -1123,8 +1124,10 @@ export function perADilluns(files) {
   files.forEach((f, index) => {
     const i = f.inf;
     const enrere = nou && i.darrer ? entre(i.darrer, nou) : 0;
+    const ajuda = f.ara && f.ara.ajuda;
     let m = null;
-    if (i.encallatNivell) {
+    if (ajuda) m = { tipus: "ajuda", motiu: `Vol que li expliquis: ${ajuda.que}.`, accio: "Explica-l'hi a classe." };
+    else if (i.encallatNivell) {
       const e = i.encallatNivell;
       m = {
         tipus: "encallat",
@@ -1177,7 +1180,7 @@ export function perADilluns(files) {
       };
     if (m) llista.push({ nom: f.nom, index, ...m });
   });
-  const ORDRE = { encallat: 0, araNo: 1, absent: 2, acabat: 3, rapid: 4 };
+  const ORDRE = { ajuda: 0, encallat: 1, araNo: 2, absent: 3, acabat: 4, rapid: 5 };
   return llista.sort((a, b) => ORDRE[a.tipus] - ORDRE[b.tipus]).slice(0, PER_A_DILLUNS);
 }
 

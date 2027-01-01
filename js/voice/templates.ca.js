@@ -197,6 +197,7 @@ export const T = {
   anatMajoria: "N'he fet bé la majoria",
   anatPoques: "M'he equivocat en bastantes",
   anatNoPogut: "No l'he pogut fer",
+  anatExplica: "Vull que {meuDocent} m'ho expliqui a classe",
   prova: "Només per provar (l'alumne no ho veu): tria què ha tornat l'activitat.",
 
   // Two tabs with Maryam (the activity's tab became Maryam with «Torna a la Maryam», or the page is open twice)

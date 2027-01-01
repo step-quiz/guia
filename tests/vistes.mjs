@@ -105,7 +105,11 @@ check("una tanda oberta: «Com t'ha anat?» només al cap de ESPERA_ANAT", () =>
   const aviat = V.vista(o, e({ ara: 1000 + V.ESPERA_ANAT - 1 }));
   assert.deepStrictEqual([aviat.opcions, aviat.aviat, aviat.sensAnat], [[], 1000 + V.ESPERA_ANAT, false]);
   const ja = V.vista(o, e({ ara: 1000 + V.ESPERA_ANAT }));
-  assert.deepStrictEqual([ja.opcions.map((x) => x.text), ja.aviat], [V.ANAT.map((a) => a.text), null]);
+  assert.deepStrictEqual([ja.opcions.map((x) => x.text), ja.aviat], [V.ANAT.map((a) => a.text.replace("{meuDocent}", "la meva professora")), null]);
+  // «Vull que el meu professor m'ho expliqui a classe»: only where the dialog has a turn for it, and the last one
+  assert.ok(D.defaults.explica === undefined && DS.capitol.defaults.explica && V.ANAT.at(-1).explica);
+  const sense = V.vista(o, e({ ara: 1000 + V.ESPERA_ANAT, DS: { ...DS, capitol: { ...DS.capitol, defaults: { ...DS.capitol.defaults, explica: undefined } } } }));
+  assert.deepStrictEqual(sense.opcions.map((x) => x.text), ja.opcions.slice(0, -1).map((x) => x.text));
 });
 
 check("la caixa de prova d'una prova de nivell: un botó per nivell que pot assolir, sigui quin sigui el tema", () => {
@@ -247,6 +251,10 @@ check("la capa de l'activitat (P2): el que diu la Maryam de dins i el que n'acce
   assert.strictEqual(P.retornDeMarc(ev({ tipus: "guia-retorn", r1: "operacions.!!" }), marc, o), null);
   assert.strictEqual(P.retornDeMarc(ev({ tipus: "guia-retorn", r1: escriu("llibre", dades).slice(4) }), marc, o), null, "un web que no torna res");
   assert.strictEqual(P.retornDeMarc(ev({ tipus: "guia-tanca" }), null, o), null, "cap capa oberta");
+  // how many questions are done, from the sibling's own page in the layer
+  const pas = (extra = {}, font = marc, origen = "https://step-quiz.net", token = "ABCD2345") => P.pasDeMarc(ev({ tipus: "guia-pas", tk: "ABCD2345", n: 2, ...extra }, font, origen), marc, token);
+  assert.deepStrictEqual([pas(), pas({ n: 0 }), pas({}, marc, "https://step-quiz.github.io")], [2, 0, 2]);
+  for (const mal of [pas({ n: -1 }), pas({ n: 101 }), pas({ n: "2" }), pas({ n: 1.5 }), pas({ tk: "ZZZZ2345" }), pas({ tipus: "guia-retorn" }), pas({}, {}), pas({}, marc, "https://exemple.org"), pas({ tk: null }, marc, "https://step-quiz.net", null), P.pasDeMarc(ev(null, marc, "https://step-quiz.net"), marc, "ABCD2345")]) assert.strictEqual(mal, null);
 });
 
 if (errors.length) {

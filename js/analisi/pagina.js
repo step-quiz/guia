@@ -7,9 +7,9 @@
  * report a student. The facts come from those files; this one only lays them out. With several codes of the same student,
  * only the one with the newest work counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=172";
-import { descodificaRic } from "../io/codiric.js?v=172";
-import { nouModel } from "../engine/model.js?v=172";
+import { diaDe } from "../io/rellotge.js?v=173";
+import { descodificaRic } from "../io/codiric.js?v=173";
+import { nouModel } from "../engine/model.js?v=173";
 import {
   NOMS_ESTAT_TEMPORADA,
   detallCsv,
@@ -23,20 +23,21 @@ import {
   perComentar,
   resumCsv,
   retorn,
-} from "./informe.js?v=172";
-import { vegades } from "./errades.js?v=172";
-import { llegeixEnganxat } from "./lectura.js?v=172";
-import { diesDe, properLectiu, setmanaInicial, setmanesDe } from "./setmanes.js?v=172";
-import { perAlFull } from "./copia.js?v=172";
-import { colorDe, indicacionsDe, perAlLink } from "./indicacio.js?v=172";
-import { MAX_ENLLAC, fesEnllac } from "../io/enllac.js?v=172";
-import { filaDe, vaEscriure } from "./taula.js?v=172";
-import { totesLesPreguntes } from "./oral.js?v=172";
-import { vistaTaula } from "./vista-taula.js?v=172";
-import { nivellGuany } from "../engine/temporada.js?v=172";
-import { PASSOS, papers, pasComu } from "./paper.js?v=172";
-import { esc } from "../voice/narrator.js?v=172";
-import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=172";
+} from "./informe.js?v=173";
+import { vegades } from "./errades.js?v=173";
+import { llegeixEnganxat } from "./lectura.js?v=173";
+import { diesDe, properLectiu, setmanaInicial, setmanesDe } from "./setmanes.js?v=173";
+import { perAlFull } from "./copia.js?v=173";
+import { darrerEnllac } from "./efecte.js?v=173";
+import { colorDe, indicacionsDe, perAlLink } from "./indicacio.js?v=173";
+import { MAX_ENLLAC, fesEnllac } from "../io/enllac.js?v=173";
+import { filaDe, vaEscriure } from "./taula.js?v=173";
+import { totesLesPreguntes } from "./oral.js?v=173";
+import { vistaTaula } from "./vista-taula.js?v=173";
+import { nivellGuany } from "../engine/temporada.js?v=173";
+import { PASSOS, papers, pasComu } from "./paper.js?v=173";
+import { esc } from "../voice/narrator.js?v=173";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=173";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -160,7 +161,7 @@ async function llegeixText(exemple) {
     // one code the report cannot take is that student's problem, never the whole class's
     try {
       const inf = informe(a.model, { ...c, avui: dia });
-      const filaAl = (w) => w && filaDe(a.model, inf, c, { ...grup, ...a, w });
+      const filaAl = (w) => w && filaDe(a.model, inf, c, { ...grup, ...a, w, enllac: darrerEnllac(models, w.fins) });
       const f = { ...a, inf, ara: filaAl(grup.setmanes.at(-1)), fila: filaAl(grup.w) };
       files.push({ ...f, indicacio: f.fila ? triada(f) : null });
     } catch (e) {
@@ -187,8 +188,12 @@ function canviaSetmana(pas, id) {
   const k = grup.setmanes.findIndex((s) => s.des === grup.w.des) + pas;
   if (!grup.setmanes[k]) return;
   grup.w = grup.setmanes[k];
+  const enllac = darrerEnllac(
+    files.map((f) => f.model),
+    grup.w.fins
+  );
   for (const f of files) {
-    f.fila = filaDe(f.model, f.inf, ctx, { ...grup, ...f });
+    f.fila = filaDe(f.model, f.inf, ctx, { ...grup, ...f, enllac });
     f.indicacio = triada(f);
   }
   $("classe").innerHTML = vistaTaula({ files, temes: ctx.temes, ...grup });
@@ -965,18 +970,24 @@ const AMB_INDICACIO = [
   ["avis-indicacioFora", "Si no has rebut el seu codi"],
   ["avis-indicacioSenseFeina", "Si l'obre en un altre ordinador"],
 ];
+/** The button for the teacher to explain something in class, and the turn after it. */
+const PER_EXPLICAR = [
+  ["avis-anatExplica", "El botó, quan deixa una activitat"],
+  ["dialeg-explica", "Quan l'ha premut"],
+];
 /** «?frases=1»: the texts for students that come from here, each with an example, for the sentence review (js/frases.js). */
 async function revisaTextos() {
   const { indicacions, DS, temes } = await carregaContext();
   const [{ engega }, { VERSIO }, { T }] = await Promise.all([
-    import("../frases.js?v=172"),
-    import("../versio.js?v=172"),
-    import("../voice/templates.ca.js?v=172"),
+    import("../frases.js?v=173"),
+    import("../versio.js?v=173"),
+    import("../voice/templates.ca.js?v=173"),
   ]);
   const eq = temes.get("equacions");
   const paraules = {
     docent: "el teu professor",
     Docent: "El teu professor",
+    meuDocent: "el meu professor",
     qui: "El teu professor",
     exemple: "",
     pasDemanat: eq.nivells.find((l) => l.n === 4).nom,
@@ -988,11 +999,14 @@ async function revisaTextos() {
   const nom = (tag) => ctx.passos.pagines.equacions.map((p) => p.curts[tag]).find(Boolean);
   const un = (id, que, frase) =>
     `<div class="pregunta" id="${esc(id)}"><p class="mut">${esc(que)}</p><p>${esc(frase)}</p></div>`;
+  const totes = (llista) => llista.map(([id, que]) => un(id, que, text(id))).join("");
   document.body.classList.add("nomes-preguntes");
   $("resultat").hidden = false;
   $("resultat").innerHTML =
+    `<h2>Quan vol que li expliquis una cosa</h2>` +
+    totes(PER_EXPLICAR) +
     `<h2>Què diu la Maryam amb les teves indicacions</h2>` +
-    AMB_INDICACIO.map(([id, que]) => un(id, que, text(id))).join("") +
+    totes(AMB_INDICACIO) +
     `<h2>Les preguntes orals del paper</h2>` +
     totesLesPreguntes(indicacions.orals)
       .map(({ tag, eq: exemple, pregunta }) => un(`oral-${tag}`, `${nom(tag)} · ${exemple}`, pregunta))

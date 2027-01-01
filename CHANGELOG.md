@@ -7,6 +7,22 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 173 (2027-01-01) — whether an instruction has helped, and «Vull que m'ho expliqui a classe»
+
+Step 3 of 4, second half (`PLAN.md` §0). David accepted the first half: «Tot ok. Endavant».
+
+- **What came of each instruction**, in the weeks behind the row, in the five colours: it has helped, so-so, it has not, too soon to say, not done. And in words: «L'exemple (signe en passar), llegit el 25/01. Després, 6 errades de 10». Of an example, only what the pupil does from the next day on counts.
+- **The proposals use it** (his B2): the slip comes back after its example → the base; after the base too → «Que parli amb tu». With its example just read, orange and «Cap»: first it is to be seen whether it helps.
+- **Who has not opened the link** has the name in orange, if they have worked since somebody opened it. Who opened a link that had nothing for them (no code in time) does not (`fora`).
+- **«Vull que el meu professor m'ho expliqui a classe»** (his C2), for the pupils: the last answer of «Com t'ha anat?», beside «No l'he pogut fer», and also when an activity comes back with too few exercises. No text; Maryam says «Ho he apuntat. El teu professor ho sabrà quan li enviïs el codi.» and the session
+  ends, or goes on after a review. In the table, «Vol una explicació», red, with the equation they had on the screen (step-quiz.net says, while it is open, how many questions are done: `guia-pas`; without it, «una equació com …»); and first in «Per a dilluns». Two sentences for David to read, at the top of `analitzador.html?frases=1`.
+- **A mistake of 172, mended:** after the set of an instruction, Maryam could say again and again «Ja domines tots els passos…» to a pupil who did not know them all. Nobody saw it: it needs a link, and none has been hung (rule `pla`, exit `tandes`). 150 simulated pupils now get an instruction every Monday in
+  `tests/enllac.mjs`.
+- On phones 360 px wide the weeks behind a row did not fit.
+- **Recorded sessions:** the walks of `tests/golden.mjs` choose among one answer more: 8740 of 11,943 go another way from there; without that answer, identical byte by byte. `aran.json`: 56 of 360 walks, all of Aran-5, for the same reason.
+- **Code:** `js/analisi/efecte.js` (new), `taula.js`, `indicacio.js`, `vista-taula.js`, `pagina.js`, `informe.js`; `conversation.js` (`volExplicacio`, effect `explica`), `vistes.js`, `codiric.js`, `js/engine/indicacio.js`, `pestanyes.js` (`pasDeMarc`), `app.js`; the turn `explica` of `capitol.json` and `manteniment.json`; the invented class, with
+  the link of 25 January. **Tests:** `taula.mjs`, `indicacions.mjs`, `enllac.mjs`, `vistes.mjs`, `informe.mjs`, `navegador/indicacio.py` (from the link to the table, in a browser), `navegador/escenaris.py`. Two ZIPs, in this order: operacions (`js/guia.js`, nothing to see), guia; tried together, each at its own address. Next, when he has tried it: step 4, in February.
+
 ## Version 172 (2027-01-01) — the class's link, and what Maryam does with each instruction
 
 Step 3 of 4, first half (`PLAN.md` §0). David accepted the proposals of the table and the 13 examples. Pupils notice nothing until he hangs a link in his Classroom (Monday 25 January). The 11,943 recorded sessions of `tests/golden.mjs` are the same, one by one.

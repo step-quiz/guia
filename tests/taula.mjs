@@ -6,6 +6,7 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import { darrerEnllac, efectes, explicacio, provat } from "../js/analisi/efecte.js";
 import { RESTA, equacioDe, equacionsDe, esResta, oportunitats, queVaEscriure, refes, textDe } from "../js/analisi/equacions.js";
 import { compta, encallades, greu, historia, repeteix } from "../js/analisi/errades.js";
 import { evolucio } from "../js/analisi/evolucio.js";
@@ -15,7 +16,7 @@ import { informe, sessionsDe } from "../js/analisi/informe.js";
 import { llegeixEnganxat } from "../js/analisi/lectura.js";
 import { TRIA, seguent } from "../js/analisi/seguent.js";
 import { nomDia, nomSetmana, properLectiu, salt, setmanaInicial, setmanesDe } from "../js/analisi/setmanes.js";
-import { COLORS, COLUMNES, TALLS, celles, cellesSense, detall, filaDe, perUltimaSessio } from "../js/analisi/taula.js";
+import { COLORS, COLUMNES, TALLS, celles, cellesEvolucio, cellesSense, detall, filaDe, perUltimaSessio } from "../js/analisi/taula.js";
 import { perAlCodi } from "../js/engine/conversation.js";
 import { nouModel } from "../js/engine/model.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
@@ -110,17 +111,21 @@ await grup("el que va escriure, com una línia d'àlgebra", () => {
 // -------------------------------------------------------------------------------------------- where they get stuck
 /** The questions of a set whose equation lets the student miss `tag`. */
 const ons = (id, tk, tag) => refes(tk, R.get(id).url).flatMap((q, k) => (oportunitats(q).has(tag) ? [k] : []));
-await grup("una errada, de quantes vegades", () => {
-  const id = "op.equacions.dos-passos";
-  const [a, b] = ["AAAA1111", "BBBB2222"];
-  const [on1, on2] = [ons(id, a, "AILLAR_SIGNE"), ons(id, b, "AILLAR_SIGNE")];
-  // 4x + 7 = 31: the term goes to the other side with its own sign, 31 + 7 and not 31 − 7
-  const falla = (k, tk) => {
-    const q = refes(tk, R.get(id).url)[k];
+const DOS = "op.equacions.dos-passos";
+/** A day with a set of two steps, and in its equations `on` the term that goes to the other side with its own sign: 4x + 7 = 31 → 4x = 31 + 7. */
+const ambSigne = (day, tk, on, extra) => {
+  const falla = (k) => {
+    const q = refes(tk, R.get(DOS).url)[k];
     const [dreta, terme] = [q.dispRight[0].v, q.dispLeft.find((x) => x.k === "n").v];
     return ["AILLAR_SIGNE", dreta + terme, dreta - terme];
   };
-  const s = (day, tk, on, extra) => ({ day, done: [tanda(id, tk, Object.fromEntries(on.map((k) => [k, falla(k, tk)])), extra)] });
+  const d = tanda(DOS, tk, Object.fromEntries(on.map((k) => [k, falla(k)])), extra);
+  return { day, done: [{ ...d, preguntes: d.preguntes.map((p) => ({ ...p, nivell: 2 })) }] };
+};
+await grup("una errada, de quantes vegades", () => {
+  const [a, b] = ["AAAA1111", "BBBB2222"];
+  const [on1, on2] = [ons(DOS, a, "AILLAR_SIGNE"), ons(DOS, b, "AILLAR_SIGNE")];
+  const s = ambSigne;
   const dos = [s("2027-01-18", a, on1.slice(0, 2)), s("2027-01-20", b, on2.slice(-1))];
   const [e] = encallades(dos, ctx, "2027-01-22");
   assert.deepEqual([e.tag, e.pas, e.falla, e.de, e.dies], ["AILLAR_SIGNE", "PAS_TRANSPOSAR", 3, on1.length + on2.length, 2]);
@@ -472,6 +477,118 @@ await grup("on és: una temporada acabada, un tema acabat, més d'un tema", () =
   assert.ok(fites.has("tema") && fites.has("temporada"), [...fites].join());
 });
 
+// ------------------------------------------------------------------------------- what came of the teacher's instructions
+const G = { des: "2027-01-25", fins: "2027-01-31" };
+await grup("què n'ha vingut, de cada indicació", () => {
+  const [a, b] = ["AAAA1111", "BBBB2222"];
+  const on = ons(DOS, b, "AILLAR_SIGNE");
+  const t = (que, extra) => efectes({ temporada: { tema: "equacions" }, indicacions: [{ id: "a", que, dia: "2027-01-25", ...extra }] }, extra.ss || [], ctx, extra.fins || G.fins)[0];
+  const ex = (ss, fins) => t("exemple:AILLAR_SIGNE", { feta: "2027-01-26", ss, fins });
+  const diu = (x) => [x.estat, x.compte && x.compte.falla];
+  assert.equal(t("exemple:AILLAR_SIGNE", {}).estat, "pendent");
+  assert.equal(t("exemple:AILLAR_SIGNE", { sabuda: true }).estat, "sabia");
+  // the day they read it, they still had it in front of them
+  const mateix = ambSigne("2027-01-26", a, ons(DOS, a, "AILLAR_SIGNE"));
+  assert.deepEqual(diu(ex([mateix])), ["poc", 0]);
+  const despres = (k) => [mateix, ambSigne("2027-01-28", b, on.slice(0, k))];
+  assert.ok(on.length >= 4);
+  assert.deepEqual([0, 1, on.length].map((k) => diu(ex(despres(k)))), [["be", 0], ["mig", 1], ["mal", on.length]]);
+  assert.deepEqual(diu(t("exemple:AILLAR_SIGNE:x", { feta: "2027-01-26", ss: despres(1) })), ["mig", 1], "amb una x, la mateixa errada");
+  // an older week is read as it was then
+  assert.deepEqual([diu(ex(despres(1), "2027-01-27")), ex(despres(1), "2027-01-25").estat], [["poc", 0], "pendent"]);
+  // the others, by the last set of what they practise: 1, 2, 3 and 4 right out of 5
+  const fet = (resource, bones) => ({ day: "2027-01-28", done: [{ resource, preguntes: Array.from({ length: 5 }, (_, k) => ({ bona: k < bones })) }] });
+  const D5 = "op.expressions.distributiva";
+  for (const [que, recurs, altre] of [[`base:${D5}`, D5, "op.equacions.n3"], ["pas:3", "op.equacions.n3", D5], ["reptes", "op.equacions.n4", D5]]) {
+    const de = (...ss) => t(que, { feta: "2027-01-28", ss });
+    assert.deepEqual([1, 2, 3, 4].map((k) => de(fet(recurs, k)).estat), ["mal", "mig", "mig", "be"], que);
+    assert.deepEqual([de(fet(altre, 5)).estat, de(fet(recurs, 1), fet(recurs, 4)).estat], ["poc", "be"], que);
+  }
+  assert.equal(t("parla", { feta: "2027-01-28" }).estat, "dit");
+  assert.equal(t("cap", {}), undefined);
+  assert.deepEqual(["exemple:AILLAR_SIGNE", `base:${D5}`, "pas:3", "reptes", "parla"].map((que) => t(que, {}).nom), ["L'exemple (signe en passar)", "Base: parèntesis", "Pas 3", "Més difícils", "Que parli amb tu"]);
+});
+await grup("què s'ha provat per a una errada que torna: l'exemple, la base, i després ell", () => {
+  const T = "AILLAR_SIGNE";
+  const x = (que, estat, feta = estat === "pendent" ? null : "2027-01-25") => ({ que, estat, feta });
+  const ex = (...resta) => x(`exemple:${T}`, ...resta);
+  const base = (...resta) => x("base:op.enters.n1", ...resta);
+  for (const [que, fetes, surt] of [
+    ["res encara", [], ""],
+    ["l'exemple d'una altra", [x("exemple:DEN_SUMA", "mal")], ""],
+    ["no l'ha llegit", [ex("pendent")], ""],
+    ["ja li sortia", [ex("sabia", null)], ""],
+    ["l'acaba de llegir", [ex("poc")], null],
+    ["de moment li surt", [ex("be")], null],
+    ["ha tornat, de tant en tant", [ex("mig")], "exemple"],
+    ["ha tornat", [x(`exemple:${T}:x`, "mal")], "exemple"],
+    ["i la base, pendent", [ex("mal"), base("pendent")], "exemple"],
+    ["i la base, feta", [ex("mal"), base("be")], "base"],
+    ["la base era d'abans", [base("be"), ex("mal")], "exemple"],
+    ["l'exemple, un altre cop", [ex("mal"), base("be"), ex("poc", "2027-01-30")], null],
+    ["fa més de sis setmanes", [ex("mal", "2026-12-19"), base("be", "2026-12-26")], ""],
+  ])
+    assert.equal(provat(fetes, T, G.fins), surt, que);
+});
+await grup("a la taula: la setmana de l'enllaç, què n'ha vingut i qui no l'ha obert", () => {
+  const [a, b] = ["AAAA1111", "BBBB2222"];
+  const model = (ss, indicacions) => ({ ...memoria(ss.map((s) => s.day), 1e12), sessions: memoria(ss.map((s) => s.day), 1e12).sessions.map((s, k) => ({ ...s, done: ss[k].done })), indicacions });
+  const signe = (day, tk) => ambSigne(day, tk, ons(DOS, tk, "AILLAR_SIGNE"));
+  const llegit = { id: "a", que: "exemple:AILLAR_SIGNE", dia: "2027-01-25", feta: "2027-01-25" };
+  const m = model([signe("2027-01-20", a), signe("2027-01-25", b), signe("2027-01-27", a)], [llegit]);
+  const de = (mm, w = G, extra = {}) => filaDe(mm, informe(mm, { ...ctx, avui: w.fins }), ctx, { w, setmanes: [S, G], dema: "2027-02-01", enviat: "2027-01-29", ...extra });
+  const f = de(m);
+  assert.deepEqual([situacio(f).color, situacio(f).proposta], ["vermell", "base:op.enters.n1"]);
+  assert.match(detall(f).find(([x]) => x === "Indicació")[1], /^L'exemple \(signe en passar\), llegit el 25\/01\. Després, \d errades de \d$/);
+  const evo = cellesEvolucio(f).files.at(-1);
+  assert.deepEqual([evo[0], evo[1].map((c) => `${c.text}|${c.color}`)], ["Indicació", ["|", "L'exemple|vermell"]]);
+  // each instruction, in the week it was opened
+  const perSetmana = (...xs) => cellesEvolucio(de({ ...m, indicacions: xs })).files.at(-1)[1].map((c) => `${c.text}|${c.color}`);
+  const dAbans = { id: "z", que: "pas:2", dia: "2027-01-19" };
+  assert.deepEqual([perSetmana(dAbans, llegit), perSetmana(dAbans)], [["Pas 2|lila", "L'exemple|vermell"], ["Pas 2|lila", "|"]]);
+  // read the last day: nothing red to do yet, and the week before has nothing of it
+  const avui = model([signe("2027-01-20", a), signe("2027-01-27", b)], [{ ...llegit, feta: "2027-01-27" }]);
+  const g = de(avui);
+  assert.deepEqual([situacio(g).color, situacio(g).text, situacio(g).proposta], ["taronja", "Signe en passar", "cap"]);
+  assert.match(detall(g).find(([x]) => x === "Indicació")[1], /Encara no se sap si li ha servit$/);
+  assert.ok(!de(avui, S).indicacions.length && !cellesEvolucio(de(avui, S)).files.some(([nom]) => nom === "Indicació"));
+  // one that is waited for hides no other to act on, even a less basic one
+  const UN = "op.equacions.un-pas";
+  const dividir = (day, tk) => ({ day, done: [tanda(UN, tk, Object.fromEntries(ons(UN, tk, "DIVIDIR_SIGNE").map((k) => [k, ["DIVIDIR_SIGNE", -refes(tk, R.get(UN).url)[k].xSol, refes(tk, R.get(UN).url)[k].xSol]])))] });
+  const dues = (indicacions) => de(model([signe("2027-01-20", a), dividir("2027-01-21", "t2"), signe("2027-01-26", b), dividir("2027-01-27", "t3")], indicacions));
+  const veuen = (x) => [x.encallades.map((e) => [e.tag, e.provat]), situacio(x).proposta];
+  assert.deepEqual(veuen(dues([])), [[["DIVIDIR_SIGNE", ""], ["AILLAR_SIGNE", ""]], "exemple:DIVIDIR_SIGNE"]);
+  assert.deepEqual(veuen(dues([{ ...llegit, que: "exemple:DIVIDIR_SIGNE", feta: "2027-01-27" }])), [[["AILLAR_SIGNE", ""], ["DIVIDIR_SIGNE", null]], "exemple:AILLAR_SIGNE"]);
+  // who has worked since the link, and has not opened it
+  const altre = model([signe("2027-01-27", a)], []);
+  const abans = model([signe("2027-01-20", a)], undefined);
+  const enllac = darrerEnllac([m, altre, abans], G.fins);
+  assert.deepEqual([enllac, darrerEnllac([m, altre], S.fins), darrerEnllac([altre, abans], G.fins)], [{ id: "a", dia: "2027-01-25" }, null, null]);
+  const nou = { ...m, indicacions: [llegit, { id: "b", que: "cap", dia: "2027-01-30" }] };
+  assert.deepEqual(darrerEnllac([m, nou], G.fins), { id: "b", dia: "2027-01-30" });
+  const buit = { ...altre, indicacions: [{ id: "a", que: "cap", fora: true, dia: "2027-01-27" }] }; // opened: it had nothing for them
+  assert.deepEqual([m, altre, abans, buit].map((x) => de(x, G, { enllac }).avisos), [[], ["No ha obert l'enllaç del 25/01."], [], []]);
+  assert.deepEqual(de(buit).indicacions, []);
+  // five weeks later it is still what was tried, and no longer a row of its own
+  const cinc = setmanesDe([memoria(["2027-01-27", "2027-02-03", "2027-02-10", "2027-02-17", "2027-02-24"], 1e12)]);
+  const tard = model([signe("2027-01-25", b), signe("2027-01-27", a), signe("2027-02-23", b), signe("2027-02-24", a)], [llegit]);
+  const t = de(tard, cinc.at(-1), { setmanes: cinc, enviat: "2027-02-26" });
+  assert.deepEqual([t.indicacions, cellesEvolucio(t).files.some(([nom]) => nom === "Indicació"), t.encallades[0].provat], [[], false, "exemple"]);
+});
+await grup("«Vull que m'ho expliqui a classe»: quina equació", () => {
+  const eqs = refes("AAAA1111", R.get(DOS).url).map(textDe);
+  const s = (day, ...explica) => ({ day, explica });
+  const que = (...ss) => explicacio(ss, G, ctx);
+  assert.deepEqual(que(s("2027-01-26", { r: DOS, tk: "AAAA1111", n: 2 })), { dia: "2027-01-26", que: eqs[2] });
+  assert.equal(que(s("2027-01-26", { r: DOS, tk: "AAAA1111" })).que, `una equació com ${eqs.at(-1)}`, "el codi no diu quina");
+  assert.equal(que(s("2027-01-26", { r: DOS, tk: "AAAA1111", n: 9 })).que, eqs.at(-1));
+  assert.equal(que(s("2027-01-26", { r: "op.enters.n1", tk: "AAAA1111", n: 2 })).que, R.get("op.enters.n1").label.split(" · ")[0]);
+  assert.equal(que(s("2027-01-26", { r: "ja-no-hi-es" })).que, "una activitat");
+  // the last one of the week; of another week, none
+  assert.equal(que(s("2027-01-26", { r: DOS, tk: "AAAA1111", n: 0 }), s("2027-01-27", { r: DOS, tk: "AAAA1111", n: 0 }, { r: DOS, tk: "AAAA1111", n: 1 })).que, eqs[1]);
+  assert.deepEqual([que(s("2027-01-22", { r: DOS })), que({ day: "2027-01-26" }), que()], [null, null, null]);
+});
+
 // --------------------------------------------------------------------------------------------- the invented class
 await grup("la classe inventada, amb la versió d'ara (si falla: node scripts/classe-inventada.mjs)", async () => {
   const text = fs.readFileSync(new URL("../content/classe-inventada.tsv", import.meta.url), "utf8");
@@ -482,11 +599,16 @@ await grup("la classe inventada, amb la versió d'ara (si falla: node scripts/cl
   const setmanes = setmanesDe(r.alumnes.map((a) => a.model));
   assert.deepEqual(setmanes.map((w) => w.des), ["2027-01-11", "2027-01-18", "2027-01-25"]);
   const w = setmanes.at(-1);
-  const files = r.alumnes.map((a) => ({ ...a, fila: filaDe(a.model, informe(a.model, { ...ctx, avui: "2027-01-29" }), ctx, { ...a, w, setmanes, dema: "2027-02-01" }) }));
+  const enllac = darrerEnllac(r.alumnes.map((a) => a.model), w.fins);
+  const files = r.alumnes.map((a) => ({ ...a, fila: filaDe(a.model, informe(a.model, { ...ctx, avui: "2027-01-29" }), ctx, { ...a, w, setmanes, dema: "2027-02-01", enllac }) }));
   // every situation but the two that are rare, and every kind of proposal, in somebody's row
   const te = (text) => files.filter((f) => celles(f.fila)[4].text === text).map((f) => f.nom);
-  for (const [text, noms] of [["Sense codi", "Carla M"], ["Codi il·legible", "Marc O"], ["No hi ha entrat", "Quim B"], ["A l'atzar", "Joel F"], ["Salt sobtat", "Laia G"], ["Poques dades", "Farid B"], ["S'encalla", "Iris C,Rania K"], ["Va molt bé", "Elia V,Nora H"], ["Resta per dividir", "Txell V"]])
+  for (const [text, noms] of [["Sense codi", "Carla M"], ["Codi il·legible", "Marc O"], ["No hi ha entrat", "Quim B"], ["A l'atzar", "Joel F"], ["Salt sobtat", "Laia G"], ["Poques dades", "Farid B"], ["S'encalla", "Iris C,Rania K"], ["Va molt bé", "Elia V,Nora H"], ["Vol una explicació", "Txell V"]])
     assert.equal(te(text).join(), noms, text);
+  // the link of Monday: who has not opened it, and everything that can come of an example
+  assert.deepEqual(files.filter((f) => f.fila.avisos.some((a) => a.includes("No ha obert l'enllaç del 25/01"))).map((f) => f.nom), ["Hamza E"]);
+  const exemples = files.flatMap((f) => f.fila.indicacions.filter((x) => x.que.startsWith("exemple")).map((x) => x.estat));
+  assert.deepEqual([...new Set(exemples)].sort(), ["be", "mal", "mig", "poc"]);
   const proposades = new Set(files.map((f) => situacio(f.fila).proposta.split(":")[0]));
   assert.deepEqual([...proposades].sort(), ["base", "cap", "codi", "exemple", "parla", "reptes"]);
   // short enough to read at a glance, and every slip with a short name of its own
@@ -504,4 +626,4 @@ await grup("la classe inventada, amb la versió d'ara (si falla: node scripts/cl
         if (/^op\.equacions\.(n\d|un-pas|dos-passos)$/.test(d.resource) && !d.atzar && (d.preguntes || []).length) assert.ok(equacionsDe(d, R), `${f.nom}, ${s.day}, ${d.resource}`);
 });
 
-console.log(`Taula de la setmana correcta: ${n} grups (les equacions d'un codi, les errades i de quantes vegades, el full del formulari, les setmanes, el que obrirà la Maryam, les files i la classe inventada).`);
+console.log(`Taula de la setmana correcta: ${n} grups (les equacions d'un codi, les errades i de quantes vegades, el full del formulari, les setmanes, el que obrirà la Maryam, les files, què n'ha vingut de cada indicació i la classe inventada).`);

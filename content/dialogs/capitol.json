@@ -25,6 +25,9 @@
     "pocs": {
       "to": "pocs"
     },
+    "explica": {
+      "to": "explica"
+    },
     "tomorrow": "a partir d'on ho vam deixar",
     "challengeUp": ", amb un pas més difícil",
     "rapida": {
@@ -1080,6 +1083,23 @@
         },
         {
           "text": "No, ho deixem per a la propera sessió",
+          "to": "tancament"
+        },
+        {
+          "text": "Vull que {meuDocent} m'ho expliqui a classe",
+          "to": "explica",
+          "effects": {
+            "explica": true
+          }
+        }
+      ]
+    },
+    "explica": {
+      "type": "say",
+      "text": "Ho he apuntat. {Docent} ho sabrà quan li enviïs el codi.",
+      "options": [
+        {
+          "text": "D'acord",
           "to": "tancament"
         }
       ]

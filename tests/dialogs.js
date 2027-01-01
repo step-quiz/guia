@@ -90,6 +90,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         if (st === "gap" && !codes.has(code)) fail(`${where}: unknown error code ${code}`);
       }
       else if (k === "tomorrow") text(where + " tomorrow", v);
+      else if (k === "explica") { if (v !== true) fail(`${where}: explica must be true`); } // the student wants the teacher to explain it in class
       else if (k === "indicacio") { if (v !== "feta") fail(`${where}: indicacio must be feta`); } // the teacher's instruction, done (js/engine/indicacio.js)
       else if (k === "sessionMinutes") { if (![15, 30, 45].includes(v)) fail(`${where}: sessionMinutes must be 15, 30 or 45`); }
       else if (k === "profile") { for (const p of Object.keys(v)) if (!["curs", "calc", "itinerari", "docent"].includes(p)) fail(`${where}: unknown profile field ${p}`); }
@@ -306,7 +307,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
 // every topic gives them all). So a new topic is only data.
 {
   const PARAULES = ["tema", "elTema", "aElTema", "deTema", "unesQuantes", "unesComPrimerDia", "alguna", "provaTotes", "provaIntro", "prioritatPregunta", "prioritatTema", "prioritatAltre"];
-  const ALTRES = ["capitols", "temporada", "docent", "Docent", "exemple", "pasDemanat", "bones", "total", "prerequisit", "novetats", "dema", "acompanyaNom", "preguntaNivell", "millora", "abans", "ara", "unaAltra"]; // millora: A2, version 99 (a node's `millora`, with {abans} {ara} {total})
+  const ALTRES = ["capitols", "temporada", "docent", "Docent", "meuDocent", "exemple", "pasDemanat", "bones", "total", "prerequisit", "novetats", "dema", "acompanyaNom", "preguntaNivell", "millora", "abans", "ara", "unaAltra"]; // millora: A2, version 99 (a node's `millora`, with {abans} {ara} {total})
   const tots = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes;
   const noms = tots.flatMap((t) => [t.titol, t.paraules && t.paraules.tema].filter(Boolean));
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {

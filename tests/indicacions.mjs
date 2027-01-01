@@ -63,6 +63,13 @@ grup("una proposta per a cada situació (David, B2)", () => {
     ["una errada amb nom", { encallades: [errada(6, 8)] }, "errada", EX],
     ["menys de la meitat de cops", { encallades: [errada(3, 8)] }, "lleu", EX],
     ["encallat, amb una errada: l'exemple", { encallat: true, encallades: [errada(3, 8)] }, "errada", EX],
+    ["ja l'ha llegit, i torna: la base", { encallades: [errada(6, 8, { provat: "exemple" })] }, "errada", BASE],
+    ["ja l'ha llegit, i la base ja l'havia feta", { ...feta, encallades: [errada(6, 8, { provat: "exemple" })] }, "errada", "parla"],
+    ["ja ha llegit l'exemple i ha fet la base", { encallades: [errada(6, 8, { provat: "base" })] }, "errada", "parla"],
+    ["el mateix, menys de la meitat de cops", { encallades: [errada(3, 8, { provat: "exemple" })] }, "lleu", BASE],
+    ["l'acaba de llegir: encara no s'ha de fer res", { encallades: [errada(6, 8, { provat: null })] }, "lleu", "cap"],
+    ["l'acaba de llegir, però està encallat", { encallat: true, encallades: [errada(6, 8, { provat: null })] }, "encallat", BASE],
+    ["vol una explicació, encara que repeteixi una errada", { ajuda: { que: "5x = 20" }, encallades: [errada(6, 8)] }, "ajuda", "parla"],
     ["una errada sense nom: no té exemple", { encallades: [errada(6, 8, senseNom)] }, "errada", BASE],
     ["i la base ja l'ha feta", { ...feta, encallades: [errada(6, 8, senseNom)] }, "errada", "parla"],
     ["de tant en tant, i la base ja l'ha feta", { ...feta, encallades: [errada(3, 8, senseNom)] }, "lleu", "cap"],
@@ -91,7 +98,7 @@ grup("per què la base, o per què ja no", () => {
   assert.equal(diu({ ...feta, encallat: true }), "parèntesis, ja treballada");
   assert.equal(diu({ encallades: [errada(6, 8, senseNom)] }), "parèntesis, no treballada aquests dies");
   // the base has nothing to do with these
-  for (const extra of [{}, { encallades: [errada(6, 8)] }, setmana({ atzar: 1 }), setmana({ dies: 0 }), { base: null, encallat: true }]) assert.equal(diu(extra), null);
+  for (const extra of [{}, { encallades: [errada(6, 8)] }, { ajuda: { que: "5x = 20" } }, setmana({ atzar: 1 }), setmana({ dies: 0 }), { base: null, encallat: true }]) assert.equal(diu(extra), null);
 });
 grup("les regles que es llegeixen són les que es fan servir", () => {
   const colors = Object.keys(COLORS);

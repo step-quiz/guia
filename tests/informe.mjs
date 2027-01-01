@@ -268,6 +268,9 @@ n++;
   assert.match(llista[0].motiu, /nivell 4: 10 equacions/);
   assert.match(llista[1].motiu, /fa 14 dies/);
   assert.equal(perADilluns(Array.from({ length: 9 }, (_, k) => ({ nom: "A" + k, inf: encallada }))).length, 6);
+  // before anybody, who wants something explained in class
+  const vol = perADilluns([{ nom: "Anna", inf: encallada }, { nom: "Dina", inf: be, ara: { ajuda: { que: "2x = 10" } } }]);
+  assert.deepEqual(vol.map((a) => [a.nom, a.motiu.slice(0, 29)]), [["Dina", "Vol que li expliquis: 2x = 10"], ["Anna", vol[1].motiu.slice(0, 29)]]);
   assert.ok(Number.isInteger(be.temps.perSetmana));
   // «Per comentar a classe» (D2): by slip, students counted once, one example, no names; the last 14 days of the class
   const amb = (eq, etiqueta, escrit, bo) => ({ ...eqp(false, 3, []), mostres: [{ eq, etiqueta, escrit, bo }] });

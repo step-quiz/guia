@@ -5,7 +5,7 @@
  * Mark, iv and key come (PBKDF2) from the start time of the student's first session, which only their browser and the code
  * they sent have: no name, no e-mail, no new identifier. What goes after «#» reaches no server. Needs https (or localhost).
  */
-import { inicis } from "../engine/model.js?v=172";
+import { inicis } from "../engine/model.js?v=173";
 
 const VERSIO_ENLLAC = 1;
 const SAL = 6;

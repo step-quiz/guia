@@ -5,7 +5,7 @@ The text below was moved verbatim from `ARCHITECTURE.md` (task D1): the section 
 
 Continues §4.1 «The series: seasons and chapters», which starts in [`learner-model-series.md`](learner-model-series.md).
 
-## The table of the week (versions 168 to 170)
+## The table of the week (versions 168 to 173)
 
 David's decisions of 2027-01-01 (`PLAN.md` §0, B1–B4): one row per student with what is needed to decide, by latest session, and an instruction proposed for each one. Everything older is folded under it (`details.seccio`): «Paper per a classe», «Per comentar a classe», «Per a dilluns»,
 «Retorn a cada alumne», «Errors de la classe», «Totes les xifres» (the old table and the CSV), «Fitxes». To see it without codes: the button «Prova-ho amb una classe inventada» (`content/classe-inventada.tsv`).
@@ -18,6 +18,7 @@ David's decisions of 2027-01-01 (`PLAN.md` §0, B1–B4): one row per student wi
 | `equacions.js` | The equations of a set, written again from its token; what each one lets a student miss; a wrong box as a line of algebra |
 | `errades.js` | What repeats, «7 de 12 vegades» |
 | `indicacio.js` | What matters most of each student and the instruction proposed (`SITUACIONS`); the ones the teacher can choose |
+| `efecte.js` | What came of each instruction, what was tried for a slip, the class's last link, and what a student wants explained in class |
 | `evolucio.js` | The student week by week, and each slip |
 | `seguent.js` | What Maryam would open next |
 | `taula.js` | The facts of a row (`filaDe`), its coloured cells (`celles`) and what is behind it (`cellesEvolucio`, `detall`) |
@@ -63,6 +64,7 @@ are Claude's, for David to change.
 | % bé (`TALLS.be`) | under 40 | 40–59 | 60–79 | 80 or more | under `POQUES.setmana` = 5 exercises |
 | A slip, in a week | half of the times or more, and at least two | fewer, or with no total | it could not come, or only once and right | never, out of two or more | |
 | Indicació | he has to talk to them | | Maryam does it | | he has to ask for the code |
+| The same, in a week behind the row (`efectes`) | it has not helped | so-so | too soon to say, or the message, read | it has helped, or it was not needed | not done yet |
 
 **«Què passa» → «Indicació»** (version 170; David, B2: «una mena de "proto-IA", però no és una IA»). `SITUACIONS` is a list: the first situation that holds is the cell «Què passa» and gives the proposal, and the page shows that same list, in that order,
 under the table. Nothing orange comes before a red, and **every red in a row has a proposal** (`tests/indicacions.mjs`).
@@ -71,14 +73,18 @@ under the table. Nothing orange comes before a red, and **every red in a row has
 | --------- | ------ | --------- |
 | «Sense codi», «Codi il·legible», «Codi antic», «Cap codi» | lilac | «Demana-li el codi» (nothing for Maryam) |
 | «No hi ha entrat» | red | «Que parli amb tu» |
+| «Vol una explicació»: they asked Maryam for it this week (`explicacio`) | red | «Que parli amb tu» |
 | «A l'atzar» (`tanca.aLAtzar`; then the slips say nothing) | red | «Que parli amb tu» |
-| A slip: red if it is serious or the student is stuck, orange if not (after the jump) | red, orange | «L'exemple», if it has a name of its own; if only the step is known, the base behind it |
+| A slip: red if it is serious or the student is stuck, orange if not (after the jump) | red, orange | «L'exemple», if it has a name of its own; if it came back after it, the base; after the base too, «Que parli amb tu». If only the step is known, the base behind it |
+| The same, with its example just read (`urgent`) | orange | None: first it is to be seen whether it helps |
 | «S'encalla», with nothing that repeats | red | The base; if it is done already, or there is none, «Que parli amb tu» |
 | «Menys del 40 % bé» | red | The same as stuck |
 | «Salt sobtat» (`SALT`: an activity that went badly one day, and the next day all right in half the time; 1 in 940 simulated weeks by chance; it proves nothing) | orange | None: the question of the paper is for this |
 | «Va molt bé» (`MOLT_BE`: 10 exercises in the week, 85 % well done, nothing that repeats) | green | «Més difícils», but at the last step |
 | «Poques dades», «No se sap en què», «—» | lilac, white | None |
 
+- **What was tried for a slip** (`provat`, version 173; David, B2): nothing yet, the example, or the base after it. An example not read yet, or skipped because the slip no longer came, was not tried; one older than `VAL` = 42 days no longer counts, and a slip that comes back then starts from
+  its example again. A slip whose example has just been read goes after the other serious ones, so that it hides none to act on.
 - **The base** (`baseDe`): the one of the step of the slip, or of the step they fail most (`basePerPas` in `content/indicacions.json`: signs for passing, reducing and isolating; brackets for brackets and denominators), or the prerequisite of their step
   in the ladder. Done = practised in the last 14 days, or mastered: what Maryam has already tried is not proposed again. The detail says it («signes (· :), ja treballada»).
 - **An instruction is a text**: `cap`, `codi`, `parla`, `exemple:<slip>`, `base:<activity>`, `pas:<step>`, `reptes`. The list of a student (`indicacionsDe`) is the proposal and, under it, every other one he approved (A4). What he chooses is kept in the
@@ -87,8 +93,15 @@ under the table. Nothing orange comes before a red, and **every red in a row has
 - A slip goes by its short name (`passos.…curts` in `content/errors.json`, 22 letters at most). On a phone (960 px or less) the table has two views, «Com va» and «Indicacions» (`COLUMNES`, `vista`); from 961 px on, one, with what Maryam would open, and
   from 1,221 px on also what the student wrote. Printed, one view with everything but those two.
 
-**Behind a row**: the student week by week (`evolucio`), up to four weeks of the class since their first one, with the cells of the row and one line for each slip that repeats or did; the two last weeks add up to the figure of «Què passa». Under it, a label
-and a line each: the notice (the name is then orange), the last session, what they wrote in each slip, the base, what Maryam would open, and the link to the whole report.
+**Behind a row**: the student week by week (`evolucio`), up to four weeks of the class since their first one, with the cells of the row, one line for each slip that repeats or did, and the instruction opened in each week; the two last weeks add up to the figure of «Què passa». Under it,
+a label and a line each: the notice (the name is then orange), the last session, what they want explained, the last instruction, what they wrote in each slip, the base, what Maryam would open, and the link to the whole report.
+
+**What came of an instruction** (version 173; `efectes`, from the `indicacions` of the code). Of an example, its slip **from the day after it was read on** (that day they still had it in front): none in three times or more, green; half of the times or more, red; fewer, orange; no time yet,
+white. Of a base, a step or harder ones, the last set of what they practise since then (80 %, 40 %: `TALLS_BE`). «L'exemple (signe en passar), llegit el 25/01. Després, 6 errades de 10». **Who has not opened the class's last link** (`darrerEnllac`: the newest one in the codes of the class, from the
+first day somebody opened it) and has worked since then has a notice. A link opened that had nothing for the student counts as opened (`fora`).
+
+**What they want explained in class** (version 173; David, C2): the equation they had on the screen when they closed the activity (`n`, which operacions tells while it is open: [`return-protocol.md`](return-protocol.md) §7.2); if it is not known, «una equació com …», the last of that set; outside the
+equations, the activity. Also the first ones of «Per a dilluns».
 
 **The class's link** (version 172; `js/io/enllac.js`, David's A2): `…/#i.<base64url>` = version (1 byte), salt (6) and, for each student, mark (4), length (1) and the instruction in AES-GCM with a 4-byte tag; mark, iv and key come from PBKDF2 (50,000 rounds) of the start time of their
 first session (`inicis`), which only their browser and the code they sent have. The salt is the link's name (`id`). Who has to send the code is not in it (`perAlLink`), and Maryam tells them. What she does with each instruction: [`learner-model-series.md`](learner-model-series.md), «The
@@ -97,8 +110,8 @@ teacher's instructions». **«Com ho veurà l'alumne»** (`miraCom`) opens `/?mi
 **The table for Google Sheets** (`perAlFull`): a row with the week, the columns and a row for each student, each cell with its colour in the style and in `bgcolor`. «7/8» never goes alone in a cell (it would be a date), and a name that starts as a formula
 gets a quote. Checked in LibreOffice; David has to try it in Google Sheets.
 
-**The invented class** (`scripts/classe-inventada.mjs`): 20 students of the simulator with slips of their own, on the equations of their own tokens, three weeks of answers with everything that goes wrong in a real sheet, and someone in every situation that is not rare. Write it again when what a code holds
-changes; `tests/taula.mjs` fails if it cannot be read.
+**The invented class** (`scripts/classe-inventada.mjs`): 20 students of the simulator with slips of their own, on the equations of their own tokens, three weeks of answers with everything that goes wrong in a real sheet, and someone in every situation that is not rare. On the Monday of the third week
+they open the class's link (but one of them), with the table's own proposals of the second: an example that helps, one that does not, one just read, and somebody who wants an explanation. Write it again when what a code holds or a rule of the proposals changes; `tests/taula.mjs` fails if it cannot be read.
 
 ## The reports
 
@@ -136,7 +149,7 @@ after «Per comentar a classe», a table by step (`explicacionsDeClasse`): stude
 another one, who ended on «Encara no ho veig clar». Its use, in David's words' sense: which explanations are not understood.
 **«Per a dilluns»** (D1, D3, F1), folded under the table of the week: at most
 `PER_A_DILLUNS` = 6 students, most urgent first, one reason each with one thing to do (`informe.perADilluns`):
-stuck on a level (`encallatNivell`, without the tastes of the next step: `ENCALLAT_EQUACIONS` = 10 equations of the same level since the last
+they want something explained in class (version 173), stuck on a level (`encallatNivell`, without the tastes of the next step: `ENCALLAT_EQUACIONS` = 10 equations of the same level since the last
 `ENCALLAT_SEGUIDES` = 3 of that level well done in a row, on at least `ENCALLAT_DIES` = 2 different days, never a
 level the student already knows (`nivellsConeguts`: every skill mastered, or at most the test's placement in the
 current topic), with the step that failed most in them), stuck for sessions

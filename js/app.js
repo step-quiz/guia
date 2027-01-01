@@ -6,20 +6,20 @@
  * Short names: D the dialog on screen, DS the dialogs by id, R the resources by id, C conversation.js, P pestanyes.js,
  * T the screen's sentences.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=172";
-import * as C from "./engine/conversation.js?v=172";
-import { creaStore } from "./io/store.js?v=172";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=172";
-import { ambFrases, token } from "./io/launch.js?v=172";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=172";
-import * as P from "./pestanyes.js?v=172";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=172";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=172";
-import { vistaHTML } from "./ui/screen.js?v=172";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=172";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=172";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=172";
-import * as dos from "./ui/dosPantalla.js?v=172";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=173";
+import * as C from "./engine/conversation.js?v=173";
+import { creaStore } from "./io/store.js?v=173";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=173";
+import { ambFrases, token } from "./io/launch.js?v=173";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=173";
+import * as P from "./pestanyes.js?v=173";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=173";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=173";
+import { vistaHTML } from "./ui/screen.js?v=173";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=173";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=173";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=173";
+import * as dos from "./ui/dosPantalla.js?v=173";
 import {
   LS,
   VOCABS,
@@ -38,11 +38,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=172";
-import { pintaProgres } from "./ui/progres.js?v=172";
-import { franja } from "./engine/franja.js?v=172";
-import { pintaFranja } from "./ui/franja.js?v=172";
-import { imant, vigila } from "./ui/imant.js?v=172";
+} from "./ui/menu.js?v=173";
+import { pintaProgres } from "./ui/progres.js?v=173";
+import { franja } from "./engine/franja.js?v=173";
+import { pintaFranja } from "./ui/franja.js?v=173";
+import { imant, vigila } from "./ui/imant.js?v=173";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -51,18 +51,18 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=172";
-import { acusament } from "./voice/acusament.js?v=172";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=172";
-import { festa } from "./ui/festa.js?v=172";
-import { gest, marcaAvatar } from "./ui/gest.js?v=172";
-import { T } from "./voice/templates.ca.js?v=172";
-import { omple, posaVars } from "./voice/narrator.js?v=172";
-import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=172";
-import * as I from "./engine/indicacio.js?v=172";
-import { esEnllac, obreEnllac } from "./io/enllac.js?v=172";
-import { BETA, VERSIO } from "./versio.js?v=172";
-import { WEBS } from "./webs.js?v=172";
+} from "./ui/coreografia.js?v=173";
+import { acusament } from "./voice/acusament.js?v=173";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=173";
+import { festa } from "./ui/festa.js?v=173";
+import { gest, marcaAvatar } from "./ui/gest.js?v=173";
+import { T } from "./voice/templates.ca.js?v=173";
+import { omple, posaVars } from "./voice/narrator.js?v=173";
+import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=173";
+import * as I from "./engine/indicacio.js?v=173";
+import { esEnllac, obreEnllac } from "./io/enllac.js?v=173";
+import { BETA, VERSIO } from "./versio.js?v=173";
+import { WEBS } from "./webs.js?v=173";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -287,6 +287,11 @@ function missatge(e) {
   if (capa) {
     const m = P.retornDeMarc(e, capa.marc.contentWindow, location.origin);
     if (m) return m.tanca ? tancaCapa() : deLaCapa(m.ret);
+    const n = passiva || !model || !model.pending ? null : P.pasDeMarc(e, capa.marc.contentWindow, model.pending.token);
+    if (n !== null) {
+      model.pending.n = n; // where they are, if they close it halfway (conversation.js demanaExplicacio)
+      return desa();
+    }
   }
   if (!D || !model || passiva) return;
   const ret = P.retornDeMissatge(e);
@@ -715,6 +720,7 @@ const ACCIONS = {
       const r = R.get(C.activitat(D, m).resource);
       let d;
       if (!r.returns) d = C.retorn(D, R, m, { answer: D.nodes[m.convo.node].results[i].when.answer }, ctx());
+      else if (ANAT[i].explica) d = C.demanaExplicacio(D, m, ctx());
       else d = ANAT[i].decline ? C.rebutja(D, m, ctx()) : C.retorn(D, R, m, ANAT[i].res, ctx());
       notaAcusa(m, d, !!(r.returns && ANAT[i].decline));
       return d;
@@ -1206,8 +1212,12 @@ async function obreIndicacio(frag) {
     return mostraAvis(posaVars(T.indicacioSenseFeina, { docent: C.docent(model) }));
   }
   const x = await obreEnllac(frag, model).catch(() => null);
-  if (x && x.que === null) mostraAvis(posaVars(T.indicacioFora, { docent: C.docent(model) }));
-  else if (x) await repIndicacio(x);
+  if (x && x.que !== null) return repIndicacio(x);
+  if (!x) return;
+  // nothing for them: only that they opened it is kept, for the teacher's table
+  model = I.rep(model, { id: x.id, que: "cap", fora: true }, avui()).model;
+  desa();
+  mostraAvis(posaVars(T.indicacioFora, { docent: C.docent(model) }));
 }
 
 /** An instruction of the teacher: kept in the model, and the student is told that there is one. */
@@ -1242,7 +1252,7 @@ async function repIndicacio({ id, que }) {
 /** Whether the student has overcome a slip since the teacher read their code: by the same rule as his table. */
 async function jaLiSurt(tag) {
   try {
-    const { SEGUIDES, historia, superada } = await import("./analisi/errades.js?v=172");
+    const { SEGUIDES, historia, superada } = await import("./analisi/errades.js?v=173");
     const fets = historia(model.sessions, { R, passos }).get(tag) || [];
     return fets.length >= SEGUIDES && superada(fets, avui());
   } catch {
@@ -1310,13 +1320,13 @@ export async function arrenca() {
 
 /** The sentence review: a box under every sentence, of the conversation and of the activities in the layer. */
 async function revisaFrases() {
-  const F = await import("./frases.js?v=172");
+  const F = await import("./frases.js?v=173");
   F.engega({
     web: "guia",
     versio: VERSIO,
     lloc: () => (model && model.convo ? `${model.convo.dialog}:${model.convo.node}` : (vista && vista.tipus) || ""),
     fora: ".qui, .sr, .marca, .ma, .capa-barra, .versio, .llicencia, .detall",
     webs: [...new Set(WEBS.flatMap((w) => [w.origen, w.mirall && new URL(w.mirall).origin]).filter(Boolean))],
-    estil: "css/frases.css?v=172",
+    estil: "css/frases.css?v=173",
   });
 }

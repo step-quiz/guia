@@ -14,7 +14,8 @@ names skills, errors and plans by their ids, never by their positions, so the co
 - **What:** the whole model except a conversation halfway (`convo`) and an opened activity (`pending`). A session
   halfway goes as one that ends now (`conversation.perAlCodi` closes a *copy*; the conversation goes on; version 154), so
   what was done that day is in the code: profile, goal, every skill with all its evidence, calibration, `dema`, and **every session**
-  with what each activity returned (questions, the sibling's active time and pauses, Maryam's own clock).
+  with what each activity returned (questions, the sibling's active time and pauses, Maryam's own clock) and the ones left
+  (`rebutjades`, `explica`).
 - **Form:** `TM2.` + base64url(deflate(JSON `{v: 2, m}`)). zlib's Adler-32 catches damage; any change of one
   character is refused (`tests/codiric.mjs`). **A code can be written by hand** (it is only deflate + base64 of JSON):
   `descodificaRic` inflates with a size cap (8 MB, checked while streaming) and refuses as `illegible`

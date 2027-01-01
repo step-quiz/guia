@@ -7,6 +7,7 @@ Closed: every point here is done, superseded or recorded in `CHANGELOG.md`. Do n
 
 ## From §0 — the state line of each version (newest first)
 
+- **Version 170 (2027-01-01):** in that table, an instruction proposed for each pupil by fixed rules, and the others to choose from (`indicacio.js`, `content/indicacions.json`); each slip week by week; the table copied to Google Sheets; a question for each pupil in the solutions of the paper (texts to David's review: `analitzador.html?frases=1`).
 - **Version 169 (2027-01-01):** that table with a word or a figure in each cell and five soft colours with one meaning each (`taula.js` `celles`, `COLORS`); the detail, behind each row.
 - **Version 168 (2027-01-01):** the analyser's table of the week: his Form's sheet pasted as it is, one row per pupil, «7 de 12 vegades», what Maryam would open next; an invented class to try it (`docs/architecture/learner-model-analyser.md`).
 - **Version 167 (2027-01-01):** «Paper per a classe» in the analyser: two equations a pupil to solve by hand on the 25th, one the same for everybody and one of what they fail (`js/analisi/paper.js`).

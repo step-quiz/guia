@@ -6,15 +6,15 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 172 (2027-01-01). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 173 (2027-01-01). Master plan: `PLAN.md` (read it after this file)
 
 - **No AI for now** (David, 2027-01-01): MaryamH (`docs/MARYAMH.md`) is paused for the legal work it brings. guia stays static: no accounts, no server. The pupil copies the code and sends it through a Google Form of the
   school (the answers' sheet: date, e-mail, code); **never a link to that form here, the site and the repository are public.** **What comes now** (`PLAN.md` §0, his decisions and the four steps): he tells Maryam what to do with each pupil by one link for
-  the class, from what he sees in a much better analyser. One step at a time: **steps 1 and 2 are done and accepted (versions 168 to 171). Step 3, first half (172): he has to try it as a pupil and read the 12 new sentences (`analitzador.html?frases=1`); the second half is in `PLAN.md` §0. Do not start it before he says so.**
-- The pilot starts on 11 January. The examples of the slips are corrected (`docs/MARYAMH.md` §3).
+  the class, from what he sees in a much better analyser. One step at a time: **steps 1, 2 and the first half of 3 are done and accepted (versions 168 to 172). Step 3, second half (173): he has to try it and read two new sentences (`analitzador.html?frases=1`). Step 4 is for February: do not start it before he says so.**
+- The pilot starts on 11 January. The examples of the slips are corrected (`docs/MARYAMH.md` §3: what was learned of his style; offer him to add it to his skill `estil-textos-mates`).
+- **Version 173 (2027-01-01):** in the table, what came of last week's instruction, and the next proposal follows from it (`js/analisi/efecte.js`); who has not opened the link; and «Vull que el meu professor m'ho expliqui a classe», an answer more when a pupil leaves an activity (`explica` in the session), with the equation they had on the screen (operacions tells it: `guia-pas`).
 - **Version 172 (2027-01-01):** the class's link: one for everybody, each browser opens only its own part (`js/io/enllac.js`), and Maryam starts the session with the instruction (`js/engine/indicacio.js`); the 13 examples, in his words (`content/temes/equacions.json` `exemples`); «Com ho veurà l'alumne», from the analyser (`/?mira=`).
 - **Version 171 (2027-01-01):** the oral questions of the paper, with his corrections.
-- **Version 170 (2027-01-01):** in that table, an instruction proposed for each pupil by fixed rules, and the others to choose from (`indicacio.js`, `content/indicacions.json`); each slip week by week; the table copied to Google Sheets; a question for each pupil in the solutions of the paper (texts to David's review: `analitzador.html?frases=1`).
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -84,7 +84,7 @@ is ground truth: where a document disagrees with it, fix the document.
 | `content/temes/` | One file per topic (`<id>.json`: `tema` + its own `recursos`), `index.json` (`ordre`, the fields' `note`), `recursos.json` (shared), `tema.schema.json` (for editors). `node scripts/nou-tema.mjs` starts one. |
 | `content/temes.json`, `content/resources.json` | **Built** from `content/temes/` by `node scripts/temes.mjs` (182 activities, each URL checked in the sibling's code, `verified`); never edited by hand. |
 | `content/skills.json`, `content/errors.json`, `content/recu.json` | 143 skills (ids never reused); 56 error codes; the curriculum map. |
-| `content/dialogs/` | `primer-dia.json` (chapter 0, 11 turns), `capitol.json` (chapters, 63), `manteniment.json` (after a topic, 15). |
+| `content/dialogs/` | `primer-dia.json` (chapter 0, 11 turns), `capitol.json` (chapters, 72), `manteniment.json` (after a topic, 16). |
 | `content/calendari.json` | School years (holidays do not count as days away). |
 | `prototip/` | The clickable mock, built: `python3 prototip/construeix.py` (needs Graphviz `dot`) after any dialog or topic change. |
 | `tests/` | `npm test` (fast tier, ~10 s), `npm run test:full` (everything); browser walks in `tests/navegador/`. |

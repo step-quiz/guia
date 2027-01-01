@@ -48,7 +48,7 @@ with sync_playwright() as p:
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
     pg.goto(BASE + "analitzador.html?frases=1"); pg.wait_for_selector(".frases-casella"); pg.wait_for_timeout(300)
     fr = pg.eval_on_selector_all(".frases-casella", "cs => cs.map((c) => [c.dataset.frases, c.dataset.lloc])")
-    ok("?frases=1: només les preguntes, cada una amb el seu lloc", pg.locator("[id^=oral-]").count() == 16 and pg.locator("[id^=dialeg-], [id^=avis-]").count() == 12 and not pg.is_visible("#codis") and ["Quin és el resultat de −2x + 5x?", "analitzador #oral-REDUIR_SIGNES"] in fr and ["El teu professor vol que avui treballis equacions de 1r grau amb parèntesis.", "analitzador #dialeg-indPas"] in fr and not any("{" in f or "undefined" in f for f, _ in fr), str(fr[:4]))
+    ok("?frases=1: només les preguntes, cada una amb el seu lloc", pg.locator("[id^=oral-]").count() == 16 and pg.locator("[id^=dialeg-], [id^=avis-]").count() == 14 and not pg.is_visible("#codis") and ["Quin és el resultat de −2x + 5x?", "analitzador #oral-REDUIR_SIGNES"] in fr and ["El teu professor vol que avui treballis equacions de 1r grau amb parèntesis.", "analitzador #dialeg-indPas"] in fr and ["Vull que el meu professor m'ho expliqui a classe", "analitzador #avis-anatExplica"] in fr and not any("{" in f or "undefined" in f for f, _ in fr), str(fr[:4]))
     ok("i cap error", not errs, "; ".join(errs[:3]))
     b.close()
 print("\n".join(R))

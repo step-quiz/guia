@@ -7,7 +7,7 @@
  */
 import { MathEngine } from "../../vendor/operacions/js/equacions/math-engine.js";
 import { Renderer } from "../../vendor/operacions/js/equacions/renderer.js";
-import { ambAtzar, atzar } from "../simulacio/alumne.js?v=172";
+import { ambAtzar, atzar } from "../simulacio/alumne.js?v=173";
 
 const costats = (q) => (q.swapInitial ? [q.dispRight, q.dispLeft] : [q.dispLeft, q.dispRight]);
 /** An equation as step-quiz.net writes it in a sample («3(x − 2) + 4 = 10»), and as HTML. */
@@ -98,12 +98,12 @@ function erradesDenominador(s) {
  */
 export const RESTA = "DIVIDIR_RESTA";
 const restant = (s) => (s.type === "solve" ? valor(s.dispRightBefore, "n") - valor(s.dispLeftBefore, "x") : NaN);
-/** Whether a sample of a wrong answer is that slip. */
 /** Whether in a wrong answer the term that changes side is one with x: «6x + 4 = 2x + 28 → 8x + 4 = 28». */
 export function passaX({ eq, bo }) {
   const q = equacioDe(eq);
   return !!q && MathEngine.determineSteps(q).some((s) => s.type === "group_x" && s.answer === bo);
 }
+/** Whether a sample of a wrong answer is that slip (RESTA). */
 export function esResta({ eq, etiqueta, escrit }) {
   const q = etiqueta === "PAS_AILLAR" && equacioDe(eq);
   return !!q && MathEngine.determineSteps(q).some((s) => restant(s) === escrit);

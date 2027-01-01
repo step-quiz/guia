@@ -12,7 +12,7 @@ import { nivellActual } from "../js/engine/temporada.js";
 import { nouModel } from "../js/engine/model.js";
 import { MAX_ENLLAC, esEnllac, fesEnllac, obreEnllac } from "../js/io/enllac.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
-import { index } from "../js/io/retorn.js";
+import { escriu, index, llegeix, tradueix } from "../js/io/retorn.js";
 import { creaAran, diesDelCurs } from "../js/simulacio/aran.js";
 import { PERSONES } from "../js/simulacio/persones.js";
 
@@ -164,11 +164,80 @@ await grup("la base, el pas, els reptes i el missatge", () => {
   assert.ok(!m.convo.node.startsWith("ind") && darrera(m).feta === DIA);
 });
 
+await grup("«Vull que m'ho expliqui a classe»: sense cap text, i viatja amb el codi", async () => {
+  const obert = C.obre(D, R, C.tria(D, comenca(amb(A, "exemple:AILLAR_SIGNE")), 0, cx()), "ABCD2345");
+  const r = diu(obert).resource;
+  // the activity has not come back; or it has, left after one exercise (the turn `pocs`)
+  const p = { encert: true, intents: 1, ajuda: false, errors: [], codis: [], bona: true };
+  const torna_ = llegeix(escriu("operacions", { tk: "ABCD2345", act: "equacions", durada: 60, visible: 50, pauses: [], preguntes: [p] }));
+  const mig = C.retorn(D, R, obert, tradueix(torna_, K.idx), cx());
+  assert.deepEqual([mig.convo.node, diu(mig).options.at(-1).text], ["pocs", `Vull que ${C.meuDocent(mig)} m'ho expliqui a classe`]);
+  const aLaTercera = { ...obert, pending: { ...obert.pending, n: 2 } }; // (the activity said it: js/pestanyes.js pasDeMarc)
+  for (const [que, m, e] of [
+    ["no ha tornat", C.demanaExplicacio(D, obert, cx()), { r, tk: "ABCD2345" }],
+    ["tancada a la tercera", C.demanaExplicacio(D, aLaTercera, cx()), { r, tk: "ABCD2345", n: 2 }],
+    ["a mitges", C.tria(D, mig, 2, cx()), { r, tk: "ABCD2345", n: 1 }],
+  ]) {
+    assert.deepEqual([m.convo.node, m.pending, m.avui.explica], ["explica", null, [e]], que);
+    assert.match(diu(m).text, /^Ho he apuntat\. (El teu professor|La teva professora) ho sabrà quan li enviïs el codi\.$/);
+    assert.equal(diu(m).options.length, 1, "res més per escriure ni per triar");
+    let fi = m;
+    for (let k = 0; k < 10 && fi.sessions.at(-1).day !== DIA; k++) fi = C.tria(D, fi, 0, cx());
+    const codi = await codificaRic(C.perAlCodi(DS, fi, { ...cx(), dialegs: DS }));
+    assert.deepEqual((await descodificaRic(codi, nouModel)).model.sessions.at(-1).explica, [e], que);
+  }
+  // at the review the day starts with, it goes on with the day's plan, as «No l'he pogut fer» does
+  const fins = (x) => (diu(x).t === "activity" ? x : fins(C.tria(D, x, 0, cx())));
+  const ob = C.obre(D, R, ALUMNES.map((x) => fins(comenca(x))).find((x) => x.convo.node === "repasAra"), "ABCD2345");
+  const seg = C.tria(D, C.demanaExplicacio(D, ob, cx()), 0, cx());
+  const no = C.rebutja(D, ob, cx());
+  assert.deepEqual([seg.convo.node, seg.convo.segueix, seg.avui.rebutjades], [no.convo.node, undefined, undefined]);
+  assert.ok(seg.convo.node !== "tancament" && no.avui.rebutjades.length === 1);
+  const molts = { ...obert, avui: { ...obert.avui, explica: Array(7).fill({ r }) } };
+  assert.equal(C.demanaExplicacio(D, molts, cx()).avui.explica.length, 5);
+  // nothing but what the page writes gets in with a code made by hand
+  const s = (explica) => ({ ...A, sessions: [...A.sessions.slice(0, -1), { ...A.sessions.at(-1), explica }] });
+  for (const mal of ["x", [{ tk: "ABCD2345" }], [{ r, n: "2" }], [{ r: "x".repeat(200) }], Array(40).fill({ r })]) {
+    const llegit = await descodificaRic(await codificaRic(s(mal)), nouModel).catch(() => null);
+    assert.ok(!llegit || !llegit.model || !(llegit.model.sessions.at(-1) || {}).explica, JSON.stringify(mal).slice(0, 60));
+  }
+});
+
+await grup("tres setmanes amb una indicació cada dilluns: cap sessió no s'encalla, i totes s'acaben fent", () => {
+  const totes = [...Object.keys(eq.exemples).map((x) => `exemple:${x}`), ...Object.keys(eq.prerequisits).map((x) => `base:${x}`), ...[1, 2, 3, 4, 5, 6, 7].map((k) => `pas:${k}`), "reptes", "parla"];
+  let fetes = 0;
+  let rebudes = 0;
+  const noms = Object.keys(PERSONES);
+  for (let k = 0; k < 150; k++) {
+    const c = creaAran(noms[k % noms.length], "equacions", 501 + k, K);
+    for (const [i, d] of DIES.slice(0, 20).entries()) {
+      if (c.acabat) break;
+      if (i && i % 5 === 0 && c.m.temporada && c.m.temporada.capitols) c.m = I.rep(c.m, { id: `s${i}`, que: totes[(k * 3 + i) % totes.length] }, d).model;
+      for (const _ of c.dia(d)) void _; // (it throws when a session does not end)
+      const u = (c.m.sessions || []).at(-1);
+      // what they are told is true: every step is known, or nobody says so
+      if (u && u.day === d && c.m.convo && c.m.convo.path.includes("complet")) assert.ok(c.m.temporada === null || nivellActual(c.m, eq) > 7, `${k} ${d}`);
+    }
+    const xs = c.m.indicacions || [];
+    rebudes += xs.length;
+    fetes += xs.filter((x) => x.feta).length;
+  }
+  assert.ok(rebudes > 200 && fetes / rebudes > 0.7, `${fetes} de ${rebudes}`);
+});
+
 await grup("un enllaç, una vegada; el nou pren el lloc del d'abans; i tot viatja amb el codi", async () => {
   const un = I.rep(A, { id: "a", que: "parla" }, DIA);
   assert.ok(un.nova && !I.rep(un.model, { id: "a", que: "parla" }, "2027-02-05").nova && !A.indicacions);
   const dos = I.rep(un.model, { id: "b", que: "reptes" }, "2027-02-08").model;
   assert.deepEqual(I.pendent(dos), { mena: "reptes", valor: "" });
+  // a link with nothing for them (the teacher did not have their code): noted, and the last one is still to be done
+  const fora = I.rep(un.model, { id: "b", que: "cap", fora: true }, "2027-02-08").model;
+  assert.deepEqual([fora.indicacions.at(-1), I.pendent(fora)], [{ id: "b", que: "cap", dia: "2027-02-08", fora: true }, { mena: "parla", valor: "" }]);
+  const fet = I.fes(fora, eq, "2027-02-08").indicacions;
+  assert.deepEqual([fet.map((x) => x.feta), comenca(fora).convo.node], [["2027-02-08", undefined], "indParla"]);
+  assert.deepEqual((await descodificaRic(await codificaRic({ ...fora, convo: null, pending: null }), nouModel)).model.indicacions, fora.indicacions);
+  const fals = { ...A, indicacions: [{ id: "b", que: "cap", dia: DIA, fora: "<b>" }] };
+  assert.ok((await descodificaRic(await codificaRic(fals), nouModel)).error);
   let molts = A;
   for (let k = 0; k < 20; k++) molts = I.rep(molts, { id: `e${k}`, que: "cap" }, DIA).model;
   assert.equal(molts.indicacions.length, I.MAX_INDICACIONS);
@@ -177,4 +246,4 @@ await grup("un enllaç, una vegada; el nou pren el lloc del d'abans; i tot viatj
   assert.deepEqual(r.model.indicacions, [{ id: "a", que: "pas:2", dia: "2027-01-31", feta: DIA }]);
 });
 
-console.log(`Indicacions de la classe correctes: ${n} grups (l'enllaç, els exemples, el dia amb cada indicació, i el codi).`);
+console.log(`Indicacions de la classe correctes: ${n} grups (l'enllaç, els exemples, el dia amb cada indicació, «Vull que m'ho expliqui a classe», i el codi).`);

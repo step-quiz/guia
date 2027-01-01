@@ -5,9 +5,9 @@
  * Results: from a sibling (js/io/retorn.js) they are evidence; said by the student («Com t'ha anat?») only hypotheses.
  * Intents (§6): { t: "say" | "choose" | "self" | "activity" | "end", node, text, … }; texts keep their marks.
  */
-import { aplica, copia, skill } from "./model.js?v=172";
-import { entre } from "./dies.js?v=172";
-import { tempsActiu } from "./temps.js?v=172";
+import { aplica, copia, skill } from "./model.js?v=173";
+import { entre } from "./dies.js?v=173";
+import { tempsActiu } from "./temps.js?v=173";
 import {
   aLAtzar,
   jaSap,
@@ -51,9 +51,9 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=172";
-import { nivellEncarrec } from "./encarrec.js?v=172";
-import { ambFormules, exemple, fes, pasDemanat, pendent } from "./indicacio.js?v=172";
+} from "./temporada.js?v=173";
+import { nivellEncarrec } from "./encarrec.js?v=173";
+import { ambFormules, exemple, fes, pasDemanat, pendent } from "./indicacio.js?v=173";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -212,6 +212,9 @@ function temporada(m, e, ctx) {
 }
 const aplicaTot = (model, effects, ctx) => {
   let m = temporada(aplica(model, effects, ctx), (effects || {}).temporada, ctx);
+  // «Vull que el meu professor m'ho expliqui a classe», from an activity left halfway: the one that has just come back
+  const d = effects && effects.explica && m.avui && (m.avui.done || []).at(-1);
+  if (d) m = volExplicacio(m, { r: d.resource, tk: d.tk, n: (d.preguntes || []).length });
   // the teacher's instruction is done (indicacio.js)
   if (effects && effects.indicacio) m = fes(m, ctx.temes && m.temporada && ctx.temes.get(m.temporada.tema), ctx.day);
   // tomorrow's plan in the topic's words, once: «Hola de nou» and the teacher read it as it is
@@ -261,6 +264,9 @@ export function docent(model) {
 
 /** «al teu professor», «a la teva professora» or both ({aDocent}). */
 export const aDocent = (model) => docent(model).replace("el teu", "al teu").replace("la teva", "a la teva");
+
+/** «el meu professor», «la meva professora» or both: in the student's answers ({meuDocent}). */
+export const meuDocent = (model) => docent(model).replace("el teu", "el meu").replace("la teva", "la meva");
 
 /** The topic's words ({tema}, {elTema}…) from the season topic's `paraules`, so the same dialogs serve every topic. */
 export const PARAULES_TEMA = [
@@ -359,6 +365,7 @@ function deTemporada(s, model) {
     s = s.split("{capitols}").join(String((tp && recomana(nivellPartida(tp), tp.maxim)) || 6));
   if (s.includes("{temporada}")) s = s.split("{temporada}").join(String((tp && tp.n) || 1));
   if (s.includes("{docent}")) s = s.split("{docent}").join(docent(model));
+  if (s.includes("{meuDocent}")) s = s.split("{meuDocent}").join(meuDocent(model));
   if (s.includes("{Docent}")) s = s.split("{Docent}").join(docent(model).replace(/^./, (c) => c.toUpperCase()));
   return s;
 }
@@ -447,7 +454,10 @@ const REGLES = {
         m.avui.nivellDia = p.nivell;
       return null;
     }
-    return sortides.tandes && !quedenTandes(m, ctx && ctx.R) ? "tandes" : "buit";
+    // the step's practice with nothing to give before the last step is over: its set is done already today (the teacher's
+    // instruction) and the last one is kept for what goes with the ladder: never «Ja domines tots els passos»
+    const pasFet = args.pas === "practica" && !!escala && nivellActual(m, escala) <= maxim(escala);
+    return sortides.tandes && (pasFet || !quedenTandes(m, ctx && ctx.R)) ? "tandes" : "buit";
   },
   jaSap: ({ m, escala, ctx }) => {
     if (!m.temporada || m.temporada.zero) return null;
@@ -567,7 +577,7 @@ function noHiCap(D, m, to) {
 function acabaSessio(D, m, ctx) {
   if (ctx && ctx.ara) m.avui.fi = ctx.ara;
   // rellotge: the conversation's own record of visible time and pauses (js/io/rellotge.js), kept by js/app.js
-  const { day, inici, fi, minutes, feeling, challenge, done, rellotge, plantat, rebutjades } = m.avui;
+  const { day, inici, fi, minutes, feeling, challenge, done, rellotge, plantat, rebutjades, explica } = m.avui;
   const sessio = {
     day,
     inici,
@@ -581,6 +591,7 @@ function acabaSessio(D, m, ctx) {
     dema: m.dema,
     plantat: plantat || undefined,
     rebutjades: rebutjades && rebutjades.length ? rebutjades : undefined,
+    explica,
   };
   for (const k of Object.keys(sessio)) if (sessio[k] === undefined) delete sessio[k]; // as it will be once saved
   // the season the session belongs to (0: none), so the short code never takes it for another one
@@ -802,7 +813,8 @@ export function tria(D, model, i, ctx) {
     if (m.avui) Object.assign(m.avui, { usats: m.avui.usatsAbans || 0, desDe: (m.avui.done || []).length });
     return ves(altre, m, o.to, ctx);
   }
-  let to = tancat.to;
+  let to = (m.convo && m.convo.segueix) || tancat.to;
+  if (m.convo) delete m.convo.segueix;
   let fix = null;
   const acceptada = to === "@activitat";
   if (acceptada) {
@@ -948,22 +960,54 @@ export function obre(D, R, model, token) {
 
 const ARA_NO_MAX = 20; // «Ara no» kept per session (more says nothing new)
 
-export function rebutja(D, model, ctx) {
+/** The activity of the turn, left without doing it. */
+function deixaActivitat(D, model) {
   const a = activitat(D, model);
   if (!a) throw new Error("conversa: aquest torn no és una activitat");
-  const dec = D.defaults.decline;
   const m = copia(model);
   m.pending = null;
+  // the student leaves today's plan (temporada.js planFet); at a spaced review, it only skips it
+  if (m.avui && !esRepas(D, model.convo.node)) m.avui.plantat = true;
+  return { m, a };
+}
+
+export function rebutja(D, model, ctx) {
+  const { m, a } = deixaActivitat(D, model);
   // which activity the student said «Ara no» to, for the teacher's analyser only (Maryam decides nothing with it)
   if (m.avui && a.resource && (m.avui.rebutjades || []).length < ARA_NO_MAX)
     m.avui.rebutjades = [...(m.avui.rebutjades || []), a.resource];
-  // «Ara no»: the student leaves today's plan (temporada.js planFet); at a spaced review, it only skips it
-  if (m.avui && !esRepas(D, model.convo.node)) m.avui.plantat = true;
+  const dec = D.defaults.decline;
   // a turn may say where «Ara no» goes instead (`araNo`: the review chosen at the start goes on to the day's plan)
   const n = D.nodes[model.convo.node];
   if (araNoDe(n)) return ves(D, m, araNoDe(n), ctx);
   if (!m.dema) m.dema = dec.tomorrow;
   return ves(D, m, dec.to, ctx);
+}
+
+const EXPLICA_MAX = 5; // kept per session
+/**
+ * «Vull que el meu professor m'ho expliqui a classe» (David's decision): no text, only where the student got stuck, for the
+ * code to take it to the teacher: { r: the activity, tk: its token, n: the questions already done }; n, when the activity
+ * tells it while it is open (js/pestanyes.js pasDeMarc).
+ */
+function volExplicacio(model, { r, tk, n }) {
+  const m = copia(model);
+  const e = { r, ...(tk ? { tk } : {}), ...(Number.isInteger(n) ? { n } : {}) };
+  if (m.avui) m.avui.explica = [...(m.avui.explica || []), e].slice(-EXPLICA_MAX);
+  return m;
+}
+/**
+ * The same, while waiting for an activity that did not come back: it is left, and the turn that answers leads where «No l'he
+ * pogut fer» does: to the end, or on with the day's plan after a review (`convo.segueix`).
+ */
+export function demanaExplicacio(D, model, ctx) {
+  const deixada = deixaActivitat(D, model);
+  const { token: tk, n } = model.pending || {};
+  const m = volExplicacio(deixada.m, { r: deixada.a.resource, tk, n });
+  const segueix = araNoDe(D.nodes[model.convo.node]);
+  if (segueix) m.convo.segueix = segueix;
+  else if (!m.dema) m.dema = D.defaults.decline.tomorrow;
+  return ves(D, m, D.defaults.explica.to, ctx);
 }
 
 /** The error codes that appear most often in a return ({ CODE: times }): one, or several tied; none if no code. */

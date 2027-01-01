@@ -3,14 +3,14 @@
  * phone too, where the instructions are a second view of the same rows; behind each row, for who touches it, the student week
  * by week and the detail. Only HTML: js/analisi/pagina.js puts it on the page and listens to it.
  */
-import { esc } from "../voice/narrator.js?v=172";
-import { SESSIONS_ENCALLAT } from "../engine/desviacions.js?v=172";
-import { BONES_ATZAR, SEGONS_MIN } from "../engine/tanca.js?v=172";
-import { maxim } from "../engine/temporada.js?v=172";
-import { MINIM, SEGUIDES } from "./errades.js?v=172";
-import { POQUES, QUE_FARA, SITUACIONS, colorDe, indicacionsDe, nomIndicacio } from "./indicacio.js?v=172";
-import { DIES_ON, ENCALLAT_EQUACIONS, ENCALLAT_SEGUIDES, netNom } from "./informe.js?v=172";
-import { nomDia, nomSetmana } from "./setmanes.js?v=172";
+import { esc } from "../voice/narrator.js?v=173";
+import { SESSIONS_ENCALLAT } from "../engine/desviacions.js?v=173";
+import { BONES_ATZAR, SEGONS_MIN } from "../engine/tanca.js?v=173";
+import { maxim } from "../engine/temporada.js?v=173";
+import { MINIM, SEGUIDES } from "./errades.js?v=173";
+import { POQUES, QUE_FARA, SITUACIONS, colorDe, indicacionsDe, nomIndicacio } from "./indicacio.js?v=173";
+import { DIES_ON, ENCALLAT_EQUACIONS, ENCALLAT_SEGUIDES, netNom } from "./informe.js?v=173";
+import { nomDia, nomSetmana } from "./setmanes.js?v=173";
 import {
   COLORS,
   COLUMNES,
@@ -21,7 +21,7 @@ import {
   cellesSense,
   detall,
   perUltimaSessio,
-} from "./taula.js?v=172";
+} from "./taula.js?v=173";
 
 /** The classes of column `i`: its name, and where there is room for it (taula.js COLUMNES). */
 const classe = (i, mes = "") => {
@@ -89,8 +89,16 @@ function colors(dema) {
     ["Min", "0", ...trams(TALLS.minuts).slice(1), "sense codi"],
     ["Pas", "s'encalla", "baixa", "igual", "puja", "sense codi"],
     ["% bé", ...trams(TALLS.be), `menys de ${POQUES.setmana} exercicis`],
-    ["Una errada", "la meitat de cops o més, o s'encalla", "menys", "no podia sortir", "cap cop", ""],
+    [
+      "Una errada",
+      "la meitat de cops o més, o s'encalla",
+      "menys, o acaba de llegir l'exemple",
+      "no podia sortir",
+      "cap cop",
+      "",
+    ],
     ["Indicació", "hi parles tu", "", "ho fa la Maryam", "", "falta el codi"],
+    ["Uns dies després", "no ha servit", "a mitges", "massa aviat", "ha servit", "no l'ha feta"],
   ];
   return plegat(
     "Què vol dir cada color",
@@ -117,8 +125,9 @@ function colors(dema) {
 const QUAN = {
   sense: "No n'ha enviat cap aquesta setmana, o no es pot llegir.",
   absent: "Cap dia, aquesta setmana.",
+  ajuda: "Ha premut «Vull que el meu professor m'ho expliqui a classe».",
   atzar: `Una tanda a menys de ${SEGONS_MIN} segons per pregunta i amb el ${Math.round(100 * BONES_ATZAR)} % bé, com a màxim.`,
-  errada: `Ha sortit en 2 dies diferents dels darrers ${DIES_ON}, almenys 1 de cada ${Math.round(1 / MINIM)} vegades, i encara no li ha sortit bé a la primera ${SEGUIDES} cops seguits. Si n'hi ha més d'una, primer la vermella i, si no, la més bàsica.`,
+  errada: `Ha sortit en 2 dies diferents dels darrers ${DIES_ON}, almenys 1 de cada ${Math.round(1 / MINIM)} vegades, i encara no li ha sortit bé a la primera ${SEGUIDES} cops seguits. Si n'hi ha més d'una, primer la vermella i, si no, la més bàsica. Si acaba de llegir l'exemple, cap: primer s'ha de veure si li serveix.`,
   encallat: `${ENCALLAT_EQUACIONS} equacions del mateix pas sense ${ENCALLAT_SEGUIDES} de bones seguides. O els 2 últims dies, o les ${SESSIONS_ENCALLAT} últimes sessions, sense cap tanda amb el 80 % bé.`,
   baix: `Amb ${POQUES.setmana} exercicis o més.`,
   salt: "Un dia malament i el següent gairebé tot bé, el doble de ràpid. No demostra res: diu on mirar.",
@@ -138,7 +147,7 @@ const propostes = () =>
             `<tr><th scope="row" class="${s.color}">${esc(s.nom)}</th><td>${esc(s.regla)}<small>${esc(QUAN[s.id])}</small></td></tr>`
         )
         .join("") +
-      `</tbody></table></div><p class="mut">Què farà la Maryam amb cada indicació, a partir del 25 de gener:</p>` +
+      `</tbody></table></div><p class="mut">Què farà la Maryam amb cada indicació:</p>` +
       perFiles(QUE_FARA)
   );
 

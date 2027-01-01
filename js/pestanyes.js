@@ -14,13 +14,17 @@
  *   retornDeMarc(e, finestra, origen)  → null | {tanca: true} | {ret}   a message from Maryam's own activity layer
  *                                        (js/io/marc.js): only from this page's origin and from the layer's window
  *
+ *   pasDeMarc(e, finestra, token)      → null | n   the activity in the layer says how many of its questions are done:
+ *                                        {tipus: "guia-pas", tk, n}, from a sibling's origin, the layer's window and
+ *                                        with the token awaited. The result still comes only with «Torna a la Maryam»
+ *
  * By message first: the activity's tab (opened by this one, rel="opener") posts the result; the tab that is Maryam
  * applies it if it is awaited, then answers {tipus: "guia-ack", tk} so that the activity's tab can close. Without that
  * answer the activity goes on to the #r1 address (plan B). On the GitHub copy one origin, step-quiz.github.io, serves
  * every sibling, so either app is heard from it.
  */
-import { llegeix } from "./io/retorn.js?v=172";
-import { WEBS, MIRALL } from "./webs.js?v=172";
+import { llegeix } from "./io/retorn.js?v=173";
+import { WEBS, MIRALL } from "./webs.js?v=173";
 
 export const CLAU = "guia:pestanya";
 
@@ -72,4 +76,11 @@ export function retornDeMarc(e, finestra, origen) {
   // whether it is the activity awaited
   if (!ret || ret.error || !TORNEN.some((w) => w.app === ret.app)) return null;
   return { ret };
+}
+
+const PREGUNTES_MAX = 100; // (js/io/retorn.js)
+export function pasDeMarc(e, finestra, token) {
+  if (!e || !finestra || !token || e.source !== finestra || !Object.hasOwn(ORIGENS, e.origin)) return null;
+  const { tipus, tk, n } = e.data || {};
+  return tipus === "guia-pas" && tk === token && Number.isInteger(n) && n >= 0 && n <= PREGUNTES_MAX ? n : null;
 }

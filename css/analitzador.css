@@ -165,5 +165,6 @@ td.c-indicacio { width: 1%; min-width: 192px; } .c-indicacio select { width: 100
   .taula-setmana > table { font-size: 14.5px; } .taula-setmana > table > * > tr > * { padding: 9px 4px; } .resum th { font-size: 14.5px; }
   td.c-dies, td.c-minuts, td.c-be { min-width: 34px; } td.c-pas { min-width: 44px; }
   .colors { font-size: 11.5px; } .colors th, .colors td { padding: 5px 2px; } .v-ind .resum .c-qui { min-width: 78px; } td.c-indicacio { min-width: min(42vw, 166px); } .taula-setmana .detall { font-size: 14px; } .detall th { font-size: 13px; }
+  .taula-setmana .evolucio th, .taula-setmana .evolucio td { padding: 5px 4px; white-space: normal; } .evolucio td, .evolucio thead th + th { min-width: 46px; } .evolucio { font-size: 14px; } .evolucio th { font-size: 13px; }
 }
 @media print { #classe .botons, #classe .nota, .regles, .torna { display: none; } .c-indicacio select { appearance: none; border: 0; } .alumne, .clau { break-inside: avoid; } .seccio:not([open]) { display: none; } .taula-setmana, .clau { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }

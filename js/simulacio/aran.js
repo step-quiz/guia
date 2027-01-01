@@ -5,17 +5,17 @@
  * from the seed. A frame: { t: pantalla | web | exercici | abandona | absent | fi | acabada, estat, … }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "../engine/conversation.js?v=172";
-import { aplica, nouModel } from "../engine/model.js?v=172";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=172";
-import { lectiu } from "../engine/exits.js?v=172";
-import { beDesDelForat } from "../engine/mastery.js?v=172";
-import { desplaca } from "../engine/dies.js?v=172";
-import { ANAT, prepara, vista } from "../vistes.js?v=172";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=172";
-import { Alumne, SIGNE, atzar, pesa } from "./alumne.js?v=172";
-import * as E from "./enunciats.js?v=172";
-import { clauPrimera, diuAlFinal, fesPrimera, nivellDe, nomExercici } from "./primera.js?v=172";
+import * as C from "../engine/conversation.js?v=173";
+import { aplica, nouModel } from "../engine/model.js?v=173";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=173";
+import { lectiu } from "../engine/exits.js?v=173";
+import { beDesDelForat } from "../engine/mastery.js?v=173";
+import { desplaca } from "../engine/dies.js?v=173";
+import { ANAT, prepara, vista } from "../vistes.js?v=173";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=173";
+import { Alumne, SIGNE, atzar, pesa } from "./alumne.js?v=173";
+import * as E from "./enunciats.js?v=173";
+import { clauPrimera, diuAlFinal, fesPrimera, nivellDe, nomExercici } from "./primera.js?v=173";
 
 /** The term simulated: from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
@@ -460,7 +460,7 @@ function* espera(c, v, day) {
     yield* fesla(c, D, day, c.m.pending.token);
   } else {
     // «No l'he pogut fer» (= «Ara no»)
-    yield fr(c, day, { t: "pantalla", v, prem: [{ acc: "anat", i: ANAT.length - 1 }] });
+    yield fr(c, day, { t: "pantalla", v, prem: [{ acc: "anat", i: ANAT.findIndex((a) => a.decline) }] });
     c.m = C.rebutja(D, c.m, ctxDe(c, day));
   }
 }

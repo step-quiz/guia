@@ -3,8 +3,8 @@
  * rules from the one thing of them that matters most, and the others the teacher can choose instead. Every rule is in
  * SITUACIONS, and the page shows that same list under the table. Pure.
  */
-import { passaX } from "./equacions.js?v=172";
-import { greu, vegades } from "./errades.js?v=172";
+import { passaX } from "./equacions.js?v=173";
+import { greu, vegades } from "./errades.js?v=173";
 
 /** With fewer exercises, a % («setmana») or «nothing repeats» («recents») would say too much. */
 export const POQUES = { setmana: 5, recents: 15 };
@@ -15,12 +15,23 @@ export const percentatge = ({ preguntes, bones }) => Math.round((100 * bones) / 
 // An instruction is a text: "cap" (Maryam goes on with her plan), "codi" (nothing for her: the teacher asks for the code),
 // "parla" (the one fixed message), "exemple:<slip>", "base:<activity>", "pas:<step>" or "reptes".
 const primera = (f) => f.encallades[0];
+/** A serious slip to act on: not when its example has just been read and it is to be seen whether it helps (efecte.js). */
+export const urgent = (e) => greu(e) && e.provat !== null;
 /** Only the slips of an equation with a name of their own have an example. */
 const teExemple = (e) => !!e.pas && e.tag !== e.pas;
 /** The base they lack, if they have not practised it these days; if they have, it is the teacher's turn. */
 const baseOParla = (f) => (f.base && !f.base.feta ? `base:${f.base.recurs}` : "parla");
 const errada = (f) => ({ text: primera(f).curt, xifra: vegades(primera(f)) });
-const exemple = (f) => `exemple:${primera(f).tag}`;
+/**
+ * The instruction for a slip (David, B2): its example; if it came back after it, the base; and if it came back after the
+ * base too, the teacher. With the example read too few days ago to say, none (`provat`, efecte.js). `sino`: without example.
+ */
+function perErrada(f, sino) {
+  const e = primera(f);
+  if (!teExemple(e)) return sino;
+  if (e.provat === null) return "cap";
+  return { exemple: baseOParla(f), base: "parla" }[e.provat] || `exemple:${e.tag}`;
+}
 
 /**
  * «Què passa», the first that holds: { id, color, hiEs, passa, proposa, nom?, regla? }. `passa`: the cell, a text or { text,
@@ -47,6 +58,15 @@ export const SITUACIONS = [
     regla: "Que parli amb tu",
   },
   {
+    id: "ajuda",
+    color: "vermell",
+    hiEs: (f) => !!f.ajuda,
+    passa: () => "Vol una explicació",
+    proposa: () => "parla",
+    nom: "Vol una explicació",
+    regla: "Que parli amb tu",
+  },
+  {
     id: "atzar",
     color: "vermell",
     hiEs: (f) => f.setmana.atzar > 0,
@@ -58,11 +78,11 @@ export const SITUACIONS = [
   {
     id: "errada",
     color: "vermell",
-    hiEs: (f) => !!primera(f) && (greu(primera(f)) || f.encallat),
+    hiEs: (f) => !!primera(f) && (urgent(primera(f)) || (f.encallat && primera(f).provat !== null)),
     passa: errada,
-    proposa: (f) => (teExemple(primera(f)) ? exemple(f) : baseOParla(f)),
+    proposa: (f) => perErrada(f, baseOParla(f)),
     nom: "Una errada",
-    regla: "L'exemple d'aquella errada. Si no en té, la base",
+    regla: "L'exemple. Si l'ha llegit i l'errada torna, la base. I si encara torna, que parli amb tu",
   },
   {
     id: "encallat",
@@ -92,12 +112,12 @@ export const SITUACIONS = [
     regla: "Cap. Fes-li la pregunta oral del paper",
   },
   {
-    // the same as above, less often
+    // the same as above, less often or with its example just read
     id: "lleu",
     color: "taronja",
     hiEs: (f) => !!primera(f),
     passa: errada,
-    proposa: (f) => (teExemple(primera(f)) ? exemple(f) : f.base && !f.base.feta ? baseOParla(f) : "cap"),
+    proposa: (f) => perErrada(f, f.base && !f.base.feta ? baseOParla(f) : "cap"),
   },
   {
     id: "moltBe",
@@ -140,7 +160,7 @@ export function situacio(f) {
 /** The base a proposal rests on, in words, or null: why it is to reinforce it, or already the teacher's turn. */
 export function motiuBase(f) {
   const { id, proposta } = situacio(f);
-  const perLaBase = proposta.startsWith("base") || (proposta === "parla" && !["absent", "atzar"].includes(id));
+  const perLaBase = proposta.startsWith("base") || (proposta === "parla" && !["absent", "ajuda", "atzar"].includes(id));
   return perLaBase && f.base ? `${f.base.nom}, ${f.base.feta ? "ja treballada" : "no treballada aquests dies"}` : null;
 }
 

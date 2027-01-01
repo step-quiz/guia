@@ -4,15 +4,25 @@
  * the instruction proposed (indicacio.js). Pure: the facts (`filaDe`), the cells with their colours (`celles`) and what is
  * behind a row, week by week (`cellesEvolucio`) and in words (`detall`); js/analisi/vista-taula.js draws it.
  */
-import { entre } from "../engine/dies.js?v=172";
-import { estat } from "../engine/mastery.js?v=172";
-import { maxim, nivellActual, nivellSabut } from "../engine/temporada.js?v=172";
-import { encallades, greu, vegades } from "./errades.js?v=172";
-import { evolucio } from "./evolucio.js?v=172";
-import { POQUES, TALLS_BE, colorDe, motiuBase, nomIndicacio, percentatge, situacio } from "./indicacio.js?v=172";
-import { DIES_ON, DIES_PER_SETMANA, MINUTS_SETMANA, sessionsDe } from "./informe.js?v=172";
-import { seguent } from "./seguent.js?v=172";
-import { abans, diaCurt, diesDe, exercicis, feina, nomDia, salt } from "./setmanes.js?v=172";
+import { entre } from "../engine/dies.js?v=173";
+import { estat } from "../engine/mastery.js?v=173";
+import { maxim, nivellActual, nivellSabut } from "../engine/temporada.js?v=173";
+import { encallades, greu, vegades } from "./errades.js?v=173";
+import { evolucio } from "./evolucio.js?v=173";
+import { efectes, explicacio, provat } from "./efecte.js?v=173";
+import {
+  POQUES,
+  TALLS_BE,
+  colorDe,
+  motiuBase,
+  nomIndicacio,
+  percentatge,
+  situacio,
+  urgent,
+} from "./indicacio.js?v=173";
+import { DIES_ON, DIES_PER_SETMANA, MINUTS_SETMANA, sessionsDe } from "./informe.js?v=173";
+import { seguent } from "./seguent.js?v=173";
+import { abans, diaCurt, diesDe, exercicis, feina, nomDia, salt } from "./setmanes.js?v=173";
 
 /** The student's memory as it was at the end of `dia`: the evidence of later days taken out. */
 function memoriaFins(model, dia) {
@@ -95,17 +105,30 @@ const sabut = (enviat, w) => !!enviat && enviat >= w.des;
 export const MOLT_BE = { preguntes: 10, bones: 0.85 };
 /**
  * The facts of a student's row. `inf`: their report (informe.js); `w`: the week of the table, and `setmanes` the class's;
- * `dema`: the day «what Maryam would open» is worked out for; `enviat`, `trencat`, `avisos`: of js/analisi/full.js, when known.
+ * `dema`: the day «what Maryam would open» is worked out for; `enviat`, `trencat`, `avisos`: of js/analisi/full.js, when known;
+ * `enllac`: the class's last link (efecte.js darrerEnllac).
  */
-export function filaDe(model, inf, ctx, { w, setmanes = [w], dema, enviat = null, trencat = null, avisos = [] }) {
+export function filaDe(
+  model,
+  inf,
+  ctx,
+  { w, setmanes = [w], dema, enviat = null, trencat = null, avisos = [], enllac = null }
+) {
   const sessions = sessionsDe(model);
   const recents = sessions.filter((s) => s.day && s.day <= w.fins && entre(s.day, w.fins) < DIES_ON);
   const darrer = diesDe(model).at(-1) || null;
   const setmana = feina(sessions, w, ctx);
-  const repetides = encallades(sessions, ctx, w.fins);
+  const fetes = efectes(model, sessions, ctx, w.fins);
+  const repetides = encallades(sessions, ctx, w.fins)
+    .map((e) => ({ ...e, provat: provat(fetes, e.tag, w.fins) }))
+    .sort((a, b) => urgent(b) - urgent(a));
+  // they have worked since the class's last link, and have not opened it
+  const senseObrir = enllac && darrer >= enllac.dia && !(model.indicacions || []).some((x) => x.id === enllac.id);
   const escala = escalaDe(model, ctx);
   const al = (escala && escala.al) || (() => null);
   const n = al(w.fins);
+  const evo = evolucio(sessions, ctx, { w, setmanes, ara: repetides, pasAl: al });
+  const des = (evo.setmanes[0] || { w }).w.des;
   const mesFalla = inf.onSEquivoca && inf.onSEquivoca.passos.length ? inf.onSEquivoca.passos[0].tag : null;
   return {
     darrer,
@@ -114,14 +137,16 @@ export function filaDe(model, inf, ctx, { w, setmanes = [w], dema, enviat = null
     sap: setmana.dies > 0 || sabut(enviat, w),
     enviat,
     trencat,
-    avisos,
+    avisos: senseObrir ? [...avisos, `No ha obert l'enllaç del ${diaCurt(enllac.dia)}.`] : avisos,
     recents: feina(recents, { des: "", fins: w.fins }, ctx),
     pas: escala && { ...escala, n, abans: al(abans(w).fins) },
     // (the report's, which is about the student's last sessions, not about an older week)
     encallat: setmana.dies > 0 && darrer <= w.fins && !!(inf.encallatNivell || inf.deixem || inf.encallat),
     encallades: repetides,
+    indicacions: fetes.filter((x) => x.dia >= des), // (the ones of the weeks behind the row)
+    ajuda: explicacio(sessions, w, ctx),
     base: baseDe({ model, recents, e: repetides[0], mesFalla, escala, n }, ctx),
-    evolucio: evolucio(sessions, ctx, { w, setmanes, ara: repetides, pasAl: al }),
+    evolucio: evo,
     muts: muts(recents, ctx.R),
     salt: salt(sessions, w, ctx.R),
     moltBe:
@@ -219,7 +244,17 @@ function cellaErrada(x) {
   return cella(vegades(x), greu(x) ? "vermell" : "taronja");
 }
 /** The student week by week, with the same figures and colours: { caps: ["18/01"…], files: [[name, [cell…]]…] }. */
-export function cellesEvolucio({ evolucio: e, pas, enviat, encallat }) {
+const NOM_CURT = { exemple: "L'exemple", base: "Base", reptes: "Més difícils", parla: "Parlar" };
+const COLOR_EFECTE = { be: "verd", sabia: "verd", mig: "taronja", mal: "vermell", pendent: "lila" };
+/** The instruction opened in a week, in the colour of what has come of it since (efecte.js). */
+function cellaIndicacio(indicacions, w) {
+  const x = indicacions.filter(({ dia }) => dia >= w.des && dia <= w.fins).at(-1);
+  if (!x) return cella("");
+  const [mena, quina] = x.que.split(":");
+  return cella(NOM_CURT[mena] || `Pas ${quina}`, COLOR_EFECTE[x.estat] || "");
+}
+
+export function cellesEvolucio({ evolucio: e, pas, enviat, encallat, indicacions = [] }) {
   const cols = e.setmanes.map(({ w, feina: setmana, pas: n, errades }, k) => {
     const ultima = k === e.setmanes.length - 1;
     const f = {
@@ -228,9 +263,14 @@ export function cellesEvolucio({ evolucio: e, pas, enviat, encallat }) {
       pas: pas && { ...pas, acabat: pas.acabat && ultima, n, abans: k ? e.setmanes[k - 1].pas : null },
       encallat: encallat && ultima,
     };
-    return [...cellesFeina(f, false), ...errades.map(cellaErrada)];
+    const ind = indicacions.length ? [cellaIndicacio(indicacions, w)] : [];
+    return [...cellesFeina(f, false), ...errades.map(cellaErrada), ...ind];
   });
-  const noms = [...COLUMNES.slice(1, 5).map((c) => c.nom), ...e.noms.map((x) => x.curt)];
+  const noms = [
+    ...COLUMNES.slice(1, 5).map((c) => c.nom),
+    ...e.noms.map((x) => x.curt),
+    ...(indicacions.length ? ["Indicació"] : []),
+  ];
   return { caps: e.setmanes.map(({ w }) => diaCurt(w.des)), files: noms.map((nom, i) => [nom, cols.map((c) => c[i])]) };
 }
 
@@ -250,6 +290,21 @@ export const cellesSense = ({ motiu }) => [
 ];
 
 const gran = (t) => t[0].toLocaleUpperCase("ca") + t.slice(1);
+const PENDENT = { exemple: "encara no l'ha llegit", base: "encara no l'ha feta", parla: "encara no ho ha vist" };
+/** «3 errades de 8», or «3 errades» when the times it could come are not known. */
+const quantes = ({ falla, de }) => `${falla} ${falla === 1 ? "errada" : "errades"}${de ? ` de ${de}` : ""}`;
+/** What has come of an instruction, in words: «L'exemple (signe en passar), llegit el 26/01. Després, 3 errades de 8». */
+function comHaAnat({ que, nom, feta, estat: com, compte, bones, total }) {
+  const mena = que.split(":")[0];
+  if (com === "pendent") return `${nom}: ${PENDENT[mena] || "encara no l'ha començat"}`;
+  if (com === "sabia") return `${nom}: no ha calgut, ja li sortia bé`;
+  const quan = `${{ exemple: "llegit", base: "feta", parla: "vist" }[mena] || "des"} ${mena === "pas" || mena === "reptes" ? "del" : "el"} ${diaCurt(feta)}`;
+  if (com === "dit") return `${nom}, ${quan}`;
+  if (mena === "exemple")
+    return `${nom}, ${quan}. ${com === "poc" ? "Encara no se sap si li ha servit" : `Després, ${quantes(compte)}`}`;
+  return `${nom}, ${quan}${total ? `: ${bones} de ${total} bé` : ""}`;
+}
+
 /** What is behind the row in words, under its weeks: [what, text]. `unTema`: the whole class is on one topic, and it goes without saying. */
 export function detall(f, { unTema = true } = {}) {
   const files = f.avisos.map((a) => ["Avís", a]);
@@ -259,6 +314,8 @@ export function detall(f, { unTema = true } = {}) {
   posa(f.pas && !unTema, "Tema", () => f.pas.tema);
   posa(f.darrer, "Última sessió", () => nomDia(f.darrer));
   posa(f.pas && (f.pas.acabat || f.pas.fi), "Ha acabat", () => (f.pas.acabat ? "el tema" : "la temporada"));
+  posa(f.ajuda, "Vol que li expliquis", () => f.ajuda.que);
+  posa(f.indicacions.length, "Indicació", () => comHaAnat(f.indicacions.at(-1)));
   for (const e of f.encallades) {
     posa(e.exemple, e.curt, () => vaEscriure(e.exemple));
     posa(!e.pas, "Errada", () => `${gran(e.nom)}: ${e.falla} vegades`); // (the weeks above only count the equations')

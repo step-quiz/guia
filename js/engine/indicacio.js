@@ -4,11 +4,13 @@
  *   cap · parla · exemple:<slip> · base:<activity> · pas:<step> · reptes
  * The day's session starts with it, right after the minutes (content/dialogs/capitol.json, the nodes `ind…`), and then
  * goes on with Maryam's plan. The model keeps the last ones as `indicacions`, the newest last: { id, que, dia, feta?,
- * sabuda? }: `id` is its link, `dia` the day it was opened, `feta` the day it was done, and `sabuda`, that the slip of the
- * example no longer repeated when it came, so it was skipped. They travel in the code: the teacher sees what came of each.
+ * sabuda?, fora? }: `id` is its link, `dia` the day it was opened, `feta` the day it was done; `sabuda`, that the slip of the
+ * example no longer repeated when it came, so it was skipped; and `fora`, that the link had nothing for this student (the
+ * teacher did not have their code), and it asks for nothing. They travel in the code: the teacher sees what came of each,
+ * and who has not opened the link.
  */
-import { copia } from "./model.js?v=172";
-import { maxim, mouAlPas, nivellActual, totsFets } from "./base.js?v=172";
+import { copia } from "./model.js?v=173";
+import { maxim, mouAlPas, nivellActual, totsFets } from "./base.js?v=173";
 
 /** The last instructions the model keeps. */
 export const MAX_INDICACIONS = 12;
@@ -30,16 +32,20 @@ export function esPotFer(que, escala, R) {
 }
 
 /** The link's instruction, kept. The same link again changes nothing. → { model, nova } */
-export function rep(model, { id, que, sabuda = false }, day) {
+export function rep(model, { id, que, sabuda = false, fora = false }, day) {
   const abans = model.indicacions || [];
   if (abans.some((x) => x.id === id)) return { model, nova: false };
   const m = copia(model);
-  m.indicacions = [...abans, { id, que, dia: day, ...(sabuda ? { sabuda: true } : {}) }].slice(-MAX_INDICACIONS);
+  const nova = { id, que, dia: day, ...(sabuda ? { sabuda: true } : {}), ...(fora ? { fora: true } : {}) };
+  m.indicacions = [...abans, nova].slice(-MAX_INDICACIONS);
   return { model: m, nova: true };
 }
 
-const darrera = (model) => (model.indicacions || []).at(-1) || null;
-/** The instruction still to be done, in its parts; or null. Only the newest: a new link takes the place of the last one. */
+const darrera = (model) => (model.indicacions || []).findLast((x) => !x.fora) || null;
+/**
+ * The instruction still to be done, in its parts; or null. Only the newest: a new link takes the place of the last one, unless
+ * it had nothing for this student.
+ */
 export function pendent(model) {
   const x = darrera(model);
   return x && !x.feta && !x.sabuda && parteix(x.que).mena !== "cap" ? parteix(x.que) : null;
@@ -55,7 +61,7 @@ export function fes(model, escala, day) {
   if (model.temporada && escala && p.mena === "reptes")
     m = mouAlPas(model, Math.min(nivellActual(model, escala) + 1, maxim(escala)), day);
   m = copia(m);
-  m.indicacions.at(-1).feta = day;
+  darrera(m).feta = day;
   return m;
 }
 

@@ -4,8 +4,8 @@
  * A row is a student's when it has an e-mail: with a code, one that was sent; with nothing else, a student of the class
  * (the list of e-mails of the class can be pasted under the answers). The words around a code in its cell do not matter.
  */
-import { mateixAlumne } from "../engine/model.js?v=172";
-import { diesDe } from "./setmanes.js?v=172";
+import { mateixAlumne } from "../engine/model.js?v=173";
+import { diesDe } from "./setmanes.js?v=173";
 
 const CORREU = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 const CODI = /TM2\.[\w-]/i;
