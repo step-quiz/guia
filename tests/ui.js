@@ -226,17 +226,18 @@ module.exports = (async () => {
     const an = fs.readFileSync(path.join(ROOT, "analitzador.html"), "utf8");
     assert.ok(!/type="importmap"/.test(html) && !/type="importmap"/.test(an), "sobra un mapa d'importacions");
     const tots = [];
+    // loaded only when needed, with import(): the sentence review (?frases=1, never a student's) and the teacher's rule of a
+    // repeated slip (the day a student opens the class's link with an example in it)
+    const TARD = ["js/frases.js", "js/analisi/errades.js"];
     const segueix = (f) => {
-      if (tots.includes(f)) return;
+      if (tots.includes(f) || TARD.includes(f)) return;
       tots.push(f);
       const src = fs.readFileSync(path.join(ROOT, f), "utf8");
       for (const m of src.matchAll(/(?:from|import)\s*\(?\s*["'](\.{1,2}\/[^"'?]+)/g)) segueix(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
     };
     segueix("js/main.js");
-    // the sentence review is loaded only with ?frases=1: a student never downloads it
     const app = fs.readFileSync(path.join(ROOT, "js/app.js"), "utf8");
-    assert.ok(tots.includes("js/frases.js") && !/^\s*import\s[^(]*frases\.js/m.test(app), "js/frases.js: només amb import()");
-    tots.splice(tots.indexOf("js/frases.js"), 1);
+    for (const f of TARD) assert.ok(app.includes(`await import("./${f.slice(3)}?v=${VERSIO}")`) && !new RegExp(`^\\s*import\\s[^(]*${f.slice(3)}`, "m").test(app), `${f}: només amb import()`);
     const pre = [...html.matchAll(/<link rel="modulepreload" href="([^"]+)">/g)].map((x) => x[1]);
     // relative, never "/js/…": the GitHub copy serves the page under /guia/, where "/js/" is another site's
     assert.deepEqual(pre.slice().sort(), tots.map((f) => `${f}?v=${VERSIO}`).sort(), "modulepreload ≠ els mòduls de js/");

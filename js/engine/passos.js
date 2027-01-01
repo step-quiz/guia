@@ -3,7 +3,7 @@
  * `planifica`, which picks a step's activity, with the day's minutes, the quiet day and the maintenance visits. Top of
  * the season modules' import graph; temporada.js re-exports its names. Pure; the day comes from outside.
  */
-import { entre as dies } from "./dies.js?v=171";
+import { entre as dies } from "./dies.js?v=172";
 import {
   CALC_VEGADES,
   darrera,
@@ -20,8 +20,8 @@ import {
   vistAlPrincipi,
   tandesAvui,
   totsFets,
-} from "./base.js?v=171";
-import { capitolDe } from "./tanca.js?v=171";
+} from "./base.js?v=172";
+import { capitolDe } from "./tanca.js?v=172";
 import {
   desviacio,
   encallat,
@@ -29,9 +29,10 @@ import {
   SESSIONS_FLUIXES,
   TANDES_EMBRANZIDA,
   TANDES_FLUIXES,
-} from "./desviacions.js?v=171";
-import { notaRepas, plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=171";
-import { acompanyant, enPausa, escalfament } from "./reptes.js?v=171";
+} from "./desviacions.js?v=172";
+import { notaRepas, plaRepas, repasFetAvui, repasPendent } from "./repas.js?v=172";
+import { acompanyant, enPausa, escalfament } from "./reptes.js?v=172";
+import { perPracticar } from "./indicacio.js?v=172";
 
 /** The minutes still free today: the ones the student chose, less the ones really used (usats). */
 const resten = (model) => ((model.avui && model.avui.minutes) || 15) - ((model.avui && model.avui.usats) || 0);
@@ -233,6 +234,12 @@ const PASSOS = {
     const ls = escala.nivells.filter((l) => l.n >= 1 && l.n < n && l.repas && R.get(l.repas) && mestre(l));
     const l = ls.reverse().find((x) => !avui.has(x.repas)) || ls[0];
     return l ? { ...pla(l.repas, l.n, []), exit: true } : null;
+  },
+  // what the teacher's instruction asks to practise: a base, or the activity where the slip of the example came
+  indicacio: ({ model, escala, pla, R }) => {
+    const x = perPracticar(model, escala);
+    const p = x && R.get(x.recurs) && pla(x.recurs, x.nivell);
+    return p && { ...p, ...(x.nom ? { nom: x.nom } : {}) };
   },
   desvia: ({ model, tanda, pla }) => {
     const d = desviacio(model);

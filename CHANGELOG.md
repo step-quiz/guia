@@ -7,6 +7,21 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 172 (2027-01-01) — the class's link, and what Maryam does with each instruction
+
+Step 3 of 4, first half (`PLAN.md` §0). David accepted the proposals of the table and the 13 examples. Pupils notice nothing until he hangs a link in his Classroom (Monday 25 January). The 11,943 recorded sessions of `tests/golden.mjs` are the same, one by one.
+
+- **«Copia l'enllaç per al Classroom»**, under the table: one link for the whole class (his A2). Each pupil's part is encrypted with the start of their own first session, which only their browser and the code they sent have: no name, no e-mail, and nothing reaches any server.
+  Some 900 characters for 20 pupils; Classroom takes 2,024.
+- **Maryam, when the link is opened**, says that there is an instruction, or that there is none; to who is not in it, that perhaps the teacher has not got their code; in a browser with no work, to type the code first.
+- **The session starts with it** (A3), after the minutes: «Has de parlar amb el teu professor tan aviat com puguis»; the example of their slip, sentence by sentence, and then the activity where the slip came; the base; the step; something harder. Then, with time left, her own plan. An
+  instruction not done stays for the next session; a new link takes its place. If the slip is already overcome by the day the link is opened (the table's own rule), the example is skipped and she says so.
+- **The examples**: 52 sentences in David's words, in the topic (`content/temes/equacions.json` `exemples`), with their own numbers for now, not the pupil's. «Signe en passar» has two: the term that changes side is a number, or has an x, as in their last wrong answer.
+- **«Com ho veurà l'alumne»**, behind each row: Maryam as that pupil will see her, with the instruction chosen, on the next school day (`/?mira=<day>#<code>~<instruction>`). Nothing is saved.
+- The code carries the instructions received, with the day they were opened and done (`indicacions`). The analyser does not show them yet.
+- **Code:** `js/io/enllac.js`, `js/engine/indicacio.js` (new); `app.js`, `conversation.js` (rule and effect `indicacio`), `passos.js`, `capitol.json` (turns `ind…`), `templates.ca.js`, `codiric.js`; `js/analisi/` `pagina.js`, `vista-taula.js`, `indicacio.js`, `errades.js` (`superada`),
+  `equacions.js` (`passaX`). **Tests:** `tests/enllac.mjs`, `tests/navegador/indicacio.py` (new). One ZIP: guia. Next, when he has tried it: the second half of step 3.
+
 ## Version 171 (2027-01-01) — the oral questions of the paper, in David's words
 
 He read the 18 questions at `analitzador.html?frases=1` and changed 13 sentences. Nothing changes for the pupils.

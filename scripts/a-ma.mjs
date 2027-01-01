@@ -32,6 +32,7 @@ const NAVEGADOR = [
   "menu",
   "eines",
   "paper",
+  "indicacio",
   "taula",
   "vel",
   "estil-dos",

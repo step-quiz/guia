@@ -11,15 +11,15 @@
  * one student at a time (tabs). The address keeps the topic and the seed (?tema=…&llavor=…): the same simulation again.
  * The page writes nothing anywhere (no storage: a teacher who also uses Maryam in this browser keeps their own work).
  */
-import { VERSIO } from "../versio.js?v=171";
-import { index } from "../io/retorn.js?v=171";
-import { vistaHTML } from "../ui/screen.js?v=171";
-import { esc } from "../voice/narrator.js?v=171";
-import { postits } from "../ui/postit.js?v=171";
-import { festa } from "../ui/festa.js?v=171";
-import { codificaRic } from "../io/codiric.js?v=171";
-import { PERSONES } from "./persones.js?v=171";
-import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=171";
+import { VERSIO } from "../versio.js?v=172";
+import { index } from "../io/retorn.js?v=172";
+import { vistaHTML } from "../ui/screen.js?v=172";
+import { esc } from "../voice/narrator.js?v=172";
+import { postits } from "../ui/postit.js?v=172";
+import { festa } from "../ui/festa.js?v=172";
+import { codificaRic } from "../io/codiric.js?v=172";
+import { PERSONES } from "./persones.js?v=172";
+import { FI, INICI, creaAran, diesDelCurs } from "./aran.js?v=172";
 
 const arrel = document.getElementById("sim");
 const NOMS = Object.keys(PERSONES).filter((n) => !PERSONES[n].eines);

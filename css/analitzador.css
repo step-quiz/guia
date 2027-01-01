@@ -145,7 +145,7 @@ td.c-indicacio { width: 1%; min-width: 192px; } .c-indicacio select { width: 100
 .c-indicacio select:hover { border-color: var(--hover-ratlla); box-shadow: 0 0 0 1.5px var(--hover-ratlla); } .c-indicacio select.cap { color: var(--mut); border-color: var(--line); } .vermell select, .lila select { border-color: color-mix(in srgb, currentColor 40%, transparent); } .c-indicacio select.canviada { color: var(--ink); border-color: var(--ink); font-weight: 600; } .c-indicacio option { background: var(--card); color: var(--ink); font-weight: 400; }
 .evolucio { width: auto; font-size: 15px; margin: 2px 0 12px; } .taula-setmana .evolucio th, .taula-setmana .evolucio td { border: 2px solid var(--card); padding: 5px 9px; vertical-align: middle; } .evolucio td, .evolucio thead th + th { text-align: center; min-width: 56px; } .evolucio th { font-size: 14px; } .taula-setmana .evolucio th:first-child { border-left: 0; padding-left: 0; }
 .detall { width: auto; font-size: 15px; line-height: 1.4; } .detall th { width: 1%; font-size: 14px; vertical-align: top; } .detall th, .detall td { padding: 5px 10px 5px 0; white-space: normal; overflow-wrap: anywhere; } .detall th { white-space: nowrap; overflow-wrap: normal; } .regles .detall tr > *, .taula-setmana .detall tr > * { border: 0; }
-.darrere > td > a { display: inline-block; margin: 8px 0 4px; }
+.darrere .botons { align-items: center; margin: 10px 0 6px; gap: 6px 16px; }
 .darrere a, .torna a { color: var(--mut); text-underline-offset: 3px; border-radius: 4px; } .darrere a:hover, .torna a:hover { color: var(--ink); background: var(--hover); }
 .torna { grid-column: 1 / -1; margin: 0; font-size: 14.5px; }
 .alumne:target { outline: 2px solid var(--v); outline-offset: -2px; }

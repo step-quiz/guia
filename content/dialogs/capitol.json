@@ -109,21 +109,156 @@
       "type": "choose",
       "text": "Quanta estona vols dedicar avui a fer Matemàtiques?",
       "despresProva": "Gràcies! Ja sé per on començar.\nQuanta estona vols dedicar avui a fer Matemàtiques?",
-      "regles": [{ "regla": "minuts", "sortides": { "dits": "escalfa" } }],
+      "regles": [{ "regla": "minuts", "sortides": { "dits": "indParla" } }],
       "options": [
         {
           "text": "15 minuts",
-          "to": "escalfa",
+          "to": "indParla",
           "effects": {
             "sessionMinutes": 15
           }
         },
         {
           "text": "30 minuts",
-          "to": "escalfa",
+          "to": "indParla",
           "effects": {
             "sessionMinutes": 30
           }
+        }
+      ]
+    },
+    "indParla": {
+      "type": "say",
+      "regles": [{ "regla": "indicacio", "args": { "mena": "parla" }, "sortides": { "sino": "indPas" } }],
+      "text": "Has de parlar amb {docent} tan aviat com puguis.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "escalfa",
+          "effects": {
+            "indicacio": "feta"
+          }
+        }
+      ]
+    },
+    "indPas": {
+      "type": "say",
+      "regles": [{ "regla": "indicacio", "args": { "mena": "pas" }, "sortides": { "sino": "indReptes" } }],
+      "text": "{Docent} vol que avui treballis {pasDemanat}.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "escalfa",
+          "effects": {
+            "indicacio": "feta"
+          }
+        }
+      ]
+    },
+    "indReptes": {
+      "type": "say",
+      "regles": [{ "regla": "indicacio", "args": { "mena": "reptes" }, "sortides": { "sino": "indExemple" } }],
+      "text": "{Docent} ha vist que vas molt bé, i vol que treballis una cosa més difícil: {pasDemanat}.",
+      "options": [
+        {
+          "text": "Som-hi",
+          "to": "escalfa",
+          "effects": {
+            "indicacio": "feta"
+          }
+        }
+      ]
+    },
+    "indExemple": {
+      "type": "say",
+      "regles": [{ "regla": "indicacio", "args": { "mena": "exemple" }, "sortides": { "sino": "indBase" } }],
+      "text": "{Docent} vol que llegeixis aquest exemple amb calma.\n{exemple}",
+      "options": [
+        {
+          "text": "Ja l'he llegit",
+          "to": "indPractica",
+          "effects": {
+            "indicacio": "feta"
+          }
+        }
+      ]
+    },
+    "indPractica": {
+      "type": "pla",
+      "regles": [{ "regla": "pla", "args": { "pas": "indicacio" }, "sortides": { "buit": "final" } }],
+      "text": "Ara tu resoldràs {unesQuantes}. Recorda l'exemple que has llegit.",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.8
+            }
+          },
+          "to": "indBe",
+          "sim": "4 de 5 o més, ben fetes"
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "indMal",
+          "sim": "Menys de 4 de 5"
+        }
+      ]
+    },
+    "indBase": {
+      "type": "pla",
+      "regles": [{ "regla": "indicacio", "args": { "mena": "base" }, "sortides": { "sino": "escalfa" } }, { "regla": "pla", "args": { "pas": "indicacio" }, "sortides": { "buit": "final" } }],
+      "text": "{Docent} vol que avui practiquis {prerequisit}.",
+      "results": [
+        {
+          "when": {
+            "score": {
+              "min": 0.8
+            }
+          },
+          "to": "indBe",
+          "sim": "4 de 5 o més, ben fetes",
+          "effects": {
+            "indicacio": "feta"
+          }
+        },
+        {
+          "when": {
+            "score": {
+              "min": 0
+            }
+          },
+          "to": "indMal",
+          "sim": "Menys de 4 de 5",
+          "effects": {
+            "indicacio": "feta"
+          }
+        }
+      ]
+    },
+    "indBe": {
+      "type": "say",
+      "valora": true,
+      "text": "Aquesta tanda t'ha sortit bé.",
+      "options": [
+        {
+          "text": "Gràcies!",
+          "to": "final"
+        }
+      ],
+      "alumne": "D'acord, ho tinc apuntat."
+    },
+    "indMal": {
+      "type": "say",
+      "valora": true,
+      "text": "Encara costa una mica, i és normal: per això ho practiquem.",
+      "options": [
+        {
+          "text": "D'acord",
+          "to": "final"
         }
       ]
     },

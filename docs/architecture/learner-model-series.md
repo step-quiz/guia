@@ -178,6 +178,10 @@ optional but `provaEscala`.
 - **The day's minutes are asked once** (David, version 153): the rule `minuts` of `temps` (exit `dits`) skips the question
   when it was answered today and a set still fits (`passos.minutsDits`, 8 minutes); with less left it is asked, and the
   answer adds to what was used. The level test of chapter 0 is never stopped by the minutes (`noHiCap`).
+- **The teacher's instructions** (David's decisions, version 172; `js/engine/indicacio.js`): one a week for each student, out of the class's link (`js/io/enllac.js`): `cap`, `parla`, `exemple:<slip>`, `base:<activity>`, `pas:<step>`, `reptes`. Kept as `indicacions` [{ id, que, dia, feta?,
+  sabuda? }], the last `MAX_INDICACIONS` = 12; only the newest can be pending. The turns `ind…` of `capitol.json`, between the minutes and the warm-up, one for each kind (rule `indicacio`, `args.mena`; effect `indicacio: "feta"`): «parla» is done when it is read; the example, when it is
+  read, and then comes the activity where the slip came last (`perPracticar`, pla step `indicacio`), or today's step's; the base, when its set comes back; «pas» and «reptes» move the step as the teacher's link does (`mouAlPas`: they stay there until a set of it goes well). Any score goes
+  on with the day's plan. `sabuda`: when the link is opened, the slip is overcome by the rule of the analyser's table (`superada`, loaded only then): not shown. {exemple} in a turn: the topic's `exemples`, a sentence a line, with their expressions as formulas (`ambFormules`).
 - **The teacher's link** (David's decisions, version 148; `js/engine/encarrec.js`): `?encarrec=<base64url of JSON
   { v: 1, t, n?, m? }>`, made in the analyser («Enllaç per a un alumne»). `app.obreEncarrec` reads it once at start-up
   (the address loses it, like a return) and runs `conversation.aplicaEncarrec`: the model keeps `encarrec`

@@ -88,7 +88,7 @@ js/voice/       how it is said
   acusament.js (the words on coming back from an activity)
 
 js/io/          side effects, thin
-  store.js (localStorage), codiric.js (the continuation code, §8.2), launch.js (activity address + token),
+  store.js (localStorage), codiric.js (the continuation code, §8.2), enllac.js (the class's link), launch.js (activity address + token),
   retorn.js (what a sibling sends back, §7), rellotge.js (visible time and pauses), marc.js (activity in the layer)
 
 js/ui/          the screen

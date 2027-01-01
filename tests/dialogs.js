@@ -13,7 +13,7 @@ const resources = new Map(JSON.parse(fs.readFileSync(path.join(ROOT, "content", 
 const TYPES = new Set(["say", "choose", "self", "activity", "pla", "end"]);
 // a "pla" node (the chapters, page version 32): the plan of js/engine/temporada.js chooses its activity (also chapter 0's
 // level test, pas "prova": the season's topic's own)
-const PASSOS = new Set(["prova", "resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra", "acompanyaAbans", "acompanyaDespres", "mRepas", "mProblemes", "calc", "escalfa", "exit", "embranzida"]);
+const PASSOS = new Set(["prova", "resolucio", "reveure", "practica", "seguent", "consolida", "final", "comprova", "desvia", "baixa", "repas", "repasAra", "acompanyaAbans", "acompanyaDespres", "mRepas", "mProblemes", "calc", "escalfa", "exit", "embranzida", "indicacio"]);
 const SENSE_TORNADA = new Set(["resolucio", "reveure", "calc"]); // «Mira com es resol» and calc: no return, the student says fet/no
 const PURPOSES = new Set(["check", "practice", "review", "explain"]);
 const REPORTS = new Set(["domino", "oblidat", "no_entes", "mai"]);
@@ -22,7 +22,7 @@ const FEELINGS = new Set(["be", "encallat", "dificil", "facil"]);
 // the turn stays, or the name of one of these). `sortides` of an entry must hold exactly those exits, each a node.
 const reglaPla = (n) => (n.regles || []).find((r) => r.regla === "pla");
 const pasDe = (n) => (reglaPla(n) ? reglaPla(n).args.pas : undefined);
-const REGLES = new Map([["valoracio", [["sino"], []]], ["tria", [["sino"], []]], ["prioritat", [["sino"], []]], ["pregunta", [["sino"], []]], ["altreTema", [["sino"], []]], ["jaSap", [["jaSap"], []]], ["minuts", [["dits"], []]], ["segueix", [["sino"], []]], ["pla", [["buit"], ["tandes", "araNo"]]]]);
+const REGLES = new Map([["valoracio", [["sino"], []]], ["tria", [["sino"], []]], ["prioritat", [["sino"], []]], ["pregunta", [["sino"], []]], ["altreTema", [["sino"], []]], ["indicacio", [["sino"], []]], ["jaSap", [["jaSap"], []]], ["minuts", [["dits"], []]], ["segueix", [["sino"], []]], ["pla", [["buit"], ["tandes", "araNo"]]]]);
 const MARK = /\\(?![nbum])/; // the only marks allowed in texts are \n, \b, \u and \m
 
 // The vocabulary of a node: the keys each node `type` may carry (A3, OPTIMIZATION.md). A key outside its type's list fails,
@@ -90,6 +90,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         if (st === "gap" && !codes.has(code)) fail(`${where}: unknown error code ${code}`);
       }
       else if (k === "tomorrow") text(where + " tomorrow", v);
+      else if (k === "indicacio") { if (v !== "feta") fail(`${where}: indicacio must be feta`); } // the teacher's instruction, done (js/engine/indicacio.js)
       else if (k === "sessionMinutes") { if (![15, 30, 45].includes(v)) fail(`${where}: sessionMinutes must be 15, 30 or 45`); }
       else if (k === "profile") { for (const p of Object.keys(v)) if (!["curs", "calc", "itinerari", "docent"].includes(p)) fail(`${where}: unknown profile field ${p}`); }
       else if (k === "temporada") {
@@ -175,7 +176,10 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
           if (n.type !== "pla") fail(`${q}: the rule «pla» is for a pla node`);
           const t = r.sortides && r.sortides.tandes;
           if (t && N[t] && N[t].type === "pla" && !final(t)) fail(`${q}: «tandes» must name an existing node that is not a pla (or the spaced review)`);
-        } else if (r.args !== undefined) fail(`${q}: «args» is only for rules that take them (segueix, pla)`);
+        } else if (r.regla === "indicacio") {
+          // the teacher's instruction (js/engine/indicacio.js): the kind this turn is for
+          if (!r.args || !["parla", "pas", "reptes", "exemple", "base"].includes(r.args.mena)) fail(`${q}: «args.mena» is a kind of instruction`);
+        } else if (r.args !== undefined) fail(`${q}: «args» is only for rules that take them (segueix, pla, indicacio)`);
       });
     }
     text(id, n.text);
@@ -302,7 +306,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
 // every topic gives them all). So a new topic is only data.
 {
   const PARAULES = ["tema", "elTema", "aElTema", "deTema", "unesQuantes", "unesComPrimerDia", "alguna", "provaTotes", "provaIntro", "prioritatPregunta", "prioritatTema", "prioritatAltre"];
-  const ALTRES = ["capitols", "temporada", "docent", "bones", "total", "prerequisit", "novetats", "dema", "acompanyaNom", "preguntaNivell", "millora", "abans", "ara", "unaAltra"]; // millora: A2, version 99 (a node's `millora`, with {abans} {ara} {total})
+  const ALTRES = ["capitols", "temporada", "docent", "Docent", "exemple", "pasDemanat", "bones", "total", "prerequisit", "novetats", "dema", "acompanyaNom", "preguntaNivell", "millora", "abans", "ara", "unaAltra"]; // millora: A2, version 99 (a node's `millora`, with {abans} {ara} {total})
   const tots = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "temes.json"), "utf8")).temes;
   const noms = tots.flatMap((t) => [t.titol, t.paraules && t.paraules.tema].filter(Boolean));
   for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json"))) {

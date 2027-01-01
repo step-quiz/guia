@@ -82,13 +82,17 @@ under the table. Nothing orange comes before a red, and **every red in a row has
 - **The base** (`baseDe`): the one of the step of the slip, or of the step they fail most (`basePerPas` in `content/indicacions.json`: signs for passing, reducing and isolating; brackets for brackets and denominators), or the prerequisite of their step
   in the ladder. Done = practised in the last 14 days, or mastered: what Maryam has already tried is not proposed again. The detail says it («signes (· :), ja treballada»).
 - **An instruction is a text**: `cap`, `codi`, `parla`, `exemple:<slip>`, `base:<activity>`, `pas:<step>`, `reptes`. The list of a student (`indicacionsDe`) is the proposal and, under it, every other one he approved (A4). What he chooses is kept in the
-  page's memory by student and week (`tries`), never stored; «Esborra» forgets it. Until step 3 only he sees them.
+  page's memory by student and week (`tries`), never stored; «Esborra» forgets it. They reach the students by the class's link (below).
 - **On 700 rows of simulated pupils**: none, one in three; the example, one in three; «Que parli amb tu», one in five, most of them for not having worked.
 - A slip goes by its short name (`passos.…curts` in `content/errors.json`, 22 letters at most). On a phone (960 px or less) the table has two views, «Com va» and «Indicacions» (`COLUMNES`, `vista`); from 961 px on, one, with what Maryam would open, and
   from 1,221 px on also what the student wrote. Printed, one view with everything but those two.
 
 **Behind a row**: the student week by week (`evolucio`), up to four weeks of the class since their first one, with the cells of the row and one line for each slip that repeats or did; the two last weeks add up to the figure of «Què passa». Under it, a label
 and a line each: the notice (the name is then orange), the last session, what they wrote in each slip, the base, what Maryam would open, and the link to the whole report.
+
+**The class's link** (version 172; `js/io/enllac.js`, David's A2): `…/#i.<base64url>` = version (1 byte), salt (6) and, for each student, mark (4), length (1) and the instruction in AES-GCM with a 4-byte tag; mark, iv and key come from PBKDF2 (50,000 rounds) of the start time of their
+first session (`inicis`), which only their browser and the code they sent have. The salt is the link's name (`id`). Who has to send the code is not in it (`perAlLink`), and Maryam tells them. What she does with each instruction: [`learner-model-series.md`](learner-model-series.md), «The
+teacher's instructions». **«Com ho veurà l'alumne»** (`miraCom`) opens `/?mira=<day>#<code>~<instruction>`: the real page with that student's memory in this tab only (`MIRA` in `js/app.js`), its clock on that day.
 
 **The table for Google Sheets** (`perAlFull`): a row with the week, the columns and a row for each student, each cell with its colour in the style and in `bgcolor`. «7/8» never goes alone in a cell (it would be a date), and a name that starts as a formula
 gets a quote. Checked in LibreOffice; David has to try it in Google Sheets.

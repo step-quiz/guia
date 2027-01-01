@@ -113,6 +113,7 @@ const TESTS = [
   { file: "paper.mjs", label: "paper per a classe" },
   { file: "taula.mjs", label: "taula de la setmana" },
   { file: "indicacions.mjs", label: "indicacions de cada alumne" },
+  { file: "enllac.mjs", label: "l'enllaç de la classe i el dia amb cada indicació" },
   { file: "dies.mjs", label: "dies" },
   { file: "conversa-ahir.mjs", label: "conversa d'un altre dia" },
   { file: "exits.mjs", label: "èxits" },

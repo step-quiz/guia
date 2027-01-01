@@ -3,12 +3,12 @@
  * `connecta(vocab)` gives it how to read the student's current words (the model stays in js/app.js).
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { T } from "../voice/templates.ca.js?v=171";
-import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=171";
-import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=171";
-import { ESTILS, llegeixEstil } from "./estil.js?v=171";
-import { posaVars } from "../voice/narrator.js?v=171";
-import { DURADES } from "../engine/temporada.js?v=171";
+import { T } from "../voice/templates.ca.js?v=172";
+import { COLORS, MODES, llegeixColor, aplicaColor, llegeixMode, aplicaMode } from "./colors.js?v=172";
+import { ESTETIQUES, llegeixEstetica } from "./estetiques.js?v=172";
+import { ESTILS, llegeixEstil } from "./estil.js?v=172";
+import { posaVars } from "../voice/narrator.js?v=172";
+import { DURADES } from "../engine/temporada.js?v=172";
 
 let vocab = () => null;
 let temporada = () => null;

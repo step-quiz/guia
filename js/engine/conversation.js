@@ -5,9 +5,9 @@
  * Results: from a sibling (js/io/retorn.js) they are evidence; said by the student («Com t'ha anat?») only hypotheses.
  * Intents (§6): { t: "say" | "choose" | "self" | "activity" | "end", node, text, … }; texts keep their marks.
  */
-import { aplica, copia, skill } from "./model.js?v=171";
-import { entre } from "./dies.js?v=171";
-import { tempsActiu } from "./temps.js?v=171";
+import { aplica, copia, skill } from "./model.js?v=172";
+import { entre } from "./dies.js?v=172";
+import { tempsActiu } from "./temps.js?v=172";
 import {
   aLAtzar,
   jaSap,
@@ -51,8 +51,9 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=171";
-import { nivellEncarrec } from "./encarrec.js?v=171";
+} from "./temporada.js?v=172";
+import { nivellEncarrec } from "./encarrec.js?v=172";
+import { ambFormules, exemple, fes, pasDemanat, pendent } from "./indicacio.js?v=172";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -210,7 +211,9 @@ function temporada(m, e, ctx) {
   return m;
 }
 const aplicaTot = (model, effects, ctx) => {
-  const m = temporada(aplica(model, effects, ctx), (effects || {}).temporada, ctx);
+  let m = temporada(aplica(model, effects, ctx), (effects || {}).temporada, ctx);
+  // the teacher's instruction is done (indicacio.js)
+  if (effects && effects.indicacio) m = fes(m, ctx.temes && m.temporada && ctx.temes.get(m.temporada.tema), ctx.day);
   // tomorrow's plan in the topic's words, once: «Hola de nou» and the teacher read it as it is
   const tema = temaDe(m) || m.torna;
   if (effects && effects.tomorrow && m.dema && m.dema.includes("{") && ctx && ctx.temes && tema)
@@ -356,6 +359,7 @@ function deTemporada(s, model) {
     s = s.split("{capitols}").join(String((tp && recomana(nivellPartida(tp), tp.maxim)) || 6));
   if (s.includes("{temporada}")) s = s.split("{temporada}").join(String((tp && tp.n) || 1));
   if (s.includes("{docent}")) s = s.split("{docent}").join(docent(model));
+  if (s.includes("{Docent}")) s = s.split("{Docent}").join(docent(model).replace(/^./, (c) => c.toUpperCase()));
   return s;
 }
 
@@ -392,6 +396,10 @@ function delPla(s, model, escala) {
       (model.convo && model.convo.pla && model.convo.pla.nom) || (tp && tp.desviacio && tp.desviacio.nom) || "";
     s = s.split("{prerequisit}").join(nom);
   }
+  // the teacher's instruction: the example of a slip, a sentence a line; the step it asks for, by its name
+  if (s.includes("{exemple}"))
+    s = s.split("{exemple}").join((exemple(model, escala) || []).map(ambFormules).join("\n"));
+  if (s.includes("{pasDemanat}")) s = s.split("{pasDemanat}").join((pasDemanat(model, escala) || {}).nom || "");
   // the question of a level that waits for the student's yes: the level of the day's own words
   if (s.includes("{preguntaNivell}") && escala && tp) {
     const l = escala.nivells.find((x) => x.n === nivellActual(model, escala));
@@ -423,6 +431,8 @@ const REGLES = {
   tria: siNo(({ m, escala, ctx }) => triaToca(m, escala, ctx && ctx.R)),
   prioritat: siNo(({ m, escala }) => prioritatToca(m, escala)),
   pregunta: siNo(({ m, escala }) => preguntaToca(m, escala)),
+  // the teacher's instruction (indicacio.js): the turn of its kind, while it is not done
+  indicacio: siNo(({ m, args }) => args.mena === (pendent(m) || {}).mena),
   // a maintenance visit («tema acabat»): another topic may be started
   altreTema: siNo(({ m, ctx }) => altreTema(m, ctx && ctx.temes)),
   minuts: ({ m }) => (minutsDits(m) ? "dits" : null),

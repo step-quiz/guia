@@ -229,6 +229,17 @@
           "additionalProperties": {
             "type": "string"
           }
+        },
+        "exemples": {
+          "description": "The worked example of each slip (content/errors.json `passos`), a sentence each, in David's words; «AILLAR_SIGNE:x» when the term that changes side has x. Shown on the teacher's instruction (js/engine/indicacio.js).",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
         }
       }
     },

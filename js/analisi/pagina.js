@@ -7,9 +7,9 @@
  * report a student. The facts come from those files; this one only lays them out. With several codes of the same student,
  * only the one with the newest work counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=171";
-import { descodificaRic } from "../io/codiric.js?v=171";
-import { nouModel } from "../engine/model.js?v=171";
+import { diaDe } from "../io/rellotge.js?v=172";
+import { descodificaRic } from "../io/codiric.js?v=172";
+import { nouModel } from "../engine/model.js?v=172";
 import {
   NOMS_ESTAT_TEMPORADA,
   detallCsv,
@@ -23,19 +23,20 @@ import {
   perComentar,
   resumCsv,
   retorn,
-} from "./informe.js?v=171";
-import { vegades } from "./errades.js?v=171";
-import { llegeixEnganxat } from "./lectura.js?v=171";
-import { diesDe, properLectiu, setmanaInicial, setmanesDe } from "./setmanes.js?v=171";
-import { perAlFull } from "./copia.js?v=171";
-import { colorDe, indicacionsDe } from "./indicacio.js?v=171";
-import { filaDe, vaEscriure } from "./taula.js?v=171";
-import { totesLesPreguntes } from "./oral.js?v=171";
-import { vistaTaula } from "./vista-taula.js?v=171";
-import { nivellGuany } from "../engine/temporada.js?v=171";
-import { PASSOS, papers, pasComu } from "./paper.js?v=171";
-import { esc } from "../voice/narrator.js?v=171";
-import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=171";
+} from "./informe.js?v=172";
+import { vegades } from "./errades.js?v=172";
+import { llegeixEnganxat } from "./lectura.js?v=172";
+import { diesDe, properLectiu, setmanaInicial, setmanesDe } from "./setmanes.js?v=172";
+import { perAlFull } from "./copia.js?v=172";
+import { colorDe, indicacionsDe, perAlLink } from "./indicacio.js?v=172";
+import { MAX_ENLLAC, fesEnllac } from "../io/enllac.js?v=172";
+import { filaDe, vaEscriure } from "./taula.js?v=172";
+import { totesLesPreguntes } from "./oral.js?v=172";
+import { vistaTaula } from "./vista-taula.js?v=172";
+import { nivellGuany } from "../engine/temporada.js?v=172";
+import { PASSOS, papers, pasComu } from "./paper.js?v=172";
+import { esc } from "../voice/narrator.js?v=172";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=172";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -247,6 +248,36 @@ async function copiaTaula() {
   const be = await copiaRic(perAlFull({ files, ...grup }));
   $("copiada").textContent = be ? "Copiada. Al full de Google, enganxa-la amb Ctrl + V." : "No s'ha pogut copiar.";
 }
+
+/** What each student's Maryam will do: the instruction he has chosen, or the proposal. */
+const laSeva = (f) => perAlLink(f.indicacio || indicacionsDe(f.fila).proposta, f.fila);
+const maryam = () => new URL("./", location.href).href;
+/** The class's link (js/io/enllac.js), to hang it in his Classroom. */
+async function copiaEnllac() {
+  const diu = (text) => ($("copiada").textContent = text);
+  if (grup.exemple)
+    return diu(
+      "Aquesta classe és inventada. Per veure què farà la Maryam, toca un nom i prem «Com ho veurà l'alumne»."
+    );
+  const parts = files.filter((f) => f.fila && laSeva(f)).map((f) => ({ model: f.model, que: laSeva(f) }));
+  const enllac = `${maryam()}#${await fesEnllac(parts)}`;
+  try {
+    await navigator.clipboard.writeText(enllac);
+  } catch {
+    return diu("No s'ha pogut copiar.");
+  }
+  const n = parts.filter((p) => p.que !== "cap").length;
+  const llarg =
+    enllac.length > MAX_ENLLAC ? ` Compte: fa ${enllac.length} caràcters, i el Classroom n'admet ${MAX_ENLLAC}.` : "";
+  diu(`Enllaç copiat, amb ${n} ${n === 1 ? "indicació" : "indicacions"}. Enganxa'l al Classroom.${llarg}`);
+}
+/** Maryam as this student will see her on the day of «Què farà la Maryam», with the instruction chosen: nothing is saved. */
+const miraCom = (f) =>
+  window.open(
+    `${maryam()}?mira=${grup.dema}#${f.codi}~${encodeURIComponent(laSeva(f) || "cap")}`,
+    "_blank",
+    "noopener"
+  );
 
 const COLS = [
   ["nom", "Alumne", (f) => f.nom, false],
@@ -835,6 +866,8 @@ $("resultat").addEventListener("click", (e) => {
   }
   if (e.target.id === "pap-imprimeix") imprimeixPapers();
   if (e.target.id === "copia-taula") copiaTaula();
+  if (e.target.id === "copia-enllac") copiaEnllac();
+  if (e.target.dataset.mira) miraCom(files[Number(e.target.dataset.mira)]);
   if (e.target.dataset.vista) mostra(e.target.dataset.vista);
   const resum = !e.target.closest("select") && e.target.closest("tr.resum");
   const boto = resum && resum.querySelector("[data-fila]");
@@ -917,22 +950,53 @@ window.addEventListener("afterprint", () => {
   tancats = [];
 });
 
-/** «?frases=1»: every oral question on the page, each with an example, for the sentence review (js/frases.js). */
-async function revisaPreguntes() {
-  const { indicacions } = await carregaContext();
-  const nom = (tag) =>
-    ctx.passos.pagines.equacions.map((p) => p.curts[tag]).find(Boolean) || "Sense cap errada repetida";
+/** What Maryam says with his instructions, when it comes up: the turns of capitol.json and the notices of templates.ca.js. */
+const AMB_INDICACIO = [
+  ["dialeg-indParla", "Que parli amb tu"],
+  ["dialeg-indExemple", "L'exemple: abans"],
+  ["dialeg-indPractica", "L'exemple: després"],
+  ["dialeg-indBase", "Una base"],
+  ["dialeg-indPas", "Un pas"],
+  ["dialeg-indReptes", "Més difícils"],
+  ["avis-indicacioNova", "Quan obre l'enllaç"],
+  ["avis-indicacioDespres", "Si ja havia començat la sessió"],
+  ["avis-indicacioCap", "Si no en té cap"],
+  ["avis-indicacioSabuda", "Si l'errada ja no li surt"],
+  ["avis-indicacioFora", "Si no has rebut el seu codi"],
+  ["avis-indicacioSenseFeina", "Si l'obre en un altre ordinador"],
+];
+/** «?frases=1»: the texts for students that come from here, each with an example, for the sentence review (js/frases.js). */
+async function revisaTextos() {
+  const { indicacions, DS, temes } = await carregaContext();
+  const [{ engega }, { VERSIO }, { T }] = await Promise.all([
+    import("../frases.js?v=172"),
+    import("../versio.js?v=172"),
+    import("../voice/templates.ca.js?v=172"),
+  ]);
+  const eq = temes.get("equacions");
+  const paraules = {
+    docent: "el teu professor",
+    Docent: "El teu professor",
+    qui: "El teu professor",
+    exemple: "",
+    pasDemanat: eq.nivells.find((l) => l.n === 4).nom,
+    prerequisit: Object.values(eq.prerequisits)[0],
+    unesQuantes: eq.paraules.unesQuantes,
+  };
+  const ple = (text) => text.replace(/\{(\w+)\}/g, (_, x) => paraules[x]).trim();
+  const text = (id) => ple(id.startsWith("avis-") ? T[id.slice(5)] : DS.capitol.nodes[id.slice(7)].text);
+  const nom = (tag) => ctx.passos.pagines.equacions.map((p) => p.curts[tag]).find(Boolean);
+  const un = (id, que, frase) =>
+    `<div class="pregunta" id="${esc(id)}"><p class="mut">${esc(que)}</p><p>${esc(frase)}</p></div>`;
   document.body.classList.add("nomes-preguntes");
   $("resultat").hidden = false;
   $("resultat").innerHTML =
+    `<h2>Què diu la Maryam amb les teves indicacions</h2>` +
+    AMB_INDICACIO.map(([id, que]) => un(id, que, text(id))).join("") +
     `<h2>Les preguntes orals del paper</h2>` +
     totesLesPreguntes(indicacions.orals)
-      .map(
-        ({ tag, eq, pregunta }) =>
-          `<div class="pregunta" id="oral-${esc(tag)}"><p class="mut">${esc(nom(tag))} · ${esc(eq)}</p><p>${esc(pregunta)}</p></div>`
-      )
+      .map(({ tag, eq: exemple, pregunta }) => un(`oral-${tag}`, `${nom(tag)} · ${exemple}`, pregunta))
       .join("");
-  const [{ engega }, { VERSIO }] = await Promise.all([import("../frases.js?v=171"), import("../versio.js?v=171")]);
-  engega({ web: "guia", versio: VERSIO, lloc: () => "content/indicacions.json", fora: ".mut, h1, h2" });
+  engega({ web: "guia", versio: VERSIO, lloc: () => "analitzador", fora: ".mut, h1, h2" });
 }
-if (new URLSearchParams(location.search).get("frases") === "1") revisaPreguntes();
+if (new URLSearchParams(location.search).get("frases") === "1") revisaTextos();

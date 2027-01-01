@@ -4,10 +4,10 @@
  * checksummed) → base64url after «TM2.». «bona» is worked out again on reading (retorn.bona). A conversation halfway,
  * an open activity and an unfinished session do not travel; a CLOSED season's sessions travel in short (David's decision).
  */
-import { bona, explicacionsBones, paraulaBona, passosMirats, passosVistos } from "./retorn.js?v=171";
-import { entre } from "../engine/dies.js?v=171";
-import { superat } from "../engine/exits.js?v=171";
-import { deLaTemporada, esMesura } from "../engine/temporada.js?v=171";
+import { bona, explicacionsBones, paraulaBona, passosMirats, passosVistos } from "./retorn.js?v=172";
+import { entre } from "../engine/dies.js?v=172";
+import { superat } from "../engine/exits.js?v=172";
+import { deLaTemporada, esMesura } from "../engine/temporada.js?v=172";
 
 export const PREFIX = "TM2.";
 const VERSIO_RIC = 2;
@@ -421,6 +421,15 @@ function encarrecBo(e) {
   );
 }
 
+/** One of the teacher's instructions kept in the model (js/engine/indicacio.js). */
+const indicacioBona = (x) =>
+  esObj(x) &&
+  cadena(x.id, 20) &&
+  cadena(x.que, 80) &&
+  esDia(x.dia) &&
+  opc(x.feta, esDia) &&
+  opc(x.sabuda, (y) => y === true);
+
 /** Whether a decoded model (already merged over a blank one) has the shape every reader expects. */
 export function modelValid(m) {
   return (
@@ -441,6 +450,7 @@ export function modelValid(m) {
     esEnter(m.nSessions) &&
     opc(m.dema, cadena) &&
     opc(m.encarrec, encarrecBo) &&
+    opc(m.indicacions, (xs) => llistaDe(xs, indicacioBona, 50)) &&
     opc(m.acabat, (a) => esObj(a) && cadena(a.tema, 40) && esDia(a.day)) &&
     opc(m.torna, (x) => cadena(x, 40)) &&
     opc(m.superat, (x) => cadena(x, 40)) &&
@@ -503,7 +513,9 @@ export async function descodificaRic(text, nouModel) {
   const buit = nouModel();
   // (the two fields a blank model does not have: engine/model.js)
   const propis = Object.fromEntries(
-    [...Object.keys(buit), "encarrec", "paraula"].filter((k) => Object.hasOwn(m, k)).map((k) => [k, m[k]])
+    [...Object.keys(buit), "encarrec", "indicacions", "paraula"]
+      .filter((k) => Object.hasOwn(m, k))
+      .map((k) => [k, m[k]])
   );
   const model = Object.assign(buit, propis, {
     convo: null,

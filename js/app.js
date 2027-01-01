@@ -6,20 +6,20 @@
  * Short names: D the dialog on screen, DS the dialogs by id, R the resources by id, C conversation.js, P pestanyes.js,
  * T the screen's sentences.
  */
-import { nouModel, queFerAmbCodi } from "./engine/model.js?v=171";
-import * as C from "./engine/conversation.js?v=171";
-import { creaStore } from "./io/store.js?v=171";
-import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=171";
-import { ambFrases, token } from "./io/launch.js?v=171";
-import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=171";
-import * as P from "./pestanyes.js?v=171";
-import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=171";
-import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=171";
-import { vistaHTML } from "./ui/screen.js?v=171";
-import { aplicaColor, llegeixColor } from "./ui/colors.js?v=171";
-import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=171";
-import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=171";
-import * as dos from "./ui/dosPantalla.js?v=171";
+import { nouModel, queFerAmbCodi } from "./engine/model.js?v=172";
+import * as C from "./engine/conversation.js?v=172";
+import { creaStore } from "./io/store.js?v=172";
+import { codificaRic, descodificaRic, esRic } from "./io/codiric.js?v=172";
+import { ambFrases, token } from "./io/launch.js?v=172";
+import { OFERTES_MAX, accepta, index, llegeix, tradueix } from "./io/retorn.js?v=172";
+import * as P from "./pestanyes.js?v=172";
+import { ANAT, caixaProva, prepara, vista as vistaDel, vistaExits as exitsDel } from "./vistes.js?v=172";
+import { creaRellotge, diaDe, suma } from "./io/rellotge.js?v=172";
+import { vistaHTML } from "./ui/screen.js?v=172";
+import { aplicaColor, llegeixColor } from "./ui/colors.js?v=172";
+import { ESTETIQUES, desaEstetica, llegeixEstetica } from "./ui/estetiques.js?v=172";
+import { ESTILS, aplicaEstil, llegeixEstil } from "./ui/estil.js?v=172";
+import * as dos from "./ui/dosPantalla.js?v=172";
 import {
   LS,
   VOCABS,
@@ -38,11 +38,11 @@ import {
   tancaPremi,
   premiObert,
   connectaPremi,
-} from "./ui/menu.js?v=171";
-import { pintaProgres } from "./ui/progres.js?v=171";
-import { franja } from "./engine/franja.js?v=171";
-import { pintaFranja } from "./ui/franja.js?v=171";
-import { imant, vigila } from "./ui/imant.js?v=171";
+} from "./ui/menu.js?v=172";
+import { pintaProgres } from "./ui/progres.js?v=172";
+import { franja } from "./engine/franja.js?v=172";
+import { pintaFranja } from "./ui/franja.js?v=172";
+import { imant, vigila } from "./ui/imant.js?v=172";
 import {
   BOMBOLLES_MAX,
   ENTRA_BOMBOLLA,
@@ -51,16 +51,18 @@ import {
   SURT_SOLA,
   SURT_TRIADA,
   entraOpcions,
-} from "./ui/coreografia.js?v=171";
-import { acusament } from "./voice/acusament.js?v=171";
-import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=171";
-import { festa } from "./ui/festa.js?v=171";
-import { gest, marcaAvatar } from "./ui/gest.js?v=171";
-import { T } from "./voice/templates.ca.js?v=171";
-import { omple, posaVars } from "./voice/narrator.js?v=171";
-import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=171";
-import { BETA, VERSIO } from "./versio.js?v=171";
-import { WEBS } from "./webs.js?v=171";
+} from "./ui/coreografia.js?v=172";
+import { acusament } from "./voice/acusament.js?v=172";
+import { DURADES, demanaRepte, durada } from "./engine/temporada.js?v=172";
+import { festa } from "./ui/festa.js?v=172";
+import { gest, marcaAvatar } from "./ui/gest.js?v=172";
+import { T } from "./voice/templates.ca.js?v=172";
+import { omple, posaVars } from "./voice/narrator.js?v=172";
+import { ENCARREC_PARAM, llegeixEncarrec } from "./engine/encarrec.js?v=172";
+import * as I from "./engine/indicacio.js?v=172";
+import { esEnllac, obreEnllac } from "./io/enllac.js?v=172";
+import { BETA, VERSIO } from "./versio.js?v=172";
+import { WEBS } from "./webs.js?v=172";
 
 const arrel = document.getElementById("torn");
 // «MS-DOS 1988» (js/ui/dos.js): turns appear instantly, like a text screen redrawn: no choreography, no fades
@@ -88,6 +90,7 @@ let R; // the resources by id (content/resources.json)
 let idx; // the siblings' error tags → Maryam's codes (js/io/retorn.js index)
 let temes = new Map(); // content/temes.json: id → topic, for the season's effects (js/engine/temporada.js)
 let errs = {}; // content/errors.json «errors» (names for «Superació»)
+let passos = null; // content/errors.json «passos»: the steps of an equation and its slips (the teacher's instruction, jaLiSurt)
 let cal = null; // content/calendari.json (js/engine/exits.js)
 let pausaConversa = 3; // the pause scale of Maryam's own page (js/engine/temps.js)
 let store; // js/io/store.js
@@ -115,11 +118,17 @@ let celebrat = (() => {
   }
 })();
 
+/**
+ * «?mira=<day>#<code>~<instruction>», from the analyser: the teacher looks at Maryam as one of his students, on that day,
+ * with the instruction he has chosen. Their memory is only in this tab: nothing is saved nor read from the browser.
+ */
+const MIRA = (/^\d{4}-\d\d-\d\d$/.exec(new URLSearchParams(location.search).get("mira") || "") || [null])[0];
+const DESFASE = MIRA ? Date.parse(`${MIRA}T17:00`) - Date.now() : 0;
 /** Today, in the student's own time zone, by this computer's clock (one clock for the whole page). */
-const avui = () => diaDe(Date.now());
+const avui = () => diaDe(Date.now() + DESFASE);
 // the engine's context: R and the conversation's pause scale (a session that ends with a season under way may be a
 // chapter: its active minutes), and the dialogs (an option may go on in another one)
-const ctx = () => ({ day: avui(), ara: Date.now(), temes, R, pausaConversa, dialegs: DS });
+const ctx = () => ({ day: avui(), ara: Date.now() + DESFASE, temes, R, pausaConversa, dialegs: DS });
 // the progress bar with what it shows (js/ui/progres.js)
 const progres = () => {
   pintaProgres({ model, R, pausaConversa, avui: avui(), passiva, anotaTemps, temes });
@@ -177,11 +186,22 @@ async function json(nom) {
 }
 
 function memoria() {
+  if (MIRA) return creaStore(calaix());
   try {
     return creaStore(window.localStorage);
   } catch {
     return creaStore(null); // the browser refuses even to name its storage: nothing is kept, the day still works
   }
+}
+
+/** A storage that lasts as long as the page. */
+function calaix() {
+  const dins = new Map();
+  return {
+    getItem: (k) => dins.get(k) ?? null,
+    setItem: (k, v) => void dins.set(k, String(v)),
+    removeItem: (k) => void dins.delete(k),
+  };
 }
 
 /** Today's conversation keeps a record of its visible time and pauses: what earlier tabs or visits saved, plus this
@@ -203,6 +223,7 @@ function desa() {
 
 /** This tab is Maryam from now on; any other tab sees it (the storage event) and steps aside (js/pestanyes.js). */
 function reclama(retorn) {
+  if (MIRA) return; // the teacher's look at a student: the Maryam of this browser goes on
   try {
     P.reclama(window.localStorage, jo, retorn, Date.now());
   } catch {
@@ -868,6 +889,7 @@ function usa(nou) {
   desa();
   desaLS("guia:copiat", Date.now()); // it comes from a copy: the reminders count from here
   pinta(actual());
+  if (enllacPendent) obreIndicacio(enllacPendent); // the class's link opened before there was any work here
 }
 
 // Buttons of the turn that leave with the choreography: the answers and «Ara no» (not links, the form or «Copia»).
@@ -1081,7 +1103,7 @@ function connectaEsdeveniments() {
     }
   });
   window.addEventListener("storage", (e) => {
-    if (!D || !model) return;
+    if (!D || !model || MIRA) return;
     const v = P.altra(e, jo);
     if (!v) return;
     passiva = v;
@@ -1105,6 +1127,7 @@ async function carregaContingut() {
     cal = calendari;
     temes = new Map(tm.temes.map((t) => [t.id, t]));
     errs = er.errors;
+    passos = er.passos;
     pausaConversa = res.pausaConversa;
     D = dlg;
     DS = { [dlg.id]: dlg, [dcap.id]: dcap, [dman.id]: dman };
@@ -1121,13 +1144,14 @@ async function carregaContingut() {
 function carregaMemoria() {
   document.documentElement.setAttribute("data-fase", "memoria");
   store = memoria();
-  model = store.carrega() || { ...nouModel(), vocab: "simple" };
+  model = (MIRA && model) || store.carrega() || { ...nouModel(), vocab: "simple" };
   // what the student should know from the start, all in the one notice
   const avisos = [];
   if (!store.disponible) avisos.push(T.senseMemoria);
   if (store.problema === "trencat") avisos.push(T.memoriaTrencada);
   if (store.problema === "nou") avisos.push(T.memoriaNova);
   if (typeof CompressionStream !== "function" || typeof DecompressionStream !== "function") avisos.push(T.senseCodi);
+  if (MIRA) avisos.push(T.mira);
   if (avisos.length) mostraAvis(avisos.join(" "));
   // A conversation saved by an older version of the dialog, or of another dialog, cannot be resumed.
   if (model.convo && !(DS[model.convo.dialog] && DS[model.convo.dialog].nodes[model.convo.node])) {
@@ -1168,6 +1192,69 @@ function obreEncarrec() {
     parts.push(posaVars(T.encarrecTema, { qui, elTema: (t.paraules && t.paraules.elTema) || t.titol }));
   if (e.missatge) parts.push(posaVars(T.encarrecMissatge, { qui, missatge: e.missatge }));
   if (parts.length) mostraAvis([avis.hidden ? "" : avis.textContent, ...parts].filter(Boolean).join(" "));
+}
+
+let enllacPendent = null; // a class's link opened in a browser with no work yet: it waits for the student's code
+/** The class's link (js/io/enllac.js): read once, and the address loses it at once, like a return. */
+async function obreIndicacio(frag) {
+  if (!esEnllac(frag)) return;
+  if (frag === location.hash) history.replaceState(null, "", location.pathname + location.search);
+  enllacPendent = null;
+  const teFeina = (model.sessions || []).length || ((model.avui && model.avui.done) || []).length;
+  if (!teFeina) {
+    enllacPendent = frag;
+    return mostraAvis(posaVars(T.indicacioSenseFeina, { docent: C.docent(model) }));
+  }
+  const x = await obreEnllac(frag, model).catch(() => null);
+  if (x && x.que === null) mostraAvis(posaVars(T.indicacioFora, { docent: C.docent(model) }));
+  else if (x) await repIndicacio(x);
+}
+
+/** An instruction of the teacher: kept in the model, and the student is told that there is one. */
+async function repIndicacio({ id, que }) {
+  const escala = model.temporada && temes.get(model.temporada.tema);
+  // one that Maryam cannot do (another topic since then) is none
+  const bona = I.esPotFer(que, escala, R) ? que : "cap";
+  const { mena, valor } = I.parteix(bona);
+  const sabuda = mena === "exemple" && (await jaLiSurt(valor.split(":")[0]));
+  const r = I.rep(model, { id, que: bona, sabuda }, avui());
+  if (!r.nova) return;
+  model = r.model;
+  desa();
+  const docent = C.docent(model);
+  const qui = docent.replace(/^./, (c) => c.toUpperCase());
+  // it opens the day's session: on time only before the plan starts
+  const cv = model.convo;
+  const aTemps = D.id === "capitol" && (!cv || ["docentAra", "hola", "aturada", "temps"].includes(cv.node));
+  const quina =
+    mena === "cap"
+      ? T.indicacioCap
+      : sabuda
+        ? T.indicacioSabuda
+        : aTemps
+          ? T.indicacioNova
+          : mena === "parla"
+            ? T.indicacioParla
+            : T.indicacioDespres;
+  mostraAvis(posaVars(quina, { qui, docent }));
+}
+
+/** Whether the student has overcome a slip since the teacher read their code: by the same rule as his table. */
+async function jaLiSurt(tag) {
+  try {
+    const { SEGUIDES, historia, superada } = await import("./analisi/errades.js?v=172");
+    const fets = historia(model.sessions, { R, passos }).get(tag) || [];
+    return fets.length >= SEGUIDES && superada(fets, avui());
+  } catch {
+    return false; // not known: the example is shown
+  }
+}
+
+/** The teacher's look at a student (MIRA): their code and the instruction come after «#». */
+async function entraComAlumne() {
+  const [codi, que = "cap"] = decodeURIComponent(location.hash.slice(1)).split("~");
+  const r = esRic(codi) ? await descodificaRic(codi, nouModel) : { error: "illegible" };
+  if (!r.error) model = I.rep(r.model, { id: "mira", que }, MIRA).model;
 }
 
 /** The first screen. False, with the error on screen, when it cannot be drawn. */
@@ -1213,7 +1300,9 @@ export async function arrenca() {
   pintaMarca();
   connectaEsdeveniments();
   if (!(await carregaContingut())) return;
+  if (MIRA) await entraComAlumne();
   carregaMemoria();
+  await obreIndicacio(location.hash);
   if (!pintaPrimera()) return;
   connectaEntrada();
   if (FRASES) revisaFrases();
@@ -1221,13 +1310,13 @@ export async function arrenca() {
 
 /** The sentence review: a box under every sentence, of the conversation and of the activities in the layer. */
 async function revisaFrases() {
-  const F = await import("./frases.js?v=171");
+  const F = await import("./frases.js?v=172");
   F.engega({
     web: "guia",
     versio: VERSIO,
     lloc: () => (model && model.convo ? `${model.convo.dialog}:${model.convo.node}` : (vista && vista.tipus) || ""),
     fora: ".qui, .sr, .marca, .ma, .capa-barra, .versio, .llicencia, .detall",
     webs: [...new Set(WEBS.flatMap((w) => [w.origen, w.mirall && new URL(w.mirall).origin]).filter(Boolean))],
-    estil: "css/frases.css?v=171",
+    estil: "css/frases.css?v=172",
   });
 }

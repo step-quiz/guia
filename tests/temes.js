@@ -22,7 +22,7 @@ const PASSOS_PRIMERA = {};
 // The fields of a topic and of a level, and nothing else: a field the engine does not read is a mistake (a typo, or a
 // rule nobody wrote). Optional ones are checked only when present.
 const CAMPS = new Set(["id", "titol", "exemple", "paraules", "cursos", "requereix", "nivells", "acompanya", "consolida", "primera", "prova",
-  "provaEscala", "repeteixDarrer", "centesimes", "errorsOpcions", "prerequisits"]);
+  "provaEscala", "repeteixDarrer", "centesimes", "errorsOpcions", "prerequisits", "exemples"]);
 const NIVELL = new Set(["n", "nom", "skills", "practica", "resolucio", "prerequisit", "repas", "pregunta", "paraules", "calc", "opcions"]);
 const CURSOS = new Set(["1eso", "2eso", "3eso", "4eso"]);
 const MARK = /\\(?![nbum])/; // the marks allowed in texts, as in the dialogs

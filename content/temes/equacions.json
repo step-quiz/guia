@@ -113,7 +113,10 @@
         "practica": "repas.full5.problemes.equacions",
         "prerequisit": "op.llenguatge-algebraic",
         "pregunta": "Ja resols equacions amb denominadors, també amb un menys al davant. Vols que fem problemes amb equacions?",
-        "paraules": { "unesQuantes": "uns quants problemes", "alguna": "algun problema" }
+        "paraules": {
+          "unesQuantes": "uns quants problemes",
+          "alguna": "algun problema"
+        }
       }
     ],
     "acompanya": {
@@ -163,6 +166,86 @@
       "op.enters.n1": "les operacions amb nombres negatius",
       "op.expressions.distributiva": "com es treuen els parèntesis",
       "op.llenguatge-algebraic": "com es passa una frase a l'àlgebra"
+    },
+    "exemples": {
+      "DIVIDIR_SIGNE": [
+        "Fixa't en l'equació −6x = 24. Vol dir que, si multipliquem −6 per x, obtenim 24.",
+        "La x haurà de ser un nombre negatiu segur, perquè quan es multiplica per −6 dona un nombre positiu, que és 24.",
+        "Per resoldre l'equació, has de dividir 24 entre −6, o sigui: x = −4.",
+        "En canvi, x = 4 no funciona, perquè el producte donaria negatiu."
+      ],
+      "DIVIDIR_RESTA": [
+        "Compres cinc entrades iguals, de x euros cadascuna, i pagues 20 € en total. L'equació és aquesta: 5x = 20.",
+        "Per saber el preu d'una entrada, has de repartir els 20 € entre les cinc entrades: 20 : 5 = 4.",
+        "En canvi, si fem una resta 20 − 5, obtenim 15, però això no té sentit, perquè cap entrada val 15 €."
+      ],
+      "AILLAR_SIGNE": [
+        "Tens x punts en un videojoc. Guanyes 9 punts més, i ara tens 20 punts en total. L'equació és aquesta: x + 9 = 20.",
+        "Per saber quants punts tenies al principi, has de restar els 9 punts que has guanyat: 20 − 9 = 11.",
+        "Per això, quan passes el terme 9 a l'altre costat, hi arriba restant, o sigui: x = 20 − 9."
+      ],
+      "AILLAR_SIGNE:x": [
+        "Fixa't en l'equació 6x + 4 = 2x + 28: imagina que a cada caixa hi ha x pomes.",
+        "El signe igual vol dir que, si ens arriben «sis caixes i quatre pomes» o bé ens arriben «dues caixes i vint-i-vuit pomes», tenim la mateixa quantitat.",
+        "Si traiem dues caixes de cada costat, la igualtat es manté. A l'esquerra queden quatre caixes, o sigui: 6x − 2x = 4x.",
+        "Continua tu amb l'equació 4x + 4 = 28, i sabràs quantes pomes hi ha a cada caixa."
+      ],
+      "REDUIR_SIGNES": [
+        "Per agrupar −2x + 5x, pensa en euros: et gastes 2 euros i després guanyes 5 euros.",
+        "Al final tens 3 euros més que al principi, o sigui: −2 + 5 = 3. Per tant, −2x + 5x = 3x.",
+        "En canvi, si fem una suma 2 + 5, obtenim 7, però això no té sentit, perquè no pot ser que hagis guanyat 7 euros."
+      ],
+      "PARENTESI_UN_TERME": [
+        "Fixa't en l'equació 2(x + 4) + 3 = 17: imagina que a cada caixa hi ha x pomes.",
+        "x + 4 vol dir «una caixa i quatre pomes». El nombre 2 que multiplica vol dir que fem el doble de tot.",
+        "Per tant, 2(x + 4) són «dues caixes i vuit pomes», o sigui: 2x + 8.",
+        "Continua tu amb l'equació 2x + 8 + 3 = 17, i sabràs quantes pomes hi ha a cada caixa."
+      ],
+      "PARENTESI_SUMA": [
+        "Fixa't en l'equació 4(x + 3) = 20: imagina que a cada caixa hi ha x pomes.",
+        "x + 3 vol dir «una caixa i tres pomes». El nombre 4 que multiplica vol dir que fem el quàdruple.",
+        "Per tant, 4(x + 3) són «quatre caixes i dotze pomes», o sigui: 4x + 12.",
+        "En canvi, si fem una suma 4 + 3, obtenim 7, però això no té sentit, perquè el nombre 4 vol dir «quatre vegades», i no «quatre pomes».",
+        "Continua tu amb l'equació 4x + 12 = 20, i sabràs quantes pomes hi ha a cada caixa."
+      ],
+      "PARENTESI_SIGNE": [
+        "Jugues a un joc i tens dues sancions. Per cada sanció perds 3 punts, o sigui: −3.",
+        "El nombre −2 que multiplica vol dir que et PERDONEN les dues sancions. Per tant, recuperes 6 punts, o sigui: −2 · (−3) = +6.",
+        "Per això, quan treus el parèntesi de −2(x − 3), el segon terme és positiu, o sigui: −2x + 6."
+      ],
+      "PARENTESI_MENYS": [
+        "Tens 8 €, i compres un suc de x euros i un entrepà de 4 €. En total gastes x + 4 euros.",
+        "8 − (x + 4) vol dir «els euros que et queden després de pagar les dues coses».",
+        "Com que pagues el suc i també l'entrepà, el 4 queda negatiu quan treus el parèntesi, o sigui: 8 − x − 4.",
+        "En canvi, si escrivim 8 − x + 4, això no té sentit, perquè voldria dir que cobres 4 € per comprar un entrepà!"
+      ],
+      "DEN_UN_TERME": [
+        "Fixa't en l'equació x/4 + 3 = 5: imagina que a cada caixa hi ha x pomes.",
+        "x/4 + 3 vol dir «la quarta part d'una caixa, i a part, tres pomes». I sabem que en total han de sortir 5 pomes.",
+        "Per tenir una caixa sencera, ho multipliquem tot per quatre, també les tres pomes!",
+        "Per tant, al final ens quedarà «una caixa i dotze pomes són 20 pomes», o sigui: x + 12 = 20.",
+        "Continua tu, i sabràs quantes pomes hi ha a la caixa."
+      ],
+      "DEN_SUMA": [
+        "Fixa't en l'equació x/3 + 1 = 5: imagina que a cada caixa hi ha x pomes.",
+        "x/3 + 1 vol dir «la tercera part d'una caixa, i a part, una poma». I sabem que en total han de sortir 5 pomes.",
+        "Per tenir una caixa sencera, ho AMPLIEM tot tres vegades. Per tant, «una caixa i tres pomes són 15 pomes», o sigui: x + 3 = 15.",
+        "Continua tu, i sabràs quantes pomes hi ha a la caixa."
+      ],
+      "DEN_DIVIDEIX": [
+        "Fixa't en l'equació x/2 + 6 = 9: imagina que a cada caixa hi ha x pomes.",
+        "x/2 + 6 vol dir «mitja caixa, i a part, sis pomes». I sabem que en total han de sortir 9 pomes.",
+        "Per tenir una caixa sencera, fem el DOBLE de tot, també de les sis pomes! Per tant, «una caixa i dotze pomes són 18 pomes», o sigui: x + 12 = 18.",
+        "En canvi, si ho dividim tot entre dos, en lloc d'una caixa sencera tindrem un quart de caixa!",
+        "Continua tu amb l'equació x + 12 = 18, i sabràs quantes pomes hi ha a la caixa."
+      ],
+      "DEN_SIGNE": [
+        "Fixa't en l'equació x/2 − 3 = 4: imagina que a cada caixa hi ha x pomes.",
+        "x/2 − 3 vol dir «mitja caixa, però ens MENGEM tres pomes». I sabem que al final han de quedar 4 pomes.",
+        "Per tenir una caixa sencera, fem el doble de tot, també de les pomes que ens mengem! Per tant, «una caixa menys sis pomes són 8 pomes», o sigui: x − 6 = 8.",
+        "En canvi, si escrivim x + 6, això no té sentit, perquè voldria dir que, quan ens mengem sis pomes, en tenim sis més!",
+        "Continua tu amb l'equació x − 6 = 8, i sabràs quantes pomes hi ha a la caixa."
+      ]
     }
   },
   "recursos": [

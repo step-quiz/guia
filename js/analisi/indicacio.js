@@ -3,7 +3,8 @@
  * rules from the one thing of them that matters most, and the others the teacher can choose instead. Every rule is in
  * SITUACIONS, and the page shows that same list under the table. Pure.
  */
-import { greu, vegades } from "./errades.js?v=171";
+import { passaX } from "./equacions.js?v=172";
+import { greu, vegades } from "./errades.js?v=172";
 
 /** With fewer exercises, a % («setmana») or «nothing repeats» («recents») would say too much. */
 export const POQUES = { setmana: 5, recents: 15 };
@@ -158,6 +159,16 @@ export const QUE_FARA = [
 
 const basesDe = ({ pas }) => (pas && pas.bases) || [];
 const FIXES = { cap: "Cap", codi: "Demana-li el codi", parla: "Que parli amb tu", reptes: "Més difícils" };
+/**
+ * What goes in the class's link (js/io/enllac.js) for this student; null when he has to ask them for the code: Maryam tells
+ * them so by herself. «Signe en passar» has two examples: with a number and with an x, as in their last wrong answer.
+ */
+export function perAlLink(que, f) {
+  if (que === "codi") return null;
+  const e = que === "exemple:AILLAR_SIGNE" && f.encallades.find((x) => x.tag === "AILLAR_SIGNE");
+  return e && e.mostra && passaX(e.mostra) ? `${que}:x` : que;
+}
+
 /** An instruction in words. */
 export function nomIndicacio(que, f) {
   const [mena, quina] = que.split(":");

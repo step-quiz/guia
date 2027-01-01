@@ -73,6 +73,19 @@ export const T = {
   // the teacher's link: the topic it changed to, and the teacher's own message ({qui}: «El teu professor»…)
   encarrecTema: "{qui} vol que treballis {elTema}: comencem-hi ara.",
   encarrecMissatge: "{qui} et diu: «{missatge}»",
+  // the class's link (js/io/enllac.js): what the student is told when it is opened ({docent}: «el teu professor»…)
+  indicacioNova: "{qui} m'ha deixat una indicació per a tu.",
+  indicacioDespres: "{qui} m'ha deixat una indicació per a tu. La veuràs quan comencis la propera sessió.",
+  indicacioParla: "Has de parlar amb {docent} tan aviat com puguis.",
+  indicacioCap: "{qui} no m'ha deixat cap indicació per a tu. Continuem com sempre.",
+  indicacioSabuda:
+    "{qui} volia que llegissis un exemple, però aquests dies això ja t'ha sortit bé. No cal que el llegeixis.",
+  indicacioFora:
+    "En aquest enllaç no hi ha res per a tu. Potser {docent} encara no té el teu codi: copia'l i envia-l'hi.",
+  indicacioSenseFeina:
+    "En aquest navegador no hi ha la teva feina. Carrega-hi el teu codi i veuràs què t'ha deixat {docent}.",
+  // the teacher looks at Maryam as one of his students (?mira=)
+  mira: "Així ho veurà l'alumne. Aquí no es desa res.",
   // The session's progress bar, top right: active minutes of the minutes chosen
   progres: "{n} de {de} min",
   progresEtiqueta: "Temps de feina d'avui",

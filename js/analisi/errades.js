@@ -4,10 +4,10 @@
  * again (js/analisi/equacions.js). A slip repeats (David's decision) when it came on two different days and it is not yet
  * right at the first attempt several times in a row; now and then is not a slip that repeats.
  */
-import { entre } from "../engine/dies.js?v=171";
-import { superadaEn } from "../engine/exits.js?v=171";
-import { RESTA, equacionsDe, esResta, oportunitats, queVaEscriure } from "./equacions.js?v=171";
-import { DIES_ON, vocabulari } from "./informe.js?v=171";
+import { entre } from "../engine/dies.js?v=172";
+import { superadaEn } from "../engine/exits.js?v=172";
+import { RESTA, equacionsDe, esResta, oportunitats, queVaEscriure } from "./equacions.js?v=172";
+import { DIES_ON, vocabulari } from "./informe.js?v=172";
 
 /**
  * What one equation says of each slip and step: [tag, { falla, mostra? }]. Right (`falla: false`) only when the whole
@@ -87,9 +87,12 @@ const diesAmb = (fets) => new Set(fets.filter((x) => x.falla).map((x) => x.dia))
  */
 export function repeteix(fets, fins = null) {
   const { falla, de } = compta(fets);
+  return diesAmb(fets) >= 2 && !superada(fets, fins) && (!de || falla / de >= MINIM);
+}
+/** Overcome: right the last SEGUIDES times, and not a serious one in the week that ends on `fins`. */
+export function superada(fets, fins = null) {
   const ara = fins ? compta(fets.filter((x) => entre(x.dia, fins) < 7)) : null;
-  const superada = !fets.slice(-SEGUIDES).some((x) => x.falla) && !(ara && greu(ara));
-  return diesAmb(fets) >= 2 && !superada && (!de || falla / de >= MINIM);
+  return !fets.slice(-SEGUIDES).some((x) => x.falla) && !(ara && greu(ara));
 }
 
 /** The errors with a name of the other activities (content/errors.json), on two different days and not overcome. */

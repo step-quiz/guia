@@ -44,14 +44,13 @@ time; the next one starts only when he has tried the one before.**
 | Step | What | When | State |
 |---|---|---|---|
 | 1 | The new table: read the Form's sheet as it is, one row per pupil, what Maryam would open next, who has not sent the code; an invented class to try it | before Friday 15 January | **done, version 168**. He tried it on his phone: «En general és un funcionament bo, però jo he de llegir massa encara», and asked for five soft colours and everything in a table: **version 169**, accepted: «Endavant amb el pas 2» |
-| 2 | Proposals with their reason, each slip week by week, copy the table to Google Sheets, an oral question for each pupil in the solutions of the class paper | before Friday 15 January | **done, version 170**; the oral questions, in his words, version 171. He has to say which proposals he would change |
-| 3 | Maryam understands the class link (four instructions and the message); «Vull que m'ho expliquis a classe». He tries it first, as if he were a pupil | Monday 25 January | after 2 |
+| 2 | Proposals with their reason, each slip week by week, copy the table to Google Sheets, an oral question for each pupil in the solutions of the class paper | before Friday 15 January | **done and accepted, versions 170 and 171**: «Les propostes de la taula ja em van bé» |
+| 3 | Maryam understands the class link (four instructions and the message); «Vull que m'ho expliquis a classe». He tries it first, as if he were a pupil | Monday 25 January | **first half done, version 172** (the link and the instructions): he has to try it with «Com ho veurà l'alumne» and read the 12 sentences (`analitzador.html?frases=1`). Second half: below |
 | 4 | The examples by themselves, the eight points of C3, ½x = 8 | February | after 3 |
 
-**For step 3, already settled by step 2** (`js/analisi/indicacio.js`): what goes in the link for each pupil is the text of their instruction (`cap`, `parla`, `exemple:<slip>`, `base:<activity>`, `pas:<step>`, `reptes`; `codi` is nothing for Maryam), read from
-`f.indicacio` or the proposal. Still to be written there: when the example has not helped (the code has to say which instruction was received, on what day, and whether the slip came back from the next day on), the base and then «que parli amb tu» (B2);
-`reptes` = today's step counts as known, as «Necessito uns altres reptes» (`reptes.demanaRepte`). **It needs the examples first**: his corrections of the artifact «Els exemples de la Maryam, segona versió» (`docs/MARYAMH.md` §3), one for each slip: without
-them, the most frequent instruction has nothing to show. And the sentence «De moment, les indicacions només les veus tu» goes out of `vista-taula.js`, with the date of «Què farà la Maryam».
+**Step 3, second half** (before Monday 25 January, when he has tried the first): (1) what came of last week's instruction, behind the row and in the proposals: the code already brings `indicacions` (`que`, `dia`, `feta`, `sabuda`); only what the pupil does from the next day on counts; if the slip came
+back after its example, the base; if after the base too, «Que parli amb tu» (B2); (2) «Vull que m'ho expliquis a classe», beside «No l'he pogut fer» (C2): no text, it travels in the code, and the table marks the pupil with the equation where they got stuck. **Later, if he wants it:** the
+examples with the pupil's own numbers when they fit (positive coefficients; a number taken away, «ens mengem tres pomes»), as he was told in the artifact.
 
 Until 25 January nothing changes on the pupils' screen. Legal note given to him: fixed rules written by people are not an AI system (recital 12 of Regulation (EU) 2024/1689), but a code beside an e-mail is still a minor's personal data: the form and the sheet
 stay in the school's Google, and are deleted at the end of the year.

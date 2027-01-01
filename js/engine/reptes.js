@@ -3,11 +3,11 @@
  * «Necessito uns altres reptes», the day's choice, the ladder's priority and the question that starts a level.
  * temporada.js re-exports its names. Pure.
  */
-import { copia } from "./model.js?v=171";
-import { estat as estatDe } from "./mastery.js?v=171";
-import { entre as dies } from "./dies.js?v=171";
-import { nivellActual, nivellPartida, totsFets } from "./base.js?v=171";
-import { opcionsAvui, repasDe, repasPendent } from "./repas.js?v=171";
+import { copia } from "./model.js?v=172";
+import { estat as estatDe } from "./mastery.js?v=172";
+import { entre as dies } from "./dies.js?v=172";
+import { nivellActual, nivellPartida, totsFets } from "./base.js?v=172";
+import { opcionsAvui, repasDe, repasPendent } from "./repas.js?v=172";
 
 /** At most one warm-up every DIES_ESCALFA days (the rules of the multiple-choice questions: repas.js, OPCIONS_SESSIO). */
 export const DIES_ESCALFA = 7;

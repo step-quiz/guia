@@ -3,14 +3,14 @@
  * phone too, where the instructions are a second view of the same rows; behind each row, for who touches it, the student week
  * by week and the detail. Only HTML: js/analisi/pagina.js puts it on the page and listens to it.
  */
-import { esc } from "../voice/narrator.js?v=171";
-import { SESSIONS_ENCALLAT } from "../engine/desviacions.js?v=171";
-import { BONES_ATZAR, SEGONS_MIN } from "../engine/tanca.js?v=171";
-import { maxim } from "../engine/temporada.js?v=171";
-import { MINIM, SEGUIDES } from "./errades.js?v=171";
-import { POQUES, QUE_FARA, SITUACIONS, colorDe, indicacionsDe, nomIndicacio } from "./indicacio.js?v=171";
-import { DIES_ON, ENCALLAT_EQUACIONS, ENCALLAT_SEGUIDES, netNom } from "./informe.js?v=171";
-import { nomDia, nomSetmana } from "./setmanes.js?v=171";
+import { esc } from "../voice/narrator.js?v=172";
+import { SESSIONS_ENCALLAT } from "../engine/desviacions.js?v=172";
+import { BONES_ATZAR, SEGONS_MIN } from "../engine/tanca.js?v=172";
+import { maxim } from "../engine/temporada.js?v=172";
+import { MINIM, SEGUIDES } from "./errades.js?v=172";
+import { POQUES, QUE_FARA, SITUACIONS, colorDe, indicacionsDe, nomIndicacio } from "./indicacio.js?v=172";
+import { DIES_ON, ENCALLAT_EQUACIONS, ENCALLAT_SEGUIDES, netNom } from "./informe.js?v=172";
+import { nomDia, nomSetmana } from "./setmanes.js?v=172";
 import {
   COLORS,
   COLUMNES,
@@ -21,7 +21,7 @@ import {
   cellesSense,
   detall,
   perUltimaSessio,
-} from "./taula.js?v=171";
+} from "./taula.js?v=172";
 
 /** The classes of column `i`: its name, and where there is room for it (taula.js COLUMNES). */
 const classe = (i, mes = "") => {
@@ -66,7 +66,7 @@ function fila(f, k, opcions_) {
     detall(f.fila, opcions_)
       .map(([que, text]) => `<tr><th scope="row">${esc(que)}</th><td>${esc(text)}</td></tr>`)
       .join("") +
-    `</tbody></table><a href="#a-${k}">La fitxa sencera</a></td></tr></tbody>`
+    `</tbody></table><div class="botons"><button type="button" data-mira="${k}">Com ho veurà l'alumne</button><a href="#a-${k}">La fitxa sencera</a></div></td></tr></tbody>`
   );
 }
 const filaSense = (s) =>
@@ -197,8 +197,9 @@ export function vistaTaula({ files, sense, avisos, w, setmanes, dema, temes, vis
       .join("") +
     sense.map(filaSense).join("") +
     `</table></div>` +
-    `<div class="botons"><button type="button" id="copia-taula">Copia la taula per al full de Google</button><span class="copiat" id="copiada" role="status"></span></div>` +
-    `<p class="mut nota">De moment, les indicacions només les veus tu.</p>` +
+    `<div class="botons"><button type="button" id="copia-enllac" class="primer">Copia l'enllaç per al Classroom</button><button type="button" id="copia-taula">Copia la taula per al full de Google</button></div>` +
+    `<p class="copiat" id="copiada" role="status"></p>` +
+    `<p class="mut nota">És un sol enllaç per a tota la classe, i cada alumne només hi pot llegir la seva indicació. Fins que no el pengis, no veuran res.</p>` +
     colors(dema) +
     propostes() +
     escales.map(passos).join("")
