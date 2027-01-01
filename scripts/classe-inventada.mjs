@@ -23,7 +23,7 @@ const { nouModel } = await mod("engine/model.js");
 const { perAlCodi } = await mod("engine/conversation.js");
 const { informe } = await mod("analisi/informe.js");
 const { refes, textDe } = await mod("analisi/equacions.js");
-const { filaDe, linies, COLUMNES } = await mod("analisi/taula.js");
+const { filaDe, celles, detall, COLUMNES } = await mod("analisi/taula.js");
 const { diesDe } = await mod("analisi/setmanes.js");
 const { MathEngine } = await import(
   pathToFileURL(path.join(ARREL, "vendor", "operacions", "js", "equacions", "math-engine.js")).href
@@ -107,7 +107,8 @@ function tanda(c, r, tk, preguntes) {
 }
 
 // --------------------------------------------------------------------------------------------------- the students
-const te = (f, text) => f.senyals.some((s) => s.text === text);
+/** With work in the week, and nothing to say of it. */
+const tranquil = (f) => f.setmana.dies > 0 && !f.setmana.atzar && !f.salt && !f.encallat && !f.moltBe;
 const encalla = (f, tag) => f.encallades[0] && f.encallades[0].tag === tag && f.encallades[0].de >= 5;
 const obre = (f, tros) => f.seguent && f.seguent.que === "activitat" && f.seguent.recurs.includes(tros);
 const feta = (f, dies, min) => f.setmana.dies === dies && f.setmana.minuts >= min;
@@ -136,7 +137,7 @@ const CLASSE = [
     nom: "bilal.r",
     tipus: "Aran-3",
     errades: {},
-    cond: (f) => !f.encallades.length && !f.senyals.length && f.pas.n >= 4 && feta(f, 3, 30),
+    cond: (f) => !f.encallades.length && tranquil(f) && f.pas.n >= 4 && feta(f, 3, 30),
   },
   {
     nom: "carla.m",
@@ -156,7 +157,7 @@ const CLASSE = [
     nom: "elia.v",
     tipus: "Aran-2",
     errades: {},
-    cond: (f) => te(f, "Va molt bé") && f.pas.n === 5 && f.setmana.dies >= 2,
+    cond: (f) => f.moltBe && f.pas.n === 5 && f.setmana.dies >= 2,
   },
   {
     nom: "farid.b",
@@ -166,14 +167,14 @@ const CLASSE = [
       f.recents.preguntes >= 5 &&
       f.recents.preguntes < 15 &&
       f.setmana.dies === 1 &&
-      !f.senyals.length &&
+      tranquil(f) &&
       !f.encallades.length,
   },
   {
     nom: "gina.t",
     tipus: "Aran-5",
     errades: { REDUIR_SIGNES: 1, AILLAR_SIGNE: 0.5 },
-    cond: (f) => encalla(f, "REDUIR_SIGNES") && f.pas.n === 4 && !f.senyals.length,
+    cond: (f) => encalla(f, "REDUIR_SIGNES") && f.pas.n === 4 && tranquil(f),
   },
   {
     nom: "hamza.e",
@@ -186,17 +187,13 @@ const CLASSE = [
     tipus: "Aran-6",
     errades: { AILLAR_SIGNE: 1, DIVIDIR_SIGNE: 0.6 },
     cond: (f) =>
-      te(f, "S'ha encallat") &&
-      f.encallades.length >= 2 &&
-      encalla(f, "DIVIDIR_SIGNE") &&
-      f.pas.n === 2 &&
-      f.setmana.dies >= 3,
+      f.encallat && f.encallades.length >= 2 && encalla(f, "DIVIDIR_SIGNE") && f.pas.n === 2 && f.setmana.dies >= 3,
   },
   {
     nom: "joel.f",
     tipus: "Aran-5",
     errades: {},
-    cond: (f) => te(f, "Ha respost a l'atzar") && f.setmana.dies === 2 && f.senyals.length === 1,
+    cond: (f) => f.setmana.atzar > 0 && f.setmana.dies === 2 && !f.salt && !f.encallat,
   },
   {
     nom: "khadija.a",
@@ -205,7 +202,7 @@ const CLASSE = [
     cond: (f) => encalla(f, "AILLAR_SIGNE") && f.pas.n === 2 && f.seguent.que === "tria" && f.setmana.dies === 3,
     diu: (codi) => `Hola! El meu codi és aquest: ${codi}. Gràcies!`,
   },
-  { nom: "laia.g", tipus: "Aran-3", errades: {}, canvia: salta, cond: (f) => te(f, "Salt sobtat") },
+  { nom: "laia.g", tipus: "Aran-3", errades: {}, canvia: salta, cond: (f) => !!f.salt },
   {
     nom: "marc.o",
     tipus: "Aran-4",
@@ -217,7 +214,7 @@ const CLASSE = [
     nom: "nora.h",
     tipus: "Aran-2",
     errades: {},
-    cond: (f) => te(f, "Va molt bé") && f.pas.n === 7 && f.setmana.dies === 2,
+    cond: (f) => f.moltBe && f.pas.n === 7 && f.setmana.dies === 2,
   },
   {
     nom: "omar.d",
@@ -229,13 +226,13 @@ const CLASSE = [
     nom: "paula.n",
     tipus: "Aran-3",
     errades: { DEN_UN_TERME: 0.5 },
-    cond: (f) => !f.encallades.length && !f.senyals.length && f.pas.n === 5 && f.setmana.dies >= 2,
+    cond: (f) => !f.encallades.length && tranquil(f) && f.pas.n === 5 && f.setmana.dies >= 2,
   },
   {
     nom: "quim.b",
     tipus: "Aran-5",
     errades: {},
-    cond: (f) => te(f, "No hi ha entrat") && f.passada.dies === 1 && f.recents.preguntes >= 5,
+    cond: (f) => !f.setmana.dies && f.passada.dies === 1 && f.recents.preguntes >= 5,
   },
   {
     nom: "rania.k",
@@ -344,8 +341,13 @@ if (process.argv.includes("--mira")) {
       continue;
     }
     const f = filaDelFinal(r.model);
-    console.log("   " + f.senyals.map((s) => `[${s.text}]`).join(" "));
-    linies(f).forEach((c, k) => console.log(`   ${COLUMNES[k + 1].padEnd(24)} ${c.map((l) => l.text).join(" / ")}`));
+    console.log(
+      "   " +
+        celles(f)
+          .map((c, k) => `${COLUMNES[k + 1].nom}: ${c.text} ${c.xifra || ""}[${c.color}]`)
+          .join(" · ")
+    );
+    for (const [que, text] of detall(f)) console.log(`      ${que}: ${text}`);
   }
 } else {
   fs.writeFileSync(FITXER, tsv);

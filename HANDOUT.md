@@ -6,15 +6,15 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 168 (2027-01-01). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 169 (2027-01-01). Master plan: `PLAN.md` (read it after this file)
 
 - **No AI for now** (David, 2027-01-01): MaryamH (`docs/MARYAMH.md`) is paused for the legal work it brings. guia stays static: no accounts, no server. The pupil copies the code and sends it through a Google Form of the
   school (the answers' sheet: date, e-mail, code); **never a link to that form here, the site and the repository are public.** **What comes now** (`PLAN.md` §0, his decisions and the four steps): he tells Maryam what to do with each pupil by one link for
-  the class, from what he sees in a much better analyser. One step at a time: **step 1 is done (version 168) and waits for him to try it; do not start step 2 before he says so.**
+  the class, from what he sees in a much better analyser. One step at a time: **step 1 is done (version 168; he tried it and asked for less to read: version 169, five colours) and waits for his verdict; do not start step 2 before he says so.**
 - The pilot starts on 11 January. Under way: he corrects ten examples (artifact «Deu exemples per corregir», `docs/MARYAMH.md` §3).
+- **Version 169 (2027-01-01):** that table with a word or a figure in each cell and five soft colours with one meaning each (`taula.js` `celles`, `COLORS`); the detail, behind each row.
 - **Version 168 (2027-01-01):** the analyser's table of the week: his Form's sheet pasted as it is, one row per pupil, «7 de 12 vegades», what Maryam would open next; an invented class to try it (`docs/architecture/learner-model-analyser.md`).
 - **Version 167 (2027-01-01):** «Paper per a classe» in the analyser: two equations a pupil to solve by hand on the 25th, one the same for everybody and one of what they fail (`js/analisi/paper.js`).
-- **Version 166 (2027-01-01):** a review with everything well done, some of it at the second attempt, is never a step back (`repas.notaRepas`, one new sentence).
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.

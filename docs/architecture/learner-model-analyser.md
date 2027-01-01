@@ -5,7 +5,7 @@ The text below was moved verbatim from `ARCHITECTURE.md` (task D1): the section 
 
 Continues §4.1 «The series: seasons and chapters», which starts in [`learner-model-series.md`](learner-model-series.md).
 
-## The table of the week (version 168)
+## The table of the week (versions 168 and 169)
 
 David's decisions of 2027-01-01 (`PLAN.md` §0, B1, B3, B4): one row per student with what is needed to decide, by latest session. Everything older is folded under it (`details.seccio`): «Paper per a classe», «Per comentar a classe», «Per a dilluns»,
 «Retorn a cada alumne», «Errors de la classe», «Totes les xifres» (the old table and the CSV), «Fitxes». To see it without codes: the button «Prova-ho amb una classe inventada» (`content/classe-inventada.tsv`).
@@ -18,31 +18,45 @@ David's decisions of 2027-01-01 (`PLAN.md` §0, B1, B3, B4): one row per student
 | `equacions.js` | The equations of a set, written again from its token; what each one lets a student miss; a wrong box as a line of algebra |
 | `errades.js` | What repeats, «7 de 12 vegades» |
 | `seguent.js` | What Maryam would open next |
-| `taula.js` | The facts of a row (`filaDe`) and the lines of each cell (`linies`) |
-| `vista-taula.js` | Its HTML, with the rule of each signal under the table |
+| `taula.js` | The facts of a row (`filaDe`), its coloured cells (`celles`) and what is behind it (`detall`) |
+| `vista-taula.js` | Its HTML, and under the table «Què vol dir cada color» and «Què és cada pas» |
 
 **Whose code it is.** In the sheet, the e-mail says it, never the history: two addresses with the same history get a notice, and so does one address with two unrelated ones (two computers). Of several codes of one student, the one with the newest
-work. «Falta el codi de…»: nobody's code of that week (`enviat`, the day of its time stamp), a code that cannot be read (`trencat`), and the addresses of the class's list pasted under the answers that never sent one. A code sent before the week says
-nothing of it: «No se sap», not «Cap dia». The sheet is never kept: it is read in the browser, and nothing is sent or stored.
+work. «Sense codi»: no code of that week (`enviat`, the day of its time stamp), a code that cannot be read (`trencat`), and the addresses of the class's list pasted under the answers that never sent one. A code sent before the week says
+nothing of it: «?» in lilac, not «0». The sheet is never kept: it is read in the browser, and nothing is sent or stored.
 
-**The week.** The one of the newest work of the class; but until Thursday, while fewer than half of those who worked the week before are back, the week before (`setmanaInicial`). Two buttons go through the weeks with work. «On és» is the step at the
+**The week.** The one of the newest work of the class; but until Thursday, while fewer than half of those who worked the week before are back, the week before (`setmanaInicial`). Two buttons go through the weeks with work. «Pas» is the step at the
 end of that week and of the one before, from the evidence up to that day.
 
 **«7 de 12 vegades».** A code keeps the token of each set, and step-quiz.net seeds every question with it (`G<token>|equacions|s0-q<k>`, operacions `js/fixed-sessions.js`): with the same generator (`vendor/operacions/`), `refes` writes all the
-equations again, the ones done right too, which send no sample. They are used only if they agree with the step of every question and with the text of every sample (`coincideix`); if the generator has changed since, the table says «7 vegades», with no
+equations again, the ones done right too, which send no sample. They are used only if they agree with the step of every question and with the text of every sample (`coincideix`); if the generator has changed since, the table says «7×», with no
 total. Checked with the real page: 280 of 280 (`tests/fixtures/equacions-pagina.json`). Out of them, `oportunitats`: a sign can only be lost where there is a minus. A slip is *right* when its step was right at the first attempt and the whole equation
 came out. **When a generator of operacions changes, refresh `vendor/operacions/` in the same delivery** (`scripts/operacions.mjs`), or the codes of that day lose their total.
 
 **What repeats** (`repeteix`, David's rule): on two different days of the last `DIES_ON` = 14, and not right at the first attempt the last two times it could have come. Several: first the more basic one (`V.ordre` backwards: the sign before the
-denominators). Its newest sample, as the student would have written it: «De 5x = 20 va passar a x = 15» (`queVaEscriure`). Outside the equations there is no total: the codes of `errors.json` on two different days and not overcome (`exits.superadaEn`).
-With nothing that repeats, how the exercises went, and never more than what is known: under `POCS` = 15 in two weeks, «Encara no se sap»; when most of the wrong ones come without a reason (the activities of some topics do not send it yet: C3 of
-the plan, February), «El codi no diu en què falla».
+denominators). Its newest sample, as the student would have written it: «5x = 20 → x = 15» (`queVaEscriure`). Outside the equations there is no total: the codes of `errors.json` on two different days and not overcome (`exits.superadaEn`).
+With nothing that repeats, never more than what is known: under 15 exercises in two weeks, «Poques dades»; when most of the wrong ones come without a reason (the activities of some topics do not send it yet: C3 of
+the plan, February), «No se sap en què».
 
 **«Si no dius res, obrirà»** (`seguent`): not a guess. The engine of the student's page (`vistes.js`, `engine/conversation.js`) goes on from their memory on the next school day of the calendar, until the first activity. When the next turn is one
 where the answer changes what comes (`TRIA`: «un repàs o un pas nou», which part of the topic…), «Ho triarà: …». A new turn of that kind in a dialog has to be added to `TRIA`: `tests/taula.mjs` compares it with what simulated students open.
 
-**The signals**, each a fixed rule said under the table: «S'ha encallat» (`encallatNivell`, `deixemDosDies` or `encallat`, below), «Ha respost a l'atzar» (`tanca.aLAtzar`), «Salt sobtat» (`SALT`: an activity that went badly one day, and the next
-day all right in half the time; 1 in 940 simulated weeks by chance; it proves nothing), «Va molt bé» (`MOLT_BE`: 10 questions in the week, 85 % well done, nothing that repeats).
+**What he reads** (version 169). After trying 168 on his phone: «jo he de llegir massa encara. Cal establir un codi de colors molt senzill. Colors suaus tots ells, que siguin vermell, taronja, blanc, verd, lila […] I la informació ha d'anar
+organitzada en una taula, per tal que jo no hagi de fer l'esforç d'identificar els paràgrafs i extreure'n la informació». So: one real table on every screen, a word or a figure in each cell, never a sentence; **a colour means the same in every
+column** (`COLORS`: vermell «Actua», taronja «Vigila», blanc «Normal», verd «Va bé», lila «No se sap»), and nothing else on the table may use those five. Each colour's rule is under the table, written from the constants themselves. The thresholds
+are Claude's, for David to change.
+
+| Column | Vermell | Taronja | Blanc | Verd | Lila |
+| ------ | ------- | ------- | ----- | ---- | ---- |
+| Dies (`TALLS.dies`) | 0 | 1 | 2 | 3 or more | no code of that week |
+| Min (`TALLS.minuts`) | 0 | 1–19 | 20–34 | 35 or more | no code |
+| Pas | stuck (`encallatNivell`, `deixemDosDies` or `encallat`, below): the step alone, with no arrow | went down | the same | went up, «2 → 4»; «✓», all of them | no code |
+| % bé (`TALLS.be`) | under 40 | 40–59 | 60–79 | 80 or more | under `POQUES.setmana` = 5 exercises |
+| Què passa | the slip that repeats, at least half of the times (`MEITAT`); «No hi ha entrat» | the slip, fewer times or with no total; «A l'atzar» (`tanca.aLAtzar`); «Salt sobtat» | «—»: nothing repeats | «Va molt bé» (`MOLT_BE`: 10 exercises in the week, 85 % well done, nothing that repeats) | «Sense codi», «Codi il·legible», «Codi antic», «Cap codi», «Poques dades» (under `POQUES.recents` = 15 exercises in two weeks), «No se sap en què» |
+
+«Què passa» says one thing, the first that holds: chance (then the slips say nothing), a slip in red, the jump, a slip in orange, how well it goes. A slip goes by its short name (`passos.…curts` in `content/errors.json`, 22 letters at most). «Salt sobtat» (`SALT`): an activity that went
+badly one day, and the next day all right in half the time; 1 in 940 simulated weeks by chance; it proves nothing. From 961 px on, two more columns: what the student wrote, and what Maryam would open. Touching a row opens the week before, in the
+same columns, and a second table, a label and a line each: the notice (its name is then orange), the last session, each slip with what they wrote, what Maryam would open, and the link to the whole report.
 
 **The invented class** (`scripts/classe-inventada.mjs`): 20 students of the simulator with slips of their own, on the equations of their own tokens, two weeks of answers with everything that goes wrong in a real sheet. Write it again when what a code holds
 changes; `tests/taula.mjs` fails if it cannot be read.

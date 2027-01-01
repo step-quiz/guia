@@ -7,6 +7,20 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 169 (2027-01-01) — the table of the week, in five soft colours
+
+Step 1 again, after David tried 168 on his phone: «En general és un funcionament bo, però jo he de llegir massa encara. Cal establir un codi de colors molt senzill. Colors suaus tots ells, que siguin vermell, taronja, blanc, verd, lila, per expressar
+diferents coses. I la informació ha d'anar organitzada en una taula.» Nothing changes for the pupils.
+
+- **A real table, on the phone too**: six columns (Alumne, Dies, Min, Pas, % bé, Què passa), a figure or two or three words in each cell. The whole class of 22 takes a screen and a half where the cards took ten. On a computer, two more columns: what the pupil
+  wrote and what Maryam would open.
+- **A colour means the same in every column**: vermell «Actua», taronja «Vigila», blanc «Normal», verd «Va bé», lila «No se sap». The key is always above the table, and each limit under it («Què vol dir cada color»), written from the code's constants.
+- **Who sent no code is a row too**, in lilac, in their place; no more paragraph «Falta el codi de…».
+- **Every slip has a short name** («Signe en dividir 7/8»: `curts` in `content/errors.json`).
+- **Touching a row** opens the week before, in the same columns, and the rest as a table: notice, last session, slip, what they wrote, what Maryam would open, and the whole report. A name in orange: there is a notice.
+- **Code:** `taula.js` (`celles`, `detall`; `linies` is gone), `vista-taula.js`, `full.js` (the notices go with each pupil), `css/analitzador.css`. **Tests:** `tests/taula.mjs` (where each colour begins), `tests/navegador/taula.py`. **Docs:** the annex of
+  the analyser. One ZIP: guia. Next, when he has tried it: step 2, the proposals.
+
 ## Version 168 (2027-01-01) — the analyser's table of the week
 
 Step 1 of 4 of the new course (`PLAN.md` §0): David answered the twelve proposals, and the analyser comes first. «Step by step, being smart, always with the big picture in mind, always human in the loop.» Nothing changes for the pupils.

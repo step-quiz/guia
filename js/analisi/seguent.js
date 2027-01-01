@@ -2,11 +2,11 @@
  * js/analisi/seguent.js — what Maryam would open to a student the next day if the teacher says nothing. Not a guess: the
  * same engine the student's page runs (js/vistes.js, js/engine/conversation.js), on a copy of their memory. Pure.
  */
-import * as C from "../engine/conversation.js?v=168";
-import { copia } from "../engine/model.js?v=168";
-import { esMesura } from "../engine/base.js?v=168";
-import { prepara, vista } from "../vistes.js?v=168";
-import { netNom } from "./informe.js?v=168";
+import * as C from "../engine/conversation.js?v=169";
+import { copia } from "../engine/model.js?v=169";
+import { esMesura } from "../engine/base.js?v=169";
+import { prepara, vista } from "../vistes.js?v=169";
+import { netNom } from "./informe.js?v=169";
 
 /** The questions whose answer changes what comes next: then it is the student who chooses. */
 export const TRIA = {

@@ -1,15 +1,16 @@
 /**
  * js/analisi/taula.js — the teacher's table: one row per student with what is needed to decide (David's decisions): this week
  * against the last one, the step they are on, where they get stuck and with which real answer, and what Maryam would open
- * next if he says nothing. Pure: the facts (`filaDe`) and the lines of each cell (`linies`); js/analisi/vista-taula.js draws it.
+ * next if he says nothing. Pure: the facts (`filaDe`), the cells with their colours (`celles`) and what is behind a row
+ * (`detall`); js/analisi/vista-taula.js draws it.
  */
-import { entre } from "../engine/dies.js?v=168";
-import { estat } from "../engine/mastery.js?v=168";
-import { maxim, nivellActual, nivellSabut } from "../engine/temporada.js?v=168";
-import { encallades } from "./errades.js?v=168";
-import { DIES_ON, sessionsDe } from "./informe.js?v=168";
-import { seguent } from "./seguent.js?v=168";
-import { abans, diaCurt, diesDe, exercicis, feina, nomDia, salt } from "./setmanes.js?v=168";
+import { entre } from "../engine/dies.js?v=169";
+import { estat } from "../engine/mastery.js?v=169";
+import { maxim, nivellActual, nivellSabut } from "../engine/temporada.js?v=169";
+import { encallades } from "./errades.js?v=169";
+import { DIES_ON, DIES_PER_SETMANA, MINUTS_SETMANA, sessionsDe } from "./informe.js?v=169";
+import { seguent } from "./seguent.js?v=169";
+import { abans, diaCurt, diesDe, exercicis, feina, nomDia, salt } from "./setmanes.js?v=169";
 
 /** The student's memory as it was at the end of `dia`: the evidence of later days taken out. */
 function memoriaFins(model, dia) {
@@ -57,30 +58,6 @@ function pasDe(model, temes, w) {
   };
 }
 
-export const MOLT_BE = { preguntes: 10, bones: 0.85 };
-/**
- * What is seen at a glance beside the name: [{ text, be }]. `enviat`, `trencat`: of js/analisi/full.js, when they are known.
- * Without work in the week, whether the student did not come in (a code sent in the week says so) or it is not known.
- */
-function senyals(f, inf, w, { enviat, trencat }) {
-  const { setmana } = f;
-  if (!setmana.dies) {
-    const ull = (text) => [{ text, be: false }];
-    if (f.sap) return ull("No hi ha entrat");
-    if (trencat) return ull("El codi no es pot llegir");
-    if (enviat) return ull("No ha enviat el codi");
-    return ull(f.darrer ? `Codi del ${diaCurt(f.darrer)}` : "Codi sense cap sessió");
-  }
-  const llista = [];
-  if (setmana.atzar) llista.push("Ha respost a l'atzar");
-  if (f.salt) llista.push("Salt sobtat");
-  // (the report's, which are about the student's last sessions, not about an older week)
-  if (f.darrer <= w.fins && (inf.encallatNivell || inf.deixem || inf.encallat)) llista.push("S'ha encallat");
-  if (llista.length) return llista.map((text) => ({ text, be: false }));
-  const be = setmana.preguntes >= MOLT_BE.preguntes && setmana.bones / setmana.preguntes >= MOLT_BE.bones;
-  return be && !f.encallades.length ? [{ text: "Va molt bé", be: true }] : [];
-}
-
 /** Whether the codes say nothing of most of what went wrong: the activities of some topics do not send it yet. */
 function muts(sessions, R) {
   const malament = exercicis(sessions, R).filter((p) => !p.bona);
@@ -96,109 +73,178 @@ function obrira(model, ctx, dema) {
   }
 }
 
+export const MOLT_BE = { preguntes: 10, bones: 0.85 };
 /**
  * The facts of a student's row. `inf`: their report (informe.js); `w`: the week of the table; `dema`: the day «what Maryam
- * would open» is worked out for; `enviat`, `trencat`: see senyals.
+ * would open» is worked out for; `enviat`, `trencat`, `avisos`: of js/analisi/full.js, when they are known.
  */
-export function filaDe(model, inf, ctx, { w, dema, enviat = null, trencat = null }) {
+export function filaDe(model, inf, ctx, { w, dema, enviat = null, trencat = null, avisos = [] }) {
   const sessions = sessionsDe(model);
   const recents = sessions.filter((s) => s.day && s.day <= w.fins && entre(s.day, w.fins) < DIES_ON);
+  const darrer = diesDe(model).at(-1) || null;
   const setmana = feina(sessions, w, ctx);
-  const f = {
-    darrer: diesDe(model).at(-1) || null,
+  const repetides = encallades(sessions, ctx, w.fins);
+  return {
+    darrer,
     setmana,
     // whether the code says anything of the week: there is work of it, or it was sent during the week or later
     sap: setmana.dies > 0 || (!!enviat && enviat >= w.des),
+    enviat,
+    trencat,
+    avisos,
     passada: feina(sessions, abans(w), ctx),
     recents: feina(recents, { des: "", fins: w.fins }, ctx),
     pas: pasDe(model, ctx.temes, w),
-    encallades: encallades(sessions, ctx, w.fins),
+    // (the report's, which is about the student's last sessions, not about an older week)
+    encallat: setmana.dies > 0 && darrer <= w.fins && !!(inf.encallatNivell || inf.deixem || inf.encallat),
+    encallades: repetides,
     muts: muts(recents, ctx.R),
     salt: salt(sessions, w, ctx.R),
+    moltBe:
+      setmana.preguntes >= MOLT_BE.preguntes && setmana.bones / setmana.preguntes >= MOLT_BE.bones && !repetides.length,
     noHaPogut: inf.rebutjades ? inf.rebutjades.n : 0,
     seguent: obrira(model, ctx, dema),
   };
-  return { ...f, senyals: senyals(f, inf, w, { enviat, trencat }) };
 }
 
-// ------------------------------------------------------------------------------------------- the lines of each cell
-const gran = (t) => t[0].toLocaleUpperCase("ca") + t.slice(1);
-const quants = (n, un, molts) => `${n} ${n === 1 ? un : molts}`;
-const temps = (s) => (s.dies ? `${quants(s.dies, "dia", "dies")}, ${s.minuts} min` : null);
-const vegades = (e) => (e.de ? `${e.falla} de ${e.de} vegades` : quants(e.falla, "vegada", "vegades"));
-const mut = (text) => ({ text, mut: true });
-const linia = (text) => ({ text });
+// ------------------------------------------------------------------------------------------- the cells, and their colours
+/**
+ * David's code of colours, the same in every column: red, do something; orange, watch it; white (""), normal; green, it goes
+ * well; lilac, it is not known.
+ */
+export const COLORS = { vermell: "Actua", taronja: "Vigila", "": "Normal", verd: "Va bé", lila: "No se sap" };
+/** Where orange, white and green begin: the days and the minutes of a week, and the % well done. Under the first, red. */
+export const TALLS = { dies: [1, 2, DIES_PER_SETMANA], minuts: [1, 20, MINUTS_SETMANA], be: [40, 60, 80] };
+export const POQUES = { setmana: 5, recents: 15 }; // with fewer exercises, a % or «nothing repeats» would say too much
+export const MEITAT = 0.5; // a slip made at least this part of the times is red
 
-/** «De 5x = 20 va passar a x = 15.», each equation in one line. */
-function queVaFer({ de, escrit, bo, sol }) {
-  const junta = (eq) => eq.replace(/ /g, "\u00a0");
-  return sol ? `A ${de} va escriure ${escrit} (era ${bo}).` : `De ${junta(de)} va passar a ${junta(escrit)}.`;
+const cella = (text, color = "") => ({ text: String(text), color });
+function perTalls(v, [taronja, blanc, verd]) {
+  if (v >= verd) return cella(v, "verd");
+  if (v >= blanc) return cella(v);
+  return cella(v, v >= taronja ? "taronja" : "vermell");
+}
+const NO_SE_SAP = cella("?", "lila");
+/** A step of the ladder; «✓», all of them. */
+const nomPas = (pas, n) => (pas.acabat || n > pas.max ? "✓" : String(n));
+
+function cellaPas({ pas, sap, encallat }) {
+  if (!pas || pas.n === null) return cella("—", sap ? "" : "lila");
+  const ara = nomPas(pas, pas.n);
+  if (!sap) return cella(ara, "lila");
+  if (pas.acabat) return cella(ara, "verd");
+  const mou = pas.abans === null ? 0 : pas.n - pas.abans;
+  const text = mou ? `${nomPas(pas, pas.abans)} → ${ara}` : ara;
+  if (encallat) return cella(ara, "vermell"); // (an arrow up in red would say two things at once)
+  if (mou < 0) return cella(text, "taronja");
+  return cella(text, mou > 0 || pas.n > pas.max ? "verd" : "");
 }
 
-const POCS = 15; // with fewer exercises in two weeks, «no slip repeats» would say too much
-/** Without a slip that repeats: how the exercises went, and only what is known of it. */
-function senseErrades({ recents, muts: senseMotiu }) {
-  const { preguntes, bones } = recents;
-  if (!preguntes) return [linia("Encara no ha fet cap exercici")];
-  if (preguntes < POCS) return [linia(`Encara no se sap: només ha fet ${quants(preguntes, "exercici", "exercicis")}`)];
-  const ben = `${Math.round((100 * bones) / preguntes)} % dels exercicis, ben fets`;
-  if (!senseMotiu) return [linia("Cap errada que es repeteixi"), mut(ben)];
-  return bones / preguntes >= MOLT_BE.bones ? [linia(ben)] : [linia(ben), mut("El codi no diu en què falla")];
+const percentatge = ({ preguntes, bones }) => Math.round((100 * bones) / preguntes);
+function cellaBe({ sap, setmana }) {
+  if (!sap) return NO_SE_SAP;
+  if (!setmana.preguntes) return cella("—");
+  const x = perTalls(percentatge(setmana), TALLS.be);
+  return setmana.preguntes < POQUES.setmana ? cella(x.text, "lila") : x;
 }
 
-function liniesEncalla(f) {
-  const [e, ...altres] = f.encallades;
-  const llista = e ? [linia(`${gran(e.nom)}: ${vegades(e)}.`)] : senseErrades(f);
-  if (e && e.exemple) llista.push(linia(queVaFer(e.exemple)));
-  if (altres.length) llista.push(mut(`També: ${altres.map((x) => `${x.nom} (${vegades(x)})`).join("; ")}.`));
-  if (f.salt) {
-    const dia = ({ dia: d, bones, preguntes }) => `${nomDia(d)}, ${bones} de ${preguntes} ben fetes`;
-    llista.push(mut(`${gran(dia(f.salt.abans))}; ${dia(f.salt.ara)}, i molt més de pressa.`));
-  }
-  const { atzar } = f.setmana;
-  if (atzar)
-    llista.push(mut(`${quants(atzar, "tanda", "tandes")} a l'atzar, que no hi compt${atzar === 1 ? "a" : "en"}.`));
-  if (f.noHaPogut) llista.push(mut(`Ha dit «No l'he pogut fer» ${quants(f.noHaPogut, "vegada", "vegades")}.`));
-  return llista;
+/** The one thing to know of the student, in two or three words: the first that holds, and nothing orange hides a red. */
+function quePassa(f) {
+  const [e] = f.encallades;
+  const greu = e && e.de && e.falla / e.de >= MEITAT;
+  if (!f.sap && f.trencat) return cella("Codi il·legible", "lila");
+  if (!f.sap) return cella(f.enviat ? "Sense codi" : "Codi antic", "lila");
+  if (!f.setmana.dies) return cella("No hi ha entrat", "vermell");
+  if (f.setmana.atzar) return cella("A l'atzar", "taronja"); // (and then its slips say nothing)
+  if (f.salt && !greu) return cella("Salt sobtat", "taronja");
+  if (e)
+    return {
+      ...cella(e.curt, greu ? "vermell" : "taronja"),
+      xifra: e.de ? `${e.falla}/${e.de}` : `${e.falla}×`,
+    };
+  if (f.moltBe) return cella("Va molt bé", "verd");
+  if (f.recents.preguntes < POQUES.recents) return cella("Poques dades", "lila");
+  // most of what went wrong came without a reason, and it is not little
+  if (f.muts && 100 * f.setmana.bones < TALLS.be[2] * f.setmana.preguntes) return cella("No se sap en què", "lila");
+  return cella("—");
 }
 
-function liniesPas(pas, unTema) {
-  if (!pas) return [linia("Encara no ha començat")];
-  const tema = unTema ? [] : [mut(pas.tema)];
-  if (pas.acabat) return [linia("Ha acabat el tema"), ...tema];
-  const fins = (n) => (n > pas.max ? `els ${pas.max}, dominats` : `pas ${n}`);
-  if (pas.n === null) return [linia("Encara no ha acabat la primera activitat"), ...tema];
-  return [
-    linia(pas.n > pas.max ? `Ja domina els ${pas.max} passos` : `Pas ${pas.n} de ${pas.max}`),
-    ...(pas.abans === null ? [] : [mut(`La passada: ${fins(pas.abans)}`)]),
-    ...(pas.fi ? [mut("Ha acabat la temporada")] : []),
-    ...tema,
-  ];
+function obre(s) {
+  if (!s) return "—";
+  if (s.que === "res") return "Res: ha acabat el tema";
+  return s.que === "tria" ? `Tria: ${s.entre}` : s.nom;
 }
+/** «5x = 20 → x = 15», each equation in one line. */
+const vaEscriure = ({ de, escrit, bo, sol }) =>
+  sol ? `${de}: ${escrit} (era ${bo})` : [de, escrit].map((eq) => eq.replace(/ /g, "\u00a0")).join(" → ");
 
-function liniesSeguent(s) {
-  if (!s) return [linia("—")];
-  if (s.que === "res") return [linia("Res: ha acabat el tema")];
-  if (s.que === "tria") return [linia(`Ho triarà: ${s.entre}`)];
-  return [
-    linia(s.nom),
-    ...(s.pas ? [mut(`Pas ${s.pas}`)] : []),
-    ...(s.reforc ? [mut(`Reforç per al pas ${s.reforc}`)] : []),
-  ];
-}
-
-export const COLUMNES = ["Alumne", "Aquesta setmana", "On és", "On s'encalla", "Si no dius res, obrirà"];
-/** The lines of the cells after the name: one list a column, each line { text, mut? }. `unTema`: the whole class is on one topic. */
-export const linies = (f, { unTema = true } = {}) => [
-  [
-    linia(temps(f.setmana) || (f.sap ? "Cap dia" : "No se sap")),
-    ...(f.darrer ? [mut(`Última sessió: ${nomDia(f.darrer)}`)] : []),
-    mut(`La passada: ${temps(f.passada) || "cap dia"}`),
-  ],
-  liniesPas(f.pas, unTema),
-  liniesEncalla(f),
-  liniesSeguent(f.seguent),
+/** The columns. `ample`: only where there is room; a phone has them behind the row. */
+export const COLUMNES = [
+  { id: "qui", nom: "Alumne" },
+  { id: "dies", nom: "Dies" },
+  { id: "minuts", nom: "Min" },
+  { id: "pas", nom: "Pas" },
+  { id: "be", nom: "% bé" },
+  { id: "passa", nom: "Què passa" },
+  { id: "escriu", nom: "Va escriure", ample: true },
+  { id: "obrira", nom: "Si no dius res, obrirà", ample: true },
 ];
+/** The cells after the name, one a column: { text, color, xifra? }. */
+export const celles = (f) => [
+  f.sap ? perTalls(f.setmana.dies, TALLS.dies) : NO_SE_SAP,
+  f.sap ? perTalls(f.setmana.minuts, TALLS.minuts) : NO_SE_SAP,
+  cellaPas(f),
+  cellaBe(f),
+  quePassa(f),
+  cella(f.encallades[0] && f.encallades[0].exemple ? vaEscriure(f.encallades[0].exemple) : ""),
+  cella(obre(f.seguent)),
+];
+/** The figures of the week before, in the same columns. */
+export const cellesPassada = ({ passada, pas }) => [
+  String(passada.dies),
+  String(passada.minuts),
+  pas && !pas.acabat && pas.abans !== null ? nomPas(pas, pas.abans) : "—",
+  passada.preguntes ? String(percentatge(passada)) : "—",
+];
+
+const PER_QUE = {
+  cap: "Cap codi",
+  buit: "Formulari buit",
+  illegible: "Codi il·legible",
+  versio: "Codi més nou",
+};
+/** The row of a student without a readable code (`sense`, js/analisi/full.js). */
+export const cellesSense = ({ motiu }) => [
+  ...Array(4).fill(NO_SE_SAP),
+  cella(PER_QUE[motiu], "lila"),
+  cella(""),
+  cella(""),
+];
+
+const gran = (t) => t[0].toLocaleUpperCase("ca") + t.slice(1);
+/** What is behind the row, for who touches it: [what, text]. `unTema`: the whole class is on one topic, and it goes without saying. */
+export function detall(f, { unTema = true } = {}) {
+  const files = f.avisos.map((a) => ["Avís", a]);
+  const posa = (hiEs, que, text) => hiEs && files.push([que, text()]);
+  posa(!f.sap && f.trencat, "Avís", () => `El codi del ${diaCurt(f.trencat)} no es pot llegir.`);
+  posa(!f.sap && f.enviat, "Últim codi", () => nomDia(f.enviat));
+  posa(f.pas && !unTema, "Tema", () => f.pas.tema);
+  posa(f.darrer, "Última sessió", () => nomDia(f.darrer));
+  posa(f.pas && (f.pas.acabat || f.pas.fi), "Ha acabat", () => (f.pas.acabat ? "el tema" : "la temporada"));
+  for (const e of f.encallades) {
+    posa(true, "Errada", () => `${gran(e.nom)}: ${e.falla}${e.de ? ` de ${e.de}` : ""} vegades`);
+    posa(e.exemple, "Va escriure", () => vaEscriure(e.exemple));
+  }
+  const dia = (x) => `${x.bones} de ${x.preguntes} bé, ${nomDia(x.dia)}`;
+  posa(f.salt, "Salt sobtat", () => `${dia(f.salt.abans)}; ${dia(f.salt.ara)}, i molt més de pressa`);
+  const { atzar } = f.setmana;
+  posa(atzar, "A l'atzar", () => (atzar === 1 ? "1 tanda, que no compta" : `${atzar} tandes, que no compten`));
+  posa(f.noHaPogut, "No ha pogut", () => `${f.noHaPogut} ${f.noHaPogut === 1 ? "activitat" : "activitats"}`);
+  const { pas, reforc } = f.seguent || {};
+  const per = pas ? ` (pas ${pas})` : reforc ? ` (reforç per al pas ${reforc})` : "";
+  posa(true, "Obrirà", () => obre(f.seguent) + per);
+  return files;
+}
 
 /** The latest session first (David's decision); then by name. */
 export const perUltimaSessio = (a, b) =>

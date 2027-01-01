@@ -4,9 +4,9 @@
  * step-quiz.net's own generator (vendor/operacions/), with no AI; the same codes give the same papers. Pure: no DOM.
  */
 import { MathEngine } from "../../vendor/operacions/js/equacions/math-engine.js";
-import { entre } from "../engine/dies.js?v=168";
-import { ambLlavor, htmlDe, textDe } from "./equacions.js?v=168";
-import { DIES_ON, vocabulari } from "./informe.js?v=168";
+import { entre } from "../engine/dies.js?v=169";
+import { ambLlavor, htmlDe, textDe } from "./equacions.js?v=169";
+import { DIES_ON, vocabulari } from "./informe.js?v=169";
 
 /** The generator's options for each step of the ladder (content/temes/equacions.json, the addresses of its sets). */
 const OPCIONS = [

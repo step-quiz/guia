@@ -313,7 +313,7 @@ console.log(`Analitzador correcte: ${n} grups de comprovacions (trobar codis eng
   // the steps' and slips' names are data (content/errors.json «passos»): a new page needs no code
   const V = vocabulari({ pagines: { inequacions: [{ tag: "PAS_INVERTIR", nom: "girar la desigualtat", errades: { INV_OBLIDA: "no gira el signe" } }] } });
   assert.deepEqual([V.nomPas.PAS_INVERTIR, V.nomErrada.INV_OBLIDA, V.pasDe.INV_OBLIDA, V.ordre], ["girar la desigualtat", "no gira el signe", "PAS_INVERTIR", ["PAS_INVERTIR"]]);
-  assert.deepEqual(vocabulari(undefined), { nomPas: {}, nomErrada: {}, pasDe: {}, ordre: [] }, "sense dades, cap nom");
+  assert.deepEqual(vocabulari(undefined), { nomPas: {}, nomErrada: {}, curt: {}, pasDe: {}, ordre: [] }, "sense dades, cap nom");
   assert.equal(vocabulari(passos).ordre[0], "PAS_DENOMINADOR", "l'ordre dels passos és el de les dades");
 }
 

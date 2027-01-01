@@ -2,8 +2,8 @@
  * js/analisi/lectura.js — from what the teacher pastes to the students and their memories: the answers' sheet of a Google Form
  * (js/analisi/full.js) or loose codes (js/analisi/informe.js). No DOM. `descodifica` (js/io/codiric.js) comes from the caller.
  */
-import { alumnesDelFull, llegeixFull } from "./full.js?v=168";
-import { agrupaAlumnes, resolCodis, trobaCodis } from "./informe.js?v=168";
+import { alumnesDelFull, llegeixFull } from "./full.js?v=169";
+import { agrupaAlumnes, resolCodis, trobaCodis } from "./informe.js?v=169";
 
 const modelDe = (t) => (t.r.error ? null : t.r.model);
 
@@ -16,13 +16,13 @@ async function delFull(full, descodifica) {
     if (!codis.length) llegides.push({ ...f, model: null });
     for (const t of codis) llegides.push({ ...f, codi: t.codi, model: modelDe(t), error: t.r.error });
   }
-  const { alumnes, sense, avisos } = alumnesDelFull(llegides);
+  const { alumnes, sense } = alumnesDelFull(llegides);
   return {
     alumnes: alumnes
       .map((a) => ({ ...a, codi: llegides[a.index].codi, model: llegides[a.index].model }))
       .sort((a, b) => a.nom.localeCompare(b.nom, "ca")), // (the sheet's own order is the one they were sent in)
     sense,
-    avisos,
+    avisos: [],
     dolents: [],
   };
 }
@@ -42,8 +42,8 @@ async function delsCodis(trobats, descodifica) {
 }
 
 /**
- * { alumnes: [{ nom, codi, model, de, correu?, enviat?, trencat? }], sense, avisos, dolents }: the students with a readable
- * code, the one with the newest work; `sense` and `avisos`, of the sheet (full.js); `dolents`: [{ nom, error }], the loose codes
+ * { alumnes: [{ nom, codi, model, de, correu?, enviat?, trencat?, avisos? }], sense, avisos, dolents }: the students with a readable
+ * code, the one with the newest work; `sense`, of the sheet (full.js); `avisos`, of the loose codes (informe.js); `dolents`: [{ nom, error }], the loose codes
  * that cannot be read. null: there is no code in the text.
  */
 export async function llegeixEnganxat(text, descodifica) {

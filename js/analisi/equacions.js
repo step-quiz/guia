@@ -7,7 +7,7 @@
  */
 import { MathEngine } from "../../vendor/operacions/js/equacions/math-engine.js";
 import { Renderer } from "../../vendor/operacions/js/equacions/renderer.js";
-import { ambAtzar, atzar } from "../simulacio/alumne.js?v=168";
+import { ambAtzar, atzar } from "../simulacio/alumne.js?v=169";
 
 const costats = (q) => (q.swapInitial ? [q.dispRight, q.dispLeft] : [q.dispLeft, q.dispRight]);
 /** An equation as step-quiz.net writes it in a sample («3(x − 2) + 4 = 10»), and as HTML. */

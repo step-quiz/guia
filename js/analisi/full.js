@@ -4,8 +4,8 @@
  * A row is a student's when it has an e-mail: with a code, one that was sent; with nothing else, a student of the class
  * (the list of e-mails of the class can be pasted under the answers). The words around a code in its cell do not matter.
  */
-import { mateixAlumne } from "../engine/model.js?v=168";
-import { diesDe } from "./setmanes.js?v=168";
+import { mateixAlumne } from "../engine/model.js?v=169";
+import { diesDe } from "./setmanes.js?v=169";
 
 const CORREU = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/;
 const CODI = /TM2\.[\w-]/i;
@@ -113,7 +113,7 @@ const ultim = (fs) =>
 /**
  * The students of the sheet, by their e-mail, which is who they are (never by their history: two students can send the same
  * code). `files` = the rows of llegeixFull, each with its `model` (null: no code, or unreadable, with its `error`).
- * → { alumnes: [{ nom, correu, index, de, enviat, trencat }], sense: [{ nom, correu, motiu }], avisos }. `index`: the row used,
+ * → { alumnes: [{ nom, correu, index, de, enviat, trencat, avisos }], sense: [{ nom, correu, motiu }] }. `index`: the row used,
  * the one with the newest work, out of `de`; `enviat`: the last day a readable code was sent, and `trencat` the day of an
  * unreadable one sent later, or null; `motiu`: "cap", "buit" (a form with no code in it), "illegible" or "versio".
  */
@@ -127,7 +127,6 @@ export function alumnesDelFull(files) {
   const nomDe = (f) => (f.correu && noms.filter((x) => x === f.nom).length > 1 ? f.correu : f.nom);
   const alumnes = [];
   const sense = [];
-  const avisos = [];
   for (const seves of per.values()) {
     const { correu } = seves[0];
     const nom = nomDe(seves[0]);
@@ -138,18 +137,18 @@ export function alumnesDelFull(files) {
     }
     const enviat = ultim(bones);
     const dolent = ultim(seves.filter((f) => f.codi && !f.model));
+    const avisos = [];
     if (bones.some((f) => mateixAlumne(f.model, bones[0].model) === false))
       avisos.push(
-        `${nom} ha enviat codis de dues feines que no tenen res en comú: potser treballa en dos ordinadors. Surt amb la més recent.`
+        "Ha enviat codis de dues feines diferents: potser treballa en dos ordinadors. Aquesta és la més recent."
       );
     const trencat = dolent && (!enviat || dolent > enviat) ? dolent : null;
-    alumnes.push({ nom, correu, index: bones[0].index, de: bones.length, enviat, trencat });
+    alumnes.push({ nom, correu, index: bones[0].index, de: bones.length, enviat, trencat, avisos });
   }
   // two addresses with one history: one of them sent the other's code
-  alumnes.forEach((a, i) => {
-    for (const b of alumnes.slice(i + 1))
-      if (mateixAlumne(files[a.index].model, files[b.index].model) === true)
-        avisos.push(`${a.nom} i ${b.nom} han enviat la mateixa feina: mira de qui és.`);
-  });
-  return { alumnes, sense, avisos };
+  const mateixa = (a, b) => mateixAlumne(files[a.index].model, files[b.index].model) === true;
+  for (const a of alumnes)
+    for (const b of alumnes)
+      if (a !== b && mateixa(a, b)) a.avisos.push(`Ha enviat la mateixa feina que ${b.nom}: mira de qui és.`);
+  return { alumnes, sense };
 }

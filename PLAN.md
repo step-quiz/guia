@@ -43,7 +43,7 @@ time; the next one starts only when he has tried the one before.**
 
 | Step | What | When | State |
 |---|---|---|---|
-| 1 | The new table: read the Form's sheet as it is, one row per pupil, what Maryam would open next, who has not sent the code; an invented class to try it | before Friday 15 January | **done, version 168**: he has to try it («Prova-ho amb una classe inventada») and say what he would change |
+| 1 | The new table: read the Form's sheet as it is, one row per pupil, what Maryam would open next, who has not sent the code; an invented class to try it | before Friday 15 January | **done, version 168**. He tried it on his phone: «En general és un funcionament bo, però jo he de llegir massa encara», and asked for five soft colours and everything in a table: **version 169**. He has to say whether he reads it at a glance now |
 | 2 | Proposals with their reason, each slip week by week, copy the table to Google Sheets, an oral question for each pupil in the solutions of the class paper | before Friday 15 January | after he tries 1 |
 | 3 | Maryam understands the class link (four instructions and the message); «Vull que m'ho expliquis a classe». He tries it first, as if he were a pupil | Monday 25 January | after 2 |
 | 4 | The examples by themselves, the eight points of C3, ½x = 8 | February | after 3 |

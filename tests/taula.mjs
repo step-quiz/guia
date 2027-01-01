@@ -13,7 +13,7 @@ import { informe, sessionsDe } from "../js/analisi/informe.js";
 import { llegeixEnganxat } from "../js/analisi/lectura.js";
 import { TRIA, seguent } from "../js/analisi/seguent.js";
 import { nomDia, nomSetmana, properLectiu, salt, setmanaInicial, setmanesDe } from "../js/analisi/setmanes.js";
-import { COLUMNES, filaDe, linies, perUltimaSessio } from "../js/analisi/taula.js";
+import { COLORS, COLUMNES, TALLS, celles, cellesPassada, cellesSense, detall, filaDe, perUltimaSessio } from "../js/analisi/taula.js";
 import { perAlCodi } from "../js/engine/conversation.js";
 import { nouModel } from "../js/engine/model.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
@@ -206,8 +206,10 @@ await grup("de qui és cada codi", async () => {
   );
   assert.deepEqual(r.alumnes.map((x) => [x.nom, x.de, x.enviat, x.trencat, x.codi]), [["a", 2, "2027-01-20", null, a2], ["b", 1, "2027-01-20", "2027-01-21", b], ["d", 1, "2027-01-20", null, b], ["e", 2, "2027-01-20", null, d]]);
   assert.deepEqual(r.sense.map((x) => [x.nom, x.motiu]), [["c", "buit"], ["f", "illegible"], ["z", "cap"]]);
-  assert.equal(r.avisos.length, 2);
-  assert.match(r.avisos.join(" "), /^e ha enviat codis de dues feines.* b i d han enviat la mateixa feina/);
+  const avisos = Object.fromEntries(r.alumnes.map((x) => [x.nom, x.avisos.join(" ")]));
+  assert.match(avisos.e, /^Ha enviat codis de dues feines/);
+  assert.match(`${avisos.b} ${avisos.d}`, /mateixa feina que d: .* mateixa feina que b: /);
+  assert.equal(avisos.a, "");
   // the same name twice: each by their address
   const iguals = await llegeixEnganxat([`x\tjo@a.example.org\t${b}`, `x\tjo@b.example.org\t${d}`].join("\n"), descodifica);
   assert.deepEqual(iguals.alumnes.map((x) => x.nom), ["jo@a.example.org", "jo@b.example.org"]);
@@ -286,33 +288,74 @@ await grup("el que obrirà la Maryam és el que obre", async () => {
 // ------------------------------------------------------------------------------------------------------- the rows
 const S = { des: "2027-01-18", fins: "2027-01-24" };
 const fila = (m, extra = {}) => filaDe(m, informe(m, { ...ctx, avui: "2027-01-22" }), ctx, { w: S, dema: "2027-01-25", enviat: "2027-01-22", ...extra });
-const textos = (f, o) => linies(f, o).map((c) => c.map((l) => l.text));
-await grup("una fila: el que se sap i el que no", () => {
-  const veu = (f) => [f.senyals.map((s) => s.text).join(), textos(f)[0][0]];
+/** The cells as «text|colour», without the two that only a wide screen has. */
+const veu = (f) => celles(f).slice(0, 5).map((c) => `${c.text}${c.xifra ? " " + c.xifra : ""}|${c.color}`);
+/** Exercises of a day, `be` of `n` well done; `extra` in the wrong ones. */
+const exercicis = (n, be, extra = {}) => [{ resource: "op.potencies.propietats", app: "operacions", act: "potencies", preguntes: Array.from({ length: n }, (_, k) => (k < be ? { encert: true, intents: 1, bona: true } : { encert: false, intents: 2, bona: false, ...extra })) }];
+await grup("els colors d'una fila: el que es fa, i el que no se sap", () => {
+  assert.deepEqual(Object.keys(COLORS), ["vermell", "taronja", "", "verd", "lila"]);
   const abans = memoria(["2027-01-13"], 1e12);
-  assert.deepEqual(veu(fila(abans)), ["No hi ha entrat", "Cap dia"]);
-  assert.deepEqual(veu(fila(abans, { enviat: "2027-01-15" })), ["No ha enviat el codi", "No se sap"]);
-  assert.deepEqual(veu(fila(abans, { enviat: "2027-01-15", trencat: "2027-01-20" })), ["El codi no es pot llegir", "No se sap"]);
-  assert.deepEqual(veu(fila(abans, { enviat: null })), ["Codi del 13/01", "No se sap"]);
-  const ara = fila(memoria(["2027-01-13", "2027-01-21"], 1e12));
-  assert.deepEqual(veu(ara), ["", "1 dia, 10 min"]);
-  assert.deepEqual(textos(ara), [["1 dia, 10 min", "Última sessió: dijous 21/01", "La passada: 1 dia, 10 min"], ["Encara no ha començat"], ["Encara no ha fet cap exercici"], [textos(ara)[3][0]]]);
-  assert.equal(linies(ara).length, COLUMNES.length - 1);
-  // nothing that repeats is not the same as nothing known: the activities of some topics do not say what went wrong
-  const amb = (malament) => {
-    const m = memoria(["2027-01-20", "2027-01-21"], 1e12);
-    for (const s of m.sessions) s.done = [{ resource: "op.potencies.n1", app: "operacions", act: "potencies", preguntes: Array.from({ length: 10 }, (_, k) => (k < 4 ? { encert: false, intents: 2, bona: false, ...malament } : { encert: true, intents: 1, bona: true })) }];
-    return textos(fila(m))[2];
+  assert.deepEqual(veu(fila(abans)), ["0|vermell", "0|vermell", "—|", "—|", "No hi ha entrat|vermell"]);
+  // without a code of this week nothing of it is known: never a zero
+  for (const [extra, passa] of [[{ enviat: "2027-01-15" }, "Sense codi"], [{ enviat: "2027-01-15", trencat: "2027-01-20" }, "Codi il·legible"], [{ enviat: null }, "Codi antic"]])
+    assert.deepEqual(veu(fila(abans, extra)), ["?|lila", "?|lila", "—|lila", "?|lila", `${passa}|lila`]);
+  assert.deepEqual(cellesSense({ motiu: "cap" }).slice(0, 5).map((c) => c.text + c.color), [...Array(4).fill("?lila"), "Cap codilila"]);
+  // days, minutes and % well done: where each colour begins
+  const dies = ["2027-01-18", "2027-01-19", "2027-01-20", "2027-01-21"];
+  const color = (k, f) => celles(f)[k].color;
+  assert.deepEqual([1, 2, 3, 4].map((k) => color(0, fila(memoria(dies.slice(0, k), 1e12)))), ["taronja", "", "verd", "verd"]);
+  const amb = (camp, v) => ({ ...fila(memoria(["2027-01-20"], 1e12)), setmana: { dies: 1, minuts: 10, preguntes: 100, bones: 50, atzar: 0, [camp]: v } });
+  for (const [k, camp, [a, b, c]] of [[1, "minuts", TALLS.minuts], [3, "bones", TALLS.be]])
+    assert.deepEqual([a - 1, a, b - 1, b, c - 1, c].map((v) => color(k, amb(camp, v))), ["vermell", "taronja", "taronja", "", "", "verd"], camp);
+  assert.deepEqual(celles({ ...amb("bones", 3), setmana: { dies: 1, minuts: 1, preguntes: 4, bones: 4, atzar: 0 } })[3], { text: "100", color: "lila" }, "quatre exercicis");
+});
+await grup("el pas: puja, baixa, igual, encallat", () => {
+  const pas = (n, abans, extra = {}) => {
+    const c = celles({ ...fila(memoria(["2027-01-20"], 1e12)), pas: { tema: "T", n, max: 7, abans }, ...extra })[2];
+    return `${c.text}|${c.color}`;
   };
-  assert.deepEqual(amb({}), ["60 % dels exercicis, ben fets", "El codi no diu en què falla"]);
-  assert.deepEqual(amb({ errors: ["GENERAL"] }), ["Cap errada que es repeteixi", "60 % dels exercicis, ben fets"]);
+  assert.deepEqual([pas(4, 2), pas(2, 4), pas(3, 3), pas(3, null), pas(8, 7), pas(7, 8), pas(null, null)], ["2 → 4|verd", "4 → 2|taronja", "3|", "3|", "7 → ✓|verd", "✓ → 7|taronja", "—|"]);
+  assert.deepEqual([pas(4, 2, { encallat: true }), pas(4, 2, { sap: false })], ["4|vermell", "4|lila"]);
+});
+await grup("què passa: una sola cosa, la que més importa", () => {
+  const base = { ...fila(memoria(["2027-01-20"], 1e12)), setmana: { dies: 1, minuts: 20, preguntes: 20, bones: 14, atzar: 0 }, recents: { preguntes: 20, bones: 14 } };
+  const e = (falla, de) => ({ tag: "X", nom: "s'equivoca", curt: "Signe", falla, de, exemple: { de: "5x = 20", escrit: "x = 15", bo: "x = 4" } });
+  const que = (extra) => veu({ ...base, ...extra })[4];
+  assert.equal(que({ encallades: [e(4, 8)] }), "Signe 4/8|vermell");
+  assert.equal(que({ encallades: [e(4, 9), e(9, 9)] }), "Signe 4/9|taronja");
+  assert.equal(que({ encallades: [e(4, null)] }), "Signe 4×|taronja");
+  assert.equal(que({ encallades: [e(4, 9)], salt: {} }), "Salt sobtat|taronja");
+  assert.equal(que({ encallades: [e(4, 8)], salt: {} }), "Signe 4/8|vermell", "res de taronja no tapa un vermell");
+  assert.equal(que({ encallades: [e(4, 8)], setmana: { ...base.setmana, atzar: 1 } }), "A l'atzar|taronja");
+  assert.equal(que({ salt: {}, setmana: { ...base.setmana, atzar: 1 } }), "A l'atzar|taronja");
+  assert.equal(que({ moltBe: true }), "Va molt bé|verd");
+  assert.equal(que({}), "—|");
+  assert.equal(que({ recents: { preguntes: 14, bones: 14 } }), "Poques dades|lila");
+  // nothing that repeats is not the same as nothing known: the activities of some topics do not say what went wrong
+  const falla = (extra) => {
+    const m = memoria(["2027-01-20", "2027-01-21"], 1e12);
+    for (const s of m.sessions) s.done = exercicis(10, 6, extra);
+    return veu(fila(m))[4];
+  };
+  assert.deepEqual([falla({}), falla({ errors: ["GENERAL"] })], ["No se sap en què|lila", "—|"]);
+  // the algebra, and what is behind the row
+  const f = { ...base, encallades: [e(4, 8), e(1, 3)] };
+  assert.equal(celles(f)[5].text.replace(/\u00a0/g, " "), "5x = 20 → x = 15");
+  const d = detall(f);
+  assert.deepEqual(d.map(([x]) => x), ["Última sessió", "Errada", "Va escriure", "Errada", "Va escriure", "Obrirà"]);
+  assert.equal(d[1][1], "S'equivoca: 4 de 8 vegades");
+  assert.equal(detall({ ...f, avisos: ["Mira-ho."], pas: { tema: "Equacions" } }, { unTema: false }).slice(0, 2).join("; "), "Avís,Mira-ho.; Tema,Equacions");
+  assert.deepEqual(cellesPassada({ passada: { dies: 2, minuts: 30, preguntes: 8, bones: 6 }, pas: { n: 3, max: 7, abans: 2 } }), ["2", "30", "2", "75"]);
+});
+await grup("el que compta com a exercici, i l'ordre", () => {
   // the multiple-choice questions are time of work, and no exercise
   const opcions = [...R.values()].find((r) => r.opcions);
   const m = memoria(["2027-01-20"], 1e12);
   m.sessions[0].done = [{ resource: opcions.id, app: opcions.app, act: opcions.act, visible: 300, pauses: [], preguntes: Array(20).fill({ encert: true, intents: 1, bona: true }) }];
   const soles = fila(m);
-  assert.deepEqual([soles.setmana.preguntes, soles.setmana.minuts, soles.senyals, textos(soles)[2]], [0, 15, [], ["Encara no ha fet cap exercici"]]);
-  assert.equal(linies({ ...soles, seguent: null }).at(-1)[0].text, "—");
+  assert.deepEqual([soles.setmana.preguntes, soles.setmana.minuts, soles.moltBe, veu(soles)[3]], [0, 15, false, "—|"]);
+  assert.equal(celles({ ...soles, seguent: null })[6].text, "—");
+  assert.equal(celles(soles).length, COLUMNES.length - 1);
   const alumnes = [["B", "2027-01-20"], ["C", "2027-01-21"], ["A", "2027-01-20"]].map(([nom, darrer]) => ({ nom, fila: { darrer } }));
   assert.deepEqual(alumnes.sort(perUltimaSessio).map((a) => a.nom), ["C", "A", "B"]);
 });
@@ -327,15 +370,14 @@ await grup("on és: una temporada acabada, un tema acabat, més d'un tema", () =
       }
       const w = setmanaInicial([c.m], "2027-06-01");
       const f = filaDe(c.m, informe(c.m, { ...ctx, avui: w.fins }), ctx, { w, dema: properLectiu(cal, w.fins), enviat: w.fins });
-      const on = textos(f, { unTema: false })[1];
-      assert.equal(on.at(-1), "Equacions");
-      if (c.m.acabat) assert.equal(on[0], "Ha acabat el tema");
-      else {
-        assert.match(on[0], /^(Pas [1-7] de 7|Ja domina els 7 passos)$/);
-        assert.equal(on.includes("Ha acabat la temporada"), !c.m.temporada);
-      }
+      const on = celles(f)[2];
+      const darrere = Object.fromEntries(detall(f, { unTema: false }));
+      assert.equal(darrere.Tema, "Equacions");
+      assert.equal(darrere["Ha acabat"], c.m.acabat ? "el tema" : c.m.temporada ? undefined : "la temporada");
+      if (c.m.acabat) assert.deepEqual(on, { text: "✓", color: "verd" });
+      else assert.match(on.text, /^([1-7✓] → )?[1-7✓]$/);
       fites.add(c.m.acabat ? "tema" : c.m.temporada ? "en marxa" : "temporada");
-      assert.ok(f.seguent && textos(f)[3][0].length > 2);
+      assert.ok(f.seguent && celles(f)[6].text.length > 2);
     }
   assert.ok(fites.has("tema") && fites.has("temporada"), [...fites].join());
 });
@@ -346,15 +388,16 @@ await grup("la classe inventada, amb la versió d'ara (si falla: node scripts/cl
   assert.ok([...text.matchAll(/[\w.]+@([\w.]+)/g)].every((m) => m[1] === "example.org"), "només adreces reservades");
   const r = await llegeixEnganxat(text, descodifica);
   assert.deepEqual([r.alumnes.length, r.sense.map((s) => s.motiu), r.dolents.length], [20, ["cap", "cap"], 0]);
-  assert.match(r.avisos.join(), /^Didac S ha enviat codis de dues feines[^,]*$/);
+  assert.deepEqual(r.alumnes.filter((a) => a.avisos.length).map((a) => a.nom), ["Didac S"]);
   const files = r.alumnes.map((a) => ({ ...a, fila: fila(a.model, a) }));
-  const te = (t) => files.filter((f) => f.fila.senyals.some((s) => s.text === t)).map((f) => f.nom);
-  assert.deepEqual(te("No ha enviat el codi"), ["Carla M"]);
-  assert.deepEqual(te("El codi no es pot llegir"), ["Marc O"]);
-  assert.deepEqual(te("No hi ha entrat"), ["Quim B"]);
-  assert.deepEqual(te("Ha respost a l'atzar"), ["Joel F"]);
-  assert.deepEqual(te("Salt sobtat"), ["Laia G"]);
-  assert.ok(te("Va molt bé").length >= 2 && te("S'ha encallat").length >= 3);
+  const te = (text) => files.filter((f) => celles(f.fila)[4].text === text).map((f) => f.nom);
+  for (const [text, nom] of [["Sense codi", "Carla M"], ["Codi il·legible", "Marc O"], ["No hi ha entrat", "Quim B"], ["A l'atzar", "Joel F"], ["Salt sobtat", "Laia G"], ["Poques dades", "Farid B"]])
+    assert.deepEqual(te(text), [nom]);
+  assert.ok(te("Va molt bé").length >= 2 && files.filter((f) => celles(f.fila)[2].color === "vermell").length >= 3);
+  // short enough to read at a glance, and every slip with a short name of its own
+  for (const f of files) assert.ok(celles(f.fila)[4].text.length <= 22, celles(f.fila)[4].text);
+  for (const p of er.passos.pagines.equacions)
+    for (const tag of [p.tag, ...Object.keys(p.errades)]) assert.ok(p.curts[tag] && p.curts[tag].length <= 22, tag);
   // every slip out of how many times, with its line of algebra; and every set rebuilt
   const amb = files.filter((f) => f.fila.encallades.length);
   assert.ok(amb.length >= 10 && new Set(amb.map((f) => f.fila.encallades[0].tag)).size >= 6);

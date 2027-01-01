@@ -4,9 +4,9 @@
  * The teacher sees absolute figures (levels, gain, chapters, effort). «bona» is retorn.bona, the same rule as everywhere.
  * Pure: the day comes from outside.
  */
-import { minutsSessio } from "../engine/temps.js?v=168";
-import { desplaca } from "../engine/dies.js?v=168";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=168";
+import { minutsSessio } from "../engine/temps.js?v=169";
+import { desplaca } from "../engine/dies.js?v=169";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=169";
 import {
   deLaTemporada,
   encallat,
@@ -19,10 +19,10 @@ import {
   nivellPartida,
   repasDe,
   vistAlPrincipi,
-} from "../engine/temporada.js?v=168";
-import { entre } from "../engine/dies.js?v=168";
-import { mateixAlumne } from "../engine/model.js?v=168";
-import { estat } from "../engine/mastery.js?v=168";
+} from "../engine/temporada.js?v=169";
+import { entre } from "../engine/dies.js?v=169";
+import { mateixAlumne } from "../engine/model.js?v=169";
+import { estat } from "../engine/mastery.js?v=169";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -532,14 +532,15 @@ function temporadesDe(model, sessions, minutsDeSessio, temes, R) {
  * kept as they come and never turned into decisions (§7.2), over the last DIES_ON days. null without them.
  */
 export const DIES_ON = 14;
-/** The step and slip names of content/errors.json «passos», flattened: { nomPas, nomErrada, pasDe, ordre }. */
+/** The step and slip names of content/errors.json «passos», flattened: { nomPas, nomErrada, curt, pasDe, ordre }. */
 export function vocabulari(passos) {
-  const V = { nomPas: {}, nomErrada: {}, pasDe: {}, ordre: [] };
+  const V = { nomPas: {}, nomErrada: {}, curt: {}, pasDe: {}, ordre: [] };
   for (const llista of Object.values((passos && passos.pagines) || {}))
     for (const p of llista || []) {
       if (!p || typeof p.tag !== "string") continue;
       V.nomPas[p.tag] = p.nom;
       V.ordre.push(p.tag);
+      Object.assign(V.curt, p.curts);
       for (const [t, nom] of Object.entries(p.errades || {})) [V.nomErrada[t], V.pasDe[t]] = [nom, p.tag];
     }
   return V;

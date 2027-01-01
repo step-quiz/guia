@@ -4,10 +4,10 @@
  * again (js/analisi/equacions.js). A slip repeats (David's decision) when it came on two different days and the last two
  * times it could have come it was not both times right at the first attempt.
  */
-import { entre } from "../engine/dies.js?v=168";
-import { superadaEn } from "../engine/exits.js?v=168";
-import { equacionsDe, oportunitats, queVaEscriure } from "./equacions.js?v=168";
-import { DIES_ON, vocabulari } from "./informe.js?v=168";
+import { entre } from "../engine/dies.js?v=169";
+import { superadaEn } from "../engine/exits.js?v=169";
+import { equacionsDe, oportunitats, queVaEscriure } from "./equacions.js?v=169";
+import { DIES_ON, vocabulari } from "./informe.js?v=169";
 
 /**
  * What one equation says of each slip and step: [tag, { falla, mostra? }]. Right (`falla: false`) only when the whole
@@ -77,7 +77,15 @@ function altresErrors(sessions, { R, errors }) {
       const seves = ps.filter((p) => (p.codis || []).includes(codi));
       const dies = new Set(seves.map((p) => p.dia)).size;
       if (dies < 2 || codi === "GEN_ALTRE" || !errors[codi] || superadaEn(ps, codi).superada) continue;
-      llista.set(codi, { tag: codi, nom: errors[codi].nom, falla: seves.length, de: null, dies, exemple: null });
+      llista.set(codi, {
+        tag: codi,
+        nom: errors[codi].nom,
+        curt: errors[codi].nom,
+        falla: seves.length,
+        de: null,
+        dies,
+        exemple: null,
+      });
     }
   return [...llista.values()].sort((a, b) => b.falla - a.falla);
 }
@@ -91,7 +99,7 @@ function nomDe(tag, V) {
 }
 
 /**
- * What repeats in the last DIES_ON days up to `fins`: [{ tag, pas?, nom, falla, de, dies, exemple }]. The equations first,
+ * What repeats in the last DIES_ON days up to `fins`: [{ tag, pas?, nom, curt, falla, de, dies, exemple }]. The equations first,
  * the more basic slip before (David's decision: the sign before the denominators). `falla` of `de` times, `de` null when it
  * is not known; `exemple`: the newest real answer (equacions.js queVaEscriure).
  */
@@ -111,6 +119,7 @@ export function encallades(sessions, ctx, fins) {
         tag,
         pas: V.pasDe[tag] || tag,
         nom: nomDe(tag, V),
+        curt: V.curt[tag] || nomDe(tag, V),
         falla: (compta || fets).filter((x) => x.falla).length,
         de: compta ? compta.length : null,
         dies: diesAmb(fets),

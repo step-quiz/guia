@@ -4,9 +4,9 @@
  * correctness, and it does not depend on the season (a new season no longer empties it). A day off school that was
  * worked counts too, at most DIES in all. Today counts as soon as it reaches MINUTS_DIA. Pure.
  */
-import { desplaca } from "./dies.js?v=168";
-import { lectiu } from "./exits.js?v=168";
-import { minutsSessio } from "./temps.js?v=168";
+import { desplaca } from "./dies.js?v=169";
+import { lectiu } from "./exits.js?v=169";
+import { minutsSessio } from "./temps.js?v=169";
 
 const DIES = 10;
 const MINUTS_DIA = 10;

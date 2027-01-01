@@ -6,9 +6,9 @@
  * report a student. The facts come from those files; this one only lays them out. With several codes of the same student,
  * only the one with the newest work counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=168";
-import { descodificaRic } from "../io/codiric.js?v=168";
-import { nouModel } from "../engine/model.js?v=168";
+import { diaDe } from "../io/rellotge.js?v=169";
+import { descodificaRic } from "../io/codiric.js?v=169";
+import { nouModel } from "../engine/model.js?v=169";
 import {
   NOMS_ESTAT_TEMPORADA,
   detallCsv,
@@ -22,15 +22,15 @@ import {
   perComentar,
   resumCsv,
   retorn,
-} from "./informe.js?v=168";
-import { llegeixEnganxat } from "./lectura.js?v=168";
-import { diesDe, properLectiu, setmanaInicial, setmanesDe } from "./setmanes.js?v=168";
-import { filaDe } from "./taula.js?v=168";
-import { vistaTaula } from "./vista-taula.js?v=168";
-import { nivellGuany } from "../engine/temporada.js?v=168";
-import { PASSOS, papers, pasComu } from "./paper.js?v=168";
-import { esc } from "../voice/narrator.js?v=168";
-import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=168";
+} from "./informe.js?v=169";
+import { llegeixEnganxat } from "./lectura.js?v=169";
+import { diesDe, properLectiu, setmanaInicial, setmanesDe } from "./setmanes.js?v=169";
+import { filaDe } from "./taula.js?v=169";
+import { vistaTaula } from "./vista-taula.js?v=169";
+import { nivellGuany } from "../engine/temporada.js?v=169";
+import { PASSOS, papers, pasComu } from "./paper.js?v=169";
+import { esc } from "../voice/narrator.js?v=169";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=169";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -159,6 +159,12 @@ async function llegeixText(exemple) {
     (dolents.length ? ` · ${dolents.length} codi(s) que no es poden llegir` : "") +
     ".";
   pinta(dolents);
+}
+
+/** What is behind a student's row, shown or hidden: the week before and the detail. */
+function obreFila(boto, oberta) {
+  boto.setAttribute("aria-expanded", String(oberta));
+  for (const tr of boto.closest("tbody").querySelectorAll(".darrere")) tr.hidden = !oberta;
 }
 
 /** Another week of the same class: only the table changes. */
@@ -757,6 +763,9 @@ $("resultat").addEventListener("click", (e) => {
     $("pap-altra").focus();
   }
   if (e.target.id === "pap-imprimeix") imprimeixPapers();
+  const resum = e.target.closest("tr.resum");
+  const boto = resum && resum.querySelector("[data-fila]");
+  if (boto) obreFila(boto, boto.getAttribute("aria-expanded") !== "true");
   const enllac = e.target.closest('a[href^="#a-"]');
   if (enllac) {
     const d = document.querySelector(enllac.getAttribute("href"));
