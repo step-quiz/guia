@@ -7,7 +7,7 @@
  */
 import { MathEngine } from "../../vendor/operacions/js/equacions/math-engine.js";
 import { Renderer } from "../../vendor/operacions/js/equacions/renderer.js";
-import { ambAtzar, atzar } from "../simulacio/alumne.js?v=169";
+import { ambAtzar, atzar } from "../simulacio/alumne.js?v=170";
 
 const costats = (q) => (q.swapInitial ? [q.dispRight, q.dispLeft] : [q.dispLeft, q.dispRight]);
 /** An equation as step-quiz.net writes it in a sample («3(x − 2) + 4 = 10»), and as HTML. */
@@ -92,16 +92,29 @@ function erradesDenominador(s) {
   );
 }
 
-/** The steps (PAS_…) and the slips with a name that solving an equation lets a student make. */
-export function oportunitats(q) {
-  const tags = new Set();
-  for (const s of MathEngine.determineSteps(q)) {
-    tags.add(pasDe(s));
-    for (const [, , tag] of s.errors || []) if (tag && (!NOMES_AMB_MENYS.has(tag) || hiHaMenys(s))) tags.add(tag);
-    if (s.type === "clear_den") for (const tag of erradesDenominador(s)) tags.add(tag);
-  }
-  return tags;
+/**
+ * A slip step-quiz.net does not name, only its step: the coefficient passed to the other side as if it were a term, «5x = 20,
+ * x = 15». It is seen in the value written.
+ */
+export const RESTA = "DIVIDIR_RESTA";
+const restant = (s) => (s.type === "solve" ? valor(s.dispRightBefore, "n") - valor(s.dispLeftBefore, "x") : NaN);
+/** Whether a sample of a wrong answer is that slip. */
+export function esResta({ eq, etiqueta, escrit }) {
+  const q = etiqueta === "PAS_AILLAR" && equacioDe(eq);
+  return !!q && MathEngine.determineSteps(q).some((s) => restant(s) === escrit);
 }
+
+/** What a step of an equation lets a student miss: its tag (PAS_…) and the slips with a name that can come in it. */
+function erradesDe(s) {
+  const tags = (s.errors || []).map((e) => e[2]).filter((tag) => tag && (!NOMES_AMB_MENYS.has(tag) || hiHaMenys(s)));
+  if (s.type === "clear_den") tags.push(...erradesDenominador(s));
+  if (s.type === "solve" && restant(s) !== s.answer) tags.push(RESTA);
+  return [pasDe(s), ...tags];
+}
+/** The steps (PAS_…) and the slips with a name that solving an equation lets a student make. */
+export const oportunitats = (q) => new Set(MathEngine.determineSteps(q).flatMap(erradesDe));
+/** The first step of an equation where `tag`, a step or a slip, can come; or undefined. */
+export const pasAmb = (q, tag) => MathEngine.determineSteps(q).find((s) => erradesDe(s).includes(tag));
 
 // ------------------------------------------------------------------------------------------------ what was written
 const TERME = /([+-]?)(?:\((-?)(\d*)x([+-]\d+)?\)\/(\d+)|(\d*)\(x([+-]\d+)\)|(\d*)x(?:\/(\d+))?|(\d+))/y;

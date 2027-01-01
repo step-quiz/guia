@@ -6,14 +6,16 @@
  */
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { equacionsDe, oportunitats, queVaEscriure, refes, textDe } from "../js/analisi/equacions.js";
-import { encallades, historia, repeteix } from "../js/analisi/errades.js";
+import { RESTA, equacioDe, equacionsDe, esResta, oportunitats, queVaEscriure, refes, textDe } from "../js/analisi/equacions.js";
+import { compta, encallades, greu, historia, repeteix } from "../js/analisi/errades.js";
+import { evolucio } from "../js/analisi/evolucio.js";
 import { llegeixFull, nomDeCorreu } from "../js/analisi/full.js";
+import { situacio } from "../js/analisi/indicacio.js";
 import { informe, sessionsDe } from "../js/analisi/informe.js";
 import { llegeixEnganxat } from "../js/analisi/lectura.js";
 import { TRIA, seguent } from "../js/analisi/seguent.js";
 import { nomDia, nomSetmana, properLectiu, salt, setmanaInicial, setmanesDe } from "../js/analisi/setmanes.js";
-import { COLORS, COLUMNES, TALLS, celles, cellesPassada, cellesSense, detall, filaDe, perUltimaSessio } from "../js/analisi/taula.js";
+import { COLORS, COLUMNES, TALLS, celles, cellesSense, detall, filaDe, perUltimaSessio } from "../js/analisi/taula.js";
 import { perAlCodi } from "../js/engine/conversation.js";
 import { nouModel } from "../js/engine/model.js";
 import { codificaRic, descodificaRic } from "../js/io/codiric.js";
@@ -28,7 +30,7 @@ const cal = json("content/calendari.json");
 const DS = Object.fromEntries(["primer-dia", "capitol", "manteniment"].map((d) => [d, json(`content/dialogs/${d}.json`)]));
 const R = new Map(res.resources.map((r) => [r.id, r]));
 const temes = new Map(json("content/temes.json").temes.map((t) => [t.id, t]));
-const ctx = { DS, R, temes, cal, errors: er.errors, passos: er.passos, skills: json("content/skills.json").skills, pausaConversa: res.pausaConversa };
+const ctx = { DS, R, temes, cal, errors: er.errors, passos: er.passos, skills: json("content/skills.json").skills, pausaConversa: res.pausaConversa, indicacions: json("content/indicacions.json") };
 const K = { ...ctx, idx: index(er.errors) };
 const descodifica = (codi) => descodificaRic(codi, nouModel);
 let n = 0;
@@ -124,9 +126,10 @@ await grup("una errada, de quantes vegades", () => {
   assert.deepEqual([e.tag, e.pas, e.falla, e.de, e.dies], ["AILLAR_SIGNE", "PAS_TRANSPOSAR", 3, on1.length + on2.length, 2]);
   assert.match(e.exemple.de, / = /);
   assert.ok(!e.exemple.sol, "l'última, sencera");
-  // one day only; or the last two right: it does not repeat
+  // one day only; or the last three right: it does not repeat
   assert.deepEqual(encallades([dos[0]], ctx, "2027-01-22"), []);
-  assert.deepEqual(encallades([dos[0], s("2027-01-20", b, on2.slice(0, 1))], ctx, "2027-01-22").length, on2.length > 2 ? 0 : 1);
+  assert.ok(on2.length >= 4);
+  assert.deepEqual(encallades([dos[0], s("2027-01-20", b, on2.slice(0, 1))], ctx, "2027-01-22"), []);
   // at random, or more than two weeks old: as if it had not happened
   assert.deepEqual(encallades([dos[0], s("2027-01-20", b, on2.slice(-1), { atzar: true })], ctx, "2027-01-22"), []);
   assert.deepEqual(encallades(dos, ctx, "2027-02-02"), []);
@@ -140,16 +143,52 @@ await grup("una errada, de quantes vegades", () => {
   assert.deepEqual(h.map((x) => [x.falla, x.segura]), [[true, false]]);
 });
 await grup("quan es repeteix, i primer la més bàsica", () => {
-  const f = (dia, falla) => ({ dia, falla });
-  assert.ok(repeteix([f("a", true), f("b", false), f("b", true), f("b", false)]));
-  assert.ok(!repeteix([f("a", true), f("b", true), f("b", false), f("b", false)]), "dues de bones seguides");
-  assert.ok(!repeteix([f("a", true), f("a", true)]), "un sol dia");
+  // the 1, a failure: each day's questions in order
+  const f = (...dies) => dies.flatMap(([dia, fets]) => [...fets].map((x) => ({ dia, falla: x === "1", segura: true })));
+  const [a, b] = ["2027-01-18", "2027-01-20"];
+  assert.ok(repeteix(f([a, "1"], [b, "100"])), "dues de bones seguides: encara no");
+  assert.ok(!repeteix(f([a, "1"], [b, "1000"])), "tres de bones seguides");
+  assert.ok(!repeteix(f([a, "111"])), "un sol dia");
+  assert.ok(!repeteix(f([a, "100000"], [b, "00001"])), "2 d'11: de tant en tant no és una errada que es repeteix");
+  assert.ok(repeteix(f([a, "1000"], [b, "000001"])), "2 de 10, sí");
+  // half of the times in the week that ends on Sunday: not overcome, whatever came last; the week before does not count
+  const meitat = f([a, "1"], [b, "11000"]);
+  assert.ok(!repeteix(meitat) && repeteix(meitat, "2027-01-24") && !repeteix(meitat, "2027-01-31"));
+  assert.deepEqual([[1, 1], [2, 4], [2, 5], [3, null]].map(([falla, de]) => greu({ falla, de })), [false, true, false, false]);
+  // a level test only says what went wrong: then there is no total
+  const prova = { dia: a, falla: true, segura: false };
+  assert.deepEqual([compta([prova, ...f([b, "00"])]), compta([prova, ...f([b, "10"])]), compta(f([b, "00"]))], [{ falla: 1, de: null }, { falla: 1, de: 2 }, { falla: 0, de: 2 }]);
   const d = (day, tag, tk) => ({ day, done: [{ resource: "op.equacions.prova", app: "operacions", act: "equacions", tk, preguntes: [{ encert: true, errors: [PAS[tag], tag] }] }] });
   const ss = ["DEN_UN_TERME", "AILLAR_SIGNE", "DIVIDIR_SIGNE"].flatMap((t) => [d("2027-01-18", t, "x"), d("2027-01-19", t, "y")]);
   const r = encallades(ss, ctx, "2027-01-20");
   assert.deepEqual(r.map((e) => e.tag), ["DIVIDIR_SIGNE", "AILLAR_SIGNE", "DEN_UN_TERME"]);
   assert.deepEqual(r.map((e) => [e.falla, e.de]), [[2, null], [2, null], [2, null]]);
   assert.match(r[2].nom, /^en treure denominadors, /);
+});
+await grup("primer, el que surt la meitat de cops o més", () => {
+  // the brackets most of the times, and a sign, which is more basic, now and then: the red one goes first
+  const id = "op.equacions.n3";
+  const dia = (day, tk) => {
+    const d = tanda(id, tk, Object.fromEntries(ons(id, tk, "PARENTESI_UN_TERME").map((k) => [k, ["PARENTESI_UN_TERME", 1, 2]])));
+    d.preguntes.at(-1).errors = [...d.preguntes.at(-1).errors, "PAS_TRANSPOSAR", "AILLAR_SIGNE"];
+    return { day, done: [d] };
+  };
+  const r = encallades([dia("2027-01-18", "AAAA1111"), dia("2027-01-20", "BBBB2222")], ctx, "2027-01-24");
+  assert.deepEqual(r.map((e) => [e.tag, greu(e)]), [["PARENTESI_UN_TERME", true], ["AILLAR_SIGNE", false]]);
+});
+await grup("resta en lloc de dividir: es veu en el valor escrit", () => {
+  const m = (eq, escrit, bo, etiqueta = "PAS_AILLAR") => ({ eq, etiqueta, escrit, bo });
+  for (const [eq, escrit, bo] of [["5x = 20", 15, 4], ["20 = 5x", 15, 4], ["5x + 9 = 29", 15, 4], ["−6x = 24", 30, -4], ["3(x + 2) = 21", 12, 5]]) assert.ok(esResta(m(eq, escrit, bo)), eq);
+  for (const [eq, escrit, bo, et] of [["5x = 20", 5, 4], ["5x + 9 = 29", 15, 4, "PAS_TRANSPOSAR"], ["<b>x</b> = 3", 1, 3]]) assert.ok(!esResta(m(eq, escrit, bo, et)), `${eq} ${escrit}`);
+  // where taking away and dividing give the same, it cannot be seen: 2x = 4
+  const op = (text) => [...oportunitats(equacioDe(text))];
+  assert.ok(op("5x = 20").includes(RESTA) && !op("2x = 4").includes(RESTA));
+  assert.deepEqual(queVaEscriure(m("5x + 9 = 29", 15, 4)).escrit, "x = 15");
+  // the page only says the step: the name comes from the value, and the step is not counted twice
+  const un = (day, escrit) => ({ day, done: [{ ...tanda("op.equacions.un-pas", "AAAA1111"), preguntes: [{ encert: true, intents: 2, errors: ["PAS_AILLAR"], mostres: [m("5x = 20", escrit, 4)] }] }] });
+  const r = encallades([un("2027-01-18", 15), un("2027-01-20", 15)], ctx, "2027-01-24");
+  assert.deepEqual(r.map((e) => [e.tag, e.pas, e.curt, e.falla]), [[RESTA, "PAS_AILLAR", "Resta per dividir", 2]]);
+  assert.deepEqual(encallades([un("2027-01-18", 5), un("2027-01-20", 3)], ctx, "2027-01-24").map((e) => e.tag), ["PAS_AILLAR"]);
 });
 await grup("fora de les equacions, els errors amb nom", () => {
   const s = (day, codis) => ({ day, done: [{ resource: "op.enters.n2", app: "operacions", act: R.get("op.enters.n2").act, preguntes: codis.map((c) => ({ encert: !c, codis: c ? [c] : [] })) }] });
@@ -288,7 +327,7 @@ await grup("el que obrirà la Maryam és el que obre", async () => {
 // ------------------------------------------------------------------------------------------------------- the rows
 const S = { des: "2027-01-18", fins: "2027-01-24" };
 const fila = (m, extra = {}) => filaDe(m, informe(m, { ...ctx, avui: "2027-01-22" }), ctx, { w: S, dema: "2027-01-25", enviat: "2027-01-22", ...extra });
-/** The cells as «text|colour», without the two that only a wide screen has. */
+/** The cells a phone shows of how it goes, as «text|colour». */
 const veu = (f) => celles(f).slice(0, 5).map((c) => `${c.text}${c.xifra ? " " + c.xifra : ""}|${c.color}`);
 /** Exercises of a day, `be` of `n` well done; `extra` in the wrong ones. */
 const exercicis = (n, be, extra = {}) => [{ resource: "op.potencies.propietats", app: "operacions", act: "potencies", preguntes: Array.from({ length: n }, (_, k) => (k < be ? { encert: true, intents: 1, bona: true } : { encert: false, intents: 2, bona: false, ...extra })) }];
@@ -299,7 +338,7 @@ await grup("els colors d'una fila: el que es fa, i el que no se sap", () => {
   // without a code of this week nothing of it is known: never a zero
   for (const [extra, passa] of [[{ enviat: "2027-01-15" }, "Sense codi"], [{ enviat: "2027-01-15", trencat: "2027-01-20" }, "Codi il·legible"], [{ enviat: null }, "Codi antic"]])
     assert.deepEqual(veu(fila(abans, extra)), ["?|lila", "?|lila", "—|lila", "?|lila", `${passa}|lila`]);
-  assert.deepEqual(cellesSense({ motiu: "cap" }).slice(0, 5).map((c) => c.text + c.color), [...Array(4).fill("?lila"), "Cap codilila"]);
+  assert.deepEqual(cellesSense({ motiu: "cap" }).map((c) => c.text + c.color), [...Array(4).fill("?lila"), "Cap codilila", "", "", "Demana-li el codilila"]);
   // days, minutes and % well done: where each colour begins
   const dies = ["2027-01-18", "2027-01-19", "2027-01-20", "2027-01-21"];
   const color = (k, f) => celles(f)[k].color;
@@ -317,35 +356,86 @@ await grup("el pas: puja, baixa, igual, encallat", () => {
   assert.deepEqual([pas(4, 2), pas(2, 4), pas(3, 3), pas(3, null), pas(8, 7), pas(7, 8), pas(null, null)], ["2 → 4|verd", "4 → 2|taronja", "3|", "3|", "7 → ✓|verd", "✓ → 7|taronja", "—|"]);
   assert.deepEqual([pas(4, 2, { encallat: true }), pas(4, 2, { sap: false })], ["4|vermell", "4|lila"]);
 });
+/** A memory with what was done on each day. */
+const feines = (...dies) => {
+  const m = memoria(dies.map(([dia]) => dia), 1e12);
+  m.sessions.forEach((s, k) => (s.done = dies[k][1]));
+  return m;
+};
+/** An equation of one step where they wrote `escrit`: 15, taking away. */
+const unPas = (escrit) => [{ ...tanda("op.equacions.un-pas", "AAAA1111"), preguntes: [{ encert: true, intents: 2, errors: ["PAS_AILLAR"], mostres: [{ eq: "5x = 20", etiqueta: "PAS_AILLAR", escrit, bo: 4 }] }] }];
+await grup("la base que hi ha darrere, i si ja l'ha feta", () => {
+  const inf = (tag) => ({ onSEquivoca: { passos: tag ? [{ tag, n: 9 }] : [] } });
+  const base = (m, mesFalla) => filaDe(m, inf(mesFalla), ctx, { w: S, dema: "2027-01-25", enviat: "2027-01-22" }).base;
+  const repetida = [["2027-01-18", unPas(5)], ["2027-01-20", unPas(3)]];
+  // the step of the slip that repeats; with none, the step they fail most; with neither, the one of the ladder
+  assert.deepEqual(base(feines(...repetida), "PAS_PARENTESI"), { recurs: "op.enters.n2", nom: "signes (· :)", feta: false });
+  assert.equal(base(feines(["2027-01-18", []]), "PAS_PARENTESI").recurs, "op.expressions.distributiva");
+  assert.equal(base(feines(["2027-01-18", []])), null);
+  const vistes = new Set();
+  for (const nom of Object.keys(PERSONES)) {
+    const c = creaAran(nom, "equacions", 7, K);
+    for (const d of diesDelCurs(cal).slice(0, 10)) for (const _ of c.acabat ? [] : c.dia(d)) void _;
+    const f = filaDe({ ...c.m, sessions: [] }, inf(), ctx, { w: S, dema: "2027-01-25", enviat: "2027-01-22" });
+    const { prerequisit } = temes.get("equacions").nivells.find((l) => l.n === f.pas.n) || {};
+    assert.equal((f.base && f.base.recurs) || null, prerequisit || null, `${nom}, pas ${f.pas.n}`);
+    vistes.add(prerequisit);
+  }
+  assert.ok(vistes.size >= 3, [...vistes].join());
+  // done: practised in the last 14 days, and not at random; or mastered
+  const practica = (dia, extra = {}) => base(feines([dia, [{ resource: "op.enters.n2", app: "operacions", act: R.get("op.enters.n2").act, preguntes: [], ...extra }]], ...repetida)).feta;
+  assert.deepEqual([practica("2027-01-11"), practica("2027-01-10"), practica("2027-01-11", { atzar: true })], [true, false, false]);
+  const m = feines(...repetida);
+  m.skills = Object.fromEntries(R.get("op.enters.n2").skills.map((s) => [s, { st: "mastered", ev: [] }]));
+  assert.equal(base(m).feta, true);
+});
+await grup("setmana a setmana: les quatre últimes, i només les errades que s'han repetit", () => {
+  const dies = ["2027-01-12", "2027-01-19", "2027-01-26", "2027-02-02", "2027-02-09"];
+  const setmanes = setmanesDe([memoria(dies, 1e12)]);
+  const veu = (sessions, w = setmanes.at(-1)) => evolucio(sessions, ctx, { w, setmanes, ara: [], pasAl: () => null });
+  const s = (k, done) => ({ day: dies[k], done });
+  const des = (e) => e.setmanes.map((x) => x.w.des);
+  assert.deepEqual(des(veu([s(0, unPas(5))])), setmanes.slice(1).map((w) => w.des));
+  assert.deepEqual(des(veu([s(0, unPas(5))], setmanes[1])), ["2027-01-11", "2027-01-18"], "fins a la setmana de la taula");
+  assert.deepEqual(des(veu([s(3, unPas(5))])), ["2027-02-01", "2027-02-08"], "des de la primera seva");
+  // one day only; on two days; and on two days, and then three right
+  const be = { ...tanda("op.equacions.un-pas", "AAAA1111") };
+  be.preguntes = be.preguntes.map((p) => ({ ...p, nivell: 1 }));
+  const noms = (...fets) => veu(fets.map((done, k) => s(k + 1, done))).noms.map((x) => x.curt);
+  assert.deepEqual([noms(unPas(15)), noms(unPas(15), unPas(15)), noms(unPas(15), unPas(15), [be])], [[], ["Resta per dividir"], ["Resta per dividir"]]);
+});
 await grup("què passa: una sola cosa, la que més importa", () => {
   const base = { ...fila(memoria(["2027-01-20"], 1e12)), setmana: { dies: 1, minuts: 20, preguntes: 20, bones: 14, atzar: 0 }, recents: { preguntes: 20, bones: 14 } };
-  const e = (falla, de) => ({ tag: "X", nom: "s'equivoca", curt: "Signe", falla, de, exemple: { de: "5x = 20", escrit: "x = 15", bo: "x = 4" } });
+  const e = (falla, de) => ({ tag: "X", pas: "P", nom: "s'equivoca", curt: "Signe", falla, de, exemple: { de: "5x = 20", escrit: "x = 15", bo: "x = 4" } });
   const que = (extra) => veu({ ...base, ...extra })[4];
   assert.equal(que({ encallades: [e(4, 8)] }), "Signe 4/8|vermell");
-  assert.equal(que({ encallades: [e(4, 9), e(9, 9)] }), "Signe 4/9|taronja");
+  assert.equal(que({ encallades: [e(4, 9), e(4, 10)] }), "Signe 4/9|taronja");
   assert.equal(que({ encallades: [e(4, null)] }), "Signe 4×|taronja");
+  assert.equal(que({ encallades: [e(4, 9)], encallat: true }), "Signe 4/9|vermell", "encallat: l'errada, però en vermell");
+  assert.equal(que({ encallat: true }), "S'encalla|vermell");
+  assert.equal(que({ setmana: { ...base.setmana, bones: 7 } }), "Menys del 40 % bé|vermell");
   assert.equal(que({ encallades: [e(4, 9)], salt: {} }), "Salt sobtat|taronja");
   assert.equal(que({ encallades: [e(4, 8)], salt: {} }), "Signe 4/8|vermell", "res de taronja no tapa un vermell");
-  assert.equal(que({ encallades: [e(4, 8)], setmana: { ...base.setmana, atzar: 1 } }), "A l'atzar|taronja");
-  assert.equal(que({ salt: {}, setmana: { ...base.setmana, atzar: 1 } }), "A l'atzar|taronja");
+  assert.equal(que({ encallades: [e(4, 8)], setmana: { ...base.setmana, atzar: 1 } }), "A l'atzar|vermell");
   assert.equal(que({ moltBe: true }), "Va molt bé|verd");
   assert.equal(que({}), "—|");
   assert.equal(que({ recents: { preguntes: 14, bones: 14 } }), "Poques dades|lila");
   // nothing that repeats is not the same as nothing known: the activities of some topics do not say what went wrong
   const falla = (extra) => {
     const m = memoria(["2027-01-20", "2027-01-21"], 1e12);
-    for (const s of m.sessions) s.done = exercicis(10, 6, extra);
+    m.sessions.forEach((s, k) => (s.done = exercicis(10, k ? 5 : 10, extra)));
     return veu(fila(m))[4];
   };
   assert.deepEqual([falla({}), falla({ errors: ["GENERAL"] })], ["No se sap en què|lila", "—|"]);
-  // the algebra, and what is behind the row
+  // the algebra, and what is behind the row: the short name of each slip with what they wrote
   const f = { ...base, encallades: [e(4, 8), e(1, 3)] };
   assert.equal(celles(f)[5].text.replace(/\u00a0/g, " "), "5x = 20 → x = 15");
   const d = detall(f);
-  assert.deepEqual(d.map(([x]) => x), ["Última sessió", "Errada", "Va escriure", "Errada", "Va escriure", "Obrirà"]);
-  assert.equal(d[1][1], "S'equivoca: 4 de 8 vegades");
+  assert.deepEqual(d.map(([x]) => x), ["Última sessió", "Signe", "Signe", "Obrirà"]);
+  assert.equal(d[1][1].replace(/\u00a0/g, " "), "5x = 20 → x = 15");
+  // (an error of another topic has no weeks above it: it says how many times)
+  assert.deepEqual(detall({ ...base, encallades: [{ ...e(3, null), pas: undefined, exemple: null }] })[1], ["Errada", "S'equivoca: 3 vegades"]);
   assert.equal(detall({ ...f, avisos: ["Mira-ho."], pas: { tema: "Equacions" } }, { unTema: false }).slice(0, 2).join("; "), "Avís,Mira-ho.; Tema,Equacions");
-  assert.deepEqual(cellesPassada({ passada: { dies: 2, minuts: 30, preguntes: 8, bones: 6 }, pas: { n: 3, max: 7, abans: 2 } }), ["2", "30", "2", "75"]);
 });
 await grup("el que compta com a exercici, i l'ordre", () => {
   // the multiple-choice questions are time of work, and no exercise
@@ -389,11 +479,16 @@ await grup("la classe inventada, amb la versió d'ara (si falla: node scripts/cl
   const r = await llegeixEnganxat(text, descodifica);
   assert.deepEqual([r.alumnes.length, r.sense.map((s) => s.motiu), r.dolents.length], [20, ["cap", "cap"], 0]);
   assert.deepEqual(r.alumnes.filter((a) => a.avisos.length).map((a) => a.nom), ["Didac S"]);
-  const files = r.alumnes.map((a) => ({ ...a, fila: fila(a.model, a) }));
+  const setmanes = setmanesDe(r.alumnes.map((a) => a.model));
+  assert.deepEqual(setmanes.map((w) => w.des), ["2027-01-11", "2027-01-18", "2027-01-25"]);
+  const w = setmanes.at(-1);
+  const files = r.alumnes.map((a) => ({ ...a, fila: filaDe(a.model, informe(a.model, { ...ctx, avui: "2027-01-29" }), ctx, { ...a, w, setmanes, dema: "2027-02-01" }) }));
+  // every situation but the two that are rare, and every kind of proposal, in somebody's row
   const te = (text) => files.filter((f) => celles(f.fila)[4].text === text).map((f) => f.nom);
-  for (const [text, nom] of [["Sense codi", "Carla M"], ["Codi il·legible", "Marc O"], ["No hi ha entrat", "Quim B"], ["A l'atzar", "Joel F"], ["Salt sobtat", "Laia G"], ["Poques dades", "Farid B"]])
-    assert.deepEqual(te(text), [nom]);
-  assert.ok(te("Va molt bé").length >= 2 && files.filter((f) => celles(f.fila)[2].color === "vermell").length >= 3);
+  for (const [text, noms] of [["Sense codi", "Carla M"], ["Codi il·legible", "Marc O"], ["No hi ha entrat", "Quim B"], ["A l'atzar", "Joel F"], ["Salt sobtat", "Laia G"], ["Poques dades", "Farid B"], ["S'encalla", "Iris C,Rania K"], ["Va molt bé", "Elia V,Nora H"], ["Resta per dividir", "Txell V"]])
+    assert.equal(te(text).join(), noms, text);
+  const proposades = new Set(files.map((f) => situacio(f.fila).proposta.split(":")[0]));
+  assert.deepEqual([...proposades].sort(), ["base", "cap", "codi", "exemple", "parla", "reptes"]);
   // short enough to read at a glance, and every slip with a short name of its own
   for (const f of files) assert.ok(celles(f.fila)[4].text.length <= 22, celles(f.fila)[4].text);
   for (const p of er.passos.pagines.equacions)

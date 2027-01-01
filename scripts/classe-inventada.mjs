@@ -1,6 +1,6 @@
 /**
- * scripts/classe-inventada.mjs — writes content/classe-inventada.tsv: the answers' sheet of a Google Form after two weeks of an
- * INVENTED class (11–22 January 2027), for the button «Prova-ho amb una classe inventada» of the analyser and its tests.
+ * scripts/classe-inventada.mjs — writes content/classe-inventada.tsv: the answers' sheet of a Google Form after three weeks of an
+ * INVENTED class (11–29 January 2027), for the button «Prova-ho amb una classe inventada» of the analyser and its tests.
  * Every student goes through Maryam's real engine (js/simulacio/), their equations are the real ones of each set's token
  * (js/analisi/equacions.js), and each one has slips of their own. The addresses are of a reserved domain (example.org).
  *   node scripts/classe-inventada.mjs          writes the file (the same one every time)
@@ -22,8 +22,9 @@ const { codificaRic, descodificaRic } = await mod("io/codiric.js");
 const { nouModel } = await mod("engine/model.js");
 const { perAlCodi } = await mod("engine/conversation.js");
 const { informe } = await mod("analisi/informe.js");
-const { refes, textDe } = await mod("analisi/equacions.js");
-const { filaDe, celles, detall, COLUMNES } = await mod("analisi/taula.js");
+const { RESTA, refes, textDe } = await mod("analisi/equacions.js");
+const { situacio } = await mod("analisi/indicacio.js");
+const { filaDe, celles, cellesEvolucio, detall, COLUMNES } = await mod("analisi/taula.js");
 const { diesDe } = await mod("analisi/setmanes.js");
 const { MathEngine } = await import(
   pathToFileURL(path.join(ARREL, "vendor", "operacions", "js", "equacions", "math-engine.js")).href
@@ -40,35 +41,45 @@ const K = {
   pausaConversa: res.pausaConversa,
   tanda,
 };
-const ctx = { ...K, cal, errors: er.errors, passos: er.passos, skills: json("skills.json").skills };
+const ctx = {
+  ...K,
+  cal,
+  errors: er.errors,
+  passos: er.passos,
+  skills: json("skills.json").skills,
+  indicacions: json("indicacions.json"),
+};
 const SETMANES = [
   { des: "2027-01-11", fins: "2027-01-17" },
   { des: "2027-01-18", fins: "2027-01-24" },
+  { des: "2027-01-25", fins: "2027-01-31" },
 ];
-const AVUI = "2027-01-22";
-const DEMA = "2027-01-25";
+const AVUI = "2027-01-29";
+const DEMA = "2027-02-01";
 const DIES = diesDelCurs(cal).filter((d) => d >= SETMANES[0].des && d <= AVUI);
 
 // ---------------------------------------------------------------------------------------------- the slips of a set
+/** What the page sends for the value `x` in step `s`: the step, and the slip when it has a name. */
+const etiquetes = (s, x) => [
+  ...MathEngine.etiquetesError(s, x),
+  ...(s.errors || []).filter((e) => e[0] === x && e[2]).map((e) => e[2]),
+];
+/** The coefficient passed to the other side as a term (js/analisi/equacions.js RESTA). */
+const resta = (s) => s.dispRightBefore[0].v - s.dispLeftBefore[0].c;
 /** The values that are the slip `tag` in step `s`. */
 function valorsDe(s, tag) {
+  if (tag === RESTA) return s.type === "solve" && resta(s) !== s.answer ? [resta(s)] : [];
   const v = s.denominador ? s.answer / s.denominador : NaN;
   const d = s.denominador;
   return [...(s.errors || []).filter((e) => e[2] === tag).map((e) => e[0]), v, v + d, v / d, -v * d].filter(
     (x) => Number.isInteger(x) && x !== s.answer && etiquetes(s, x).at(-1) === tag
   );
 }
-/** What the page sends for the value `x` in step `s`: the step, and the slip when it has a name. */
-const etiquetes = (s, x) => [
-  ...MathEngine.etiquetesError(s, x),
-  ...(s.errors || []).filter((e) => e[0] === x && e[2]).map((e) => e[2]),
-];
-/** An error with no name in step `s`: the x isolated by subtracting, or a sum that is one or two off. */
-function qualsevol(s, U) {
-  const resta = s.type === "solve" ? s.dispRightBefore[0].v - s.dispLeftBefore[0].c : NaN;
-  const provats = [resta, s.answer + 1 + Math.floor(2 * U()), s.answer - 1];
-  return provats.find((x) => Number.isInteger(x) && x !== s.answer && etiquetes(s, x).length === 1);
-}
+/** An error with no name in step `s`: one or two off. */
+const qualsevol = (s, U) =>
+  [s.answer + 1 + Math.floor(2 * U()), s.answer - 1].find(
+    (x) => etiquetes(s, x).length === 1 && !(s.type === "solve" && x === resta(s))
+  );
 
 /**
  * The results of a set of equations before they go back (js/simulacio/aran.js `K.tanda`): the same number of wrong answers,
@@ -107,15 +118,19 @@ function tanda(c, r, tk, preguntes) {
 }
 
 // --------------------------------------------------------------------------------------------------- the students
-/** With work in the week, and nothing to say of it. */
-const tranquil = (f) => f.setmana.dies > 0 && !f.setmana.atzar && !f.salt && !f.encallat && !f.moltBe;
+const passa = (f, id, color) => situacio(f).id === id && (!color || situacio(f).color === color);
 const encalla = (f, tag) => f.encallades[0] && f.encallades[0].tag === tag && f.encallades[0].de >= 5;
-const obre = (f, tros) => f.seguent && f.seguent.que === "activitat" && f.seguent.recurs.includes(tros);
-const feta = (f, dies, min) => f.setmana.dies === dies && f.setmana.minuts >= min;
+const proposa = (f, que) => situacio(f).proposta.startsWith(que);
+const dies = (f, k) => (f.evolucio.setmanes.at(k) || { feina: { dies: 0 } }).feina.dies;
+/** A slip week by week, as parts of the times it could come: [1, 0.5, 0]. */
+function parts(f, tag) {
+  const k = f.evolucio.noms.findIndex((x) => x.tag === tag);
+  return k < 0 ? [] : f.evolucio.setmanes.map(({ errades: e }) => (e[k] && e[k].de >= 3 ? e[k].falla / e[k].de : NaN));
+}
 /** Laia: one day almost all of it wrong, and the next day of the same activity all right in a third of the time. */
 function salta(c, r, preguntes) {
   const abans = (c.saltat = c.saltat || {});
-  if (!/\.n\d$/.test(r.id) || c.avuiDia < SETMANES[1].des) return;
+  if (!/\.n\d$/.test(r.id) || c.avuiDia < SETMANES[2].des) return;
   const be = !!abans[r.id] && abans[r.id] !== c.avuiDia;
   for (const p of preguntes) Object.assign(p, { encert: be, intents: be ? 1 : 2, segons: be ? 14 : 52 });
   abans[r.id] = abans[r.id] || c.avuiDia;
@@ -124,133 +139,147 @@ function salta(c, r, preguntes) {
 const RITME = { dies: [1, 2, 3, 4, 5], assist: 0.55, minuts: [[15, 1]], unaMes: 0, setmanaFora: 0 };
 /**
  * Each student: the persona that answers (js/simulacio/persones.js), the slips that are theirs with their weight, and what
- * the row of the table has to show (`cond`): the first seed that gives it is used.
+ * the row of the table has to show (`cond`): the first seed that gives it is used. `setmanes`: the last week with a code that
+ * can be read, if it is not the third; `tallat`: and the next one, cut.
  */
 const CLASSE = [
   {
+    // three weeks with the same slip
     nom: "aina.p",
     tipus: "Aran-4",
     errades: { DIVIDIR_SIGNE: 1 },
-    cond: (f) => encalla(f, "DIVIDIR_SIGNE") && obre(f, "enters.n2"),
+    cond: (f) => passa(f, "errada") && encalla(f, "DIVIDIR_SIGNE") && parts(f, "DIVIDIR_SIGNE").every((x) => x >= 0.4),
   },
   {
     nom: "bilal.r",
     tipus: "Aran-3",
     errades: {},
-    cond: (f) => !f.encallades.length && tranquil(f) && f.pas.n >= 4 && feta(f, 3, 30),
+    cond: (f) => passa(f, "res") && f.pas.n >= 4 && dies(f, -1) === 3 && f.setmana.minuts >= 30,
   },
   {
     nom: "carla.m",
     tipus: "Aran-4",
     errades: { AILLAR_SIGNE: 1 },
-    cond: (f) => f.passada.dies === 3 && encalla(f, "AILLAR_SIGNE"),
-    setmanes: 1,
+    cond: (f) => dies(f, -2) === 3 && encalla(f, "AILLAR_SIGNE"),
+    setmanes: 2,
   },
   {
     nom: "didac.s",
     tipus: "Aran-3",
     errades: { PARENTESI_UN_TERME: 1 },
-    cond: (f) => encalla(f, "PARENTESI_UN_TERME") && f.pas.n === 4 && f.setmana.dies >= 2,
+    cond: (f) => encalla(f, "PARENTESI_UN_TERME") && f.pas.n >= 4 && dies(f, -1) >= 2,
     doble: true,
   },
   {
     nom: "elia.v",
     tipus: "Aran-2",
     errades: {},
-    cond: (f) => f.moltBe && f.pas.n === 5 && f.setmana.dies >= 2,
+    cond: (f) => passa(f, "moltBe") && proposa(f, "reptes") && f.pas.n >= 4 && dies(f, -1) >= 2,
   },
   {
     nom: "farid.b",
     tipus: "Aran-5",
     errades: {},
-    cond: (f) =>
-      f.recents.preguntes >= 5 &&
-      f.recents.preguntes < 15 &&
-      f.setmana.dies === 1 &&
-      tranquil(f) &&
-      !f.encallades.length,
+    cond: (f) => passa(f, "poques") && f.recents.preguntes >= 5 && dies(f, -1) === 1,
   },
   {
+    // two slips at once
     nom: "gina.t",
     tipus: "Aran-5",
-    errades: { REDUIR_SIGNES: 1, AILLAR_SIGNE: 0.5 },
-    cond: (f) => encalla(f, "REDUIR_SIGNES") && f.pas.n === 4 && tranquil(f),
+    errades: { REDUIR_SIGNES: 1, AILLAR_SIGNE: 0.6 },
+    cond: (f) =>
+      passa(f, "errada") &&
+      f.encallades.length === 2 &&
+      encalla(f, "REDUIR_SIGNES") &&
+      f.encallades[1].tag === "AILLAR_SIGNE",
   },
   {
     nom: "hamza.e",
     tipus: "Aran-3",
     errades: { DEN_UN_TERME: 1, PARENTESI_MENYS: 0.4 },
-    cond: (f) => encalla(f, "DEN_UN_TERME") && f.pas.n === 5 && f.setmana.dies >= 2,
+    cond: (f) => encalla(f, "DEN_UN_TERME") && f.pas.n === 5 && dies(f, -1) >= 2,
   },
   {
+    // stuck, and Maryam has already tried the base
     nom: "iris.c",
     tipus: "Aran-6",
-    errades: { AILLAR_SIGNE: 1, DIVIDIR_SIGNE: 0.6 },
-    cond: (f) =>
-      f.encallat && f.encallades.length >= 2 && encalla(f, "DIVIDIR_SIGNE") && f.pas.n === 2 && f.setmana.dies >= 3,
+    errades: {},
+    cond: (f) => passa(f, "encallat") && proposa(f, "parla") && dies(f, -1) >= 2,
   },
   {
     nom: "joel.f",
     tipus: "Aran-5",
     errades: {},
-    cond: (f) => f.setmana.atzar > 0 && f.setmana.dies === 2 && !f.salt && !f.encallat,
+    cond: (f) => passa(f, "atzar") && dies(f, -1) === 2 && !f.encallat,
   },
   {
+    // the slip comes less and less
     nom: "khadija.a",
     tipus: "Aran-4",
     errades: { AILLAR_SIGNE: 1 },
-    cond: (f) => encalla(f, "AILLAR_SIGNE") && f.pas.n === 2 && f.seguent.que === "tria" && f.setmana.dies === 3,
+    cond: (f) => {
+      const [a, b, c] = parts(f, "AILLAR_SIGNE");
+      return passa(f, "lleu") && encalla(f, "AILLAR_SIGNE") && a >= 0.6 && b < a - 0.15 && c < b - 0.15 && c > 0;
+    },
     diu: (codi) => `Hola! El meu codi és aquest: ${codi}. Gràcies!`,
   },
-  { nom: "laia.g", tipus: "Aran-3", errades: {}, canvia: salta, cond: (f) => !!f.salt },
+  { nom: "laia.g", tipus: "Aran-3", errades: {}, canvia: salta, cond: (f) => passa(f, "salt") },
   {
     nom: "marc.o",
     tipus: "Aran-4",
     errades: { DIVIDIR_SIGNE: 0.8, AILLAR_SIGNE: 0.6 },
-    cond: (f) => f.passada.dies === 3 && f.encallades.length > 0,
+    cond: (f) => f.encallades.length > 0 && dies(f, -2) === 3,
+    setmanes: 2,
     tallat: true,
   },
   {
     nom: "nora.h",
     tipus: "Aran-2",
     errades: {},
-    cond: (f) => f.moltBe && f.pas.n === 7 && f.setmana.dies === 2,
+    cond: (f) => passa(f, "moltBe") && f.pas.n === 7 && dies(f, -1) === 2,
   },
   {
     nom: "omar.d",
     tipus: "Aran-4",
     errades: { AILLAR_SIGNE: 1 },
-    cond: (f) => encalla(f, "AILLAR_SIGNE") && obre(f, "enters.n1"),
+    cond: (f) => passa(f, "errada") && encalla(f, "AILLAR_SIGNE") && f.encallat && f.pas.n === 2,
   },
   {
+    // a slip already overcome
     nom: "paula.n",
     tipus: "Aran-3",
-    errades: { DEN_UN_TERME: 0.5 },
-    cond: (f) => !f.encallades.length && tranquil(f) && f.pas.n === 5 && f.setmana.dies >= 2,
+    errades: { PARENTESI_SIGNE: 1 },
+    cond: (f) =>
+      passa(f, "res") &&
+      parts(f, "PARENTESI_SIGNE")
+        .slice(0, 2)
+        .some((x) => x >= 0.5) &&
+      parts(f, "PARENTESI_SIGNE").at(-1) === 0,
   },
   {
     nom: "quim.b",
     tipus: "Aran-5",
     errades: {},
-    cond: (f) => !f.setmana.dies && f.passada.dies === 1 && f.recents.preguntes >= 5,
+    cond: (f) => passa(f, "absent") && dies(f, -2) === 1,
   },
   {
+    // stuck, with no slip that repeats
     nom: "rania.k",
     tipus: "Aran-6",
-    errades: { REDUIR_SIGNES: 1 },
-    cond: (f) => encalla(f, "REDUIR_SIGNES") && f.pas.n === 3,
+    errades: {},
+    cond: (f) => passa(f, "encallat") && proposa(f, "base") && f.pas.n >= 2 && dies(f, -1) >= 2,
   },
   {
     nom: "samir.l",
     tipus: "Aran-2",
     errades: { PARENTESI_MENYS: 1 },
-    cond: (f) => f.encallades.length > 0 && f.encallades[0].tag === "PARENTESI_MENYS" && f.pas.n >= 5,
+    cond: (f) => encalla(f, "PARENTESI_MENYS") && f.pas.n >= 5,
   },
   {
     nom: "txell.v",
     tipus: "Aran-4",
-    errades: { AILLAR_SIGNE: 1 },
-    cond: (f) => encalla(f, "AILLAR_SIGNE") && f.pas.n === 1 && f.setmana.dies >= 2,
+    errades: { [RESTA]: 1 },
+    cond: (f) => passa(f, "errada") && encalla(f, RESTA) && f.pas.n === 1 && dies(f, -1) >= 2,
   },
 ];
 const SENSE = ["jana.r", "nil.c"]; // in the class's list of e-mails, and no code of theirs
@@ -265,29 +294,32 @@ function perEnviar(c, day, segons) {
   const hora = (k, v) => ((k === "inici" || k === "fi") && typeof v === "number" ? v + 1000 * segons : v);
   return JSON.parse(JSON.stringify(m, hora));
 }
-/** The two weeks of a student, with a seed: their memory and the time of their last session, at the end of each week. */
+/** The weeks of a student, with a seed: their memory and the time of their last session, at the end of each week. */
 function viu({ tipus, errades, canvia }, llavor, segons) {
   const c = creaAran(tipus, "equacions", llavor, K);
   c.P = c.al.P = { ...c.P, ...RITME };
   Object.assign(c, { errades, canvia, UErr: atzar(llavor ^ 0x1f2e3d4c) });
-  const caps = [null, null];
+  const caps = SETMANES.map(() => null);
   for (const d of DIES) {
-    if (c.acabat) return null; // the simulation stops when the topic is over
     c.avuiDia = d;
     for (const _ of c.dia(d)) void _;
-    if (c.m.sessions.length) caps[d <= SETMANES[0].fins ? 0 : 1] = { m: perEnviar(c, d, segons), ara: c.ara };
+    if (c.acabat) return null; // the simulation stops when the topic is over
+    if (c.m.sessions.length) caps[SETMANES.findIndex((w) => d <= w.fins)] = { m: perEnviar(c, d, segons), ara: c.ara };
   }
-  return c.acabat ? null : caps;
+  return caps;
 }
-const filaDelFinal = (m, w = SETMANES[1]) =>
-  filaDe(m, informe(m, { ...ctx, avui: AVUI }), ctx, { w, dema: DEMA, enviat: AVUI });
+const ULTIMA = SETMANES.at(-1);
+const filaDelFinal = (m) =>
+  filaDe(m, informe(m, { ...ctx, avui: AVUI }), ctx, { w: ULTIMA, setmanes: SETMANES, dema: DEMA, enviat: AVUI });
+/** The last week of a student with a code that can be read. */
+const llegible = (a) => (a.setmanes || SETMANES.length) - 1;
 
 /** The first seed whose row is the one wanted. */
 async function troba(a, k) {
-  for (let s = 1; s <= 1500; s++) {
+  for (let s = 1; s <= 4000; s++) {
     const caps = viu(a, 7919 * (k + 1) + 31 * s, k + 1);
-    const m = caps && (a.setmanes === 1 ? caps[0] : caps[1]);
-    if (!m || (a.tallat && !caps[0]) || !a.cond(filaDelFinal(m.m))) continue;
+    const m = caps && caps[llegible(a)];
+    if (!m || (a.tallat && !caps[llegible(a) + 1]) || !a.cond(filaDelFinal(m.m))) continue;
     // and the same once read back from its code, which keeps less
     if (a.cond(filaDelFinal((await descodificaRic(await codificaRic(m.m), nouModel)).model))) return caps;
   }
@@ -305,20 +337,24 @@ const files = [];
 const posa = (nom, ms, codi) => files.push({ nom, ms, codi });
 for (const [k, a] of CLASSE.entries()) {
   const caps = await troba(a, k);
-  const [un, dosA] = caps;
-  const minuts = (n) => n * 60000 + 7000 * (k + 1);
-  if (un) posa(a.nom, un.ara + minuts(3) - 3600e3, await codificaRic(un.m));
-  if (a.setmanes === 1) continue;
-  const codi = await codificaRic(dosA.m);
-  const darrer = diesDe(dosA.m).at(-1);
-  // who has not come back sends the same code again on the Thursday
-  const ms = darrer < SETMANES[1].des ? Date.UTC(2027, 0, 21, 17, 42, 10) : dosA.ara + minuts(4) - 3600e3;
-  posa(a.nom, ms, a.tallat ? codi.slice(0, Math.floor(codi.length * 0.6)) : a.diu ? a.diu(codi) : codi);
+  const quan = (cap, n) => cap.ara + n * 60000 + 7000 * (k + 1) - 3600e3;
+  const ultima = llegible(a);
+  // one code of a week before, and the last one: every code has the whole history
+  const abans = caps.slice(0, ultima).filter(Boolean);
+  if (abans.length) posa(a.nom, quan(abans[k % abans.length], 3), await codificaRic(abans[k % abans.length].m));
+  const codi = await codificaRic(caps[ultima].m);
+  // who has not come back this week sends the same code again on the Thursday
+  const torna = !a.setmanes && diesDe(caps[ultima].m).at(-1) < ULTIMA.des;
+  posa(a.nom, torna ? Date.UTC(2027, 0, 28, 17, 42, 10) : quan(caps[ultima], 4), a.diu ? a.diu(codi) : codi);
+  if (a.tallat) {
+    const sencer = await codificaRic(caps[ultima + 1].m);
+    posa(a.nom, quan(caps[ultima + 1], 4), sencer.slice(0, Math.floor(sencer.length * 0.6)));
+  }
   if (a.doble) {
     // another computer: a history of its own
     let altre = null;
     for (let s = 1; !(altre && altre[0]); s++) altre = viu({ ...a, errades: {} }, 99991 + s, 40);
-    posa(a.nom, altre[0].ara + minuts(2) - 3600e3, await codificaRic(altre[0].m));
+    posa(a.nom, quan(altre[0], 2), await codificaRic(altre[0].m));
   }
 }
 files.sort((a, b) => a.ms - b.ms);
@@ -341,12 +377,15 @@ if (process.argv.includes("--mira")) {
       continue;
     }
     const f = filaDelFinal(r.model);
+    const diu = (c) => `${c.text}${c.xifra ? ` ${c.xifra}` : ""}[${c.color}]`;
     console.log(
       "   " +
         celles(f)
-          .map((c, k) => `${COLUMNES[k + 1].nom}: ${c.text} ${c.xifra || ""}[${c.color}]`)
+          .map((c, k) => `${COLUMNES[k + 1].nom}: ${diu(c)}`)
           .join(" · ")
     );
+    for (const [nom, cels] of cellesEvolucio(f).files)
+      console.log(`      ${nom.padEnd(24)} ${cels.map(diu).join("  ")}`);
     for (const [que, text] of detall(f)) console.log(`      ${que}: ${text}`);
   }
 } else {

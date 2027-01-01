@@ -1,14 +1,15 @@
 /**
  * js/analisi/pagina.js — the analyser's screen (analitzador.html). Reads what the teacher pastes, the answers' sheet of his
  * Google Form or loose codes (js/analisi/lectura.js), decodes every code in this browser (nothing is sent
- * anywhere), and shows the table of the week (js/analisi/taula.js, drawn by vista-taula.js). Under it, folded: the class
+ * anywhere), and shows the table of the week (js/analisi/taula.js, drawn by vista-taula.js), where he chooses the instruction
+ * of each student and copies it all to his spreadsheet. Under it, folded: the class
  * exercise on paper, what to do on Monday, a paragraph for each student, the errors, every figure (and its CSV) and one
  * report a student. The facts come from those files; this one only lays them out. With several codes of the same student,
  * only the one with the newest work counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=169";
-import { descodificaRic } from "../io/codiric.js?v=169";
-import { nouModel } from "../engine/model.js?v=169";
+import { diaDe } from "../io/rellotge.js?v=170";
+import { descodificaRic } from "../io/codiric.js?v=170";
+import { nouModel } from "../engine/model.js?v=170";
 import {
   NOMS_ESTAT_TEMPORADA,
   detallCsv,
@@ -22,21 +23,29 @@ import {
   perComentar,
   resumCsv,
   retorn,
-} from "./informe.js?v=169";
-import { llegeixEnganxat } from "./lectura.js?v=169";
-import { diesDe, properLectiu, setmanaInicial, setmanesDe } from "./setmanes.js?v=169";
-import { filaDe } from "./taula.js?v=169";
-import { vistaTaula } from "./vista-taula.js?v=169";
-import { nivellGuany } from "../engine/temporada.js?v=169";
-import { PASSOS, papers, pasComu } from "./paper.js?v=169";
-import { esc } from "../voice/narrator.js?v=169";
-import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=169";
+} from "./informe.js?v=170";
+import { vegades } from "./errades.js?v=170";
+import { llegeixEnganxat } from "./lectura.js?v=170";
+import { diesDe, properLectiu, setmanaInicial, setmanesDe } from "./setmanes.js?v=170";
+import { perAlFull } from "./copia.js?v=170";
+import { colorDe, indicacionsDe } from "./indicacio.js?v=170";
+import { filaDe, vaEscriure } from "./taula.js?v=170";
+import { totesLesPreguntes } from "./oral.js?v=170";
+import { vistaTaula } from "./vista-taula.js?v=170";
+import { nivellGuany } from "../engine/temporada.js?v=170";
+import { PASSOS, papers, pasComu } from "./paper.js?v=170";
+import { esc } from "../voice/narrator.js?v=170";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=170";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
-let ctx = null; // { cal, R, errors, passos, skills, pausaConversa, temes, DS }
-let files = []; // [{ nom, correu, codi, de, enviat, trencat, model, inf, fila }]
-let grup = null; // { sense, avisos, w, setmanes, dema, exemple }: the week of the table and who has sent no code
+let ctx = null; // { cal, R, errors, passos, skills, pausaConversa, temes, DS, indicacions }
+// [{ nom, correu, codi, de, enviat, trencat, model, inf, ara, fila, indicacio }]. `fila`: the facts of the week on the
+// table (taula.js), and `ara` the ones of the newest week, which the paper is made from; `indicacio`: the one the teacher
+// chose for the week on the table, or null (the proposed one)
+let files = [];
+let tries = {}; // the instructions he chose, by student and week: the sheet can be read again with one more code
+let grup = null; // { sense, avisos, w, setmanes, dema, vista, exemple }: the week of the table and who has sent no code
 let ordre = { camp: "nom", amunt: true };
 let paper = { pas: 3, k: 0, senseNom: 0 }; // the class exercise: the step and number of the equation for everybody, spare papers
 
@@ -75,12 +84,13 @@ const NOMS_ESTAT = { unknown: "sense dades", gap: "li falta una base", learning:
 
 async function carregaContext() {
   if (ctx) return ctx;
-  const [res, er, sk, cal, tm, ...dialegs] = await Promise.all([
+  const [res, er, sk, cal, tm, indicacions, ...dialegs] = await Promise.all([
     json("content/resources.json"),
     json("content/errors.json"),
     json("content/skills.json"),
     json("content/calendari.json").catch(() => null),
     json("content/temes.json"),
+    json("content/indicacions.json"),
     json("content/dialogs/primer-dia.json"),
     json("content/dialogs/capitol.json"),
     json("content/dialogs/manteniment.json"),
@@ -94,6 +104,7 @@ async function carregaContext() {
     pausaConversa: res.pausaConversa,
     temes: new Map(tm.temes.map((t) => [t.id, t])),
     DS: Object.fromEntries(dialegs.map((d) => [d.id, d])),
+    indicacions,
   };
   return ctx;
 }
@@ -141,13 +152,16 @@ async function llegeixText(exemple) {
     w: setmanaInicial(models, dia),
     setmanes: setmanesDe(models),
     dema: properLectiu(c.cal, dia),
+    vista: "va",
   };
   files = [];
   for (const a of alumnes) {
     // one code the report cannot take is that student's problem, never the whole class's
     try {
       const inf = informe(a.model, { ...c, avui: dia });
-      files.push({ ...a, inf, fila: grup.w && filaDe(a.model, inf, c, { ...grup, ...a }) });
+      const filaAl = (w) => w && filaDe(a.model, inf, c, { ...grup, ...a, w });
+      const f = { ...a, inf, ara: filaAl(grup.setmanes.at(-1)), fila: filaAl(grup.w) };
+      files.push({ ...f, indicacio: f.fila ? triada(f) : null });
     } catch (e) {
       console.error("Analitzador:", a.nom, e);
       dolents.push({ nom: a.nom, error: "illegible" });
@@ -161,7 +175,7 @@ async function llegeixText(exemple) {
   pinta(dolents);
 }
 
-/** What is behind a student's row, shown or hidden: the week before and the detail. */
+/** What is behind a student's row, shown or hidden: the weeks and the detail. */
 function obreFila(boto, oberta) {
   boto.setAttribute("aria-expanded", String(oberta));
   for (const tr of boto.closest("tbody").querySelectorAll(".darrere")) tr.hidden = !oberta;
@@ -172,10 +186,66 @@ function canviaSetmana(pas, id) {
   const k = grup.setmanes.findIndex((s) => s.des === grup.w.des) + pas;
   if (!grup.setmanes[k]) return;
   grup.w = grup.setmanes[k];
-  for (const f of files) f.fila = filaDe(f.model, f.inf, ctx, { ...grup, ...f });
+  for (const f of files) {
+    f.fila = filaDe(f.model, f.inf, ctx, { ...grup, ...f });
+    f.indicacio = triada(f);
+  }
   $("classe").innerHTML = vistaTaula({ files, temes: ctx.temes, ...grup });
   // the button just pressed may be off now: the focus goes to the title, which says the week
   ($(id).disabled ? $("taula-titol") : $(id)).focus();
+}
+
+const clauTria = (f) => `${f.correu || f.nom} ${grup.w.des}`;
+/** The instruction he had chosen for a student this week, if it still makes sense; or null: the proposed one. */
+function triada(f) {
+  const que = tries[clauTria(f)];
+  return indicacionsDe(f.fila).altres.includes(que) ? que : null;
+}
+/** The teacher chooses another instruction for a student, or goes back to the proposed one. */
+function triaIndicacio(select) {
+  const f = files[Number(select.dataset.indicacio)];
+  const { proposta } = indicacionsDe(f.fila);
+  f.indicacio = select.value === proposta ? null : select.value;
+  tries[clauTria(f)] = f.indicacio;
+  select.classList.toggle("canviada", !!f.indicacio);
+  select.classList.toggle("cap", select.value === "cap");
+  const cella = select.closest("td");
+  cella.classList.remove("vermell", "lila");
+  if (colorDe(select.value)) cella.classList.add(colorDe(select.value));
+}
+
+/** What a phone shows of the table: how it goes, or the instructions. */
+function mostra(vista) {
+  grup.vista = vista;
+  $("taula").classList.toggle("v-va", vista === "va");
+  $("taula").classList.toggle("v-ind", vista === "ind");
+  for (const b of document.querySelectorAll("[data-vista]"))
+    b.setAttribute("aria-pressed", String(b.dataset.vista === vista));
+}
+
+/** HTML and its plain text to the clipboard; the second way is for a browser that only knows the old one. */
+async function copiaRic({ html, text }) {
+  try {
+    const blob = (t, type) => new Blob([t], { type });
+    await navigator.clipboard.write([
+      new window.ClipboardItem({ "text/html": blob(html, "text/html"), "text/plain": blob(text, "text/plain") }),
+    ]);
+    return true;
+  } catch {
+    const posa = (e) => {
+      e.clipboardData.setData("text/html", html);
+      e.clipboardData.setData("text/plain", text);
+      e.preventDefault();
+    };
+    document.addEventListener("copy", posa, { once: true });
+    const be = document.execCommand("copy");
+    document.removeEventListener("copy", posa);
+    return be;
+  }
+}
+async function copiaTaula() {
+  const be = await copiaRic(perAlFull({ files, ...grup }));
+  $("copiada").textContent = be ? "Copiada. Al full de Google, enganxa-la amb Ctrl + V." : "No s'ha pogut copiar.";
 }
 
 const COLS = [
@@ -376,18 +446,18 @@ function reconeixer() {
 
 // ---- The class exercise on paper (js/analisi/paper.js) ----
 const MAX_SENSE_NOM = 30;
-const papersDeClasse = () => papers(files, { passos: ctx && ctx.passos, ...paper });
+const papersDeClasse = () => papers(files, { passos: ctx.passos, orals: ctx.indicacions.orals, ...paper });
 const queLiFallava = ({ nom, falla }) =>
   falla
-    ? `<td>${esc(falla.nom)}</td><td class="n">${num(falla.n)}</td><td>${esc(falla.mostra.eq)}: va escriure ${esc(signe(falla.mostra.escrit))} (era ${esc(signe(falla.mostra.bo))})</td>`
-    : `<td colspan="3" class="mut">${nom ? "cap errada guardada: és del pas on treballa" : "—"}</td>`;
+    ? `<td>${esc(falla.curt)}${falla.falla ? ` <b>${esc(vegades(falla))}</b>` : ""}<br><span class="mut">${esc(vaEscriure(falla.exemple).replace(/\u00a0/g, " "))}</span></td>`
+    : `<td class="mut">${nom ? "cap que es repeteixi" : "—"}</td>`;
 const solucions = ({ comuna, alumnes }) =>
   `<p>La 1, per a tothom: <span class="eq">${comuna.html}</span> · x = ${esc(signe(comuna.solucio))}</p>` +
-  `<div class="taula-wrap"><table><thead><tr><th>Alumne</th><th>La 2</th><th class="n">Solució</th><th>Fallava en</th><th class="n">Vegades</th><th>Per exemple</th></tr></thead><tbody>` +
+  `<div class="taula-wrap"><table><thead><tr><th>Alumne</th><th>La 2</th><th class="n">Solució</th><th>Errada</th><th>Pregunta-li</th></tr></thead><tbody>` +
   alumnes
     .map(
       (a, i) =>
-        `<tr><td>${esc(a.nom) || `sense nom ${i + 1 - files.length}`}</td><td class="eq">${a.seva.html}</td><td class="n">x = ${esc(signe(a.seva.solucio))}</td>${queLiFallava(a)}</tr>`
+        `<tr><td>${esc(a.nom) || `sense nom ${i + 1 - files.length}`}</td><td class="eq">${a.seva.html}</td><td class="n">x = ${esc(signe(a.seva.solucio))}</td>${queLiFallava(a)}<td>${esc(a.pregunta)}</td></tr>`
     )
     .join("") +
   `</tbody></table></div>`;
@@ -405,7 +475,7 @@ function paperClasse() {
   const passos = ((escala && escala.nivells) || []).filter((l) => l.n >= 1 && l.n <= PASSOS);
   return (
     `<div class="paper-classe">` +
-    `<div class="entrada paper-tria"><p class="ajuda">Un paper per alumne, amb dues equacions per resoldre a mà. La 1 és la mateixa per a tothom, i així pots comparar. La 2 és com la que aquell alumne falla més, amb uns altres nombres. Surten dos papers per full i, al final, les solucions.</p>` +
+    `<div class="entrada paper-tria"><p class="ajuda">Un paper per alumne, amb dues equacions per resoldre a mà. La 1 és la mateixa per a tothom, i així pots comparar. La 2 és com la que aquell alumne falla, amb uns altres nombres. Surten dos papers per full i, al final, les solucions, amb una pregunta oral per a cadascú.</p>` +
     `<div class="camps"><label>La 1, del pas <select id="pap-pas">${passos
       .map(
         (l) => `<option value="${l.n}"${l.n === paper.pas ? " selected" : ""}>${l.n}: ${esc(netNom(l.nom))}</option>`
@@ -706,6 +776,7 @@ $("esborra").addEventListener("click", () => {
   $("resultat").hidden = true;
   files = [];
   grup = null;
+  tries = {};
   $("codis").focus();
 });
 $("resultat").addEventListener("click", (e) => {
@@ -763,7 +834,9 @@ $("resultat").addEventListener("click", (e) => {
     $("pap-altra").focus();
   }
   if (e.target.id === "pap-imprimeix") imprimeixPapers();
-  const resum = e.target.closest("tr.resum");
+  if (e.target.id === "copia-taula") copiaTaula();
+  if (e.target.dataset.vista) mostra(e.target.dataset.vista);
+  const resum = !e.target.closest("select") && e.target.closest("tr.resum");
   const boto = resum && resum.querySelector("[data-fila]");
   if (boto) obreFila(boto, boto.getAttribute("aria-expanded") !== "true");
   const enllac = e.target.closest('a[href^="#a-"]');
@@ -775,6 +848,7 @@ $("resultat").addEventListener("click", (e) => {
 });
 
 $("resultat").addEventListener("change", (e) => {
+  if (e.target.dataset.indicacio) return triaIndicacio(e.target);
   if (e.target.id === "pap-pas") paper = { ...paper, pas: Number(e.target.value), k: 0 };
   else if (e.target.id === "pap-sense") {
     paper.senseNom = Math.min(MAX_SENSE_NOM, Math.max(0, Math.trunc(Number(e.target.value)) || 0));
@@ -842,3 +916,23 @@ window.addEventListener("afterprint", () => {
   for (const d of tancats) d.open = false;
   tancats = [];
 });
+
+/** «?frases=1»: every oral question on the page, each with an example, for the sentence review (js/frases.js). */
+async function revisaPreguntes() {
+  const { indicacions } = await carregaContext();
+  const nom = (tag) =>
+    ctx.passos.pagines.equacions.map((p) => p.curts[tag]).find(Boolean) || "Sense cap errada repetida";
+  document.body.classList.add("nomes-preguntes");
+  $("resultat").hidden = false;
+  $("resultat").innerHTML =
+    `<h2>Les preguntes orals del paper</h2>` +
+    totesLesPreguntes(indicacions.orals)
+      .map(
+        ({ tag, eq, pregunta }) =>
+          `<div class="pregunta" id="oral-${esc(tag)}"><p class="mut">${esc(nom(tag))}${eq ? ` · ${esc(eq)}` : ""}</p><p>${esc(pregunta)}</p></div>`
+      )
+      .join("");
+  const [{ engega }, { VERSIO }] = await Promise.all([import("../frases.js?v=170"), import("../versio.js?v=170")]);
+  engega({ web: "guia", versio: VERSIO, lloc: () => "content/indicacions.json", fora: ".mut, h1, h2" });
+}
+if (new URLSearchParams(location.search).get("frases") === "1") revisaPreguntes();

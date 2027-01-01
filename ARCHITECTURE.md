@@ -96,8 +96,9 @@ js/ui/          the screen
   dos.js + dosPantalla.js (the MS-DOS look), postit.js, gest.js, festa.js, franja.js
 
 js/analisi/     the teacher's analyser (analitzador.html): pagina.js, vista-taula.js (the screen); pure, all the rest:
-  the table of the week (lectura.js, full.js, setmanes.js, equacions.js, errades.js, seguent.js, taula.js), the reports
-  (informe.js) and the class exercise on paper (paper.js)
+  the table of the week (lectura.js, full.js, setmanes.js, equacions.js, errades.js, seguent.js, taula.js), the instruction
+  proposed for each student (indicacio.js), their weeks (evolucio.js), the table for a spreadsheet (copia.js), the reports
+  (informe.js) and the class exercise on paper (paper.js, oral.js)
 js/simulacio/   the simulation of the five Aran (§13): aran.js, alumne.js, persones.js, enunciats.js, pagina.js
 vendor/operacions/  verbatim copies of step-quiz.net's generators (the simulation, the analyser's class paper)
 

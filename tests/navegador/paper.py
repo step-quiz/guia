@@ -1,5 +1,6 @@
 """The class exercise on paper (David, 2027-01-01), in the teacher's analyser: three invented students with wrong answers,
-the equation for everybody, the printed sheets (two papers each, and the solutions at the end) and the screen left as it was."""
+the equation for everybody, the printed sheets (two papers each, and the solutions at the end, with a question to ask each
+one), the screen left as it was, and the questions in the sentence review (?frases=1)."""
 import re
 from playwright.sync_api import sync_playwright
 from comu import BASE, nova
@@ -24,7 +25,8 @@ with sync_playwright() as p:
     ok("la secció hi és, amb un pas i una equació per a tothom", pg.input_value("#pap-pas") == "4" and re.match(r"\d\(x \+ \d\)", eq()), eq())
     pg.click("#pap-que summary")
     files = pg.locator("#pap-que tbody tr").all_inner_texts()
-    ok("les solucions: per nom, amb la seva equació i l'errada de debò", len(files) == 3 and files[0].startswith("Aina") and "va escriure 2 (era 6)" in files[2] and "cap errada guardada" in files[1], str(files))
+    ok("les solucions: per nom, amb la seva equació i l'errada de debò", len(files) == 3 and files[0].startswith("Aina") and "3(x + 2) = 21 → 3x + 2 = 21" in files[2] and "cap que es repeteixi" in files[1], str(files))
+    ok("i una pregunta per a cadascú, sobre la seva equació", re.search(r"multipliques per \d+\. Quins termes", files[0]) and "Com pots comprovar" in files[1] and re.search(r"treure el parèntesi de \d\(x [+−] \d+\)\?", files[2]), str(files))
     abans = eq(); pg.click("#pap-altra")
     ok("«Una altra»: en canvia l'equació, i les solucions continuen obertes", eq() != abans and pg.is_visible("#pap-que table"))
     pg.select_option("#pap-pas", "1"); pg.fill("#pap-sense", "99"); pg.press("#pap-sense", "Tab")
@@ -44,6 +46,10 @@ with sync_playwright() as p:
     pg.emulate_media(media="screen"); pg.set_viewport_size({"width": 390, "height": 800})
     ok("en una pantalla estreta no cal desplaçar-se de costat", pg.evaluate("document.documentElement.scrollWidth") <= 390)
     ok("cap error a la pàgina", not errs, "; ".join(errs[:3]))
+    pg.goto(BASE + "analitzador.html?frases=1"); pg.wait_for_selector(".frases-casella"); pg.wait_for_timeout(300)
+    fr = pg.eval_on_selector_all(".frases-casella", "cs => cs.map((c) => [c.dataset.frases, c.dataset.lloc])")
+    ok("?frases=1: només les preguntes, cada una amb el seu lloc", pg.locator(".pregunta").count() == 18 and not pg.is_visible("#codis") and ["Quin és el resultat de −2x + 5x?", "content/indicacions.json #oral-REDUIR_SIGNES"] in fr and all("#oral-" in l for _, l in fr), str(fr[:4]))
+    ok("i cap error", not errs, "; ".join(errs[:3]))
     b.close()
 print("\n".join(R))
 raise SystemExit(0 if all(r.startswith("OK") for r in R) else 1)  # npm run a-ma reads the exit code

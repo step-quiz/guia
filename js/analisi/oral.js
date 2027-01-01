@@ -1,0 +1,70 @@
+/**
+ * js/analisi/oral.js — the question to ask a student about the equation of their paper (David's decision): about the step
+ * they fail, with the numbers of that equation. Pure. The texts are in content/indicacions.json `orals`.
+ */
+import { Renderer } from "../../vendor/operacions/js/equacions/renderer.js";
+import { equacioDe, pasAmb, textDe } from "./equacions.js?v=170";
+
+const un = (t) => Renderer.textTerms([t]);
+const linia = (esquerra, dreta) => [esquerra, dreta].map(Renderer.textTerms).join(" = ");
+const nombre = (v) => String(v).replace("-", "−");
+/** The terms a step puts together: «−6 + 4», «5x − x». */
+function junts({ type, dispLeftBefore, dispRightBefore }) {
+  const costat = type.startsWith("simplify_left") ? dispLeftBefore : dispRightBefore;
+  return Renderer.textTerms(costat.filter((t) => t.k === (type.endsWith("_x") ? "x" : "n")));
+}
+/** The term that goes to the other side: the number beside the x, or the x beside the number. */
+const passa = ({ type, dispLeftBefore, dispRightBefore }) =>
+  type === "group_num" ? un(dispLeftBefore.find((t) => t.k === "n")) : un(dispRightBefore.find((t) => t.k === "x"));
+
+/** What the braces of a question mean in step `s` of equation `q`. */
+const FORATS = {
+  // (the first line, as it is on the paper: with its two sides the other way round, if it has them so)
+  eq(s, q) {
+    const ara = linia(s.dispLeftBefore, s.dispRightBefore);
+    return ara === linia(q.dispLeft, q.dispRight) ? textDe(q) : ara;
+  },
+  c: (s) => nombre(s.distOuter || s.dispLeftBefore.find((t) => t.k === "x").c),
+  t: passa,
+  s: junts,
+  p: (s) => un({ k: "p", c: s.distOuter, n: s.distInner }),
+  n: (s) => nombre(Math.abs(s.distInner)),
+  d: (s) => nombre(s.denominador),
+  v: (s) => nombre(s.answer / s.denominador),
+};
+
+/** The question about `tag` (a slip, or a step) in an equation; the general one when it does not come in it. */
+export function preguntaOral(q, tag, orals) {
+  const s = tag && orals[tag] && pasAmb(q, tag);
+  if (!s) return orals.general;
+  // (a lone minus before the brackets makes no products to speak of)
+  const quina = tag === "PAS_PARENTESI" && s.distOuter === -1 ? "PARENTESI_MENYS" : tag;
+  return orals[quina].replace(/\{(\w+)\}/g, (_, x) => FORATS[x](s, q));
+}
+
+/** An equation where each slip and step comes, to read the questions without any student. */
+const EXEMPLES = {
+  DIVIDIR_SIGNE: "−6x = 24",
+  DIVIDIR_RESTA: "5x = 20",
+  PAS_AILLAR: "3x = 12",
+  AILLAR_SIGNE: "5x + 8 = 33",
+  PAS_TRANSPOSAR: "5x + 4 = 3x + 12",
+  REDUIR_SIGNES: "−2x + 5x + 3 = 12",
+  PAS_REDUIR: "4x − 9 − 2x = 7",
+  PARENTESI_UN_TERME: "3(x + 2) = 21",
+  PARENTESI_SUMA: "4(x + 3) = 20",
+  PARENTESI_SIGNE: "−2(x − 3) = 4x + 18",
+  PARENTESI_MENYS: "8 − (x + 4) = x − 2",
+  PAS_PARENTESI: "2(x + 5) = 16",
+  DEN_UN_TERME: "(x + 5)/2 + 2 = 10",
+  DEN_SUMA: "x/3 + 1 = 5",
+  DEN_DIVIDEIX: "x/2 + 6 = 9",
+  DEN_SIGNE: "x/4 − 7 = −5",
+  PAS_DENOMINADOR: "(x + 1)/5 = 4",
+};
+/** Every question once, with an example: [{ tag, eq, pregunta }], the general one last. */
+export const totesLesPreguntes = (orals) =>
+  Object.keys(orals).map((tag) => {
+    const eq = EXEMPLES[tag] || "";
+    return { tag, eq, pregunta: eq ? preguntaOral(equacioDe(eq), tag, orals) : orals[tag] };
+  });

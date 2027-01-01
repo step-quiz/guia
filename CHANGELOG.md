@@ -7,6 +7,26 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 170 (2027-01-01) — an instruction proposed for each pupil, week by week, and a question to ask them
+
+Step 2 of 4 (`PLAN.md` §0). David accepted the five colours («Endavant amb el pas 2»). Nothing changes for the pupils: the instructions do not reach them until step 3.
+
+- **«Indicació»**, the last column: one instruction for each pupil, already chosen by fixed rules, and the others in the same list (his A4: the example, a base, the step, harder ones, «Que parli amb tu»). The reason is the cell «Què passa»: what happens to the pupil decides
+  the proposal, and the list of both is one in the code (`SITUACIONS` of `indicacio.js`) and on the page («Què et proposo, i per què»). Red in that column: the pupils he has to talk to. What he changes stays when he looks at another week or reads the
+  sheet again with one more code. On a phone, two views of the same rows: «Com va» and «Indicacions».
+- **Every red has a proposal.** So «Què passa» now says «S'encalla» and «Menys del 40 % bé» too, «A l'atzar» is red (he has to talk to them), and a slip made half of the times goes before a more basic one that comes now and then.
+- **The base, if it is what is missing:** the one behind the step they fail; if they have already practised it these days, «Que parli amb tu».
+- **Each slip week by week**, behind the row: the same figures and colours, one column a week (four at most). It takes the place of «la passada» and of the sentences.
+- **«Copia la taula per al full de Google»**: the cells with their colours (HTML) or tabs; no cell becomes a date or a formula.
+- **The paper**: each pupil's own equation is now about the slip of the table (before, the step with more wrong answers), and the solutions carry **a question to ask each one**, with the numbers of their equation: 18 texts, for David to read at
+  `analitzador.html?frases=1`.
+- **A new slip, «Resta per dividir»** (5x = 20, x = 15): step-quiz.net only says the step; the analyser sees it in the value written (`esResta`).
+- **The rule of a repeated slip changed** (he had approved «right twice in a row»): three times in a row, at least 1 time in 5, and not half of this week's times. With two, a slip still made half of the times passes for overcome 1 time in 4. Measured on
+  600 simulated pupils and what they did the week after: false alarms, 30 % → 26 %; missed, 180 → 143.
+- The analyser uses up to 1,360 px. The invented class has three weeks, and someone in every situation.
+- **Code:** `js/analisi/` `indicacio.js`, `evolucio.js`, `copia.js`, `oral.js` (new); `content/indicacions.json` (new). **Tests:** `tests/indicacions.mjs` (new), `taula.mjs`, `paper.mjs`, `navegador/taula.py`, `navegador/paper.py`. **Docs:** the annex of the
+  analyser. One ZIP: guia. Next, when he has tried it: step 3, the class link.
+
 ## Version 169 (2027-01-01) — the table of the week, in five soft colours
 
 Step 1 again, after David tried 168 on his phone: «En general és un funcionament bo, però jo he de llegir massa encara. Cal establir un codi de colors molt senzill. Colors suaus tots ells, que siguin vermell, taronja, blanc, verd, lila, per expressar

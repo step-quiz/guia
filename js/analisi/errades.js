@@ -1,13 +1,13 @@
 /**
  * js/analisi/errades.js — where a student gets stuck, and out of how many times. Pure: no DOM.
  * In the equations, not only what went wrong: also what came out right, because the code lets every equation be written
- * again (js/analisi/equacions.js). A slip repeats (David's decision) when it came on two different days and the last two
- * times it could have come it was not both times right at the first attempt.
+ * again (js/analisi/equacions.js). A slip repeats (David's decision) when it came on two different days and it is not yet
+ * right at the first attempt several times in a row; now and then is not a slip that repeats.
  */
-import { entre } from "../engine/dies.js?v=169";
-import { superadaEn } from "../engine/exits.js?v=169";
-import { equacionsDe, oportunitats, queVaEscriure } from "./equacions.js?v=169";
-import { DIES_ON, vocabulari } from "./informe.js?v=169";
+import { entre } from "../engine/dies.js?v=170";
+import { superadaEn } from "../engine/exits.js?v=170";
+import { RESTA, equacionsDe, esResta, oportunitats, queVaEscriure } from "./equacions.js?v=170";
+import { DIES_ON, vocabulari } from "./informe.js?v=170";
 
 /**
  * What one equation says of each slip and step: [tag, { falla, mostra? }]. Right (`falla: false`) only when the whole
@@ -16,8 +16,10 @@ import { DIES_ON, vocabulari } from "./informe.js?v=169";
  */
 function queDiu(p, op, V) {
   const errors = new Set(p.errors || []);
+  const resta = (p.mostres || []).filter(esResta).at(-1);
+  if (resta) errors.add(RESTA);
   const diu = [];
-  const mostra = (tag) => (p.mostres || []).filter((m) => m.etiqueta === tag).at(-1) || null;
+  const mostra = (tag) => (tag === RESTA ? resta : (p.mostres || []).filter((m) => m.etiqueta === tag).at(-1) || null);
   const neta = (tag) => op && op.has(tag) && p.encert;
   for (const tag of Object.keys(V.nomErrada))
     if (errors.has(tag)) diu.push([tag, { falla: true, mostra: mostra(tag) }]);
@@ -59,9 +61,36 @@ export function historia(sessions, { R, passos }) {
   return per;
 }
 
+/**
+ * Overcome: right at the first attempt the last SEGUIDES times; two would take for overcome, 1 time out of 4, what is still
+ * failed half of the times. MINIM: made less than this part of the times it could come, it says nothing. MEITAT: from here
+ * on, serious: red in the teacher's table.
+ */
+export const SEGUIDES = 3;
+export const MINIM = 0.2;
+const MEITAT = 0.5;
+export const greu = ({ falla, de }) => !!de && falla >= 2 && falla / de >= MEITAT;
+/** «7/8», or «7×» when the times it could come are not known. */
+export const vegades = ({ falla, de }) => (de ? `${falla}/${de}` : `${falla}×`);
+
+/** How many times a slip came and, when it is known, out of how many: { falla, de }, `de` null when it is not. */
+export function compta(fets) {
+  const segurs = fets.filter((x) => x.segura);
+  const bons = segurs.some((x) => x.falla) || segurs.length === fets.length ? segurs : null; // the level tests only say what went wrong
+  return { falla: (bons || fets).filter((x) => x.falla).length, de: bons ? bons.length : null };
+}
+
 const diesAmb = (fets) => new Set(fets.filter((x) => x.falla).map((x) => x.dia)).size;
-/** Whether a slip repeats: on two different days, and not right the last two times it could have come. */
-export const repeteix = (fets) => diesAmb(fets) >= 2 && fets.slice(-2).some((x) => x.falla);
+/**
+ * Whether a slip repeats: on two different days, more than now and then, and not overcome yet. In the week that ends on
+ * `fins`, a serious one is not overcome whatever came last.
+ */
+export function repeteix(fets, fins = null) {
+  const { falla, de } = compta(fets);
+  const ara = fins ? compta(fets.filter((x) => entre(x.dia, fins) < 7)) : null;
+  const superada = !fets.slice(-SEGUIDES).some((x) => x.falla) && !(ara && greu(ara));
+  return diesAmb(fets) >= 2 && !superada && (!de || falla / de >= MINIM);
+}
 
 /** The errors with a name of the other activities (content/errors.json), on two different days and not overcome. */
 function altresErrors(sessions, { R, errors }) {
@@ -99,18 +128,16 @@ function nomDe(tag, V) {
 }
 
 /**
- * What repeats in the last DIES_ON days up to `fins`: [{ tag, pas?, nom, curt, falla, de, dies, exemple }]. The equations first,
- * the more basic slip before (David's decision: the sign before the denominators). `falla` of `de` times, `de` null when it
- * is not known; `exemple`: the newest real answer (equacions.js queVaEscriure).
+ * What repeats in the last DIES_ON days up to `fins`: [{ tag, pas?, nom, curt, falla, de, dies, mostra, exemple }]. The
+ * equations first, and in them what is serious; then the more basic slip before (David's decision: the sign before the
+ * denominators). `mostra`: the newest wrong answer as the code keeps it; `exemple`: the same, as an equation (queVaEscriure).
  */
 export function encallades(sessions, ctx, fins) {
   const V = vocabulari(ctx.passos);
   const recents = sessions.filter((s) => s.day && s.day <= fins && entre(s.day, fins) < DIES_ON);
   const equacions = [...historia(recents, ctx)]
-    .filter(([, fets]) => repeteix(fets))
+    .filter(([, fets]) => repeteix(fets, fins))
     .map(([tag, fets]) => {
-      const segurs = fets.filter((x) => x.segura);
-      const compta = segurs.some((x) => x.falla) ? segurs : null; // the level tests only say what went wrong
       const m = fets
         .map((x) => x.mostra)
         .filter(Boolean)
@@ -120,12 +147,12 @@ export function encallades(sessions, ctx, fins) {
         pas: V.pasDe[tag] || tag,
         nom: nomDe(tag, V),
         curt: V.curt[tag] || nomDe(tag, V),
-        falla: (compta || fets).filter((x) => x.falla).length,
-        de: compta ? compta.length : null,
+        ...compta(fets),
         dies: diesAmb(fets),
+        mostra: m || null,
         exemple: m ? queVaEscriure(m) : null,
       };
     })
-    .sort((a, b) => V.ordre.indexOf(b.pas) - V.ordre.indexOf(a.pas) || b.falla - a.falla);
+    .sort((a, b) => greu(b) - greu(a) || V.ordre.indexOf(b.pas) - V.ordre.indexOf(a.pas) || b.falla - a.falla);
   return [...equacions, ...altresErrors(recents, ctx)];
 }

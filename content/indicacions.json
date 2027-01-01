@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "note": "What the teacher's analyser proposes for each student (js/analisi/indicacio.js) and the oral question that goes with their paper (js/analisi/oral.js); Maryam's page does not load it. `bases`: the activities that reinforce a base, each with the short name the teacher reads; every prerequisite of a topic (content/temes/*.json `prerequisits`) has one. `basePerPas`: the base behind each step of an equation (content/errors.json `passos`). `orals`: a question for each slip and each step, to ask the student about their own equation, and `general` for who has nothing that repeats; between braces, what js/analisi/oral.js fills in from that equation: {eq} the equation at that step, {t} the term that goes to the other side, {s} the terms to put together, {p} the brackets with what is in front, {c} the number in front, {n} the number inside, {d} the denominator, {v} the term to multiply. The questions are read by David with ?frases=1 (analitzador.html).",
+  "bases": {
+    "op.enters.n1": "signes (+ −)",
+    "op.enters.n2": "signes (· :)",
+    "op.enters.n3": "operacions combinades",
+    "op.enters.n4": "operacions combinades",
+    "op.expressions.distributiva": "parèntesis",
+    "op.llenguatge-algebraic": "llenguatge algebraic",
+    "op.equacions.un-pas": "equacions d'un pas",
+    "op.equacions.dos-passos": "equacions de 1r grau",
+    "op.equacions.n3": "equacions amb parèntesis",
+    "op.fraccions.producte": "producte de fraccions",
+    "op.pct.decimal.calcul": "de percentatge a decimal",
+    "op.pct.decimal.variacio": "factor multiplicador"
+  },
+  "basePerPas": {
+    "PAS_AILLAR": "op.enters.n2",
+    "PAS_TRANSPOSAR": "op.enters.n1",
+    "PAS_REDUIR": "op.enters.n1",
+    "PAS_PARENTESI": "op.expressions.distributiva",
+    "PAS_DENOMINADOR": "op.expressions.distributiva"
+  },
+  "orals": {
+    "DIVIDIR_SIGNE": "En l'equació {eq}, la solució és positiva o negativa? Com ho saps?",
+    "DIVIDIR_RESTA": "En l'equació {eq}, divideixes entre {c} o restes {c}? Com ho saps?",
+    "PAS_AILLAR": "En l'equació {eq}, quina operació fas per trobar el valor de x, i per què?",
+    "AILLAR_SIGNE": "Quan passes el terme {t} a l'altre costat, hi arriba sumant o restant? Com ho saps?",
+    "PAS_TRANSPOSAR": "En l'equació {eq}, quins termes passes a l'altre costat, i per què aquests?",
+    "REDUIR_SIGNES": "Quin és el resultat de {s}? Com ho saps?",
+    "PAS_REDUIR": "En l'equació {eq}, quins termes pots ajuntar, i per què aquests?",
+    "PARENTESI_UN_TERME": "Quins dos productes fas per treure el parèntesi de {p}? Per què són dos?",
+    "PARENTESI_SUMA": "En l'expressió {p}, el {c} suma o multiplica? Com ho saps?",
+    "PARENTESI_SIGNE": "Quan treus el parèntesi de {p}, el segon terme és positiu o negatiu? Com ho saps?",
+    "PARENTESI_MENYS": "Quan treus el parèntesi de {p}, el {n} queda sumant o restant? Com ho saps?",
+    "PAS_PARENTESI": "Quins dos productes fas per treure el parèntesi de {p}? Per què són dos?",
+    "DEN_UN_TERME": "Per treure el denominador, multipliques per {d}. Quins termes has de multiplicar, i per què?",
+    "DEN_SUMA": "Per treure el denominador, sumes {d} o multipliques per {d}? Com ho saps?",
+    "DEN_DIVIDEIX": "Per treure el denominador, divideixes entre {d} o multipliques per {d}? Com ho saps?",
+    "DEN_SIGNE": "Quan multipliques {v} per {d}, el resultat és positiu o negatiu? Com ho saps?",
+    "PAS_DENOMINADOR": "Per treure el denominador, multipliques per {d}. Quins termes has de multiplicar, i per què?",
+    "general": "Com pots comprovar que la teva solució és correcta, sense tornar a resoldre l'equació?"
+  }
+}

@@ -1,12 +1,14 @@
 /**
  * js/analisi/paper.js — the class exercise on paper (David's decision): two equations for each student to solve by hand,
- * one the same for everybody and one like the one that student gets wrong most, with other numbers. They come from
- * step-quiz.net's own generator (vendor/operacions/), with no AI; the same codes give the same papers. Pure: no DOM.
+ * one the same for everybody and one like the one that student gets wrong, with other numbers, and a question to ask them
+ * about it (oral.js). They come from step-quiz.net's own generator (vendor/operacions/), with no AI; the same codes give the
+ * same papers. Pure: no DOM.
  */
 import { MathEngine } from "../../vendor/operacions/js/equacions/math-engine.js";
-import { entre } from "../engine/dies.js?v=169";
-import { ambLlavor, htmlDe, textDe } from "./equacions.js?v=169";
-import { DIES_ON, vocabulari } from "./informe.js?v=169";
+import { entre } from "../engine/dies.js?v=170";
+import { RESTA, ambLlavor, esResta, htmlDe, oportunitats, queVaEscriure, textDe } from "./equacions.js?v=170";
+import { DIES_ON, vocabulari } from "./informe.js?v=170";
+import { preguntaOral } from "./oral.js?v=170";
 
 /** The generator's options for each step of the ladder (content/temes/equacions.json, the addresses of its sets). */
 const OPCIONS = [
@@ -20,9 +22,7 @@ const OPCIONS = [
 export const PASSOS = OPCIONS.length;
 const INTENTS = 40000; // about 2 µs each; 99 of 100 equations have a twin within the first 20,000
 
-const acabada = (eq, pas) => ({ text: textDe(eq), html: htmlDe(eq), solucio: eq.xSol, pas });
-/** The steps a student goes through to solve it, by their tag: a wrong value in each one says which it is. */
-const etiquetes = (eq) => MathEngine.determineSteps(eq).flatMap((p) => MathEngine.etiquetesError(p, NaN));
+const acabada = (eq, pas) => ({ eq, text: textDe(eq), html: htmlDe(eq), solucio: eq.xSol, pas });
 
 /** An equation of a step as the sets have them: two simple ones, the longer ones of the step, and the rest in turns. */
 const generada = (pas, i) =>
@@ -47,8 +47,8 @@ export function pasDe(text) {
 }
 
 /**
- * The same kind of equation as `model` with other numbers, and the step `tag` in it; if that kind is too rare, one of the
- * same terms with other signs. Of the first few, the one with the fewest numbers in common.
+ * The same kind of equation as `model` with other numbers, where `tag` (a slip, or a step) can come; if that kind is too
+ * rare, one of the same terms with other signs. Of the first few, the one with the fewest numbers in common.
  */
 function bessona(model, tag, vetades) {
   const pas = pasDe(model);
@@ -59,7 +59,7 @@ function bessona(model, tag, vetades) {
     for (let i = 0; i < INTENTS && trobades < 4; i++) {
       const eq = generada(pas, i);
       const text = textDe(eq);
-      if (igual(forma(text)) !== vol || vetades.has(text) || !etiquetes(eq).includes(tag)) continue;
+      if (igual(forma(text)) !== vol || vetades.has(text) || !oportunitats(eq).has(tag)) continue;
       trobades++;
       const repetits = numeros(text).filter((n, k) => n === seus[k]).length;
       if (!millor || repetits < millor.repetits) millor = { eq, repetits };
@@ -81,61 +81,71 @@ function senzilla(pas, vetades = new Set()) {
 }
 
 /**
- * What a student got wrong most in the equations of the last DIES_ON days: the step, how many times, and their newest real
- * answer in it. On a tie, the later step, which is the more basic one (David's decision: the sign before the denominators).
+ * What a student's own equation is about: { tag, curt, falla?, de?, mostra, exemple }. First, the slip that repeats, the same
+ * one as in the teacher's table (`ara`, the facts of its newest week). If nothing repeats, the step they got wrong most in the
+ * last DIES_ON days with their newest real answer in it; on a tie, the later step, which is the more basic one (David's
+ * decision).
  */
-function queFalla(inf, V) {
+function queFalla({ inf, ara }, V) {
+  const repetida = ara && ara.encallades.find((e) => e.mostra);
+  if (repetida) return repetida;
   const vegades = new Map(((inf.onSEquivoca && inf.onSEquivoca.passos) || []).map((p) => [p.tag, p.n]));
   const per = new Map();
   for (const m of inf.mostres || []) {
-    const tag = V.pasDe[m.etiqueta] || m.etiqueta;
-    if (V.nomPas[tag] && !per.has(tag) && entre(m.dia, inf.darrer) < DIES_ON) per.set(tag, m); // (the newest first)
+    const pas = V.pasDe[m.etiqueta] || m.etiqueta;
+    if (V.nomPas[pas] && !per.has(pas) && entre(m.dia, inf.darrer) < DIES_ON) per.set(pas, m); // (the newest first)
   }
-  return [...per]
-    .map(([tag, mostra]) => ({ tag, nom: V.nomPas[tag], n: vegades.get(tag) || 1, mostra }))
-    .sort((a, b) => b.n - a.n || V.ordre.indexOf(b.tag) - V.ordre.indexOf(a.tag))[0];
+  const [mostra] = [...per]
+    .sort(([a], [b]) => (vegades.get(b) || 1) - (vegades.get(a) || 1) || V.ordre.indexOf(b) - V.ordre.indexOf(a))
+    .map(([, m]) => m);
+  if (!mostra) return null;
+  const tag = esResta(mostra) ? RESTA : mostra.etiqueta;
+  return { tag, curt: V.curt[tag], mostra, exemple: queVaEscriure(mostra) };
 }
 
-/** The furthest step a student has worked on these days, or null. */
-const onTreballa = (inf) => {
+/** The furthest step a student has worked on these days, or else the one they are on; null when neither is known. */
+const onTreballa = ({ inf, ara }) => {
   const nivells = ((inf.onSEquivoca && inf.onSEquivoca.perNivell) || []).map((l) => l.nivell);
   const n = Math.max(...nivells.filter((x) => x >= 1 && x <= PASSOS));
-  return Number.isFinite(n) ? n : null;
+  if (Number.isFinite(n)) return n;
+  return ara && ara.pas && ara.pas.id === "equacions" && ara.pas.n ? Math.min(ara.pas.n, PASSOS) : null;
 };
 
 /** The step of the equation for everybody: the one where the class is (the median; 3 when nobody has done equations). */
 export function pasComu(files) {
   const xs = files
-    .map((f) => onTreballa(f.inf))
+    .map(onTreballa)
     .filter(Boolean)
     .sort((a, b) => a - b);
   return xs.length ? xs[(xs.length - 1) >> 1] : 3;
 }
 
 /**
- * { comuna, alumnes: [{ nom, seva, falla }] }: the equation for everybody (number `k` of step `pas`) and each student's own,
- * with what they got wrong (`falla`: { nom, n, mostra }, or null: then it is one of the step they work on), by name; and
- * `senseNom` papers more for who has sent no code. An equation: { text, html, solucio, pas }.
+ * { comuna, alumnes: [{ nom, seva, falla, pregunta }] }: the equation for everybody (number `k` of step `pas`) and each
+ * student's own, with what it is about (`queFalla`, or null: then it is one of the step they work on) and what to ask them, by
+ * name; and `senseNom` papers more for who has sent no code. An equation: { eq, text, html, solucio, pas }. `orals`: the
+ * texts of content/indicacions.json.
  */
-export function papers(files, { passos, pas, k = 0, senseNom = 0 }) {
+export function papers(files, { passos, orals, pas, k = 0, senseNom = 0 }) {
   const V = vocabulari(passos);
   const comuna = ambLlavor(`comuna ${pas} ${k}`, () => senzilla(pas));
+  const amb = (nom, seva, falla) => ({ nom, seva, falla, pregunta: preguntaOral(seva.eq, falla && falla.tag, orals) });
   const un = (f) => {
-    const falla = queFalla(f.inf, V);
+    const falla = queFalla(f, V);
     const vetades = new Set([comuna.text, ...(f.inf.mostres || []).map((m) => m.eq)]);
-    return ambLlavor(`${f.nom} ${falla ? falla.mostra.eq + falla.mostra.dia : f.inf.darrer}`, () => {
+    return ambLlavor(`${f.nom} ${falla ? falla.mostra.eq : f.inf.darrer}`, () => {
       // (an equation written by hand in a code may be of no kind the page has)
       const seva = falla && bessona(falla.mostra.eq, falla.tag, vetades);
-      return seva
-        ? { nom: f.nom, seva, falla }
-        : { nom: f.nom, seva: senzilla(onTreballa(f.inf) || pas, vetades), falla: null };
+      return seva ? amb(f.nom, seva, falla) : amb(f.nom, senzilla(onTreballa(f) || pas, vetades), null);
     });
   };
   const ordenats = files.slice().sort((a, b) => a.nom.localeCompare(b.nom, "ca"));
-  const altres = Array.from({ length: senseNom }, (_, i) => ({
-    nom: "",
-    seva: ambLlavor(`sense nom ${pas} ${k} ${i}`, () => senzilla(pas, new Set([comuna.text]))),
-    falla: null,
-  }));
+  const altres = Array.from({ length: senseNom }, (_, i) =>
+    amb(
+      "",
+      ambLlavor(`sense nom ${pas} ${k} ${i}`, () => senzilla(pas, new Set([comuna.text]))),
+      null
+    )
+  );
   return { comuna, alumnes: [...ordenats.map(un), ...altres] };
 }

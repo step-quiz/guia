@@ -2,8 +2,8 @@
  * js/analisi/lectura.js — from what the teacher pastes to the students and their memories: the answers' sheet of a Google Form
  * (js/analisi/full.js) or loose codes (js/analisi/informe.js). No DOM. `descodifica` (js/io/codiric.js) comes from the caller.
  */
-import { alumnesDelFull, llegeixFull } from "./full.js?v=169";
-import { agrupaAlumnes, resolCodis, trobaCodis } from "./informe.js?v=169";
+import { alumnesDelFull, llegeixFull } from "./full.js?v=170";
+import { agrupaAlumnes, resolCodis, trobaCodis } from "./informe.js?v=170";
 
 const modelDe = (t) => (t.r.error ? null : t.r.model);
 
