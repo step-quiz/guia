@@ -1,9 +1,11 @@
 /**
- * tools/indicacions/prova.mjs — three experiments behind the teacher's instructions («indicacions», PLAN.md §0), with
+ * tools/indicacions/prova.mjs — five experiments behind the teacher's instructions («indicacions», PLAN.md §0), with
  * the real engine and the simulated students. Prototypes: nothing of the site imports them.
  *   node tools/indicacions/prova.mjs enllac    one link for the whole class: each browser opens only its own part
  *   node tools/indicacions/prova.mjs equacio   an equation typed by the teacher → step-quiz.net's engine → its steps
  *   node tools/indicacions/prova.mjs classe    twenty students after two weeks: what Maryam would open next by herself
+ *   node tools/indicacions/prova.mjs refes     every equation of a set, also the ones done right, from the token the code keeps
+ *   node tools/indicacions/prova.mjs regla     when to propose the example of a slip: counting only slips, or right answers too
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -213,6 +215,115 @@ function provaClasse() {
   }
 }
 
-const QUE = { enllac: provaEnllac, equacio: provaEquacio, classe: provaClasse }[process.argv[2]];
-if (!QUE) console.log('ÚS: node tools/indicacions/prova.mjs enllac | equacio ["3(x − 2) = 2x + 5" …] | classe');
+// ------------------------------------------------------------------------------------- a set rebuilt from its token
+// step-quiz.net seeds each question with the token (operacions js/fixed-sessions.js): FNV-1a of «G<tk>|equacions|s0-q<k>»,
+// then Mulberry32 in the place of Math.random. 280 of 280 equal to the real page (2027-01-01).
+const hash32 = (s) => [...s].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 0x01000193), 0x811c9dc5) >>> 0;
+function ambLlavor(etiqueta, f) {
+  const original = Math.random;
+  let s = hash32(etiqueta);
+  Math.random = () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  try {
+    return f();
+  } finally {
+    Math.random = original;
+  }
+}
+/** The equations of an ordinary set: the resource's address and the token. `curtes` is not in the code: try both. */
+export function refes(tk, url, curtes = false) {
+  const u = new URL(url).searchParams;
+  const totalOperations = Number(u.get("totaloperations"));
+  const nivell = Number(u.get("nivell")) || 0;
+  return Array.from({ length: totalOperations }, (_, k) =>
+    ambLlavor(`G${tk}|equacions|s0-q${k}`, () =>
+      MathEngine.generateEquation(k, {
+        nivell,
+        totalOperations,
+        formes: u.get("formes"),
+        pur: k % 2 === 0,
+        graduada: true,
+        curtes,
+      })
+    )
+  );
+}
+const signe = (v) => (v < 0 ? "−" : "+");
+const sense1 = (v) => (Math.abs(v) === 1 ? "" : String(Math.abs(v)));
+function terme(t) {
+  if (t.k === "x") return [signe(t.c), sense1(t.c) + "x"];
+  if (t.k === "n") return [signe(t.v), String(Math.abs(t.v))];
+  if (t.k === "p") return [signe(t.c), `${sense1(t.c)}(x ${signe(t.n)} ${Math.abs(t.n)})`];
+  const ax = (t.a < 0 ? "−" : "") + sense1(t.a) + "x";
+  return [signe(t.s), (t.b ? `(${ax} ${signe(t.b)} ${Math.abs(t.b)})` : ax) + "/" + t.d];
+}
+const escriu = (ts) =>
+  ts
+    .map(terme)
+    .map(([s, c], i) => (i ? ` ${s} ${c}` : (s === "−" ? "−" : "") + c))
+    .join("");
+const textEquacio = (q) =>
+  (q.swapInitial ? [q.dispRight, q.dispLeft] : [q.dispLeft, q.dispRight]).map(escriu).join(" = ");
+function provaRefes() {
+  const tk = process.argv[3] || "ABCD1234";
+  for (const id of ["un-pas", "dos-passos", "n2", "n3", "n4", "n5"]) {
+    const rec = K.R.get("op.equacions." + id);
+    console.log(`${rec.id.padEnd(24)} ${refes(tk, rec.url).map(textEquacio).join("   ")}`);
+  }
+}
+
+// ------------------------------------------------------------------------------------- when to propose the example of a slip
+/** One slip of the student, question after question: { dia, errada, neta }. «neta»: right at the first attempt. */
+export const repeteix = (o) =>
+  new Set(o.filter((x) => x.errada).map((x) => x.dia)).size >= 2 &&
+  !(o.length >= 2 && o.slice(-2).every((x) => x.neta));
+function provaRegla() {
+  // one slip for each step: the best case for any rule that looks for a repeated one
+  const LLOC = { 1: "dividir", 2: "passar", 3: "passar", 4: "parèntesi", 5: "denominador", 6: "menys" };
+  const compta = { alumnes: 0, comptant: 0, jaLiSurt: 0, barreja: 0 };
+  for (let k = 0; compta.alumnes < 360; k++) {
+    const c = A.creaAran(noms[k % noms.length], "equacions", 41 * k + 3, K);
+    for (const d of DIES) {
+      if (d > FINS) break;
+      for (const _ of c.dia(d));
+    }
+    if (!c.m.sessions.length) continue;
+    compta.alumnes++;
+    const per = {};
+    for (const s of c.m.sessions)
+      for (const d of s.done || []) {
+        if (!/^op\.equacions\.(un-pas|dos-passos|n[2-5])$/.test(d.resource) || d.atzar) continue;
+        for (const p of d.preguntes || [])
+          if (LLOC[p.nivell]) {
+            const neta = p.encert && p.intents === 1;
+            (per[LLOC[p.nivell]] ||= []).push({ dia: s.day, errada: !neta, neta });
+          }
+      }
+    const errades = (o) => o.filter((x) => x.errada).length;
+    const o = Object.values(per).sort((a, b) => errades(b) - errades(a))[0];
+    if (!o || errades(o) < 2) continue;
+    compta.comptant++;
+    if (o.slice(-2).every((x) => x.neta)) compta.jaLiSurt++;
+    if (repeteix(o)) compta.barreja++;
+  }
+  console.log(
+    `${compta.alumnes} alumnes simulats. Comptant només errades (2 o més): ${compta.comptant} propostes, ${compta.jaLiSurt} d'una cosa que ja els surt. Mirant també els encerts: ${compta.barreja}.`
+  );
+}
+
+const QUE = {
+  enllac: provaEnllac,
+  equacio: provaEquacio,
+  classe: provaClasse,
+  refes: provaRefes,
+  regla: provaRegla,
+}[process.argv[2]];
+if (!QUE)
+  console.log(
+    'ÚS: node tools/indicacions/prova.mjs enllac | equacio ["3(x − 2) = 2x + 5" …] | classe | refes [testimoni] | regla'
+  );
 else await QUE();

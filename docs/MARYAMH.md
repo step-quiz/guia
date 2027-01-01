@@ -84,6 +84,8 @@ His own example, the tone to copy: «El 3 és el triple i té un poder sobre tot
 - **The models of the examples** (P3; since the pause, the sentences **Maryam herself** will say when a slip comes twice, as templates: `NOTES.md` of the artifact says which slip each one is for): artifact «Deu exemples per corregir», https://claude.ai/artifact/5kBF8bgENrzh1iHxjRGN8a, slug `266bd980-70d4-4dd4-b70e-196ab011e483` (private to his account): ten cases, `c1`–`c10`, 36 sentences, with
   the facts, the cause and the example; db `frases/<id>` `{original, nou}` only where he changed it, `comentaris/<case>`, `repliques/<id>` (Claude's). When he says «Revisa artifact»: save the ten, as he leaves them, in `tools/maryamh/` and write the
   rule learned here. «Continua tu» is on paper: Maryam has no box for it; he may ask for one.
+- **The box, in David's words** (2027-01-01): «El coeficient de la x és el nombre de caixes de pomes. El terme independent són les pomes que han caigut d'una caixa. Descobrir el valor de x és saber quantes pomes hi havia a cada caixa. També es pot
+  fer amb "sobres" i "diners que no estan en cap sobre". Òbviament cada sobre té la mateixa quantitat x de diners». So x is a number, never the box: say «a cada caixa hi ha x pomes», and «pomes soltes» for the constant. Only with positive numbers.
 - **The set**: three of what fails and two of what they know; after a bad day, the two known ones go first. The numbers come from the token (the seed), searched among thousands (`NOTES.md` §4).
 
 ## 4. What a program checks before David sees it

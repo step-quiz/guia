@@ -6,18 +6,15 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 167 (2027-01-01). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 168 (2027-01-01). Master plan: `PLAN.md` (read it after this file)
 
 - **No AI for now** (David, 2027-01-01): MaryamH (`docs/MARYAMH.md`) is paused for the legal work it brings. guia stays static: no accounts, no server. The pupil copies the code and sends it through a Google Form of the
-  school (the answers' sheet: date, e-mail, code). **What comes now** (`PLAN.md` §0): he tells Maryam what to do with each pupil by a code they load, from what he sees in a much better analyser; and what was thought for the AI, for MaryamD. Twelve proposals wait for
-  his answers (artifact «Maryam sense IA: les teves indicacions i un analitzador nou», its link in `PLAN.md`): when he says «Revisa artifact», that one first.
+  school (the answers' sheet: date, e-mail, code); **never a link to that form here, the site and the repository are public.** **What comes now** (`PLAN.md` §0, his decisions and the four steps): he tells Maryam what to do with each pupil by one link for
+  the class, from what he sees in a much better analyser. One step at a time: **step 1 is done (version 168) and waits for him to try it; do not start step 2 before he says so.**
 - The pilot starts on 11 January. Under way: he corrects ten examples (artifact «Deu exemples per corregir», `docs/MARYAMH.md` §3).
+- **Version 168 (2027-01-01):** the analyser's table of the week: his Form's sheet pasted as it is, one row per pupil, «7 de 12 vegades», what Maryam would open next; an invented class to try it (`docs/architecture/learner-model-analyser.md`).
 - **Version 167 (2027-01-01):** «Paper per a classe» in the analyser: two equations a pupil to solve by hand on the 25th, one the same for everybody and one of what they fail (`js/analisi/paper.js`).
 - **Version 166 (2027-01-01):** a review with everything well done, some of it at the second attempt, is never a step back (`repas.notaRepas`, one new sentence).
-- **Version 165 (2026-12-31):** after the pedagogical audit: the boards show the reason open, a hint for 3x = 21, short sets with parentheses until one
-  goes well (`&curtes=1`), no points or attempts anywhere, and «massa fàcils per a mi» only on a day that went well. Not done, for after the pilot: the rest of the audit.
-- **Version 164 (2026-12-30):** the question of the sign (Nombres enters, Potències level 2) has one attempt; missed, it is said and the value is asked, but it does not count.
-- **Version 163 (2026-12-30):** the simulator checked against the real pages (Pitàgores, one attempt) and opened by `/?simulador=1` too.
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -56,8 +53,8 @@ is ground truth: where a document disagrees with it, fix the document.
 1. **Open with David** (details and links: `docs/REVISIO-PROPOSTES.md`, «Pending»): E9, which repas questions go to
    each level (artifact https://claude.ai/artifact/ThxE7CWVcpy3dQzPZvw2p5, a draft is live meanwhile); the first
    review's postponed points (D1–D4, T3 for the four older tests, T4, T5, F2, X5, X6, A1, A4) and the comparison doc's edits R1–R3; a fade-in on
-   the sibling pages too (operacions and repas, behind `?guia=`), offered, not asked yet. After the pilot: undo the
-   pilot's simplifications (`PILOT_SIMPLE = false`, uncomment «Sèries» and 6/9/12 in `index.html`).
+   the sibling pages too (operacions and repas, behind `?guia=`), offered, not asked yet. After the pilot: the rest of the
+   pedagogical audit of version 165; undo the pilot's simplifications (`PILOT_SIMPLE = false`, uncomment «Sèries» and 6/9/12 in `index.html`).
 2. **15–20 topics are coming** (David, some before the pilot): each one starts with `node scripts/nou-tema.mjs`
    (§2). «Quin tema vols millorar?» is a cloud of post-its: with many more topics, check on a laptop and a tablet that
    it still reads at a glance (the mock-up's «Com amb 15 temes»).
@@ -82,7 +79,7 @@ is ground truth: where a document disagrees with it, fix the document.
 | `js/engine/` | The pure engine (no DOM, tested with node): `conversation.js` (turns), `temporada.js` (the barrel of the season: `base`, `tanca`, `desviacions`, `repas`, `reptes`, `passos`), `model.js`, `mastery.js`, `exits.js`, `dies.js` (dates, only here), `temps.js` (active minutes, only here). |
 | `js/io/` | `store.js` (`localStorage` «guia:v1»), `codiric.js` (the continuation code), `launch.js`, `retorn.js` (the return from the siblings), `rellotge.js`. |
 | `js/ui/`, `js/voice/` | The screen, menu, progress bar; `templates.ca.js`: the screen's texts; `narrator.js`. |
-| `js/analisi/`, `analitzador.html` | The teacher's analyser (reports from continuation codes) and the class exercise on paper. |
+| `js/analisi/`, `analitzador.html` | The teacher's analyser: the table of the week from his Form's sheet, the reports, the class exercise on paper. |
 | `js/webs.js` | The only list of the siblings' addresses. |
 | `content/temes/` | One file per topic (`<id>.json`: `tema` + its own `recursos`), `index.json` (`ordre`, the fields' `note`), `recursos.json` (shared), `tema.schema.json` (for editors). `node scripts/nou-tema.mjs` starts one. |
 | `content/temes.json`, `content/resources.json` | **Built** from `content/temes/` by `node scripts/temes.mjs` (182 activities, each URL checked in the sibling's code, `verified`); never edited by hand. |

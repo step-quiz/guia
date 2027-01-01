@@ -7,6 +7,10 @@ Closed: every point here is done, superseded or recorded in `CHANGELOG.md`. Do n
 
 ## From §0 — the state line of each version (newest first)
 
+- **Version 165 (2026-12-31):** after the pedagogical audit: the boards show the reason open, a hint for 3x = 21, short sets with parentheses until one
+  goes well (`&curtes=1`), no points or attempts anywhere, and «massa fàcils per a mi» only on a day that went well. Not done then: the rest of the audit.
+- **Version 164 (2026-12-30):** the question of the sign (Nombres enters, Potències level 2) has one attempt; missed, it is said and the value is asked, but it does not count.
+- **Version 163 (2026-12-30):** the simulator checked against the real pages (Pitàgores, one attempt) and opened by `/?simulador=1` too.
 - **Version 150 (2026-12-22):** three new topics, only data (`docs/temes/`): Nombres enters, La recta, Equacions de 2n grau, with David's texts; a stalled level opens the exact kind of integers. Next: PLAN §0.
 - **Version 149 (2026-12-22):** the end screen fits 1280×600 with a wider font (the nightly's red since v142). Then, no new version: `vendor/operacions/` from `c6bbde0` and **«Beta 1»** (CHANGELOG; tag `beta-1` in the three repos). Next: only fixes in the beta lane.
 - **Version 148 (2026-12-22):** D3, the teacher's link (`js/engine/encarrec.js`; topic, optional level without test, a message once; topic locked until its season ends); its 17 texts approved. Then, no new version: E2, one file per topic (`content/temes/`, built by `scripts/temes.mjs`).

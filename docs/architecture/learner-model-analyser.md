@@ -5,6 +5,50 @@ The text below was moved verbatim from `ARCHITECTURE.md` (task D1): the section 
 
 Continues §4.1 «The series: seasons and chapters», which starts in [`learner-model-series.md`](learner-model-series.md).
 
+## The table of the week (version 168)
+
+David's decisions of 2027-01-01 (`PLAN.md` §0, B1, B3, B4): one row per student with what is needed to decide, by latest session. Everything older is folded under it (`details.seccio`): «Paper per a classe», «Per comentar a classe», «Per a dilluns»,
+«Retorn a cada alumne», «Errors de la classe», «Totes les xifres» (the old table and the CSV), «Fitxes». To see it without codes: the button «Prova-ho amb una classe inventada» (`content/classe-inventada.tsv`).
+
+| File | What it does |
+| ---- | ------------ |
+| `lectura.js` | What is pasted → the students: the Form's sheet or loose codes |
+| `full.js` | The answers' sheet of his Google Form, copied cells (tabs) or CSV, columns in any order: a row with an e-mail is a student's, and the words around a code do not matter |
+| `setmanes.js` | The weeks (Monday to Sunday), the work of each, the week the table opens with, the sudden jump |
+| `equacions.js` | The equations of a set, written again from its token; what each one lets a student miss; a wrong box as a line of algebra |
+| `errades.js` | What repeats, «7 de 12 vegades» |
+| `seguent.js` | What Maryam would open next |
+| `taula.js` | The facts of a row (`filaDe`) and the lines of each cell (`linies`) |
+| `vista-taula.js` | Its HTML, with the rule of each signal under the table |
+
+**Whose code it is.** In the sheet, the e-mail says it, never the history: two addresses with the same history get a notice, and so does one address with two unrelated ones (two computers). Of several codes of one student, the one with the newest
+work. «Falta el codi de…»: nobody's code of that week (`enviat`, the day of its time stamp), a code that cannot be read (`trencat`), and the addresses of the class's list pasted under the answers that never sent one. A code sent before the week says
+nothing of it: «No se sap», not «Cap dia». The sheet is never kept: it is read in the browser, and nothing is sent or stored.
+
+**The week.** The one of the newest work of the class; but until Thursday, while fewer than half of those who worked the week before are back, the week before (`setmanaInicial`). Two buttons go through the weeks with work. «On és» is the step at the
+end of that week and of the one before, from the evidence up to that day.
+
+**«7 de 12 vegades».** A code keeps the token of each set, and step-quiz.net seeds every question with it (`G<token>|equacions|s0-q<k>`, operacions `js/fixed-sessions.js`): with the same generator (`vendor/operacions/`), `refes` writes all the
+equations again, the ones done right too, which send no sample. They are used only if they agree with the step of every question and with the text of every sample (`coincideix`); if the generator has changed since, the table says «7 vegades», with no
+total. Checked with the real page: 280 of 280 (`tests/fixtures/equacions-pagina.json`). Out of them, `oportunitats`: a sign can only be lost where there is a minus. A slip is *right* when its step was right at the first attempt and the whole equation
+came out. **When a generator of operacions changes, refresh `vendor/operacions/` in the same delivery** (`scripts/operacions.mjs`), or the codes of that day lose their total.
+
+**What repeats** (`repeteix`, David's rule): on two different days of the last `DIES_ON` = 14, and not right at the first attempt the last two times it could have come. Several: first the more basic one (`V.ordre` backwards: the sign before the
+denominators). Its newest sample, as the student would have written it: «De 5x = 20 va passar a x = 15» (`queVaEscriure`). Outside the equations there is no total: the codes of `errors.json` on two different days and not overcome (`exits.superadaEn`).
+With nothing that repeats, how the exercises went, and never more than what is known: under `POCS` = 15 in two weeks, «Encara no se sap»; when most of the wrong ones come without a reason (the activities of some topics do not send it yet: C3 of
+the plan, February), «El codi no diu en què falla».
+
+**«Si no dius res, obrirà»** (`seguent`): not a guess. The engine of the student's page (`vistes.js`, `engine/conversation.js`) goes on from their memory on the next school day of the calendar, until the first activity. When the next turn is one
+where the answer changes what comes (`TRIA`: «un repàs o un pas nou», which part of the topic…), «Ho triarà: …». A new turn of that kind in a dialog has to be added to `TRIA`: `tests/taula.mjs` compares it with what simulated students open.
+
+**The signals**, each a fixed rule said under the table: «S'ha encallat» (`encallatNivell`, `deixemDosDies` or `encallat`, below), «Ha respost a l'atzar» (`tanca.aLAtzar`), «Salt sobtat» (`SALT`: an activity that went badly one day, and the next
+day all right in half the time; 1 in 940 simulated weeks by chance; it proves nothing), «Va molt bé» (`MOLT_BE`: 10 questions in the week, 85 % well done, nothing that repeats).
+
+**The invented class** (`scripts/classe-inventada.mjs`): 20 students of the simulator with slips of their own, on the equations of their own tokens, two weeks of answers with everything that goes wrong in a real sheet. Write it again when what a code holds
+changes; `tests/taula.mjs` fails if it cannot be read.
+
+## The reports
+
 **The analyser** (`js/analisi/informe.js`, `pagina.js`; the teacher's, never the student's). For each student: the seasons
 (`temporades`: the closed ones from `historial`, the one under way with its level now = max(starting level, levels
 mastered)), in absolute figures for the teacher only (B1): chapters done of the chosen ones, director's cuts, the
@@ -37,7 +81,7 @@ sortit (1, a la segona).», from `model.paraula`, in the block «Preguntes» of 
 (`informe.explicacions`, from `zero.explicacions` and, of the closed seasons, `historial[].explicacions`); and for the class,
 after «Per comentar a classe», a table by step (`explicacionsDeClasse`): students, how many ended seeing it, how many wanted
 another one, who ended on «Encara no ho veig clar». Its use, in David's words' sense: which explanations are not understood.
-**«Per a dilluns»** (D1, D3, F1), above the class table: at most
+**«Per a dilluns»** (D1, D3, F1), folded under the table of the week: at most
 `PER_A_DILLUNS` = 6 students, most urgent first, one reason each with one thing to do (`informe.perADilluns`):
 stuck on a level (`encallatNivell`, without the tastes of the next step: `ENCALLAT_EQUACIONS` = 10 equations of the same level since the last
 `ENCALLAT_SEGUIDES` = 3 of that level well done in a row, on at least `ENCALLAT_DIES` = 2 different days, never a
@@ -50,10 +94,10 @@ report (`informe.onSEquivoca`, the `DIES_ON` = 14 days up to the student's last 
 by type and the known slips of every step, each under its step (`errades`, `PAS_DE_ERRADA`, named by
 `NOMS_ERRADA`), the equations of each level and how many well done,
 repas's hints, options and worked solutions; absent when the codes carry none of it. «Temps de feina» adds the
-minutes a week (first day to today). The class table's «Avís» says «encallat al nivell N». These read only what the
+minutes a week (first day to today). In «Totes les xifres», «Avís» says «encallat al nivell N». These read only what the
 student did; the student never sees them.
 
-**«Paper per a classe»** (version 167; David, 2027-01-01), after «Per a dilluns»: the exercise each student solves by hand in class, two papers a sheet and the solutions at the end (`paper.js`, `pagina.js`
+**«Paper per a classe»** (version 167; David, 2027-01-01): the exercise each student solves by hand in class, two papers a sheet and the solutions at the end (`paper.js`, `pagina.js`
 `imprimeixPapers`, `body.nomes-papers` in `css/analitzador.css`). Two equations. The 1 is the same for everybody: number `k` («Una altra») of a step of the ladder, a simple one, by default of the step where the class is (the median of
 the furthest step each one has worked on these days). The 2 is each student's: the step with more wrong answers in the last `DIES_ON` days (on a tie, the later one, which is the more basic: David, B5 of the survey for MaryamH), its newest
 real sample (§7.2 `mostres`), and an equation of step-quiz.net's generator whose text is the same but for the numbers and which has that step; of the first four found, the one with the fewest numbers in common. If that kind is too rare (1 in

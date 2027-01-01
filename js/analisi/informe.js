@@ -4,9 +4,9 @@
  * The teacher sees absolute figures (levels, gain, chapters, effort). «bona» is retorn.bona, the same rule as everywhere.
  * Pure: the day comes from outside.
  */
-import { minutsSessio } from "../engine/temps.js?v=167";
-import { desplaca } from "../engine/dies.js?v=167";
-import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=167";
+import { minutsSessio } from "../engine/temps.js?v=168";
+import { desplaca } from "../engine/dies.js?v=168";
+import { DIES_MAX, exits, lectiu, ratxes, superadaEn } from "../engine/exits.js?v=168";
 import {
   deLaTemporada,
   encallat,
@@ -19,10 +19,10 @@ import {
   nivellPartida,
   repasDe,
   vistAlPrincipi,
-} from "../engine/temporada.js?v=167";
-import { entre } from "../engine/dies.js?v=167";
-import { mateixAlumne } from "../engine/model.js?v=167";
-import { estat } from "../engine/mastery.js?v=167";
+} from "../engine/temporada.js?v=168";
+import { entre } from "../engine/dies.js?v=168";
+import { mateixAlumne } from "../engine/model.js?v=168";
+import { estat } from "../engine/mastery.js?v=168";
 
 const B64 = /^[A-Za-z0-9_-]+$/;
 
@@ -224,7 +224,7 @@ function preguntesIErrors(sessions, errors, R, V) {
 const nomError = (errors, V, c) =>
   (errors && errors[c] && errors[c].nom) || (V.nomPas[c] ? `Falla en ${V.nomPas[c]}` : c);
 
-const esOpcions = (R, d) => !!(R && R.get && d && d.resource && R.get(d.resource) && R.get(d.resource).opcions);
+export const esOpcions = (R, d) => !!(R && R.get && d && d.resource && R.get(d.resource) && R.get(d.resource).opcions);
 
 /** A closed season's session in short (codiric.resumSessio): its own figures for these questions. */
 function recullResumOpcions(acc, s) {
@@ -695,8 +695,8 @@ export function perComentar(files, passos) {
  * student already knows (`coneguts`: mastered by sets, or below the test's level; David's decision). → { nivell,
  * equacions, pas } for the highest such level, or null. The analyser's only.
  */
-const ENCALLAT_EQUACIONS = 10;
-const ENCALLAT_SEGUIDES = 3;
+export const ENCALLAT_EQUACIONS = 10;
+export const ENCALLAT_SEGUIDES = 3;
 const ENCALLAT_DIES = 2;
 export function encallatNivell(sessions, passos, coneguts = new Set()) {
   const V = vocabulari(passos);
@@ -940,7 +940,7 @@ function minutsSetmana(sessions, minutsDeSessio, darrer) {
 }
 
 /** The student's sessions, with today's if it is over and not in the list yet. */
-function sessionsDe(model) {
+export function sessionsDe(model) {
   const sessions = (model.sessions || []).slice();
   if (model.avui && model.avui.fi && !sessions.some((s) => s.inici === model.avui.inici)) sessions.push(model.avui);
   return sessions;

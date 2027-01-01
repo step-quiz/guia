@@ -7,6 +7,23 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 168 (2027-01-01) — the analyser's table of the week
+
+Step 1 of 4 of the new course (`PLAN.md` §0): David answered the twelve proposals, and the analyser comes first. «Step by step, being smart, always with the big picture in mind, always human in the loop.» Nothing changes for the pupils.
+
+- **The answers' sheet of his Google Form, pasted as it is**: copied cells or the CSV, the columns in any order, the words around a code ignored. Each pupil by their e-mail. «Falta el codi de…» says who sent none this week, whose cannot be read and who
+  never did (with the class's list of e-mails pasted under the answers). Loose codes, as before.
+- **One row per pupil, by latest session**: this week and the last one, the step they are on, where they get stuck, and what Maryam would open next if he says nothing, worked out with her own engine. Signals: «S'ha encallat», «Ha respost a l'atzar»,
+  «Salt sobtat», «Va molt bé», each with its rule under the table. Two buttons go through the weeks. On a phone, a card a pupil.
+- **«7 de 12 vegades»**: until now the analyser only knew what went wrong. The equations done right are written again from the token each code keeps (280 of 280 equal to the real page's), so a slip is counted out of the times it could come, and it is shown
+  only if it repeats: two different days, and not right the last two times. With the line the pupil wrote: «De 5x = 20 va passar a x = 15».
+- **«Prova-ho amb una classe inventada»**: twenty invented pupils and two weeks of answers (`scripts/classe-inventada.mjs`), with everything that goes wrong in a real sheet.
+- All that was there is folded under the table, each part with its title. The reports have a way back to the row. A pupil's codes of two computers, or two pupils with the same work, get a notice beside the table.
+- **Found on the way:** a name in the sheet was lost when the code's column came before the e-mail's (the date was taken for a name).
+- **Code:** `js/analisi/` `lectura.js`, `full.js`, `setmanes.js`, `equacions.js`, `errades.js`, `seguent.js`, `taula.js`, `vista-taula.js` (new); `js/simulacio/aran.js` lets who simulates write the results of a set (`K.tanda`), with no change in its walks.
+- **Tests:** `tests/taula.mjs`, `tests/navegador/taula.py`. Measured: 975 answers of a whole school year, read in 0.7 s. **Docs:** the annex of the analyser; `docs/MARYAMH.md` §3, his words on the box of apples; `tools/indicacions/prova.mjs`, two more
+  experiments (`refes`, `regla`). One ZIP: guia. Next, when he has tried it: step 2, the proposals.
+
 ## Version 167 (2027-01-01) — the class exercise on paper, made by the analyser
 
 From the survey about a Maryam with an AI (`docs/MARYAMH.md`, paused the same day), what needs no AI. P5: on Monday 25 January each pupil solves by hand, in class, what they were failing, «amb uns altres nombres»; his answer, «Una equació seva i una de

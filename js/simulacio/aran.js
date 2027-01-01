@@ -5,17 +5,17 @@
  * from the seed. A frame: { t: pantalla | web | exercici | abandona | absent | fi | acabada, estat, … }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import * as C from "../engine/conversation.js?v=167";
-import { aplica, nouModel } from "../engine/model.js?v=167";
-import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=167";
-import { lectiu } from "../engine/exits.js?v=167";
-import { beDesDelForat } from "../engine/mastery.js?v=167";
-import { desplaca } from "../engine/dies.js?v=167";
-import { ANAT, prepara, vista } from "../vistes.js?v=167";
-import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=167";
-import { Alumne, SIGNE, atzar, pesa } from "./alumne.js?v=167";
-import * as E from "./enunciats.js?v=167";
-import { clauPrimera, diuAlFinal, fesPrimera, nivellDe, nomExercici } from "./primera.js?v=167";
+import * as C from "../engine/conversation.js?v=168";
+import { aplica, nouModel } from "../engine/model.js?v=168";
+import { capitolDe, demanaRepte, maxim, minutsSessio, nivellActual } from "../engine/temporada.js?v=168";
+import { lectiu } from "../engine/exits.js?v=168";
+import { beDesDelForat } from "../engine/mastery.js?v=168";
+import { desplaca } from "../engine/dies.js?v=168";
+import { ANAT, prepara, vista } from "../vistes.js?v=168";
+import { accepta, escriu, llegeix, tradueix } from "../io/retorn.js?v=168";
+import { Alumne, SIGNE, atzar, pesa } from "./alumne.js?v=168";
+import * as E from "./enunciats.js?v=168";
+import { clauPrimera, diuAlFinal, fesPrimera, nivellDe, nomExercici } from "./primera.js?v=168";
 
 /** The term simulated: from the second term's first day to the end of the school year. */
 export const INICI = "2027-01-11";
@@ -312,6 +312,8 @@ function* fesla(c, D, day, tk) {
     });
     if (atura) break;
   }
+  // who simulates may write the results before they go back (scripts/classe-inventada.mjs: the slips of each student)
+  if (c.K.tanda) c.K.tanda(c, r, tk, preguntes);
   const bones = tancaTanda(c, D, day, tk, r, act, preguntes);
   yield fr(c, day, { t: "web", fase: "torna", act, bones, n: preguntes.length });
 }

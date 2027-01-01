@@ -23,7 +23,33 @@ tal que jo pugui donar "indicacions" a MaryamD a través d'un codi que els alumn
 "analitzador"». The seed is the teacher's link (`js/engine/encarrec.js`: topic, step, message). **Twelve proposals with him:** artifact «Maryam sense IA: les teves indicacions i un analitzador nou», https://claude.ai/artifact/7LTzCUyEjBzjrYnTRp8GAB, slug
 `334e982b-3496-448d-9310-1d4a63af0f38` (private to his account; db `respostes/<id>` his, `repliques/<id>` Claude's; its `NOTES.md` has what was tried). A: a button that opens his Google Form with the code written, one link for the whole class
 (each Maryam opens only her own part), what an instruction may ask, «una equació teva». B: a table that fits in a decision (what fails, with a real answer; what Maryam would open by herself), a proposal for each pupil by fixed rules. C: the
-examples of each slip at once, «aixecar la mà», what he had said yes to for the AI. D: the calendar. **Nothing is built before his answers.** The experiments behind it: `node tools/indicacions/prova.mjs enllac | equacio | classe`.
+examples of each slip at once, «aixecar la mà», what he had said yes to for the AI. D: the calendar. **Nothing is built before his answers.** The experiments behind it: `node tools/indicacions/prova.mjs enllac | equacio | classe | refes | regla`.
+**Accepted by David the same day** (from a brief of another AI that he shared, not a plan to follow; already in the points): one instruction a week for each pupil, plus his phrase; the right answers count too (propose the example of a slip when it
+came on two different days and the last two were not both right at the first attempt); its effect counts from the next day on; an oral question for each pupil in the solutions of the class paper; the button copies the code and opens the form, so
+that the code is never in an address. And the box of the examples (`docs/MARYAMH.md` §3): every box has x apples. Nobody pastes a real code into an AI.
+
+**His answers to the twelve proposals (2027-01-01), and the four steps.** «Penso que estem en el moment MÉS IMPORTANT del projecte. Per tant: step by step, being smart, always with the big picture in mind, always human in the loop»: **one step at a
+time; the next one starts only when he has tried the one before.**
+
+| Point | Decision |
+|---|---|
+| A1 | **No button and no link to his Google Form**, on the site or in the repository (both public): «aquesta web és oberta a tot el món». The pupil copies the code as today; the form's link is in his Classroom |
+| A2, A3 | One link for the whole class. The session starts with his instruction; the only exception, what already came out right twice in a row |
+| A4 | Four instructions: the example of their slip (`exemple`), a base (`base`: signs, brackets, algebraic language), the step (`pas`: stay, skip, go back), harder exercises (`reptes`). And **one fixed message**, never free text: «Has de parlar amb el professor tan aviat com puguis». Not wanted: an equation of his, a free phrase, the board, short sets, a test's date, days and minutes |
+| B1, B3, B4 | The table of the mock-up, by latest session. He chooses on the page; the table can be copied to his Google Sheet. Also who has not sent the code, and each slip week by week. Not: groups, a paragraph for the family |
+| B2 | A proposal for everybody by fixed rules, with its reason: «una mena de "proto-IA", però no és una IA». If the example did not help: the base, and then «que parli amb tu» |
+| C1, C2, C3 | The example by itself when a slip comes twice. «Vull que m'ho expliquis a classe». The eight points of the survey, one by one: «No sé com començar», every topic sends its wrong answers, 3 + 2, «On t'encalles?», the board after many days away, the more basic slip first, the scheme 3x = 12…, a fact at the start |
+| D1 | The calendar below |
+
+| Step | What | When | State |
+|---|---|---|---|
+| 1 | The new table: read the Form's sheet as it is, one row per pupil, what Maryam would open next, who has not sent the code; an invented class to try it | before Friday 15 January | **done, version 168**: he has to try it («Prova-ho amb una classe inventada») and say what he would change |
+| 2 | Proposals with their reason, each slip week by week, copy the table to Google Sheets, an oral question for each pupil in the solutions of the class paper | before Friday 15 January | after he tries 1 |
+| 3 | Maryam understands the class link (four instructions and the message); «Vull que m'ho expliquis a classe». He tries it first, as if he were a pupil | Monday 25 January | after 2 |
+| 4 | The examples by themselves, the eight points of C3, ½x = 8 | February | after 3 |
+
+Until 25 January nothing changes on the pupils' screen. Legal note given to him: fixed rules written by people are not an AI system (recital 12 of Regulation (EU) 2024/1689), but a code beside an e-mail is still a minor's personal data: the form and the sheet
+stay in the school's Google, and are deleted at the end of the year.
 
 **2027-01-01, v167: the class exercise on paper** (David, P5 of the survey). One ZIP: guia, before Friday 22 January. Also open: he corrects the ten examples, now for MaryamD; **in February, not before: ½x = 8 and −⅓x = 12 at step 1**
 (`docs/temes/TOPIC-EQUACIONS.md`), an operacions ZIP and then a guia one.

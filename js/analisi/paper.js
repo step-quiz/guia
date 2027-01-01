@@ -4,10 +4,9 @@
  * step-quiz.net's own generator (vendor/operacions/), with no AI; the same codes give the same papers. Pure: no DOM.
  */
 import { MathEngine } from "../../vendor/operacions/js/equacions/math-engine.js";
-import { Renderer } from "../../vendor/operacions/js/equacions/renderer.js";
-import { entre } from "../engine/dies.js?v=167";
-import { ambAtzar, atzar } from "../simulacio/alumne.js?v=167";
-import { DIES_ON, vocabulari } from "./informe.js?v=167";
+import { entre } from "../engine/dies.js?v=168";
+import { ambLlavor, htmlDe, textDe } from "./equacions.js?v=168";
+import { DIES_ON, vocabulari } from "./informe.js?v=168";
 
 /** The generator's options for each step of the ladder (content/temes/equacions.json, the addresses of its sets). */
 const OPCIONS = [
@@ -21,14 +20,7 @@ const OPCIONS = [
 export const PASSOS = OPCIONS.length;
 const INTENTS = 40000; // about 2 µs each; 99 of 100 equations have a twin within the first 20,000
 
-const costats = (eq) => (eq.swapInitial ? [eq.dispRight, eq.dispLeft] : [eq.dispLeft, eq.dispRight]);
-const textDe = (eq) => costats(eq).map(Renderer.textTerms).join(" = ");
-const acabada = (eq, pas) => ({
-  text: textDe(eq),
-  html: costats(eq).map(Renderer.renderTerms).join(" = "),
-  solucio: eq.xSol,
-  pas,
-});
+const acabada = (eq, pas) => ({ text: textDe(eq), html: htmlDe(eq), solucio: eq.xSol, pas });
 /** The steps a student goes through to solve it, by their tag: a wrong value in each one says which it is. */
 const etiquetes = (eq) => MathEngine.determineSteps(eq).flatMap((p) => MathEngine.etiquetesError(p, NaN));
 
@@ -87,10 +79,6 @@ function senzilla(pas, vetades = new Set()) {
   }
   return acabada(eq, pas);
 }
-
-/** A seed from a text (FNV-1a). */
-const llavor = (text) => [...text].reduce((h, c) => Math.imul(h ^ c.codePointAt(0), 0x01000193) >>> 0, 0x811c9dc5);
-const ambLlavor = (text, fer) => ambAtzar(atzar(llavor(text)), fer);
 
 /**
  * What a student got wrong most in the equations of the last DIES_ON days: the step, how many times, and their newest real

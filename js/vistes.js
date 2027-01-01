@@ -4,17 +4,17 @@
  * prova, enrere, celebrat, testimoni }.
  */
 // One-letter names (C, T, D, R, P): glossary at the top of js/app.js.
-import { fet } from "./engine/base.js?v=167";
-import * as C from "./engine/conversation.js?v=167";
-import { exits } from "./engine/exits.js?v=167";
-import { beDesDelForat } from "./engine/mastery.js?v=167";
-import { benFeta } from "./engine/passos.js?v=167";
-import { cursEscolarDe } from "./engine/dies.js?v=167";
-import { PER_NIVELL_PROVA, encallat, maxim, millora, ultimaProxima } from "./engine/temporada.js?v=167";
-import { adreca } from "./io/launch.js?v=167";
-import { diaDe } from "./io/rellotge.js?v=167";
-import { T } from "./voice/templates.ca.js?v=167";
-import { posaVars } from "./voice/narrator.js?v=167";
+import { fet } from "./engine/base.js?v=168";
+import * as C from "./engine/conversation.js?v=168";
+import { exits } from "./engine/exits.js?v=168";
+import { beDesDelForat } from "./engine/mastery.js?v=168";
+import { benFeta } from "./engine/passos.js?v=168";
+import { cursEscolarDe } from "./engine/dies.js?v=168";
+import { PER_NIVELL_PROVA, encallat, maxim, millora, ultimaProxima } from "./engine/temporada.js?v=168";
+import { adreca } from "./io/launch.js?v=168";
+import { diaDe } from "./io/rellotge.js?v=168";
+import { T } from "./voice/templates.ca.js?v=168";
+import { posaVars } from "./voice/narrator.js?v=168";
 
 /** How the student says an activity went, until the siblings send the result back (score as a fraction). */
 export const ANAT = [

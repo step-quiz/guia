@@ -95,7 +95,9 @@ js/ui/          the screen
   screen.js (view → HTML), menu.js, progres.js, imant.js, coreografia.js, colors.js, estetiques.js, estil.js,
   dos.js + dosPantalla.js (the MS-DOS look), postit.js, gest.js, festa.js, franja.js
 
-js/analisi/     the teacher's analyser: informe.js and paper.js (pure), pagina.js (analitzador.html)
+js/analisi/     the teacher's analyser (analitzador.html): pagina.js, vista-taula.js (the screen); pure, all the rest:
+  the table of the week (lectura.js, full.js, setmanes.js, equacions.js, errades.js, seguent.js, taula.js), the reports
+  (informe.js) and the class exercise on paper (paper.js)
 js/simulacio/   the simulation of the five Aran (§13): aran.js, alumne.js, persones.js, enunciats.js, pagina.js
 vendor/operacions/  verbatim copies of step-quiz.net's generators (the simulation, the analyser's class paper)
 
@@ -118,7 +120,7 @@ Taken from the real import graph. Besides its own folder, each may import only:
 | `ui/` | `engine/`, `voice/`, `versio.js` |
 | `vistes.js` | `engine/`, `io/`, `voice/` |
 | `pestanyes.js` | `io/`, `webs.js` |
-| `analisi/` | `engine/`, `io/`, `voice/`, `simulacio/alumne.js` (the seeded chance), `vendor/operacions/` |
+| `analisi/` | `engine/`, `io/`, `voice/`, `vistes.js` (what Maryam would open), `simulacio/alumne.js` (the seeded chance), `vendor/operacions/` |
 | `simulacio/` | `engine/`, `io/`, `ui/`, `voice/`, `vistes.js`, `versio.js`, `vendor/operacions/` |
 | `app.js` | `engine/`, `io/`, `ui/`, `voice/`, `vistes.js`, `pestanyes.js`, `versio.js` |
 | `main.js` | `app.js`, `io/` |
@@ -150,7 +152,7 @@ The sections below §2 are in `docs/architecture/`, by topic. Their numbers did 
 | §4 | The learner model, the memory (what is kept and how, before §4.1) | [`learner-model-memory.md`](docs/architecture/learner-model-memory.md) |
 | §4.1, first part | The series: seasons and chapters; the first day; what goes with a topic; a topic's own rules; choosing and changing topic; chapter 0 | [`learner-model-series.md`](docs/architecture/learner-model-series.md) |
 | §4.1, second part | Chapters; the chapter's plan; the pedagogy track; voice, close and challenges; the end of the season | [`learner-model-chapters.md`](docs/architecture/learner-model-chapters.md) |
-| §4.1, last part | The analyser (`js/analisi/`): finding codes, levels and the class's errors, «Per a dilluns», «Ara no», «Per comentar a classe» | [`learner-model-analyser.md`](docs/architecture/learner-model-analyser.md) |
+| §4.1, last part | The analyser (`js/analisi/`): the table of the week, finding codes, levels and the class's errors, «Per a dilluns», «Ara no», «Per comentar a classe» | [`learner-model-analyser.md`](docs/architecture/learner-model-analyser.md) |
 | §5, §6 | Decisions the engine makes; the engine's output: intents | [`engine-decisions.md`](docs/architecture/engine-decisions.md) |
 | §7 (§7.1–§7.5) | Return protocol with the sibling sites, and the contract as test vectors (§7.5) | [`return-protocol.md`](docs/architecture/return-protocol.md) |
 | §8 | Continuation code | [`continuation-code.md`](docs/architecture/continuation-code.md) |

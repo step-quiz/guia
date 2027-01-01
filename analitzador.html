@@ -7,19 +7,20 @@
 <title>Analitzador · Mates-PRO</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%236D28D9' stroke='%23111014' stroke-width='1.5'/%3E%3Cpath d='M5.5 8.7H17.6V16.3Q17.6 19.6 14.2 19M11.4 4.2V9.8Q10.9 15.9 5 19.2' fill='none' stroke='%23fff' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="icona-180.png">
-<link rel="stylesheet" href="css/analitzador.css?v=167">
+<link rel="stylesheet" href="css/analitzador.css?v=168">
 </head>
 <body>
 <header class="cap">
   <h1>Analitzador <span>· Mates-PRO</span></h1>
-  <p>Enganxa els codis dels alumnes (els que comencen per <code>TM2.</code>) i en surt l'informe. Tot es fa en aquest navegador: els codis no s'envien enlloc.</p>
+  <p>Enganxa aquí les respostes del teu formulari i en surt la taula de la setmana. Tot es fa en aquest navegador: no s'envia res enlloc.</p>
 </header>
 <main>
   <section class="entrada">
-    <label for="codis">Codis dels alumnes</label>
-    <textarea id="codis" spellcheck="false" placeholder="Anna: TM2.eJx…&#10;Biel: TM2.eJy…&#10;(o només els codis, un per línia)"></textarea>
-    <p class="ajuda">Un codi per alumne. Si poses el nom davant (<code>Nom: codi</code>) o a la línia d'abans, l'informe el farà servir. Un codi partit en diverses línies, com passa en un correu, també es llegeix.</p>
-    <div class="botons"><button type="button" class="pri" id="analitza">Analitza</button><button type="button" id="esborra">Esborra</button></div>
+    <label for="codis">Full de respostes del formulari</label>
+    <textarea id="codis" spellcheck="false" autocomplete="off" placeholder="Marca de temps&#9;Adreça electrònica&#9;Codi&#10;22/01/2027 16:51&#9;aina@…&#9;TM2.eJx…&#10;22/01/2027 16:58&#9;biel@…&#9;TM2.eJy…"></textarea>
+    <p class="ajuda">Obre el full de càlcul de les respostes, selecciona-ho tot (<kbd>Ctrl</kbd> + <kbd>A</kbd>), copia-ho (<kbd>Ctrl</kbd> + <kbd>C</kbd>) i enganxa-ho aquí (<kbd>Ctrl</kbd> + <kbd>V</kbd>). L'ordre de les columnes no importa. Si un alumne ha enviat més d'un codi, compta el de la feina més recent.</p>
+    <p class="ajuda">Si vols saber qui no n'ha enviat cap, enganxa a sota la llista de correus de la classe. També s'hi poden enganxar codis solts, un per línia (<code>Nom: codi</code>).</p>
+    <div class="botons"><button type="button" class="pri" id="analitza">Analitza</button><button type="button" id="esborra">Esborra</button><button type="button" id="prova">Prova-ho amb una classe inventada</button></div>
     <p class="estat" id="estat" role="status"></p>
   </section>
   <details class="entrada enllac" id="enllac">
@@ -39,6 +40,6 @@
 </main>
 <div id="papers"></div>
 <noscript><p class="avis">L'analitzador necessita JavaScript.</p></noscript>
-<script type="module" src="js/analisi/pagina.js?v=167"></script>
+<script type="module" src="js/analisi/pagina.js?v=168"></script>
 </body>
 </html>

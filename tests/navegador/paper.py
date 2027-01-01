@@ -19,7 +19,7 @@ with sync_playwright() as p:
     ctx, pg, errs = nova(b, viewport={"width": 1280, "height": 900})
     pg.add_init_script("window.__prem = 0; window.print = () => { window.__prem++ }")
     pg.goto(BASE + "analitzador.html"); pg.wait_for_selector("#codis")
-    pg.fill("#codis", pg.evaluate(CODIS)); pg.click("#analitza"); pg.wait_for_selector("#pap-imprimeix")
+    pg.fill("#codis", pg.evaluate(CODIS)); pg.click("#analitza"); pg.click("#sec-paper > summary"); pg.wait_for_selector("#pap-imprimeix")
     eq = lambda: pg.inner_text("#pap-que .tria .eq")
     ok("la secció hi és, amb un pas i una equació per a tothom", pg.input_value("#pap-pas") == "4" and re.match(r"\d\(x \+ \d\)", eq()), eq())
     pg.click("#pap-que summary")
