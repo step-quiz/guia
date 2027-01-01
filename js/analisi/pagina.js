@@ -5,9 +5,9 @@
  * seasons (levels, gain, chapters, effort), the detailed CSV (one line per session) and «Copia el darrer codi»: with
  * several codes of the same student, only the most recent counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=166";
-import { descodificaRic } from "../io/codiric.js?v=166";
-import { nouModel } from "../engine/model.js?v=166";
+import { diaDe } from "../io/rellotge.js?v=167";
+import { descodificaRic } from "../io/codiric.js?v=167";
+import { nouModel } from "../engine/model.js?v=167";
 import {
   NOMS_ESTAT_TEMPORADA,
   agrupaAlumnes,
@@ -24,16 +24,18 @@ import {
   resumCsv,
   trobaCodis,
   retorn,
-} from "./informe.js?v=166";
-import { nivellGuany } from "../engine/temporada.js?v=166";
-import { esc } from "../voice/narrator.js?v=166";
-import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=166";
+} from "./informe.js?v=167";
+import { nivellGuany } from "../engine/temporada.js?v=167";
+import { PASSOS, papers, pasComu } from "./paper.js?v=167";
+import { esc } from "../voice/narrator.js?v=167";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=167";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
 let ctx = null; // { cal, R, errors, passos, skills, pausaConversa }
 let files = []; // [{ nom, inf, codi, de }]
 let ordre = { camp: "nom", amunt: true };
+let paper = { pas: 3, k: 0, senseNom: 0 }; // the class exercise: the step and number of the equation for everybody, spare papers
 
 const avui = () => diaDe(Date.now());
 // Every value printed here comes from a student's code, which anyone can write by hand: numbers are escaped too
@@ -144,6 +146,7 @@ async function llegeixCodis() {
     }
   }
   files = noves;
+  paper = { pas: pasComu(files), k: 0, senseNom: 0 };
   $("estat").textContent =
     `${files.length} ${files.length === 1 ? "alumne" : "alumnes"}` +
     (dolents.length ? ` · ${dolents.length} codi(s) que no es poden llegir` : "") +
@@ -347,6 +350,71 @@ function reconeixer() {
     `</tbody></table></div>`
   );
 }
+
+// ---- The class exercise on paper (js/analisi/paper.js) ----
+const MAX_SENSE_NOM = 30;
+const papersDeClasse = () => papers(files, { passos: ctx && ctx.passos, ...paper });
+const queLiFallava = ({ nom, falla }) =>
+  falla
+    ? `<td>${esc(falla.nom)}</td><td class="n">${num(falla.n)}</td><td>${esc(falla.mostra.eq)}: va escriure ${esc(signe(falla.mostra.escrit))} (era ${esc(signe(falla.mostra.bo))})</td>`
+    : `<td colspan="3" class="mut">${nom ? "cap errada guardada: és del pas on treballa" : "—"}</td>`;
+const solucions = ({ comuna, alumnes }) =>
+  `<p>La 1, per a tothom: <span class="eq">${comuna.html}</span> · x = ${esc(signe(comuna.solucio))}</p>` +
+  `<div class="taula-wrap"><table><thead><tr><th>Alumne</th><th>La 2</th><th class="n">Solució</th><th>Fallava en</th><th class="n">Vegades</th><th>Per exemple</th></tr></thead><tbody>` +
+  alumnes
+    .map(
+      (a, i) =>
+        `<tr><td>${esc(a.nom) || `sense nom ${i + 1 - files.length}`}</td><td class="eq">${a.seva.html}</td><td class="n">x = ${esc(signe(a.seva.solucio))}</td>${queLiFallava(a)}</tr>`
+    )
+    .join("") +
+  `</tbody></table></div>`;
+
+/** What changes with the step, the equation and the spare papers. */
+const paperTria = () => {
+  const r = papersDeClasse();
+  return (
+    `<p class="tria">La 1 serà <span class="eq">${r.comuna.html}</span> <button type="button" id="pap-altra">Una altra</button></p>` +
+    `<details><summary>Les solucions</summary>${solucions(r)}</details>`
+  );
+};
+function paperClasse() {
+  const escala = ctx.temes.get("equacions");
+  const passos = ((escala && escala.nivells) || []).filter((l) => l.n >= 1 && l.n <= PASSOS);
+  return (
+    `<div class="paper-classe"><h2>Paper per a classe</h2>` +
+    `<div class="entrada paper-tria"><p class="ajuda">Un paper per alumne, amb dues equacions per resoldre a mà. La 1 és la mateixa per a tothom, i així pots comparar. La 2 és com la que aquell alumne falla més, amb uns altres nombres. Surten dos papers per full i, al final, les solucions.</p>` +
+    `<div class="camps"><label>La 1, del pas <select id="pap-pas">${passos
+      .map(
+        (l) => `<option value="${l.n}"${l.n === paper.pas ? " selected" : ""}>${l.n}: ${esc(netNom(l.nom))}</option>`
+      )
+      .join("")}</select></label>` +
+    `<label>Papers de més, sense nom <input id="pap-sense" type="number" min="0" max="${MAX_SENSE_NOM}" value="${paper.senseNom}"></label></div>` +
+    `<div id="pap-que">${paperTria()}</div>` +
+    `<div class="botons"><button type="button" class="pri" id="pap-imprimeix">Imprimeix els papers</button></div></div></div>`
+  );
+}
+function repintaPaper() {
+  const obert = !!document.querySelector("#pap-que details[open]");
+  $("pap-que").innerHTML = paperTria();
+  if (obert) $("pap-que").querySelector("details").open = true;
+}
+
+/** One paper: what the student reads (David's texts). */
+const unPaper = (comuna, a) =>
+  `<section class="paper"><p class="nom"><span>Nom: <b>${esc(a.nom)}</b></span><span>Data:</span></p>` +
+  `<p>Resol aquestes dues equacions. Escriu tots els passos.</p>` +
+  `<div class="dues"><p><b>1</b> <span class="eq">${comuna.html}</span></p><p><b>2</b> <span class="eq">${a.seva.html}</span></p></div></section>`;
+/** Only the papers go to the printer: body.nomes-papers (css/analitzador.css). */
+function imprimeixPapers() {
+  const r = papersDeClasse();
+  const lloc = $("papers");
+  lloc.innerHTML =
+    r.alumnes.map((a) => unPaper(r.comuna, a)).join("") +
+    `<section class="solucions"><h2>Solucions (només per a tu)</h2>${solucions(r)}</section>`;
+  document.body.classList.add("nomes-papers");
+  window.print();
+}
+window.addEventListener("afterprint", () => document.body.classList.remove("nomes-papers"));
 
 // The «No l'he pogut fer» of the last two weeks, by activity
 function noHaPogut(i) {
@@ -571,7 +639,7 @@ function pinta(dolents) {
           )
           .join("")
       : "") +
-    (files.length ? `<h2>Per a dilluns</h2>${dilluns()}${reconeixer()}` : "") +
+    (files.length ? `<h2>Per a dilluns</h2>${dilluns()}${reconeixer()}${paperClasse()}` : "") +
     `<h2>La classe</h2>${files.length ? taula() : `<p class="mut">Cap codi llegible.</p>`}` +
     (files.length
       ? `<div class="botons"><button type="button" id="csv">Descarrega el resum (CSV)</button><button type="button" id="csv-detall">Descarrega el detall per sessió (CSV)</button><button type="button" id="obre">Obre totes les fitxes</button></div>`
@@ -639,11 +707,26 @@ $("resultat").addEventListener("click", (e) => {
     }
   }
   if (e.target.id === "obre") for (const d of document.querySelectorAll(".fitxa")) d.open = true;
+  if (e.target.id === "pap-altra") {
+    paper.k++;
+    repintaPaper();
+    $("pap-altra").focus();
+  }
+  if (e.target.id === "pap-imprimeix") imprimeixPapers();
   const enllac = e.target.closest('a[href^="#a-"]');
   if (enllac) {
     const d = document.querySelector(enllac.getAttribute("href"));
     if (d) d.open = true;
   }
+});
+
+$("resultat").addEventListener("change", (e) => {
+  if (e.target.id === "pap-pas") paper = { ...paper, pas: Number(e.target.value), k: 0 };
+  else if (e.target.id === "pap-sense") {
+    paper.senseNom = Math.min(MAX_SENSE_NOM, Math.max(0, Math.trunc(Number(e.target.value)) || 0));
+    e.target.value = paper.senseNom;
+  } else return;
+  repintaPaper();
 });
 
 // The teacher's link (js/engine/encarrec.js): a topic, where it starts, a message → a link to Maryam (this same site)

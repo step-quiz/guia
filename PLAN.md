@@ -17,6 +17,17 @@ The code is ground truth; where a document disagrees with it, fix the document. 
 
 ## 0. Immediate work
 
+**2027-01-01: the new course: MaryamD and the teacher** (David). MaryamH is paused (`docs/MARYAMH.md`). His words: «mantenim la web "guia" com a web estàtica sense identificador, sense usuari, sense IA. Seguirem amb el mètode del codi que obté
+l'alumne i que m'envia a mi a través d'un google form amb el seu usuari de correu de l'Institut»; «proposar millores i noves funcionalitats per tal que l'acompanyament de MaryamD sigui més ric, i m'has de millorar molt el "analitzador" […] per
+tal que jo pugui donar "indicacions" a MaryamD a través d'un codi que els alumnes han de carregar al web. Aquest codi porta indicacions meves personalitzades per aquell alumne, a partir del que jo he observat en el full de càlcul que em dóna
+"analitzador"». The seed is the teacher's link (`js/engine/encarrec.js`: topic, step, message). **Twelve proposals with him:** artifact «Maryam sense IA: les teves indicacions i un analitzador nou», https://claude.ai/artifact/7LTzCUyEjBzjrYnTRp8GAB, slug
+`334e982b-3496-448d-9310-1d4a63af0f38` (private to his account; db `respostes/<id>` his, `repliques/<id>` Claude's; its `NOTES.md` has what was tried). A: a button that opens his Google Form with the code written, one link for the whole class
+(each Maryam opens only her own part), what an instruction may ask, «una equació teva». B: a table that fits in a decision (what fails, with a real answer; what Maryam would open by herself), a proposal for each pupil by fixed rules. C: the
+examples of each slip at once, «aixecar la mà», what he had said yes to for the AI. D: the calendar. **Nothing is built before his answers.** The experiments behind it: `node tools/indicacions/prova.mjs enllac | equacio | classe`.
+
+**2027-01-01, v167: the class exercise on paper** (David, P5 of the survey). One ZIP: guia, before Friday 22 January. Also open: he corrects the ten examples, now for MaryamD; **in February, not before: ½x = 8 and −⅓x = 12 at step 1**
+(`docs/temes/TOPIC-EQUACIONS.md`), an operacions ZIP and then a guia one.
+
 **2027-01-01, v166: all well done at the second attempt is never a step back** (David, from the survey for MaryamH, `docs/MARYAMH.md`). Two ZIPs, independent of each other:
 operacions (numbers only in every box), guia. Next: he reads the new sentence with `?frases=1`; from 11 to 25 January, the pilot, with no change for pupils; then `docs/MARYAMH.md` §9.
 

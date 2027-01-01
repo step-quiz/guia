@@ -95,9 +95,9 @@ js/ui/          the screen
   screen.js (view → HTML), menu.js, progres.js, imant.js, coreografia.js, colors.js, estetiques.js, estil.js,
   dos.js + dosPantalla.js (the MS-DOS look), postit.js, gest.js, festa.js, franja.js
 
-js/analisi/     the teacher's analyser: informe.js (pure), pagina.js (analitzador.html)
+js/analisi/     the teacher's analyser: informe.js and paper.js (pure), pagina.js (analitzador.html)
 js/simulacio/   the simulation of the five Aran (§13): aran.js, alumne.js, persones.js, enunciats.js, pagina.js
-vendor/operacions/  verbatim copies of step-quiz.net's generators (simulation only)
+vendor/operacions/  verbatim copies of step-quiz.net's generators (the simulation, the analyser's class paper)
 
 js/main.js      entry point: calls arrenca()
 js/app.js       the wiring: the tab's state, actions, start-up, the side effects of a view
@@ -118,7 +118,7 @@ Taken from the real import graph. Besides its own folder, each may import only:
 | `ui/` | `engine/`, `voice/`, `versio.js` |
 | `vistes.js` | `engine/`, `io/`, `voice/` |
 | `pestanyes.js` | `io/`, `webs.js` |
-| `analisi/` | `engine/`, `io/`, `voice/` |
+| `analisi/` | `engine/`, `io/`, `voice/`, `simulacio/alumne.js` (the seeded chance), `vendor/operacions/` |
 | `simulacio/` | `engine/`, `io/`, `ui/`, `voice/`, `vistes.js`, `versio.js`, `vendor/operacions/` |
 | `app.js` | `engine/`, `io/`, `ui/`, `voice/`, `vistes.js`, `pestanyes.js`, `versio.js` |
 | `main.js` | `app.js`, `io/` |

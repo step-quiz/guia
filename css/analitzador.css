@@ -74,3 +74,40 @@ td.n { white-space: nowrap; } /* «2 → 3 / 6» on one line */
 .enllac summary:hover, .enllac select:hover { box-shadow: 0 0 0 1.5px #000; background: var(--hover); }
 .enllac select:hover { border-color: #000; }
 @media (prefers-color-scheme: dark) { .enllac summary:hover, .enllac select:hover { box-shadow: 0 0 0 1.5px #fff; } .enllac select:hover { border-color: #fff; } }
+
+/* the class exercise on paper (js/analisi/paper.js): its choices on the screen, and what goes to the printer, two papers a sheet */
+.paper-tria { margin: 0; }
+.paper-tria .ajuda { margin-top: 0; max-width: 860px; }
+.paper-tria .camps { display: flex; flex-wrap: wrap; gap: 8px 22px; margin: 10px 0 0; }
+.paper-tria .camps label { font-weight: 400; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; max-width: 100%; }
+.paper-tria select, .paper-tria input { font: inherit; font-size: 15px; color: var(--ink); background: var(--bg); border: 1.5px solid var(--soft); border-radius: 10px; padding: 6px 10px; max-width: 100%; }
+.paper-tria select:hover, .paper-tria input:hover, .paper-tria summary:hover { border-color: var(--hover-ratlla); box-shadow: 0 0 0 1.5px var(--hover-ratlla); background: var(--hover); }
+.paper-tria .tria { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 12px 0 8px; }
+.paper-tria summary { cursor: pointer; width: fit-content; }
+.eq { white-space: nowrap; } .tria .eq { font-size: 20px; }
+.eq-var { font-style: italic; }
+.eq-frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; line-height: 1.25; }
+.eq-num { border-bottom: 1.5px solid currentColor; padding: 0 3px; }
+:root { --hover-ratlla: #000; } @media (prefers-color-scheme: dark) { :root { --hover-ratlla: #fff; } }
+#papers { display: none; }
+@page papers { size: A4; margin: 12mm; }
+@media print {
+  .paper-classe { display: none; }
+  .nomes-papers { background: #fff; }
+  .nomes-papers > :not(#papers) { display: none; }
+  .nomes-papers #papers { display: block; page: papers; color: #000; font-size: 17px; }
+  .paper { height: 132mm; break-inside: avoid; display: flex; flex-direction: column; }
+  .paper:nth-child(odd) { border-bottom: 1px dashed #777; }
+  .paper:nth-child(even) { padding-top: 8mm; }
+  .paper p { margin: 0 0 3mm; }
+  .paper .nom { display: flex; justify-content: space-between; border-bottom: 1px solid #000; padding-bottom: 2mm; }
+  .paper .nom span:last-child { width: 45mm; }
+  .paper .dues { flex: 1; display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 6mm; }
+  .paper .dues p { margin: 0; padding: 2mm 4mm 0 0; font-size: 20px; }
+  .paper .dues p + p { border-left: 1px solid #bbb; padding-left: 5mm; }
+  .paper .dues b { margin-right: 2mm; }
+  .solucions { break-before: page; font-size: 12.5px; }
+  .solucions h2 { font-size: 18px; margin: 0 0 3mm; }
+  .solucions .taula-wrap { border: 1px solid #000; border-radius: 0; overflow: visible; }
+  .solucions table { font-size: 12px; } .solucions th, .solucions td { color: #000; padding: 1.2mm 1.6mm; border-color: #999; line-height: 1.35; } .solucions tr { break-inside: avoid; } .solucions td:first-child { white-space: nowrap; }
+}

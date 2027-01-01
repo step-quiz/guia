@@ -31,6 +31,7 @@ const NAVEGADOR = [
   "capitols",
   "menu",
   "eines",
+  "paper",
   "vel",
   "estil-dos",
   "franja",

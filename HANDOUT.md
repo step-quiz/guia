@@ -6,18 +6,18 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 166 (2027-01-01). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 167 (2027-01-01). Master plan: `PLAN.md` (read it after this file)
 
-- **MaryamH** (Maryam with an AI, for pupils who sign in): David's 51 answers, the design and the calendar are in `docs/MARYAMH.md`. Nothing of it is built. On 11 January the pupils
-  start with MaryamD only; **no change for pupils until the 25th**.
+- **No AI for now** (David, 2027-01-01): MaryamH (`docs/MARYAMH.md`) is paused for the legal work it brings. guia stays static: no accounts, no server. The pupil copies the code and sends it through a Google Form of the
+  school (the answers' sheet: date, e-mail, code). **What comes now** (`PLAN.md` §0): he tells Maryam what to do with each pupil by a code they load, from what he sees in a much better analyser; and what was thought for the AI, for MaryamD. Twelve proposals wait for
+  his answers (artifact «Maryam sense IA: les teves indicacions i un analitzador nou», its link in `PLAN.md`): when he says «Revisa artifact», that one first.
+- The pilot starts on 11 January. Under way: he corrects ten examples (artifact «Deu exemples per corregir», `docs/MARYAMH.md` §3).
+- **Version 167 (2027-01-01):** «Paper per a classe» in the analyser: two equations a pupil to solve by hand on the 25th, one the same for everybody and one of what they fail (`js/analisi/paper.js`).
 - **Version 166 (2027-01-01):** a review with everything well done, some of it at the second attempt, is never a step back (`repas.notaRepas`, one new sentence).
 - **Version 165 (2026-12-31):** after the pedagogical audit: the boards show the reason open, a hint for 3x = 21, short sets with parentheses until one
   goes well (`&curtes=1`), no points or attempts anywhere, and «massa fàcils per a mi» only on a day that went well. Not done, for after the pilot: the rest of the audit.
 - **Version 164 (2026-12-30):** the question of the sign (Nombres enters, Potències level 2) has one attempt; missed, it is said and the value is asked, but it does not count.
 - **Version 163 (2026-12-30):** the simulator checked against the real pages (Pitàgores, one attempt) and opened by `/?simulador=1` too.
-- **Version 162 (2026-12-29):** the six topics that were missing start with the flexible first activity: now, all ten do.
-- **Version 161 (2026-12-29):** David's sentence review of the first activities of Nombres enters and 2n grau (35 sentences, in operacions; the shared
-  ones, in the four topics).
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.
@@ -82,7 +82,7 @@ is ground truth: where a document disagrees with it, fix the document.
 | `js/engine/` | The pure engine (no DOM, tested with node): `conversation.js` (turns), `temporada.js` (the barrel of the season: `base`, `tanca`, `desviacions`, `repas`, `reptes`, `passos`), `model.js`, `mastery.js`, `exits.js`, `dies.js` (dates, only here), `temps.js` (active minutes, only here). |
 | `js/io/` | `store.js` (`localStorage` «guia:v1»), `codiric.js` (the continuation code), `launch.js`, `retorn.js` (the return from the siblings), `rellotge.js`. |
 | `js/ui/`, `js/voice/` | The screen, menu, progress bar; `templates.ca.js`: the screen's texts; `narrator.js`. |
-| `js/analisi/`, `analitzador.html` | The teacher's analyser (reports from continuation codes). |
+| `js/analisi/`, `analitzador.html` | The teacher's analyser (reports from continuation codes) and the class exercise on paper. |
 | `js/webs.js` | The only list of the siblings' addresses. |
 | `content/temes/` | One file per topic (`<id>.json`: `tema` + its own `recursos`), `index.json` (`ordre`, the fields' `note`), `recursos.json` (shared), `tema.schema.json` (for editors). `node scripts/nou-tema.mjs` starts one. |
 | `content/temes.json`, `content/resources.json` | **Built** from `content/temes/` by `node scripts/temes.mjs` (182 activities, each URL checked in the sibling's code, `verified`); never edited by hand. |
@@ -93,9 +93,10 @@ is ground truth: where a document disagrees with it, fix the document.
 | `tests/` | `npm test` (fast tier, ~10 s), `npm run test:full` (everything); browser walks in `tests/navegador/`. |
 | `scripts/` | `bump.mjs` (versions), `contracte.mjs` (the contract with the siblings), `germans.mjs` + `recu.mjs` (nightly check, workflow `germans.yml`). |
 | `tools/maryamh/` | `causa.mjs`: how many wrong answers a cause must explain (`docs/MARYAMH.md` §8). |
+| `tools/indicacions/` | `prova.mjs`: prototypes of the teacher's instructions by a code (`PLAN.md` §0): one link for a class, an equation typed by him, what Maryam would open next. |
 | `tools/aran/` | The five simulated students of the audit «Maryam i els cinc Aran» (its README); the personas live in `js/simulacio/persones.js`. |
 | `simulador.html`, `js/simulacio/`, `css/simulacio.css` | The teacher's simulation: the five Aran live on the real engine (ARCHITECTURE §13). |
-| `vendor/operacions/`, `scripts/operacions.mjs` | Verbatim copies of step-quiz.net's exercise generators (the simulation's statements) and the script that refreshes them. |
+| `vendor/operacions/`, `scripts/operacions.mjs` | Verbatim copies of step-quiz.net's exercise generators (the simulation's statements, the class paper's equations) and the script that refreshes them. |
 | `docs/` | `temes/` (decision records), `percentatges/`, `FASE2-GENER.md` (the pilot), `MARYAMH.md` (the AI: decisions, design, calendar), `arxiu/` (closed; the former handout and architecture). |
 
 Sibling repositories (`step-quiz/<name>` on GitHub; clone them beside this one): `operacions` (step-quiz.net: sets with step-by-step resolution;

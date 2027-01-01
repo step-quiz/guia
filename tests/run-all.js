@@ -110,6 +110,7 @@ const TESTS = [
   { file: "dos.js" },
   { file: "informe.mjs", label: "analitzador" },
   { file: "informe-fixat.mjs", label: "informe fixat" },
+  { file: "paper.mjs", label: "paper per a classe" },
   { file: "dies.mjs", label: "dies" },
   { file: "conversa-ahir.mjs", label: "conversa d'un altre dia" },
   { file: "exits.mjs", label: "èxits" },

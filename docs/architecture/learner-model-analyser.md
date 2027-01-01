@@ -53,6 +53,13 @@ repas's hints, options and worked solutions; absent when the codes carry none of
 minutes a week (first day to today). The class table's «Avís» says «encallat al nivell N». These read only what the
 student did; the student never sees them.
 
+**«Paper per a classe»** (version 167; David, 2027-01-01), after «Per a dilluns»: the exercise each student solves by hand in class, two papers a sheet and the solutions at the end (`paper.js`, `pagina.js`
+`imprimeixPapers`, `body.nomes-papers` in `css/analitzador.css`). Two equations. The 1 is the same for everybody: number `k` («Una altra») of a step of the ladder, a simple one, by default of the step where the class is (the median of
+the furthest step each one has worked on these days). The 2 is each student's: the step with more wrong answers in the last `DIES_ON` days (on a tie, the later one, which is the more basic: David, B5 of the survey for MaryamH), its newest
+real sample (§7.2 `mostres`), and an equation of step-quiz.net's generator whose text is the same but for the numbers and which has that step; of the first four found, the one with the fewest numbers in common. If that kind is too rare (1 in
+100), the same terms with other signs. With no sample, a simple one of the step they work on. The paper never says which equation is theirs, nor why. Seeded by name, sample and day: the same codes, the same papers. Only Equacions sends
+samples today: a student of another topic gets an equation of the class's step.
+
 **«Enllaç per a un alumne»** (version 148), a folded section under the codes: topic, where it starts (with the level
 test, or at a level) and an optional message → `encarrec.codificaEncarrec` → a link to this same site
 (`?encarrec=…`), copied. Each card shows the link the student opened (`informe.encarrec`: topic, level, message,

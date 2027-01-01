@@ -1,7 +1,11 @@
 # MARYAMH.md — Maryam with an AI («MaryamH»): decisions, design and plan
 
-Cold-start briefing. Written 2027-01-01 (page version 166) from David's answers. **Nothing of MaryamH is built yet**: only two changes for
-everybody came out of it (§9, step 1). Talk to David in Catalan. He decides; propose first, deliver by ZIP.
+> **Paused by David, 2027-01-01, hours after approving the plan:** «Jo veig que comporta molts canvis legals el fet d'usar MaryamH. Per tant, de moment no ho implemento. Tot el que hem reflexionat en aquesta conversa crec que pot servir per
+> millorar MaryamD.» So: guia stays a static site, with no accounts, no server and no AI; the pupil's code reaches him through a Google Form of the school. **Do not build nor propose §2–§6 and §9 unless he asks.** What goes on, for MaryamD: the
+> ten examples (§3), ½x = 8, the paper of the 25th, and the decisions of §1 that need no AI (B2–B7, C2, C5, G2, N2). What comes now is in `PLAN.md` §0: the teacher's instructions to Maryam by a code, and a better analyser.
+
+Cold-start briefing. Written 2027-01-01 (page version 167) from David's answers; he approved the plan the same day (P1–P5). **Nothing of MaryamH is built**: only
+what is for everybody (§9, «done»). Talk to David in Catalan. He decides; propose first, deliver by ZIP.
 
 - **MaryamD** (deterministic) = what is published. **MaryamH** (heuristic) = the same page, content and engine for a pupil who has signed in: at night an
   AI reads what the pupil answered, looks for the cause of what fails and prepares the next session: an example made for that pupil, and the exercises.
@@ -43,6 +47,10 @@ una adreça postal» · the pupil cannot talk to the AI «motu propio» (E1) · 
 | J1, J2 | A group with the AI in February; only Equacions. **On 11 January, only MaryamD** (2027-01-01) |
 | N1, N6 | Examples: their own equation half done, or the first step; «3·(5x+2) és el triple de cinc caixes i dos pomes», money, the pupil as protagonist («tu puges 2 esglaons i després…») |
 | N2–N5 | A button «No sé com començar» with the first step; the AI also works shortly after a session, not only at night; a sudden jump is flagged to him; on 25 January a paper exercise for each pupil |
+| **P1, P2** | **This is the MaryamH he wants** (§2) and this is the calendar (§9) |
+| **P3** | Ten invented cases with the example the AI would prepare; he corrects them sentence by sentence, **before anything is built**: they are the models the AI will imitate (§3) |
+| **P4** | ½x = 8 and −⅓x = 12 at step 1, «al febrer, també per a MaryamD» (`temes/TOPIC-EQUACIONS.md`) |
+| **P5** | The paper of the 25th: one equation of the pupil's and one the same for everybody. Done in the analyser, version 167 |
 
 His own example, the tone to copy: «El 3 és el triple i té un poder sobre tot el parèntesi. Per tant: x+2 són una caixa i dues pomes. Per tant, 3·(x+2) són tres caixes i sis pomes.»
 
@@ -73,6 +81,9 @@ His own example, the tone to copy: «El 3 és el triple i té un poder sobre tot
 - **With no cause, the example still makes sense**: the step that fails is always known, the cause only says where to put the stress.
 - `tipus`: `meitat` (their own equation half done), `primer-pas`, `caixes`, `diners`, `tu`, `esquema`, `semblant`. A type that did not help this pupil with this cause is not repeated. Which one works best
   for a cause is counted over the whole group, never as a label on a pupil.
+- **The models of the examples** (P3; since the pause, the sentences **Maryam herself** will say when a slip comes twice, as templates: `NOTES.md` of the artifact says which slip each one is for): artifact «Deu exemples per corregir», https://claude.ai/artifact/5kBF8bgENrzh1iHxjRGN8a, slug `266bd980-70d4-4dd4-b70e-196ab011e483` (private to his account): ten cases, `c1`–`c10`, 36 sentences, with
+  the facts, the cause and the example; db `frases/<id>` `{original, nou}` only where he changed it, `comentaris/<case>`, `repliques/<id>` (Claude's). When he says «Revisa artifact»: save the ten, as he leaves them, in `tools/maryamh/` and write the
+  rule learned here. «Continua tu» is on paper: Maryam has no box for it; he may ask for one.
 - **The set**: three of what fails and two of what they know; after a bad day, the two known ones go first. The numbers come from the token (the seed), searched among thousands (`NOTES.md` §4).
 
 ## 4. What a program checks before David sees it
@@ -149,11 +160,12 @@ https://claude.ai/artifact/9Hhpr92xNNroUAq65CAfpr) asks for it in one sheet.
 
 | When | What |
 |---|---|
-| Before 11 January | 1. Two ZIPs: operacions (numbers only) and guia 166. David reads the new sentence with `?frases=1` |
+| Before 11 January | 1. **Done**: operacions (numbers only) and guia 166, live since 2027-01-01. David corrects the ten examples (§3) |
 | | 2. Friday 8: the page for the management, so that it can write to the DPD (§7) |
 | | 3. Friday 8: one of the school's Chromebooks opens Maryam, and does Chrome offer to save a password? |
 | 11–25 January | Pilot with MaryamD: no changes for pupils. Codes on Fridays 15 and 22. Meanwhile: examples corrected by David (they become the prompt's examples), the exam's 100 cases and how much quota they take, the second Supabase project, accounts tried with invented pupils |
-| Before the 22nd | The analyser prints a paper exercise for each pupil: what failed, with other numbers (N5) |
+| Before the 22nd | **Done** (guia 167, to be uploaded): the analyser prints the paper of the 25th (N5, P5). On Friday 22 he pastes the codes and prints them |
+| Monday 25 | The paper, in class. «Paper per a classe» gives the solutions and what each one was failing |
 | 25–31 January | The exam's 20 real cases, from January's codes without pupils (if the management has said yes) |
 | 1 February | MaryamH for the group of 20, if the exam is passed **and the DPD has answered** (§7). Otherwise MaryamD goes on. The first month he approves everything |
 | A month later | With the data: what may go out without him, month two's pieces, first monthly review (I3) |
@@ -161,9 +173,9 @@ https://claude.ai/artifact/9Hhpr92xNNroUAq65CAfpr) asks for it in one sheet.
 ## 10. Another AI's review (ChatGPT, pasted by David on 2027-01-01)
 
 Taken: fact / hypothesis / check / help; remembering which of her examples worked; being free to prepare nothing, and having to say why; the buttons of B7 («No sé què he de fer amb el parèntesi», «… amb el signe menys», «… amb el 5», «Sé com començar, però després em perdo», «No entenc què
-significa aquesta equació», «No ho sé identificar»); the meaning beside each case of the scheme («la tercera part és 12»); a jump is not a proof of cheating; no mathematical error at all; trying consumption with the 100 cases; part of the paper test equal for everybody (to be decided by David).
+significa aquesta equació», «No ho sé identificar»); the meaning beside each case of the scheme («la tercera part és 12»); a jump is not a proof of cheating; no mathematical error at all; trying consumption with the 100 cases; part of the paper test equal for everybody (P5).
 Not taken: another survey (David corrects real examples instead); «Avui l'has fet sol» (generic masculine: «sense ajuda»); «Observa què passa…» (David's hints say the fact, they do not hide it); the hourly schedule as the only way (see §5).
 
 ## 11. Open
 
-How long the DPD takes and whether a personal account is accepted (§7); whether the quota is enough for the forum and MaryamH; whether synthetic e-mails need a real domain; the order's entry through `pla` (a hand-written graph was walked by the engine, this was not); the analyser's export without pupils; David's answers to group P of the survey (the plan: P1 what it is, P2 the calendar, P3 ten examples he corrects, P4 ½x = 8, P5 the paper of 25 January).
+How long the DPD takes and whether a personal account is accepted (§7); whether the quota is enough for the forum and MaryamH; whether synthetic e-mails need a real domain; the order's entry through `pla` (a hand-written graph was walked by the engine, this was not); the analyser's export without pupils; whether «Continua tu» deserves a box of its own (the first equation of the set, with the first steps done: operacions can already do it, `primera-families.js` `nous`).

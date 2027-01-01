@@ -7,6 +7,20 @@ below as it was (moved on 2026-12-12, audit D2), newest versions first within it
 
 
 
+## Version 167 (2027-01-01) — the class exercise on paper, made by the analyser
+
+From the survey about a Maryam with an AI (`docs/MARYAMH.md`, paused the same day), what needs no AI. P5: on Monday 25 January each pupil solves by hand, in class, what they were failing, «amb uns altres nombres»; his answer, «Una equació seva i una de
+comuna». Nothing changes for the pupils: only the teacher's page does.
+
+- **«Paper per a classe»** in `analitzador.html`, after «Per a dilluns»: one paper a pupil, two a sheet, with two equations. The 1 is the same for everybody (the teacher chooses the step, by default the one where the class is, and «Una altra»
+  gives another); the 2 is of the kind that pupil got wrong most in the last 14 days, with other numbers. «Papers de més, sense nom», for who has sent no code. The last sheet has the solutions, and what each one was failing, with a real answer.
+- **`js/analisi/paper.js`** (new, pure): the same kind = the same text but for the numbers, found among the equations of step-quiz.net's own generator (`vendor/operacions/`), with the step that fails in it. On a tie, the more basic step
+  (David, B5: the sign before the denominators). Seeded: the same codes give the same papers, so the solutions always match what was printed. No AI.
+- `ambAtzar` moves from `js/simulacio/enunciats.js` to `alumne.js`, next to `atzar`: the analyser needs it without loading every generator.
+- **Tests:** `tests/paper.mjs` (every step and every kind of slip, more than 500 cases: same kind, other numbers, right solution) and `tests/navegador/paper.py` (screen, print, phone). The rest of the analyser prints the same 30 sheets with 20 pupils.
+- **Two new texts**, for David: on the paper, «Resol aquestes dues equacions. Escriu tots els passos.»; on his page, the explanation of the section.
+- **Docs:** MaryamH is paused, and the new course (MaryamD, the teacher's instructions by a code, a better analyser) is in `PLAN.md` §0; ½x = 8 and −⅓x = 12 at step 1, for February (`docs/temes/TOPIC-EQUACIONS.md`). `tools/indicacions/prova.mjs`: the experiments behind the proposals. One ZIP: guia, any day before the 22nd.
+
 ## Version 166 (2027-01-01) — a review well done at the second attempt is never a step back
 
 David answered 51 questions about a Maryam with an AI. One of them (B2) was a pupil who solves everything, often at the second attempt: 42 of 42 equations in six sessions,

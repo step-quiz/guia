@@ -84,6 +84,8 @@ by David, `replica/<id>` by Claude):
   hints, options, worked solution). Without them «On s'equivoca» and «Per a dilluns» stay nearly empty.
 - **The class test** (start and end): one equation per level of the ladder (1–5), the same form as the ladder's
   levels, so a level gained in Maryam can be compared with a level gained on paper. David writes it himself (2026-12-24).
+- **Monday 25 January, in class** (David, 2027-01-01): «Paper per a classe» of the analyser, from the codes of Friday 22: two equations by hand, one the same for everybody and one of the kind each pupil was failing. It does not
+  replace the class test, which is his.
 - **Since version 157** Equacions starts with the flexible first activity: the «Nivell inicial» of the analyser is what came out
   before any explanation, and what was recovered that day already counts as gained. The class test is the measure that does
   not depend on it. New to read each Friday: «Ha dit N vegades «Això em surt fàcilment»; M li han sortit».

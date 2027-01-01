@@ -4,8 +4,8 @@
  * comes in as `U`. Level n of any topic sits on the persona's curve L1..L6 of the equations (David's decision); a second
  * attempt succeeds with 0.5·p.
  */
-import { PERSONES, VEL } from "./persones.js?v=166";
-import { diaSetmana, entre, numero } from "../engine/dies.js?v=166";
+import { PERSONES, VEL } from "./persones.js?v=167";
+import { diaSetmana, entre, numero } from "../engine/dies.js?v=167";
 
 /**
  * Where the page asks for the sign first (operacions: enters.html, potencies.html ?repte=2), it has one attempt (with
@@ -22,6 +22,17 @@ export function atzar(llavor) {
     t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
+}
+
+/** step-quiz.net's generators use Math.random: `U` is lent to them while `fer` runs (the same seed, the same text). */
+export function ambAtzar(U, fer) {
+  const abans = Math.random;
+  Math.random = U;
+  try {
+    return fer();
+  } finally {
+    Math.random = abans;
+  }
 }
 
 /** One of `parells` ([value, weight]) at random, by weight. */

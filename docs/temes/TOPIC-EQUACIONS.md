@@ -3,6 +3,17 @@
 Equacions de 1r grau (`content/temes/equacions.json`). Older decisions: `docs/architecture/learner-model-chapters.md`
 (P1–P11, B1–B3, A3, A4, S1, S2, R1, R2) and `docs/architecture/content-model.md`.
 
+## 2027-01-01 — ½x = 8, for February (survey for MaryamH, P4; it holds although MaryamH is paused)
+
+David's pupil of B6 «és capaç de resoldre 3x=12 però incapaç d'entendre com s'ha de resoldre ½x=8». Of 360,000 equations of every step, none has a lone fraction of x (`docs/MARYAMH.md` §8): Maryam can neither see that difficulty nor practise
+it. Decision: **«Sí, al febrer, també per a MaryamD»**; not before, because nothing changes for the pupils in January. Nothing is done yet:
+
+- operacions: two forms at step 1, x/a = b and −x/a = b, written ⅓x or ½x as he does (also −3x = 12, which already comes out); the hint and the board of that step for them, with its reason («la tercera part de x és 12»); two attempts as everywhere; the
+  samples and the slips (divides instead of multiplying: 12 : 3 = 4; the sign).
+- His scheme, on the board or as an example: «3x=12, −3x=12, ⅓x=12, −⅓x=12…»; a draft of its sentences is case 9 of the artifact «Deu exemples per corregir».
+- guia: `vendor/operacions/` refreshed, the contract, the simulation (`js/simulacio/`), `paper.js` (`pasDe` takes a «/» for a denominator of step 5: these belong to step 1).
+- Check first: how often they come out, so that step 1 does not become harder for a beginner (the first activity and the first two of each set stay as they are).
+
 ## 2026-12-31 — the pedagogical audit, before the pilot (version 165)
 
 David quoted the audit («Ha restat 3. Ningú no li diu què ha de mirar», «ensenyar el perquè que les pissarres ja tenen escrit i amaguen») and chose, of the
