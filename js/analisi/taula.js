@@ -4,12 +4,12 @@
  * the instruction proposed (indicacio.js). Pure: the facts (`filaDe`), the cells with their colours (`celles`) and what is
  * behind a row, week by week (`cellesEvolucio`) and in words (`detall`); js/analisi/vista-taula.js draws it.
  */
-import { entre } from "../engine/dies.js?v=173";
-import { estat } from "../engine/mastery.js?v=173";
-import { maxim, nivellActual, nivellSabut } from "../engine/temporada.js?v=173";
-import { encallades, greu, vegades } from "./errades.js?v=173";
-import { evolucio } from "./evolucio.js?v=173";
-import { efectes, explicacio, provat } from "./efecte.js?v=173";
+import { entre } from "../engine/dies.js?v=174";
+import { estat } from "../engine/mastery.js?v=174";
+import { maxim, nivellActual, nivellSabut } from "../engine/temporada.js?v=174";
+import { encallades, greu, vegades } from "./errades.js?v=174";
+import { evolucio } from "./evolucio.js?v=174";
+import { efectes, explicacio, provat } from "./efecte.js?v=174";
 import {
   POQUES,
   TALLS_BE,
@@ -19,10 +19,10 @@ import {
   percentatge,
   situacio,
   urgent,
-} from "./indicacio.js?v=173";
-import { DIES_ON, DIES_PER_SETMANA, MINUTS_SETMANA, sessionsDe } from "./informe.js?v=173";
-import { seguent } from "./seguent.js?v=173";
-import { abans, diaCurt, diesDe, exercicis, feina, nomDia, salt } from "./setmanes.js?v=173";
+} from "./indicacio.js?v=174";
+import { DIES_ON, DIES_PER_SETMANA, MINUTS_SETMANA, sessionsDe } from "./informe.js?v=174";
+import { seguent } from "./seguent.js?v=174";
+import { abans, diaCurt, diesDe, exercicis, feina, nomDia, salt } from "./setmanes.js?v=174";
 
 /** The student's memory as it was at the end of `dia`: the evidence of later days taken out. */
 function memoriaFins(model, dia) {
@@ -120,7 +120,7 @@ export function filaDe(
   const setmana = feina(sessions, w, ctx);
   const fetes = efectes(model, sessions, ctx, w.fins);
   const repetides = encallades(sessions, ctx, w.fins)
-    .map((e) => ({ ...e, provat: provat(fetes, e.tag, w.fins) }))
+    .map((e) => ({ ...e, provat: provat(fetes, e.tag, sessions, ctx, w.fins) }))
     .sort((a, b) => urgent(b) - urgent(a));
   // they have worked since the class's last link, and have not opened it
   const senseObrir = enllac && darrer >= enllac.dia && !(model.indicacions || []).some((x) => x.id === enllac.id);
@@ -246,15 +246,21 @@ function cellaErrada(x) {
 /** The student week by week, with the same figures and colours: { caps: ["18/01"…], files: [[name, [cell…]]…] }. */
 const NOM_CURT = { exemple: "L'exemple", base: "Base", reptes: "Més difícils", parla: "Parlar" };
 const COLOR_EFECTE = { be: "verd", sabia: "verd", mig: "taronja", mal: "vermell", pendent: "lila" };
-/** The instruction opened in a week, in the colour of what has come of it since (efecte.js). */
-function cellaIndicacio(indicacions, w) {
+/** The examples that Maryam showed by herself (js/engine/exemple.js), and the teacher's instructions: two rows apart. */
+const SOLES = [
+  ["Exemple", (x) => x.sola, () => "llegit"],
+  ["Indicació", (x) => !x.sola, ([mena, quina]) => NOM_CURT[mena] || `Pas ${quina}`],
+];
+/** The last one of a week, in the colour of what has come of it since (efecte.js). */
+function cellaIndicacio(indicacions, w, diu) {
   const x = indicacions.filter(({ dia }) => dia >= w.des && dia <= w.fins).at(-1);
-  if (!x) return cella("");
-  const [mena, quina] = x.que.split(":");
-  return cella(NOM_CURT[mena] || `Pas ${quina}`, COLOR_EFECTE[x.estat] || "");
+  return x ? cella(diu(x.que.split(":")), COLOR_EFECTE[x.estat] || "") : cella("");
 }
 
 export function cellesEvolucio({ evolucio: e, pas, enviat, encallat, indicacions = [] }) {
+  const mes = SOLES.map(([nom, es, diu]) => ({ nom, seves: indicacions.filter(es), diu })).filter(
+    (x) => x.seves.length
+  );
   const cols = e.setmanes.map(({ w, feina: setmana, pas: n, errades }, k) => {
     const ultima = k === e.setmanes.length - 1;
     const f = {
@@ -263,14 +269,13 @@ export function cellesEvolucio({ evolucio: e, pas, enviat, encallat, indicacions
       pas: pas && { ...pas, acabat: pas.acabat && ultima, n, abans: k ? e.setmanes[k - 1].pas : null },
       encallat: encallat && ultima,
     };
-    const ind = indicacions.length ? [cellaIndicacio(indicacions, w)] : [];
-    return [...cellesFeina(f, false), ...errades.map(cellaErrada), ...ind];
+    return [
+      ...cellesFeina(f, false),
+      ...errades.map(cellaErrada),
+      ...mes.map(({ seves, diu }) => cellaIndicacio(seves, w, diu)),
+    ];
   });
-  const noms = [
-    ...COLUMNES.slice(1, 5).map((c) => c.nom),
-    ...e.noms.map((x) => x.curt),
-    ...(indicacions.length ? ["Indicació"] : []),
-  ];
+  const noms = [...COLUMNES.slice(1, 5).map((c) => c.nom), ...e.noms.map((x) => x.curt), ...mes.map((x) => x.nom)];
   return { caps: e.setmanes.map(({ w }) => diaCurt(w.des)), files: noms.map((nom, i) => [nom, cols.map((c) => c[i])]) };
 }
 
@@ -315,7 +320,12 @@ export function detall(f, { unTema = true } = {}) {
   posa(f.darrer, "Última sessió", () => nomDia(f.darrer));
   posa(f.pas && (f.pas.acabat || f.pas.fi), "Ha acabat", () => (f.pas.acabat ? "el tema" : "la temporada"));
   posa(f.ajuda, "Vol que li expliquis", () => f.ajuda.que);
-  posa(f.indicacions.length, "Indicació", () => comHaAnat(f.indicacions.at(-1)));
+  // the examples by Maryam herself: the ones of the slips that repeat, or else the last one
+  const soles = f.indicacions.filter((x) => x.sola);
+  const seves = f.encallades.map((e) => soles.findLast((x) => x.que.split(":")[1] === e.tag)).filter(Boolean);
+  for (const x of seves.length ? seves : soles.slice(-1)) files.push(["La Maryam", comHaAnat(x)]);
+  const darrera = f.indicacions.findLast((x) => !x.sola);
+  posa(darrera, "Indicació", () => comHaAnat(darrera));
   for (const e of f.encallades) {
     posa(e.exemple, e.curt, () => vaEscriure(e.exemple));
     posa(!e.pas, "Errada", () => `${gran(e.nom)}: ${e.falla} vegades`); // (the weeks above only count the equations')

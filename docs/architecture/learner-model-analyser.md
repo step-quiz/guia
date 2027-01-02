@@ -75,26 +75,27 @@ under the table. Nothing orange comes before a red, and **every red in a row has
 | «No hi ha entrat» | red | «Que parli amb tu» |
 | «Vol una explicació»: they asked Maryam for it this week (`explicacio`) | red | «Que parli amb tu» |
 | «A l'atzar» (`tanca.aLAtzar`; then the slips say nothing) | red | «Que parli amb tu» |
-| A slip: red if it is serious or the student is stuck, orange if not (after the jump) | red, orange | «L'exemple», if it has a name of its own; if it came back after it, the base; after the base too, «Que parli amb tu». If only the step is known, the base behind it |
-| The same, with its example just read (`urgent`) | orange | None: first it is to be seen whether it helps |
+| A slip: red if it is serious or the student is stuck, orange if not (after the jump) | red, orange | «L'exemple», if it has a name of its own and Maryam has not shown it by herself; if the slip came back after it, the base; if it is still red after the base too, «Que parli amb tu»; orange, none: it is watched, and nothing orange is the teacher's turn (version 174). If only the step is known, the base behind it |
+| The same, with its example or its base just done (`urgent`) | orange | None: first it is to be seen whether it helps |
 | «S'encalla», with nothing that repeats | red | The base; if it is done already, or there is none, «Que parli amb tu» |
 | «Menys del 40 % bé» | red | The same as stuck |
 | «Salt sobtat» (`SALT`: an activity that went badly one day, and the next day all right in half the time; 1 in 940 simulated weeks by chance; it proves nothing) | orange | None: the question of the paper is for this |
 | «Va molt bé» (`MOLT_BE`: 10 exercises in the week, 85 % well done, nothing that repeats) | green | «Més difícils», but at the last step |
 | «Poques dades», «No se sap en què», «—» | lilac, white | None |
 
-- **What was tried for a slip** (`provat`, version 173; David, B2): nothing yet, the example, or the base after it. An example not read yet, or skipped because the slip no longer came, was not tried; one older than `VAL` = 42 days no longer counts, and a slip that comes back then starts from
+- **What was tried for a slip** (`provat`, versions 173 and 174; David, B2): nothing yet, the example (the teacher's, or the one Maryam showed by herself), or the base after it, each one only once the slip has come back after it. An example not read yet, or skipped because the slip no longer came, was not tried; one older than `DIES_EXEMPLE` = 42 days no longer counts, and a slip that comes back then starts from
   its example again. A slip whose example has just been read goes after the other serious ones, so that it hides none to act on.
 - **The base** (`baseDe`): the one of the step of the slip, or of the step they fail most (`basePerPas` in `content/indicacions.json`: signs for passing, reducing and isolating; brackets for brackets and denominators), or the prerequisite of their step
   in the ladder. Done = practised in the last 14 days, or mastered: what Maryam has already tried is not proposed again. The detail says it («signes (· :), ja treballada»).
 - **An instruction is a text**: `cap`, `codi`, `parla`, `exemple:<slip>`, `base:<activity>`, `pas:<step>`, `reptes`. The list of a student (`indicacionsDe`) is the proposal and, under it, every other one he approved (A4). What he chooses is kept in the
   page's memory by student and week (`tries`), never stored; «Esborra» forgets it. They reach the students by the class's link (below).
-- **On 700 rows of simulated pupils**: none, one in three; the example, one in three; «Que parli amb tu», one in five, most of them for not having worked.
+- **How often** (the 20 kinds of student of the invented class, 12 histories each, a link every Monday; most of them have a slip that never goes away, so these are upper bounds): the first week, the base 44 %, none 34 %, harder ones 12 %, «Que parli amb tu» 11 %; the example, almost never: Maryam has already shown it.
+  The third week «Que parli amb tu» is one in two, half of them for answering at random.
 - A slip goes by its short name (`passos.…curts` in `content/errors.json`, 22 letters at most). On a phone (960 px or less) the table has two views, «Com va» and «Indicacions» (`COLUMNES`, `vista`); from 961 px on, one, with what Maryam would open, and
   from 1,221 px on also what the student wrote. Printed, one view with everything but those two.
 
-**Behind a row**: the student week by week (`evolucio`), up to four weeks of the class since their first one, with the cells of the row, one line for each slip that repeats or did, and the instruction opened in each week; the two last weeks add up to the figure of «Què passa». Under it,
-a label and a line each: the notice (the name is then orange), the last session, what they want explained, the last instruction, what they wrote in each slip, the base, what Maryam would open, and the link to the whole report.
+**Behind a row**: the student week by week (`evolucio`), up to four weeks of the class since their first one, with the cells of the row, one line for each slip that repeats or did, the example that Maryam showed by herself («Exemple», `sola`) and the instruction opened in each week; the two last weeks add up to the figure of «Què passa». Under it,
+a label and a line each: the notice (the name is then orange), the last session, what they want explained, Maryam's own examples («La Maryam»: the ones of the slips that repeat, or the last one), the last instruction, what they wrote in each slip, the base, what Maryam would open, and the link to the whole report.
 
 **What came of an instruction** (version 173; `efectes`, from the `indicacions` of the code). Of an example, its slip **from the day after it was read on** (that day they still had it in front): none in three times or more, green; half of the times or more, red; fewer, orange; no time yet,
 white. Of a base, a step or harder ones, the last set of what they practise since then (80 %, 40 %: `TALLS_BE`). «L'exemple (signe en passar), llegit el 25/01. Després, 6 errades de 10». **Who has not opened the class's last link** (`darrerEnllac`: the newest one in the codes of the class, from the
@@ -111,7 +112,7 @@ teacher's instructions». **«Com ho veurà l'alumne»** (`miraCom`) opens `/?mi
 gets a quote. Checked in LibreOffice; David has to try it in Google Sheets.
 
 **The invented class** (`scripts/classe-inventada.mjs`): 20 students of the simulator with slips of their own, on the equations of their own tokens, three weeks of answers with everything that goes wrong in a real sheet, and someone in every situation that is not rare. On the Monday of the third week
-they open the class's link (but one of them), with the table's own proposals of the second: an example that helps, one that does not, one just read, and somebody who wants an explanation. Write it again when what a code holds or a rule of the proposals changes; `tests/taula.mjs` fails if it cannot be read.
+they open the class's link (but one of them), with the table's own proposals of the second: an example of Maryam's that helps, others that do not and then the base, a slip whose turn has not come (two at once, one example a day), and somebody who wants an explanation. Write it again when what a code holds or a rule of the proposals changes; `tests/taula.mjs` fails if it cannot be read.
 
 ## The reports
 

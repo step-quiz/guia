@@ -7,7 +7,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { darrerEnllac, efectes, explicacio, provat } from "../js/analisi/efecte.js";
-import { RESTA, equacioDe, equacionsDe, esResta, oportunitats, queVaEscriure, refes, textDe } from "../js/analisi/equacions.js";
+import { equacionsDe, oportunitats, queVaEscriure, refes, textDe } from "../js/analisi/equacions.js";
+import { RESTA, equacioDe, esResta } from "../js/engine/equacio.js";
 import { compta, encallades, greu, historia, repeteix } from "../js/analisi/errades.js";
 import { evolucio } from "../js/analisi/evolucio.js";
 import { llegeixFull, nomDeCorreu } from "../js/analisi/full.js";
@@ -513,7 +514,8 @@ await grup("què s'ha provat per a una errada que torna: l'exemple, la base, i d
   const x = (que, estat, feta = estat === "pendent" ? null : "2027-01-25") => ({ que, estat, feta });
   const ex = (...resta) => x(`exemple:${T}`, ...resta);
   const base = (...resta) => x("base:op.enters.n1", ...resta);
-  for (const [que, fetes, surt] of [
+  const torna = [ambSigne("2027-01-28", "BBBB2222", ons(DOS, "BBBB2222", T).slice(0, 1))];
+  for (const [que, fetes, surt, sessions = torna] of [
     ["res encara", [], ""],
     ["l'exemple d'una altra", [x("exemple:DEN_SUMA", "mal")], ""],
     ["no l'ha llegit", [ex("pendent")], ""],
@@ -524,11 +526,14 @@ await grup("què s'ha provat per a una errada que torna: l'exemple, la base, i d
     ["ha tornat", [x(`exemple:${T}:x`, "mal")], "exemple"],
     ["i la base, pendent", [ex("mal"), base("pendent")], "exemple"],
     ["i la base, feta", [ex("mal"), base("be")], "base"],
+    ["i després de la base no ha tornat", [ex("mal"), base("mal")], null, []],
+    ["o només el dia que la feia", [ex("mal"), base("mal", "2027-01-28")], null],
     ["la base era d'abans", [base("be"), ex("mal")], "exemple"],
     ["l'exemple, un altre cop", [ex("mal"), base("be"), ex("poc", "2027-01-30")], null],
-    ["fa més de sis setmanes", [ex("mal", "2026-12-19"), base("be", "2026-12-26")], ""],
+    ["fa sis setmanes", [ex("mal", "2026-12-20"), base("be", "2026-12-26")], ""],
+    ["en fa menys", [ex("mal", "2026-12-21"), base("be", "2026-12-26")], "base"],
   ])
-    assert.equal(provat(fetes, T, G.fins), surt, que);
+    assert.equal(provat(fetes, T, sessions, ctx, G.fins), surt, que);
 });
 await grup("a la taula: la setmana de l'enllaç, què n'ha vingut i qui no l'ha obert", () => {
   const [a, b] = ["AAAA1111", "BBBB2222"];
@@ -546,6 +551,22 @@ await grup("a la taula: la setmana de l'enllaç, què n'ha vingut i qui no l'ha 
   const perSetmana = (...xs) => cellesEvolucio(de({ ...m, indicacions: xs })).files.at(-1)[1].map((c) => `${c.text}|${c.color}`);
   const dAbans = { id: "z", que: "pas:2", dia: "2027-01-19" };
   assert.deepEqual([perSetmana(dAbans, llegit), perSetmana(dAbans)], [["Pas 2|lila", "L'exemple|vermell"], ["Pas 2|lila", "|"]]);
+  // the example that Maryam showed by herself: tried all the same, and told apart from his instruction
+  const sola = { id: "sola", que: "exemple:AILLAR_SIGNE", dia: "2027-01-20", feta: "2027-01-20", sola: true };
+  const dues_ = de({ ...m, indicacions: [sola, { id: "z", que: "pas:2", dia: "2027-01-26" }] });
+  assert.equal(situacio(dues_).proposta, "base:op.enters.n1");
+  const [exemples, indicacio] = cellesEvolucio(dues_).files.slice(-2).map(([nom, xs]) => [nom, ...xs.map((c) => `${c.text}|${c.color}`)]);
+  assert.deepEqual([exemples, indicacio], [["Exemple", "llegit|vermell", "|"], ["Indicació", "|", "Pas 2|lila"]]);
+  const diuen = Object.fromEntries(detall(dues_));
+  assert.match(diuen["La Maryam"], /^L'exemple \(signe en passar\), llegit el 20\/01\. Després, \d+ errades de \d+$/);
+  assert.equal(diuen["Indicació"], "Pas 2: encara no l'ha començat");
+  // two of them: the one of the slip that repeats, not the last one; with none that repeats, the last one; and his own, apart
+  const altra = { ...sola, que: "exemple:DEN_SUMA", dia: "2027-01-26", feta: "2027-01-26" };
+  const diu = (mm) => detall(de(mm)).filter(([x]) => ["La Maryam", "Indicació"].includes(x)).map(([x, t]) => `${x}: ${t.split(", llegit")[0]}`);
+  assert.deepEqual(diu({ ...m, indicacions: [llegit, sola, altra] }), ["La Maryam: L'exemple (signe en passar)", "Indicació: L'exemple (signe en passar)"]);
+  const capErrada = model([ambSigne("2027-01-27", a, [])], [sola, altra]);
+  assert.deepEqual(diu(capErrada), ["La Maryam: L'exemple (denominador: suma)"]);
+  assert.deepEqual([darrerEnllac([{ ...m, indicacions: [sola] }], G.fins), Object.keys(Object.fromEntries(detall(f))).includes("La Maryam")], [null, false]);
   // read the last day: nothing red to do yet, and the week before has nothing of it
   const avui = model([signe("2027-01-20", a), signe("2027-01-27", b)], [{ ...llegit, feta: "2027-01-27" }]);
   const g = de(avui);

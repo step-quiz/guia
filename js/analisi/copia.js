@@ -2,9 +2,9 @@
  * js/analisi/copia.js — the table of the week as a spreadsheet takes it from the clipboard: cells with their colour (HTML)
  * and, for anything else, tabs. Pure; js/analisi/pagina.js puts it in the clipboard.
  */
-import { esc } from "../voice/narrator.js?v=173";
-import { nomSetmana } from "./setmanes.js?v=173";
-import { COLUMNES, celles, cellesSense, perUltimaSessio } from "./taula.js?v=173";
+import { esc } from "../voice/narrator.js?v=174";
+import { nomSetmana } from "./setmanes.js?v=174";
+import { COLUMNES, celles, cellesSense, perUltimaSessio } from "./taula.js?v=174";
 
 /** The soft colours of the page in the light (css/analitzador.css). */
 export const COLORS_FULL = { vermell: "#F7C2BC", taronja: "#FCDCAE", verd: "#C4E7CC", lila: "#DCD0F7" };

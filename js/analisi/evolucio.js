@@ -2,9 +2,9 @@
  * js/analisi/evolucio.js — a student week by week, for the teacher's table: what they did, the step they were on and each
  * slip, counted as in the row of the week. Pure.
  */
-import { compta, historia, repeteix } from "./errades.js?v=173";
-import { vocabulari } from "./informe.js?v=173";
-import { feina } from "./setmanes.js?v=173";
+import { compta, historia, repeteix } from "./errades.js?v=174";
+import { vocabulari } from "./informe.js?v=174";
+import { feina } from "./setmanes.js?v=174";
 
 export const SETMANES = 4; // what fits on a phone
 const ERRADES = 4;

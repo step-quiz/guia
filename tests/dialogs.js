@@ -22,7 +22,7 @@ const FEELINGS = new Set(["be", "encallat", "dificil", "facil"]);
 // the turn stays, or the name of one of these). `sortides` of an entry must hold exactly those exits, each a node.
 const reglaPla = (n) => (n.regles || []).find((r) => r.regla === "pla");
 const pasDe = (n) => (reglaPla(n) ? reglaPla(n).args.pas : undefined);
-const REGLES = new Map([["valoracio", [["sino"], []]], ["tria", [["sino"], []]], ["prioritat", [["sino"], []]], ["pregunta", [["sino"], []]], ["altreTema", [["sino"], []]], ["indicacio", [["sino"], []]], ["jaSap", [["jaSap"], []]], ["minuts", [["dits"], []]], ["segueix", [["sino"], []]], ["pla", [["buit"], ["tandes", "araNo"]]]]);
+const REGLES = new Map([["valoracio", [["sino"], []]], ["tria", [["sino"], []]], ["prioritat", [["sino"], []]], ["pregunta", [["sino"], []]], ["altreTema", [["sino"], []]], ["indicacio", [["sino"], []]], ["exemple", [["toca"], []]], ["jaSap", [["jaSap"], []]], ["minuts", [["dits"], []]], ["segueix", [["sino"], []]], ["pla", [["buit"], ["tandes", "araNo"]]]]);
 const MARK = /\\(?![nbum])/; // the only marks allowed in texts are \n, \b, \u and \m
 
 // The vocabulary of a node: the keys each node `type` may carry (A3, OPTIMIZATION.md). A key outside its type's list fails,
@@ -91,6 +91,7 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
       }
       else if (k === "tomorrow") text(where + " tomorrow", v);
       else if (k === "explica") { if (v !== true) fail(`${where}: explica must be true`); } // the student wants the teacher to explain it in class
+      else if (k === "exemple") { if (v !== "llegit") fail(`${where}: exemple must be llegit`); } // the example of a slip, read (js/engine/exemple.js)
       else if (k === "indicacio") { if (v !== "feta") fail(`${where}: indicacio must be feta`); } // the teacher's instruction, done (js/engine/indicacio.js)
       else if (k === "sessionMinutes") { if (![15, 30, 45].includes(v)) fail(`${where}: sessionMinutes must be 15, 30 or 45`); }
       else if (k === "profile") { for (const p of Object.keys(v)) if (!["curs", "calc", "itinerari", "docent"].includes(p)) fail(`${where}: unknown profile field ${p}`); }
@@ -180,7 +181,12 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith(".json")).sort()
         } else if (r.regla === "indicacio") {
           // the teacher's instruction (js/engine/indicacio.js): the kind this turn is for
           if (!r.args || !["parla", "pas", "reptes", "exemple", "base"].includes(r.args.mena)) fail(`${q}: «args.mena» is a kind of instruction`);
-        } else if (r.args !== undefined) fail(`${q}: «args» is only for rules that take them (segueix, pla, indicacio)`);
+        } else if (r.regla === "exemple") {
+          // the example of a slip that came twice (js/engine/exemple.js): its turn, and where to go on once it is read
+          if (!r.args || !N[r.args.despres]) fail(`${q}: «args.despres» names a node`);
+          const t = N[(r.sortides || {}).toca] || {};
+          if (!/\{exemple\}/.test(t.text || "") || !(t.options || []).every((o) => (o.effects || {}).exemple === "llegit")) fail(`${q}: «toca» names the turn with the {exemple}, read in every answer`);
+        } else if (r.args !== undefined) fail(`${q}: «args» is only for rules that take them (segueix, pla, indicacio, exemple)`);
       });
     }
     text(id, n.text);

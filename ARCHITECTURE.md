@@ -80,6 +80,8 @@ js/engine/      what to do: pure ES modules (no DOM, storage, clock or chance)
                    (spaced review), reptes.js (warm-up, challenge, the day's choices)  (§4.1, §5)
   dies.js          every day computation
   temps.js         active minutes, the only count (§7.3)
+  indicacio.js     the teacher's instructions; exemple.js: the example of a slip that comes twice; equacio.js: an equation
+                   read from its text, and the two slips that only the value written tells
   exits.js         «La meva evolució»
   franja.js        the effort strip's fraction
 

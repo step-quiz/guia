@@ -4,10 +4,10 @@
  * checksummed) → base64url after «TM2.». «bona» is worked out again on reading (retorn.bona). A conversation halfway,
  * an open activity and an unfinished session do not travel; a CLOSED season's sessions travel in short (David's decision).
  */
-import { bona, explicacionsBones, paraulaBona, passosMirats, passosVistos } from "./retorn.js?v=173";
-import { entre } from "../engine/dies.js?v=173";
-import { superat } from "../engine/exits.js?v=173";
-import { deLaTemporada, esMesura } from "../engine/temporada.js?v=173";
+import { bona, explicacionsBones, paraulaBona, passosMirats, passosVistos } from "./retorn.js?v=174";
+import { entre } from "../engine/dies.js?v=174";
+import { superat } from "../engine/exits.js?v=174";
+import { deLaTemporada, esMesura } from "../engine/temporada.js?v=174";
 
 export const PREFIX = "TM2.";
 const VERSIO_RIC = 2;
@@ -431,7 +431,7 @@ const indicacioBona = (x) =>
   cadena(x.que, 80) &&
   esDia(x.dia) &&
   opc(x.feta, esDia) &&
-  [x.sabuda, x.fora].every((y) => opc(y, (z) => z === true));
+  [x.sabuda, x.fora, x.sola].every((y) => opc(y, (z) => z === true));
 
 /** Whether a decoded model (already merged over a blank one) has the shape every reader expects. */
 export function modelValid(m) {

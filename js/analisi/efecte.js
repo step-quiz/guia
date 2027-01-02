@@ -1,17 +1,15 @@
 /**
  * js/analisi/efecte.js — what came of the teacher's instructions (js/engine/indicacio.js: the code brings them, with the day
- * they were opened and done), and what the student wants him to explain in class. Pure: no DOM.
+ * they were opened and done) and of the examples Maryam showed by herself (`sola`, js/engine/exemple.js), and what the student wants him to explain in class. Pure: no DOM.
  * Whether an example helped is told only by what the student did from the next day on: that day they still had it in front.
  */
-import { entre } from "../engine/dies.js?v=173";
-import { parteix } from "../engine/indicacio.js?v=173";
-import { refes, textDe } from "./equacions.js?v=173";
-import { SEGUIDES, compta, greu, historia } from "./errades.js?v=173";
-import { TALLS_BE } from "./indicacio.js?v=173";
-import { vocabulari } from "./informe.js?v=173";
-
-/** An instruction older than these days no longer counts for a slip that is back: it starts from its example again. */
-const VAL = 42;
+import { entre } from "../engine/dies.js?v=174";
+import { DIES_EXEMPLE } from "../engine/exemple.js?v=174";
+import { parteix } from "../engine/indicacio.js?v=174";
+import { refes, textDe } from "./equacions.js?v=174";
+import { SEGUIDES, compta, greu, historia } from "./errades.js?v=174";
+import { TALLS_BE } from "./indicacio.js?v=174";
+import { vocabulari } from "./informe.js?v=174";
 
 /** The last set of some activities in those sessions, as a state: { estat, bones, total }; or null. */
 function darreraTanda(sessions, serveix) {
@@ -26,6 +24,15 @@ function darreraTanda(sessions, serveix) {
   return { estat: pct >= TALLS_BE[2] ? "be" : pct >= TALLS_BE[0] ? "mig" : "mal", bones, total };
 }
 
+/** How many times a slip has come, out of how many, after a day and up to the day `fins`. */
+const despresDe = (tag, dia, sessions, ctx, fins) =>
+  compta(
+    historia(
+      sessions.filter((s) => s.day > dia && s.day <= fins),
+      ctx
+    ).get(tag) || []
+  );
+
 /** What an instruction has given up to the day `fins`. */
 function resultat({ que, feta, sabuda }, sessions, ctx, { fins, escala }) {
   const { mena, valor } = parteix(que);
@@ -33,8 +40,7 @@ function resultat({ que, feta, sabuda }, sessions, ctx, { fins, escala }) {
   if (!feta) return { estat: "pendent" };
   if (mena === "parla") return { estat: "dit" };
   if (mena === "exemple") {
-    const despres = sessions.filter((s) => s.day > feta && s.day <= fins);
-    const c = compta(historia(despres, ctx).get(valor.split(":")[0]) || []);
+    const c = despresDe(valor.split(":")[0], feta, sessions, ctx, fins);
     if (!c.falla) return { estat: c.de >= SEGUIDES ? "be" : "poc", compte: c };
     return { estat: greu(c) ? "mal" : "mig", compte: c };
   }
@@ -68,21 +74,24 @@ export function efectes(model, sessions, ctx, fins) {
 
 /**
  * What has been tried for a slip that repeats up to the day `fins`, and has not helped: "" nothing yet, "exemple", or "base"
- * (after the example); null, the example has just been read, or nothing of the slip came after it: it is to be waited for.
+ * (after the example); null, the last thing tried is too recent, or nothing of the slip came after it: it is to be waited for.
+ * An example older than DIES_EXEMPLE no longer counts: a slip that is back starts from its example again.
  */
-export function provat(fetes, tag, fins) {
+export function provat(fetes, tag, sessions, ctx, fins) {
   const k = fetes.findLastIndex(({ que }) => que === `exemple:${tag}` || que.startsWith(`exemple:${tag}:`));
   const x = fetes[k];
-  if (!x || ["pendent", "sabia"].includes(x.estat) || entre(x.feta, fins) > VAL) return "";
+  if (!x || ["pendent", "sabia"].includes(x.estat) || entre(x.feta, fins) >= DIES_EXEMPLE) return "";
   if (["poc", "be"].includes(x.estat)) return null;
-  return fetes.slice(k + 1).some((y) => y.que.startsWith("base:") && y.feta) ? "base" : "exemple";
+  const base = fetes.slice(k + 1).findLast((y) => y.que.startsWith("base:") && y.feta);
+  if (!base) return "exemple";
+  return despresDe(tag, base.feta, sessions, ctx, fins).falla ? "base" : null;
 }
 
 /** The class's last link up to a day, by the instructions in its codes: { id, dia }, `dia` the first day someone opened it; or null. */
 export function darrerEnllac(models, fins) {
   const primer = new Map();
   for (const x of models.flatMap((m) => m.indicacions || []))
-    if (x.dia <= fins && !(primer.get(x.id) <= x.dia)) primer.set(x.id, x.dia);
+    if (!x.sola && x.dia <= fins && !(primer.get(x.id) <= x.dia)) primer.set(x.id, x.dia);
   const [id, dia] = [...primer].sort((a, b) => (a[1] < b[1] ? -1 : 1)).at(-1) || [];
   return id ? { id, dia } : null;
 }

@@ -4,8 +4,20 @@ Newest first. One entry per page version from 38 on, and, since 2026-12-20, one 
 below as it was (moved on 2026-12-12, audit D2), newest versions first within it.
 
 
+## Version 174 (2027-01-02) — the example of a slip, by itself
 
+Step 4, first ZIP (`PLAN.md` §0; David: «Comença pas 4»). His C1, and the sixth point of his C3.
 
+- **When a slip comes for the second time, Maryam shows its example** at the end of that set, without the teacher doing anything («Sempre que l'errada surti dues vegades, sense que jo faci res»). Twice = in two equations of the last three sets of the topic, a step's or its review, one of them in the set just
+  done; sets answered at random or left halfway, and the level tests, do not count. One example a day, and never the one of a slip whose example was read in the last 42 days (hers or the teacher's). The examples are the 13 he approved, with their numbers; the pupil's own numbers, in a later ZIP.
+- **With two slips at once, the more basic one first** (C3): the order of `exemples` in the topic's file.
+- It comes before anything else, also when the day's minutes have run out. After a set that went badly it takes the place of the board, and then the set again. One new sentence: «Hi ha una errada que has fet més d'un cop. Llegeix aquest exemple amb calma.» (`exempleErrada`), for David to read at the top of `analitzador.html?frases=1`.
+- **How often:** 0.5 examples a pupil in three weeks (the invented class's pupils, 83 histories), none for who repeats nothing, never more than 2.
+- **The table knows it:** in the weeks behind a row, «Exemple», in the colour of what has come of it, apart from «Indicació»; in words, «La Maryam: L'exemple (signe en passar), llegit el 13/01. Després, 14 errades de 26». It counts as tried: the proposal is now the base, and «L'exemple» is left for a slip she has not got to.
+- **A mistake of 173, mended:** after the base, «Que parli amb tu» came at once, before knowing whether the slip came back. Now it waits for the slip, as it did after the example. And a slip in orange is never the teacher's turn: after the base it is watched («Cap»).
+- **Recorded sessions:** the 11,941 walks of `tests/golden.mjs`, identical byte by byte (their wrong answers carry no slip).
+- **Code:** `js/engine/exemple.js` and `js/engine/equacio.js` (new; the second, out of `js/analisi/equacions.js`: the two slips that only the value written tells), rule and effect `exemple` in `conversation.js`, `sola` in `indicacions` (`indicacio.js`, `codiric.js`), nine turns of `capitol.json`; `js/analisi/efecte.js`,
+  `taula.js`, `indicacio.js`, `pagina.js`; the invented class, written again. **Tests:** `tests/exemple.mjs` (new), `taula.mjs`, `dialogs.js`, `navegador/{taula,indicacio,paper}.py`. One ZIP: guia. Next, when he has tried it: «No sé com començar» and «On t'encalles?».
 
 ## Version 173 (2027-01-01) — whether an instruction has helped, and «Vull que m'ho expliqui a classe»
 

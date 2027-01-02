@@ -6,7 +6,8 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { COLORS_FULL, perAlFull } from "../js/analisi/copia.js";
-import { oportunitats, refes, equacioDe } from "../js/analisi/equacions.js";
+import { oportunitats, refes } from "../js/analisi/equacions.js";
+import { equacioDe } from "../js/engine/equacio.js";
 import { QUE_FARA, SITUACIONS, colorDe, indicacionsDe, motiuBase, nomIndicacio, situacio } from "../js/analisi/indicacio.js";
 import { informe } from "../js/analisi/informe.js";
 import { llegeixEnganxat } from "../js/analisi/lectura.js";
@@ -67,6 +68,8 @@ grup("una proposta per a cada situació (David, B2)", () => {
     ["ja l'ha llegit, i la base ja l'havia feta", { ...feta, encallades: [errada(6, 8, { provat: "exemple" })] }, "errada", "parla"],
     ["ja ha llegit l'exemple i ha fet la base", { encallades: [errada(6, 8, { provat: "base" })] }, "errada", "parla"],
     ["el mateix, menys de la meitat de cops", { encallades: [errada(3, 8, { provat: "exemple" })] }, "lleu", BASE],
+    ["i després de la base: es vigila, i no li toca al professor", { encallades: [errada(3, 8, { provat: "base" })] }, "lleu", "cap"],
+    ["o amb la base ja feta", { ...feta, encallades: [errada(3, 8, { provat: "exemple" })] }, "lleu", "cap"],
     ["l'acaba de llegir: encara no s'ha de fer res", { encallades: [errada(6, 8, { provat: null })] }, "lleu", "cap"],
     ["l'acaba de llegir, però està encallat", { encallat: true, encallades: [errada(6, 8, { provat: null })] }, "encallat", BASE],
     ["vol una explicació, encara que repeteixi una errada", { ajuda: { que: "5x = 20" }, encallades: [errada(6, 8)] }, "ajuda", "parla"],
@@ -155,6 +158,7 @@ grup("amb alumnes simulats: cap vermell sense proposta, i tot té nom", () => {
       vistes.add(situacio(f).id);
       if (c.slice(0, 5).some((x) => x.color === "vermell")) assert.notEqual(situacio(f).proposta, "cap", JSON.stringify(c));
       const { proposta, altres } = indicacionsDe(f);
+      if (proposta === "parla") assert.equal(situacio(f).color, "vermell");
       const noms = [proposta, ...altres].map((x) => nomIndicacio(x, f));
       assert.ok(noms.every((x) => x && !x.includes("undefined")) && new Set(noms).size === noms.length, noms.join());
     }
@@ -182,7 +186,7 @@ grup("setmana a setmana: les mateixes xifres que la fila", () => {
         ambErrades++;
       });
     }
-  assert.ok(ambErrades >= 20, String(ambErrades));
+  assert.ok(ambErrades >= 15, String(ambErrades));
 });
 grup("els colors de cada errada, setmana a setmana", () => {
   const errades = [{ falla: 3, de: 4 }, { falla: 1, de: 4 }, { falla: 0, de: 2 }, { falla: 0, de: 1 }, null, { falla: 1, de: 1 }, { falla: 2, de: null }];

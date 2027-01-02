@@ -7,9 +7,9 @@
  * report a student. The facts come from those files; this one only lays them out. With several codes of the same student,
  * only the one with the newest work counts, and the teacher can copy it to give it back.
  */
-import { diaDe } from "../io/rellotge.js?v=173";
-import { descodificaRic } from "../io/codiric.js?v=173";
-import { nouModel } from "../engine/model.js?v=173";
+import { diaDe } from "../io/rellotge.js?v=174";
+import { descodificaRic } from "../io/codiric.js?v=174";
+import { nouModel } from "../engine/model.js?v=174";
 import {
   NOMS_ESTAT_TEMPORADA,
   detallCsv,
@@ -23,21 +23,21 @@ import {
   perComentar,
   resumCsv,
   retorn,
-} from "./informe.js?v=173";
-import { vegades } from "./errades.js?v=173";
-import { llegeixEnganxat } from "./lectura.js?v=173";
-import { diesDe, properLectiu, setmanaInicial, setmanesDe } from "./setmanes.js?v=173";
-import { perAlFull } from "./copia.js?v=173";
-import { darrerEnllac } from "./efecte.js?v=173";
-import { colorDe, indicacionsDe, perAlLink } from "./indicacio.js?v=173";
-import { MAX_ENLLAC, fesEnllac } from "../io/enllac.js?v=173";
-import { filaDe, vaEscriure } from "./taula.js?v=173";
-import { totesLesPreguntes } from "./oral.js?v=173";
-import { vistaTaula } from "./vista-taula.js?v=173";
-import { nivellGuany } from "../engine/temporada.js?v=173";
-import { PASSOS, papers, pasComu } from "./paper.js?v=173";
-import { esc } from "../voice/narrator.js?v=173";
-import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=173";
+} from "./informe.js?v=174";
+import { vegades } from "./errades.js?v=174";
+import { llegeixEnganxat } from "./lectura.js?v=174";
+import { diesDe, properLectiu, setmanaInicial, setmanesDe } from "./setmanes.js?v=174";
+import { perAlFull } from "./copia.js?v=174";
+import { darrerEnllac } from "./efecte.js?v=174";
+import { colorDe, indicacionsDe, perAlLink } from "./indicacio.js?v=174";
+import { MAX_ENLLAC, fesEnllac } from "../io/enllac.js?v=174";
+import { filaDe, vaEscriure } from "./taula.js?v=174";
+import { totesLesPreguntes } from "./oral.js?v=174";
+import { vistaTaula } from "./vista-taula.js?v=174";
+import { nivellGuany } from "../engine/temporada.js?v=174";
+import { PASSOS, papers, pasComu } from "./paper.js?v=174";
+import { esc } from "../voice/narrator.js?v=174";
+import { ENCARREC_PARAM, codificaEncarrec } from "../engine/encarrec.js?v=174";
 
 const $ = (id) => document.getElementById(id);
 const json = (f) => fetch(f).then((r) => (r.ok ? r.json() : Promise.reject(new Error(f + ": " + r.status))));
@@ -970,6 +970,8 @@ const AMB_INDICACIO = [
   ["avis-indicacioFora", "Si no has rebut el seu codi"],
   ["avis-indicacioSenseFeina", "Si l'obre en un altre ordinador"],
 ];
+/** The example of a slip that comes twice, by Maryam herself (js/engine/exemple.js). */
+const EXEMPLE_SOL = [["dialeg-exempleErrada", "En acabar la tanda, i a sota l'exemple"]];
 /** The button for the teacher to explain something in class, and the turn after it. */
 const PER_EXPLICAR = [
   ["avis-anatExplica", "El botó, quan deixa una activitat"],
@@ -979,9 +981,9 @@ const PER_EXPLICAR = [
 async function revisaTextos() {
   const { indicacions, DS, temes } = await carregaContext();
   const [{ engega }, { VERSIO }, { T }] = await Promise.all([
-    import("../frases.js?v=173"),
-    import("../versio.js?v=173"),
-    import("../voice/templates.ca.js?v=173"),
+    import("../frases.js?v=174"),
+    import("../versio.js?v=174"),
+    import("../voice/templates.ca.js?v=174"),
   ]);
   const eq = temes.get("equacions");
   const paraules = {
@@ -990,6 +992,7 @@ async function revisaTextos() {
     meuDocent: "el meu professor",
     qui: "El teu professor",
     exemple: "",
+    millora: "",
     pasDemanat: eq.nivells.find((l) => l.n === 4).nom,
     prerequisit: Object.values(eq.prerequisits)[0],
     unesQuantes: eq.paraules.unesQuantes,
@@ -1003,6 +1006,8 @@ async function revisaTextos() {
   document.body.classList.add("nomes-preguntes");
   $("resultat").hidden = false;
   $("resultat").innerHTML =
+    `<h2>Quan una errada surt dues vegades</h2>` +
+    totes(EXEMPLE_SOL) +
     `<h2>Quan vol que li expliquis una cosa</h2>` +
     totes(PER_EXPLICAR) +
     `<h2>Què diu la Maryam amb les teves indicacions</h2>` +

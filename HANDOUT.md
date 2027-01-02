@@ -6,15 +6,15 @@ place:** this file says what there is, where it lives and what is open; `CLAUDE.
 (the core) and `docs/architecture/` (its annexes, by topic: the table at the end of the core says which) how it works today, `CHANGELOG.md` what each page version changed, `docs/temes/` David's decisions per topic. The code
 is ground truth: where a document disagrees with it, fix the document.
 
-## 0. State — page version 173 (2027-01-01). Master plan: `PLAN.md` (read it after this file)
+## 0. State — page version 174 (2027-01-02). Master plan: `PLAN.md` (read it after this file)
 
 - **No AI for now** (David, 2027-01-01): MaryamH (`docs/MARYAMH.md`) is paused for the legal work it brings. guia stays static: no accounts, no server. The pupil copies the code and sends it through a Google Form of the
   school (the answers' sheet: date, e-mail, code); **never a link to that form here, the site and the repository are public.** **What comes now** (`PLAN.md` §0, his decisions and the four steps): he tells Maryam what to do with each pupil by one link for
-  the class, from what he sees in a much better analyser. One step at a time: **steps 1, 2 and the first half of 3 are done and accepted (versions 168 to 172). Step 3, second half (173): he has to try it and read two new sentences (`analitzador.html?frases=1`). Step 4 is for February: do not start it before he says so.**
+  the class, from what he sees in a much better analyser. One step at a time: **steps 1 to 3 are done (versions 168 to 173); he has started step 4 («Comença pas 4», 2027-01-02), which goes out in six small ZIPs, 4a to 4f (`PLAN.md` §0). 4a is version 174: he has to try it; do not start 4b before. What pupils see must not change from 11 to 25 January (his calendar, D1): 174 goes up before the 11th or in February, he decides.**
 - The pilot starts on 11 January. The examples of the slips are corrected (`docs/MARYAMH.md` §3: what was learned of his style; offer him to add it to his skill `estil-textos-mates`).
+- **Version 174 (2027-01-02):** when a slip comes for the second time, Maryam shows its example at the end of the set (`js/engine/exemple.js`, turn `exempleErrada`), the more basic slip first; it travels in the code among the teacher's instructions (`sola`), and the table counts it as tried. One new sentence for him to read (`analitzador.html?frases=1`).
 - **Version 173 (2027-01-01):** in the table, what came of last week's instruction, and the next proposal follows from it (`js/analisi/efecte.js`); who has not opened the link; and «Vull que el meu professor m'ho expliqui a classe», an answer more when a pupil leaves an activity (`explica` in the session), with the equation they had on the screen (operacions tells it: `guia-pas`).
 - **Version 172 (2027-01-01):** the class's link: one for everybody, each browser opens only its own part (`js/io/enllac.js`), and Maryam starts the session with the instruction (`js/engine/indicacio.js`); the 13 examples, in his words (`content/temes/equacions.json` `exemples`); «Com ho veurà l'alumne», from the analyser (`/?mira=`).
-- **Version 171 (2027-01-01):** the oral questions of the paper, with his corrections.
 
 - **Product.** «Mates-PRO»: Maryam, a tutor without AI at `guia.step-quiz.net` (mirror `step-quiz.github.io/guia/`),
   talks to a 3r–4t ESO student every day and routes them, one thing at a time, to activities of the sibling sites.

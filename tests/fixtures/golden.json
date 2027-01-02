@@ -5,8 +5,8 @@
  "caminsPerInici": 8,
  "inicis": 565,
  "sessions": 11941,
- "nodes": "83 of 99 visited",
- "respostes": "78 of 93 taken",
+ "nodes": "83 of 100 visited",
+ "respostes": "78 of 94 taken",
  "nodesSenseVisitar": [
   "primer-dia:seguim",
   "primer-dia:cursNou",
@@ -21,6 +21,7 @@
   "capitol:indBe",
   "capitol:indMal",
   "capitol:repasAraSegon",
+  "capitol:exempleErrada",
   "capitol:complet",
   "capitol:repasSegon",
   "manteniment:mSegon"
@@ -38,6 +39,7 @@
   "capitol:indBe → Gràcies!",
   "capitol:indMal → D'acord",
   "capitol:repasAraSegon → D'acord",
+  "capitol:exempleErrada → Ja l'he llegit",
   "capitol:complet → Que bé!",
   "capitol:repasSegon → D'acord",
   "manteniment:mSegon → D'acord"

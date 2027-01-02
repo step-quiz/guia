@@ -45,8 +45,19 @@ time; the next one starts only when he has tried the one before.**
 |---|---|---|---|
 | 1 | The new table: read the Form's sheet as it is, one row per pupil, what Maryam would open next, who has not sent the code; an invented class to try it | before Friday 15 January | **done, version 168**. He tried it on his phone: «En general és un funcionament bo, però jo he de llegir massa encara», and asked for five soft colours and everything in a table: **version 169**, accepted: «Endavant amb el pas 2» |
 | 2 | Proposals with their reason, each slip week by week, copy the table to Google Sheets, an oral question for each pupil in the solutions of the class paper | before Friday 15 January | **done and accepted, versions 170 and 171**: «Les propostes de la taula ja em van bé» |
-| 3 | Maryam understands the class link (four instructions and the message); «Vull que m'ho expliquis a classe». He tries it first, as if he were a pupil | Monday 25 January | **first half done and accepted, version 172** («Tot ok. Endavant»). **Second half done, version 173**: he has to try it. What it was: below |
-| 4 | The examples by themselves, the eight points of C3, ½x = 8 | February | after 3 |
+| 3 | Maryam understands the class link (four instructions and the message); «Vull que m'ho expliquis a classe». He tries it first, as if he were a pupil | Monday 25 January | **first half done and accepted, version 172** («Tot ok. Endavant»). **Second half done, version 173**, and online. What it was: below |
+| 4 | The examples by themselves, the eight points of C3, ½x = 8 | February | **started** («Comença pas 4», 2027-01-02), in six ZIPs: below |
+
+**Step 4, in small ZIPs** (Claude's order, told to David; each one when he has tried the one before, and none that changes the pupils' screen from 11 to 25 January):
+
+| ZIP | What | Where | State |
+|---|---|---|---|
+| 4a | The example by itself when a slip comes twice (C1), the more basic slip first (C3.6) | guia | **version 174**: he has to try it and read one sentence |
+| 4b | «No sé com començar», a button that shows the first step (C3.1); «On t'encalles?», asked with buttons and answered with an example (C3.4); and the examples with the numbers of the pupil's own equation when they fit | operacions, guia | |
+| 4c | Sets of 3 exercises of what fails and 2 of what comes right (C3.3); after many days away, first the board (C3.5) | operacions, guia | |
+| 4d | ½x = 8 and −⅓x = 12 at step 1 (`docs/temes/TOPIC-EQUACIONS.md`; measure first that step 1 is no harder for beginners), with the scheme 3x = 12, −3x = 12, ⅓x = 12, −⅓x = 12 (C3.7) | operacions, guia | |
+| 4e | Every topic sends its wrong answers, not only the equations (C3.2) | operacions, guia | |
+| 4f | The session starts with a fact, if there is one worth it (C3.8) | guia | |
 
 **Step 3, second half** (version 173; details: `docs/architecture/learner-model-analyser.md`, «What came of an instruction»): (1) what came of last week's instruction, behind the row and in the proposals: the code already brings `indicacions` (`que`, `dia`, `feta`, `sabuda`); only what the pupil does from the next day on counts; if the slip came
 back after its example, the base; if after the base too, «Que parli amb tu» (B2); (2) «Vull que m'ho expliquis a classe», beside «No l'he pogut fer» (C2): no text, it travels in the code, and the table marks the pupil with the equation where they got stuck. **Later, if he wants it:** the

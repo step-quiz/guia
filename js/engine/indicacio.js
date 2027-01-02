@@ -7,10 +7,10 @@
  * sabuda?, fora? }: `id` is its link, `dia` the day it was opened, `feta` the day it was done; `sabuda`, that the slip of the
  * example no longer repeated when it came, so it was skipped; and `fora`, that the link had nothing for this student (the
  * teacher did not have their code), and it asks for nothing. They travel in the code: the teacher sees what came of each,
- * and who has not opened the link.
+ * and who has not opened the link. With `sola`, an example that Maryam showed by herself (js/engine/exemple.js).
  */
-import { copia } from "./model.js?v=173";
-import { maxim, mouAlPas, nivellActual, totsFets } from "./base.js?v=173";
+import { copia } from "./model.js?v=174";
+import { maxim, mouAlPas, nivellActual, totsFets } from "./base.js?v=174";
 
 /** The last instructions the model keeps. */
 export const MAX_INDICACIONS = 12;
@@ -41,7 +41,7 @@ export function rep(model, { id, que, sabuda = false, fora = false }, day) {
   return { model: m, nova: true };
 }
 
-const darrera = (model) => (model.indicacions || []).findLast((x) => !x.fora) || null;
+const darrera = (model) => (model.indicacions || []).findLast((x) => !x.fora && !x.sola) || null;
 /**
  * The instruction still to be done, in its parts; or null. Only the newest: a new link takes the place of the last one, unless
  * it had nothing for this student.
@@ -65,10 +65,11 @@ export function fes(model, escala, day) {
   return m;
 }
 
-/** The sentences of the example to show; or null. */
+/** The sentences of the example to show, Maryam's own (`convo.exemple`) or the instruction's; or null. */
 export function exemple(model, escala) {
+  const seva = model.convo && model.convo.exemple;
   const x = darrera(model);
-  const { mena, valor } = x ? parteix(x.que) : {};
+  const { mena, valor } = seva ? { mena: "exemple", valor: seva } : x ? parteix(x.que) : {};
   return (mena === "exemple" && escala && (escala.exemples || {})[valor]) || null;
 }
 

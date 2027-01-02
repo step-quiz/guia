@@ -828,7 +828,7 @@
     },
     "veure": {
       "type": "pla",
-      "regles": [{ "regla": "pla", "args": { "pas": "resolucio" }, "sortides": { "buit": "practica" } }],
+      "regles": [{ "regla": "exemple", "args": { "despres": "veure" }, "sortides": { "toca": "exempleErrada" } }, { "regla": "pla", "args": { "pas": "resolucio" }, "sortides": { "buit": "practica" } }],
       "valora": false,
       "text": "Avui comencem un pas nou. En primer lloc, mira com es resol.",
       "tornat": "Avui tornem a un pas que ja has treballat. En primer lloc, mira com es resol.",
@@ -890,7 +890,7 @@
     },
     "seguent": {
       "type": "pla",
-      "regles": [{ "regla": "pla", "args": { "pas": "seguent" }, "sortides": { "buit": "consolida" } }],
+      "regles": [{ "regla": "exemple", "args": { "despres": "seguent" }, "sortides": { "toca": "exempleErrada" } }, { "regla": "pla", "args": { "pas": "seguent" }, "sortides": { "buit": "consolida" } }],
       "text": "Provem el pas següent. Si {alguna} no et surt, és normal: encara no l'hem treballat.",
       "tornaBe": "Tornem a provar el pas següent, que l'altre dia et va anar bé.",
       "tornaMal": "Tornem a provar el pas següent. L'altre dia et va costar, i és normal.",
@@ -940,7 +940,7 @@
     },
     "consolida": {
       "type": "pla",
-      "regles": [{ "regla": "pla", "args": { "pas": "consolida" }, "sortides": { "buit": "practica2" } }],
+      "regles": [{ "regla": "exemple", "args": { "despres": "consolida" }, "sortides": { "toca": "exempleErrada" } }, { "regla": "pla", "args": { "pas": "consolida" }, "sortides": { "buit": "practica2" } }],
       "text": "Un full de repàs {deTema} que et serveix per no oblidar el que ja saps fer.",
       "results": [
         {
@@ -983,9 +983,16 @@
         }
       ]
     },
+    "exempleErrada": {
+      "type": "say",
+      "valora": true,
+      "text": "{millora}Hi ha una errada que has fet més d'un cop. Llegeix aquest exemple amb calma.\n{exemple}",
+      "millora": "Has millorat! Fixa't: la vegada anterior en vas fer {abans} de {total} bé, i ara {ara}.",
+      "options": [{ "text": "Ja l'he llegit", "to": "repeteix", "effects": { "exemple": "llegit" } }]
+    },
     "reveure": {
       "type": "pla",
-      "regles": [{ "regla": "pla", "args": { "pas": "reveure" }, "sortides": { "buit": "malament" } }],
+      "regles": [{ "regla": "exemple", "args": { "despres": "repeteix" }, "sortides": { "toca": "exempleErrada" } }, { "regla": "pla", "args": { "pas": "reveure" }, "sortides": { "buit": "malament" } }],
       "valora": true,
       "text": "{millora}Aquesta tanda t'ha costat. Mira com es resol, amb calma. Fixa't en cada pas.",
       "millora": "Has millorat! Fixa't: la vegada anterior en vas fer {abans} de {total} bé, i ara {ara}.",
@@ -1034,6 +1041,7 @@
     },
     "deixem": {
       "type": "say",
+      "regles": [{ "regla": "exemple", "args": { "despres": "deixem" }, "sortides": { "toca": "exempleErrada" } }],
       "valora": true,
       "text": "{millora}Ho deixem per avui. Hi has posat esforç, i això compta: a la propera sessió ho tornarem a mirar pas a pas.",
       "ultima": "{millora}Ho deixem per avui. Hi has posat esforç, i això compta. La propera sessió farem la prova final.",
@@ -1106,7 +1114,7 @@
     },
     "acompanyaDespres": {
       "type": "pla",
-      "regles": [{ "regla": "pla", "args": { "pas": "acompanyaDespres" }, "sortides": { "buit": "calc" } }],
+      "regles": [{ "regla": "exemple", "args": { "despres": "acompanyaDespres" }, "sortides": { "toca": "exempleErrada" } }, { "regla": "pla", "args": { "pas": "acompanyaDespres" }, "sortides": { "buit": "calc" } }],
       "valora": false,
       "text": "Encara tenim temps: ara una mica de {acompanyaNom}.",
       "results": [
@@ -1145,7 +1153,7 @@
     },
     "repas": {
       "type": "pla",
-      "regles": [{ "regla": "pla", "args": { "pas": "repas" }, "sortides": { "buit": "exit" } }],
+      "regles": [{ "regla": "exemple", "args": { "despres": "repas" }, "sortides": { "toca": "exempleErrada" } }, { "regla": "pla", "args": { "pas": "repas" }, "sortides": { "buit": "exit" } }],
       "valora": false,
       "text": "Acabem amb un repàs ràpid d'una cosa que ja domines, perquè no se t'oblidi.",
       "results": [
@@ -1234,7 +1242,7 @@
     },
     "exit": {
       "type": "pla",
-      "regles": [{ "regla": "pla", "args": { "pas": "exit" }, "sortides": { "buit": "tancament" } }],
+      "regles": [{ "regla": "exemple", "args": { "despres": "exit" }, "sortides": { "toca": "exempleErrada" } }, { "regla": "pla", "args": { "pas": "exit" }, "sortides": { "buit": "tancament" } }],
       "valora": false,
       "text": "Abans d'acabar, les últimes activitats.",
       "results": [
@@ -1297,7 +1305,7 @@
     },
     "tancament": {
       "type": "choose",
-      "regles": [{ "regla": "valoracio", "sortides": { "sino": "fi" } }],
+      "regles": [{ "regla": "exemple", "args": { "despres": "tancament" }, "sortides": { "toca": "exempleErrada" } }, { "regla": "valoracio", "sortides": { "sino": "fi" } }],
       "text": "Ja has acabat la sessió d'avui. Com creus que t'ha anat?",
       "options": [
         {

@@ -3,8 +3,8 @@
  * rules from the one thing of them that matters most, and the others the teacher can choose instead. Every rule is in
  * SITUACIONS, and the page shows that same list under the table. Pure.
  */
-import { passaX } from "./equacions.js?v=173";
-import { greu, vegades } from "./errades.js?v=173";
+import { passaX } from "../engine/equacio.js?v=174";
+import { greu, vegades } from "./errades.js?v=174";
 
 /** With fewer exercises, a % («setmana») or «nothing repeats» («recents») would say too much. */
 export const POQUES = { setmana: 5, recents: 15 };
@@ -82,7 +82,8 @@ export const SITUACIONS = [
     passa: errada,
     proposa: (f) => perErrada(f, baseOParla(f)),
     nom: "Una errada",
-    regla: "L'exemple. Si l'ha llegit i l'errada torna, la base. I si encara torna, que parli amb tu",
+    regla:
+      "L'exemple, si la Maryam encara no l'hi ha ensenyat. Si l'ha llegit i l'errada torna, la base. I si continua en vermell, que parli amb tu",
   },
   {
     id: "encallat",
@@ -112,12 +113,12 @@ export const SITUACIONS = [
     regla: "Cap. Fes-li la pregunta oral del paper",
   },
   {
-    // the same as above, less often or with its example just read
+    // the same as above, less often or with its example just read: it is watched, and it is never the teacher's turn
     id: "lleu",
     color: "taronja",
     hiEs: (f) => !!primera(f),
     passa: errada,
-    proposa: (f) => perErrada(f, f.base && !f.base.feta ? baseOParla(f) : "cap"),
+    proposa: (f) => perErrada(f, baseOParla(f)).replace("parla", "cap"),
   },
   {
     id: "moltBe",
@@ -174,7 +175,7 @@ export const QUE_FARA = [
   ["Un pas", "S'hi queda, en salta un o torna enrere."],
   ["Més difícils", "Li dona equacions del pas següent."],
   ["Que parli amb tu", "Li diu: «Has de parlar amb el professor tan aviat com puguis»."],
-  ["Cap", "Continua amb el seu pla."],
+  ["Cap", "Continua amb el seu pla. Si una errada surt dues vegades, ella sola li n'ensenya l'exemple."],
 ];
 
 const basesDe = ({ pas }) => (pas && pas.bases) || [];

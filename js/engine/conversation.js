@@ -5,9 +5,9 @@
  * Results: from a sibling (js/io/retorn.js) they are evidence; said by the student («Com t'ha anat?») only hypotheses.
  * Intents (§6): { t: "say" | "choose" | "self" | "activity" | "end", node, text, … }; texts keep their marks.
  */
-import { aplica, copia, skill } from "./model.js?v=173";
-import { entre } from "./dies.js?v=173";
-import { tempsActiu } from "./temps.js?v=173";
+import { aplica, copia, skill } from "./model.js?v=174";
+import { entre } from "./dies.js?v=174";
+import { tempsActiu } from "./temps.js?v=174";
 import {
   aLAtzar,
   jaSap,
@@ -51,9 +51,10 @@ import {
   triaToca,
   triat,
   millora,
-} from "./temporada.js?v=173";
-import { nivellEncarrec } from "./encarrec.js?v=173";
-import { ambFormules, exemple, fes, pasDemanat, pendent } from "./indicacio.js?v=173";
+} from "./temporada.js?v=174";
+import { nivellEncarrec } from "./encarrec.js?v=174";
+import { exempleQueToca, llegit } from "./exemple.js?v=174";
+import { ambFormules, exemple, fes, pasDemanat, pendent } from "./indicacio.js?v=174";
 
 /** The dialog of today's session: a season under way, of this school year, has its chapters (capitol.json). */
 export function triaDialeg(Ds, model, day) {
@@ -215,7 +216,8 @@ const aplicaTot = (model, effects, ctx) => {
   // «Vull que el meu professor m'ho expliqui a classe», from an activity left halfway: the one that has just come back
   const d = effects && effects.explica && m.avui && (m.avui.done || []).at(-1);
   if (d) m = volExplicacio(m, { r: d.resource, tk: d.tk, n: (d.preguntes || []).length });
-  // the teacher's instruction is done (indicacio.js)
+  // the example that Maryam showed by herself is read (exemple.js); the teacher's instruction is done (indicacio.js)
+  if (effects && effects.exemple && m.convo.exemple) m = llegit(m, m.convo.exemple, ctx.day);
   if (effects && effects.indicacio) m = fes(m, ctx.temes && m.temporada && ctx.temes.get(m.temporada.tema), ctx.day);
   // tomorrow's plan in the topic's words, once: «Hola de nou» and the teacher read it as it is
   const tema = temaDe(m) || m.torna;
@@ -438,6 +440,13 @@ const REGLES = {
   tria: siNo(({ m, escala, ctx }) => triaToca(m, escala, ctx && ctx.R)),
   prioritat: siNo(({ m, escala }) => prioritatToca(m, escala)),
   pregunta: siNo(({ m, escala }) => preguntaToca(m, escala)),
+  // the example of a slip that has come twice (exemple.js); then on to `despres`
+  exemple: ({ m, escala, args }) => {
+    const valor = exempleQueToca(m, escala);
+    if (!valor) return null;
+    Object.assign(m.convo, { exemple: valor, segueix: args.despres });
+    return "toca";
+  },
   // the teacher's instruction (indicacio.js): the turn of its kind, while it is not done
   indicacio: siNo(({ m, args }) => args.mena === (pendent(m) || {}).mena),
   // a maintenance visit («tema acabat»): another topic may be started
@@ -490,7 +499,7 @@ const REGLES = {
  * `regles`: a turn's rules, in order ({ regla, args?, sortides }). A rule returns null (the turn stays) or an exit that
  * `sortides` maps to the next node; the first that leaves wins. `jaSap`: a new season's test is skipped when the sets
  * already showed the levels. `minuts`: today's minutes are asked once. `segueix`: a turn that promises what comes next is said only when the promise can be kept.
- * `pla`: the plan chooses its activity (`fix`: the one chosen before); nothing to offer → `buit`, or `tandes` when only
+ * `exemple`: a slip that has come twice brings its example first. `pla`: the plan chooses its activity (`fix`: the one chosen before); nothing to offer → `buit`, or `tandes` when only
  * the time for one more set is missing. `araNo` is where «Ara no» goes, never an exit taken.
  */
 function mecanismeRegles(D, m, to, escala, ctx, fix) {
@@ -814,7 +823,10 @@ export function tria(D, model, i, ctx) {
     return ves(altre, m, o.to, ctx);
   }
   let to = (m.convo && m.convo.segueix) || tancat.to;
-  if (m.convo) delete m.convo.segueix;
+  if (m.convo) {
+    delete m.convo.segueix;
+    delete m.convo.exemple;
+  }
   let fix = null;
   const acceptada = to === "@activitat";
   if (acceptada) {

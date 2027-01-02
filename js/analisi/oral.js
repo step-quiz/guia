@@ -3,7 +3,8 @@
  * they fail, with the numbers of that equation. Pure. The texts are in content/indicacions.json `orals`.
  */
 import { Renderer } from "../../vendor/operacions/js/equacions/renderer.js";
-import { equacioDe, pasAmb, textDe } from "./equacions.js?v=173";
+import { equacioDe } from "../engine/equacio.js?v=174";
+import { pasAmb, textDe } from "./equacions.js?v=174";
 
 const un = (t) => Renderer.textTerms([t]);
 const linia = (esquerra, dreta) => [esquerra, dreta].map(Renderer.textTerms).join(" = ");

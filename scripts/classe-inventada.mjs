@@ -22,7 +22,8 @@ const { codificaRic, descodificaRic } = await mod("io/codiric.js");
 const { nouModel } = await mod("engine/model.js");
 const { perAlCodi } = await mod("engine/conversation.js");
 const { informe } = await mod("analisi/informe.js");
-const { RESTA, refes, textDe } = await mod("analisi/equacions.js");
+const { refes, textDe } = await mod("analisi/equacions.js");
+const { RESTA } = await mod("engine/equacio.js");
 const { perAlLink, situacio } = await mod("analisi/indicacio.js");
 const { rep } = await mod("engine/indicacio.js");
 const { filaDe, celles, cellesEvolucio, detall, COLUMNES } = await mod("analisi/taula.js");
@@ -198,7 +199,7 @@ const CLASSE = [
     cond: (f) => passa(f, "poques") && f.recents.preguntes >= 5 && dies(f, -1) === 1,
   },
   {
-    // two slips at once
+    // two slips at once: Maryam has shown the example of the more basic one, and the other waits for its own
     nom: "gina.t",
     tipus: "Aran-5",
     errades: { REDUIR_SIGNES: 1, AILLAR_SIGNE: 0.6 },
@@ -206,7 +207,8 @@ const CLASSE = [
       passa(f, "errada") &&
       f.encallades.length === 2 &&
       encalla(f, "REDUIR_SIGNES") &&
-      f.encallades[1].tag === "AILLAR_SIGNE",
+      f.encallades[1].tag === "AILLAR_SIGNE" &&
+      proposa(f, "exemple"),
   },
   {
     nom: "hamza.e",
@@ -229,13 +231,21 @@ const CLASSE = [
     cond: (f) => passa(f, "atzar") && dies(f, -1) === 2 && !f.encallat,
   },
   {
-    // the slip comes less and less
+    // the slip comes less and less: it is watched
     nom: "khadija.a",
     tipus: "Aran-4",
     errades: { AILLAR_SIGNE: 1 },
     cond: (f) => {
       const [a, b, c] = parts(f, "AILLAR_SIGNE");
-      return passa(f, "lleu") && encalla(f, "AILLAR_SIGNE") && a >= 0.6 && b < a - 0.15 && c < b - 0.15 && c > 0;
+      return (
+        passa(f, "lleu") &&
+        encalla(f, "AILLAR_SIGNE") &&
+        a >= 0.6 &&
+        b < a - 0.15 &&
+        c < b - 0.15 &&
+        c > 0 &&
+        proposa(f, "cap")
+      );
     },
     diu: (codi) => `Hola! El meu codi és aquest: ${codi}. Gràcies!`,
   },

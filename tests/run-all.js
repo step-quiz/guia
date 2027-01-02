@@ -114,6 +114,7 @@ const TESTS = [
   { file: "taula.mjs", label: "taula de la setmana" },
   { file: "indicacions.mjs", label: "indicacions de cada alumne" },
   { file: "enllac.mjs", label: "l'enllaç de la classe i el dia amb cada indicació" },
+  { file: "exemple.mjs", label: "l'exemple d'una errada que surt dues vegades" },
   { file: "dies.mjs", label: "dies" },
   { file: "conversa-ahir.mjs", label: "conversa d'un altre dia" },
   { file: "exits.mjs", label: "èxits" },
